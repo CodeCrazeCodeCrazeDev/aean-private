@@ -1,0 +1,316 @@
+"""Belief provenance -- beliefs are versioned, never silently overwritten.
+
+Idea 13: the model tracks HOW its beliefs changed, not just what they
+are now. Each belief update is a versioned record: value, confidence,
+the evidence that drove it, and whether it confirmed or contradicted
+the prior version. This is what lets the system answer "why do you
+believe that?" and detect when it's flip-flopping.
+
+Layered honestly: this is the MODEL HISTORY tier of the memory
+hierarchy (working/episodic/semantic live in the tokenizer corpus and
+env state; retrieval handles semantic recall).
+"""
+
+import hashlib
+import json
+import time
+from datetime import date, datetime, timezone
+from dataclasses import dataclass, field, asdict
+
+
+@dataclass
+class BeliefVersion:
+    version: int
+    value: float
+    confidence: float
+    evidence: str            # what drove this update
+    month: int
+    direction: str           # "up" | "down" | "confirm" | "contradict"
+    basis: str               # "realized" | "simulated" | "retrieved"
+
+
+@dataclass
+class Belief:
+    """A named belief with full version history."""
+    tag: str
+    current: float
+    confidence: float
+    versions: list = field(default_factory=list)
+
+    def update(self, value: float, confidence: float, evidence: str,
+               month: int, basis: str = "realized"):
+        prev = self.current
+        if self.versions:
+            delta = value - prev
+            direction = ("confirm" if abs(delta) < 0.05 else
+                         "up" if delta > 0 else "down")
+            # a large reversal after confident history = contradiction:
+            # confidence drops rather than silently snapping
+            last_dir = self.versions[-1].direction
+            contradicts = (direction in ("up", "down")
+                           and last_dir in ("up", "down")
+                           and direction != last_dir)
+            if contradicts:
+                direction = "contradict"
+                confidence = min(confidence, 0.5)
+        else:
+            direction = "up"
+        self.versions.append(BeliefVersion(
+            version=len(self.versions) + 1, value=value,
+            confidence=confidence, evidence=evidence, month=month,
+            direction=direction, basis=basis))
+        self.current = value
+        self.confidence = confidence
+
+
+class BeliefHistory:
+    """Registry of versioned beliefs -- the audit trail for the
+    belief-state layer of the world model."""
+
+    def __init__(self):
+        self.beliefs: dict[str, Belief] = {}
+
+    def update(self, tag: str, value: float, confidence: float,
+               evidence: str, month: int, basis: str = "realized"):
+        b = self.beliefs.setdefault(tag, Belief(tag, value, confidence))
+        b.update(value, confidence, evidence, month, basis)
+
+    def provenance(self, tag: str) -> list:
+        b = self.beliefs.get(tag)
+        return [asdict(v) for v in b.versions] if b else []
+
+    def unstable(self) -> list:
+        """Beliefs whose recent history contradicts -- the ones the
+        world model keeps getting wrong are worth distrusting."""
+        return [t for t, b in self.beliefs.items()
+                if any(v.direction == "contradict" for v in b.versions[-3:])]
+
+    def dump(self, path: str):
+        with open(path, "w") as f:
+            json.dump({t: asdict(b) for t, b in self.beliefs.items()},
+                      f, indent=2)
+
+
+class VentureWorkspace:
+    """Local append-only evidence -> draft -> review -> measured outcome.
+
+    The hash chain detects accidental edits, not malicious tampering. There
+    are no external tool calls or implicit approvals in this workspace.
+    """
+
+    EVIDENCE_BASIS = {"observed", "reported_by_source", "inferred",
+                      "simulated", "counterfactual", "proxy"}
+
+    def __init__(self, path: str, venture_id: str,
+                 business_type: str | None = None):
+        if not venture_id:
+            raise ValueError("venture id is required")
+        self.path = path
+        self.events = []
+        try:
+            with open(path, encoding="utf-8") as f:
+                self.events = [json.loads(line) for line in f if line.strip()]
+        except FileNotFoundError:
+            pass
+        previous = None
+        for event in self.events:
+            if event["previous_hash"] != previous or event["hash"] != self._hash(
+                    {k: v for k, v in event.items() if k != "hash"}):
+                raise ValueError("venture audit chain is inconsistent")
+            previous = event["hash"]
+        if self.events:
+            first = self.events[0]
+            if (first.get("kind") != "venture" or
+                    first.get("venture_id") != venture_id):
+                raise ValueError("venture metadata differs from audit log")
+            if (business_type is not None and
+                    first.get("business_type") != business_type):
+                raise ValueError("venture metadata differs from audit log")
+            business_type = business_type or first["business_type"]
+        else:
+            if not business_type:
+                raise ValueError("business type is required for a new venture")
+            self._append("venture", venture_id=venture_id,
+                         business_type=business_type, basis="operator_input")
+        self.venture_id = venture_id
+        self.business_type = business_type
+
+    @staticmethod
+    def _hash(value: dict) -> str:
+        return hashlib.sha256(json.dumps(value, sort_keys=True,
+                                          allow_nan=False).encode()).hexdigest()
+
+    @staticmethod
+    def _dates(observed_at: str, known_at: str):
+        observation, known = date.fromisoformat(observed_at), date.fromisoformat(known_at)
+        if observation > known or known > date.today():
+            raise ValueError("evidence cannot be known before observed or in the future")
+
+    def _append(self, kind: str, **payload) -> dict:
+        event = {"kind": kind, "created_at": datetime.fromtimestamp(
+            time.time(), timezone.utc).isoformat(),
+            "previous_hash": self.events[-1]["hash"] if self.events else None,
+            **payload}
+        event["hash"] = self._hash(event)
+        event["id"] = event["hash"][:16]
+        event["hash"] = self._hash({k: v for k, v in event.items() if k != "hash"})
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(event, sort_keys=True) + "\n")
+        self.events.append(event)
+        return event
+
+    def _find(self, event_id: str, kind: str) -> dict:
+        event = next((e for e in self.events if e["id"] == event_id
+                      and e["kind"] == kind), None)
+        if event is None:
+            raise ValueError(f"unknown {kind}: {event_id}")
+        return event
+
+    def add_evidence(self, claim: str, source_id: str, observed_at: str,
+                     known_at: str, basis: str, fields: dict | None = None) -> dict:
+        if not claim or not source_id or basis not in self.EVIDENCE_BASIS:
+            raise ValueError("evidence needs a claim, source, and valid basis")
+        self._dates(observed_at, known_at)
+        for entry in (fields or {}).values():
+            if not all(k in entry for k in ("value", "basis", "known_at",
+                                             "source_id")):
+                raise ValueError("each evidence field needs provenance")
+            if entry["basis"] not in self.EVIDENCE_BASIS or not entry["source_id"]:
+                raise ValueError("invalid field provenance")
+            self._dates(observed_at, entry["known_at"])
+        return self._append("evidence", claim=claim, source_id=source_id,
+                            observed_at=observed_at, known_at=known_at,
+                            basis=basis, fields=fields or {})
+
+    def draft_experiment(self, hypothesis: str, metric: str,
+                         predicted_value: float, cost_cap: float,
+                         stop_rule: str, alternatives: list,
+                         evidence_ids: list) -> dict:
+        if (not hypothesis or not metric or not stop_rule or not alternatives
+                or not evidence_ids or not 0 <= predicted_value <= 1
+                or cost_cap < 0):
+            raise ValueError("experiment needs a metric, evidence and bounded plan")
+        evidence = [self._find(e, "evidence") for e in evidence_ids]
+        if not any(e["basis"] in ("observed", "reported_by_source")
+                   for e in evidence):
+            raise ValueError("simulated evidence cannot be the sole basis")
+        return self._append("proposal", hypothesis=hypothesis, metric=metric,
+                            predicted_value=predicted_value, cost_cap=cost_cap,
+                            stop_rule=stop_rule, alternatives=alternatives,
+                            evidence_ids=evidence_ids, basis="draft")
+
+    def review_experiment(self, proposal_id: str, reviewer: str,
+                          approve: bool, approved_budget: float = 0.0) -> dict:
+        proposal = self._find(proposal_id, "proposal")
+        if (not reviewer or not isinstance(approve, bool)
+                or approved_budget < 0 or approved_budget > proposal["cost_cap"]
+                or (not approve and approved_budget != 0)
+                or any(e["kind"] == "review" and e["proposal_id"] == proposal_id
+                       for e in self.events)):
+            raise ValueError("review requires an operator and a valid budget")
+        return self._append("review", proposal_id=proposal_id, reviewer=reviewer,
+                            approved=approve, approved_budget=approved_budget,
+                            basis="operator_input")
+
+    def record_result(self, proposal_id: str, metric_value: float,
+                      source_id: str, observed_at: str, known_at: str) -> dict:
+        proposal = self._find(proposal_id, "proposal")
+        reviews = [e for e in self.events if e["kind"] == "review"
+                   and e["proposal_id"] == proposal_id and e["approved"]]
+        self._dates(observed_at, known_at)
+        if (not reviews or not source_id or not 0 <= metric_value <= 1
+                or date.fromisoformat(observed_at) < date.fromisoformat(
+                    proposal["created_at"][:10])
+                or any(e["kind"] == "result" and e["proposal_id"] == proposal_id
+                       for e in self.events)):
+            raise ValueError("result requires prior approval and new dated evidence")
+        return self._append("result", proposal_id=proposal_id,
+                            metric=proposal["metric"], metric_value=metric_value,
+                            observed_at=observed_at, known_at=known_at,
+                            source_id=source_id, basis="reported_by_source")
+
+    def draft_artifact(self, proposal_id: str, kind: str,
+                       content: str, request_id: str) -> dict:
+        self._find(proposal_id, "proposal")
+        if (kind not in {"product_spec", "outreach", "crm_note",
+                         "finance_plan", "support_reply"}
+                or not content or not request_id):
+            raise ValueError("artifact needs a supported type, text and request id")
+        prior = next((e for e in self.events if e["kind"] == "artifact"
+                      and e["request_id"] == request_id), None)
+        if prior:
+            if (prior["proposal_id"], prior["artifact_type"], prior["content"]) != (
+                    proposal_id, kind, content):
+                raise ValueError("idempotency key already used for another draft")
+            return prior
+        return self._append("artifact", proposal_id=proposal_id,
+                            artifact_type=kind, content=content,
+                            request_id=request_id, basis="draft",
+                            external_actions=0)
+
+    def review_artifact(self, artifact_id: str, reviewer: str,
+                        approve: bool) -> dict:
+        self._find(artifact_id, "artifact")
+        if (not reviewer or not isinstance(approve, bool)
+                or any(e["kind"] == "artifact_review"
+                       and e["artifact_id"] == artifact_id for e in self.events)):
+            raise ValueError("artifact needs one explicit operator review")
+        return self._append("artifact_review", artifact_id=artifact_id,
+                            reviewer=reviewer, approved=approve,
+                            basis="operator_input", external_actions=0)
+
+    def decision_brief(self, proposal_id: str, cash: float | None = None,
+                       monthly_burn: float | None = None,
+                       simulated: dict | None = None) -> dict:
+        """Operator-facing brief. `simulated` may carry the sandbox's
+        world-model output (certificate dict or scenario list) -- it is
+        REQUIRED to carry basis="simulated" and ground_truth=False or the
+        brief refuses it. The venture log and the model live in separate
+        modules by design; this is the one seam where simulated evidence
+        is allowed in, explicitly labeled."""
+        proposal = self._find(proposal_id, "proposal")
+        if cash is not None and cash < 0:
+            raise ValueError("cash must not be negative")
+        if monthly_burn is not None and monthly_burn < 0:
+            raise ValueError("monthly burn must not be negative")
+        sim_scen, unc = [], None
+        if simulated is not None:
+            if (simulated.get("basis") != "simulated"
+                    or simulated.get("ground_truth", True)):
+                raise ValueError(
+                    "simulated payload must carry simulated provenance")
+            sim_scen = [simulated]
+            unc = simulated.get("uncertainty")
+        evidence = [self._find(e, "evidence") for e in proposal["evidence_ids"]]
+        runway = (cash / monthly_burn if cash is not None
+                  and monthly_burn is not None and monthly_burn > 0 else None)
+        return {"venture_id": self.venture_id,
+                "business_type": self.business_type,
+                "proposal_id": proposal_id, "hypothesis": proposal["hypothesis"],
+                "metric": proposal["metric"],
+                "predicted_value": proposal["predicted_value"],
+                "cost_cap": proposal["cost_cap"], "runway_months": runway,
+                "alternatives": proposal["alternatives"],
+                "stop_rule": proposal["stop_rule"],
+                "evidence": [{"id": e["id"], "claim": e["claim"],
+                              "source_id": e["source_id"],
+                              "known_at": e["known_at"], "basis": e["basis"]}
+                             for e in evidence],
+                "uncertainty": unc, "simulated_scenarios": sim_scen,
+                "basis": "draft", "ground_truth": False,
+                "needs_operator_approval": True,
+                "external_actions": 0}
+
+    def report(self) -> dict:
+        proposals = [e for e in self.events if e["kind"] == "proposal"]
+        results = {e["proposal_id"]: e for e in self.events
+                   if e["kind"] == "result"}
+        return {"venture_id": self.venture_id,
+                "business_type": self.business_type,
+                "experiments_drafted": len(proposals),
+                "experiments_with_results": len(results),
+                "prediction_errors": {
+                    p["id"]: round(results[p["id"]]["metric_value"]
+                                   - p["predicted_value"], 6)
+                    for p in proposals if p["id"] in results},
+                "basis": "mixed", "external_actions": 0}

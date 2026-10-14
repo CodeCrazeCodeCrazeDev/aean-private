@@ -1,0 +1,91 @@
+---
+description: "AEAN: build an evidence-grounded AI entrepreneur, not just a simulator"
+trigger: always_on
+---
+
+# AEAN — direction for Devin
+
+This file is the owner's product and engineering brief. When asked to advance AEAN, work from the **first unmet acceptance gate below** rather than adding another model component by default. Read the code and `README.md` before changing anything. Treat this as a direction, not permission to take real-world business actions.
+
+## North star
+
+Build an AI entrepreneur that can perform the *workflows* of a human founder: find a problem, learn from customers, choose a market, design an offer, build and ship a product, acquire and support customers, manage cash and operations, hire/delegate, negotiate, adapt strategy, and eventually wind down or sell. It must keep evidence and accounts, reason under uncertainty, coordinate tools and people, and learn from outcomes. Start with **one narrow, testable business type** (e.g. a small B2B software/service business), one market, and one operator-approved project. Do not claim it can run every business or replace qualified people.
+
+The main unit of progress is not parameters, agent count, plausible prose, or simulated revenue. It is **a useful, verifiable founder decision or completed authorized workflow with a measured real outcome**. The system is an operator-controlled co-founder before it can earn more autonomy.
+
+## How I would build it
+
+1. **Business operating system first:** typed venture/market/customer/competitor/finance/experiment records, dated evidence with source and `known_at`, task queue, ledger, tool permissions, review gates, and outcome tracking. Build this around a single venture. A chat response alone is not a decision system.
+2. **Founder loop:** observe and retrieve evidence -> update beliefs -> propose options -> costed experiments -> simulate multiple short futures -> estimate uncertainty and downside -> choose/defer -> request approval -> execute via bounded tools -> log receipts and realized results -> compare with predictions -> revise. Never train on a simulated result as if observed.
+3. **World model as a decision aid:** use AEAN's economy, citizens, world state, causal proposals, model ensemble, planner, and sandbox for *hypotheses*. Train on temporally valid evidence, calibrate against held-out outcomes, and default to shallow model rollouts while deeper rollouts are unreliable. A declared causal edge or a `do()` call on an unvalidated model is not causal proof. A model ensemble with shared backbone is not independent evidence.
+4. **Adaptive tool-using operator:** domain workflows need tools (research, code/build/deploy, CRM, analytics, finance, support, scheduling). Begin with read-only or draft-only adapters. Implement idempotency, scoped credentials, dry runs, audit trails, retries, monitoring and rollback where possible. No real external side effects without action-specific operator approval.
+5. **Layered autonomy:** L0 research/analysis; L1 drafts and recommendations; L2 sandboxed execution; L3 approved bounded operations with budgets and guardrails; L4 broader autonomy only after independently measured performance, consent and operational safeguards. Track level *per action class*, not one global "autonomous" switch.
+
+### Founder capabilities, in business order
+
+| Workflow | First concrete deliverable | What proves it works |
+| --- | --- | --- |
+| Opportunity discovery | evidence-backed customer/problem brief and competitor map | sources are current, identifiable and checked by a human |
+| Customer discovery | interview plan, consent-aware notes, coded pains/objections | real interviews logged; no invented quotes or claimed conversations |
+| Validation | falsifiable offer, landing page/draft outreach, experiment budget and stop rule | genuine responses and conversion against a precommitted baseline |
+| Strategy | segment/positioning/pricing options; explicit assumptions and counterfactuals | blind/forward comparison of predicted vs realized results |
+| Product | spec -> tests -> prototype -> deploy proposal -> support loop | users can complete target job; incidents/defects logged |
+| Growth and sales | approved campaigns, lead qualification, pipeline, customer service | verified funnel metrics, retention and complaints, not simulated sales |
+| Finance and survival | cash ledger, runway, unit economics, spend gates, financing options | reconciles to actual statements; no simulated money in balances |
+| Operations and people | task delegation, vendor reviews, hiring plans, risk register | approvals, owners, deadlines and outcome receipts |
+| Governance | contract/tax/privacy/compliance escalation and shutdown protocol | qualified human review; documented decisions and reversibility |
+
+## Current repository: reuse it, do not overclaim it
+
+- `aean/model.py`, `planner.py`, `worldsim.py`, `sandbox.py`, `worldsystem.py`: working toy architecture and inference interfaces. `env/economy.py`, `population.py`, `agent_model.py`: synthetic economy and lightweight citizens/cohorts, **not** billions of LLM-powered people or a validated society.
+- `training/wm_pretrain.py`, `pipeline.py`, `eval/harness.py`, `eval/tier3.py`: training and evaluation scaffolds. A prior toy run reported approximately +0.18 one-step action-ranking Spearman and near-zero/negative deeper rankings; a later tiny-versus-mid run reported -0.058 versus 0.000 field-ranking Spearman on a small shared corpus. These are noisy, incompatible experiments; neither demonstrates reliable entrepreneurial judgment or benefits from scale. Reproduce with seeds, held-out sectors and uncertainty intervals before claiming progress.
+- `env/edgar.py` and `data/edgar_corpus.jsonl`: historical **public-company filings**, not observed startup decision/action trajectories. The importer infers actions and approximates burn, leaves missing fields zero-filled, selects XBRL facts without a full as-of filing protocol, and labels stale filings as dead. Do not use those inferred labels or death status as ground truth. `eval/tier3.py`'s EDGAR valuation multiple is a proxy, not market valuation; latest filings cannot substitute for the decision's exact 6/12/24-month as-of horizon. Validate source, dates, fiscal periods and survival externally.
+- Existing `WorldSystem.step()` predicts WAIT even when a different action is executed, corrupting prediction-error attribution. `sandbox_decide()` currently simulates each candidate twice and indexes candidates by action type (colliding when parameter variants share a type). Fix these before interpreting certificates. The decision certificate clearing a gate does **not** grant permission to spend, contact people or deploy.
+- Tests passing and `scripts/device_audit.py` reporting zero potential violations only verify limited code paths/static patterns; they do not prove real-world validity or CUDA correctness. Check actual GPU hardware before making GPU claims. See README for runnable commands and limitations; verify them instead of quoting stale counts.
+
+## Roadmap: take the earliest unmet gate
+
+### Gate 0 — make the evidence and decision loop trustworthy
+
+- Fix duplicate simulation/candidate identity in `sandbox.py`; test same action with different params, budgeted number of calls, seeded counterfactual fairness and conservative defer.
+- Log predictions for the **actual proposed/executed action** before taking it; pair with the subsequent observation after execution. Test attribution and no-real-action path in `worldsystem.py`.
+- Repair SEC ingestion: separate balance-sheet instants from quarterly duration facts; deduplicate amended filings by filing/availability date; distinguish absent fact from zero; preserve raw units, accession, period end and `filed_at`; never equate missing filings with bankruptcy; do not call inferred cash increases observed raises.
+- Make Tier-3 scoring append-only, reproducible across process reloads and contingent on evidence available at each exact forward horizon. Human-confirmed outcomes separately from proxy values. Add negative tests for future leakage and stale data.
+- **Exit gate:** tests fail on these bugs before fixes, pass after; a decision-to-outcome audit trail can be replayed and every field says observed/inferred/simulated/proxy/missing with timestamps.
+
+### Gate 1 — one venture and one full founder workflow
+
+- Choose the first sector/problem **with the operator**. Create a venture workspace holding hypotheses, evidence, cash assumptions, experiments, contacts (only with consent), product tasks and decisions.
+- Deliver one vertical slice: sourced market brief -> explicit assumption -> proposed low-cost customer discovery experiment -> operator review -> recorded real result -> updated belief -> next recommendation. Make draft-only the default.
+- Define an operator-friendly report: recommendation, alternatives, cash cost/runway effect, evidence links and `known_at`, simulated scenarios with explicit assumptions, epistemic/aleatoric *estimates*, failure modes, what would change the decision, permissions needed, and stop/rollback conditions.
+- **Exit gate:** an operator can trace a recommendation to real sources, correct a mistaken assumption, decline execution, and later compare a preregistered prediction to a real observation.
+
+### Gate 2 — product, distribution and operations tools
+
+- Add typed, least-privilege adapters for product tasks, analytics, CRM, customer support and finance (only where the operator has selected a provider). Draft and sandbox first; external communications, deploys, data mutations, contracts, hiring, purchases and financial actions require explicit approval for each scoped action.
+- Track acquisition -> activation -> retention -> revenue/costs -> runway as separate observed metrics. Protect personal/customer data, obey source licenses and retention rules, and require qualified review for legal, tax, employment and regulated claims.
+- **Exit gate:** one approved campaign/product experiment has a budget cap, receipts, real outcomes, automated stop rule and operator-visible audit trail.
+
+### Gate 3 — train/calibrate planning for decisions
+
+- Build time-safe venture event/action/outcome datasets with consent/license/source IDs; keep inferred actions and public-company proxies out of supervised labels unless evaluated explicitly as noisy proxy tasks. Prevent leakage across companies, time, amendments and generated futures.
+- Compare rules and human/expert baselines, shallow learned WM, deeper search, ensemble and no-planning ablations on held-out sim, history and prospective decisions; report survival, regret, runway violations, action-ranking Spearman by horizon, Brier/calibration, tail loss, defer rate, latency and cost, with intervals and preregistered splits. Fix known PUCT and stochastic transition issues before treating it as sound search.
+- Train reward, transitions, agents and uncertainty jointly only if calibration improves; use counterfactual simulation for prioritization **not** proof of causal benefit. Keep best validated checkpoint immutable until a candidate beats it on held-out and forward gates.
+- **Exit gate:** observed improvements over simple baselines and reliable defer under shift; no deployment merely because model loss improved.
+
+### Gate 4 — expand cautiously
+
+- Add more business models/markets and higher-fidelity stakeholder agents *after* validating the first venture. Use cohorts/surrogates for population-scale dynamics, high-fidelity agents only at decision boundaries; measure error against real market data. Never advertise simulated-agent count as real-world scale or human equivalence.
+- Allow wider autonomy only where forward-tested outcomes and permissions warrant it; audit irreversible decisions and maintain an operator takeover path. Actual 3B training, CUDA benchmarking and long-horizon Tier-3 scores require compute/hardware/calendar evidence.
+
+## Non-negotiable operating rules for Devin
+
+- Prioritize a working, small founder workflow over adding another huge model, feature checklist, or architecture diagram. Implement one gate at a time: reproduce, test, fix, measure, report. Keep a list of missing external inputs and ask the operator for sector, access, budget and permissions where necessary.
+- Keep `observed`, `reported_by_source`, `inferred`, `simulated`, `counterfactual`, `proxy`, `missing` distinct at field/record level. Record acquisition time, observation period and source ID. Never turn a simulation, model uncertainty score, SEC proxy or generated customer conversation into a fact. Disclose non-identifiability and confounding.
+- Uncertainty numbers must be *calibrated empirically*. If out-of-distribution, uncalibrated or conflicted, defer and request information/human review; do not let more imagined futures create false confidence. Constrain compute by decision stakes and validated fidelity.
+- External actions require explicit operator authorization **even if** a model/sandbox says commit: no sending messages, using live customer data, changing production services, signing contracts, hiring/firing, making payments or placing trades on the system's own initiative. Respect privacy, rate limits and source terms; no secrets in artifacts.
+- For each milestone report: code changed, tests run, measured results with baselines and data provenance, what remains unproven, and a recommended next gate. Do not mark external-data, hardware, customer traction or calendar-outcome gates complete without evidence.
+
+## How to use this file
+
+This is a Devin project rule and is read automatically for work in the AEAN repository. To start a new session, ask: **"Follow `.devin/rules/ai-entrepreneur-direction.md`. Start at the first unmet gate; show a short plan, then implement and verify the smallest complete slice."** If the task is design-only, produce a plan and wait for approval before implementation. Business operations always require separate, action-specific approval.

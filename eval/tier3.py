@@ -1,0 +1,210 @@
+"""Tier 3: forward-tested paper decisions -- the product claim.
+
+The protocol: the advisor issues a *dated, signed* decision record before
+outcomes are knowable; the ledger scores it at 6/12/24 months against
+realized data entered later. Nothing is retroactive -- the append-only
+record is what makes the claim honest.
+
+  log_decision()   -- advisor output + context + confidence -> ledger
+  record_outcome() -- realized metrics for a logged decision
+  score_due()      -- decisions past a scoring horizon -> scores
+"""
+
+import calendar
+import hashlib
+import json
+import time
+from datetime import date, datetime, timedelta, timezone
+
+HORIZONS_MONTHS = (6, 12, 24)
+
+
+def _hash(obj: dict) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()
+                          ).hexdigest()[:16]
+
+
+def _horizon_date(ts: float, months: int) -> date:
+    start = datetime.fromtimestamp(ts, timezone.utc).date()
+    year, month = divmod(start.year * 12 + start.month - 1 + months, 12)
+    return date(year, month + 1,
+                min(start.day, calendar.monthrange(year, month + 1)[1]))
+
+
+class DecisionLedger:
+    """Append-only JSONL ledger of paper decisions and their outcomes."""
+
+    def __init__(self, path: str = "ledger.jsonl"):
+        self.path = path
+        try:
+            with open(path, encoding="utf-8") as f:
+                self.records = [json.loads(l) for l in f if l.strip()]
+        except FileNotFoundError:
+            self.records = []
+
+    def _append(self, rec: dict):
+        self.records.append(rec)
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+
+    def log_decision(self, context: dict, decision: dict,
+                     confidence: float, beliefs: dict,
+                     escalate: bool) -> str:
+        """Freeze a decision: id + timestamp + content hash. Returns id."""
+        ts = time.time()
+        rec = {"type": "decision",
+               "id": _hash({"c": context, "d": decision, "t": ts}),
+               "ts": ts,
+               "context": context, "decision": decision,
+               "confidence": confidence, "beliefs": beliefs,
+               "escalated": escalate,
+               "scores": {str(h): None for h in HORIZONS_MONTHS}}
+        self._append(rec)
+        return rec["id"]
+
+    def record_outcome(self, decision_id: str, month: int,
+                       metrics: dict) -> bool:
+        """Attach dated evidence at a scoring horizon; proxies can be
+        stored but cannot satisfy the forward-test score gate."""
+        decision = next((r for r in self.records if r.get("id") == decision_id
+                         and r.get("type") == "decision"), None)
+        if decision is None or month not in HORIZONS_MONTHS:
+            return False
+        try:
+            period = date.fromisoformat(metrics["as_of"])
+            known = date.fromisoformat(metrics["known_at"])
+        except (KeyError, TypeError, ValueError):
+            return False
+        due = _horizon_date(decision["ts"], month)
+        today = datetime.fromtimestamp(time.time(), timezone.utc).date()
+        if (period < due or period > due + timedelta(days=45)
+                or known < period or known > today
+                or not metrics.get("source")
+                or metrics.get("basis") not in ("observed", "proxy")):
+            return False
+        if any(o["month"] == month and o["metrics"] == metrics
+               for o in self._outcomes(decision_id)):
+            return False
+        self._append({"type": "outcome", "decision_id": decision_id,
+                      "month": month, "metrics": metrics,
+                      "ts": time.time()})
+        return True
+
+    def _outcomes(self, decision_id: str) -> list:
+        return [r for r in self.records
+                if r.get("type") == "outcome"
+                and r["decision_id"] == decision_id]
+
+    def score(self, decision: dict, outcome_metrics: dict) -> float:
+        """Score a decision at one horizon: value created vs a declared
+        'do nothing' baseline, weighted by the log-scored confidence so
+        calibration counts, not just accuracy."""
+        delta_v = (outcome_metrics.get("valuation", 0.0)
+                   - decision.get("baseline_valuation", 0.0))
+        survived = float(not outcome_metrics.get("died", False))
+        conf = min(1.0, max(0.05, decision.get("confidence", 0.5)))
+        return (delta_v * survived) * conf
+
+    def score_due(self, now_months: float | None = None) -> dict:
+        """Append immutable scores only for confirmed, dated evidence at
+        each elapsed calendar horizon; never score synthetic proxies."""
+        if now_months is not None:
+            raise ValueError("calendar maturity cannot be overridden")
+        scored, pending = [], 0
+        today = datetime.fromtimestamp(time.time(), timezone.utc).date()
+        for d in [r for r in self.records if r.get("type") == "decision"]:
+            got = False
+            for h in HORIZONS_MONTHS:
+                if any(r.get("type") == "score" and r["decision_id"] == d["id"]
+                       and r["month"] == h for r in self.records):
+                    continue
+                if today < _horizon_date(d["ts"], h):
+                    continue
+                valid = [o for o in self._outcomes(d["id"])
+                         if o["month"] == h
+                         and o["metrics"].get("basis") == "observed"
+                         and o["metrics"].get("confirmed") is True
+                         and isinstance(o["metrics"].get("valuation"),
+                                        (float, int))
+                         and type(o["metrics"].get("died")) is bool
+                         and o["metrics"].get("known_at")]
+                if not valid or not isinstance(
+                        d["decision"].get("baseline_valuation"), (float, int)):
+                    continue
+                outcome = min(valid, key=lambda o: o["metrics"]["known_at"])
+                self._append({"type": "score", "decision_id": d["id"],
+                              "month": h, "outcome_ts": outcome["ts"],
+                              "value": self.score(
+                                  {**d["decision"],
+                                   "confidence": d["confidence"]},
+                                  outcome["metrics"]), "ts": time.time()})
+                got = True
+            if got:
+                scored.append(d["id"])
+            if any(not any(r.get("type") == "score"
+                           and r["decision_id"] == d["id"] and r["month"] == h
+                           for r in self.records) for h in HORIZONS_MONTHS):
+                pending += 1
+        return {"newly_scored": scored, "still_pending": pending}
+
+    def auto_outcome_from_edgar(self, decision_id: str, ticker: str,
+                                valuation_multiple: float = 4.0) -> bool:
+        """Store an EDGAR valuation proxy only at a dated horizon; never
+        score a model-derived valuation as a realized business outcome."""
+        from env.edgar import fetch_trajectory
+        decision = next((r for r in self.records if r.get("id") == decision_id
+                         and r.get("type") == "decision"), None)
+        if decision is None:
+            return False
+        rec = fetch_trajectory(ticker)
+        if rec is None:
+            return False
+        today = datetime.fromtimestamp(time.time(), timezone.utc).date()
+        recorded = False
+        for h in HORIZONS_MONTHS:
+            due = _horizon_date(decision["ts"], h)
+            if today < due:
+                continue
+            eligible = [m for m in rec["months"]
+                        if due <= date.fromisoformat(m["date"])
+                        <= due + timedelta(days=45)
+                        and m.get("known_at")
+                        and date.fromisoformat(m["known_at"]) <= today]
+            if not eligible:
+                continue
+            m = min(eligible, key=lambda x: x["date"])
+            metrics = {"cash": m["cash"], "revenue": m["revenue"],
+                       "valuation_proxy": (m["cash"] + m["revenue"] * 12
+                                           * valuation_multiple
+                                           if m["revenue"] is not None
+                                           else None),
+                       "died": None, "as_of": m["date"],
+                       "known_at": m["known_at"], "basis": "proxy",
+                       "confirmed": False, "source": "sec-edgar"}
+            recorded |= self.record_outcome(decision_id, h, metrics)
+        return recorded
+
+    def report(self) -> dict:
+        ds = [r for r in self.records if r.get("type") == "decision"]
+        by_h = {str(h): [r["value"] for r in self.records
+                         if r.get("type") == "score" and r["month"] == h]
+                for h in HORIZONS_MONTHS}
+        return {"decisions": len(ds),
+                "scored": {h: {"n": len(v),
+                               "mean": sum(v) / len(v) if v else None}
+                           for h, v in by_h.items()},
+                "escalation_rate": (sum(1 for d in ds if d["escalated"])
+                                    / max(len(ds), 1))}
+
+
+if __name__ == "__main__":
+    import os, tempfile
+    p = os.path.join(tempfile.mkdtemp(), "ledger.jsonl")
+    led = DecisionLedger(p)
+    did = led.log_decision(
+        context={"company": "acme", "month": 3, "cash": 1.2},
+        decision={"action": "raise", "params": [0.4], "baseline_valuation": 0.5},
+        confidence=0.7, beliefs={"market_size": [0.6, 0.2]}, escalate=False)
+    print("decision_id:", did)
+    print("score_due:", led.score_due())
+    print("report:", led.report())
