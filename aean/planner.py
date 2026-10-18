@@ -353,7 +353,7 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
               gamma: float = 0.95,
               escalate_uncertainty: float = 1.5,
               escalate_margin: float = 0.02,
-              step_fn=wm_step) -> PlanResult:
+              step_fn=None) -> PlanResult:
     """AlphaZero/MuZero-style PUCT tree search inside the world model.
 
     Unlike flat-UCB mcts_plan (arms scored independently at the root),
@@ -368,6 +368,8 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     """
     if not candidates or n_sims < 1 or depth < 1:
         raise ValueError("PUCT needs candidates, simulations and depth")
+    if step_fn is None:
+        step_fn = wm_step
     obs = obs.to(_dev(model))
     with torch.no_grad():
         root_out = model(obs)
