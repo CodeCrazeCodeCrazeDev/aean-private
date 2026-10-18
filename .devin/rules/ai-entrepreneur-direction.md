@@ -86,6 +86,60 @@ The main unit of progress is not parameters, agent count, plausible prose, or si
 - External actions require explicit operator authorization **even if** a model/sandbox says commit: no sending messages, using live customer data, changing production services, signing contracts, hiring/firing, making payments or placing trades on the system's own initiative. Respect privacy, rate limits and source terms; no secrets in artifacts.
 - For each milestone report: code changed, tests run, measured results with baselines and data provenance, what remains unproven, and a recommended next gate. Do not mark external-data, hardware, customer traction or calendar-outcome gates complete without evidence.
 
+## Phase 2 direction — derived from measurement (Oct 2026)
+
+This section supersedes "add another component" thinking. It records what the repository has **measured** and the predeclared experiments that decide what gets built. Read `README.md` §"Baseline bakeoff" for the numbers; reproduce before extending.
+
+### Thesis (derived, falsifiable)
+
+The smallest value-producing system is a **deterministic operator** (append-only evidence ledger with provenance + `known_at`, preregistered experiments, budget gates, a few rules) around a **statistical belief state** (persistence + per-field EWMA/ridge delta). Learned neural computation is currently justified for exactly one measured sub-problem — **ranking actions against adaptive competitors** — and *not* for state forecasting. A new foundation model is not required for the first value-producing system; scale has an evidence gate, not a roadmap slot.
+
+### Evidence labels — use them in every report
+
+`[MEASURED]` run in this workspace, reproducible · `[REPO]` verified by reading code/data · `[USER]` user-reported · `[EST]` unmeasured estimate · `[NOT RUN]` proposed. Never present planned metrics as observed.
+
+### What has been measured (do not re-derive; re-run if in doubt)
+
+- **Closed-loop (4 seeds × 4 paired worlds, horizon 20):** PUCT beats rules only under ToM competitors (0.75±0.14 vs 0.31±0.16, ≥ rules on 4/4 seeds). In-distribution tie (0.50). Under citizen demand PUCT 0.06 vs rules 0.38. `env_oracle` 0.94–1.00 everywhere → headroom exists and is uncaptured.
+- **Forecast isolation (`scripts/forecast_baselines.py`, identical held-out histories):** 1-step mean bin miss — persistence 0.08–0.14, ridge 0.10–0.20, neural WM 0.30–0.49. Neural wins 1/19 fields (emergent `churn` under citizens) and misses the deterministic `month` counter >90%. **PUCT's ToM advantage is not from state prediction.**
+- **Uncertainty head:** regime-aware (0.29 vs 0.85) but lagging (~5 steps); gating PUCT on it changed nothing. Gate-3 "defer under shift" is NOT met.
+- **Machine (Yoga 11e, m3-7Y30, 8.47 GB, no CUDA):** tiny model 2.15 M params, forward 104 ms, 1 epoch/107 pairs 8.9 s at 436 MB peak RSS. 3 B training infeasible locally by ≥6× `[EST]`. Co-tenant processes slowed identical work 2–20×; log co-tenancy with every benchmark.
+- **Real loop:** `reply-time` venture, 3 real evidence items, preregistered 0.55 = realized 0.55 (n=20 public reviews — weak tier), hash-chained, zero external actions. Gate 1 exit still needs operator-sent outreach (`data/ventures/reply-time-outreach-drafts.md`).
+
+### Predeclared experiments (run in this order; each can delete a component)
+
+| ID | Experiment | Decides |
+|---|---|---|
+| **E1** | PUCT with **persistence(+ridge) transition** and the existing reward/value heads, all 4 tables, 4 seeds, same protocol as `baseline_bakeoff.py` | whether the neural world model contributes anything beyond its heads |
+| E2 | residual-CUSUM shift gate vs the uncertainty head, same seeds | whether non-neural shift detection beats the lagging head |
+| E3 | 120k-param GRU ranker vs MLP-on-last-3-steps vs current 2.15 M model, E1 protocol | whether recurrence or width matters |
+| E4 | analytic VoI experiment-chooser vs random choice | whether VoI earns its code |
+
+Protocol invariants: paired worlds, ≥4 independent training seeds, hold the controller/planner interface fixed when testing estimators, `shifted_both` stays held out of training, primary metric = paired survival with P(cash<0) as the downside bound, minimum worthwhile improvement = +0.15 survival with 95% interval excluding 0, Holm correction across the policy family, ≤2 CPU-hours per experiment logged, report failures and inconclusive results.
+
+### Decision rules
+
+- **Advance** (admit the learned ranker into the operator): E1 keeps the ToM edge **and** PUCT-over-persistence ≥ rules under citizens.
+- **Simplify**: PUCT-over-persistence ≥ PUCT-over-neural everywhere → delete the neural transition, keep r/V heads only.
+- **Revise**: E1 loses the ToM edge → the neural transition matters despite poor 1-step accuracy; pursue the 120k GRU spec (README/proposal §6) via E3.
+- **Stop the learned-core line**: nothing learned beats rules by ≥0.15 survival in any regime after E1–E3, or no real dated decision rows exist after 3 months of operator use.
+- **Entry gate for any larger model**: ≥500 real dated decisions with outcomes across ≥20 ventures, time-split, **and** the small module's held-out proper score plateaued across 3 seeds with more data not helping.
+
+### Build order (dependency-ordered)
+
+1. `operator/`: migrate `aean/memory.py` JSONL ledger to SQLite (append-only, hash chain, basis, `known_at`, idempotency keys, budget counters, permission table). Keep JSONL readable for the existing `reply-time` record.
+2. `belief/`: persistence + per-field EWMA + ridge delta; residual CUSUM; typed `BeliefSummary`.
+3. E1 (reuse `eval/baselines.py` — add a `puct_persist` policy; do not alter the simulator to favor it).
+4. E2, then E3 only if E1 says "Revise".
+5. Real-venture outreach outcomes logged as `observed` evidence; preregister the aggregate prediction **before** replies arrive.
+
+Never: modify environment dynamics inside an experiment branch, train anything >10 min without a logged budget, call simulated payloads facts, send messages/spend money/deploy on the system's initiative.
+
 ## How to use this file
 
-This is a Devin project rule and is read automatically for work in the AEAN repository. To start a new session, ask: **"Follow `.devin/rules/ai-entrepreneur-direction.md`. Start at the first unmet gate; show a short plan, then implement and verify the smallest complete slice."** If the task is design-only, produce a plan and wait for approval before implementation. Business operations always require separate, action-specific approval.
+This is a Devin project rule and is read automatically for work in the AEAN repository.
+
+- **Phase 2 (current):** ask **"Follow `.devin/rules/ai-entrepreneur-direction.md` Phase 2. Reproduce the relevant measured number first, then run the next predeclared experiment (E1 → E2 → E3 → E4) or the next build-order step, apply the decision rules, and report with evidence labels."**
+- **Gate work:** ask **"Follow `.devin/rules/ai-entrepreneur-direction.md`. Start at the first unmet gate; show a short plan, then implement and verify the smallest complete slice."**
+
+If the task is design-only, produce a plan and wait for approval before implementation. Business operations always require separate, action-specific approval.
