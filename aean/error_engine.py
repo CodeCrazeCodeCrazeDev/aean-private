@@ -82,11 +82,13 @@ class ErrorEngine:
         """Compare the logged prediction to what happened. Returns a
         typed error report; updates calibration + novelty state."""
         from env.economy import BINS_PER_FIELD
+        nf = min(len(FIELD_SCHEMA), realized_tokens.shape[1],
+                 len(rec.pred_bins))   # tolerate shorter/legacy records
         real_bins = [(realized_tokens[0, f].item() - f * BINS_PER_FIELD)
-                     for f in range(len(FIELD_SCHEMA))]
+                     for f in range(nf)]
         rec.realized_bins = real_bins
         errors, typed = {}, {}
-        for f, (grp, name, ts, sc) in enumerate(FIELD_SCHEMA):
+        for f, (grp, name, ts, sc) in enumerate(FIELD_SCHEMA[:nf]):
             err = abs(rec.pred_bins[f] - real_bins[f])
             errors[name] = err
             typed[name] = FIELD_ERROR_TYPE[f]

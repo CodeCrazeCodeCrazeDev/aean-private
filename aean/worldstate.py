@@ -40,6 +40,10 @@ FIELD_SCHEMA = [
     ("global",  "regime",          "slow", 2.0),
     ("market",  "competitor_price","meso", 3.0),
     ("market",  "share",           "meso", 1.0),
+    # citizen-mode observables (zero under the aggregate market path)
+    ("market",  "subscribed_frac", "fast", 1.0),
+    ("market",  "subscriber_sat",  "meso", 1.0),
+    ("market",  "at_risk_frac",    "fast", 1.0),
 ]
 
 # hand-specified causal skeleton over fields (child <- parents).
@@ -63,6 +67,12 @@ CAUSAL_EDGES = [
     ("regime",     "cash"),        # macro -> fundraising
     ("competitor_price", "share"),
     ("month",      "team"),        # tenure effects
+    # citizen-mode chains (inert under the aggregate market path)
+    ("product_quality", "subscriber_sat"),
+    ("price",           "at_risk_frac"),
+    ("subscriber_sat",  "at_risk_frac"),
+    ("at_risk_frac",    "churn"),
+    ("subscribed_frac", "customers"),
 ]
 
 FIELD_BY_NAME = {name: i for i, (_, name, _, _) in enumerate(FIELD_SCHEMA)}
@@ -117,15 +127,22 @@ class WorldState:
                         ["cash", "product_quality", "team", "team_quality",
                          "reputation", "tech_debt", "revenue", "burn",
                          "price", "equity"]})
+        sub_rate, sat, at_risk = env._citizen_summary()
         market = EntityState(
             "market",
             fields={"customers": sum(env.customers),
                     "share": env._share(), "competitor_price": comp_price,
-                    "churn": s.churn},
+                    "churn": s.churn,
+                    "subscribed_frac": sub_rate,
+                    "subscriber_sat": sat,
+                    "at_risk_frac": at_risk},
             sigma={"customers": 0.0, "share": 0.0, "competitor_price": 0.0,
-                   "churn": 0.0},
+                   "churn": 0.0, "subscribed_frac": 0.0,
+                   "subscriber_sat": 0.0, "at_risk_frac": 0.0},
             provenance={k: basis for k in
-                        ["customers", "share", "competitor_price", "churn"]})
+                        ["customers", "share", "competitor_price", "churn",
+                         "subscribed_frac", "subscriber_sat",
+                         "at_risk_frac"]})
         competitors = {}
         for i, c in enumerate(env.competitors):
             f = c["firm"]
@@ -162,6 +179,8 @@ class WorldState:
             firm.fields["price"] / 3, firm.fields["equity"],
             market.fields["customers"] / 5, g["regime"] / 2,
             market.fields["competitor_price"] / 3, market.fields["share"],
+            market.fields["subscribed_frac"], market.fields["subscriber_sat"],
+            market.fields["at_risk_frac"],
         ]
         ids = [f * BINS_PER_FIELD +
                min(BINS_PER_FIELD - 1, max(0, int(v * BINS_PER_FIELD)))

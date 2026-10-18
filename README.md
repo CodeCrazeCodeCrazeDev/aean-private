@@ -200,9 +200,9 @@ three separate conditions while holding the *combination* out as the
 honest generalization test. `--seeds N` retrains and re-evals per seed;
 reported values are seed-level mean ± SE because small RL evals mislead.
 
-**Measured result (Oct 13, 2 seeds × 4 paired episodes per table, horizon
-20, mixed-dynamics WM training on 50 episodes — still small n, treat as
-directional):**
+**Measured result (Oct 18, 19-field obs, 2 seeds × 4 paired episodes per
+table, horizon 20, mixed-dynamics WM training on 50 episodes — still
+small n, treat as directional):**
 
 survival (seed-mean ± SE):
 
@@ -210,26 +210,34 @@ survival (seed-mean ± SE):
 |---|---|---|---|---|
 | random | 0.00 | 0.00 | 0.00 | 0.12 |
 | rules | 0.38±0.12 | 0.25 | 0.38±0.12 | 0.38±0.12 |
-| policy_argmax | 0.12 | 0.00 | 0.12 | 0.00 |
-| wm_greedy | 0.38 | 0.25 | 0.25 | 0.12 |
-| flat_search | **0.50** | **0.50**±0.25 | 0.12 | 0.25±0.25 |
-| puct | 0.12 | 0.12 | 0.25 | 0.00 |
+| policy_argmax | 0.12 | 0.12 | 0.00 | 0.00 |
+| wm_greedy | 0.38 | 0.25 | 0.38±0.12 | 0.38±0.12 |
+| flat_search | 0.25±0.25 | 0.25 | 0.38±0.12 | 0.38±0.12 |
+| puct | **0.62±0.37** | **0.75±0.25** | 0.00 | 0.00 |
 | env_oracle | 0.88 | **1.00** | **0.88** | **0.88** |
 
 Honest reading:
 
-- `flat_search` is the only learned policy that beats rules on survival
-  in-distribution (0.50 vs 0.38) and under ToM rivals alone (0.50 vs
-  0.25). Shallow model rollouts do buy something — small, and within
-  ±1 SE of noise at n=2 seeds.
-- Under citizen-driven demand the advantage inverts: rules (0.38) beat
-  every learned policy (≤0.25). The held-out combination confirms it —
-  learned policies lose to rules 0.38 vs ≤0.25, while the true-env
-  oracle still survives 0.88. **WM fidelity under agent-modeled demand
-  is the bottleneck**, not search depth.
-- PUCT never beats rules anywhere — deeper search inside a wrong model
-  is actively worse than shallow search. Consistent with short-rollout
-  literature: model error compounds with depth.
+- **PUCT now beats rules on survival in-distribution (0.62 vs 0.38) and
+  clearly under ToM rivals (0.75 vs 0.25)** — anticipating adaptive
+  competitors through the learned model is exactly where tree search
+  should pay, and now does. SEs are still large (n=2 seeds), but the
+  sign flipped versus the pre-fix run where PUCT scored 0.12/0.12.
+- Under citizen-driven demand the learned stack still gains nothing:
+  rules, wm_greedy and flat_search all sit at 0.38 while PUCT collapses
+  to 0.00 — deeper search through the emergent-churn model hurts more
+  than shallow planning. The true-env oracle still survives 0.88, so
+  **WM fidelity under agent-modeled demand remains the bottleneck**.
+- The dominant fix was in the *search code*, not the world model: PUCT
+  previously committed to the most-visited arm, but the PUCT prior can
+  starve the highest-value candidate of visits, so it now commits by
+  Q-mean. The other change — three founder-observable citizen aggregates
+  (`subscribed_frac`, `subscriber_sat`, `at_risk_frac`) added to the obs
+  — closed the learned-vs-rules gap under citizens from −0.13 to ~0.
+- The field-error diagnostic (`scripts/wm_field_error.py`) shows why
+  citizens remain hard: `churn` next-state miss is 0.39 under citizens
+  vs 0.01 under aggregate demand — the emergent driver is observable
+  now, but its noise is largely aleatoric at this population size.
 - Oracle headroom is real and large (+5.5 to +287 return over rules,
   biggest under ToM where anticipating rival pre-emption pays most).
 
@@ -254,16 +262,26 @@ Honest reading:
   shares never update under citizen demand. Labels now reflect mechanism.
 - Unguarded `total_score` division crashed when prices saturated; prices
   now cap at 50 (founder and competitors).
+- PUCT's commit step chose the most-visited arm rather than the
+  highest-value one — a dominant candidate could be under-visited by the
+  prior and lose. Selection is now by Q-mean; this alone moved PUCT
+  survival from 0.12 → 0.62 in-distribution.
+- The crash-resilient `.partial` file claimed to persist per table but
+  wrote per seed — a mid-seed crash lost completed tables. Now written
+  after every table (verified live: two process kills lost ≤2 policies
+  instead of everything).
 
 Reproducibility: `--save-ckpt` stores the trained weights plus the full
-run config (seeds, episodes, horizon, mixed/ablation flags) inside the
-checkpoint; `--load-ckpt` replays eval on the same weights. Results land
-in `data/bakeoff_results.json` (`run_config` + per-seed/per-table metrics
-+ aggregate) and `data/bakeoff_results.json.partial` is rewritten after
-every table so a crash can't lose the run. Deterministic seeds make
-independent reruns bit-identical (verified: repeated runs reproduced
-identical numbers). The pre-calibration run that surfaced the
-citizen-demand bug is archived at `data/bakeoff_run_prefix.log`.
+run config inside the checkpoint; `--load-ckpt` replays eval on the same
+weights; `--seed-start`/`--seeds` resume a multi-seed run from a given
+index and `--tables`/`--policies` run subsets for fill-in. Results land
+in the `--out` JSON (`run_config` + per-seed/per-table metrics +
+aggregate) with `.partial` rewritten after every table so a crash can't
+lose the run. Deterministic seeds make reruns bit-identical (verified:
+independent runs reproduced identical numbers; the 19-field run was
+assembled from partials after process kills via `scripts/merge_19f.py`).
+The pre-calibration run that surfaced the citizen-demand bug is archived
+at `data/bakeoff_run_prefix.log`.
 
 Scope discipline: even a clean PUCT win only proves the machinery works
 in this hand-built economy. Real-world validity still requires realized

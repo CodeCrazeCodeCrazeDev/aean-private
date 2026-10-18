@@ -49,11 +49,15 @@ def _sample_next(model, obs, action_idx, params, temperature, gen,
         bins = torch.multinomial(probs, 1,
                                  generator=gen).squeeze(-1)
     if multiscale:
-        prev = obs[0, :N_STATE_FIELDS] - torch.arange(
-            N_STATE_FIELDS, device=obs.device) * BINS_PER_FIELD
-        keep = torch.rand(N_STATE_FIELDS, generator=gen,
-                          device=obs.device) < FIELD_KEEP.to(obs.device)
-        bins = torch.where(keep, prev.clamp(0, BINS_PER_FIELD - 1), bins)
+        nf = min(N_STATE_FIELDS, obs.shape[1])
+        prev = obs[0, :nf] - torch.arange(
+            nf, device=obs.device) * BINS_PER_FIELD
+        keep = torch.rand(nf, generator=gen,
+                          device=obs.device) < FIELD_KEEP[:nf].to(
+                              obs.device)
+        bins[:nf] = torch.where(keep,
+                                prev.clamp(0, BINS_PER_FIELD - 1),
+                                bins[:nf])
     nxt = (torch.arange(N_STATE_FIELDS, device=obs.device)
            * BINS_PER_FIELD + bins).unsqueeze(0)
     dead = (nxt[0, 0] == 0).item()

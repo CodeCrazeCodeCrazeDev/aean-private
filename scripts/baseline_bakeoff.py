@@ -125,6 +125,9 @@ def main():
     ap.add_argument("--train-episodes", type=int, default=50)
     ap.add_argument("--sims", type=int, default=8)
     ap.add_argument("--depth", type=int, default=2)
+    ap.add_argument("--seed-start", type=int, default=0,
+                    help="first seed index (resume a partially-finished "
+                         "multi-seed run without redoing done seeds)")
     ap.add_argument("--seeds", type=int, default=1,
                     help="training seeds; results aggregate mean +/- SE")
     ap.add_argument("--eval-seed", type=int, default=100)
@@ -135,6 +138,8 @@ def main():
     ap.add_argument("--mixed", action="store_true",
                     help="train on mixed dynamics (tom + citizens + base),"
                          " holding out the combined condition")
+    ap.add_argument("--policies", default="",
+                    help="comma subset of policies (fill-in runs)")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--no-model", action="store_true")
     ap.add_argument("--save-ckpt", default="")
@@ -157,7 +162,7 @@ def main():
     all_out = {"run_config": run_cfg, "seeds": []}
     seed_results = []   # live EvalResult objects for merge()
 
-    for seed_i in range(args.seeds):
+    for seed_i in range(args.seed_start, args.seeds):
         torch.manual_seed(seed_i)
         model = AEANModel(aean_tiny())
 
@@ -196,6 +201,9 @@ def main():
             print(f"checkpoint -> {args.save_ckpt}")
 
         policies = build_policies(model, args.sims, args.depth)
+        if args.policies:
+            keep = set(args.policies.split(","))
+            policies = {k: v for k, v in policies.items() if k in keep}
         if args.no_model:
             policies = {k: policies[k] for k in
                         ("random", "rules", "env_oracle")}
@@ -214,13 +222,18 @@ def main():
             seed_tables[tname] = run_table(policies, cfg, axes,
                                            args.horizon,
                                            args.eval_seed + seed_i)
+            if args.out:   # crash-resilient: persist after EVERY table
+                ser = dict(all_out)
+                ser["seeds"] = list(all_out["seeds"]) + [
+                    {t: {p: vars(r) for p, r in res.items()}
+                     for t, res in seed_tables.items()}]
+                with open(args.out + ".partial", "w",
+                          encoding="utf-8") as f:
+                    json.dump(ser, f, indent=2, default=str)
         seed_results.append(seed_tables)
         all_out["seeds"].append(
             {t: {p: vars(r) for p, r in res.items()}
              for t, res in seed_tables.items()})
-        if args.out:   # crash-resilient: persist after every table
-            with open(args.out + ".partial", "w", encoding="utf-8") as f:
-                json.dump(all_out, f, indent=2, default=str)
 
     # ---- aggregate across seeds and report ----
     for tname in table_names:
@@ -243,31 +256,40 @@ def main():
 
     # ---- verdict ----
     print("\n=== VERDICT ===")
-    agg_in = merge([s["in_distribution"] for s in seed_results])
-    rules = agg_in["rules"]
-    oracle = agg_in.get("env_oracle")
-    learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
-                           "puct") if p in agg_in]
-    winners = [p for p in learned
-               if agg_in[p]["survival"] > rules["survival"]]
-    if oracle and (oracle["survival"] <= rules["survival"]
-                   and oracle["return"] <= rules["return"]):
-        print("env_oracle does not beat rules on survival or return:")
-        print("no headroom for search in this env.")
-    elif winners:
-        print(f"learned policies beating rules on survival: {winners}")
+    if "in_distribution" in table_names:
+        agg_in = merge([s["in_distribution"] for s in seed_results])
+        rules = agg_in["rules"]
+        oracle = agg_in.get("env_oracle")
+        learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
+                               "puct") if p in agg_in]
+        winners = [p for p in learned
+                   if agg_in[p]["survival"] > rules["survival"]]
+        if oracle and (oracle["survival"] <= rules["survival"]
+                       and oracle["return"] <= rules["return"]):
+            print("env_oracle does not beat rules on survival or return:")
+            print("no headroom for search in this env.")
+        elif winners:
+            print(f"learned policies beating rules on survival: {winners}")
+        else:
+            print("NO learned policy beat the rules baseline on survival.")
+            print("At current world-model fidelity, search inside the learned")
+            print("model adds no measurable advantage -- the bottleneck is")
+            print("model quality, not search depth.")
+        if oracle:
+            print(f"oracle headroom: {oracle['return'] - rules['return']:+.2f}"
+                  " return above rules -- what a perfect model could buy")
     else:
-        print("NO learned policy beat the rules baseline on survival.")
-        print("At current world-model fidelity, search inside the learned")
-        print("model adds no measurable advantage -- the bottleneck is")
-        print("model quality, not search depth.")
-    if oracle:
-        print(f"oracle headroom: {oracle['return'] - rules['return']:+.2f}"
-              " return above rules -- what a perfect model could buy")
+        print("(subset run -- verdict needs in_distribution)")
+        learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
+                               "puct")
+                   if any(p in s.get(table_names[0], {})
+                          for s in seed_results)]
     for tname in table_names:
         if tname == "in_distribution":
             continue
         agg_s = merge([s[tname] for s in seed_results])
+        if "rules" not in agg_s:
+            continue   # subset run without the reference baseline
         for p in learned:
             if p in agg_s:
                 d = agg_s[p]["survival"] - agg_s["rules"]["survival"]

@@ -125,14 +125,18 @@ def wm_step(model, obs: torch.Tensor, action_idx: int,
 
 
 # approximate un-binning: field f's bin b decodes to (b+0.5)/BINS * scale
-FIELD_SCALES = [5, 1, 20, 1, 1, 1, 5, 2, 1, 60, 3, 1, 5, 2, 3, 1]
+FIELD_SCALES = [5, 1, 20, 1, 1, 1, 5, 2, 1, 60, 3, 1, 5, 2, 3, 1,
+                1, 1, 1]   # citizen observables: already 0-1 fractions
 
 
 def decode_state(tokens: torch.Tensor) -> dict:
-    """Predicted state tokens -> approximate float fields (bin centers)."""
+    """Predicted state tokens -> approximate float fields (bin centers).
+    Decodes however many field tokens are present -- callers may pass
+    shorter inputs than the full field layout."""
     t = tokens[0].tolist()
     return {f: ((t[f] - f * BINS_PER_FIELD) + 0.5) / BINS_PER_FIELD
-            * FIELD_SCALES[f] for f in range(N_STATE_FIELDS)}
+            * FIELD_SCALES[f]
+            for f in range(min(N_STATE_FIELDS, len(t)))}
 
 
 def imagined_valuation(tokens: torch.Tensor) -> float:
@@ -403,10 +407,14 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
 
     visits = {i: root["children"][i]["N"]
               for i in root["children"]}
-    order = sorted(visits, key=lambda i: visits[i], reverse=True)
-    best, second = order[0], (order[1] if len(order) > 1 else order[0])
     scores = [root["children"][i]["W"] / max(1, root["children"][i]["N"])
               for i in range(len(candidates))]
+    # commit to the best VALUE estimate, not the most-visited arm: visits
+    # measure exploration effort, and under PUCT's prior term a dominant
+    # arm can be under-visited (early exploration eats the budget)
+    order = sorted(range(len(candidates)), key=lambda i: scores[i],
+                   reverse=True)
+    best, second = order[0], (order[1] if len(order) > 1 else order[0])
     margin = scores[best] - scores[second]
     esc, why = (True, f"uncertainty {uncertainty:.2f}") \
         if uncertainty > escalate_uncertainty else (

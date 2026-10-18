@@ -29,8 +29,8 @@ DEATH_MODES = ["bankrupt", "burn_bloat", "competitor_crush", "regulated_out",
                "whale_churn", "no_demand", "stagnation", "dilution_death",
                "kill", "survived"]
 
-N_STATE_FIELDS = 16
-BINS_PER_FIELD = 16   # obs token id = field * BINS + bin  (max 255)
+N_STATE_FIELDS = 19   # 16 base + 3 citizen observables (population mode)
+BINS_PER_FIELD = 16   # obs token id = field * BINS + bin
 ACTION_TOKEN_BASE = N_STATE_FIELDS * BINS_PER_FIELD  # action tok = base + idx
 
 
@@ -446,6 +446,24 @@ class EconomyEnv:
         return self.trajectory[-1]["obs"]["revenue"] if self.trajectory else 0.0
 
     # ================= observation =================
+    def _citizen_summary(self) -> list:
+        """Founder-observable citizen aggregates -- what real analytics
+        would show: adoption rate, subscriber satisfaction (NPS analog),
+        at-risk share. Zero-filled when no population is running; the
+        latent is aggregate health, never per-citizen internals."""
+        if self.population is None:
+            return [0.0, 0.0, 0.0]
+        cits = self.population.citizens
+        subs = [c for c in cits if c.subscribed]
+        n = max(len(cits), 1)
+        sub_rate = sum(c.weight for c in subs) / max(
+            sum(c.weight for c in cits), 1)
+        sat = (sum(c.satisfaction() for c in subs) / len(subs)
+               if subs else 0.5)
+        at_risk = (sum(1 for c in subs if c.satisfaction() < 0.5)
+                   / len(subs)) if subs else 0.0
+        return [sub_rate, sat, at_risk]
+
     def obs_state(self) -> torch.Tensor:
         """Normalized float feature vector for the typed state encoder --
         same fields as obs_tokens, pre-quantization."""
@@ -458,7 +476,7 @@ class EconomyEnv:
             s.month / self.cfg.horizon_months, s.price / 3, s.equity,
             sum(self.customers) / 5, self.regime / 2, comp_price / 3,
             self._share(),
-        ]
+        ] + self._citizen_summary()
         return torch.tensor([[feats]], dtype=torch.float32)
 
     def obs_tokens(self) -> torch.Tensor:
@@ -473,7 +491,7 @@ class EconomyEnv:
             s.month / self.cfg.horizon_months, s.price / 3, s.equity,
             sum(self.customers) / 5, self.regime / 2, comp_price / 3,
             self._share(),
-        ]
+        ] + self._citizen_summary()
         ids = [f * BINS_PER_FIELD +
                min(BINS_PER_FIELD - 1, max(0, int(v * BINS_PER_FIELD)))
                for f, v in enumerate(feats)]

@@ -14,14 +14,14 @@ N_TYPES = len(FIELD_TYPES)
 class TypedStateEncoder(nn.Module):
     """state: (B, T, F) normalized floats -> (B, T, d_model) embeddings."""
 
-    def __init__(self, cfg, n_fields: int = 16):
+    def __init__(self, cfg, n_fields: int = 19):
         super().__init__()
         self.n_fields = n_fields
         self.val = nn.Linear(1, cfg.d_model, bias=False)     # per-field value
         self.field_emb = nn.Embedding(n_fields, cfg.d_model) # which field
         self.type_emb = nn.Embedding(N_TYPES, cfg.d_model)   # stock/flow/ctx
         # field -> type mapping matches env.obs_tokens ordering:
-        # fields 0-5 stocks, 6-8 flows, 9-15 context
+        # fields 0-5 stocks, 6-8 flows, 9+ context (incl. citizen aggregates)
         self.register_buffer(
             "field_type",
             torch.tensor([0] * 6 + [1] * 3 + [2] * (n_fields - 9)))
@@ -39,7 +39,7 @@ class TypedStatePool(nn.Module):
     """Pool field embeddings into a single state token appended to the
     token stream (cross-attend over fields with a learned query)."""
 
-    def __init__(self, cfg, n_fields: int = 16):
+    def __init__(self, cfg, n_fields: int = 19):
         super().__init__()
         self.q = nn.Parameter(torch.randn(cfg.d_model) * 0.02)
         self.k = nn.Linear(cfg.d_model, cfg.d_model, bias=False)

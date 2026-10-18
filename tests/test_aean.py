@@ -506,7 +506,7 @@ def test_worldstate_hierarchy():
     assert ws2.entities["firm"].provenance["price"] == "intervened"
     assert ws2.basis == "counterfactual"
     assert ws.entities["firm"].fields["price"] != 2.0
-    assert ws2.to_tokens().shape == (1, 16)
+    assert ws2.to_tokens().shape == (1, 19)
 
 
 def test_counterfactual_api():
@@ -534,9 +534,9 @@ def test_ensemble_uncertainty_split():
     model = AEANModel(aean_tiny()).eval()
     obs = torch.randint(0, 256, (1, 16))
     r = wm_predict_ensemble(model, obs, 1, [0.2] * 4)
-    assert r["probs"].shape == (16, 16)
-    assert r["epistemic"].shape == (16,)
-    assert r["aleatoric"].shape == (16,)
+    assert r["probs"].shape == (19, 16)
+    assert r["epistemic"].shape == (19,)
+    assert r["aleatoric"].shape == (19,)
     assert (r["epistemic"] >= 0).all()
     assert r["basis"] == "simulated" and r["ground_truth"] is False
 
@@ -718,18 +718,19 @@ def test_learned_reward_rollout():
     model = AEANModel(aean_tiny())
     g = torch.Generator().manual_seed(0)
     # synthetic supervision: reward is a pure function of the action
+    from env.economy import N_STATE_FIELDS as NF
     pairs = []
     for _ in range(128):
-        obs = (torch.arange(16) * 16 +
-               torch.randint(4, 12, (16,), generator=g)).unsqueeze(0)
-        nxt = (torch.arange(16) * 16 +
-               torch.randint(4, 12, (16,), generator=g)).unsqueeze(0)
+        obs = (torch.arange(NF) * 16 +
+               torch.randint(4, 12, (NF,), generator=g)).unsqueeze(0)
+        nxt = (torch.arange(NF) * 16 +
+               torch.randint(4, 12, (NF,), generator=g)).unsqueeze(0)
         a = int(torch.randint(0, 10, (1,), generator=g))
         r = 1.0 if a == 5 else -1.0
         pairs.append((obs, a, [0.2] * 4, r, False, nxt))
     pretrain_wm(model, pairs, epochs=6, lr=2e-3)
     model.eval()
-    obs = (torch.arange(16) * 16 + 8).unsqueeze(0)
+    obs = (torch.arange(NF) * 16 + 8).unsqueeze(0)
     v_raise = wm_rollout(model, obs, 5, [0.2] * 4, horizon=4,
                          gamma=0.95, depth=1, reward="learned")
     v_other = wm_rollout(model, obs, 0, [0.2] * 4, horizon=4,
@@ -798,7 +799,9 @@ def test_error_weights_feed_pretrain():
     from training.wm_pretrain import weights_from_error_engine
     eng = ErrorEngine()
     ws = weights_from_error_engine(eng)
-    assert len(ws) == 16 and abs(sum(ws) / 16 - 1.0) < 1e-5
+    from env.economy import N_STATE_FIELDS
+    assert len(ws) == N_STATE_FIELDS and abs(
+        sum(ws) / len(ws) - 1.0) < 1e-5
 
 
 def test_tom2_competitor():

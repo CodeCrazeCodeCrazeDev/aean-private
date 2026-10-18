@@ -44,7 +44,7 @@ class AEANConfig:
     n_death_modes: int = 10        # failure-manifold classes
     n_action_types: int = 11      # see actions.py
     n_action_params: int = 4      # continuous params per action
-    wm_state_fields: int = 16     # world-model head: fields predicted in parallel
+    wm_state_fields: int = 19     # world-model head: fields predicted in parallel
     wm_bins: int = 16             # quantization bins per field (env layout)
     n_wm_heads: int = 4           # ensemble size: head disagreement = epistemic
 
