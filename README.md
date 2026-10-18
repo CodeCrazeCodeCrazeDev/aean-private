@@ -241,6 +241,17 @@ Honest reading:
   flat_search ~5–7.4s, oracle ~0.06–0.36s per decision.
 - Oracle headroom is real and large (+5.5 to +419 return over rules,
   biggest under ToM where anticipating rival pre-emption pays most).
+- **Uncertainty gating (tested, negative result):** the uncertainty head
+  is regime-aware (mean 0.29 aggregate/ToM vs 0.85 citizens/both — 3×
+  separation), so `puct_gated` was built to defer to rules when
+  uncertainty exceeds 0.5. It produced *identical* outcomes to raw PUCT
+  (0.00 under citizens): the head reads ~0.25 at episode start (before
+  citizen-state observables diverge) and only flags the shift after
+  ~5 steps — by which point the confident early decisions have already
+  done the damage. A per-step uncertainty gate is a lagging detector,
+  not protection: the model is most confidently wrong exactly when the
+  shift is fresh. Gate-3's "reliable defer under shift" is NOT met by
+  this mechanism.
 
 **Failure forensics (states immediately before death):**
 - `regulated_out`: pre-death cash is already ≈ −0.02…−0.15 with burn

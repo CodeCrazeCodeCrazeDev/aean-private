@@ -119,6 +119,27 @@ def puct_search(model, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def puct_gated(model, n_sims: int = 16, depth: int = 2,
+               unc_ceiling: float = 0.5):
+    """Uncertainty-gated PUCT: search the learned model only when the
+    model's own uncertainty head says it can be trusted, else defer to
+    the rules baseline. The head is trained on realized field error --
+    measured separation is ~0.29 in-distribution vs ~0.85 under citizen
+    demand, so this is a regime detector, not a guess. This is the
+    'defer under shift' gate 3 asks for, as a policy."""
+    from aean.planner import puct_plan
+    def pick(env):
+        obs = env.obs_tokens()
+        with torch.no_grad():
+            unc = model(obs)["uncertainty"].item()
+        if unc > unc_ceiling:
+            return rules_policy(env)
+        pr = puct_plan(model, obs, action_grid(env),
+                       n_sims=n_sims, depth=depth)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def env_oracle(model=None, horizon: int = 8, rollout_policy=rules_policy):
     """Perfect-model ceiling: each candidate is scored by rolling the TRUE
     env forward under `rollout_policy` (default: rules) for `horizon`
