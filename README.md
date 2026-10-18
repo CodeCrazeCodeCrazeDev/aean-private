@@ -241,6 +241,18 @@ Honest reading:
   flat_search ~5–7.4s, oracle ~0.06–0.36s per decision.
 - Oracle headroom is real and large (+5.5 to +419 return over rules,
   biggest under ToM where anticipating rival pre-emption pays most).
+- **Forecast-quality isolation (`scripts/forecast_baselines.py`, same
+  held-out histories for every method, 1-step top-1 bin miss, mean
+  over 19 fields):** persistence (`next = current`) 0.08–0.14, ridge on
+  one-hot(obs, action) 0.10–0.20, **neural WM 0.30–0.49**. The neural
+  model loses to the trivial baseline on 17–18 of 19 fields in every
+  regime — it even misses the deterministic `month` counter >90% of
+  the time. It wins on exactly one field: `churn` under citizen demand
+  (0.39 vs 0.49), the only emergent variable. So PUCT's ToM advantage
+  is NOT coming from 1-step state-prediction accuracy; it comes from
+  the search structure plus whatever the value/reward heads learned
+  about action ranking. Forecast quality and closed-loop decision
+  quality are different questions, and here they diverge sharply.
 - **Uncertainty gating (tested, negative result):** the uncertainty head
   is regime-aware (mean 0.29 aggregate/ToM vs 0.85 citizens/both — 3×
   separation), so `puct_gated` was built to defer to rules when
