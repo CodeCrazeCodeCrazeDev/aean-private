@@ -332,11 +332,28 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
         uncertainty=uncertainty, escalate=escalate, escalate_reason=why)
 
 
+def persist_step(model, obs: torch.Tensor, action_idx: int,
+                 params: list | None = None,
+                 transition=None) -> tuple:
+    """wm_step with a deterministic transition: the reward/value heads
+    still score the model's imagination, but the next state comes from a
+    fitted non-neural transition (identity or ridge), not wm_logits.
+    E1: does the neural WM contribute anything beyond its heads?"""
+    with torch.no_grad():
+        out = model(with_action(obs, action_idx, params))
+    nxt = (obs.clone() if transition is None
+           else transition.next_tokens(obs, action_idx,
+                                       params or [0.0] * 4))
+    dead = (nxt[0, 0] == 0).item()
+    return nxt, out["value"], dead, out["reward_pred"]
+
+
 def puct_plan(model, obs: torch.Tensor, candidates: list,
               n_sims: int = 32, depth: int = 2, c_puct: float = 1.5,
               gamma: float = 0.95,
               escalate_uncertainty: float = 1.5,
-              escalate_margin: float = 0.02) -> PlanResult:
+              escalate_margin: float = 0.02,
+              step_fn=wm_step) -> PlanResult:
     """AlphaZero/MuZero-style PUCT tree search inside the world model.
 
     Unlike flat-UCB mcts_plan (arms scored independently at the root),
@@ -389,7 +406,7 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
                                   c_puct * node["children"][k]["prior"] *
                                   tot / (1 + node["children"][k]["N"]))
             a, params = candidates[i]
-            nxt, _, dead, r_pred = wm_step(model, cur, a, params)
+            nxt, _, dead, r_pred = step_fn(model, cur, a, params)
             path.append((node, i, r_pred.item()))
             if dead:
                 leaf = -1.0

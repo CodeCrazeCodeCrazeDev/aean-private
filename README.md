@@ -253,6 +253,16 @@ Honest reading:
   the search structure plus whatever the value/reward heads learned
   about action ranking. Forecast quality and closed-loop decision
   quality are different questions, and here they diverge sharply.
+- **Depth-contrastive decoding (LoopCD-inspired, tested, negative):**
+  adapted arXiv:2610.02185 — our backbone is not looped, but `prev`
+  block outputs give aligned weak/strong predictions. Contrastive
+  logit subtraction (`--contrast layer,alpha` on
+  `forecast_baselines.py`) *hurt* (0.48-0.63 vs 0.45 baseline) at
+  α=1.0, neutral at α=0.5. The model's problem is representational,
+  not decoding. Early-exit at layer 4 was marginally *better* than
+  full depth (0.435 vs 0.453) — consistent with the paper's "half
+  depth is enough" claim — but still ~3× worse than persistence.
+  Code kept (`model.forward(contrast=...)`) for future reuse.
 - **Uncertainty gating (tested, negative result):** the uncertainty head
   is regime-aware (mean 0.29 aggregate/ToM vs 0.85 citizens/both — 3×
   separation), so `puct_gated` was built to defer to rules when

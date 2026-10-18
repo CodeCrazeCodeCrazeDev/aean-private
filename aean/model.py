@@ -61,7 +61,8 @@ class AEANModel(nn.Module):
         self.state_pool = TypedStatePool(cfg)
 
     def backbone(self, input_ids: torch.Tensor,
-                 state: torch.Tensor | None = None) -> torch.Tensor:
+                 state: torch.Tensor | None = None,
+                 return_prev: bool = False) -> torch.Tensor:
         x = self.embed(input_ids)
         if state is not None:
             s = self.state_pool(self.state_encoder(state))   # (B,Ts,D)
@@ -70,15 +71,35 @@ class AEANModel(nn.Module):
         for blk in self.blocks:
             x = blk(x, prev)
             prev.append(x)
-        return self.norm(x)
+        out = self.norm(x)
+        return (out, prev) if return_prev else out
 
     def forward(self, input_ids: torch.Tensor,
-                state: torch.Tensor | None = None) -> dict:
-        h = self.backbone(input_ids, state)       # (B,T[+Ts],D)
+                state: torch.Tensor | None = None,
+                contrast: tuple | None = None) -> dict:
+        if contrast is None:
+            h = self.backbone(input_ids, state)   # (B,T[+Ts],D)
+            prev = None
+        else:
+            h, prev = self.backbone(input_ids, state, return_prev=True)
         last = h[:, -1]                           # decision state
 
         beliefs_raw = self.belief_head(last)
         n = self.cfg.n_beliefs
+        wm_logits = self.wm_head(last).view(
+            -1, self.cfg.wm_state_fields, self.cfg.wm_bins)
+        if contrast is not None and prev is not None:
+            # depth-contrastive decoding (LoopCD-style, adapted: the
+            # backbone is not looped, but intermediate block outputs
+            # give aligned weak/strong predictions for free).
+            # contrast=(layer_idx, alpha): logits = logsoftmax(final)
+            # - alpha * logsoftmax(norm(prev[layer]) last).
+            layer, alpha = contrast
+            early = self.wm_head(
+                self.norm(prev[layer])[:, -1]).view(
+                    -1, self.cfg.wm_state_fields, self.cfg.wm_bins)
+            wm_logits = torch.log_softmax(wm_logits, -1) \
+                - alpha * torch.log_softmax(early, -1)
         return {
             "logits": self.lm_head(h),                                  # (B,T,V)
             "belief_mean": beliefs_raw[..., :n],
@@ -91,8 +112,7 @@ class AEANModel(nn.Module):
             "uncertainty": F_softplus(self.calibration_head(last)).squeeze(-1),
             "death_logits": self.death_head(last),                      # (B,K)
             "reward_pred": self.reward_head(last).squeeze(-1),          # (B,)
-            "wm_logits": self.wm_head(last).view(
-                -1, self.cfg.wm_state_fields, self.cfg.wm_bins),        # (B,F,bins)
+            "wm_logits": wm_logits,                                    # (B,F,bins)
             # ensemble members beyond the canonical head -- (B,K-1,F,bins)
             "wm_ensemble": torch.stack(
                 [h(last) for h in self.wm_ensemble_heads], 1).view(

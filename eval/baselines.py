@@ -119,6 +119,21 @@ def puct_search(model, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def puct_det(model, transition, n_sims: int = 16, depth: int = 2):
+    """E1 arm: PUCT whose imagined next states come from a deterministic
+    non-neural transition (PersistTransition or RidgeTransition) while
+    priors, reward and value heads still come from the trained model.
+    Isolates what the neural world model adds beyond its heads."""
+    from functools import partial
+    from aean.planner import puct_plan, persist_step
+    step = partial(persist_step, transition=transition)
+    def pick(env):
+        pr = puct_plan(model, env.obs_tokens(), action_grid(env),
+                       n_sims=n_sims, depth=depth, step_fn=step)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def puct_gated(model, n_sims: int = 16, depth: int = 2,
                unc_ceiling: float = 0.5):
     """Uncertainty-gated PUCT: search the learned model only when the

@@ -33,11 +33,18 @@ from env.economy import EconomyConfig
 from eval.baselines import (bakeoff_table, draw_axes, evaluate_policy,
                             random_policy, rules_policy, policy_argmax,
                             wm_greedy, flat_search, puct_search,
-                            puct_gated, env_oracle)
+                            puct_gated, puct_det, env_oracle)
+from belief import PersistTransition, RidgeTransition
 
 
-def build_policies(model, sims: int, depth: int) -> dict:
+def build_policies(model, sims: int, depth: int,
+                   train_pairs=None) -> dict:
     rng = random.Random(7)
+    # E1: ridge transition fit on the same pairs the WM trained on, so
+    # the comparison isolates the transition model, not the data
+    det = {"puct_persist": PersistTransition()}
+    if train_pairs:
+        det["puct_ridge"] = RidgeTransition.fit(train_pairs)
     return {
         "random":        random_policy(rng),
         "rules":         rules_policy,
@@ -47,6 +54,8 @@ def build_policies(model, sims: int, depth: int) -> dict:
         "flat_search":   flat_search(model, iterations=sims),
         "puct":          puct_search(model, n_sims=sims, depth=depth),
         "puct_gated":    puct_gated(model, n_sims=sims, depth=depth),
+        **{name: puct_det(model, tr, n_sims=sims, depth=depth)
+           for name, tr in det.items()},
     }
 
 
@@ -166,6 +175,7 @@ def main():
     for seed_i in range(args.seed_start, args.seeds):
         torch.manual_seed(seed_i)
         model = AEANModel(aean_tiny())
+        fit_pairs = None
 
         if args.load_ckpt and seed_i == 0:
             ckpt = torch.load(args.load_ckpt, weights_only=False)
@@ -187,6 +197,7 @@ def main():
                 pairs = collect_pairs(n_episodes=args.train_episodes,
                                       seed=seed_i)
             res = pretrain_wm(model, pairs, epochs=2)
+            fit_pairs = pairs
             print(f"  wm {res['wm_loss_history'][-1]:.3f} | "
                   f"value {res['value_loss_history'][-1]:.3f} | "
                   f"reward {res['reward_loss_history'][-1]:.3f} | "
@@ -201,10 +212,21 @@ def main():
                         "saved_at": time.time()}, args.save_ckpt)
             print(f"checkpoint -> {args.save_ckpt}")
 
-        policies = build_policies(model, args.sims, args.depth)
-        if args.policies:
-            keep = set(args.policies.split(","))
-            policies = {k: v for k, v in policies.items() if k in keep}
+        # puct_ridge needs the training pairs; under --load-ckpt they
+        # weren't collected this run, so fit on a deterministic fresh
+        # mixed sample instead (same distribution, new seed)
+        want = set(args.policies.split(",")) if args.policies else None
+        if want and "puct_ridge" in want and fit_pairs is None \
+                and not args.no_model:
+            from training.wm_pretrain import collect_pairs_mixed
+            fit_pairs = collect_pairs_mixed(
+                n_episodes=args.train_episodes, seed=seed_i,
+                horizon=args.horizon)
+
+        policies = build_policies(model, args.sims, args.depth,
+                                  train_pairs=fit_pairs)
+        if want:
+            policies = {k: v for k, v in policies.items() if k in want}
         if args.no_model:
             policies = {k: policies[k] for k in
                         ("random", "rules", "env_oracle")}
