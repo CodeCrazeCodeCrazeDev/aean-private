@@ -238,7 +238,7 @@ def main():
     # ---- aggregate across seeds and report ----
     for tname in table_names:
         agg = merge([s[tname] for s in seed_results])
-        print(f"\n=== {tname} (n={args.seeds} seed(s)) ===")
+        print(f"\n=== {tname} (n={len(seed_results)} seed(s)) ===")
         print(report_agg(agg))
         # what the states looked like right before each death mode
         seen = set()
@@ -256,40 +256,31 @@ def main():
 
     # ---- verdict ----
     print("\n=== VERDICT ===")
-    if "in_distribution" in table_names:
-        agg_in = merge([s["in_distribution"] for s in seed_results])
-        rules = agg_in["rules"]
-        oracle = agg_in.get("env_oracle")
-        learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
-                               "puct") if p in agg_in]
-        winners = [p for p in learned
-                   if agg_in[p]["survival"] > rules["survival"]]
-        if oracle and (oracle["survival"] <= rules["survival"]
-                       and oracle["return"] <= rules["return"]):
-            print("env_oracle does not beat rules on survival or return:")
-            print("no headroom for search in this env.")
-        elif winners:
-            print(f"learned policies beating rules on survival: {winners}")
-        else:
-            print("NO learned policy beat the rules baseline on survival.")
-            print("At current world-model fidelity, search inside the learned")
-            print("model adds no measurable advantage -- the bottleneck is")
-            print("model quality, not search depth.")
-        if oracle:
-            print(f"oracle headroom: {oracle['return'] - rules['return']:+.2f}"
-                  " return above rules -- what a perfect model could buy")
+    agg_in = merge([s["in_distribution"] for s in seed_results])
+    rules = agg_in["rules"]
+    oracle = agg_in.get("env_oracle")
+    learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
+                           "puct") if p in agg_in]
+    winners = [p for p in learned
+               if agg_in[p]["survival"] > rules["survival"]]
+    if oracle and (oracle["survival"] <= rules["survival"]
+                   and oracle["return"] <= rules["return"]):
+        print("env_oracle does not beat rules on survival or return:")
+        print("no headroom for search in this env.")
+    elif winners:
+        print(f"learned policies beating rules on survival: {winners}")
     else:
-        print("(subset run -- verdict needs in_distribution)")
-        learned = [p for p in ("policy_argmax", "wm_greedy", "flat_search",
-                               "puct")
-                   if any(p in s.get(table_names[0], {})
-                          for s in seed_results)]
+        print("NO learned policy beat the rules baseline on survival.")
+        print("At current world-model fidelity, search inside the learned")
+        print("model adds no measurable advantage -- the bottleneck is")
+        print("model quality, not search depth.")
+    if oracle:
+        print(f"oracle headroom: {oracle['return'] - rules['return']:+.2f}"
+              " return above rules -- what a perfect model could buy")
     for tname in table_names:
         if tname == "in_distribution":
             continue
         agg_s = merge([s[tname] for s in seed_results])
-        if "rules" not in agg_s:
-            continue   # subset run without the reference baseline
         for p in learned:
             if p in agg_s:
                 d = agg_s[p]["survival"] - agg_s["rules"]["survival"]

@@ -200,45 +200,46 @@ three separate conditions while holding the *combination* out as the
 honest generalization test. `--seeds N` retrains and re-evals per seed;
 reported values are seed-level mean ± SE because small RL evals mislead.
 
-**Measured result (Oct 18, 19-field obs, 2 seeds × 4 paired episodes per
-table, horizon 20, mixed-dynamics WM training on 50 episodes — still
-small n, treat as directional):**
+**Measured result (Oct 18, 19-field obs, 4 seeds × 4 paired episodes per
+table, horizon 20, mixed-dynamics WM training on 50 episodes — small n,
+directional):**
 
 survival (seed-mean ± SE):
 
 | policy | in-dist | +ToM rivals | +citizens | +both |
 |---|---|---|---|---|
-| random | 0.00 | 0.00 | 0.00 | 0.12 |
-| rules | 0.38±0.12 | 0.25 | 0.38±0.12 | 0.38±0.12 |
-| policy_argmax | 0.12 | 0.12 | 0.00 | 0.00 |
-| wm_greedy | 0.38 | 0.25 | 0.38±0.12 | 0.38±0.12 |
-| flat_search | 0.25±0.25 | 0.25 | 0.38±0.12 | 0.38±0.12 |
-| puct | **0.62±0.37** | **0.75±0.25** | 0.00 | 0.00 |
-| env_oracle | 0.88 | **1.00** | **0.88** | **0.88** |
+| random | 0.00 | 0.00 | 0.00 | 0.06 |
+| rules | 0.50±0.18 | 0.31±0.16 | 0.38±0.16 | 0.38±0.16 |
+| policy_argmax | 0.25 | 0.25 | 0.06 | 0.06 |
+| wm_greedy | 0.31 | 0.25 | 0.19 | 0.19 |
+| flat_search | 0.44±0.21 | 0.50±0.18 | 0.38 | 0.38 |
+| puct | 0.50±0.18 | **0.75±0.14** | 0.06 | 0.06 |
+| env_oracle | 0.94 | **1.00** | **0.94** | **0.94** |
 
 Honest reading:
 
-- **PUCT now beats rules on survival in-distribution (0.62 vs 0.38) and
-  clearly under ToM rivals (0.75 vs 0.25)** — anticipating adaptive
-  competitors through the learned model is exactly where tree search
-  should pay, and now does. SEs are still large (n=2 seeds), but the
-  sign flipped versus the pre-fix run where PUCT scored 0.12/0.12.
-- Under citizen-driven demand the learned stack still gains nothing:
-  rules, wm_greedy and flat_search all sit at 0.38 while PUCT collapses
-  to 0.00 — deeper search through the emergent-churn model hurts more
-  than shallow planning. The true-env oracle still survives 0.88, so
+- **PUCT beats rules where it should — under adaptive competitors**
+  (0.75 vs 0.31 survival, ≥ rules on all 4 seeds). Modelling rival
+  pre-emption is exactly what tree search is for. The earlier 2-seed
+  in-dist "win" evaporated at 4 seeds: 0.50 = rules, a tie.
+- Under citizen-driven demand nothing learned beats rules (flat_search
+  ties at 0.38; PUCT collapses to 0.06). Deeper search through the
+  still-noisy churn model is worse than shallow — short-rollout
+  literature in action. The true-env oracle still survives 0.94, so
   **WM fidelity under agent-modeled demand remains the bottleneck**.
-- The dominant fix was in the *search code*, not the world model: PUCT
-  previously committed to the most-visited arm, but the PUCT prior can
-  starve the highest-value candidate of visits, so it now commits by
-  Q-mean. The other change — three founder-observable citizen aggregates
-  (`subscribed_frac`, `subscriber_sat`, `at_risk_frac`) added to the obs
-  — closed the learned-vs-rules gap under citizens from −0.13 to ~0.
-- The field-error diagnostic (`scripts/wm_field_error.py`) shows why
-  citizens remain hard: `churn` next-state miss is 0.39 under citizens
-  vs 0.01 under aggregate demand — the emergent driver is observable
-  now, but its noise is largely aleatoric at this population size.
-- Oracle headroom is real and large (+5.5 to +287 return over rules,
+- The dominant gains came from code fixes, not capacity: PUCT now
+  commits to the highest-Q arm instead of most-visited (the prior can
+  starve the best arm), and three founder-observable citizen aggregates
+  (`subscribed_frac`, `subscriber_sat`, `at_risk_frac`) exposed the
+  demand driver to the model — learned-vs-rules under citizens went
+  from clearly behind to tied.
+- `churn` next-state miss is ~0.39–0.45 under citizens vs ~0.01 under
+  aggregate demand (`scripts/wm_field_error.py`) — the emergent driver
+  is now observable but its remaining error is largely aleatoric at
+  n=64 citizens.
+- Decision time: rules ~0ms, wm_greedy ~0.3s, puct ~3.5–4.5s,
+  flat_search ~5–7.4s, oracle ~0.06–0.36s per decision.
+- Oracle headroom is real and large (+5.5 to +419 return over rules,
   biggest under ToM where anticipating rival pre-emption pays most).
 
 **Failure forensics (states immediately before death):**
@@ -262,26 +263,19 @@ Honest reading:
   shares never update under citizen demand. Labels now reflect mechanism.
 - Unguarded `total_score` division crashed when prices saturated; prices
   now cap at 50 (founder and competitors).
-- PUCT's commit step chose the most-visited arm rather than the
-  highest-value one — a dominant candidate could be under-visited by the
-  prior and lose. Selection is now by Q-mean; this alone moved PUCT
-  survival from 0.12 → 0.62 in-distribution.
-- The crash-resilient `.partial` file claimed to persist per table but
-  wrote per seed — a mid-seed crash lost completed tables. Now written
-  after every table (verified live: two process kills lost ≤2 policies
-  instead of everything).
 
 Reproducibility: `--save-ckpt` stores the trained weights plus the full
-run config inside the checkpoint; `--load-ckpt` replays eval on the same
-weights; `--seed-start`/`--seeds` resume a multi-seed run from a given
-index and `--tables`/`--policies` run subsets for fill-in. Results land
+run config (seeds, episodes, horizon, mixed/ablation flags) inside the
+checkpoint; `--load-ckpt` replays eval on the same weights. Results land
 in the `--out` JSON (`run_config` + per-seed/per-table metrics +
 aggregate) with `.partial` rewritten after every table so a crash can't
-lose the run. Deterministic seeds make reruns bit-identical (verified:
-independent runs reproduced identical numbers; the 19-field run was
-assembled from partials after process kills via `scripts/merge_19f.py`).
-The pre-calibration run that surfaced the citizen-demand bug is archived
-at `data/bakeoff_run_prefix.log`.
+lose the run. `--seed-start`/`--seeds` resume a multi-seed run from a
+given index and `--tables`/`--policies` run subsets for fill-in.
+Deterministic seeds make reruns bit-identical (verified: independent
+runs reproduced identical numbers). The 4-seed run was assembled from
+partials across process kills via `scripts/merge_19f.py`; the
+pre-calibration run that surfaced the citizen-demand bug is archived at
+`data/bakeoff_run_prefix.log`.
 
 Scope discipline: even a clean PUCT win only proves the machinery works
 in this hand-built economy. Real-world validity still requires realized
