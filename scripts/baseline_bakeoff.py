@@ -33,7 +33,7 @@ from env.economy import EconomyConfig
 from eval.baselines import (bakeoff_table, draw_axes, evaluate_policy,
                             random_policy, rules_policy, policy_argmax,
                             wm_greedy, flat_search, puct_search,
-                            puct_gated, puct_det, env_oracle)
+                            puct_gated, puct_det, puct_defer, env_oracle)
 from belief import (PersistTransition, RidgeTransition,
                     NoiseTransition)
 
@@ -56,6 +56,7 @@ def build_policies(model, sims: int, depth: int,
         "flat_search":   flat_search(model, iterations=sims),
         "puct":          puct_search(model, n_sims=sims, depth=depth),
         "puct_gated":    puct_gated(model, n_sims=sims, depth=depth),
+        "puct_defer":    puct_defer(model, n_sims=sims, depth=depth),
         **{name: puct_det(model, tr, n_sims=sims, depth=depth)
            for name, tr in det.items()},
     }

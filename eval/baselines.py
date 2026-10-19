@@ -155,6 +155,30 @@ def puct_gated(model, n_sims: int = 16, depth: int = 2,
     return pick
 
 
+def puct_defer(model, n_sims: int = 16, depth: int = 2,
+               unc_ceiling: float = 0.5):
+    """Gate on the *observable* citizen fields (obs positions 16..18):
+    if any citizen aggregate bin is nonzero the regime is citizen-driven
+    and we defer to rules from step 0 — measured detection lag 0 vs
+    the uncertainty head's 1-4. Fallback: unc head for shifts the
+    observables don't expose."""
+    from aean.planner import puct_plan
+    from env.economy import BINS_PER_FIELD
+    def pick(env):
+        obs = env.obs_tokens()
+        citizen_shift = (obs[0, 16:19] % BINS_PER_FIELD != 0).any().item()
+        if citizen_shift:
+            return rules_policy(env)
+        with torch.no_grad():
+            unc = model(obs)["uncertainty"].item()
+        if unc > unc_ceiling:
+            return rules_policy(env)
+        pr = puct_plan(model, obs, action_grid(env),
+                       n_sims=n_sims, depth=depth)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def env_oracle(model=None, horizon: int = 8, rollout_policy=rules_policy):
     """Perfect-model ceiling: each candidate is scored by rolling the TRUE
     env forward under `rollout_policy` (default: rules) for `horizon`

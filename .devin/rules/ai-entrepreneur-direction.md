@@ -111,7 +111,7 @@ The smallest value-producing system is a **deterministic operator** (append-only
 | ID | Experiment | Decides |
 |---|---|---|
 | **E1** | PUCT with **persistence(+ridge) transition** and the existing reward/value heads, all 4 tables, 4 seeds, same protocol as `baseline_bakeoff.py` | whether the neural world model contributes anything beyond its heads |
-| ~~E2~~ | residual-CUSUM shift gate vs the uncertainty head | **DONE [MEASURED]** — CUSUM false-fires in both regimes (persistence misses are generic); field-presence never fires (citizen fields quantize to bin 0 at low adoption — real obs-resolution limit); the unc head discriminates best (lag 1–4 vs never on aggregate). Conclusion: steps 0–3 are unobservable by construction; no detector protects them. Keep the unc head; the fix is budget-capping early exposure, not detection. |
+| ~~E2~~ | residual-CUSUM shift gate vs the uncertainty head | **DONE [MEASURED, corrected]** — CUSUM false-fires in both regimes; ~~field-presence never fires~~ **correction: field-presence fires at step 0 under citizens, never on aggregate — a perfect zero-cost detector** (the earlier empty-slice bug read `obs[0,256:304]` instead of `obs[0,16:19]`). The unc head lags 1–4 steps. Conclusion: detection is solved by the observable citizen fields; the `puct_gated` failure was detector choice (unc head too slow), not an observability limit. Re-test the gate with the field-presence detector. |
 | E3 | 120k-param GRU ranker vs MLP-on-last-3-steps vs current 2.15 M model, E1 protocol | whether recurrence or width matters |
 | E4 | analytic VoI experiment-chooser vs random choice | whether VoI earns its code |
 
