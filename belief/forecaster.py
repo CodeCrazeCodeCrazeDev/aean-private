@@ -81,3 +81,21 @@ class RidgeTransition:
         bins = self.next_bins(obs, a, p)
         return torch.from_numpy(bins + _FIELD_OFFSETS)\
             .to(dtype=obs.dtype, device=obs.device).unsqueeze(0)
+
+
+class NoiseTransition:
+    """Uniform-random next-state bins. The H2 control for E1: if PUCT
+    over pure noise matches PUCT over the learned transition, then the
+    learned dynamics contribute nothing — only the heads and the search
+    structure do. Dead flag lands on cash bin 0 ~1/16 of the time."""
+
+    def __init__(self, seed: int = 0):
+        self._rng = np.random.default_rng(seed)
+
+    def next_bins(self, obs, a, p):
+        return self._rng.integers(0, B, size=F)
+
+    def next_tokens(self, obs, a, p):
+        bins = self.next_bins(obs, a, p)
+        return torch.from_numpy(bins + _FIELD_OFFSETS)\
+            .to(dtype=obs.dtype, device=obs.device).unsqueeze(0)

@@ -34,7 +34,8 @@ from eval.baselines import (bakeoff_table, draw_axes, evaluate_policy,
                             random_policy, rules_policy, policy_argmax,
                             wm_greedy, flat_search, puct_search,
                             puct_gated, puct_det, env_oracle)
-from belief import PersistTransition, RidgeTransition
+from belief import (PersistTransition, RidgeTransition,
+                    NoiseTransition)
 
 
 def build_policies(model, sims: int, depth: int,
@@ -42,7 +43,8 @@ def build_policies(model, sims: int, depth: int,
     rng = random.Random(7)
     # E1: ridge transition fit on the same pairs the WM trained on, so
     # the comparison isolates the transition model, not the data
-    det = {"puct_persist": PersistTransition()}
+    det = {"puct_persist": PersistTransition(),
+           "puct_noise": NoiseTransition(seed=rng.randint(0, 10 ** 6))}
     if train_pairs:
         det["puct_ridge"] = RidgeTransition.fit(train_pairs)
     return {
