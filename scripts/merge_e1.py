@@ -23,8 +23,12 @@ FRAGMENTS = [
     ("data/e1_results_s23.json.partial", {2: 0, 3: 1}),
     ("data/e1_results_s2_rest.json", {2: 0}),
     ("data/e1_results_s2_rest.json.partial", {2: 0}),
+    ("data/e1_results_s2both.json", {2: 0}),
+    ("data/e1_results_s2both.json.partial", {2: 0}),
     ("data/e1_results_s23b.json", {2: 0, 3: 1}),
     ("data/e1_results_s23b.json.partial", {2: 0, 3: 1}),
+    ("data/e1_results_s3.json", {3: 0}),
+    ("data/e1_results_s3.json.partial", {3: 0}),
 ]
 
 

@@ -253,6 +253,15 @@ Honest reading:
   the search structure plus whatever the value/reward heads learned
   about action ranking. Forecast quality and closed-loop decision
   quality are different questions, and here they diverge sharply.
+- **E1 transition ablation (4 seeds, `data/e1_merged.json`):** PUCT
+  with the neural transition swapped for persistence/ridge/noise.
+  Under ToM: neural 0.75 > ridge 0.62 > persist 0.50 > noise 0.50 >
+  rules 0.31 — heads+search alone beat rules, the learned transition
+  adds +0.25 on top. Under citizens every transition collapses
+  identically (~0.06): the citizens bottleneck is in the
+  action-ranking/objective layer, NOT the transition model. And
+  `puct_defer` (gate on the observable citizen fields, which fire at
+  step 0) already recovers rules-level survival under citizens.
 - **Depth-contrastive decoding (LoopCD-inspired, tested, negative):**
   adapted arXiv:2610.02185 — our backbone is not looped, but `prev`
   block outputs give aligned weak/strong predictions. Contrastive
