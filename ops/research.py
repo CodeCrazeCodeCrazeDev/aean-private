@@ -50,6 +50,10 @@ CREATE TABLE IF NOT EXISTS deliverables(
   id INTEGER PRIMARY KEY, contract_id INTEGER NOT NULL,
   content TEXT NOT NULL, snapshot TEXT NOT NULL,
   created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS research_decisions(
+  id INTEGER PRIMARY KEY, contract_id INTEGER NOT NULL,
+  hypothesis_id INTEGER, est_priority REAL,
+  rationale TEXT, outcome TEXT, created_at REAL NOT NULL);
 """
 
 
@@ -377,18 +381,82 @@ class ResearchEngine:
         not calibrated probabilities. Order, don't trust, the number."""
         return decision_importance * change_likelihood / max(cost, 1e-9)
 
+    # status-derived change likelihood (explicit [EST] defaults):
+    # unresolved hypotheses are where new evidence is most likely to
+    # change the picture; contested ones less so; everything else is
+    # already settled — matches the E4 info-per-cost principle
+    _CHANGE_LIK = {"unresolved": 0.7, "contested": 0.4}
+
     def next_investigations(self, contract_id: int,
-                            estimates: dict) -> list[dict]:
-        """estimates: {hypothesis_id: (importance, change_lik, cost)}.
-        Unresolved and contested hypotheses are the candidates — they
-        are where an investigation can still move the decision."""
+                            estimates: dict | None = None,
+                            voi_fn=None) -> list[dict]:
+        """Rank hypotheses by expected information-per-cost.
+        estimates: {hypothesis_id: (importance, change_lik, cost)};
+        missing values default to status-derived [EST] numbers.
+        voi_fn(hypothesis_dict) -> score overrides the formula for
+        callers that have a real VoI model (the E4 chooser's shape)."""
+        estimates = estimates or {}
         out = []
         for h in self.board(contract_id):
             if h["status"] in ("supported", "refuted"):
                 continue
-            i, c, k = estimates.get(h["id"], (0.5, 0.5, 1.0))
-            out.append({**h, "est_priority": self.priority(i, c, k)})
-        return sorted(out, key=lambda x: -x["est_priority"])
+            i, c, k = estimates.get(
+                h["id"], (0.5, self._CHANGE_LIK.get(h["status"], 0.5),
+                          1.0))
+            score = (voi_fn(h) if voi_fn else
+                     self.priority(i, c, k))
+            out.append({**h, "est_priority": score})
+        ranked = sorted(out, key=lambda x: -x["est_priority"])
+        for h in ranked:
+            self.op.db.execute(
+                "INSERT INTO research_decisions(contract_id,"
+                "hypothesis_id,est_priority,rationale,created_at)"
+                " VALUES(?,?,?,?,?)",
+                (contract_id, h["id"], h["est_priority"],
+                 f"status={h['status']}", time.time()))
+        self.op.db.commit()
+        return ranked
+
+    # ---------- §17. policy instrumentation ----------
+
+    def record_decision_outcome(self, decision_id: int,
+                                outcome: str) -> None:
+        """After an investigation completes, record what the
+        prioritization actually yielded — the training data for
+        evaluating the research policy itself."""
+        if outcome not in ("yielded_knowledge", "dead_end",
+                           "inconclusive", "contradiction"):
+            raise ValueError("outcome must be yielded_knowledge|"
+                             "dead_end|inconclusive|contradiction")
+        self.op.db.execute(
+            "UPDATE research_decisions SET outcome=? WHERE id=?",
+            (outcome, decision_id))
+        self.op.db.commit()
+
+    def evaluate_policy(self, contract_id: int | None = None) -> dict:
+        """How good has the research policy been? Fraction of
+        prioritized investigations that yielded knowledge, broken
+        down by the priority tier that proposed them. Returns rates,
+        not verdicts — tiny samples are honest as counts."""
+        q = ("SELECT est_priority,outcome FROM research_decisions"
+             + (" WHERE contract_id=?" if contract_id else ""))
+        rows = self.op.db.execute(
+            q, (contract_id,) if contract_id else ()).fetchall()
+        done = [r for r in rows if r["outcome"]]
+        buckets = {"high": [], "mid": [], "low": []}
+        for r in done:
+            b = ("high" if r["est_priority"] >= 0.4 else
+                 "mid" if r["est_priority"] >= 0.1 else "low")
+            buckets[b].append(r["outcome"])
+        def rate(b):
+            n = len(buckets[b])
+            return (sum(1 for o in buckets[b]
+                        if o == "yielded_knowledge") / n if n else None)
+        return {"decisions": len(rows), "resolved": len(done),
+                "yield_rate_high": rate("high"),
+                "yield_rate_mid": rate("mid"),
+                "yield_rate_low": rate("low"),
+                "counts": {k: len(v) for k, v in buckets.items()}}
 
     # ---------- 4. structured deliverable ----------
 

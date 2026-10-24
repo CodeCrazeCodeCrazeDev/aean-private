@@ -695,3 +695,57 @@ def test_locked_experiment_cannot_be_amended(op):
     v.lock_experiment(eid)
     with pytest.raises(PermissionError):
         v.amend_experiment(eid, baseline=0.9)       # frozen forever
+
+
+# ---------- sensing + policy instrumentation ----------
+
+
+def test_sensor_poll_diffs_files(tmp_path, op):
+    from ops import Sensor
+    s = Sensor(op, op.vid, str(tmp_path))
+    (tmp_path / "a.txt").write_text("v1")
+    sig = s.poll()
+    assert [x["kind"] for x in sig] == ["new_source"]
+    assert s.poll() == []                     # idempotent
+    (tmp_path / "a.txt").write_text("v2")
+    sig = s.poll()
+    assert sig[0]["kind"] == "source_changed"
+    (tmp_path / "a.txt").unlink()
+    sig = s.poll()
+    assert sig[0]["kind"] == "source_removed"
+    pend = s.pending()
+    assert len(pend) == 3
+    s.resolve_signal(pend[0]["id"], "triaged")
+    assert len(s.pending()) == 2
+
+
+def test_voi_status_defaults_and_override(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h1 = re.add_hypothesis(cid, "settled")
+    h2 = re.add_hypothesis(cid, "open question")
+    r = op.submit_report(op.vid, "a", "proof", "observed")
+    re.link_evidence(h1, r, "supports")
+    op.verify_report(r, "verifier-1", "supported")
+    # settled hypothesis drops out; unresolved gets default 0.7 change
+    nxt = re.next_investigations(cid)
+    assert [h["id"] for h in nxt] == [h2]
+    # voi_fn override — e.g. the real E4 chooser's shape
+    nxt2 = re.next_investigations(
+        cid, voi_fn=lambda h: 99.0)
+    assert nxt2[0]["est_priority"] == 99.0
+
+
+def test_research_policy_evaluation(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    re.add_hypothesis(cid, "h")
+    re.next_investigations(cid)
+    did = op.db.execute(
+        "SELECT id FROM research_decisions").fetchone()["id"]
+    re.record_decision_outcome(did, "yielded_knowledge")
+    ev = re.evaluate_policy()
+    assert ev["decisions"] == 1 and ev["resolved"] == 1
+    assert ev["yield_rate_mid"] == 1.0   # est_priority 0.35 -> mid
