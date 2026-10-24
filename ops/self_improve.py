@@ -143,6 +143,21 @@ class SelfImproveLoop:
         return cur.lastrowid
 
     @staticmethod
+    def required_n(p0: float, effect: float, alpha: float = 0.05,
+                   power: float = 0.8) -> int:
+        """Normal-approx sample size to detect `effect` on a binary
+        metric at baseline rate p0. Contract min_samples should come
+        from THIS, not a round number — n=6 was noise-level."""
+        if effect <= 0:
+            raise ValueError("effect must be positive")
+        z_a, z_b = 1.96, 0.84
+        p1 = min(1.0, p0 + effect)
+        pbar = (p0 + p1) / 2
+        num = (z_a * (2 * pbar * (1 - pbar)) ** 0.5
+               + z_b * (p0 * (1 - p0) + p1 * (1 - p1)) ** 0.5)
+        return int(-(-(num / effect) ** 2 // 1))
+
+    @staticmethod
     def experiment_value(expected_decision_gain: float,
                          info_gain: float, cost: float,
                          risk: float) -> float:

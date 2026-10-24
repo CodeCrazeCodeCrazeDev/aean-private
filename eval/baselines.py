@@ -268,6 +268,55 @@ def puct_guarded(ranker, transition, n_sims: int = 16, depth: int = 2,
     return pick
 
 
+def puct_guarded_v3(ranker, transition, n_sims: int = 16, depth: int = 2,
+                    unc_hi: float = 0.75, unc_lo: float = 0.45,
+                    window: int = 4):
+    """ranker_v3: three changes over v2, each tied to a diagnosed
+    failure:
+
+      - HISTORY: the GRU is fed the last `window` obs as one sequence
+        — its recurrence was running over fields-within-a-step, blind
+        to trends. Citizens demand IS a trend; this is the fix.
+      - STATE-AWARE MASK: spend cap scales with runway
+        (frac <= runway/120, floor 0.05) instead of the flat 0.1 that
+        strangled in-dist building. runway<6 -> RAISE/WAIT only.
+      - GRADED UNCERTAINTY: unc>hi -> rules; lo<unc<=hi -> safe mask
+        only; else full masked grid. The head is a detector, used as
+        a dimmer not a switch.
+    """
+    from functools import partial
+    from collections import deque
+    from aean.planner import puct_plan, persist_step
+    step = partial(persist_step, transition=transition)
+    SPENDY = {1, 2, 3, 6}          # BUILD BUY HIRE SPEND
+    hist = deque(maxlen=window)
+
+    def pick(env):
+        obs = env.obs_tokens()
+        hist.append(obs[0])
+        seq = torch.cat(list(hist)).unsqueeze(0)     # (1, k*19) flat
+        with torch.no_grad():
+            unc = ranker(seq)["uncertainty"].item()
+        runway = env.state.cash / max(env.state.burn, 1e-3)
+        grid = action_grid(env)
+        if runway < 6:
+            grid = [c for c in grid if c[0] in (5, 10)]
+        else:
+            cap = max(0.05, runway / 120.0)
+            grid = [c for c in grid
+                    if c[0] not in SPENDY or c[1][0] <= cap]
+        if unc > unc_hi:
+            return rules_policy(env)
+        if unc > unc_lo:               # doubtful: safe mask only
+            grid = [c for c in grid if c[0] not in SPENDY]
+            if not grid:
+                return rules_policy(env)
+        pr = puct_plan(ranker, seq, grid, n_sims=n_sims, depth=depth,
+                       step_fn=step)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def env_oracle(model=None, horizon: int = 8, rollout_policy=rules_policy):
     """Perfect-model ceiling: each candidate is scored by rolling the TRUE
     env forward under `rollout_policy` (default: rules) for `horizon`
