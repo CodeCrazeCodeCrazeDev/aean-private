@@ -1,0 +1,62 @@
+{
+ "agg": {
+  "in_distribution": {
+   "rules": {
+    "mean": 0.625,
+    "se": 0.07216878364870322
+   },
+   "puct_gru": {
+    "mean": 0.5,
+    "se": 0.10206207261596575
+   },
+   "ranker_v2": {
+    "mean": 0.375,
+    "se": 0.125
+   }
+  },
+  "shifted_citizens": {
+   "rules": {
+    "mean": 0.5625,
+    "se": 0.11967838846954226
+   },
+   "puct_gru": {
+    "mean": 0.0625,
+    "se": 0.0625
+   },
+   "ranker_v2": {
+    "mean": 0.0625,
+    "se": 0.0625
+   }
+  },
+  "shifted_tom": {
+   "rules": {
+    "mean": 0.5625,
+    "se": 0.0625
+   },
+   "puct_gru": {
+    "mean": 0.4375,
+    "se": 0.11967838846954226
+   },
+   "ranker_v2": {
+    "mean": 0.8125,
+    "se": 0.11967838846954226
+   }
+  },
+  "shifted_both": {
+   "rules": {
+    "mean": 0.4375,
+    "se": 0.15728821740147395
+   },
+   "puct_gru": {
+    "mean": 0.0625,
+    "se": 0.0625
+   },
+   "ranker_v2": {
+    "mean": 0.125,
+    "se": 0.07216878364870322
+   }
+  }
+ },
+ "verdict": "DEMOTED \u2014 falsifier hit",
+ "unc_ceiling": 0.5631259679794312
+}
