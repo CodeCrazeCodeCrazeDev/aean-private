@@ -1772,3 +1772,86 @@ def test_perception_state_vector_provenance(op):
     assert "regime" in sv["latent"]
     # beliefs are distributions, not labels
     assert isinstance(sv["latent"]["regime"], dict)
+
+
+def _sce(op):
+    from ops.simulate import SimulationEngine
+    return SimulationEngine(op)
+
+
+def _rules_pol(env):
+    from eval.baselines import rules_policy
+    return rules_policy(env)
+
+
+def _wait_pol(env):
+    return (0, [0.0, 0.0, 0.0, 0.0])  # action 0 = WAIT
+
+
+def test_sce_paired_interventions(op):
+    sce = _sce(op)
+    from env.generation import sample_axes
+    import random
+    axes = sample_axes(random.Random(7))
+    out = sce.compare({"rules": _rules_pol, "wait": _wait_pol},
+                      axes=axes, seed=7, horizon=8, runs=3)
+    # same worlds, different intervention -> distributions compared
+    assert "rules" in out and "wait" in out
+    # rules must beat waiting on identical worlds (sanity)
+    assert out["rules"]["p_survive"] >= out["wait"]["p_survive"]
+    # provenance recorded per simulation
+    n = op.db.execute("SELECT COUNT(*) c FROM simulations"
+                      ).fetchone()["c"]
+    assert n >= 2   # one provenance row per policy
+
+
+def test_sce_stress_separate_from_base(op):
+    sce = _sce(op)
+    base = sce.compare({"rules": _rules_pol}, seed=1,
+                       scenario="base", runs=2)
+    stress = sce.compare({"rules": _rules_pol}, seed=1,
+                         scenario="stress_cash", runs=2)
+    # labels stay separate — stress never launders into base
+    assert base["rules"]["label"] == "historical"
+    assert stress["rules"]["label"] == "synthetic"
+    # halved cash can only hurt or tie
+    assert stress["rules"]["p_survive"] <= base["rules"]["p_survive"] + 0.34
+
+
+def test_sce_robust_rank_and_disagreement(op):
+    sce = _sce(op)
+    # rules should outrank always-wait on worst-case across scenarios
+    ranked = sce.robust_rank({"rules": _rules_pol,
+                              "wait": _wait_pol},
+                             ["base", "stress_cash"], seed=3,
+                             horizon=6)
+    assert ranked[0]["policy"] == "rules"
+    # model disagreement -> adaptive budget
+    d = sce.disagreement(lambda o: 0.8, lambda o: 0.2, [1, 2, 3])
+    assert abs(d - 0.6) < 0.001
+    b = sce.adaptive_budget(d)
+    assert b["recommendation"] == "gather_info"
+    b2 = sce.adaptive_budget(0.05)
+    assert b2["sims"] == 8 and b2["recommendation"] == "act"
+
+
+def test_sce_firewall_and_counterfactual_db(op):
+    sce = _sce(op)
+    import time as _t
+    t = _t.time()
+    ok = sce.check_leakage([{"known_at": t - 1},
+                            {"known_at": t - 2}], t)
+    assert ok["ok"]
+    bad = sce.check_leakage([{"known_at": t + 100}], t)
+    assert not bad["ok"] and bad["leaks"] == 1
+    # counterfactual lifecycle: predict -> validate -> graded
+    sce.compare({"rules": _rules_pol}, seed=2, runs=1, horizon=4)
+    cf = sce.log_counterfactual("rules_policy", 0.9)
+    v = sce.validate_counterfactual(cf, True)
+    assert v["verdict"] == "CONFIRMED"
+    cf2 = sce.log_counterfactual("wait_policy", 0.9)
+    v2 = sce.validate_counterfactual(cf2, False)
+    assert v2["verdict"] == "REFUTED"
+    # calibration knows about the refuted one
+    cal = sce.calibration()
+    assert cal["n"] == 2 and cal["gap"] > 0
