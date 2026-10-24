@@ -34,7 +34,7 @@ from eval.baselines import (bakeoff_table, draw_axes, evaluate_policy,
                             random_policy, rules_policy, policy_argmax,
                             wm_greedy, flat_search, puct_search,
                             puct_gated, puct_det, puct_defer, puct_ranker,
-                            env_oracle)
+                            voi_probe, env_oracle)
 from belief import (PersistTransition, RidgeTransition,
                     NoiseTransition)
 
@@ -58,6 +58,7 @@ def build_policies(model, sims: int, depth: int,
         "puct":          puct_search(model, n_sims=sims, depth=depth),
         "puct_gated":    puct_gated(model, n_sims=sims, depth=depth),
         "puct_defer":    puct_defer(model, n_sims=sims, depth=depth),
+        "voi_probe":     voi_probe(model, depth=depth),
         **{name: puct_det(model, tr, n_sims=sims, depth=depth)
            for name, tr in det.items()},
     }

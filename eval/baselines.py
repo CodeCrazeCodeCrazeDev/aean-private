@@ -149,6 +149,21 @@ def puct_ranker(ranker, transition, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def voi_probe(model, depth: int = 2):
+    """E4 arm: every step, choose the action with the highest
+    information-per-cost (ensemble disagreement / ACTION_COST) — the
+    analytic VoI chooser. Held against `random_policy` on the same
+    worlds: if it doesn't beat random on survival, the VoI machinery
+    earns nothing."""
+    from aean.active import observation_candidates
+    def pick(env):
+        cands = observation_candidates(model, env.obs_tokens(),
+                                       action_grid(env))
+        top = cands[0]
+        return top["action_idx"], list(top["params"])
+    return pick
+
+
 def puct_gated(model, n_sims: int = 16, depth: int = 2,
                unc_ceiling: float = 0.5):
     """Uncertainty-gated PUCT: search the learned model only when the

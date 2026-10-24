@@ -87,3 +87,51 @@ def test_survives_reopen(tmp_path):
     o2 = Operator(p)
     assert o2.read_pool(vid)[0].claim == "c"
     assert len(o2.event_log()) >= 2
+
+
+def _fake_fetch(query):
+    return {"summary": "plumbers reply in ~4h median",
+            "source_id": "survey-2026-q3", "hash": "abc123",
+            "observed_at": 1700000000.0, "cost": 0.02}
+
+
+def test_agent_roundtrip():
+    from ops import RetrieverAgent, VerifierAgent, AnalystAgent
+    op = Operator(":memory:")
+    vid = op.create_venture("reply-time")
+
+    # retriever with stubbed fetch -> reported, drafted
+    t1 = op.spawn_task(vid, "retrieve", budget_cap=1.0)
+    ret = RetrieverAgent(op, fetch=_fake_fetch)
+    rid = ret.run(t1, "avg tradesperson reply time", vid)
+    assert op.read_pool(vid, status="draft")[0].id == rid
+
+    # the AUTHOR can never verify its own source claim — any other
+    # agent_id may (the kernel enforces external, not designated,
+    # verification)
+    ana = AnalystAgent(op)
+    with pytest.raises(VerificationError):
+        op.verify_report(rid, "retriever-1", True)
+    ver = VerifierAgent(op)
+    res = ver.sweep(vid)
+    assert res["verified"] == [rid]
+    op.commit_report(rid)
+
+    # analyst synthesizes committed+verified into an INFERRED claim
+    t2 = op.spawn_task(vid, "synthesize")
+    arid = ana.run(t2, vid)
+    rep = op.read_pool(vid)[-1]
+    assert rep.provenance == "inferred" and rep.id == arid
+
+    # budget was charged
+    assert op.task_table(vid)[0]["cost_incurred"] == 0.02
+
+
+def test_retriever_without_fetch_is_honest():
+    from ops import RetrieverAgent
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    tid = op.spawn_task(vid, "retrieve")
+    rid = RetrieverAgent(op).run(tid, "q", vid)
+    r = op.read_pool(vid)[0]
+    assert r.provenance == "missing" and r.id == rid
