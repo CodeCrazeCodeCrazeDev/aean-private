@@ -1574,3 +1574,98 @@ def test_selfmodel_failure_catalog(op):
     risk = sm.failure_risk("trading")
     assert risk["expected_failure_cost"] > 0.1
     assert risk["modes"][0]["trigger_desc"] == "volatility transition"
+
+
+def _ge(op):
+    from ops.goals import GoalEngine
+    return GoalEngine(op)
+
+
+def test_goal_lifecycle_and_constitution(op):
+    ge = _ge(op)
+    ge.set_mission("build a continuously improving intelligence")
+    ge.add_rule("no_metric", "requires_metric")
+    # a metricless goal can't be approved
+    bad = ge.propose("do something vague")
+    import pytest
+    with pytest.raises(PermissionError):
+        ge.approve(bad)
+    # with a real metric it can
+    gid = ge.propose("improve regime detection",
+                     success_metric="held-out regime accuracy "
+                                    ">= 0.8", expected_value=.7)
+    ge.approve(gid)
+    ge._set_status(gid, "active")
+    # can't skip to completed -> must close via complete()
+    with pytest.raises(PermissionError):
+        ge._set_status(gid, "proposed")
+    r = ge.complete(gid, realized_value=0.3)
+    assert r["overestimated"]           # predicted .7, got .3
+
+
+def test_goal_graph_systemic_value(op):
+    ge = _ge(op)
+    calib = ge.propose("improve calibration", expected_value=.4,
+                       success_metric="calibration error < .05")
+    t1 = ge.propose("better position sizing", expected_value=.5)
+    t2 = ge.propose("better regime detection", expected_value=.5)
+    ge.link(calib, t1, "enables")
+    ge.link(calib, t2, "enables")
+    # calib's own value .4 but it enables .5+.5 -> systemic boost
+    assert ge.systemic_value(calib) > ge.systemic_value(t1)
+    # a conflicting goal is penalized
+    risky = ge.propose("maximize short-term return",
+                       expected_value=.9)
+    ge.link(risky, t1, "conflicts_with")
+    assert ge.systemic_value(risky) < 0.9
+
+
+def test_goal_abandonment_and_goodhart(op):
+    ge = _ge(op)
+    ge.add_rule("no_proxy", "forbids_proxy_only", "proxy_only")
+    gid = ge.propose("maximize backtest sharpe", expected_value=.9,
+                     cost=.8, success_metric="backtest score")
+    ge._set_status(gid, "evaluated")
+    # proxy metric with no real-outcome clause -> severe Goodhart
+    import pytest
+    with pytest.raises(PermissionError):
+        ge.approve(gid)
+    # abandonment is rational when future value < remaining cost
+    r = ge.should_abandon(gid, expected_future_value=.3,
+                          remaining_cost=.8)
+    assert r["abandon"]
+    ge.abandon(gid, "costs exceeded value")
+    g = ge._get(gid)
+    assert g["status"] == "abandoned" and g["abandon_reason"]
+    # abandoned is not failed — a separate terminal state
+
+
+def test_goal_memory_prior_and_evolution(op):
+    ge = _ge(op)
+    ge.set_mission("m")
+    g1 = ge.propose("improve regime detection", expected_value=.8)
+    g2 = ge.propose("improve regime detection", expected_value=.8)
+    # 'have we tried this' catches the rediscovery cycle
+    assert len(ge.already_attempted("regime detection")) == 2
+    ge._set_status(g1, "evaluated"); ge._set_status(g1, "approved")
+    ge._set_status(g1, "active"); ge.complete(g1, 0.2)
+    pr = ge.goal_prior()
+    assert pr["interpretation"] == "systematic overestimation"
+    # evolution needs the operator
+    r = ge.evolve(g2, "maximize robust utility under drawdown "
+                  "constraints", "sharpe gameable")
+    assert r["pending"] and not r.get("approved")
+    r2 = ge.evolve(g2, "maximize robust utility under drawdown "
+                   "constraints", "sharpe gameable",
+                   operator_approved=True)
+    assert r2["approved"]
+
+
+def test_goal_generation_from_gaps(op):
+    ge = _ge(op)
+    sm = _sm(op)
+    for _ in range(8):
+        sm.record_performance("weak_thing", False)
+    cands = ge.generate_candidates()
+    # the weak capability surfaces as a candidate goal
+    assert any("weak_thing" in c["objective"] for c in cands)
