@@ -19,6 +19,7 @@ from .memory import MemorySystem
 from .invariants import InvariantAuditor
 from .selfmodel import SelfModel
 from .goals import GoalEngine
+from .perception import PerceptionFabric
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -27,4 +28,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric"]

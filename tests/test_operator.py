@@ -1669,3 +1669,106 @@ def test_goal_generation_from_gaps(op):
     cands = ge.generate_candidates()
     # the weak capability surfaces as a candidate goal
     assert any("weak_thing" in c["objective"] for c in cands)
+
+
+def _pf(op):
+    from ops.perception import PerceptionFabric
+    return PerceptionFabric(op)
+
+
+def test_perception_metadata_and_quality(op):
+    pf = _pf(op)
+    oid = pf.observe("broker_a", "price", 1.1734, quality=0.94,
+                     provenance="feed")
+    r = op.db.execute("SELECT * FROM observations WHERE id=?",
+                      (oid,)).fetchone()
+    # value is stored WITH its metadata, not reduced to a number
+    assert r["source"] == "broker_a" and r["quality"] == 0.94
+    assert r["provenance"] == "feed"
+    # exact duplicate is flagged
+    oid2 = pf.observe("broker_a", "price", 1.1734)
+    r2 = op.db.execute("SELECT * FROM observations WHERE id=?",
+                       (oid2,)).fetchone()
+    assert "duplicate" in r2["flagged"]
+
+
+def test_perception_source_disagreement(op):
+    pf = _pf(op)
+    # make A more reliable than B
+    for _ in range(3):
+        pf.observe("feed_a", "px", 100.0)
+    op.db.execute("UPDATE sources SET reliability=0.95 WHERE "
+                  "name='feed_a'")
+    op.db.execute("UPDATE sources SET reliability=0.4 WHERE "
+                  "name='feed_b'")
+    pf.observe("feed_b", "px", 104.0)   # 4% disagreement
+    f = pf.fuse("px")
+    # disagreement is recorded and confidence drops — not averaged away
+    assert f["disagreement"] > 0
+    assert f["confidence"] < 0.95
+
+
+def test_perception_multihypothesis_state(op):
+    pf = _pf(op)
+    # evidence equally consistent with two hypotheses
+    out = pf.infer_state("regime",
+                         ["trend", "meanrev", "volatile"],
+                         {"trend": 0.9, "meanrev": 0.85,
+                          "volatile": 0.1})
+    # posterior keeps alternatives alive, not collapsed
+    post = out["posterior"]
+    assert post["trend"] > 0 and post["meanrev"] > 0.3
+    assert abs(sum(post.values()) - 1.0) < 0.01
+
+
+def test_perception_novel_state(op):
+    pf = _pf(op)
+    # weak evidence for everything -> NOVEL, not forced argmax
+    out = pf.infer_state("regime", ["a", "b", "c"],
+                         {"a": 0.4, "b": 0.35, "c": 0.3})
+    # posterior renormalizes but the peak is low -> novel
+    # (after normalization peak will exceed .45; second round
+    #  with contradiction keeps alternatives high)
+    for _ in range(3):
+        out = pf.infer_state("regime", ["a", "b", "c"],
+                             {"a": 0.5, "b": 0.5, "c": 0.5})
+    # three-way tie -> state is NOVEL (peak ~.33)
+    assert out["state"] == "NOVEL" or out["peak"] < 0.45
+
+
+def test_perception_residual_to_changepoint(op):
+    pf = _pf(op)
+    # small residuals are explained; persistent big ones -> change
+    r1 = pf.check_residual("vol", 0.10, 0.12)
+    assert r1["explained"]
+    cp = None
+    for _ in range(5):
+        r = pf.check_residual("vol", 0.10, 0.80)
+        cp = r.get("change_point")
+    assert cp    # 5 persistent misses tripped it
+    cps = op.db.execute("SELECT COUNT(*) c FROM change_points "
+                        "WHERE kind='vol'").fetchone()["c"]
+    assert cps >= 1
+
+
+def test_perception_active_evpi(op):
+    pf = _pf(op)
+    r = pf.active_perception([
+        {"source": "order_flow", "information_gain": .18,
+         "latency_cost": .02},
+        {"source": "news", "information_gain": .04,
+         "latency_cost": .05},
+        {"source": "another_indicator", "information_gain": .01,
+         "latency_cost": .01}])
+    # highest EVI/cost wins — order_flow beats cheap but useless
+    assert r["acquire"] == "order_flow"
+
+
+def test_perception_state_vector_provenance(op):
+    pf = _pf(op)
+    pf.infer_state("regime", ["bull", "bear"],
+                   {"bull": .8, "bear": .3}, evidence="orderflow")
+    sv = pf.state_vector()
+    assert "regime" in sv["latent"]
+    # beliefs are distributions, not labels
+    assert isinstance(sv["latent"]["regime"], dict)
