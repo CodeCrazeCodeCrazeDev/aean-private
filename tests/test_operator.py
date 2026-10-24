@@ -749,3 +749,92 @@ def test_research_policy_evaluation(op):
     ev = re.evaluate_policy()
     assert ev["decisions"] == 1 and ev["resolved"] == 1
     assert ev["yield_rate_mid"] == 1.0   # est_priority 0.35 -> mid
+
+
+# ---------- agent loop ----------
+
+
+def _loop(op):
+    from ops import AgentLoop
+    return AgentLoop(op, op.vid)
+
+
+def test_action_equation_ranks(op):
+    al = _loop(op)
+    c = al.choose([
+        {"kind": "act", "desc": "send now", "goal_progress": 0.5,
+         "cost": 0.1, "risk": 0.6, "irreversibility": 0.8},
+        {"kind": "investigate", "desc": "check first",
+         "info_gain": 0.8, "cost": 0.1, "risk": 0.0,
+         "irreversibility": 0.0}])
+    assert c["kind"] == "investigate"    # info beats risky irreversible
+
+
+def test_ask_beats_act_under_uncertainty(op):
+    al = _loop(op)
+    # seed a badly-calibrated domain: 5 predictions all wrong by ~0.9
+    for i in range(5):
+        pid = al.predict("sales", f"pred{i}", 0.9, "analyst-1")
+        al.observe_result(pid, "real", realized_value=0.1,
+                          expected_value=1.0)
+    c = al.choose([
+        {"kind": "act", "domain": "sales", "goal_progress": 0.5,
+         "cost": 0.05},
+        {"kind": "ask", "domain": "sales", "info_gain": 0.6,
+         "cost": 0.05}])
+    # sales domain is miscalibrated -> uncertainty penalty crushes act
+    assert c["kind"] == "ask"
+
+
+def test_abstain_when_all_negative(op):
+    al = _loop(op)
+    c = al.choose([{"kind": "act", "goal_progress": 0.1, "cost": 1.0,
+                    "risk": 0.9, "irreversibility": 0.9}])
+    assert c["kind"] == "abstain"
+
+
+def test_progressive_ladder_no_skips(op):
+    al = _loop(op)
+    aid = al.begin_action("draft outreach", "act", "analyst-1")
+    assert al.stage_of(aid) == "intent"
+    assert al.advance(aid, "analyst-1") == "plan"
+    assert al.advance(aid, "analyst-1") == "simulate"
+    # can't jump past observe to expand — one stage per advance
+    for _ in range(4):
+        al.advance(aid, "analyst-1")
+    assert al.stage_of(aid) == "observe"
+    al.advance(aid, "analyst-1")
+    assert al.stage_of(aid) == "expand"
+    with pytest.raises(RuntimeError):
+        al.advance(aid, "analyst-1")        # top of ladder
+
+
+def test_self_model_and_meta_control(op):
+    al = _loop(op)
+    pid = al.predict("ops", "x", 0.8, "a")
+    al.observe_result(pid, "y", realized_value=0.9,
+                      expected_value=0.5)
+    sm = al.self_model("ops")
+    assert sm["ops"]["mean_abs_error"] == pytest.approx(0.4)
+    assert sm["ops"]["calibration"] == pytest.approx(0.6)
+    assert al.meta_control({"goal_achieved": True})["decision"] == "stop"
+    assert al.meta_control({"uncertainty": 0.9})["decision"] == "ask"
+    assert al.meta_control({"best_value": -0.5})["decision"] == "stop"
+    assert al.meta_control({"best_value": 0.5})["decision"] == "continue"
+
+
+def test_full_tick(op):
+    from ops import AgentLoop, ResearchEngine, Sensor
+    import tempfile, os
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "sig.txt"), "w").write("new evidence")
+        s = Sensor(op, op.vid, d)
+        re = ResearchEngine(op, op.vid)
+        cid = re.open_contract("q", "d")
+        al = AgentLoop(op, op.vid, sensor=s, research=re)
+        out = al.tick(
+            [{"kind": "investigate", "info_gain": 0.8, "cost": 0.1}],
+            context={"contract_id": cid, "uncertainty": 0.3})
+        assert len(out["signals"]) == 1
+        assert out["choice"]["kind"] == "investigate"
+        assert out["meta"]["decision"] == "continue"
