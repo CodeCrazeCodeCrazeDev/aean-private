@@ -209,6 +209,29 @@ def puct_defer(model, n_sims: int = 16, depth: int = 2,
     return pick
 
 
+def ranker_defer(ranker, transition, n_sims: int = 16, depth: int = 2):
+    """Candidate fix for the measured citizen-demand failure: the GRU
+    ranker's PUCT gets rules_policy the moment the observable citizen
+    fields (obs 16..18) show any nonzero bin — same gate as
+    puct_defer, but for the small ranker the spec calls the deployable
+    decision aid. The ranker has no uncertainty head, so the gate is
+    purely the observable regime detector."""
+    from functools import partial
+    from aean.planner import puct_plan, persist_step
+    from env.economy import BINS_PER_FIELD
+    step = partial(persist_step, transition=transition)
+    def pick(env):
+        obs = env.obs_tokens()
+        citizen_shift = (obs[0, 16:19] % BINS_PER_FIELD != 0) \
+            .any().item()
+        if citizen_shift:
+            return rules_policy(env)
+        pr = puct_plan(ranker, obs, action_grid(env),
+                       n_sims=n_sims, depth=depth, step_fn=step)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def env_oracle(model=None, horizon: int = 8, rollout_policy=rules_policy):
     """Perfect-model ceiling: each candidate is scored by rolling the TRUE
     env forward under `rollout_policy` (default: rules) for `horizon`

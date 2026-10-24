@@ -904,7 +904,34 @@ def test_promotion_requires_canary(op):
         si.promote(cid)               # skipping canary denied
     si.report_delta(cid, {"x": 0.1}, {})
     si.decide(cid)                    # -> canary
-    si.promote(cid)                   # now allowed
+    si.promote(cid)                   # no contract -> status gate only
+    r = op.db.execute("SELECT status FROM improvement_candidates "
+                      "WHERE id=?", (cid,)).fetchone()
+    assert r["status"] == "promoted"
+
+
+def test_locked_contract_enforcement(op):
+    si = _si(op)
+    gid = si.record_capability("planning", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    si.lock_eval_contract(cid, "planning", "completion_rate",
+                          baseline=0.5, min_delta=0.1,
+                          regression_set=["memory"])
+    # missing required regression -> insufficient, not a guess
+    d = si.report_delta(cid, {"planning": 0.2}, {})
+    assert d["decision"] == "insufficient"
+    # regression measured, below locked min_delta -> reject
+    d = si.report_delta(cid, {"planning": 0.05}, {"memory": 0.01})
+    assert d["decision"] == "reject"
+    # meets contract + clean regression -> success -> canary
+    d = si.report_delta(cid, {"planning": 0.15}, {"memory": 0.01})
+    assert d["decision"] == "success"
+    assert si.decide(cid) == "canary"
+    # promote still denied until MEASURED canary meets contract
+    with pytest.raises(PermissionError):
+        si.promote(cid)
+    si.record_canary(cid, "completion_rate", 0.7, n=30)
+    si.promote(cid)                   # 0.7 - 0.5 >= 0.1 -> promoted
     r = op.db.execute("SELECT status FROM improvement_candidates "
                       "WHERE id=?", (cid,)).fetchone()
     assert r["status"] == "promoted"

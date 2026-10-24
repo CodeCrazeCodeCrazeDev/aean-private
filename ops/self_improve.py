@@ -47,8 +47,15 @@ CREATE TABLE IF NOT EXISTS improvement_candidates(
 CREATE TABLE IF NOT EXISTS eval_contracts(
   id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL,
   capability TEXT NOT NULL, primary_metric TEXT NOT NULL,
+  higher_is_better INTEGER DEFAULT 1, baseline REAL,
+  min_delta REAL DEFAULT 0.0,
   secondary TEXT DEFAULT '[]', regression_set TEXT DEFAULT '[]',
   budget REAL DEFAULT 0, locked INTEGER DEFAULT 0,
+  created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS canary_results(
+  id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL,
+  metric TEXT NOT NULL, value REAL NOT NULL,
+  n INTEGER DEFAULT 0, notes TEXT DEFAULT '',
   created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS delta_reports(
   id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL,
@@ -65,6 +72,17 @@ class SelfImproveLoop:
     def __init__(self, op, venture_id: int | None = None):
         self.op, self.vid = op, venture_id
         op.db.executescript(SI_SCHEMA)
+        cols = {r["name"] for r in op.db.execute(
+            "PRAGMA table_info(eval_contracts)")}
+        for col, ddl in (
+                ("higher_is_better", "ALTER TABLE eval_contracts ADD "
+                 "COLUMN higher_is_better INTEGER DEFAULT 1"),
+                ("baseline", "ALTER TABLE eval_contracts ADD COLUMN "
+                 "baseline REAL"),
+                ("min_delta", "ALTER TABLE eval_contracts ADD COLUMN "
+                 "min_delta REAL DEFAULT 0.0")):
+            if col not in cols:
+                op.db.execute(ddl)
         op.db.commit()
 
     # ---------- 1-2. capability sensing -> gaps ----------
@@ -145,17 +163,25 @@ class SelfImproveLoop:
 
     def lock_eval_contract(self, candidate_id: int, capability: str,
                            primary_metric: str,
+                           higher_is_better: bool = True,
+                           baseline: float | None = None,
+                           min_delta: float = 0.0,
                            secondary: list | None = None,
                            regression_set: list | None = None,
                            budget: float = 0.0) -> int:
         """The eval contract is written ONCE, then locked — changing
         the metric after seeing the result is how self-improvement
-        lies to itself."""
+        lies to itself. Success is defined BEFORE the experiment:
+        primary metric must beat `baseline` by `min_delta` in the
+        declared direction, and every capability in regression_set
+        must have been measured."""
         cur = self.op.db.execute(
             "INSERT INTO eval_contracts(candidate_id,capability,"
-            "primary_metric,secondary,regression_set,budget,locked,"
-            "created_at) VALUES(?,?,?,?,?,?,1,?)",
+            "primary_metric,higher_is_better,baseline,min_delta,"
+            "secondary,regression_set,budget,locked,created_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?,1,?)",
             (candidate_id, capability, primary_metric,
+             int(higher_is_better), baseline, min_delta,
              json.dumps(secondary or []),
              json.dumps(regression_set or []), budget, time.time()))
         self.op.db.execute(
@@ -163,6 +189,11 @@ class SelfImproveLoop:
             "WHERE id=?", (candidate_id,))
         self.op.db.commit()
         return cur.lastrowid
+
+    def _contract(self, candidate_id: int):
+        return self.op.db.execute(
+            "SELECT * FROM eval_contracts WHERE candidate_id=? "
+            "ORDER BY id DESC LIMIT 1", (candidate_id,)).fetchone()
 
     def amend_eval_contract(self, contract_id: int, **fields) -> None:
         r = self.op.db.execute(
@@ -186,20 +217,42 @@ class SelfImproveLoop:
 
     def report_delta(self, candidate_id: int, deltas: dict,
                      collateral: dict, notes: str = "") -> dict:
-        """deltas: {capability: change} on the target capabilities.
-        collateral: {capability: change} measured on everything else —
-        a +12% target win that costs -8% memory is NOT a clean win.
-        Decision rule is mechanical, not vibes."""
-        primary_gain = max(deltas.values(), default=0.0)
+        """deltas: measured {capability: delta-vs-baseline} —
+        REALIZED numbers, not expectations. collateral: the same for
+        capabilities not targeted. If a locked eval contract exists it
+        is enforced: direction, baseline+min_delta, and every required
+        regression capability must have been measured — missing
+        regressions make the result 'insufficient', not a guess."""
+        ec = self._contract(candidate_id)
         regression = any(v < 0 for v in collateral.values())
-        if regression:
-            decision = "mixed" if primary_gain > 0 else "reject"
-        elif primary_gain > 0:
-            decision = "success"
-        elif any(v > 0 for v in deltas.values()):
-            decision = "inconclusive"
+        if ec is not None:
+            cap = ec["capability"]
+            if cap not in deltas:
+                decision = "insufficient"     # primary not measured
+            else:
+                gain = (deltas[cap] if ec["higher_is_better"]
+                        else -deltas[cap])
+                required = set(json.loads(ec["regression_set"]))
+                missing = required - set(collateral) - set(deltas)
+                if missing:
+                    decision = "insufficient"  # regressions unmeasured
+                elif gain < ec["min_delta"]:
+                    decision = "reject"        # below locked threshold
+                elif regression:
+                    decision = "mixed"
+                else:
+                    decision = "success"
+            primary_gain = deltas.get(cap, 0.0)
         else:
-            decision = "reject"
+            primary_gain = max(deltas.values(), default=0.0)
+            if regression:
+                decision = "mixed" if primary_gain > 0 else "reject"
+            elif primary_gain > 0:
+                decision = "success"
+            elif any(v > 0 for v in deltas.values()):
+                decision = "inconclusive"
+            else:
+                decision = "reject"
         self.op.db.execute(
             "INSERT INTO delta_reports(candidate_id,deltas,collateral,"
             "decision,notes,created_at) VALUES(?,?,?,?,?,?)",
@@ -207,6 +260,7 @@ class SelfImproveLoop:
              decision, notes, time.time()))
         status = {"success": "evaluated", "mixed": "evaluated",
                   "inconclusive": "evaluated",
+                  "insufficient": "evaluated",
                   "reject": "rejected"}[decision]
         self.op.db.execute(
             "UPDATE improvement_candidates SET status=? WHERE id=?",
@@ -224,7 +278,7 @@ class SelfImproveLoop:
         r = self.op.db.execute(
             "SELECT decision FROM delta_reports WHERE candidate_id=? "
             "ORDER BY id DESC LIMIT 1", (candidate_id,)).fetchone()
-        if r is None:
+        if r is None or r["decision"] == "insufficient":
             return "insufficient_evidence"
         if r["decision"] == "success":
             self.op.db.execute(
@@ -234,8 +288,21 @@ class SelfImproveLoop:
             return "canary"
         return r["decision"]          # reject | mixed | inconclusive
 
+    def record_canary(self, candidate_id: int, metric: str,
+                      value: float, n: int = 0,
+                      notes: str = "") -> None:
+        """Measured result from the shadow/canary stage — promotion
+        requires this to exist and to meet the locked contract."""
+        self.op.db.execute(
+            "INSERT INTO canary_results(candidate_id,metric,value,n,"
+            "notes,created_at) VALUES(?,?,?,?,?,?)",
+            (candidate_id, metric, value, n, notes, time.time()))
+        self.op.db.commit()
+
     def promote(self, candidate_id: int) -> None:
-        """Only a canary may promote — no skipping shadow stage."""
+        """Only a canary with MEASURED results meeting the locked
+        contract may promote — no skipping shadow stage, and vibes
+        don't count."""
         r = self.op.db.execute(
             "SELECT status FROM improvement_candidates WHERE id=?",
             (candidate_id,)).fetchone()
@@ -243,6 +310,25 @@ class SelfImproveLoop:
             raise PermissionError(
                 f"candidate {candidate_id} is {r['status']}, "
                 f"must pass through canary first")
+        ec = self._contract(candidate_id)
+        if ec is not None:
+            cr = self.op.db.execute(
+                "SELECT value FROM canary_results WHERE candidate_id=?"
+                " AND metric=? ORDER BY id DESC LIMIT 1",
+                (candidate_id, ec["primary_metric"])).fetchone()
+            if cr is None:
+                raise PermissionError(
+                    "no measured canary result for the locked "
+                    "primary metric")
+            base = ec["baseline"] or 0.0
+            ok = (cr["value"] - base >= ec["min_delta"]
+                  if ec["higher_is_better"]
+                  else base - cr["value"] >= ec["min_delta"])
+            if not ok:
+                raise PermissionError(
+                    f"canary {cr['value']} fails locked contract "
+                    f"(baseline={base}, min_delta={ec['min_delta']}, "
+                    f"higher_is_better={ec['higher_is_better']})")
         self.op.db.execute(
             "UPDATE improvement_candidates SET status='promoted' "
             "WHERE id=?", (candidate_id,))
