@@ -32,7 +32,7 @@ from aean.planner import wm_rollout, wm_step
 def collect_pairs(n_episodes: int, seed: int = 0, horizon: int = 36,
                   explore_frac: float = 0.5,
                   cfg: EconomyConfig | None = None,
-                  policy_fn=None) -> list:
+                  policy_fn=None, obs_fn=None) -> list:
     """(obs_t, action, params, reward, done, obs_t1) supervision pairs,
     full 16-field obs taken live from the env.
 
@@ -51,7 +51,7 @@ def collect_pairs(n_episodes: int, seed: int = 0, horizon: int = 36,
     for _ in range(n_episodes):
         env.reset(axes=sample_axes(rng))
         for _ in range(horizon):
-            obs_t = env.obs_tokens()
+            obs_t = env.obs_tokens() if obs_fn is None else obs_fn(env)
             if rng.random() < explore_frac:
                 a = rng.randint(0, 9)               # never explore KILL
                 p = [rng.random() * 0.8] * 4        # broad magnitudes
@@ -59,7 +59,9 @@ def collect_pairs(n_episodes: int, seed: int = 0, horizon: int = 36,
                 a, p = (scripted_founder(env.state, rng)
                         if policy_fn is None else policy_fn(env))
             _, r, done, _ = env.step(a, p)
-            pairs.append((obs_t, a, p, r, done, env.obs_tokens()))
+            pairs.append((obs_t, a, p, r, done,
+                          env.obs_tokens() if obs_fn is None
+                          else obs_fn(env)))
             if done:
                 break
     return pairs
@@ -68,7 +70,7 @@ def collect_pairs(n_episodes: int, seed: int = 0, horizon: int = 36,
 def collect_pairs_mixed(n_episodes: int, seed: int = 0,
                         horizon: int = 36, explore_frac: float = 0.5,
                         configs: list | None = None,
-                        policy_fn=None) -> list:
+                        policy_fn=None, obs_fn=None) -> list:
     """Episodes drawn round-robin across env configs -- the training
     distribution the shifted-table experiment actually needs. Default
     covers the three failure conditions found by the bakeoff ablation;
@@ -102,7 +104,7 @@ def collect_segments(n_episodes: int, seed: int = 0, horizon: int = 36,
         env.reset(axes=sample_axes(rng))
         seg = []
         for _ in range(horizon):
-            obs_t = env.obs_tokens()
+            obs_t = env.obs_tokens() if obs_fn is None else obs_fn(env)
             if rng.random() < explore_frac:
                 a = rng.randint(0, 9)
                 p = [rng.random() * 0.8] * 4
@@ -110,7 +112,9 @@ def collect_segments(n_episodes: int, seed: int = 0, horizon: int = 36,
                 a, p = (scripted_founder(env.state, rng)
                         if policy_fn is None else policy_fn(env))
             _, r, done, _ = env.step(a, p)
-            seg.append((obs_t, a, p, r, done, env.obs_tokens()))
+            seg.append((obs_t, a, p, r, done,
+                        env.obs_tokens() if obs_fn is None
+                        else obs_fn(env)))
             if done:
                 break
         segs.append(seg)

@@ -479,9 +479,10 @@ class EconomyEnv:
         ] + self._citizen_summary()
         return torch.tensor([[feats]], dtype=torch.float32)
 
-    def obs_tokens(self) -> torch.Tensor:
-        """Quantized stocks/flows/context. Hidden truths are never observed;
-        inferring them is the belief head's job."""
+    def obs_features(self) -> torch.Tensor:
+        """Raw continuous features — the same 19 fields BEFORE
+        quantization. Learned policies should not be handicapped to
+        16 bins while rules_policy reads raw floats."""
         s = self.state
         comp_price = (sum(c["firm"].price for c in self.competitors)
                       / max(1, len(self.competitors)))
@@ -492,6 +493,12 @@ class EconomyEnv:
             sum(self.customers) / 5, self.regime / 2, comp_price / 3,
             self._share(),
         ] + self._citizen_summary()
+        return torch.tensor([feats], dtype=torch.float32)
+
+    def obs_tokens(self) -> torch.Tensor:
+        """Quantized stocks/flows/context. Hidden truths are never observed;
+        inferring them is the belief head's job."""
+        feats = self.obs_features()[0].tolist()
         ids = [f * BINS_PER_FIELD +
                min(BINS_PER_FIELD - 1, max(0, int(v * BINS_PER_FIELD)))
                for f, v in enumerate(feats)]

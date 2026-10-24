@@ -73,5 +73,24 @@ class RankerMLP(_RankerBase):
         return self.mlp(self.embed(toks).mean(1))
 
 
+class RankerCont(_RankerBase):
+    """Continuous-input control: the obs_features float vector, not
+    quantized tokens. Same heads — isolates the quantization handicap:
+    if this beats RankerGRU on identical data, the 16-bin bottleneck
+    was real."""
+
+    def __init__(self, emb: int = 64, hidden: int = 128):
+        super().__init__(emb, hidden)
+        self.inp = nn.Linear(1, emb)     # each field scalar -> emb
+        self.gru = nn.GRU(emb, hidden, batch_first=True)
+
+    def feats(self, toks):
+        # toks: (B, T) float features — one scalar per position
+        x = self.inp(toks.float().unsqueeze(-1))
+        h, _ = self.gru(x)
+        return h[:, -1]
+
+
 def make_ranker(kind: str = "gru") -> _RankerBase:
-    return {"gru": RankerGRU, "mlp": RankerMLP}[kind]()
+    return {"gru": RankerGRU, "mlp": RankerMLP,
+            "cont": RankerCont}[kind]()

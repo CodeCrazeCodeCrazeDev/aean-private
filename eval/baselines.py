@@ -28,6 +28,7 @@ import time
 from dataclasses import dataclass, field
 
 import torch
+torch.set_num_threads(1)  # small-GRU eval: threads cost 4x
 
 from aean.planner import wm_step
 from env.economy import EconomyEnv, EconomyConfig
@@ -270,7 +271,7 @@ def puct_guarded(ranker, transition, n_sims: int = 16, depth: int = 2,
 
 def puct_guarded_v3(ranker, transition, n_sims: int = 16, depth: int = 2,
                     unc_hi: float = 0.75, unc_lo: float = 0.45,
-                    window: int = 4):
+                    window: int = 4, obs_fn=None):
     """ranker_v3: three changes over v2, each tied to a diagnosed
     failure:
 
@@ -290,9 +291,10 @@ def puct_guarded_v3(ranker, transition, n_sims: int = 16, depth: int = 2,
     step = partial(persist_step, transition=transition)
     SPENDY = {1, 2, 3, 6}          # BUILD BUY HIRE SPEND
     hist = deque(maxlen=window)
+    get_obs = obs_fn or (lambda e: e.obs_tokens())
 
     def pick(env):
-        obs = env.obs_tokens()
+        obs = get_obs(env)
         hist.append(obs[0])
         seq = torch.cat(list(hist)).unsqueeze(0)     # (1, k*19) flat
         with torch.no_grad():
