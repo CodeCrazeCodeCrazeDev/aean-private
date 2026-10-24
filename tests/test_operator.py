@@ -960,3 +960,123 @@ def test_zero_sample_canary_denied(op):
     si.record_canary(cid, "rate", 0.9, n=0)       # zero-sample!
     with pytest.raises(PermissionError):
         si.promote(cid)
+
+
+def _he(op):
+    from ops.hypotheses import HypothesisEngine
+    return HypothesisEngine(op)
+
+
+def test_phenomenon_deviation(op):
+    he = _he(op)
+    pid = he.record_phenomenon("strat perf collapsed in regime R",
+                             measured=0.10, baseline=0.80,
+                             known_unc=0.05)
+    p = he.problem_statement(pid)
+    assert p["deviation"] == pytest.approx(-0.70) and p["significance"] == "significant"
+
+
+def test_hypothesis_schema_enforced(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x", measured=1.0, baseline=0.0)
+    with pytest.raises(ValueError):        # no mechanism
+        he.propose(pid, "X causes Y", predictions=["p"])
+    with pytest.raises(ValueError):        # no prediction
+        he.propose(pid, "X causes Y", mechanism="M")
+    hid = he.propose(pid, "X causes Y", mechanism="M",
+                     predictions=["P: Y up when X"])
+    assert he.h(hid)["status"] in ("discovered",)
+
+
+def test_explanation_set_competitiveness(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    es = he.explanation_set(pid)
+    assert not es["competitive"]          # empty set
+    for cls in ("mechanistic", "statistical", "measurement"):
+        he.propose(pid, f"{cls} story", mechanism=cls,
+                   predictions=[f"{cls} predicts"], hclass=cls)
+    es = he.explanation_set(pid)
+    assert es["competitive"]
+    assert "confounder" in es["classes_missing"]
+
+
+def test_steelmann_and_discriminator(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x", measured=1.0, baseline=0.0)
+    a = he.propose(pid, "A explains it", mechanism="ma",
+                   predictions=["pa"], decision_relevance=0.9,
+                   hclass="mechanistic")
+    b = he.propose(pid, "B explains it", mechanism="mb",
+                   predictions=["pb"], decision_relevance=0.9,
+                   hclass="confounder")
+    he.steelman(a, "A explains it under R with data cleaned")
+    assert he.h(a)["status"] == "steelmanned"
+    tid, v1 = he.discriminate(a, b, "same-metric test",
+                              pred_a=1.0, pred_b=1.0, cost=1.0)
+    assert v1 == 0.0                      # no separation = no value
+    tid2, v2 = he.discriminate(a, b, "regime-split test",
+                               pred_a=1.0, pred_b=-0.5, cost=1.0)
+    assert v2 > 0
+    bt = he.best_test(pid)
+    assert bt["id"] == tid2               # picks the separating test
+
+
+def test_posterior_and_verdict(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x", measured=1.0, baseline=0.0)
+    hid = he.propose(pid, "H", mechanism="m", predictions=["p"])
+    p = he.update_evidence(hid, +0.4, quality=0.9, independent=True,
+                           n=16)
+    p2 = he.update_evidence(hid, +0.4, quality=0.9, independent=True,
+                            n=16)
+    assert p2 > p > he.h(hid)["prior"]
+    # weak non-independent small-n evidence moves less
+    hid2 = he.propose(pid, "H2", mechanism="m", predictions=["p"])
+    p3 = he.update_evidence(hid2, +0.4, quality=0.2,
+                            independent=False, n=1)
+    assert p3 - he.h(hid2)["prior"] < p - he.h(hid)["prior"]
+
+
+def test_contradiction_lineage_and_cemetery(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x", measured=1.0, baseline=0.0)
+    hid = he.propose(pid, "X always causes Y", mechanism="m",
+                   predictions=["p"], hclass="mechanistic")
+    kids = he.spawn_contradiction(hid)
+    assert len(kids) == 4                 # regime/confounded/etc.
+    lin = he.lineage(hid)
+    assert len(lin["children"]) == 4
+    # falsify a child -> it lands in the cemetery, retrievable
+    for _ in range(4):
+        he.update_evidence(kids[0], -0.3, quality=1.0,
+                           independent=True, n=16)
+    assert he.h(kids[0])["status"] == "rejected"
+    dead = he.cemetery("causes Y regime")
+    assert any(r["id"] == kids[0] for r in dead)
+
+
+def test_unknown_hypothesis_and_boundaries(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    u = he.unknown(pid)
+    assert he.h(u)["hclass"] == "unknown"
+    hid = he.propose(pid, "X->Y", mechanism="m", predictions=["p"])
+    he.update_evidence(hid, 0.1, note="works_when:regime_R")
+    he.update_evidence(hid, -0.1, note="fails_when:regime_Q")
+    b = he.boundaries(hid)
+    assert b["works_when"] == ["regime_R"]
+    assert b["fails_when"] == ["regime_Q"]
+
+
+def test_next_question_prefers_discrimination(op):
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    a = he.propose(pid, "A", mechanism="m", predictions=["p"],
+                   falsifiers=["f"], decision_relevance=0.9)
+    b = he.propose(pid, "B", mechanism="m", predictions=["p"],
+                   falsifiers=["f"], decision_relevance=0.9)
+    he.discriminate(a, b, "weak test", 0.5, 0.4, cost=10.0)
+    he.discriminate(a, b, "strong test", 0.0, 1.0, cost=2.0)
+    nq = he.next_question(pid)
+    assert nq["best_test"]["experiment"] == "strong test"
