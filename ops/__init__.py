@@ -10,6 +10,7 @@ from .founder import FounderLoop
 from .research import ResearchEngine
 from .sensing import Sensor
 from .agent_loop import AgentLoop
+from .self_improve import SelfImproveLoop
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -17,4 +18,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "RetrieverAgent", "VerifierAgent", "AnalystAgent",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
-           "ResearchEngine", "Sensor", "AgentLoop"]
+           "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop"]

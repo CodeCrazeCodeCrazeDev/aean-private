@@ -838,3 +838,81 @@ def test_full_tick(op):
         assert len(out["signals"]) == 1
         assert out["choice"]["kind"] == "investigate"
         assert out["meta"]["decision"] == "continue"
+
+
+# ---------- self-improvement loop ----------
+
+
+def _si(op):
+    from ops import SelfImproveLoop
+    return SelfImproveLoop(op, op.vid)
+
+
+def test_capability_gap_triage(op):
+    si = _si(op)
+    si.record_capability("planning", 0.61, 0.85)   # gap 0.24
+    si.record_capability("coding", 0.80, 0.85)     # gap 0.05
+    gaps = si.triage_gaps({"planning": 0.9, "coding": 0.1})
+    assert gaps[0]["capability"] == "planning"
+    assert gaps[0]["gap"] == pytest.approx(0.24)
+
+
+def test_info_gain_gate_ranks(op):
+    si = _si(op)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cheap = si.propose(gid, "small test", expected_gain=0.5,
+                       info_gain=0.8, cost=10, risk=5)
+    dear = si.propose(gid, "big rebuild", expected_gain=0.6,
+                      info_gain=0.9, cost=100, risk=30)
+    ranked = si.rank_candidates(gid)
+    assert ranked[0]["id"] == cheap     # info-per-cost wins
+
+
+def test_eval_contract_immutable(op):
+    si = _si(op)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    eid = si.lock_eval_contract(cid, "x", "completion_rate",
+                                regression_set=["coding", "memory"])
+    with pytest.raises(PermissionError):
+        si.amend_eval_contract(eid, primary_metric="easier_metric")
+
+
+def test_capability_delta_and_collateral(op):
+    si = _si(op)
+    gid = si.record_capability("planning", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    # clean win -> success -> canary
+    d = si.report_delta(cid, {"planning": 0.12}, {"coding": 0.02})
+    assert d["decision"] == "success" and si.decide(cid) == "canary"
+    # collateral regression on another capability -> mixed/reject
+    cid2 = si.propose(gid, "h2")
+    d2 = si.report_delta(cid2, {"planning": 0.10},
+                         {"memory": -0.08, "latency": 0.4})
+    assert d2["decision"] == "mixed" and si.decide(cid2) == "mixed"
+    # no gain -> inconclusive, never auto-promoted
+    cid3 = si.propose(gid, "h3")
+    si.report_delta(cid3, {"planning": -0.02}, {})
+    assert si.decide(cid3) == "reject"
+
+
+def test_promotion_requires_canary(op):
+    si = _si(op)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    with pytest.raises(PermissionError):
+        si.promote(cid)               # skipping canary denied
+    si.report_delta(cid, {"x": 0.1}, {})
+    si.decide(cid)                    # -> canary
+    si.promote(cid)                   # now allowed
+    r = op.db.execute("SELECT status FROM improvement_candidates "
+                      "WHERE id=?", (cid,)).fetchone()
+    assert r["status"] == "promoted"
+
+
+def test_research_debt_and_policy(op):
+    si = _si(op)
+    debt = si.research_debt()
+    assert "open_gaps" in debt and "unresolved_attacks" in debt
+    pol = si.improvement_policy()
+    assert pol["total"] == 0
