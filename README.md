@@ -272,6 +272,12 @@ Honest reading:
   **The measured learned component is a ~100k GRU ranker, not the
   transformer.** E1's neural-transition edge is better explained by
   head quality than by state prediction.
+- **E4 VoI probe (4 seeds, `data/e4_merged.json`):** choosing each
+  action by info-per-cost (ensemble disagreement / ACTION_COST)
+  matches rules on in-dist/citizens/both (0.50/0.38/0.38) and beats
+  rules on ToM (0.44 vs 0.31); random is ~0.00 everywhere. It is the
+  only learned-adjacent policy that never collapses under citizens —
+  VoI over *what to observe* is safer than search over what to do.
 - **Depth-contrastive decoding (LoopCD-inspired, tested, negative):**
   adapted arXiv:2610.02185 — our backbone is not looped, but `prev`
   block outputs give aligned weak/strong predictions. Contrastive
