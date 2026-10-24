@@ -1450,3 +1450,36 @@ def test_epistemic_time_travel(op):
     assert any("early belief" in b["content"] for b in past)
     assert not any("later" in b["content"] for b in past)
     assert any("later" in b["content"] for b in now)
+
+
+def _aud(op):
+    from ops.invariants import InvariantAuditor
+    return InvariantAuditor(op)
+
+
+def test_invariant_audit_detects_violations(op):
+    aud = _aud(op)
+    out = aud.audit_all()
+    # clean system: everything holds
+    assert out["all_hold"]
+    # now violate I2 — promote a candidate with no contract/canary
+    si = _si(op)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    op.db.execute("UPDATE improvement_candidates SET status="
+                  "'promoted' WHERE id=?", (cid,))
+    op.db.commit()
+    out = aud.audit_all()
+    assert not out["all_hold"]
+    assert out["checks"]["I2_promotion_gated"]["violates"] == [cid]
+
+
+def test_invariant_self_grant_detection(op):
+    aud = _aud(op)
+    _hive(op)  # creates schema
+    # bypass the hive gate by writing a bad token directly
+    op.db.execute("INSERT INTO hive_agents(role,capabilities,token,"
+                  "authority_level,status,created_at) VALUES('bad',"
+                  "'[]','{\"can\":[\"deploy_own\"]}',0,'spawned',0)")
+    op.db.commit()
+    assert not aud.i1_self_approval()["holds"]
