@@ -212,3 +212,70 @@ def test_retriever_without_fetch_is_honest():
     rid = RetrieverAgent(op).run(tid, "q", vid)
     r = op.read_pool(vid)[0]
     assert r.provenance == "missing" and r.id == rid
+
+
+def test_local_verifier_grounds_claims():
+    from ops import make_check_fn, VerifierAgent
+    check = make_check_fn()
+    art = {"content_hash": "h", "excerpt": "survey of 40 plumbers: "
+            "median enquiry reply time was 4 hours", "source_id": "s1"}
+    base = {"provenance": "reported_by_source", "known_at": 1.0,
+            "confidence": 0.6, "evidence": [1]}
+
+    ok = dict(base, claim="plumbers' enquiry reply time median was 4 hours")
+    assert check(ok, [art]) == "supported"
+
+    wrong = dict(base, claim="median reply time was 40 hours")
+    assert check(wrong, [art]) == "contradicted"
+
+    off = dict(base, claim="electricians prefer email marketing")
+    assert check(off, [art]) == "contradicted"
+
+    thin = dict(base, claim="reply practices vary across regions")
+    assert check(thin, [art]) == "insufficient_evidence"
+
+
+def test_reply_time_workflow_e2e():
+    """Full venture slice: retrieve -> verify -> commit -> synthesize,
+    all through the kernel's gates."""
+    from ops import (RetrieverAgent, VerifierAgent, AnalystAgent,
+                     make_check_fn)
+    op = Operator(":memory:")
+    vid = op.create_venture("reply-time")
+    for aid, role in (("retriever-1", "worker"),
+                      ("analyst-1", "worker"),
+                      ("verifier-1", "verifier")):
+        op.register_agent(aid, role)
+    op.grant(vid, "tool:fetch", 1, "operator")
+
+    fetch = lambda a: {
+        "summary": "11 of 20 public reviews mention slow or no "
+                   "reply to enquiries; preregistered 0.55 matched",
+        "source_id": "reviews-public-2026",
+        "content": "review corpus text ... slow reply ... no answer",
+        "excerpt": "11 of 20 public reviews mention slow or no "
+                   "reply to enquiries; preregistered 0.55",
+        "locator": "reviews-page", "observed_at": 1700000000.0,
+        "cost": 0.0, "confidence": 0.6}
+    tid = op.spawn_task(vid, "retrieve", budget_cap=0.5)
+    rid = RetrieverAgent(op, fetch=fetch).run(
+        tid, "tradesperson reply rates", vid)
+
+    # local verifier grounds the claim against the stored artifact
+    res = VerifierAgent(op, check_fn=make_check_fn()).sweep(vid)
+    assert res["verified"] == [rid]
+    op.commit_report(rid)
+
+    # analyst reads the bundle WITH provenance; output stays inferred
+    seen = []
+    arid = AnalystAgent(op, synthesize=lambda b:
+                        seen.extend(b) or "confirmed 0.55 reply gap"
+                        ).run(op.spawn_task(vid, "synthesize"), vid)
+    assert seen[0]["provenance"] == "reported_by_source"
+    assert seen[0]["verification"] == "supported"
+    assert op.read_pool(vid)[-1].provenance == "inferred"
+
+    # the whole chain is in the audit log
+    kinds = {e["kind"] for e in op.event_log()}
+    assert {"tool_called", "artifact_stored", "report_verified",
+            "report_committed"} <= kinds
