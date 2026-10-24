@@ -15,6 +15,7 @@ from .hypotheses import HypothesisEngine
 from .executive import ExecutiveCore
 from .hive import Hive
 from .discovery import DiscoveryEngine
+from .memory import MemorySystem
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -23,4 +24,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem"]

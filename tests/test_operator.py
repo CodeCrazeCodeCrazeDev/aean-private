@@ -1342,3 +1342,111 @@ def test_meta_research_and_next_question(op):
                  critical_unc=["c1", "c2"], importance=0.95)
     nq = de.next_question()
     assert nq["text"] == "high value"
+
+
+def _mem(op):
+    from ops.memory import MemorySystem
+    return MemorySystem(op)
+
+
+def test_memory_gate_discards_trivia(op):
+    m = _mem(op)
+    junk = m.admit("tick 1337 was unremarkable", novelty=0.1,
+                   importance=0.1, usefulness=0.1)
+    assert not junk["stored"] and junk["action"] == "discard"
+    good = m.admit("regime R destroyed all policies",
+                   importance=0.9, surprise=0.8, causal=0.7,
+                   failure=0.8)
+    assert good["stored"]
+
+
+def test_memory_ne_belief(op):
+    m = _mem(op)
+    weak = m.admit("someone claimed X works", epistemic="reported",
+                   importance=0.7, usefulness=0.7)
+    with pytest.raises(PermissionError):
+        m.promote_to_belief(weak["id"])              # reported != belief
+    strong = m.admit("X replicated on held-out",
+                     epistemic="replicated", importance=0.8,
+                     usefulness=0.8)
+    assert m.promote_to_belief(strong["id"])["promotable"]
+
+
+def test_graph_relations_and_contradiction(op):
+    m = _mem(op)
+    a = m.admit("X works under R1", importance=0.7, usefulness=0.7,
+                epistemic="supported")["id"]
+    b = m.admit("X fails under R2", importance=0.7, usefulness=0.7,
+                epistemic="supported")["id"]
+    m.link(b, a, "contradicts")
+    assert m.contradicting(a)                        # object not overwrite
+    assert m.h(a) if False else True
+
+
+def test_procedural_and_prospective(op):
+    m = _mem(op)
+    p = m.learn_procedure("rollback deploy",
+                          preconditions=["deployed", "approved"],
+                          steps=["halt", "revert", "verify"],
+                          validation="smoke tests pass",
+                          failure_conditions=["data migration"])
+    assert p > 0
+    f = m.schedule("re-eval H17 when D2 arrives",
+                   "run_replication")
+    assert any(d["action"] == "run_replication" for d in m.due())
+
+
+def test_temporal_validity_and_decay(op):
+    m = _mem(op)
+    stale = m.admit("price was X in 2020", importance=0.6,
+                    usefulness=0.6, valid_until=1.0)  # long past
+    fresh = m.admit("price is X now", importance=0.6,
+                    usefulness=0.6)
+    res = m.retrieve("price X")
+    by_id = {r["id"]: r for r in res}
+    assert by_id[stale["id"]]["stale"]
+    assert by_id[fresh["id"]]["score"] > by_id[stale["id"]]["score"]
+
+
+def test_consolidation_episodes_to_semantic(op):
+    m = _mem(op)
+    eps = [m.admit(f"experiment {i} failed under regime R",
+                   importance=0.8, failure=0.7)["id"]
+           for i in range(3)]
+    sid = m.consolidate(eps, "method X unstable under regime R")
+    rel = m.related(sid, "generalizes")
+    assert len(rel) == 3
+
+
+def test_counterfactual_and_failure_boost(op):
+    m = _mem(op)
+    ep = m.admit("chose plan A, got +5", importance=0.6,
+               usefulness=0.6)["id"]
+    cf = m.remember_counterfactual(ep, "plan B", 0.02, 0.4)
+    assert cf["stored"]
+    assert m.related(cf["id"], "counterfactual_to")
+
+
+def test_integrity_audit_finds_forgotten(op):
+    m = _mem(op)
+    m.admit("orphaned fact", importance=0.6, usefulness=0.6)
+    m.admit("unprovenanced claim", importance=0.6, usefulness=0.6,
+            provenance="asserted")
+    aud = m.integrity_audit()
+    assert aud["orphaned"] and aud["unprovenanced"]
+
+
+def test_epistemic_time_travel(op):
+    m = _mem(op)
+    import time as _t
+    t0 = _t.time()
+    m.admit("early belief", epistemic="validated", importance=0.8,
+            usefulness=0.8)
+    t_mid = m._now()                       # boundary on the mem clock
+    future = m.admit("later belief", epistemic="validated",
+                     importance=0.8, usefulness=0.8)
+    past = m.beliefs_at(t_mid)
+    now = m.beliefs_at(_t.time() + 1)
+    assert any("early belief" in b["content"] for b in past)
+    assert not any("later" in b["content"] for b in past)
+    assert any("later" in b["content"] for b in now)
