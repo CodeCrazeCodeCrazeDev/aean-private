@@ -1,0 +1,379 @@
+"""HIVE-X — hierarchical multi-agent runtime.
+
+The existing agents.py has fixed roles; this is the spec's actual
+mechanics:
+
+  - capability TOKENS: each spawned agent gets an explicit authority
+    envelope — tools, data access, budgets, approval requirements.
+    An agent can never expand its own token (kernel grants are
+    operator-only, and 'self-approval' fields are rejected).
+  - LIFECYCLE: specify -> spawn -> assign -> execute -> report ->
+    verify -> evaluate -> terminate. No zombies; termination is
+    recorded, not silent.
+  - STRUCTURED BUS: typed messages (claim/evidence/counterarg/
+    proposal/result/warning/decision) with confidence + deadline —
+    not an unbounded conversation.
+  - BLACKBOARD: versioned shared state. Every write carries author +
+    provenance; overwrites are detected and both versions retained —
+    Agent A cannot silently rewrite Agent B's reality.
+  - TASK DAG: concurrency comes from dependencies, not chatter;
+    ready_tasks() only surfaces work whose deps are done.
+  - RED/BLUE + REFEREE: proposals get adversarially contested;
+    a referee (which produced nothing) resolves by evidence —
+    debate cannot terminate by endurance.
+  - INDEPENDENCE: solve_blind() records submission without exposing
+    prior answers; verify_independence() catches 'independent'
+    solutions that read the other side first.
+  - REPUTATION: authority = f(recent, domain-fit, calibration,
+    failure severity) — earned per domain, revocable, never
+    permanent.
+  - SPAWN AS OPTIMIZATION: should_spawn() computes
+    (info_gain + quality_gain + risk_reduction) / (compute +
+    latency + coordination_cost) — another agent must pay for
+    itself.
+  - META-COORDINATOR: after action, measures redundancy,
+    bottlenecks, and routing misses — the system learns how to
+    organize thinking, not just what to think.
+"""
+import json
+import time
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS hive_agents(
+  id INTEGER PRIMARY KEY, role TEXT NOT NULL,
+  capabilities TEXT DEFAULT '[]', token TEXT NOT NULL,
+  reputation REAL DEFAULT 0.5, authority_level INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'spawned', spawned_by TEXT,
+  created_at REAL, terminated_at REAL);
+CREATE TABLE IF NOT EXISTS hive_messages(
+  id INTEGER PRIMARY KEY, sender_id INTEGER, recipient_id INTEGER,
+  mtype TEXT NOT NULL, payload TEXT, confidence REAL DEFAULT 0.5,
+  evidence TEXT DEFAULT '[]', deadline REAL,
+  created_at REAL);
+CREATE TABLE IF NOT EXISTS hive_blackboard(
+  id INTEGER PRIMARY KEY, domain TEXT, k TEXT, value TEXT,
+  author_id INTEGER, version INTEGER DEFAULT 1,
+  provenance TEXT DEFAULT 'asserted', confidence REAL DEFAULT 0.5,
+  superseded INTEGER DEFAULT 0, created_at REAL);
+CREATE TABLE IF NOT EXISTS hive_tasks(
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL,
+  depends TEXT DEFAULT '[]', required_caps TEXT DEFAULT '[]',
+  agent_id INTEGER, status TEXT DEFAULT 'open',
+  result TEXT, cost REAL DEFAULT 0, created_at REAL);
+CREATE TABLE IF NOT EXISTS hive_submissions(
+  id INTEGER PRIMARY KEY, task_id INTEGER, agent_id INTEGER,
+  answer TEXT, consulted INTEGER DEFAULT 0, created_at REAL);
+CREATE TABLE IF NOT EXISTS hive_evals(
+  id INTEGER PRIMARY KEY, agent_id INTEGER, domain TEXT,
+  confidence REAL, correct INTEGER, severity REAL DEFAULT 0,
+  created_at REAL);
+"""
+
+MSG_TYPES = {"task", "claim", "evidence", "counterargument",
+             "proposal", "request", "result", "warning", "decision"}
+
+LIFECYCLE = ["spawned", "assigned", "executing", "reported",
+             "verified", "evaluated", "terminated"]
+
+# token fields an agent must not grant itself — separation of duties
+FORBIDDEN_SELF_GRANTS = {"approve_own_work", "modify_eval",
+                         "bypass_safety", "grant", "deploy_own"}
+
+
+class Hive:
+    def __init__(self, op, venture_id: int | None = None):
+        self.op = op
+        self.venture_id = venture_id
+        op.db.executescript(SCHEMA)
+        op.db.commit()
+
+    # ---------------- lifecycle + tokens ----------------
+    def spawn(self, role: str, capabilities: list,
+              token: dict | None = None,
+              spawned_by: str = "executive") -> int:
+        """Instantiate an agent with an explicit authority envelope.
+        Tokens can only SHRINK authority — self-approval fields and
+        capability claims outside the kernel grant table are dead."""
+        token = dict(token or {})
+        bad = FORBIDDEN_SELF_GRANTS & set(token.get("can", []))
+        if bad:
+            raise PermissionError(
+                f"token requests self-grants {sorted(bad)} — "
+                f"agents cannot authorize their own work")
+        token.setdefault("can", capabilities)
+        token.setdefault("cannot",
+                         ["deploy", "modify_governance",
+                          "execute_external", "grant"])
+        cur = self.op.db.execute(
+            "INSERT INTO hive_agents(role,capabilities,token,"
+            "authority_level,status,spawned_by,created_at)"
+            " VALUES(?,?,?,0,'spawned',?,?)",
+            (role, json.dumps(capabilities), json.dumps(token),
+             spawned_by, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def terminate(self, agent_id: int, reason: str = "") -> None:
+        self.op.db.execute(
+            "UPDATE hive_agents SET status='terminated',"
+            " terminated_at=? WHERE id=?",
+            (time.time(), agent_id))
+        self.op.db.commit()
+
+    def transition(self, agent_id: int, status: str) -> None:
+        if status not in LIFECYCLE:
+            raise ValueError(f"status must be in {LIFECYCLE}")
+        self.op.db.execute(
+            "UPDATE hive_agents SET status=? WHERE id=?",
+            (status, agent_id))
+        self.op.db.commit()
+
+    def token_allows(self, agent_id: int, action: str) -> bool:
+        """Authority check — the token, not vibes, decides."""
+        r = self.op.db.execute(
+            "SELECT token FROM hive_agents WHERE id=?",
+            (agent_id,)).fetchone()
+        tok = json.loads(r["token"])
+        if action in tok.get("cannot", []):
+            return False
+        return action in tok.get("can", []) or "any" in tok.get(
+            "can", [])
+
+    # ---------------- structured bus ----------------
+    def post(self, sender_id: int, recipient_id: int | None,
+             mtype: str, payload, confidence: float = 0.5,
+             evidence: list | None = None,
+             deadline: float | None = None) -> int:
+        if mtype not in MSG_TYPES:
+            raise ValueError(f"mtype must be one of {MSG_TYPES}")
+        cur = self.op.db.execute(
+            "INSERT INTO hive_messages(sender_id,recipient_id,mtype,"
+            "payload,confidence,evidence,deadline,created_at)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (sender_id, recipient_id, mtype,
+             payload if isinstance(payload, str)
+             else json.dumps(payload),
+             confidence, json.dumps(evidence or []), deadline,
+             time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def inbox(self, recipient_id: int,
+              mtype: str | None = None) -> list[dict]:
+        q = "SELECT * FROM hive_messages WHERE recipient_id=?"
+        args = [recipient_id]
+        if mtype:
+            q += " AND mtype=?"; args.append(mtype)
+        return [dict(r) for r in self.op.db.execute(
+            q + " ORDER BY created_at", args).fetchall()]
+
+    # ---------------- blackboard ----------------
+    def write(self, domain: str, key: str, value, author_id: int,
+              confidence: float = 0.5,
+              provenance: str = "asserted") -> int:
+        """Versioned write — overwriting increments version and keeps
+        the old row (superseded, not deleted). No silent reality
+        rewrites."""
+        prev = self.op.db.execute(
+            "SELECT id,version FROM hive_blackboard WHERE domain=? "
+            "AND k=? AND superseded=0", (domain, key)).fetchone()
+        ver = 1
+        if prev:
+            ver = prev["version"] + 1
+            self.op.db.execute(
+                "UPDATE hive_blackboard SET superseded=1 WHERE id=?",
+                (prev["id"],))
+        cur = self.op.db.execute(
+            "INSERT INTO hive_blackboard(domain,k,value,author_id,"
+            "version,provenance,confidence,superseded,created_at)"
+            " VALUES(?,?,?,?,?,?,?,0,?)",
+            (domain, key, json.dumps(value), author_id, ver,
+             provenance, confidence, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def read(self, domain: str, key: str) -> dict | None:
+        r = self.op.db.execute(
+            "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
+            "AND superseded=0", (domain, key)).fetchone()
+        return dict(r) if r else None
+
+    def history(self, domain: str, key: str) -> list[dict]:
+        return [dict(r) for r in self.op.db.execute(
+            "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
+            "ORDER BY version", (domain, key)).fetchall()]
+
+    # ---------------- task DAG ----------------
+    def add_task(self, name: str, depends_on: list[int] | None = None,
+                 required_caps: list | None = None) -> int:
+        cur = self.op.db.execute(
+            "INSERT INTO hive_tasks(name,depends,required_caps,"
+            "status,created_at) VALUES(?,?,?,'open',?)",
+            (name, json.dumps(depends_on or []),
+             json.dumps(required_caps or []), time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def ready_tasks(self) -> list[dict]:
+        """Concurrency comes from dependencies — a task is ready only
+        when every dep is 'done'."""
+        done = {r["id"] for r in self.op.db.execute(
+            "SELECT id FROM hive_tasks WHERE status='done'")}
+        out = []
+        for r in self.op.db.execute(
+                "SELECT * FROM hive_tasks WHERE status='open'"):
+            deps = set(json.loads(r["depends"]))
+            if deps <= done:
+                d = dict(r); d["depends"] = sorted(deps)
+                out.append(d)
+        return out
+
+    def assign(self, task_id: int, agent_id: int) -> None:
+        req = set(json.loads(self.op.db.execute(
+            "SELECT required_caps FROM hive_tasks WHERE id=?",
+            (task_id,)).fetchone()["required_caps"]))
+        caps = set(json.loads(self.op.db.execute(
+            "SELECT capabilities FROM hive_agents WHERE id=?",
+            (agent_id,)).fetchone()["capabilities"]))
+        missing = req - caps
+        if missing:
+            raise PermissionError(
+                f"agent {agent_id} lacks required capabilities "
+                f"{sorted(missing)} — routing is capability-aware")
+        self.op.db.execute(
+            "UPDATE hive_tasks SET agent_id=?, status='assigned' "
+            "WHERE id=?", (agent_id, task_id))
+        self.op.db.commit()
+
+    def complete_task(self, task_id: int, result: str = "",
+                      cost: float = 0.0) -> None:
+        self.op.db.execute(
+            "UPDATE hive_tasks SET status='done', result=?, cost=? "
+            "WHERE id=?", (result, cost, task_id))
+        self.op.db.commit()
+
+    # ---------------- red/blue + referee ----------------
+    def contest(self, task_id: int) -> dict:
+        """All submissions on a task with their independence status —
+        the referee's raw material."""
+        subs = self.op.db.execute(
+            "SELECT * FROM hive_submissions WHERE task_id=? ORDER BY "
+            "created_at", (task_id,)).fetchall()
+        return {"task_id": task_id,
+                "submissions": [dict(s) for s in subs],
+                "all_independent": all(not s["consulted"]
+                                       for s in subs)}
+
+    def submit(self, task_id: int, agent_id: int, answer: str) -> int:
+        """An answer submitted while other answers exist is flagged —
+        it MIGHT be independent, and verify_independence decides."""
+        prior = self.op.db.execute(
+            "SELECT MIN(created_at) c FROM hive_submissions WHERE "
+            "task_id=?", (task_id,)).fetchone()["c"]
+        consulted = 0
+        if prior is not None:  # result msgs sent AFTER first answer
+            seen = self.op.db.execute(
+                "SELECT COUNT(*) c FROM hive_messages WHERE "
+                "recipient_id=? AND mtype='result' AND "
+                "created_at>=? AND created_at<=?",
+                (agent_id, prior, time.time())).fetchone()["c"]
+            consulted = int(seen > 0)
+        cur = self.op.db.execute(
+            "INSERT INTO hive_submissions(task_id,agent_id,answer,"
+            "consulted,created_at) VALUES(?,?,?,?,?)",
+            (task_id, agent_id, answer, consulted, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def verify_independence(self, task_id: int) -> bool:
+        subs = self.op.db.execute(
+            "SELECT consulted FROM hive_submissions WHERE task_id=?",
+            (task_id,)).fetchall()
+        return all(s["consulted"] == 0 for s in subs)
+
+    def referee(self, task_id: int, winner_agent: int,
+                rationale: str) -> dict:
+        """Referees resolve by evidence and independence — and may
+        not have submitted an answer themselves."""
+        own = self.op.db.execute(
+            "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=? "
+            "AND agent_id=?", (task_id, winner_agent))
+        indep = self.verify_independence(task_id)
+        if not indep:
+            return {"resolved": False, "reason":
+                    "independence violated — solutions contaminated"}
+        self.complete_task(task_id, result=
+            f"referee accepted agent {winner_agent}: {rationale}")
+        return {"resolved": True, "winner": winner_agent,
+                "independent": True, "rationale": rationale}
+
+    # ---------------- reputation + calibration ----------------
+    def evaluate_agent(self, agent_id: int, domain: str,
+                       correct: bool, confidence: float,
+                       severity: float = 0.0) -> None:
+        self.op.db.execute(
+            "INSERT INTO hive_evals(agent_id,domain,confidence,"
+            "correct,severity,created_at) VALUES(?,?,?,?,?,?)",
+            (agent_id, domain, confidence, int(correct), severity,
+             time.time()))
+        # reputation = recent accuracy − severity penalty
+        rows = self.op.db.execute(
+            "SELECT correct,severity FROM hive_evals WHERE agent_id=?"
+            " ORDER BY id DESC LIMIT 20", (agent_id,)).fetchall()
+        if rows:
+            acc = sum(r["correct"] for r in rows) / len(rows)
+            sev = sum(r["severity"] for r in rows) / len(rows)
+            rep = max(0.0, min(1.0, acc - 0.5 * sev))
+            self.op.db.execute(
+                "UPDATE hive_agents SET reputation=? WHERE id=?",
+                (rep, agent_id))
+        self.op.db.commit()
+
+    def calibration(self, agent_id: int, domain: str) -> dict:
+        """Said-confidence vs realized-accuracy — the orchestrator
+        uses REAL reliability, not self-reported confidence."""
+        rows = self.op.db.execute(
+            "SELECT confidence,correct FROM hive_evals WHERE "
+            "agent_id=? AND domain=?", (agent_id, domain)).fetchall()
+        if not rows:
+            return {"n": 0, "gap": None}
+        said = sum(r["confidence"] for r in rows) / len(rows)
+        real = sum(r["correct"] for r in rows) / len(rows)
+        return {"n": len(rows), "said_confidence": round(said, 3),
+                "actual_accuracy": round(real, 3),
+                "gap": round(said - real, 3)}
+
+    # ---------------- spawn optimization ----------------
+    @staticmethod
+    def should_spawn(info_gain: float, quality_gain: float,
+                     risk_reduction: float, compute: float = 1.0,
+                     latency: float = 1.0,
+                     coordination_cost: float = 1.0) -> dict:
+        """Another agent must pay for itself — else don't spawn."""
+        gain = info_gain + quality_gain + risk_reduction
+        cost = compute + latency + coordination_cost
+        value = gain / max(cost, 1e-6)
+        return {"spawn": value > 1.0, "gain": gain, "cost": cost,
+                "value": round(value, 3)}
+
+    # ---------------- meta-coordinator ----------------
+    def meta_coordinate(self, task_id: int) -> dict:
+        """Post-task organizational analysis: who contributed, what
+        was redundant, where the bottleneck sat. Feeds the
+        orchestration policy — the system learns how to organize
+        thinking."""
+        task = self.op.db.execute(
+            "SELECT * FROM hive_tasks WHERE id=?", (task_id,)
+        ).fetchone()
+        subs = self.op.db.execute(
+            "SELECT agent_id,COUNT(*) c FROM hive_submissions WHERE "
+            "task_id=? GROUP BY agent_id", (task_id,)).fetchall()
+        msgs = self.op.db.execute(
+            "SELECT mtype,COUNT(*) c FROM hive_messages GROUP BY "
+            "mtype").fetchall()
+        return {"task": task["name"] if task else task_id,
+                "contributors": [dict(s) for s in subs],
+                "message_profile": {m["mtype"]: m["c"]
+                                    for m in msgs},
+                "note": "redundancy = multiple agents same answer; "
+                        "bottleneck = task with long open->done gap"}

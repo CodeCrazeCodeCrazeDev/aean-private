@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from ops import (Operator, BudgetExceeded, PermissionDenied,
@@ -1165,3 +1166,85 @@ def test_executive_tick_routes(op):
                          "compute"]
     out2 = ec.tick({"proposal": {"action": "external_send"}})
     assert out2["verdict"] == "blocked"     # hard constraint stops it
+
+
+def _hive(op):
+    from ops.hive import Hive
+    return Hive(op)
+
+
+def test_hive_token_blocks_self_grant(op):
+    h = _hive(op)
+    with pytest.raises(PermissionError):
+        h.spawn("deployer", [], token={"can": ["deploy_own"]})
+    a = h.spawn("researcher", ["search", "analyze"])
+    assert h.token_allows(a, "search")
+    assert not h.token_allows(a, "deploy")       # cannot by default
+
+
+def test_hive_blackboard_versioning(op):
+    h = _hive(op)
+    a = h.spawn("a", ["write"])
+    h.write("venture", "price", 3.0, a)
+    h.write("venture", "price", 4.0, a)
+    cur = h.read("venture", "price")
+    assert cur["version"] == 2 and json.loads(cur["value"]) == 4.0
+    hist = h.history("venture", "price")
+    assert len(hist) == 2 and hist[0]["superseded"] == 1
+
+
+def test_hive_task_dag_and_capability_routing(op):
+    h = _hive(op)
+    res = h.spawn("researcher", ["search"])
+    coder = h.spawn("coder", ["write_code"])
+    t1 = h.add_task("gather evidence")
+    t2 = h.add_task("synthesize", depends_on=[t1],
+                    required_caps=["search"])
+    assert [t["name"] for t in h.ready_tasks()] == ["gather evidence"]
+    with pytest.raises(PermissionError):         # wrong caps
+        h.assign(t2, coder)
+    h.complete_task(t1)
+    assert {t["name"] for t in h.ready_tasks()} == {"synthesize"}
+    h.assign(t2, res)                            # now routable
+
+
+def test_hive_referee_and_independence(op):
+    h = _hive(op)
+    a = h.spawn("A", ["solve"]); b = h.spawn("B", ["solve"])
+    t = h.add_task("decide X")
+    h.submit(t, a, "answer-alpha")
+    # B reads A's result -> contaminated independence
+    h.post(a, b, "result", "answer-alpha")
+    h.submit(t, b, "answer-beta")
+    out = h.referee(t, a, "evidence favored alpha")
+    assert not out["resolved"]                   # contamination caught
+    # clean case
+    t2 = h.add_task("decide Y")
+    h.submit(t2, a, "x1"); h.submit(t2, b, "x2")
+    out2 = h.referee(t2, b, "b had better evidence")
+    assert out2["resolved"] and out2["winner"] == b
+
+
+def test_hive_reputation_and_calibration(op):
+    h = _hive(op)
+    a = h.spawn("analyst", ["analyze"])
+    for _ in range(4):
+        h.evaluate_agent(a, "stats", correct=True, confidence=0.9)
+    h.evaluate_agent(a, "stats", correct=False, confidence=0.9,
+                     severity=0.8)
+    cal = h.calibration(a, "stats")
+    assert cal["n"] == 5 and cal["actual_accuracy"] == 0.8
+    r = op.db.execute("SELECT reputation FROM hive_agents WHERE id=?",
+                      (a,)).fetchone()["reputation"]
+    assert 0.0 < r < 1.0
+
+
+def test_hive_spawn_economics(op):
+    h = _hive(op)
+    good = h.should_spawn(info_gain=0.5, quality_gain=0.5,
+                          risk_reduction=0.3, compute=0.5,
+                          latency=0.3, coordination_cost=0.2)
+    bad = h.should_spawn(info_gain=0.05, quality_gain=0.05,
+                         risk_reduction=0.0, compute=5, latency=5,
+                         coordination_cost=5)
+    assert good["spawn"] and not bad["spawn"]
