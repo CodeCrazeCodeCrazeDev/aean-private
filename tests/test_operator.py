@@ -1936,3 +1936,94 @@ def test_adversary_audits_itself(op):
     # execution/security/shift never ran -> flagged as blind spots
     assert "execution" in aud["never_ran"] or \
            "security" in aud["never_ran"]
+
+
+def _ee(op):
+    from ops.entrepreneur import EntrepreneurEngine
+    return EntrepreneurEngine(op)
+
+
+def test_entrepreneur_pain_gate(op):
+    ee = _ee(op)
+    # no pain evidence -> can't build
+    r = ee.pain_gate("vague_idea")
+    assert not r["pass"]
+    # complete pain record -> gate opens
+    ee.record_pain("reply-time", "SaaS founders", .8, .6,
+                   "manual triage", "slow and misses urgent",
+                   willingness_to_pay=.7)
+    r = ee.pain_gate("reply-time")
+    assert r["pass"]
+    # a partially-answered pain fails
+    ee.record_pain("thin", "users", 0, 0, "", "", 0)
+    assert not ee.pain_gate("thin")["pass"]
+
+
+def test_entrepreneur_score_vs_confidence(op):
+    ee = _ee(op)
+    # high score low confidence vs lower score high confidence
+    a = ee.score_opportunity("A", "flashy", .9, .9, .9, .2, .9,
+                             .1, .1, .9, evidence_quality=.3,
+                             unknowns=["market", "wtp", "legal"])
+    b = ee.score_opportunity("B", "boring", .6, .8, .7, .3, .8,
+                             .2, .2, .3, evidence_quality=.9,
+                             unknowns=[])
+    # the boring-but-verified one can beat the flashy guess
+    assert b["effective"] > a["effective"]
+
+
+def test_entrepreneur_killer_experiment(op):
+    ee = _ee(op)
+    out = ee.choose_experiment([
+        {"design": "landing page + preorders", "cost": .05,
+         "info_gain": .8, "can_kill": 1.0},
+        {"design": "6-week product build", "cost": .8,
+         "info_gain": .9, "can_kill": .2}])
+    # the cheap killer beats the expensive confirmer
+    assert "landing" in out["chosen"]
+
+
+def test_entrepreneur_unit_econ_stress(op):
+    ee = _ee(op)
+    # healthy base but dies under CAC stress -> red flag
+    r = ee.unit_economics("fragile", cac=10, ltv=35, margin=.8,
+                          payback_months=8, churn=.05)
+    assert r["base"]["healthy"]
+    assert "cac+40%" in r["red_flags"] or r["verdict"] != "healthy"
+    # robust case
+    r2 = ee.unit_economics("solid", cac=5, ltv=80, margin=.85,
+                           payback_months=3, churn=.03)
+    assert r2["verdict"] == "healthy"
+
+
+def test_entrepreneur_pivot_preserves_problem(op):
+    ee = _ee(op)
+    v1 = ee.propose_solution("manual reconciliation pain",
+                             "spreadsheet bot")
+    ee.kill(v1, "no demand")
+    v2 = ee.pivot("manual reconciliation pain", "API service")
+    g = ee.venture_graph("manual reconciliation pain")
+    # the problem survives; only the solution died
+    assert len(g["solutions"]) == 2
+    assert g["solutions"][0]["status"] == "killed"
+    assert g["solutions"][1]["status"] == "proposed"
+
+
+def test_entrepreneur_capital_allocation(op):
+    ee = _ee(op)
+    out = ee.allocate([
+        {"name": "safe", "expected_value": .8, "confidence": .9,
+         "optionality": .1, "capital_req": .3, "risk": .1},
+        {"name": "moonshot", "expected_value": .95,
+         "confidence": .2, "optionality": .8, "capital_req": .9,
+         "risk": .7}], capital=1.0)
+    # confidence*optionality-adjusted: 'safe' should rank above
+    # the confident-looking moonshot
+    assert out["chosen_first"] == "safe"
+
+
+def test_entrepreneur_tick_gates(op):
+    ee = _ee(op)
+    # no pain -> tick stops at research, doesn't proceed
+    out = ee.tick("unvalidated")
+    assert "research" in out["action"]

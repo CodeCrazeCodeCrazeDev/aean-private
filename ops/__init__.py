@@ -22,6 +22,7 @@ from .goals import GoalEngine
 from .perception import PerceptionFabric
 from .simulate import SimulationEngine
 from .adversary import AdversarialFabric
+from .entrepreneur import EntrepreneurEngine
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -30,4 +31,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric", "EntrepreneurEngine"]
