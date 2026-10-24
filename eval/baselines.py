@@ -232,6 +232,42 @@ def ranker_defer(ranker, transition, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def puct_guarded(ranker, transition, n_sims: int = 16, depth: int = 2,
+                 unc_ceiling: float | None = None):
+    """ranker_v2 candidate: surgical guards instead of all-or-nothing
+    defer.
+
+      - runway < 6 : only RAISE/WAIT survive the mask — you cannot
+        spend your way to death (rules' guardrail as a CONSTRAINT on
+        the search space, not a fallback policy)
+      - runway < 12: spend-type actions capped at budget_frac <= 0.1
+      - unc_ceiling set: defer to rules when the ranker's OWN
+        uncertainty head exceeds it — the head exists and was never
+        used; learned doubt beats observable-only gating
+    """
+    from functools import partial
+    from aean.planner import puct_plan, persist_step
+    step = partial(persist_step, transition=transition)
+    SPENDY = {1, 2, 3, 6}          # BUILD BUY HIRE SPEND
+    def pick(env):
+        obs = env.obs_tokens()
+        if unc_ceiling is not None:
+            with torch.no_grad():
+                if ranker(obs)["uncertainty"].item() > unc_ceiling:
+                    return rules_policy(env)
+        runway = env.state.cash / max(env.state.burn, 1e-3)
+        grid = action_grid(env)
+        if runway < 6:
+            grid = [c for c in grid if c[0] in (5, 10)]
+        elif runway < 12:
+            grid = [c for c in grid
+                    if c[0] not in SPENDY or c[1][0] <= 0.1]
+        pr = puct_plan(ranker, obs, grid, n_sims=n_sims, depth=depth,
+                       step_fn=step)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def env_oracle(model=None, horizon: int = 8, rollout_policy=rules_policy):
     """Perfect-model ceiling: each candidate is scored by rolling the TRUE
     env forward under `rollout_policy` (default: rules) for `horizon`
