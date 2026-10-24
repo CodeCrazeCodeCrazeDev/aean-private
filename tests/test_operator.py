@@ -584,3 +584,114 @@ def test_safe_calc_via_gateway(op):
     # code injection denied by the AST whitelist
     with pytest.raises(ValueError):
         safe_calc({"expr": "__import__('os').system('x')"})
+
+
+# ---------- research OS extensions ----------
+
+
+def test_falsification_attacks(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "X causes Y")
+    ids = re.generate_attacks(h)
+    assert len(ids) == len(re.ATTACK_TYPES)
+    re.resolve_attack(ids[0], "survived", "alt explanation ruled out")
+    re.resolve_attack(ids[3], "killed", "found leakage")
+    ab = re.attack_board(h)
+    assert {a["status"] for a in ab} >= {"survived", "killed",
+                                       "unresolved"}
+
+
+def test_evidence_tiers_and_confidence_profile(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "X works")
+    # theoretical (inferred) evidence ranks below controlled (observed)
+    r1 = op.submit_report(op.vid, "a", "theory says so", "inferred")
+    r2 = op.submit_report(op.vid, "b", "measured it", "observed")
+    re.link_evidence(h, r1, "supports")
+    re.link_evidence(h, r2, "supports")
+    prof = re.confidence_profile(h)
+    # only the observed claim counts after verification — but draft
+    # reports aren't verified yet so profile shows unestablished
+    assert prof["confidence"] == "unestablished"
+    op.verify_report(r1, "verifier-1", "supported")
+    op.verify_report(r2, "verifier-1", "supported")
+    prof = re.confidence_profile(h)
+    assert prof["evidence_by_tier"] == {"theoretical": 1,
+                                      "controlled": 1}
+
+
+def test_replication_ladder(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "X works")
+    re.record_replication(h, 3, "replicated", method="indep impl",
+                          independent=True)
+    re.record_replication(h, 5, "failed", method="OOD")
+    rl = re.replication_level(h)
+    assert rl["max_level"] == 3 and rl["max_independent"] == 3
+    assert rl["attempts"] == 2 and rl["successes"] == 1
+
+
+def test_boundary_conditions(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "X works")
+    re.set_boundary(h, works_when="sunny", fails_under="rain",
+                    limitations="only tested on Tuesdays")
+    rows = op.db.execute(
+        "SELECT works_when FROM boundary_conditions WHERE "
+        "hypothesis_id=?", (h,)).fetchall()
+    assert rows[0]["works_when"] == "sunny"
+
+
+def test_uncertainty_map(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h1 = re.add_hypothesis(cid, "solved")
+    h2 = re.add_hypothesis(cid, "big unknown")
+    h3 = re.add_hypothesis(cid, "small unknown")
+    r = op.submit_report(op.vid, "a", "proof", "observed")
+    re.link_evidence(h1, r, "supports")
+    op.verify_report(r, "verifier-1", "supported")
+    m = re.uncertainty_map(cid, {h2: 0.9, h3: 0.1})
+    assert m["known_low"] or m["known_high"]
+    assert m["unknown_high_consequence"][0]["id"] == h2
+    assert m["unknown_low_consequence"][0]["id"] == h3
+
+
+def test_contradiction_spawns_child_contract(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "X helps")
+    r1 = op.submit_report(op.vid, "a", "yes", "observed")
+    r2 = op.submit_report(op.vid, "b", "no", "observed")
+    re.link_evidence(h, r1, "supports")
+    re.link_evidence(h, r2, "opposes")
+    op.verify_report(r1, "verifier-1", "supported")
+    op.verify_report(r2, "verifier-1", "supported")
+    children = re.spawn_contradiction_questions(cid)
+    assert len(children) == 1
+    child = children[0]["child_contract"]
+    row = op.db.execute("SELECT parent_id,question FROM "
+                        "research_contracts WHERE id=?",
+                        (child,)).fetchone()
+    assert row["parent_id"] == cid
+    assert "disagree" in row["question"]
+
+
+def test_locked_experiment_cannot_be_amended(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    eid = v.open_experiment("h", "a", baseline=0.3)
+    v.amend_experiment(eid, baseline=0.35)          # ok before lock
+    v.lock_experiment(eid)
+    with pytest.raises(PermissionError):
+        v.amend_experiment(eid, baseline=0.9)       # frozen forever

@@ -24,14 +24,28 @@ CREATE TABLE IF NOT EXISTS research_contracts(
   scope TEXT DEFAULT '', falsifiers TEXT DEFAULT '',
   allowed_sources TEXT DEFAULT '', stop_rule TEXT DEFAULT '',
   budget_cap REAL DEFAULT 0, status TEXT DEFAULT 'open',
-  task_id INTEGER, created_at REAL NOT NULL);
+  task_id INTEGER, parent_id INTEGER,
+  created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS hypotheses(
   id INTEGER PRIMARY KEY, contract_id INTEGER NOT NULL,
   statement TEXT NOT NULL, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS claim_links(
   id INTEGER PRIMARY KEY, hypothesis_id INTEGER NOT NULL,
   report_id INTEGER NOT NULL, direction TEXT NOT NULL,
-  created_at REAL NOT NULL);
+  tier TEXT DEFAULT 'empirical', created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS attacks(
+  id INTEGER PRIMARY KEY, hypothesis_id INTEGER NOT NULL,
+  attack_type TEXT NOT NULL, description TEXT DEFAULT '',
+  status TEXT DEFAULT 'unresolved', created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS boundary_conditions(
+  id INTEGER PRIMARY KEY, hypothesis_id INTEGER NOT NULL,
+  works_when TEXT DEFAULT '', fails_under TEXT DEFAULT '',
+  limitations TEXT DEFAULT '', created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS replications(
+  id INTEGER PRIMARY KEY, hypothesis_id INTEGER NOT NULL,
+  level INTEGER NOT NULL, method TEXT DEFAULT '',
+  dataset TEXT DEFAULT '', outcome TEXT NOT NULL,
+  independent INTEGER DEFAULT 0, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS deliverables(
   id INTEGER PRIMARY KEY, contract_id INTEGER NOT NULL,
   content TEXT NOT NULL, snapshot TEXT NOT NULL,
@@ -43,28 +57,50 @@ class ResearchEngine:
     def __init__(self, op, venture_id: int):
         self.op, self.vid = op, venture_id
         op.db.executescript(RESEARCH_SCHEMA)
+        # migrations for contracts/hypotheses created before the
+        # research-OS extension
+        for table, col, ddl in (
+                ("research_contracts", "parent_id",
+                 "ALTER TABLE research_contracts ADD COLUMN "
+                 "parent_id INTEGER"),
+                ("claim_links", "tier",
+                 "ALTER TABLE claim_links ADD COLUMN tier TEXT "
+                 "DEFAULT 'empirical'")):
+            cols = {r["name"] for r in op.db.execute(
+                f"PRAGMA table_info({table})")}
+            if col not in cols:
+                op.db.execute(ddl)
         op.db.commit()
 
     # ---------- A. research contract ----------
 
     def open_contract(self, question: str, decision: str, scope: str = "",
                       falsifiers: str = "", allowed_sources: str = "",
-                      budget_cap: float = 0.0,
-                      stop_rule: str = "") -> int:
+                      budget_cap: float = 0.0, stop_rule: str = "",
+                      parent_id: int | None = None) -> int:
         """The contract comes first: what decision this informs, what
         would falsify the hypotheses, what may be spent, when to stop."""
         tid = self.op.spawn_task(
             self.vid, "research",
             payload={"question": question, "stop_rule": stop_rule},
-            budget_cap=budget_cap)
+            budget_cap=budget_cap,
+            parent_id=self._task_of(parent_id) if parent_id else None)
         cur = self.op.db.execute(
             "INSERT INTO research_contracts(venture_id,question,"
             "decision,scope,falsifiers,allowed_sources,stop_rule,"
-            "budget_cap,task_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "budget_cap,task_id,parent_id,created_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (self.vid, question, decision, scope, falsifiers,
-             allowed_sources, stop_rule, budget_cap, tid, time.time()))
+             allowed_sources, stop_rule, budget_cap, tid, parent_id,
+             time.time()))
         self.op.db.commit()
         return cur.lastrowid
+
+    def _task_of(self, contract_id: int) -> int | None:
+        r = self.op.db.execute(
+            "SELECT task_id FROM research_contracts WHERE id=?",
+            (contract_id,)).fetchone()
+        return r["task_id"] if r else None
 
     # ---------- C. hypothesis board + claim-evidence graph ----------
 
@@ -75,16 +111,45 @@ class ResearchEngine:
         self.op.db.commit()
         return cur.lastrowid
 
+    # evidence hierarchy — not all proof is equal; derived from the
+    # report's provenance, overridable on the link
+    EVIDENCE_TIER = {
+        "inferred": "theoretical", "proxy": "theoretical",
+        "missing": "theoretical",
+        "simulated": "simulation", "counterfactual": "simulation",
+        "reported_by_source": "empirical",
+        "observed": "controlled",
+    }
+    TIER_RANK = {"theoretical": 0, "simulation": 1, "empirical": 2,
+                 "controlled": 3, "replicated": 4, "ood": 5,
+                 "real_world": 6}
+
+    # the falsification checklist — every serious hypothesis gets
+    # attacked on all of these before it may be trusted
+    ATTACK_TYPES = (
+        "alternative_explanation", "confounder", "measurement_artifact",
+        "dataset_leakage", "selection_bias", "implementation_artifact",
+        "statistical_coincidence", "regime_dependence",
+        "adversarial_counterexample", "replication_failure")
+
     def link_evidence(self, hypothesis_id: int, report_id: int,
-                      direction: str) -> int:
+                      direction: str, tier: str | None = None) -> int:
         """A claim links to a hypothesis as SUPPORT or OPPOSITION.
-        Counterevidence is first-class — hunting it is the job."""
+        Counterevidence is first-class — hunting it is the job.
+        Tier comes from provenance unless explicitly set."""
         if direction not in ("supports", "opposes"):
             raise ValueError("direction must be supports|opposes")
+        if tier is None:
+            prov = self.op.db.execute(
+                "SELECT provenance FROM reports WHERE id=?",
+                (report_id,)).fetchone()["provenance"]
+            tier = self.EVIDENCE_TIER.get(prov, "empirical")
+        if tier not in self.TIER_RANK:
+            raise ValueError(f"tier must be one of {list(self.TIER_RANK)}")
         cur = self.op.db.execute(
             "INSERT INTO claim_links(hypothesis_id,report_id,direction,"
-            "created_at) VALUES(?,?,?,?)",
-            (hypothesis_id, report_id, direction, time.time()))
+            "tier,created_at) VALUES(?,?,?,?,?)",
+            (hypothesis_id, report_id, direction, tier, time.time()))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -117,6 +182,169 @@ class ResearchEngine:
                 for h in self.op.db.execute(
                     "SELECT * FROM hypotheses WHERE contract_id=?",
                     (contract_id,))]
+
+    # ---------- 5. falsification attacks ----------
+
+    def generate_attacks(self, hypothesis_id: int) -> int:
+        """Spawn the standard adversarial checklist — the engine must
+        try to KILL the hypothesis, not confirm it. Returns attack ids."""
+        ids = []
+        for t in self.ATTACK_TYPES:
+            cur = self.op.db.execute(
+                "INSERT INTO attacks(hypothesis_id,attack_type,"
+                "created_at) VALUES(?,?,?)",
+                (hypothesis_id, t, time.time()))
+            ids.append(cur.lastrowid)
+        self.op.db.commit()
+        return ids
+
+    def resolve_attack(self, attack_id: int, status: str,
+                       description: str = "") -> None:
+        """survived | killed | unresolved — evidence decides, and a
+        killed attack marks the hypothesis's weakness permanently."""
+        if status not in ("survived", "killed", "unresolved"):
+            raise ValueError("status must be survived|killed|unresolved")
+        self.op.db.execute(
+            "UPDATE attacks SET status=?,description=? WHERE id=?",
+            (status, description, attack_id))
+        self.op.db.commit()
+
+    def attack_board(self, hypothesis_id: int) -> list[dict]:
+        return [dict(r) for r in self.op.db.execute(
+            "SELECT attack_type,status,description FROM attacks "
+            "WHERE hypothesis_id=?", (hypothesis_id,))]
+
+    # ---------- 8/10. replication ladder ----------
+
+    def record_replication(self, hypothesis_id: int, level: int,
+                           outcome: str, method: str = "",
+                           dataset: str = "",
+                           independent: bool = False) -> int:
+        """Level 0-8 on the replication ladder; independent=1 means a
+        DIFFERENT implementation/dataset — same-backbone reruns don't
+        count as independent evidence."""
+        if not 0 <= level <= 8:
+            raise ValueError("replication level must be 0-8")
+        if outcome not in ("replicated", "failed", "partial"):
+            raise ValueError("outcome must be replicated|failed|partial")
+        cur = self.op.db.execute(
+            "INSERT INTO replications(hypothesis_id,level,method,"
+            "dataset,outcome,independent,created_at)"
+            " VALUES(?,?,?,?,?,?,?)",
+            (hypothesis_id, level, method, dataset, outcome,
+             int(independent), time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def replication_level(self, hypothesis_id: int) -> dict:
+        rows = self.op.db.execute(
+            "SELECT level,outcome,independent FROM replications "
+            "WHERE hypothesis_id=?", (hypothesis_id,)).fetchall()
+        ok = [r["level"] for r in rows if r["outcome"] == "replicated"]
+        indep = [r["level"] for r in rows
+                 if r["outcome"] == "replicated" and r["independent"]]
+        return {"max_level": max(ok) if ok else -1,
+                "max_independent": max(indep) if indep else -1,
+                "attempts": len(rows),
+                "successes": len(ok)}
+
+    # ---------- 15. boundary conditions ----------
+
+    def set_boundary(self, hypothesis_id: int, works_when: str = "",
+                     fails_under: str = "", limitations: str = "") -> int:
+        """A validated claim should say WHERE it works, not just that
+        it works — X under A,B,C; stops under D; harmful under E."""
+        cur = self.op.db.execute(
+            "INSERT INTO boundary_conditions(hypothesis_id,works_when,"
+            "fails_under,limitations,created_at) VALUES(?,?,?,?,?)",
+            (hypothesis_id, works_when, fails_under, limitations,
+             time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    # ---------- 12. confidence profile ----------
+
+    def confidence_profile(self, hypothesis_id: int) -> dict:
+        """Not TRUE/FALSE — a profile: how much evidence, at what tier,
+        how many independent replications, what attacks survived."""
+        links = self.op.db.execute(
+            "SELECT c.direction,c.tier,r.status FROM claim_links c "
+            "JOIN reports r ON c.report_id=r.id WHERE "
+            "c.hypothesis_id=?", (hypothesis_id,)).fetchall()
+        verified = [l for l in links if l["status"] in
+                    ("verified", "committed")]
+        tiers = {}
+        for l in verified:
+            tiers[l["tier"]] = tiers.get(l["tier"], 0) + 1
+        rep = self.replication_level(hypothesis_id)
+        attacks = self.attack_board(hypothesis_id)
+        survived = sum(1 for a in attacks if a["status"] == "survived")
+        killed = sum(1 for a in attacks if a["status"] == "killed")
+        max_tier = max((self.TIER_RANK[t] for t in tiers), default=-1)
+
+        score = (max_tier >= 3) + (rep["max_independent"] >= 2) + \
+            (survived >= len(self.ATTACK_TYPES) // 2) + (killed == 0)
+        confidence = ("high" if score >= 3 else
+                      "medium" if score >= 2 else
+                      "low" if verified else "unestablished")
+        return {"evidence_by_tier": tiers,
+                "verified_links": len(verified),
+                "replication": rep,
+                "attacks": {"survived": survived, "killed": killed,
+                            "open": len(attacks) - survived - killed},
+                "confidence": confidence}
+
+    # ---------- 1. uncertainty map ----------
+
+    def uncertainty_map(self, contract_id: int,
+                        consequence: dict | None = None) -> dict:
+        """The research starts HERE — what do we believe, how certain,
+        and where is the largest consequential gap. consequence:
+        {hypothesis_id: 0..1} is the operator's stakes estimate."""
+        consequence = consequence or {}
+        out = {"known_high": [], "known_low": [],
+               "unknown_high_consequence": [],
+               "unknown_low_consequence": [],
+               "contradictory": [], "unestablished": []}
+        for h in self.board(contract_id):
+            prof = self.confidence_profile(h["id"])
+            stakes = consequence.get(h["id"], 0.5)
+            entry = {"id": h["id"], "statement": h["statement"],
+                     "confidence": prof["confidence"]}
+            if h["status"] == "contested":
+                out["contradictory"].append(entry)
+            elif h["status"] in ("supported", "refuted"):
+                out["known_high" if prof["confidence"] == "high"
+                    else "known_low"].append(entry)
+            elif stakes >= 0.5:
+                out["unknown_high_consequence"].append(entry)
+            else:
+                out["unknown_low_consequence"].append(entry)
+        return out
+
+    # ---------- 14. contradictions as research objects ----------
+
+    def spawn_contradiction_questions(self, contract_id: int) -> list:
+        """A contested hypothesis is not averaged away — it becomes a
+        child research contract: WHY do the results disagree?"""
+        children = []
+        for h in self.board(contract_id):
+            if h["status"] != "contested":
+                continue
+            links = self.op.db.execute(
+                "SELECT direction,tier,report_id FROM claim_links "
+                "WHERE hypothesis_id=?", (h["id"],)).fetchall()
+            both = {l["direction"] for l in links}
+            if len(both) < 2:
+                continue
+            cid = self.open_contract(
+                f"why does evidence disagree on: {h['statement']}",
+                decision="resolve the contradiction",
+                falsifiers="one side's evidence is unreliable",
+                parent_id=contract_id)
+            children.append({"hypothesis_id": h["id"],
+                             "child_contract": cid})
+        return children
 
     # ---------- staleness cascade ----------
 

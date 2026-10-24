@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS experiments(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, offer_id INTEGER,
   task_id INTEGER, hypothesis TEXT NOT NULL, action TEXT NOT NULL,
   cost_cap REAL DEFAULT 0, baseline REAL, stop_rule TEXT,
+  locked INTEGER DEFAULT 0,
   status TEXT DEFAULT 'preregistered', created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS outcomes(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
@@ -63,6 +64,12 @@ class Venture:
     def __init__(self, op, venture_id: int):
         self.op, self.vid = op, venture_id
         op.db.executescript(VENTURE_SCHEMA)
+        cols = {r["name"] for r in op.db.execute(
+            "PRAGMA table_info(experiments)")}
+        if "locked" not in cols:
+            op.db.execute(
+                "ALTER TABLE experiments ADD COLUMN locked INTEGER "
+                "DEFAULT 0")
         op.db.commit()
 
     # ---------- contacts / offers / experiments ----------
@@ -205,6 +212,37 @@ class Venture:
                               kinds[e["kind"]], e["data"], e["id"])
                 n += 1
         return n
+
+    def lock_experiment(self, experiment_id: int,
+                        by: str = "operator") -> None:
+        """Immutable contract rule: once locked, the preregistered
+        hypothesis/baseline/stop-rule cannot be rewritten to make the
+        experiment pass."""
+        self.op.db.execute(
+            "UPDATE experiments SET locked=1 WHERE id=?",
+            (experiment_id,))
+        self.op.db.commit()
+
+    def amend_experiment(self, experiment_id: int, **fields) -> None:
+        """Refuses on a locked experiment — a preregistered contract
+        is not a document you edit after seeing the result."""
+        locked = self.op.db.execute(
+            "SELECT locked FROM experiments WHERE id=?",
+            (experiment_id,)).fetchone()["locked"]
+        if locked:
+            raise PermissionError(
+                f"experiment {experiment_id} is locked — preregistration "
+                f"cannot be rewritten")
+        allowed = {"hypothesis", "action", "cost_cap", "baseline",
+                   "stop_rule"}
+        bad = set(fields) - allowed
+        if bad:
+            raise ValueError(f"cannot amend fields {bad}")
+        for k, v in fields.items():
+            self.op.db.execute(
+                f"UPDATE experiments SET {k}=? WHERE id=?",
+                (v, experiment_id))
+        self.op.db.commit()
 
     # ---------- outcomes: the prediction -> realized loop ----------
 
