@@ -356,3 +356,85 @@ def test_score_episode_axes(op):
     assert s["evidence_coverage"] == 1.0
     assert s["coherence_rate"] == 1.0
     assert s["counts"]["tasks"] == 3 and s["counts"]["committed"] == 1
+
+
+# ---------- venture domain + adapters + founder loop ----------
+
+
+def test_venture_domain_tables(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    cid = v.add_contact("Sam the plumber", "sms",
+                        "met at trade show, agreed to follow up")
+    oid = v.add_offer("reply in <15min or $10 off", 0.4, 999999.0)
+    eid = v.open_experiment("slow replies lose 30% of enquiries",
+                            "draft_outreach", cost_cap=5.0,
+                            baseline=0.30, offer_id=oid)
+    out = v.record_outcome(eid, "reply_rate", 0.55, 1700000000.0,
+                           "reviews-page")
+    assert out["delta"] == pytest.approx(0.25)
+    # outcome lands in the evidence pool as OBSERVED
+    rep = op.db.execute("SELECT provenance FROM reports WHERE id=?",
+                        (out["report_id"],)).fetchone()
+    assert rep["provenance"] == "observed"
+    v.cash(-2.50, "saved reviews print", by="operator",
+           experiment_id=eid)
+    assert v.balance() == -2.5
+    b = v.board()
+    assert len(b["contacts"]) == 1 and len(b["experiments"]) == 1
+
+
+def test_adapter_file_read(tmp_path):
+    from ops import make_file_read
+    f = tmp_path / "reviews.txt"
+    f.write_text("11 of 20 reviews mention slow reply")
+    fr = make_file_read(str(tmp_path))
+    res = fr({"path": str(f), "summary": "11 of 20 slow reply"})
+    assert res["source_id"] == "reviews.txt" and "11 of 20" in \
+        res["excerpt"]
+    # path escape denied
+    import pytest as _p
+    with _p.raises(PermissionError):
+        fr({"path": str(tmp_path.parent / "x.txt")})
+
+
+def test_adapter_draft_write(tmp_path):
+    from ops import make_draft_write
+    dw = make_draft_write(str(tmp_path))
+    res = dw({"path": str(tmp_path / "d.txt"), "text": "hello"})
+    assert res["bytes"] == 5 and (tmp_path / "d.txt").exists()
+
+
+def test_founder_loop_step(tmp_path):
+    from ops import (Operator, Venture, FounderLoop, make_file_read,
+                     make_check_fn)
+    op = Operator(":memory:")
+    vid = op.create_venture("reply-time")
+    for aid, role in (("retriever-1", "worker"),
+                      ("verifier-1", "verifier"),
+                      ("analyst-1", "worker")):
+        op.register_agent(aid, role)
+    op.grant(vid, "tool:fetch", 1, "operator")
+    v = Venture(op, vid)
+
+    src = tmp_path / "r.txt"
+    src.write_text("11 of 20 public reviews mention slow or no reply "
+                   "to enquiries; preregistered 0.55")
+    op.spawn_task(vid, "retrieve",
+                  {"q": str(src)})
+    loop = FounderLoop(
+        op, fetch=make_file_read(str(tmp_path)),
+        check_fn=make_check_fn(),
+        synth=lambda b: f"founder proposal over {len(b)} items")
+    # retriever runs fetch through the tool gateway — query is a path
+    def fetch_via(args):
+        return make_file_read(str(tmp_path))(
+            {"path": args["query"],
+             "summary": "11 of 20 public reviews mention slow or no "
+                        "reply to enquiries"})
+    loop.retriever.fetch = fetch_via
+    out = loop.step(vid)
+    assert len(out["retrieved"]) == 1
+    assert len(out["committed"]) == 1
+    assert len(out["proposals"]) == 1
+    assert op.read_pool(vid, provenance="inferred")
