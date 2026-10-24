@@ -43,6 +43,49 @@ def _number_contexts(text: str) -> set[tuple]:
             re.findall(r"(\d+(?:\.\d+)?)\s+([a-z]+)", text.lower())}
 
 
+# words that invert a numeric claim's direction — if the corpus says
+# the OPPOSITE of what the claim asserts about the same number, that
+# is a counterexample, not a confirmation
+# evaluative words carry the stronger direction signal; movement words
+# (rose/fell) describe numbers, not judgments — 'median rose to 6h'
+# doesn't mean things improved
+_EVAL_UP = {"improved", "better", "faster", "growth", "gains", "stronger"}
+_EVAL_DN = {"worse", "slower", "weaker", "decline", "declined", "losses"}
+_MOVE_UP = {"increase", "increased", "rose", "higher", "more", "grew"}
+_MOVE_DN = {"decrease", "decreased", "fell", "lower", "fewer", "dropped",
+            "reduced"}
+
+
+def _counterexample(claim: str, corpus: str) -> str:
+    """Directional mismatch: the claim asserts one direction while the
+    corpus reports the opposite. Returns 'contradicted' on a clear
+    reversal, 'ambiguous' when the corpus mixes both directions (the
+    claim may quote one half selectively — needs human reading), or
+    'clean' when directions agree / are absent."""
+    cw = {w for w in re.findall(r"[a-z]+", claim.lower())}
+    kw = {w for w in re.findall(r"[a-z]+", corpus.lower())}
+    # evaluative lexicon wins; fall back to movement words only when
+    # neither side uses evaluative language
+    c_up, c_dn = cw & _EVAL_UP, cw & _EVAL_DN
+    k_up, k_dn = kw & _EVAL_UP, kw & _EVAL_DN
+    if not (c_up or c_dn or k_up or k_dn):
+        c_up, c_dn = cw & _MOVE_UP, cw & _MOVE_DN
+        k_up, k_dn = kw & _MOVE_UP, kw & _MOVE_DN
+    claim_up, claim_dn = bool(c_up), bool(c_dn)
+    corpus_up, corpus_dn = bool(k_up), bool(k_dn)
+    if claim_up and not claim_dn:
+        if corpus_dn and not corpus_up:
+            return "contradicted"
+        if corpus_dn:
+            return "ambiguous"
+    if claim_dn and not claim_up:
+        if corpus_up and not corpus_dn:
+            return "contradicted"
+        if corpus_up:
+            return "ambiguous"
+    return "clean"
+
+
 def make_check_fn(min_overlap: float = 0.5):
     """Return a check_fn(report_row, artifacts) -> outcome for
     VerifierAgent. report_row keys: claim, provenance, known_at,
@@ -75,6 +118,14 @@ def make_check_fn(min_overlap: float = 0.5):
             if n not in corpus_nums or (n_corpus_words and
                                         w not in n_corpus_words):
                 return "contradicted"
+
+        # counterexample pass — actively hunt for disconfirming
+        # direction in the evidence, not just missing support
+        cx = _counterexample(report["claim"], corpus)
+        if cx == "contradicted":
+            return "contradicted"
+        if cx == "ambiguous":
+            return "insufficient_evidence"
 
         cw = _words(report["claim"])
         if not cw:                       # nothing checkable -> abstain

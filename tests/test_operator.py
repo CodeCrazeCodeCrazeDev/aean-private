@@ -279,3 +279,80 @@ def test_reply_time_workflow_e2e():
     kinds = {e["kind"] for e in op.event_log()}
     assert {"tool_called", "artifact_stored", "report_verified",
             "report_committed"} <= kinds
+
+
+def test_resolve_requires_verified_reports(op):
+    t = op.spawn_task(op.vid, "retrieve")
+    rid = op.submit_report(op.vid, "retriever-1", "x", "observed",
+                           task_id=t)
+    with pytest.raises(VerificationError):
+        op.resolve_task(t, "retriever-1")          # unverified claim
+    op.verify_report(rid, "verifier-1", "supported")
+    op.resolve_task(t, "retriever-1")
+    assert op.task_table(op.vid)[0]["status"] == "resolved"
+
+
+def test_dependency_cascade(op):
+    t1 = op.spawn_task(op.vid, "retrieve")
+    t2 = op.spawn_task(op.vid, "analyze", depends_on=[t1])
+    t3 = op.spawn_task(op.vid, "synthesize", depends_on=[t2])
+    t4 = op.spawn_task(op.vid, "unrelated")
+    cancelled = op.fail_task(t1, "retriever-1", "source dead")
+    assert set(cancelled) == {t2, t3}
+    statuses = {r["id"]: r["status"] for r in
+                op.db.execute("SELECT id,status FROM tasks")}
+    assert statuses[t4] == "queued"      # only descendants die
+
+
+def test_resolve_blocked_by_open_dep(op):
+    t1 = op.spawn_task(op.vid, "retrieve")
+    t2 = op.spawn_task(op.vid, "analyze", depends_on=[t1])
+    with pytest.raises(VerificationError):
+        op.resolve_task(t2, "analyst-1")
+
+
+def test_finalize_partial_commits_verified(op):
+    t = op.spawn_task(op.vid, "retrieve")
+    rid = op.submit_report(op.vid, "retriever-1", "usable result",
+                           "reported_by_source", task_id=t)
+    op.verify_report(rid, "verifier-1", "supported")
+    op.finalize_partial(t, "retriever-1")
+    assert op.task_table(op.vid)[0]["status"] == "partial"
+    assert op.read_pool(op.vid, status="committed")[0].id == rid
+
+
+def test_counterexample_pass():
+    from ops import make_check_fn
+    check = make_check_fn()
+    art = {"content_hash": "h", "excerpt": "reply times got worse: "
+            "median rose to 6 hours", "source_id": "s"}
+    base = {"provenance": "reported_by_source", "known_at": 1.0,
+            "confidence": 0.6, "evidence": [1]}
+    good = dict(base, claim="reply times improved to 6 hours")
+    assert check(good, [art]) == "contradicted"
+    honest = dict(base, claim="reply times got worse to 6 hours")
+    assert check(honest, [art]) == "supported"
+
+
+def test_score_episode_axes(op):
+    # build a small worked episode: 1 verified+committed report,
+    # 1 denied tool call, 1 failed task retried to done
+    aid = op.store_artifact(op.vid, "s", content="c", observed_at=1.0)
+    tid = op.spawn_task(op.vid, "retrieve", budget_cap=1.0)
+    op.grant(op.vid, "tool:fetch", 1, "operator")
+    op.execute_tool(tid, op.vid, "retriever-1", "fetch", {},
+                    lambda a: {"x": 1, "cost": 0.0}, est_cost=0.0)
+    rid = op.submit_report(op.vid, "retriever-1", "fact",
+                           "reported_by_source", evidence=[aid],
+                           known_at=1.0, task_id=tid)
+    op.verify_report(rid, "verifier-1", "supported")
+    op.commit_report(rid)
+    op.resolve_task(tid, "retriever-1")
+    bad = op.spawn_task(op.vid, "analyze")
+    op.fail_task(bad, "analyst-1")
+    op.spawn_task(op.vid, "analyze")          # retry exists
+    s = op.score_episode(op.vid)
+    assert s["tools_success_rate"] == 1.0
+    assert s["evidence_coverage"] == 1.0
+    assert s["coherence_rate"] == 1.0
+    assert s["counts"]["tasks"] == 3 and s["counts"]["committed"] == 1

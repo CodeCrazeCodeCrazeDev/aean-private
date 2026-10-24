@@ -33,8 +33,8 @@ PROVENANCE = ("observed", "reported_by_source", "inferred", "simulated",
               "counterfactual", "proxy", "missing")
 NEEDS_VERIFIER = ("observed", "reported_by_source")
 REPORT_STATUS = ("draft", "verified", "rejected", "committed")
-TASK_STATUS = ("queued", "claimed", "running", "done", "failed",
-               "cancelled")
+TASK_STATUS = ("queued", "claimed", "running", "done", "resolved",
+               "failed", "partial", "cancelled")
 VERIFICATION_OUTCOMES = ("supported", "contradicted",
                          "insufficient_evidence")
 
@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS ventures(
 CREATE TABLE IF NOT EXISTS tasks(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, kind TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'queued', payload TEXT DEFAULT '{}',
+  depends_on TEXT DEFAULT '[]',
   budget_cap REAL DEFAULT 0, cost_incurred REAL DEFAULT 0,
   assignee TEXT, parent_id INTEGER, created_at REAL NOT NULL,
   updated_at REAL NOT NULL);
@@ -105,6 +106,12 @@ class Operator:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        # migrate older DBs that lack depends_on
+        cols = {r["name"] for r in self.db.execute(
+            "PRAGMA table_info(tasks)")}
+        if "depends_on" not in cols:
+            self.db.execute(
+                "ALTER TABLE tasks ADD COLUMN depends_on TEXT DEFAULT '[]'")
         self.db.commit()
 
     # ---------- plumbing ----------
@@ -201,18 +208,101 @@ class Operator:
 
     def spawn_task(self, venture_id: int, kind: str,
                    payload: dict | None = None, budget_cap: float = 0.0,
-                   parent_id: int | None = None) -> int:
+                   parent_id: int | None = None,
+                   depends_on: list[int] | None = None) -> int:
         now = time.time()
         with self._tx("task_spawned", "task", None,
                       task_kind=kind, budget_cap=budget_cap,
-                      parent_id=parent_id):
+                      parent_id=parent_id, depends_on=depends_on or []):
             cur = self.db.execute(
-                "INSERT INTO tasks(venture_id,kind,payload,budget_cap,"
-                "parent_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
-                (venture_id, kind, json.dumps(payload or {}), budget_cap,
+                "INSERT INTO tasks(venture_id,kind,payload,depends_on,"
+                "budget_cap,parent_id,created_at,updated_at)"
+                " VALUES(?,?,?,?,?,?,?,?)",
+                (venture_id, kind, json.dumps(payload or {}),
+                 json.dumps(depends_on or []), budget_cap,
                  parent_id, now, now))
             tid = cur.lastrowid
         return tid
+
+    def _deps_of(self, task_id: int) -> list[int]:
+        r = self.db.execute("SELECT depends_on FROM tasks WHERE id=?",
+                            (task_id,)).fetchone()
+        return json.loads(r["depends_on"]) if r else []
+
+    def resolve_task(self, task_id: int, agent_id: str) -> None:
+        """Semantic resolution — Apodex rule: resolved means the work
+        was returned AND sufficiently checked, not that a process ended.
+        Requires: all deps resolved/cancelled, and every report filed
+        under this task that claims observed/reported provenance to be
+        verified (or committed). Anything less -> ResolutionError."""
+        t = self.db.execute(
+            "SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if t is None:
+            raise ValueError(f"task {task_id} does not exist")
+        for dep in self._deps_of(task_id):
+            d = self.db.execute("SELECT status FROM tasks WHERE id=?",
+                                (dep,)).fetchone()
+            if d and d["status"] not in ("resolved", "cancelled"):
+                raise VerificationError(
+                    f"task {task_id} blocked by unresolved dep {dep}")
+        pending = self.db.execute(
+            "SELECT id FROM reports WHERE task_id=? AND provenance IN "
+            "('observed','reported_by_source') AND status NOT IN "
+            "('verified','committed')", (task_id,)).fetchall()
+        if pending:
+            raise VerificationError(
+                f"task {task_id}: {len(pending)} evidence-claim report(s) "
+                f"unverified — resolve needs checked work")
+        with self._tx("task_resolved", "task", task_id, agent_id):
+            self.db.execute(
+                "UPDATE tasks SET status='resolved',updated_at=? "
+                "WHERE id=?", (time.time(), task_id))
+
+    def fail_task(self, task_id: int, agent_id: str,
+                  reason: str = "") -> list[int]:
+        """Mark failed and cascade: only DESCENDANT tasks are cancelled
+        — the Apodex 'failed premise invalidates only its dependents'
+        rule. Returns the list of cancelled task ids."""
+        cancelled = []
+        with self._tx("task_failed", "task", task_id, agent_id,
+                      reason=reason):
+            self.db.execute(
+                "UPDATE tasks SET status='failed',updated_at=? WHERE id=?",
+                (time.time(), task_id))
+        frontier = [task_id]
+        while frontier:
+            cur = frontier.pop()
+            rows = self.db.execute(
+                "SELECT id,depends_on FROM tasks WHERE status NOT IN "
+                "('resolved','cancelled','failed','partial')").fetchall()
+            nxt = [r["id"] for r in rows
+                   if cur in json.loads(r["depends_on"])]
+            for nid in nxt:
+                with self._tx("task_cancelled", "task", nid, agent_id,
+                              reason=f"dep {cur} failed"):
+                    self.db.execute(
+                        "UPDATE tasks SET status='cancelled',updated_at=?"
+                        " WHERE id=?", (time.time(), nid))
+                cancelled.append(nid)
+            frontier.extend(nxt)
+        return cancelled
+
+    def finalize_partial(self, task_id: int, agent_id: str) -> dict:
+        """Graceful exhaustion: commit every VERIFIED report produced
+        under this task, then mark it 'partial' — useful work survives
+        a budget/timeout kill instead of being discarded."""
+        committed = []
+        for r in self.db.execute(
+                "SELECT id FROM reports WHERE task_id=? AND "
+                "status='verified'", (task_id,)).fetchall():
+            self.commit_report(r["id"], by="finalize_partial")
+            committed.append(r["id"])
+        with self._tx("task_partial", "task", task_id, agent_id,
+                      committed=committed):
+            self.db.execute(
+                "UPDATE tasks SET status='partial',updated_at=? "
+                "WHERE id=?", (time.time(), task_id))
+        return {"committed": committed}
 
     def claim_task(self, task_id: int, agent_id: str) -> bool:
         cur = self.db.execute(
@@ -370,6 +460,65 @@ class Operator:
                  "known_at": r["known_at"],
                  "verification": r["outcome"],
                  "agent_id": r["agent_id"]} for r in rows]
+
+    # ---------- episode scoring (HDS6 axes) ----------
+
+    def score_episode(self, venture_id: int) -> dict:
+        """Process metrics, not outcome metrics — HDS6 axes for how the
+        system worked. Rates are None when the denominator is 0."""
+        tasks = self.db.execute(
+            "SELECT id,kind,status,depends_on FROM tasks "
+            "WHERE venture_id=?", (venture_id,)).fetchall()
+        reports = self.db.execute(
+            "SELECT id,task_id,status,provenance,evidence FROM reports "
+            "WHERE venture_id=?", (venture_id,)).fetchall()
+        vers = self.db.execute(
+            "SELECT v.outcome FROM verifications v JOIN reports r ON "
+            "v.report_id=r.id WHERE r.venture_id=?",
+            (venture_id,)).fetchall()
+        kinds = [e["kind"] for e in
+                 self.db.execute("SELECT kind FROM events")]
+
+        tool_calls = kinds.count("tool_called")
+        denials = (kinds.count("permission_denied") +
+                   kinds.count("budget_denied"))
+        tools = (tool_calls / (tool_calls + denials)
+                 if tool_calls + denials else None)
+
+        failed = [t for t in tasks if t["status"] in
+                  ("failed", "partial")]
+        done_kinds = {t["kind"] for t in tasks
+                      if t["status"] in ("resolved", "done")}
+        recovered = sum(1 for t in failed
+                        if t["status"] == "partial" or
+                        t["kind"] in done_kinds)
+        repair = recovered / len(failed) if failed else None
+
+        per_task = {}
+        for r in reports:
+            per_task[r["task_id"]] = per_task.get(r["task_id"], 0) + 1
+        multi = sum(1 for v in per_task.values() if v > 1)
+        alternatives = multi / len(per_task) if per_task else None
+
+        sup = sum(1 for v in vers if v["outcome"] == "supported")
+        con = sum(1 for v in vers if v["outcome"] == "contradicted")
+        coherence = sup / (sup + con) if sup + con else None
+
+        committed = [r for r in reports if r["status"] == "committed"]
+        cited = sum(1 for r in committed if json.loads(r["evidence"]))
+        evidence = cited / len(committed) if committed else None
+
+        return {"tools_success_rate": tools,
+                "repair_rate": repair,
+                "alternatives_rate": alternatives,
+                "coherence_rate": coherence,
+                "evidence_coverage": evidence,
+                "scope_violations": {
+                    "permission_denials": kinds.count("permission_denied"),
+                    "budget_denials": kinds.count("budget_denied")},
+                "counts": {"tasks": len(tasks), "reports": len(reports),
+                           "committed": len(committed),
+                           "verifications": len(vers)}}
 
     # ---------- tool gateway ----------
 
