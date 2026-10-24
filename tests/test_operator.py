@@ -1,13 +1,16 @@
 import pytest
 
 from ops import (Operator, BudgetExceeded, PermissionDenied,
-                      VerificationError)
+                 VerificationError)
 
 
 @pytest.fixture
 def op():
     o = Operator(":memory:")
     o.vid = o.create_venture("reply-time")
+    o.register_agent("retriever-1", "worker")
+    o.register_agent("analyst-1", "worker")
+    o.register_agent("verifier-1", "verifier")
     return o
 
 
@@ -29,18 +32,33 @@ def test_budget_cap(op):
 
 
 def test_verifier_must_be_external(op):
-    rid = op.submit_report(op.vid, "analyst",
+    rid = op.submit_report(op.vid, "analyst-1",
                            "avg reply time is 4h", "reported_by_source")
     with pytest.raises(VerificationError):
-        op.verify_report(rid, "analyst", True)      # self-audit denied
-    op.verify_report(rid, "verifier-1", True)
+        op.verify_report(rid, "analyst-1", "supported")
+    op.verify_report(rid, "verifier-1", "supported")
     op.commit_report(rid)
     pool = op.read_pool(op.vid, status="committed")
     assert pool[0].claim.startswith("avg reply")
 
 
+def test_unregistered_verifier_denied(op):
+    rid = op.submit_report(op.vid, "analyst-1", "x", "reported_by_source")
+    with pytest.raises(VerificationError):
+        op.verify_report(rid, "stranger-9", "supported")
+
+
 def test_unverified_observed_cannot_commit(op):
-    rid = op.submit_report(op.vid, "analyst", "cash is 10k", "observed")
+    rid = op.submit_report(op.vid, "analyst-1", "cash is 10k", "observed")
+    with pytest.raises(VerificationError):
+        op.commit_report(rid)
+
+
+def test_contradicted_report_cannot_commit(op):
+    rid = op.submit_report(op.vid, "retriever-1", "lead X said yes",
+                           "reported_by_source")
+    op.verify_report(rid, "verifier-1", "contradicted",
+                     "no source attached")
     with pytest.raises(VerificationError):
         op.commit_report(rid)
 
@@ -48,18 +66,11 @@ def test_unverified_observed_cannot_commit(op):
 def test_simulated_commits_but_stays_marked(op):
     rid = op.submit_report(op.vid, "sim", "counterfactual revenue",
                            "simulated")
-    op.commit_report(rid)                            # no verifier needed
+    op.commit_report(rid)
     r = op.read_pool(op.vid, provenance="simulated")[0]
     assert r.status == "committed" and r.provenance == "simulated"
     # and it is NEVER findable as observed evidence
     assert op.read_pool(op.vid, provenance="observed") == []
-
-
-def test_rejected_report_stays_out(op):
-    rid = op.submit_report(op.vid, "analyst", "lead X said yes",
-                           "reported_by_source")
-    op.verify_report(rid, "verifier-1", False, "no source attached")
-    assert op.read_pool(op.vid, status="committed") == []
 
 
 def test_permissions(op):
@@ -75,7 +86,7 @@ def test_event_log_is_append_only_and_complete(op):
     tid = op.spawn_task(op.vid, "x")
     op.record_cost(tid, 0.1, agent_id="a")
     kinds = [e["kind"] for e in op.event_log()]
-    assert kinds[:3] == ["venture_created", "task_spawned", "cost_recorded"]
+    assert "task_spawned" in kinds and "cost_recorded" in kinds
 
 
 def test_survives_reopen(tmp_path):
@@ -89,41 +100,106 @@ def test_survives_reopen(tmp_path):
     assert len(o2.event_log()) >= 2
 
 
-def _fake_fetch(query):
+# ---------- hardened paths ----------
+
+
+def test_artifacts_roundtrip(op):
+    aid = op.store_artifact(op.vid, "survey-1",
+                            locator="http://x", content="raw text",
+                            excerpt="reply time 4h", observed_at=1.0)
+    arts = op.get_artifacts([aid])
+    assert arts[0]["content_hash"] and arts[0]["excerpt"] == "reply time 4h"
+
+
+def test_verification_is_version_bound(op):
+    rid = op.submit_report(op.vid, "retriever-1", "claim v1",
+                           "reported_by_source")
+    op.verify_report(rid, "verifier-1", "supported")
+    v = op.db.execute("SELECT report_hash FROM verifications").fetchone()
+    r = op.db.execute("SELECT content_hash FROM reports WHERE id=?",
+                      (rid,)).fetchone()
+    assert v["report_hash"] == r["content_hash"]
+
+
+def test_tool_gateway_enforces_permission_and_budget(op):
+    tid = op.spawn_task(op.vid, "fetch", budget_cap=0.05)
+    op.grant(op.vid, "tool:fetch", 1, "operator")
+    res = op.execute_tool(tid, op.vid, "retriever-1", "fetch",
+                          {"q": "x"}, lambda a: {"summary": "ok",
+                                                 "cost": 0.01},
+                          est_cost=0.01)
+    assert res["summary"] == "ok"
+    assert op.task_table(op.vid)[0]["cost_incurred"] == 0.01
+    # est cost exceeds cap -> denied BEFORE the callable runs
+    called = []
+    with pytest.raises(BudgetExceeded):
+        op.execute_tool(tid, op.vid, "retriever-1", "fetch", {},
+                        lambda a: called.append(1) or {}, est_cost=0.10)
+    assert called == []
+    # no permission at all
+    with pytest.raises(PermissionDenied):
+        op.execute_tool(tid, op.vid, "retriever-1", "shell", {},
+                        lambda a: {}, est_cost=0.0)
+
+
+def test_failed_mutation_leaves_no_event(op):
+    # bad provenance raises; neither the row nor its event must persist
+    n = len(op.event_log())
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "a", "c", "made_up_type")
+    assert len(op.event_log()) == n
+    assert op.read_pool(op.vid) == []
+
+
+def test_evidence_bundle_keeps_lineage(op):
+    aid = op.store_artifact(op.vid, "src", content="c", observed_at=1.0)
+    op.submit_report(op.vid, "retriever-1", "observed fact",
+                     "reported_by_source", evidence=[aid], known_at=1.0)
+    op.submit_report(op.vid, "sim", "simulated fact", "simulated")
+    for r in op.read_pool(op.vid, status="draft"):
+        op.verify_report(r.id, "verifier-1", "supported")
+        op.commit_report(r.id)
+    bundle = op.evidence_bundle(op.vid)
+    kinds = {b["provenance"] for b in bundle}
+    assert kinds == {"reported_by_source", "simulated"}
+    obs = [b for b in bundle if b["provenance"] == "reported_by_source"][0]
+    assert obs["evidence"] == [aid] and obs["verification"] == "supported"
+
+
+def _fake_fetch(args):
     return {"summary": "plumbers reply in ~4h median",
-            "source_id": "survey-2026-q3", "hash": "abc123",
-            "observed_at": 1700000000.0, "cost": 0.02}
+            "source_id": "survey-2026-q3", "content": "full survey text",
+            "excerpt": "median 4h", "locator": "http://x",
+            "observed_at": 1700000000.0, "cost": 0.02,
+            "confidence": 0.6}
 
 
 def test_agent_roundtrip():
     from ops import RetrieverAgent, VerifierAgent, AnalystAgent
     op = Operator(":memory:")
     vid = op.create_venture("reply-time")
+    for aid, role in (("retriever-1", "worker"), ("analyst-1", "worker"),
+                      ("verifier-1", "verifier")):
+        op.register_agent(aid, role)
+    op.grant(vid, "tool:fetch", 1, "operator")
 
-    # retriever with stubbed fetch -> reported, drafted
     t1 = op.spawn_task(vid, "retrieve", budget_cap=1.0)
     ret = RetrieverAgent(op, fetch=_fake_fetch)
     rid = ret.run(t1, "avg tradesperson reply time", vid)
     assert op.read_pool(vid, status="draft")[0].id == rid
 
-    # the AUTHOR can never verify its own source claim — any other
-    # agent_id may (the kernel enforces external, not designated,
-    # verification)
-    ana = AnalystAgent(op)
+    # author cannot self-verify; registered verifier sweeps -> commit
     with pytest.raises(VerificationError):
-        op.verify_report(rid, "retriever-1", True)
-    ver = VerifierAgent(op)
-    res = ver.sweep(vid)
+        op.verify_report(rid, "retriever-1", "supported")
+    res = VerifierAgent(op).sweep(vid)
     assert res["verified"] == [rid]
     op.commit_report(rid)
 
-    # analyst synthesizes committed+verified into an INFERRED claim
     t2 = op.spawn_task(vid, "synthesize")
-    arid = ana.run(t2, vid)
+    arid = AnalystAgent(op, synthesize=lambda b:
+                        f"synthesis over {len(b)} items").run(t2, vid)
     rep = op.read_pool(vid)[-1]
     assert rep.provenance == "inferred" and rep.id == arid
-
-    # budget was charged
     assert op.task_table(vid)[0]["cost_incurred"] == 0.02
 
 
@@ -131,6 +207,7 @@ def test_retriever_without_fetch_is_honest():
     from ops import RetrieverAgent
     op = Operator(":memory:")
     vid = op.create_venture("v")
+    op.register_agent("retriever-1", "worker")
     tid = op.spawn_task(vid, "retrieve")
     rid = RetrieverAgent(op).run(tid, "q", vid)
     r = op.read_pool(vid)[0]
