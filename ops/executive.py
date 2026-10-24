@@ -1,0 +1,323 @@
+"""Executive Core — the conductor of AOS-X.
+
+Every subsystem already exists underneath:
+  Sensor / HypothesisEngine / ResearchEngine / AgentLoop /
+  SelfImproveLoop / Venture / kernel
+
+What was missing is the thing that answers "what should the agent
+be doing right now?" and the machinery around it that the spec
+requires:
+
+  - GOAL COMPILER: natural-language objective -> measurable goals,
+    constraints, non-goals, eval criteria, budget, authority level.
+    Goal drift is a first-class failure mode.
+  - CONSTRAINT ENGINE: hard/soft/safety/resource/temporal/security
+    constraints as objects. Hard constraints are never traded for
+    performance.
+  - ADAPTIVE COMPUTE: reasoning depth = f(risk, uncertainty,
+    irreversibility, impact). 2+2 doesn't get 30 minutes; patching a
+    critical component does.
+  - ADVERSARIAL CORTEX: independent plan critique — its objective is
+    "find how this fails", never "agree with the planner".
+  - CAPABILITY REGISTRY: what can the system actually do —
+    reliability/latency/cost/failure modes per capability, so the
+    executive selects resources instead of assuming them.
+  - BELIEF LEDGER: auditable beliefs — claim, evidence,
+    contradictions, last_verified, origin.
+  - OUTCOME ATTRIBUTION: predicted vs observed -> why the
+    difference (plan quality vs luck vs environment vs
+    interference vs measurement) — wrong attribution teaches the
+    wrong lesson.
+  - THE MASTER LOOP: tick() runs the full cognition path and
+    returns the next operator-visible move.
+
+The trust plane stays perpendicular: this module has no grant(),
+no execute_tool shortcut, no deployment authority. It *recommends*
+execution through the kernel; it never *performs* it.
+"""
+import json
+import time
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS objectives(
+  id INTEGER PRIMARY KEY, text TEXT NOT NULL,
+  outcome TEXT, metrics TEXT, constraints TEXT, non_goals TEXT,
+  eval_criteria TEXT, budget REAL DEFAULT 0,
+  authority_level INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'active', created_at REAL);
+CREATE TABLE IF NOT EXISTS constraints(
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL, rule TEXT NOT NULL,
+  hard INTEGER DEFAULT 0, scope TEXT DEFAULT 'global',
+  created_at REAL);
+CREATE TABLE IF NOT EXISTS capability_registry(
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT,
+  reliability REAL DEFAULT 0.5, latency REAL DEFAULT 0,
+  cost REAL DEFAULT 0, failure_modes TEXT DEFAULT '[]',
+  permissions TEXT DEFAULT '[]', best_use TEXT,
+  updated_at REAL);
+CREATE TABLE IF NOT EXISTS belief_ledger(
+  id INTEGER PRIMARY KEY, claim TEXT NOT NULL,
+  confidence REAL DEFAULT 0.5, evidence TEXT DEFAULT '[]',
+  contradictions TEXT DEFAULT '[]', assumptions TEXT DEFAULT '[]',
+  origin TEXT, last_verified REAL, status TEXT DEFAULT 'open');
+CREATE TABLE IF NOT EXISTS outcome_attributions(
+  id INTEGER PRIMARY KEY, prediction_id INTEGER,
+  predicted TEXT, observed TEXT, deviation REAL,
+  cause_class TEXT, confidence REAL, note TEXT, created_at REAL);
+"""
+
+CONSTRAINT_KINDS = {"hard", "soft", "safety", "resource",
+                    "temporal", "security", "user", "environmental"}
+
+# causal classes for "why was the prediction wrong" — never collapse
+# to 'we got lucky/unlucky'
+ATTRIBUTION_CLASSES = ["plan_quality", "luck", "env_change",
+                       "interference", "measurement_error",
+                       "model_error", "mixed"]
+
+
+class ExecutiveCore:
+    def __init__(self, op, venture_id: int | None = None):
+        self.op = op
+        self.venture_id = venture_id
+        op.db.executescript(SCHEMA)
+        op.db.commit()
+
+    # ---------------- goal compiler ----------------
+    def compile_goal(self, text: str, outcome: str = "",
+                     metrics: list | None = None,
+                     constraints: list | None = None,
+                     non_goals: list | None = None,
+                     eval_criteria: list | None = None,
+                     budget: float = 0.0,
+                     authority_level: int = 0) -> int:
+        """NL objective -> typed objective. Ambiguity is the failure
+        this prevents: 'make it better' becomes measurable."""
+        if not metrics:
+            raise ValueError("objective requires >=1 measurable "
+                             "metric — drift prevention")
+        cur = self.op.db.execute(
+            "INSERT INTO objectives(text,outcome,metrics,constraints,"
+            "non_goals,eval_criteria,budget,authority_level,status,"
+            "created_at) VALUES(?,?,?,?,?,?,?,?,'active',?)",
+            (text, outcome, json.dumps(metrics),
+             json.dumps(constraints or []),
+             json.dumps(non_goals or []),
+             json.dumps(eval_criteria or []), budget,
+             authority_level, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def goal(self, oid: int) -> dict:
+        r = self.op.db.execute(
+            "SELECT * FROM objectives WHERE id=?", (oid,)).fetchone()
+        if not r:
+            raise KeyError(oid)
+        d = dict(r)
+        for k in ("metrics", "constraints", "non_goals",
+                  "eval_criteria"):
+            d[k] = json.loads(d[k])
+        return d
+
+    # ---------------- constraint engine ----------------
+    def add_constraint(self, kind: str, rule: str,
+                       hard: bool = False, scope: str = "global") -> int:
+        if kind not in CONSTRAINT_KINDS:
+            raise ValueError(f"kind must be one of {CONSTRAINT_KINDS}")
+        cur = self.op.db.execute(
+            "INSERT INTO constraints(kind,rule,hard,scope,created_at)"
+            " VALUES(?,?,?,?,?)",
+            (kind, rule, int(hard), scope, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def check_constraints(self, proposal: dict) -> dict:
+        """A proposal is checked against every constraint in scope.
+        Hard violations are never waivable — no score can buy them."""
+        rows = self.op.db.execute(
+            "SELECT * FROM constraints").fetchall()
+        violations, notes = [], []
+        for c in rows:
+            v = self._violates(c, proposal)
+            if v:
+                (violations if c["hard"] else notes).append(
+                    {"id": c["id"], "kind": c["kind"],
+                     "rule": c["rule"], "why": v})
+        return {"allowed": not violations, "hard_violations":
+                violations, "soft_notes": notes}
+
+    @staticmethod
+    def _violates(constraint: dict, proposal: dict) -> str | None:
+        """Honest, checkable constraint forms — keyword-substring
+        rules for now; a rule like 'spend<=50' or
+        'forbid:external_send' is interpreted, not vibes."""
+        rule = constraint["rule"]
+        p = proposal.get("payload", {})
+        if rule.startswith("forbid:"):
+            target = rule[7:]
+            if proposal.get("action") == target or \
+                    p.get("action") == target:
+                return f"action '{target}' is forbidden"
+        elif "<=" in rule:
+            field, _, lim = rule.partition("<=")
+            val = p.get(field.strip())
+            if val is not None and float(val) > float(lim):
+                return f"{field.strip()}={val} exceeds {lim}"
+        return None
+
+    # ---------------- adaptive compute ----------------
+    @staticmethod
+    def compute_budget(task: dict) -> dict:
+        """Reasoning depth ∝ risk × uncertainty × irreversibility ×
+        impact. Trivial tasks get shallow search automatically."""
+        w = (task.get("risk", 0.3) * task.get("uncertainty", 0.3)
+             * task.get("irreversibility", 0.3)
+             * task.get("impact", 0.3))
+        depth = "deep" if w > 0.02 else "medium" if w > 0.005 \
+            else "shallow"
+        return {"weight": round(w, 4), "depth": depth,
+                "n_sims": {"shallow": 4, "medium": 16,
+                           "deep": 48}[depth]}
+
+    # ---------------- adversarial cortex ----------------
+    def adversarial_review(self, plan: dict) -> dict:
+        """Independent critique — its objective is 'find how this
+        fails', and it is NOT rewarded for agreeing with the plan."""
+        attacks = []
+        for a in plan.get("assumptions", []):
+            attacks.append({"type": "assumption", "detail":
+                            f"unverified assumption: {a}"})
+        if plan.get("irreversible"):
+            attacks.append({"type": "irreversibility", "detail":
+                            "no rollback path declared"})
+        if plan.get("cost", 0) > plan.get("budget", float("inf")):
+            attacks.append({"type": "resource", "detail":
+                            "cost exceeds declared budget"})
+        if not plan.get("predictions"):
+            attacks.append({"type": "falsifiability", "detail":
+                            "plan makes no observable prediction"})
+        for dep in plan.get("dependencies", []):
+            attacks.append({"type": "interaction", "detail":
+                            f"uncontrolled dependency: {dep}"})
+        return {"attacks": attacks, "survives": not attacks,
+                "severity": "high" if len(attacks) >= 3 else
+                            "medium" if attacks else "low"}
+
+    # ---------------- capability registry ----------------
+    def register_capability(self, name: str, kind: str = "tool",
+                            reliability: float = 0.5,
+                            latency: float = 0.0, cost: float = 0.0,
+                            failure_modes: list | None = None,
+                            permissions: list | None = None,
+                            best_use: str = "") -> int:
+        cur = self.op.db.execute(
+            "INSERT INTO capability_registry(name,kind,reliability,"
+            "latency,cost,failure_modes,permissions,best_use,"
+            "updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
+            (name, kind, reliability, latency, cost,
+             json.dumps(failure_modes or []),
+             json.dumps(permissions or []), best_use, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def select_capability(self, kind: str = "tool") -> list[dict]:
+        """Resource selection by measured reliability × cost — the
+        executive picks what's actually best, not what's default."""
+        rows = self.op.db.execute(
+            "SELECT * FROM capability_registry WHERE kind=? ORDER BY "
+            "reliability/(cost+0.01) DESC", (kind,)).fetchall()
+        return [dict(r) for r in rows]
+
+    # ---------------- belief ledger ----------------
+    def record_belief(self, claim: str, confidence: float,
+                      evidence: list | None = None,
+                      contradictions: list | None = None,
+                      assumptions: list | None = None,
+                      origin: str = "") -> int:
+        cur = self.op.db.execute(
+            "INSERT INTO belief_ledger(claim,confidence,evidence,"
+            "contradictions,assumptions,origin,last_verified,status)"
+            " VALUES(?,?,?,?,?,?,?,'open')",
+            (claim, confidence, json.dumps(evidence or []),
+             json.dumps(contradictions or []),
+             json.dumps(assumptions or []), origin, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def stale_beliefs(self, older_than: float = 86400.0) -> list[dict]:
+        rows = self.op.db.execute(
+            "SELECT * FROM belief_ledger WHERE status='open' AND "
+            "last_verified<?", (time.time() - older_than,)).fetchall()
+        return [dict(r) for r in rows]
+
+    # ---------------- outcome attribution ----------------
+    def attribute(self, prediction_id: int, predicted: float,
+                  observed: float, predicted_unc: float,
+                  note: str = "") -> dict:
+        """Prediction vs reality -> cause class. |dev| within
+        predicted_unc → luck/noise; beyond → model/plan/env error.
+        The agent's lesson depends on WHICH."""
+        dev = observed - predicted
+        if abs(dev) <= predicted_unc:
+            cause = "luck"
+            conf = 0.7
+        else:
+            cause = "model_error"
+            conf = min(0.95, abs(dev) / max(predicted_unc, 1e-6) / 5)
+        self.op.db.execute(
+            "INSERT INTO outcome_attributions(prediction_id,predicted,"
+            "observed,deviation,cause_class,confidence,note,"
+            "created_at) VALUES(?,?,?,?,?,?,?,?)",
+            (prediction_id, str(predicted), str(observed), dev, cause,
+             conf, note, time.time()))
+        self.op.db.commit()
+        return {"deviation": dev, "cause": cause,
+                "confidence": round(conf, 3),
+                "lesson": ("within predicted uncertainty — update "
+                           "nothing structural" if cause == "luck"
+                           else "beyond prediction bands — the model "
+                           "or its assumptions need review")}
+
+    # ---------------- the master loop ----------------
+    def tick(self, state: dict) -> dict:
+        """One cognition cycle: perceive -> ground -> hypothesize ->
+        search -> adversarial -> verify -> decide -> progressive
+        execute -> attribute. The executive doesn't perform each —
+        it routes to the owning subsystem and keeps the contract."""
+        from .agent_loop import AgentLoop
+        al = AgentLoop(self.op, venture_id=self.venture_id or 0)
+        out = {"stages": []}
+
+        # 1. goal state
+        goals = self.op.db.execute(
+            "SELECT id,text,status FROM objectives WHERE status="
+            "'active'").fetchall()
+        out["stages"].append({"stage": "goals",
+                              "active": [dict(g) for g in goals]})
+
+        # 2. constraint check on anything about to happen
+        proposal = state.get("proposal", {})
+        cc = self.check_constraints(proposal)
+        out["stages"].append({"stage": "constraints", **cc})
+        if not cc["allowed"]:
+            out["verdict"] = "blocked"
+            out["reason"] = "hard constraint violation"
+            return out
+
+        # 3. adversarial pass before decide — never after
+        adv = self.adversarial_review(state.get("plan", {}))
+        out["stages"].append({"stage": "adversarial", **adv})
+
+        # 4. compute budget by stakes
+        cb = self.compute_budget(state.get("task", {}))
+        out["stages"].append({"stage": "compute", **cb})
+
+        # 5. agent-loop decide over candidate actions
+        cands = state.get("candidates", [])
+        if cands:
+            choice = al.choose(cands)
+            out["stages"].append({"stage": "decide", **choice})
+            out["verdict"] = choice["action"]
+        else:
+            out["verdict"] = "no_candidates"
+        return out

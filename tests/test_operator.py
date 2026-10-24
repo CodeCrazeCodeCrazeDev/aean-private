@@ -1080,3 +1080,88 @@ def test_next_question_prefers_discrimination(op):
     he.discriminate(a, b, "strong test", 0.0, 1.0, cost=2.0)
     nq = he.next_question(pid)
     assert nq["best_test"]["experiment"] == "strong test"
+
+
+def _ec(op):
+    from ops.executive import ExecutiveCore
+    return ExecutiveCore(op)
+
+
+def test_goal_compiler_requires_metrics(op):
+    ec = _ec(op)
+    with pytest.raises(ValueError):
+        ec.compile_goal("make it better")          # drift bait
+    oid = ec.compile_goal("improve ToM survival", outcome="survive",
+                          metrics=["survival_rate"],
+                          budget=10, authority_level=1)
+    g = ec.goal(oid)
+    assert g["metrics"] == ["survival_rate"]
+
+
+def test_constraint_engine_hard_rules(op):
+    ec = _ec(op)
+    ec.add_constraint("hard", "forbid:external_send", hard=True)
+    ec.add_constraint("resource", "spend<=50")
+    bad = ec.check_constraints({"action": "external_send"})
+    assert not bad["allowed"] and bad["hard_violations"]
+    over = ec.check_constraints({"action": "spend",
+                                 "payload": {"spend": 100}})
+    assert over["allowed"] is True and over["soft_notes"]  # soft!=hard
+
+
+def test_adaptive_compute_budget(op):
+    ec = _ec(op)
+    shallow = ec.compute_budget({"risk": 0.1, "uncertainty": 0.1,
+                                 "irreversibility": 0.1,
+                                 "impact": 0.1})
+    deep = ec.compute_budget({"risk": 0.9, "uncertainty": 0.9,
+                              "irreversibility": 0.9, "impact": 0.9})
+    assert shallow["depth"] == "shallow" and deep["depth"] == "deep"
+    assert deep["n_sims"] > shallow["n_sims"]
+
+
+def test_adversarial_cortex(op):
+    ec = _ec(op)
+    weak = ec.adversarial_review({"assumptions": ["market stable"],
+                                  "irreversible": True,
+                                  "cost": 100, "budget": 50})
+    assert not weak["survives"]
+    assert {a["type"] for a in weak["attacks"]} >= {
+        "assumption", "irreversibility", "resource",
+        "falsifiability"}
+    strong = ec.adversarial_review({"predictions": ["p"],
+                                    "budget": 100, "cost": 5})
+    assert strong["survives"]
+
+
+def test_capability_registry_selects(op):
+    ec = _ec(op)
+    ec.register_capability("cheap_fast", reliability=0.7, cost=0.1)
+    ec.register_capability("slow_premium", reliability=0.9, cost=10)
+    sel = ec.select_capability("tool")
+    assert sel[0]["name"] == "cheap_fast"   # reliability/cost wins
+
+
+def test_outcome_attribution(op):
+    ec = _ec(op)
+    r1 = ec.attribute(1, predicted=0.5, observed=0.55,
+                      predicted_unc=0.2)
+    assert r1["cause"] == "luck"            # within bands
+    r2 = ec.attribute(2, predicted=0.5, observed=1.5,
+                      predicted_unc=0.1)
+    assert r2["cause"] == "model_error"     # beyond bands
+
+
+def test_executive_tick_routes(op):
+    ec = _ec(op)
+    ec.compile_goal("test", metrics=["m"])
+    ec.add_constraint("hard", "forbid:external_send", hard=True)
+    out = ec.tick({"candidates": [
+        {"action": "wait", "value": 0.0, "domain": "x"},
+        {"action": "investigate", "value": 0.8, "domain": "x",
+         "info_gain": 0.9, "cost": 0.1}]})
+    names = [s["stage"] for s in out["stages"]]
+    assert names[:4] == ["goals", "constraints", "adversarial",
+                         "compute"]
+    out2 = ec.tick({"proposal": {"action": "external_send"}})
+    assert out2["verdict"] == "blocked"     # hard constraint stops it
