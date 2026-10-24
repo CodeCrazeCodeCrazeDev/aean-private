@@ -8,9 +8,50 @@ draft_write — write draft content into data/ventures/ only
 """
 from __future__ import annotations
 
+import ast
 import hashlib
+import math
 import os
 import time
+
+
+_ALLOWED = {
+    ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b,
+    ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b,
+    ast.Pow: lambda a, b: a ** b, ast.Mod: lambda a, b: a % b,
+    ast.USub: lambda a: -a,
+}
+_FUNCS = {"sqrt": math.sqrt, "log": math.log, "exp": math.exp,
+          "abs": abs, "min": min, "max": max, "round": round}
+
+
+def _eval(node):
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Constant) and isinstance(node.value,
+                                                   (int, float)):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in _ALLOWED:
+        return _ALLOWED[type(node.op)](_eval(node.left),
+                                      _eval(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _ALLOWED:
+        return _ALLOWED[type(node.op)](_eval(node.operand))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+            and node.func.id in _FUNCS:
+        return _FUNCS[node.func.id](*[_eval(a) for a in node.args])
+    if isinstance(node, ast.List) or isinstance(node, ast.Tuple):
+        return [_eval(e) for e in node.elts]
+    raise ValueError(f"disallowed expression: {ast.dump(node)[:80]}")
+
+
+def safe_calc(args: dict) -> dict:
+    """Bounded arithmetic for the experiment-runner layer — AST
+    whitelisted, no names/attributes/loops. 'It computed' is one
+    gate; 'the inputs are valid' and 'it applies to reality' are
+    separate gates the report must state."""
+    expr = args["expr"]
+    value = _eval(ast.parse(expr, mode="eval"))
+    return {"expr": expr, "value": value, "cost": 0.0}
 
 
 def _within(path: str, root: str) -> str:

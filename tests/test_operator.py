@@ -492,3 +492,95 @@ def test_opportunity_threads_to_outcome_report(op):
     r = op.db.execute("SELECT opportunity_id FROM reports WHERE id=?",
                       (out["report_id"],)).fetchone()
     assert r["opportunity_id"] == oid
+
+
+# ---------- research engine ----------
+
+
+def test_research_contract_and_board(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract(
+        "do slow replies lose plumber leads?",
+        "whether to build reply-time tool",
+        scope="independent plumbers, UK, 2025-2026",
+        falsifiers="reply speed uncorrelated with win rate",
+        budget_cap=5.0)
+    h1 = re.add_hypothesis(cid, "slow response causes lost business")
+    h2 = re.add_hypothesis(cid, "customers multi-home regardless")
+    board = re.board(cid)
+    assert all(h["status"] == "unresolved" for h in board)
+
+
+def test_claim_evidence_graph_direction(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "slow replies lose leads")
+    # supporting evidence verified -> supported
+    r1 = op.submit_report(op.vid, "retriever-1", "reviews say slow "
+                          "replies lose work", "reported_by_source")
+    re.link_evidence(h, r1, "supports")
+    assert re.evaluate_hypothesis(h) == "unresolved"  # draft, not verified
+    op.verify_report(r1, "verifier-1", "supported")
+    assert re.evaluate_hypothesis(h) == "supported"
+    # opposing verified evidence -> contested
+    r2 = op.submit_report(op.vid, "retriever-1", "multi-homing "
+                          "dominates", "reported_by_source")
+    re.link_evidence(h, r2, "opposes")
+    op.verify_report(r2, "verifier-1", "supported")
+    assert re.evaluate_hypothesis(h) == "contested"
+
+
+def test_staleness_cascade(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "h1")
+    r = op.submit_report(op.vid, "r", "premise", "reported_by_source")
+    re.link_evidence(h, r, "supports")
+    op.verify_report(r, "verifier-1", "supported")
+    d = re.synthesize(cid)
+    assert d["answer"].startswith("evidence supports")
+    # premise later contradicted -> hypothesis re-evaluates, not frozen
+    op.db.execute("UPDATE reports SET status='rejected' WHERE id=?",
+                  (r,))
+    affected = re.invalidate(r)
+    assert h in affected
+    assert re.evaluate_hypothesis(h) == "unresolved"
+
+
+def test_priority_ranking(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    cheap = re.add_hypothesis(cid, "cheap to check")
+    dear = re.add_hypothesis(cid, "expensive to check")
+    nxt = re.next_investigations(
+        cid, {cheap: (0.9, 0.9, 0.1), dear: (0.9, 0.9, 10.0)})
+    assert nxt[0]["id"] == cheap
+
+
+def test_deliverable_sections_and_stale(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    re.add_hypothesis(cid, "unanswered q")
+    d = re.synthesize(cid)
+    for k in ("answer", "supported_findings", "inferences",
+              "counterevidence", "unknowns", "what_would_change",
+              "next_investigation", "cost"):
+        assert k in d
+    assert "CANNOT DETERMINE" in d["answer"]   # abstain is success
+
+
+def test_safe_calc_via_gateway(op):
+    from ops import safe_calc
+    tid = op.spawn_task(op.vid, "calc", budget_cap=0.1)
+    op.grant(op.vid, "tool:calc", 1, "operator")
+    res = op.execute_tool(tid, op.vid, "analyst-1", "calc",
+                          {"expr": "11/20"}, safe_calc)
+    assert res["value"] == pytest.approx(0.55)
+    # code injection denied by the AST whitelist
+    with pytest.raises(ValueError):
+        safe_calc({"expr": "__import__('os').system('x')"})
