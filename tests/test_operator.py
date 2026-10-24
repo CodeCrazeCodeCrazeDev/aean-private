@@ -1483,3 +1483,94 @@ def test_invariant_self_grant_detection(op):
                   "'[]','{\"can\":[\"deploy_own\"]}',0,'spawned',0)")
     op.db.commit()
     assert not aud.i1_self_approval()["holds"]
+
+
+def _sm(op):
+    from ops.selfmodel import SelfModel
+    return SelfModel(op)
+
+
+def test_selfmodel_capability_distribution(op):
+    sm = _sm(op)
+    # medium: strong; complex: weak — the distribution differs
+    for _ in range(9):
+        sm.record_performance("coding", True, "medium")
+    for _ in range(9):
+        sm.record_performance("coding", False, "complex")
+    med = sm.capability("coding", "medium")
+    cx = sm.capability("coding", "complex")
+    assert med["p_success"] == 1.0 and med["verdict"] == "reliable"
+    assert cx["p_success"] == 0.0 and cx["verdict"] == "unreliable"
+    # unmeasured is honestly unmeasured, not pessimistic
+    assert sm.capability("never_seen")["verdict"] == "unmeasured"
+
+
+def test_selfmodel_known_unknowns_and_targets(op):
+    sm = _sm(op)
+    sm.record_performance("thin", True)          # n=1 -> measure
+    for _ in range(10):
+        sm.record_performance("weak", False)     # measured bad
+    ku = sm.known_unknowns()
+    assert any(k["capability"] == "thin" for k in ku)
+    targets = sm.improvement_targets()
+    # 'weak' (measured 0.0) ranks worst, 'thin' first by tiebreak
+    assert targets[0]["capability"] == "weak"
+
+
+def test_selfmodel_load_and_envelope(op):
+    sm = _sm(op)
+    hi = sm.estimate_load({"complexity": .95, "uncertainty": .95,
+                           "context_size": .9, "reasoning_depth": .9,
+                           "coordination": .8})
+    lo = sm.estimate_load({"complexity": .1, "uncertainty": .1})
+    assert hi["recommendation"] == "decompose"
+    assert lo["recommendation"] == "act"
+    for _ in range(4):
+        sm.record_performance("env_test", True, "simple")
+        sm.record_performance("env_test", False, "complex")
+    env = sm.operating_envelope("env_test")
+    assert "simple" in env["reliable_in"]
+    assert "complex" in env["outside"]
+
+
+def test_selfmodel_prediction_error_updates(op):
+    sm = _sm(op)
+    pid = sm.self_predict("task x", "forecasting", 0.9)
+    r = sm.realize(pid, success=False, time_taken=5.2,
+                   regression=True)
+    # predicted .9, observed 0 -> error_self = -.9, flagged
+    assert r["error_self"] < -0.5
+    assert "miscalibrated" in r["lesson"]
+    # and the capability record absorbed the outcome
+    assert sm.capability("forecasting")["n"] == 1
+    # calibration curve shows overconfidence in the .8-1.0 bin
+    cc = sm.calibration_curve("forecasting")
+    assert cc and cc[-1]["gap"] > 0
+
+
+def test_selfmodel_delegation_and_counterfactual(op):
+    sm = _sm(op)
+    for _ in range(8):
+        sm.record_performance("deep_research", False)
+    d = sm.choose_executor("deep_research",
+                           [{"name": "agent_researcher",
+                             "reliability": 0.93,
+                             "confidence": 0.8}])
+    # self measured at 0% — delegation wins
+    assert d["executor"] == "agent_researcher"
+    assert "delegate" in d["reason"]
+    # counterfactual: was it the strategy?
+    pid = sm.self_predict("task", "deep_research", 0.2)
+    sm.realize(pid, False)
+    cid = sm.counterfactual(pid, "retrieval_first", 0.73, 0.3)
+    assert cid
+
+
+def test_selfmodel_failure_catalog(op):
+    sm = _sm(op)
+    sm.add_failure_mode("trading", "blown account", "regime "
+                        "misclassification", "volatility transition",
+                        0.13, 0.91, mitigation="defensive mode")
+    risk = sm.failure_risk("trading")
+    assert risk["expected_failure_cost"] > 0.1
+    assert risk["modes"][0]["trigger_desc"] == "volatility transition"
