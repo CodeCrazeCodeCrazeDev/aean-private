@@ -33,7 +33,8 @@ from env.economy import EconomyConfig
 from eval.baselines import (bakeoff_table, draw_axes, evaluate_policy,
                             random_policy, rules_policy, policy_argmax,
                             wm_greedy, flat_search, puct_search,
-                            puct_gated, puct_det, puct_defer, env_oracle)
+                            puct_gated, puct_det, puct_defer, puct_ranker,
+                            env_oracle)
 from belief import (PersistTransition, RidgeTransition,
                     NoiseTransition)
 
@@ -47,7 +48,7 @@ def build_policies(model, sims: int, depth: int,
            "puct_noise": NoiseTransition(seed=rng.randint(0, 10 ** 6))}
     if train_pairs:
         det["puct_ridge"] = RidgeTransition.fit(train_pairs)
-    return {
+    pol = {
         "random":        random_policy(rng),
         "rules":         rules_policy,
         "policy_argmax": policy_argmax(model),
@@ -60,6 +61,22 @@ def build_policies(model, sims: int, depth: int,
         **{name: puct_det(model, tr, n_sims=sims, depth=depth)
            for name, tr in det.items()},
     }
+    # E3: small rankers trained on the same pairs, evaluated with the
+    # same persist transition — isolates whether 120k heads suffice
+    if train_pairs:
+        from aean.ranker import make_ranker
+        from training.ranker_pretrain import pretrain_ranker
+        persist = PersistTransition()
+        for kind in ("gru", "mlp"):
+            rk = make_ranker(kind)
+            res = pretrain_ranker(rk, train_pairs, epochs=3)
+            print(f"  [{kind} ranker] value {res['value_loss_history'][-1]:.3f}"
+                  f" reward {res['reward_loss_history'][-1]:.3f}"
+                  f" policy {res['policy_loss_history'][-1]:.3f}"
+                  f" unc {res['unc_loss_history'][-1]:.3f}")
+            pol[f"puct_{kind}"] = puct_ranker(rk, persist,
+                                              n_sims=sims, depth=depth)
+    return pol
 
 
 TABLES = {

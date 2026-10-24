@@ -262,6 +262,16 @@ Honest reading:
   action-ranking/objective layer, NOT the transition model. And
   `puct_defer` (gate on the observable citizen fields, which fire at
   step 0) already recovers rules-level survival under citizens.
+- **E3 ranker ablation (4 seeds, `data/e3_results.json`):** a
+  105k-param GRU over the obs+action token sequence (policy/value/
+  reward/uncertainty heads, persistence transition — `puct_gru`)
+  ties the 2.15M model on ToM (0.75 vs 0.75) and beats it
+  in-distribution (0.69 vs 0.50) at ~50x less decision latency. A
+  39k orderless MLP control (`puct_mlp`) loses everywhere, so
+  sequence position — not just head size — carries the signal.
+  **The measured learned component is a ~100k GRU ranker, not the
+  transformer.** E1's neural-transition edge is better explained by
+  head quality than by state prediction.
 - **Depth-contrastive decoding (LoopCD-inspired, tested, negative):**
   adapted arXiv:2610.02185 — our backbone is not looped, but `prev`
   block outputs give aligned weak/strong predictions. Contrastive
