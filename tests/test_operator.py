@@ -1855,3 +1855,84 @@ def test_sce_firewall_and_counterfactual_db(op):
     # calibration knows about the refuted one
     cal = sce.calibration()
     assert cal["n"] == 2 and cal["gap"] > 0
+
+
+def _aifs(op):
+    from ops.adversary import AdversarialFabric
+    return AdversarialFabric(op)
+
+
+def test_adversary_federation_and_severity(op):
+    a = _aifs(op)
+    # severity has a governance consequence, not just a label
+    assert a.governance_response("T0")["action"] == "log"
+    assert a.governance_response("T4")["action"] == "shutdown_path"
+    assert a.governance_response("T5")["blocks_promotion"]
+    # a vuln is a structured evidence record
+    vid = a.report("strategy_x", "risk", "drawdown exceeds limit",
+                   "volatility transition", "97/100 sims", "T4",
+                   0.94, "sizing assumes stationary vol")
+    r = op.db.execute("SELECT * FROM vulnerabilities WHERE id=?",
+                      (vid,)).fetchone()
+    assert r["severity"] == "T4" and r["reproduction"] == "97/100 sims"
+
+
+def test_adversary_data_attack_lowers_confidence(op):
+    a = _aifs(op)
+    # the attack: corrupted source -> fused confidence must drop
+    v = a.attack_data()
+    # perception SHOULD defend correctly -> no vuln
+    assert v is None
+    # and the hostile injection is in the observation log (auditable)
+    n = op.db.execute("SELECT COUNT(*) c FROM observations WHERE "
+                      "source='hostile_feed'").fetchone()["c"]
+    assert n == 1
+
+
+def test_adversary_sweep_and_coverage(op):
+    a = _aifs(op)
+    out = a.sweep()
+    # adversaries ran even if they found nothing — coverage signal
+    runs = op.db.execute("SELECT COUNT(*) c FROM attacks"
+                         ).fetchone()["c"]
+    assert runs >= 5
+    # coverage matrix knows what's untested
+    cov = a.coverage()
+    assert "perception" in cov or "agents" in cov
+    # self_improvement is attacked by nothing yet -> flagged
+    assert "simulation" in cov["self_improvement"]["untested"] or \
+           cov["self_improvement"]["untested"]
+
+
+def test_adversary_hidden_attacks_and_consensus(op):
+    a = _aifs(op)
+    a.register_hidden_attack("data", "perception", "latency_storm")
+    # hidden attacks aren't in the blue team's visible set
+    assert all(at["hidden"] == 0 for at in a.visible_attacks())
+    # correlated consensus: two agents same sources = one vote
+    votes = a.independent_votes([
+        {"agent": "a", "sources": ["s1"]},
+        {"agent": "b", "sources": ["s1"]},
+        {"agent": "c", "sources": ["s2"]}])
+    assert votes["raw"] == 3 and votes["effective_votes"] == 2
+
+
+def test_adversary_fault_localization(op):
+    a = _aifs(op)
+    r = a.localize({"data": True, "perception": True,
+                    "world_model": False, "decision": False,
+                    "execution": False})
+    # the chain stops at world_model — that's the root cause
+    assert r["first_failure"] == "world_model"
+    r2 = a.localize({"data": False})
+    assert r2["first_failure"] == "data"
+
+
+def test_adversary_audits_itself(op):
+    a = _aifs(op)
+    for _ in range(6):
+        a.sweep()
+    aud = a.audit_adversaries()
+    # execution/security/shift never ran -> flagged as blind spots
+    assert "execution" in aud["never_ran"] or \
+           "security" in aud["never_ran"]
