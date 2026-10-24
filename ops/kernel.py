@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS reports(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, task_id INTEGER,
   agent_id TEXT NOT NULL, claim TEXT NOT NULL, provenance TEXT NOT NULL,
   confidence REAL DEFAULT 0.5, evidence TEXT DEFAULT '[]',
+  opportunity_id INTEGER,
   content_hash TEXT NOT NULL, known_at REAL,
   status TEXT NOT NULL DEFAULT 'draft',
   verifier_id TEXT, verified_at REAL, created_at REAL NOT NULL);
@@ -112,6 +113,11 @@ class Operator:
         if "depends_on" not in cols:
             self.db.execute(
                 "ALTER TABLE tasks ADD COLUMN depends_on TEXT DEFAULT '[]'")
+        rcols = {r["name"] for r in self.db.execute(
+            "PRAGMA table_info(reports)")}
+        if "opportunity_id" not in rcols:
+            self.db.execute(
+                "ALTER TABLE reports ADD COLUMN opportunity_id INTEGER")
         self.db.commit()
 
     # ---------- plumbing ----------
@@ -359,19 +365,22 @@ class Operator:
                       provenance: str, confidence: float = 0.5,
                       evidence: list[int] | None = None,
                       known_at: float | None = None,
-                      task_id: int | None = None) -> int:
+                      task_id: int | None = None,
+                      opportunity_id: int | None = None) -> int:
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
         ch = self._hash(claim, provenance, evidence, known_at)
         with self._tx("report_submitted", "report", None, agent_id,
-                      provenance=provenance):
+                      provenance=provenance,
+                      opportunity_id=opportunity_id):
             cur = self.db.execute(
                 "INSERT INTO reports(venture_id,task_id,agent_id,claim,"
-                "provenance,confidence,evidence,content_hash,known_at,"
-                "created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                "provenance,confidence,evidence,opportunity_id,"
+                "content_hash,known_at,created_at)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 (venture_id, task_id, agent_id, claim, provenance,
-                 confidence, json.dumps(evidence or []), ch, known_at,
-                 time.time()))
+                 confidence, json.dumps(evidence or []), opportunity_id,
+                 ch, known_at, time.time()))
             rid = cur.lastrowid
         return rid
 

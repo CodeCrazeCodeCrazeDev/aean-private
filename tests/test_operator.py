@@ -438,3 +438,57 @@ def test_founder_loop_step(tmp_path):
     assert len(out["committed"]) == 1
     assert len(out["proposals"]) == 1
     assert op.read_pool(vid, provenance="inferred")
+
+
+# ---------- AI-EOS contract objects + escalation queue ----------
+
+
+def test_opportunity_corroboration_gate(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    # single signal, high probability -> still blocked
+    oid = v.add_opportunity("tradespeople lose leads on slow replies",
+                          probability=0.9,
+                          supporting_signals=["one-viral-post"])
+    assert not v.corroborate_opportunity(oid)
+    # two independent signals + threshold -> advances
+    oid2 = v.add_opportunity("same pain, corroborated",
+                             probability=0.75,
+                             supporting_signals=["reviews", "forum"])
+    assert v.corroborate_opportunity(oid2)
+
+
+def test_winning_pattern_significance_floor(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    assert v.record_pattern("narrative", 0.4, sample_size=5) is None
+    pid = v.record_pattern("narrative", 0.4, sample_size=25,
+                           confidence=0.8)
+    assert pid is not None
+
+
+def test_escalation_drain(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    with pytest.raises(PermissionDenied):
+        op.require(op.vid, "send_message", 1, "rogue-agent")
+    rid = op.submit_report(op.vid, "r1", "x", "observed")
+    with pytest.raises(VerificationError):
+        op.verify_report(rid, "r1", "supported")   # self-verify
+    n = v.drain_escalations()
+    assert n == 2
+    q = v.escalation_queue()
+    # immediate_stop (self-verify) sorts before same_day (permission)
+    assert q[0]["severity"] == "immediate_stop"
+    assert v.drain_escalations() == 0              # idempotent
+
+
+def test_opportunity_threads_to_outcome_report(op):
+    from ops import Venture
+    v = Venture(op, op.vid)
+    oid = v.add_offer("reply <15min", 0.4, 999.0)
+    eid = v.open_experiment("h", "a", offer_id=oid)
+    out = v.record_outcome(eid, "rate", 0.55, 1.0, "s")
+    r = op.db.execute("SELECT opportunity_id FROM reports WHERE id=?",
+                      (out["report_id"],)).fetchone()
+    assert r["opportunity_id"] == oid

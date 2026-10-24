@@ -39,6 +39,23 @@ CREATE TABLE IF NOT EXISTS cash_ledger(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
   amount REAL NOT NULL, reason TEXT, experiment_id INTEGER,
   recorded_by TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS opportunities(
+  id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
+  description TEXT NOT NULL, market_size_est REAL,
+  competition TEXT, probability REAL DEFAULT 0,
+  supporting_signals TEXT DEFAULT '[]',
+  status TEXT DEFAULT 'sensed', created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS winning_patterns(
+  id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
+  pattern_type TEXT NOT NULL, segment TEXT, channel TEXT,
+  feature_set TEXT DEFAULT '{}', outcome_metric REAL,
+  sample_size INTEGER DEFAULT 0, confidence REAL DEFAULT 0,
+  opportunity_id INTEGER, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS escalations(
+  id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
+  raised_by TEXT NOT NULL, kind TEXT NOT NULL,
+  severity TEXT NOT NULL, detail TEXT, ref_id INTEGER,
+  status TEXT DEFAULT 'open', created_at REAL NOT NULL);
 """
 
 
@@ -88,6 +105,107 @@ class Venture:
         self.op.db.commit()
         return cur.lastrowid
 
+    # ---------- AI-EOS contract objects ----------
+
+    def add_opportunity(self, description: str, probability: float,
+                        market_size_est: float | None = None,
+                        competition: str = "",
+                        supporting_signals: list | None = None) -> int:
+        """Sensed demand. Advances to 'corroborated' only when >=2
+        independent signals back it — the AI-EOS anti-noise rule."""
+        cur = self.op.db.execute(
+            "INSERT INTO opportunities(venture_id,description,"
+            "market_size_est,competition,probability,"
+            "supporting_signals,created_at) VALUES(?,?,?,?,?,?,?)",
+            (self.vid, description, market_size_est, competition,
+             probability, json.dumps(supporting_signals or []),
+             time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def corroborate_opportunity(self, opportunity_id: int,
+                                threshold: float = 0.7) -> bool:
+        """Advance iff probability >= threshold AND >=2 independent
+        signals — the AI-EOS 'don't chase a single spike' rule."""
+        r = self.op.db.execute(
+            "SELECT probability,supporting_signals FROM opportunities "
+            "WHERE id=?", (opportunity_id,)).fetchone()
+        ok = (r["probability"] >= threshold and
+              len(json.loads(r["supporting_signals"])) >= 2)
+        if ok:
+            self.op.db.execute(
+                "UPDATE opportunities SET status='corroborated' "
+                "WHERE id=?", (opportunity_id,))
+            self.op.db.commit()
+        return ok
+
+    def record_pattern(self, pattern_type: str, outcome_metric: float,
+                       sample_size: int, segment: str = "",
+                       channel: str = "", feature_set: dict | None = None,
+                       confidence: float = 0.0,
+                       opportunity_id: int | None = None,
+                       min_samples: int = 20) -> int | None:
+        """Write a WinningPattern to memory — but only past a
+        significance floor. Thin samples return None: a 'pattern' on
+        3 data points is noise, not knowledge (AI-EOS safeguard)."""
+        if sample_size < min_samples:
+            return None
+        cur = self.op.db.execute(
+            "INSERT INTO winning_patterns(venture_id,pattern_type,"
+            "segment,channel,feature_set,outcome_metric,sample_size,"
+            "confidence,opportunity_id,created_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (self.vid, pattern_type, segment, channel,
+             json.dumps(feature_set or {}), outcome_metric,
+             sample_size, confidence, opportunity_id, time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    # ---------- escalation queue (7.12: one queue, severity tiers) ----------
+
+    SEVERITY = ("auto_approve", "same_day", "immediate_stop")
+
+    def escalate(self, raised_by: str, kind: str, severity: str,
+                 detail: str = "", ref_id: int | None = None) -> int:
+        if severity not in self.SEVERITY:
+            raise ValueError(f"severity must be one of {self.SEVERITY}")
+        cur = self.op.db.execute(
+            "INSERT INTO escalations(venture_id,raised_by,kind,"
+            "severity,detail,ref_id,created_at)"
+            " VALUES(?,?,?,?,?,?,?)",
+            (self.vid, raised_by, kind, severity, detail, ref_id,
+             time.time()))
+        self.op.db.commit()
+        return cur.lastrowid
+
+    def escalation_queue(self, status: str = "open") -> list[dict]:
+        return [dict(r) for r in self.op.db.execute(
+            "SELECT * FROM escalations WHERE venture_id=? AND status=?"
+            " ORDER BY CASE severity WHEN 'immediate_stop' THEN 0 "
+            "WHEN 'same_day' THEN 1 ELSE 2 END, created_at",
+            (self.vid, status))]
+
+    def drain_escalations(self) -> int:
+        """Sweep permission_denied / budget_denied / rejected-verification
+        events into the queue — one place for the human to look.
+        Returns how many new rows were queued."""
+        kinds = {"permission_denied": "same_day",
+                 "budget_denied": "same_day",
+                 "self_verify_denied": "immediate_stop",
+                 "unregistered_verifier_denied": "immediate_stop"}
+        n = 0
+        for e in self.op.event_log():
+            if e["kind"] not in kinds:
+                continue
+            exists = self.op.db.execute(
+                "SELECT 1 FROM escalations WHERE kind=? AND ref_id=?",
+                (e["kind"], e["id"])).fetchone()
+            if not exists:
+                self.escalate(e["agent_id"] or "system", e["kind"],
+                              kinds[e["kind"]], e["data"], e["id"])
+                n += 1
+        return n
+
     # ---------- outcomes: the prediction -> realized loop ----------
 
     def record_outcome(self, experiment_id: int, metric: str,
@@ -106,11 +224,15 @@ class Venture:
         exp = self.op.db.execute(
             "SELECT task_id,baseline,hypothesis FROM experiments "
             "WHERE id=?", (experiment_id,)).fetchone()
+        opp = self.op.db.execute(
+            "SELECT offer_id FROM experiments WHERE id=?",
+            (experiment_id,)).fetchone()
         rid = self.op.submit_report(
             self.vid, by,
             f"{metric} = {value} (source: {source})",
             provenance="observed", known_at=observed_at,
-            task_id=exp["task_id"] if exp else None)
+            task_id=exp["task_id"] if exp else None,
+            opportunity_id=opp["offer_id"] if opp else None)
         self.op.db.commit()
         delta = (value - exp["baseline"]
                  if exp and exp["baseline"] is not None else None)
@@ -142,4 +264,7 @@ class Venture:
         return {"contacts": q("contacts"), "offers": q("offers"),
                 "experiments": q("experiments"),
                 "outcomes": q("outcomes"),
+                "opportunities": q("opportunities"),
+                "winning_patterns": q("winning_patterns"),
+                "escalations_open": self.escalation_queue(),
                 "cash_balance": self.balance()}
