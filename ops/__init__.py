@@ -14,6 +14,7 @@ from .self_improve import SelfImproveLoop
 from .hypotheses import HypothesisEngine
 from .executive import ExecutiveCore
 from .hive import Hive
+from .discovery import DiscoveryEngine
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -22,4 +23,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine"]

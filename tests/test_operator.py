@@ -1214,7 +1214,7 @@ def test_hive_referee_and_independence(op):
     t = h.add_task("decide X")
     h.submit(t, a, "answer-alpha")
     # B reads A's result -> contaminated independence
-    h.post(a, b, "result", "answer-alpha")
+    h.post(a, b, "result", "answer-alpha", task_id=t)
     h.submit(t, b, "answer-beta")
     out = h.referee(t, a, "evidence favored alpha")
     assert not out["resolved"]                   # contamination caught
@@ -1248,3 +1248,97 @@ def test_hive_spawn_economics(op):
                          risk_reduction=0.0, compute=5, latency=5,
                          coordination_cost=5)
     assert good["spawn"] and not bad["spawn"]
+
+
+def _de(op):
+    from ops.discovery import DiscoveryEngine
+    return DiscoveryEngine(op)
+
+
+def test_question_decompose_requires_unknowns(op):
+    de = _de(op)
+    with pytest.raises(ValueError):
+        de.decompose("study X")                      # no unknowns
+    q = de.decompose("why did citizens kill GRU?",
+                     unknowns=["demand dynamics"],
+                     critical_unc=["transition model"],
+                     importance=0.9)
+    assert q > 0
+
+
+def test_source_typing_and_clusters(op):
+    de = _de(op)
+    de.add_source("paper X", "preprint", quality=0.4)
+    with pytest.raises(ValueError):
+        de.add_source("tweet", "tweet")              # invalid type
+    cid = de.contradiction_cluster("X improves Y",
+                                   "X does not improve Y")
+    r = op.db.execute("SELECT explanations FROM "
+                      "contradiction_clusters WHERE id=?",
+                      (cid,)).fetchone()
+    assert "different_regime" in json.loads(r["explanations"])
+
+
+def test_sandbox_snapshot_and_integrity(op):
+    de = _de(op)
+    sid = de.snapshot("e1", dataset={"axes": [1, 2]},
+                      config={"horizon": 24}, seeds=[1, 2, 3],
+                      code="def f(): pass")
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    hid = he.propose(pid, "h", mechanism="m", predictions=["p"])
+    de.log_experiment(hid, 0.1, n=16, snapshot_id=sid)
+    for _ in range(4):
+        de.log_experiment(hid, -0.1, n=4)            # tiny-n + many tries
+    chk = de.integrity_check(hid)
+    assert "multiple_testing" in chk["flags"]
+    assert "tiny_n" in chk["flags"]
+    assert de.search_adjustment(hid) < 1.0
+
+
+def test_replication_maturity_and_debt(op):
+    de = _de(op)
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    hid = he.propose(pid, "h", mechanism="m", predictions=["p"])
+    assert de.replication_status(hid)["maturity"] == "unreplicated"
+    assert "missing_ood_validation" in de.research_debt(hid)["debt"]
+    for _ in range(2):
+        he.update_evidence(hid, 0.1, independent=True, n=8)
+    for _ in range(2):
+        de.log_ood_result(hid, 0.2, n=8, environment="held-out")
+    he.update_evidence(hid, 0.1, independent=True, n=8)
+    assert de.replication_status(hid)["maturity"] in (
+        "replicated", "robust")
+    debt = de.research_debt(hid)["debt"]
+    assert "missing_ood_validation" not in debt
+
+
+def test_frontier_and_knowledge_versions(op):
+    de = _de(op)
+    q = de.decompose("q", unknowns=["u"])
+    de.mark_insufficient(q)
+    assert de.frontier()["unknown_unknown"] == 1
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    hid = he.propose(pid, "h", mechanism="m", predictions=["p"])
+    v1 = de.knowledge_version(hid, 0.5)
+    v2 = de.knowledge_version(hid, 0.7, boundary="works under R")
+    hist = de.knowledge_history(hid)
+    assert (v1, v2) == (1, 2) and len(hist) == 2
+    assert hist[1]["boundary"] == "works under R"
+
+
+def test_meta_research_and_next_question(op):
+    de = _de(op)
+    he = _he(op)
+    pid = he.record_phenomenon("x")
+    a = he.propose(pid, "A", mechanism="m", predictions=["p"])
+    he.spawn_contradiction(a, templates=["regime_limited"])
+    m = de.meta_research()
+    assert "regime_limited" in m["by_mode"]
+    de.decompose("low value", unknowns=["u"], importance=0.1)
+    de.decompose("high value", unknowns=["u1", "u2"],
+                 critical_unc=["c1", "c2"], importance=0.95)
+    nq = de.next_question()
+    assert nq["text"] == "high value"

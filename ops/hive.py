@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS hive_agents(
 CREATE TABLE IF NOT EXISTS hive_messages(
   id INTEGER PRIMARY KEY, sender_id INTEGER, recipient_id INTEGER,
   mtype TEXT NOT NULL, payload TEXT, confidence REAL DEFAULT 0.5,
-  evidence TEXT DEFAULT '[]', deadline REAL,
+  evidence TEXT DEFAULT '[]', deadline REAL, task_id INTEGER,
   created_at REAL);
 CREATE TABLE IF NOT EXISTS hive_blackboard(
   id INTEGER PRIMARY KEY, domain TEXT, k TEXT, value TEXT,
@@ -143,18 +143,19 @@ class Hive:
     def post(self, sender_id: int, recipient_id: int | None,
              mtype: str, payload, confidence: float = 0.5,
              evidence: list | None = None,
-             deadline: float | None = None) -> int:
+             deadline: float | None = None,
+             task_id: int | None = None) -> int:
         if mtype not in MSG_TYPES:
             raise ValueError(f"mtype must be one of {MSG_TYPES}")
         cur = self.op.db.execute(
             "INSERT INTO hive_messages(sender_id,recipient_id,mtype,"
-            "payload,confidence,evidence,deadline,created_at)"
-            " VALUES(?,?,?,?,?,?,?,?)",
+            "payload,confidence,evidence,deadline,task_id,created_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?)",
             (sender_id, recipient_id, mtype,
              payload if isinstance(payload, str)
              else json.dumps(payload),
              confidence, json.dumps(evidence or []), deadline,
-             time.time()))
+             task_id, time.time()))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -268,15 +269,14 @@ class Hive:
         """An answer submitted while other answers exist is flagged —
         it MIGHT be independent, and verify_independence decides."""
         prior = self.op.db.execute(
-            "SELECT MIN(created_at) c FROM hive_submissions WHERE "
-            "task_id=?", (task_id,)).fetchone()["c"]
+            "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=?",
+            (task_id,)).fetchone()["c"]
         consulted = 0
-        if prior is not None:  # result msgs sent AFTER first answer
+        if prior:  # result message about THIS task reached the agent
             seen = self.op.db.execute(
                 "SELECT COUNT(*) c FROM hive_messages WHERE "
-                "recipient_id=? AND mtype='result' AND "
-                "created_at>=? AND created_at<=?",
-                (agent_id, prior, time.time())).fetchone()["c"]
+                "recipient_id=? AND mtype='result' AND task_id=?",
+                (agent_id, task_id)).fetchone()["c"]
             consulted = int(seen > 0)
         cur = self.op.db.execute(
             "INSERT INTO hive_submissions(task_id,agent_id,answer,"
