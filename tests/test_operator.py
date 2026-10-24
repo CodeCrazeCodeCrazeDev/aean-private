@@ -904,10 +904,9 @@ def test_promotion_requires_canary(op):
         si.promote(cid)               # skipping canary denied
     si.report_delta(cid, {"x": 0.1}, {})
     si.decide(cid)                    # -> canary
-    si.promote(cid)                   # no contract -> status gate only
-    r = op.db.execute("SELECT status FROM improvement_candidates "
-                      "WHERE id=?", (cid,)).fetchone()
-    assert r["status"] == "promoted"
+    # no contract -> still denied (bypass closed)
+    with pytest.raises(PermissionError):
+        si.promote(cid)
 
 
 def test_locked_contract_enforcement(op):
@@ -916,6 +915,7 @@ def test_locked_contract_enforcement(op):
     cid = si.propose(gid, "h")
     si.lock_eval_contract(cid, "planning", "completion_rate",
                           baseline=0.5, min_delta=0.1,
+                          min_samples=5,
                           regression_set=["memory"])
     # missing required regression -> insufficient, not a guess
     d = si.report_delta(cid, {"planning": 0.2}, {})
@@ -931,7 +931,11 @@ def test_locked_contract_enforcement(op):
     with pytest.raises(PermissionError):
         si.promote(cid)
     si.record_canary(cid, "completion_rate", 0.7, n=30)
-    si.promote(cid)                   # 0.7 - 0.5 >= 0.1 -> promoted
+    # regression metric not measured at canary -> denied
+    with pytest.raises(PermissionError):
+        si.promote(cid)
+    si.record_canary(cid, "memory", 0.51, n=30)
+    si.promote(cid)                   # all gates met -> promoted
     r = op.db.execute("SELECT status FROM improvement_candidates "
                       "WHERE id=?", (cid,)).fetchone()
     assert r["status"] == "promoted"
@@ -943,3 +947,16 @@ def test_research_debt_and_policy(op):
     assert "open_gaps" in debt and "unresolved_attacks" in debt
     pol = si.improvement_policy()
     assert pol["total"] == 0
+
+
+def test_zero_sample_canary_denied(op):
+    si = _si(op)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    si.lock_eval_contract(cid, "x", "rate", baseline=0.0,
+                          min_delta=0.0, min_samples=10)
+    si.report_delta(cid, {"x": 0.5}, {})
+    si.decide(cid)
+    si.record_canary(cid, "rate", 0.9, n=0)       # zero-sample!
+    with pytest.raises(PermissionError):
+        si.promote(cid)

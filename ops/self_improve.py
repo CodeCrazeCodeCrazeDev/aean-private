@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS eval_contracts(
   id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL,
   capability TEXT NOT NULL, primary_metric TEXT NOT NULL,
   higher_is_better INTEGER DEFAULT 1, baseline REAL,
-  min_delta REAL DEFAULT 0.0,
+  min_delta REAL DEFAULT 0.0, min_samples INTEGER DEFAULT 1,
   secondary TEXT DEFAULT '[]', regression_set TEXT DEFAULT '[]',
   budget REAL DEFAULT 0, locked INTEGER DEFAULT 0,
   created_at REAL NOT NULL);
@@ -80,7 +80,9 @@ class SelfImproveLoop:
                 ("baseline", "ALTER TABLE eval_contracts ADD COLUMN "
                  "baseline REAL"),
                 ("min_delta", "ALTER TABLE eval_contracts ADD COLUMN "
-                 "min_delta REAL DEFAULT 0.0")):
+                 "min_delta REAL DEFAULT 0.0"),
+                ("min_samples", "ALTER TABLE eval_contracts ADD "
+                 "COLUMN min_samples INTEGER DEFAULT 1")):
             if col not in cols:
                 op.db.execute(ddl)
         op.db.commit()
@@ -166,6 +168,7 @@ class SelfImproveLoop:
                            higher_is_better: bool = True,
                            baseline: float | None = None,
                            min_delta: float = 0.0,
+                           min_samples: int = 1,
                            secondary: list | None = None,
                            regression_set: list | None = None,
                            budget: float = 0.0) -> int:
@@ -178,10 +181,10 @@ class SelfImproveLoop:
         cur = self.op.db.execute(
             "INSERT INTO eval_contracts(candidate_id,capability,"
             "primary_metric,higher_is_better,baseline,min_delta,"
-            "secondary,regression_set,budget,locked,created_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?,1,?)",
+            "min_samples,secondary,regression_set,budget,locked,"
+            "created_at) VALUES(?,?,?,?,?,?,?,?,?,?,1,?)",
             (candidate_id, capability, primary_metric,
-             int(higher_is_better), baseline, min_delta,
+             int(higher_is_better), baseline, min_delta, min_samples,
              json.dumps(secondary or []),
              json.dumps(regression_set or []), budget, time.time()))
         self.op.db.execute(
@@ -311,24 +314,43 @@ class SelfImproveLoop:
                 f"candidate {candidate_id} is {r['status']}, "
                 f"must pass through canary first")
         ec = self._contract(candidate_id)
-        if ec is not None:
-            cr = self.op.db.execute(
-                "SELECT value FROM canary_results WHERE candidate_id=?"
-                " AND metric=? ORDER BY id DESC LIMIT 1",
-                (candidate_id, ec["primary_metric"])).fetchone()
-            if cr is None:
-                raise PermissionError(
-                    "no measured canary result for the locked "
-                    "primary metric")
-            base = ec["baseline"] or 0.0
-            ok = (cr["value"] - base >= ec["min_delta"]
-                  if ec["higher_is_better"]
-                  else base - cr["value"] >= ec["min_delta"])
-            if not ok:
-                raise PermissionError(
-                    f"canary {cr['value']} fails locked contract "
-                    f"(baseline={base}, min_delta={ec['min_delta']}, "
-                    f"higher_is_better={ec['higher_is_better']})")
+        if ec is None:
+            raise PermissionError(
+                "no eval contract — promotion without a locked "
+                "criterion is a bypass, not a shortcut")
+        cr = self.op.db.execute(
+            "SELECT value,n FROM canary_results WHERE candidate_id=?"
+            " AND metric=? ORDER BY id DESC LIMIT 1",
+            (candidate_id, ec["primary_metric"])).fetchone()
+        if cr is None:
+            raise PermissionError(
+                "no measured canary result for the locked "
+                "primary metric")
+        if cr["n"] < ec["min_samples"]:
+            raise PermissionError(
+                f"canary n={cr['n']} below contract min_samples="
+                f"{ec['min_samples']} — a zero-sample canary is "
+                f"not evidence")
+        base = ec["baseline"] or 0.0
+        ok = (cr["value"] - base >= ec["min_delta"]
+              if ec["higher_is_better"]
+              else base - cr["value"] >= ec["min_delta"])
+        if not ok:
+            raise PermissionError(
+                f"canary {cr['value']} fails locked contract "
+                f"(baseline={base}, min_delta={ec['min_delta']}, "
+                f"higher_is_better={ec['higher_is_better']})")
+        # measured regression checks at canary stage too — a pass on
+        # the primary metric with unmeasured collateral is not a pass
+        required = set(json.loads(ec["regression_set"]))
+        measured = {r2["metric"] for r2 in self.op.db.execute(
+            "SELECT metric FROM canary_results WHERE candidate_id=?",
+            (candidate_id,))}
+        missing = required - measured
+        if missing:
+            raise PermissionError(
+                f"canary missing regression measurements: "
+                f"{sorted(missing)}")
         self.op.db.execute(
             "UPDATE improvement_candidates SET status='promoted' "
             "WHERE id=?", (candidate_id,))

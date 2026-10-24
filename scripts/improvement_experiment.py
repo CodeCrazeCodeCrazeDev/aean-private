@@ -28,6 +28,7 @@ import json
 import statistics
 import sys
 import os
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -96,31 +97,41 @@ def main():
         "in_distribution": EconomyConfig(horizon_months=args.horizon),
     }
 
-    # --- rules baseline on FRESH axes, measured BEFORE locking --
-    axes0 = draw_axes(args.episodes, args.eval_seed)
-    r0 = evaluate_policy("rules", rules_policy, axes0,
-                         tables["shifted_citizens"], args.horizon,
-                         seed_base=args.eval_seed)
-    print(f"  [baseline] rules on fresh citizens: surv "
-          f"{r0.survival_rate:.2f}", flush=True)
+    # --- measure the rules baseline FIRST, on the exact axes the
+    # candidates will face (draw_axes is deterministic per seed, so
+    # every arm plays identical worlds — paired by construction)
+    rules_cit = []
+    for s in range(args.seeds):
+        seed = args.eval_seed + s * 1000
+        axes = draw_axes(args.episodes, seed)
+        r = evaluate_policy("rules", rules_policy, axes,
+                            tables["shifted_citizens"], args.horizon,
+                            seed_base=seed)
+        rules_cit.append(r.survival_rate)
+        print(f"  [baseline] rules citizens s{s}: "
+              f"{r.survival_rate:.2f}", flush=True)
+    base = statistics.mean(rules_cit)
 
-    # --- LOCKED contract: baseline is now a measured constant ---
+    # --- LOCK the contract: same-worlds baseline, min_samples ----
     ecid = si.lock_eval_contract(
         cand, "citizen_demand_survival", "survival_rate",
-        higher_is_better=True, baseline=r0.survival_rate,
-        min_delta=-0.01, regression_set=["in_distribution"],
-        budget=600.0)
-    print(f"[contract] locked id={ecid} — baseline="
-          f"{r0.survival_rate:.2f} min_delta=-0.01 "
+        higher_is_better=True, baseline=base,
+        min_delta=-0.01, min_samples=args.episodes,
+        regression_set=["in_distribution"], budget=600.0)
+    print(f"[contract] locked id={ecid} — baseline={base:.2f} "
+          f"min_delta=-0.01 min_samples={args.episodes} "
           f"regressions=[in_distribution]")
 
-    # --- run both tables on fresh axes -------------------------
+    # --- now the candidates on THE SAME worlds ------------------
     results = {t: {} for t in tables}
+    results["shifted_citizens"]["rules"] = rules_cit
     for s in range(args.seeds):
         seed = args.eval_seed + s * 1000
         axes = draw_axes(args.episodes, seed)
         for tname, cfg in tables.items():
             for pname, fn in policies.items():
+                if tname == "shifted_citizens" and pname == "rules":
+                    continue          # already measured on these axes
                 r = evaluate_policy(pname, fn, axes, cfg,
                                     args.horizon, seed_base=seed)
                 results[tname].setdefault(pname, []).append(
@@ -132,7 +143,6 @@ def main():
     surv = {t: {p: statistics.mean(v)
                 for p, v in d.items()} for t, d in results.items()}
     print("\n[measured]", json.dumps(surv, indent=1))
-    base = r0.survival_rate
 
     # --- delta report vs locked contract ------------------------
     deltas = {
@@ -150,17 +160,27 @@ def main():
           f"-> {rep['decision']}")
     print(f"[decide] {si.decide(cand)}")
 
-    # --- canary: a THIRD fresh batch, only if decision allowed --
+    # --- canary: a THIRD fresh batch — candidate AND baseline on
+    # the SAME worlds, plus the required regression metric --------
     if si.decide(cand) == "canary":
         seed = args.eval_seed + 99000
         axes = draw_axes(args.episodes, seed)
-        r = evaluate_policy("ranker_defer", policies["ranker_defer"],
-                            axes, tables["shifted_citizens"],
-                            args.horizon, seed_base=seed)
-        si.record_canary(cand, "survival_rate", r.survival_rate,
+        rc = evaluate_policy("ranker_defer", policies["ranker_defer"],
+                             axes, tables["shifted_citizens"],
+                             args.horizon, seed_base=seed)
+        rb = evaluate_policy("rules", rules_policy, axes,
+                             tables["shifted_citizens"],
+                             args.horizon, seed_base=seed)
+        rg = evaluate_policy("ranker_defer", policies["ranker_defer"],
+                             axes, tables["in_distribution"],
+                             args.horizon, seed_base=seed)
+        si.record_canary(cand, "survival_rate", rc.survival_rate,
                          n=args.episodes)
-        print(f"[canary] survival {r.survival_rate:.2f} on a third "
-              f"fresh batch (n={args.episodes})")
+        si.record_canary(cand, "in_distribution",
+                         rg.survival_rate, n=args.episodes)
+        print(f"[canary] candidate {rc.survival_rate:.2f} vs "
+              f"same-worlds rules {rb.survival_rate:.2f} "
+              f"(n={args.episodes}); in-dist {rg.survival_rate:.2f}")
         try:
             si.promote(cand)
             print("[promote] PROMOTED — contract met in canary")
@@ -168,6 +188,67 @@ def main():
             print(f"[promote] DENIED — {e}")
 
     print(f"[policy] {si.improvement_policy()}")
+
+    # --- frozen candidate: rerun across ALL FOUR regimes --------
+    # save weights + provenance, per-world results, CIs. Small-RL
+    # eval needs uncertainty statements (arXiv:2108.13264).
+    import torch
+    ckpt = {"ranker_state": rk.state_dict(),
+            "ranker_kind": "gru", "train_seed": 7000,
+            "train_episodes": args.train_episodes,
+            "sims": args.sims, "depth": args.depth,
+            "transition": "persist", "frozen_at": time.time()}
+    os.makedirs("data", exist_ok=True)
+    torch.save(ckpt, "data/ranker_defer_frozen.pt")
+
+    all4 = {
+        "in_distribution": EconomyConfig(
+            horizon_months=args.horizon),
+        "shifted_tom": EconomyConfig(
+            horizon_months=args.horizon, tom_competitors=2),
+        "shifted_citizens": EconomyConfig(
+            horizon_months=args.horizon, citizen_population=64),
+        "shifted_both": EconomyConfig(
+            horizon_months=args.horizon, tom_competitors=2,
+            citizen_population=64),
+    }
+    frozen_results = {}
+    eval_seeds = [args.eval_seed + 200000 + s * 1000
+                  for s in range(args.seeds)]
+    for tname, cfg in all4.items():
+        for pname, fn in {"rules": rules_policy,
+                          "ranker_defer": policies[
+                              "ranker_defer"]}.items():
+            per_seed, per_world = [], []
+            for seed in eval_seeds:
+                axes = draw_axes(args.episodes, seed)
+                r = evaluate_policy(pname, fn, axes, cfg,
+                                    args.horizon, seed_base=seed)
+                per_seed.append(r.survival_rate)
+                per_world.append({
+                    "seed": seed, "survival": r.survival_rate,
+                    "mean_return": r.mean_return,
+                    "deaths": r.deaths})
+            m = statistics.mean(per_seed)
+            se = (statistics.stdev(per_seed) / len(per_seed) ** 0.5
+                  if len(per_seed) > 1 else float("nan"))
+            frozen_results.setdefault(tname, {})[pname] = {
+                "survival_mean": m, "survival_se": se,
+                "ci95": [m - 1.96 * se, m + 1.96 * se]
+                if len(per_seed) > 1 else None,
+                "per_world": per_world}
+            print(f"  [{tname}] {pname}: {m:.2f} +/- {se:.2f} "
+                  f"(95% CI {m-1.96*se:.2f}..{m+1.96*se:.2f})",
+                  flush=True)
+
+    with open("data/ranker_defer_results.json", "w") as f:
+        json.dump({"eval_seeds": eval_seeds,
+                   "episodes_per_seed": args.episodes,
+                   "train_seed": 7000,
+                   "frozen_ckpt": "data/ranker_defer_frozen.pt",
+                   "regimes": frozen_results}, f, indent=1)
+    print("[saved] data/ranker_defer_frozen.pt + "
+          "data/ranker_defer_results.json")
     print("[db]", os.path.abspath("data/ops-improvement.db"))
 
 
