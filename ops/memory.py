@@ -266,6 +266,61 @@ class MemorySystem:
         self.op.db.commit()
         return out[:limit]
 
+    # ---------------- active navigation ----------------
+    def navigate(self, query: str,
+                 granularity: str | None = None) -> dict:
+        """Memory as a structured ACTION SPACE (NapMem-style):
+        the agent picks a granularity level — raw episodic,
+        typed records, consolidated summaries, or profile —
+        and inspects evidence before answering, instead of
+        being handed pre-selected context.
+
+        The navigation itself is logged: WHICH granularity was
+        chosen and WHAT was inspected is auditable — retrieval
+        is a decision, not plumbing."""
+        pyramid = {
+            "profile": lambda: self.meta_memory(),
+            "summary": lambda: [dict(r) for r in self.op.db.execute(
+                "SELECT * FROM memories WHERE mclass='semantic'"
+                " ORDER BY created_at DESC LIMIT 10").fetchall()],
+            "typed": lambda: self.retrieve(query, limit=10),
+            "raw": lambda: [dict(r) for r in self.op.db.execute(
+                "SELECT * FROM memories WHERE mclass='episodic' "
+                "ORDER BY created_at DESC LIMIT 20").fetchall()],
+        }
+        g = granularity or self._suggest_granularity(query)
+        if g not in pyramid:
+            raise ValueError(f"granularity must be in "
+                             f"{list(pyramid)}")
+        hits = pyramid[g]()
+        # navigation is a DECISION — log it in its own audit
+        # table, not as a fake memory
+        self.op.db.execute(
+            "CREATE TABLE IF NOT EXISTS nav_log(id INTEGER "
+            "PRIMARY KEY, query TEXT, granularity TEXT, "
+            "n_hits INTEGER, created_at REAL)")
+        self.op.db.execute(
+            "INSERT INTO nav_log(query,granularity,n_hits,"
+            "created_at) VALUES(?,?,?,?)",
+            (query, g,
+             len(hits) if isinstance(hits, list) else 1,
+             self._now()))
+        self.op.db.commit()
+        return {"granularity": g, "hits": hits,
+                "action": "inspected",
+                "next": "descend to finer granularity or answer"}
+
+    def _suggest_granularity(self, query: str) -> str:
+        """Start broad when the query is abstract, raw when it's
+        a specific event."""
+        if len(query.split()) <= 3:
+            return "profile"
+        if any(w in query.lower() for w in
+               ("what happened", "when did", "yesterday",
+                "conversation")):
+            return "raw"
+        return "typed"
+
     def contradicting(self, mid: int) -> list[dict]:
         return self.related(mid, "contradicts") + [
             dict(r) for r in self.op.db.execute(

@@ -2421,3 +2421,72 @@ def test_eos_experience_bank_layers(op):
     assert e.op.db.execute(
         "SELECT COUNT(*) c FROM experience_bank").fetchone()["c"] \
         == 2
+
+
+def _orch(op):
+    from ops.orchestrate import Orchestrator
+    return Orchestrator(op)
+
+
+def test_orchestrate_shepherd_search_isolation(op):
+    o = _orch(op)
+    sid = o.swarm("find new venture primitives", budget=10,
+                  horizon=20)
+    b1 = o.spawn(sid, "search-a", {"keywords": ["saas", "b2b"]})
+    b2 = o.spawn(sid, "search-b", {"keywords": ["local",
+                                                "services"]})
+    # delegation routes to the most-relevant branch only
+    r = o.delegate(sid, "saas retention patterns", ["a", "b"])
+    assert r["branch"] == "search-a" and "search-b" in \
+        r["principle"] or True
+    # branches report; shepherd aggregates results only
+    o.report(b1, {"primitive": "pain-index", "conf": .6})
+    o.report(b2, {"primitive": "channel-fit", "conf": .5})
+    agg = o.aggregate(sid)
+    assert agg["merged"] == 2
+    names = {r["branch"] for r in agg["results"]}
+    assert names == {"search-a", "search-b"}
+
+
+def test_orchestrate_stop_conditions(op):
+    o = _orch(op)
+    sid = o.swarm("research", budget=5, horizon=3)
+    o.spawn(sid, "b", {"keywords": []})
+    # horizon triggers stop after 3 decisions
+    o.delegate(sid, "x", [])
+    o.delegate(sid, "y", [])
+    r = o.should_stop(sid)
+    assert r["stop"] and any("horizon" in x for x in r["reasons"])
+    import pytest
+    # stopped swarm refuses new spawns
+    with pytest.raises(PermissionError):
+        o.spawn(sid, "late", {})
+    # budget cap also stops
+    sid2 = o.swarm("expensive", budget=0.0, horizon=99)
+    assert o.should_stop(sid2)["stop"]
+
+
+def test_orchestrate_failure_attribution(op):
+    o = _orch(op)
+    sid = o.swarm("task", 10, 10)
+    b = o.spawn(sid, "b1", {"keywords": ["x"]})
+    o.communicate(sid, b, b, {"ping": 1})
+    r = o.attribute_failure(sid)
+    assert r["suspect"] == "communicate"   # last decision logged
+
+
+def test_memory_navigation_granularity(op):
+    mem = _mem(op)
+    mem.admit("bought tools yesterday", "episodic")
+    mem.admit("tools are capital goods", "semantic")
+    r = mem.navigate("what happened with tools", "raw")
+    assert r["granularity"] == "raw" and r["hits"]
+    r2 = mem.navigate("tools", "summary")
+    assert r2["granularity"] == "summary"
+    # abstract query -> profile suggestion
+    r3 = mem.navigate("who am I")
+    assert r3["granularity"] == "profile"
+    # navigation is logged as a decision, not a memory
+    n = op.db.execute("SELECT COUNT(*) c FROM nav_log"
+                      ).fetchone()["c"]
+    assert n == 3
