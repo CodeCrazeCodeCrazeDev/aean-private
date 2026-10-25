@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import time
+import math
+from .domain_schema import ensure_domain_schema
 
 VENTURE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS contacts(
@@ -63,6 +65,9 @@ CREATE TABLE IF NOT EXISTS escalations(
 class Venture:
     def __init__(self, op, venture_id: int):
         self.op, self.vid = op, venture_id
+        if not op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
+            raise ValueError('unknown venture')
+        ensure_domain_schema(op)
         op.db.executescript(VENTURE_SCHEMA)
         cols = {r["name"] for r in op.db.execute(
             "PRAGMA table_info(experiments)")}
@@ -76,6 +81,8 @@ class Venture:
 
     def add_contact(self, name: str, channel: str,
                     consent_source: str) -> int:
+        if not isinstance(consent_source,str) or not consent_source.strip():
+            raise ValueError('contact requires a consent source')
         cur = self.op.db.execute(
             "INSERT INTO contacts(venture_id,name,channel,"
             "consent_source,created_at) VALUES(?,?,?,?,?)",
@@ -96,19 +103,29 @@ class Venture:
     def open_experiment(self, hypothesis: str, action: str,
                         cost_cap: float = 0.0, baseline: float = None,
                         stop_rule: str = "",
-                        offer_id: int | None = None) -> int:
+                        offer_id: int | None = None,
+                        interview_session_id: str | None = None) -> int:
         """Preregister an experiment AND its task in one step — the
         task carries the hypothesis so the audit trail links them."""
+        self.op._nonnegative(cost_cap,'experiment cost cap')
+        if baseline is not None and not math.isfinite(baseline):
+            raise ValueError('baseline must be finite')
+        if offer_id is not None:
+            self._owned('offers',offer_id)
+        if interview_session_id is not None:
+            session=self.op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(interview_session_id,)).fetchone()
+            if session is None or session['venture_id']!=self.vid or session['status']!='confirmed':
+                raise PermissionError('experiment requires this venture\'s confirmed interview')
         tid = self.op.spawn_task(
             self.vid, f"experiment:{action}",
             payload={"hypothesis": hypothesis, "stop_rule": stop_rule},
             budget_cap=cost_cap)
         cur = self.op.db.execute(
             "INSERT INTO experiments(venture_id,offer_id,task_id,"
-            "hypothesis,action,cost_cap,baseline,stop_rule,created_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?)",
+            "hypothesis,action,cost_cap,baseline,stop_rule,created_at,interview_session_id)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
             (self.vid, offer_id, tid, hypothesis, action, cost_cap,
-             baseline, stop_rule, time.time()))
+             baseline, stop_rule, time.time(),interview_session_id))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -134,6 +151,7 @@ class Venture:
                                 threshold: float = 0.7) -> bool:
         """Advance iff probability >= threshold AND >=2 independent
         signals — the AI-EOS 'don't chase a single spike' rule."""
+        self._owned('opportunities',opportunity_id)
         r = self.op.db.execute(
             "SELECT probability,supporting_signals FROM opportunities "
             "WHERE id=?", (opportunity_id,)).fetchone()
@@ -218,14 +236,17 @@ class Venture:
         """Immutable contract rule: once locked, the preregistered
         hypothesis/baseline/stop-rule cannot be rewritten to make the
         experiment pass."""
+        self._owned('experiments',experiment_id)
+        if not isinstance(by,str) or not by.strip(): raise ValueError('reviewer is required')
         self.op.db.execute(
-            "UPDATE experiments SET locked=1 WHERE id=?",
-            (experiment_id,))
+            "UPDATE experiments SET locked=1,reviewed_by=?,reviewed_at=? WHERE id=?",
+            (by,time.time(),experiment_id))
         self.op.db.commit()
 
     def amend_experiment(self, experiment_id: int, **fields) -> None:
         """Refuses on a locked experiment — a preregistered contract
         is not a document you edit after seeing the result."""
+        self._owned('experiments',experiment_id)
         locked = self.op.db.execute(
             "SELECT locked FROM experiments WHERE id=?",
             (experiment_id,)).fetchone()["locked"]
@@ -246,12 +267,27 @@ class Venture:
 
     # ---------- outcomes: the prediction -> realized loop ----------
 
+    def _owned(self,table,row_id):
+        if table not in ('experiments','offers','opportunities'):
+            raise ValueError('unsupported ownership table')
+        row=self.op.db.execute(f'SELECT * FROM {table} WHERE id=?',(row_id,)).fetchone()
+        if row is None: raise ValueError(f'unknown {table} record')
+        if row['venture_id']!=self.vid: raise PermissionError('record belongs to another venture')
+        return row
+
     def record_outcome(self, experiment_id: int, metric: str,
                        value: float, observed_at: float,
                        source: str, by: str = "operator") -> dict:
         """Log a REAL result and file it as observed evidence. Returns
         the outcome id, the report id, and the delta vs the
         experiment's baseline (None if no baseline was preregistered)."""
+        exp=self._owned('experiments',experiment_id)
+        if not isinstance(source,str) or not source.strip():
+            raise ValueError('outcome requires a source')
+        if not metric.strip() or not math.isfinite(value) or not math.isfinite(observed_at):
+            raise ValueError('outcome requires a metric, finite value and timestamp')
+        if exp['interview_session_id'] and (not exp['locked'] or not exp['reviewed_by']):
+            raise PermissionError('customer experiment requires operator review before outcomes')
         cur = self.op.db.execute(
             "INSERT INTO outcomes(venture_id,experiment_id,metric,"
             "value,observed_at,source,created_at)"
@@ -280,6 +316,8 @@ class Venture:
 
     def cash(self, amount: float, reason: str, by: str,
              experiment_id: int | None = None) -> int:
+        if not math.isfinite(amount): raise ValueError('cash amount must be finite')
+        if experiment_id is not None: self._owned('experiments',experiment_id)
         cur = self.op.db.execute(
             "INSERT INTO cash_ledger(venture_id,amount,reason,"
             "experiment_id,recorded_by,created_at)"

@@ -30,6 +30,7 @@ from .platform import PlatformRisk
 from .eos import EOSSubstrate
 from .orchestrate import Orchestrator
 from .selftrain import SelfTrain
+from .verifier import Verifier
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -38,4 +39,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric", "EntrepreneurEngine", "Controls", "RevenueGraph", "IdentityResolver", "PlatformRisk", "EOSSubstrate", "Orchestrator", "SelfTrain"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric", "EntrepreneurEngine", "Controls", "RevenueGraph", "IdentityResolver", "PlatformRisk", "EOSSubstrate", "Orchestrator", "SelfTrain", "Verifier"]

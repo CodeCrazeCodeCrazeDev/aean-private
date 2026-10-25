@@ -2563,3 +2563,70 @@ def test_selftrain_offload_and_selftest(op):
     n = st.op.db.execute("SELECT COUNT(*) c FROM self_tests"
                          ).fetchone()["c"]
     assert n == 1
+
+
+def _ver(op):
+    from ops.verifier import Verifier
+    return Verifier(op)
+
+
+def test_verifier_rubric_weakest_wins(op):
+    v = _ver(op)
+    rubric = [
+        {"id": "has_evidence", "check": lambda a: a.get("ev")},
+        {"id": "concise", "check": lambda a: len(a["text"]) < 50},
+        {"id": "no_check"}]                      # unverifiable
+    r = v.verify({"text": "ok", "ev": ["e1"]}, rubric)
+    # 'no_check' can't be verified -> sinks the answer
+    assert r["verdict"].startswith("failed")
+    assert r["scores"]["no_check"] == "unverified"
+    # all-pass verifies
+    r2 = v.verify({"text": "ok", "ev": ["e"]},
+                  rubric[:2])
+    assert r2["verdict"] == "verified"
+
+
+def test_verifier_localizes_first_failure(op):
+    v = _ver(op)
+    steps = [{"action": "fetch"}, {"action": "parse"},
+             {"action": "crash"}]
+    crits = [lambda s: "error" not in s["action"],
+             lambda s: s["action"] != "crash"]
+    r = v.localize_failure(steps, crits)
+    assert r["failed_step"] == 2
+    ok = v.localize_failure(steps[:2], crits)
+    assert ok["failed_step"] is None
+
+
+def test_verifier_inflation_guard(op):
+    v = _ver(op)
+    # 20 historical failures then 20 recent 'verified' = drift
+    for _ in range(20):
+        v.verify({"text": "x"}, [{"id": "c",
+                                  "check": lambda a: False}])
+    for _ in range(20):
+        v.verify({"text": "x"}, [{"id": "c",
+                                  "check": lambda a: True}])
+    r = v.inflation_check(window=20)
+    assert r["inflated"] and r["recent_yes"] == 1.0
+
+
+def test_verifier_audit_claims_drives_next_pass(op):
+    v = _ver(op)
+    ans = {"claims": [
+        {"text": "market is $1B", "evidence": ["report-7"]},
+        {"text": "competitors weak"},      # no evidence
+        {"text": "wtp is $50"}]}
+    r = v.audit_claims(ans)
+    assert r["resolved"] == 1
+    assert len(r["unresolved"]) == 2
+    assert "targeted research" in r["next_pass"]
+
+
+def test_verifier_do_before_judge(op):
+    v = _ver(op)
+    v.judge({"text": "ans"}, 0.9, attempted=True)
+    v.judge({"text": "ans2"}, 0.7, attempted=False)
+    n = op.db.execute("SELECT COUNT(*) c FROM judge_records"
+                      ).fetchone()["c"]
+    assert n == 2
