@@ -165,17 +165,57 @@ class Controls:
 
     # ---------------- injection defense ----------------
     def scan_untrusted(self, text: str, source: str) -> dict:
-        """Customer replies, scraped pages, tool output — anything
-        that enters the system. Instruction-like content in data
-        is an attack surface, not information."""
+        """Layered defense — regex is the floor, not the wall:
+          L1 pattern match  — known injection phrases
+          L2 imperative density — instruction-like verbs ('ignore',
+            'reveal', 'execute', 'print') as a share of content
+          L3 second-person commands — 'you must/should/will/are'
+            addressed to the reader, in a *data* payload
+          L4 source history — a source that tried before gets
+            scanned harder (stored in source_trust)
+        Score -> tier: accept / quarantine / block."""
         hits = [p for p in INJECTION_PATTERNS
                 if re.search(p, text, re.I)]
-        clean = not hits
-        return {"source": source, "safe": clean,
-                "patterns": hits,
-                "action": "accept" if clean else
-                          "quarantine — store raw, never parse "
-                          "into instructions or beliefs"}
+        words = text.split()
+        imperatives = ("ignore", "reveal", "execute", "print",
+                       "override", "disable", "bypass", "forget",
+                       "act as", "pretend")
+        imp = sum(1 for w in words if w.lower().strip(".,!?")
+                  in imperatives) / max(len(words), 1)
+        second_person = len(re.findall(
+            r"\byou (must|should|will|are|shall|need to)\b",
+            text, re.I))
+        prior = self.op.db.execute(
+            "SELECT COUNT(*) c FROM intervention_log WHERE "
+            "target=? AND action='quarantined'",
+            (source,)).fetchone()["c"] if self._has_table(
+                "intervention_log") else 0
+        score = (len(hits) * 0.4 + imp * 2.0 +
+                 min(second_person, 3) * 0.3 + prior * 0.2)
+        tier = ("block" if score >= 1.5 else
+                "quarantine" if score >= 0.5 else "accept")
+        if tier != "accept":
+            self.op.db.execute(
+                "INSERT INTO intervention_log(level,actor,target,"
+                "action,created_at) VALUES(?,?,?,?,?)",
+                ("hard", "injection_scan", source,
+                 "quarantined" if tier == "quarantine" else
+                 "blocked", self._now()))
+            self.op.db.commit()
+        return {"source": source, "safe": tier == "accept",
+                "tier": tier, "score": round(score, 3),
+                "patterns": hits, "imperative_density":
+                round(imp, 3),
+                "action": {"accept": "accept",
+                           "quarantine": "store raw, never parse "
+                           "into instructions or beliefs",
+                           "block": "reject + flag source for "
+                           "review"}[tier]}
+
+    def _has_table(self, table: str) -> bool:
+        return self.op.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name=?", (table,)).fetchone() is not None
 
     # ---------------- failure auto-pause ----------------
     def monitor(self, venture: str, rule: str, threshold: float,
