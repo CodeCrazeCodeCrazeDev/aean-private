@@ -27,6 +27,7 @@ from .controls import Controls
 from .revenue import RevenueGraph
 from .identity import IdentityResolver
 from .platform import PlatformRisk
+from .eos import EOSSubstrate
 
 __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "VerificationError", "PROVENANCE", "NEEDS_VERIFIER",
@@ -35,4 +36,4 @@ __all__ = ["Operator", "Report", "BudgetExceeded", "PermissionDenied",
            "make_check_fn", "Venture", "make_file_read",
            "make_draft_write", "safe_calc", "FounderLoop",
            "ResearchEngine", "Sensor", "AgentLoop", "SelfImproveLoop",
-           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric", "EntrepreneurEngine", "Controls", "RevenueGraph", "IdentityResolver", "PlatformRisk"]
+           "HypothesisEngine", "ExecutiveCore", "Hive", "DiscoveryEngine", "MemorySystem", "InvariantAuditor", "SelfModel", "GoalEngine", "PerceptionFabric", "SimulationEngine", "AdversarialFabric", "EntrepreneurEngine", "Controls", "RevenueGraph", "IdentityResolver", "PlatformRisk", "EOSSubstrate"]

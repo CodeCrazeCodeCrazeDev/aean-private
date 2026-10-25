@@ -2338,3 +2338,86 @@ def test_interview_fresh_wording(op):
         "I'd worry it books jobs I can't do"])
     assert out["gate"]["pass"]
     assert out["score"]["effective"] > 0.1
+
+
+def _eos(op):
+    from ops.eos import EOSSubstrate
+    return EOSSubstrate(op)
+
+
+def test_eos_recovery_one_shot(op):
+    e = _eos(op)
+    # a success trajectory to match against
+    e.log_trajectory("sensor", [
+        {"action": "fetch"}, {"action": "dedupe"},
+        {"action": "score"}], "success")
+    # a failure that diverged at step 2 (skipped dedupe)
+    tid = e.log_trajectory("sensor", [
+        {"action": "fetch"}, {"action": "score"},
+        {"action": "crash"}], "failure")
+    r = e.match_recovery(tid)
+    # common prefix is only 'fetch' — divergence at step 1
+    assert r["edit"]["at_step"] == 1
+    assert r["edit"]["change_to"]["action"] == "dedupe"
+    # non-failure -> no edit
+    ok = e.log_trajectory("sensor", [{"action": "x"}], "success")
+    assert e.match_recovery(ok)["edit"] is None
+
+
+def test_eos_matched_budget_gate(op):
+    e = _eos(op)
+    pid = e.propose_edit("conv", "prompt",
+                         {"add": "disclose AI"}, "low close rate")
+    # matched-budget: must beat do-nothing baseline
+    r = e.validate(pid, 0.62, 0.55, budget=100)
+    assert r["accepted"]
+    pid2 = e.propose_edit("conv", "retry",
+                          {"retries": 5}, "timeouts")
+    r2 = e.validate(pid2, 0.50, 0.55, budget=100)
+    assert not r2["accepted"]   # spent more, learned nothing
+
+
+def test_eos_weight_update_plateau_gate(op):
+    e = _eos(op)
+    # harness edits still live -> weight lever locked
+    assert not e.allow_weight_update("sensor")["allow"]
+    # 3 consecutive rejected edits -> plateau -> unlock
+    for _ in range(3):
+        p = e.propose_edit("sensor", "prompt", {}, "fails")
+        e.validate(p, 0.4, 0.5, 100)
+    r = e.allow_weight_update("sensor")
+    assert r["allow"] and r["tier"] == 2
+
+
+def test_eos_dense_grading(op):
+    e = _eos(op)
+    r = e.grade("research-opp-1", done=4, total=5)
+    assert r["grade"] == 0.8
+    r2 = e.grade("research-opp-2", done=0, total=5)
+    assert r2["grade"] == 0.0
+    # partial is distinguishable from zero
+    assert r["grade"] > r2["grade"]
+
+
+def test_eos_primitive_verifier_gap(op):
+    e = _eos(op)
+    pid = e.register_primitive("problem-as-pain-index",
+                               {"type": "segment_def"})
+    # candidate primitives CANNOT reach decisions
+    r = e.consume_primitive(pid)
+    assert not r["usable"] and "unvetted" in r["reason"]
+    e.promote_primitive(pid, {"validated_by": "exp-12",
+                              "lift": 0.15})
+    assert e.consume_primitive(pid)["usable"]
+
+
+def test_eos_experience_bank_layers(op):
+    e = _eos(op)
+    import pytest
+    with pytest.raises(ValueError):
+        e.experience("a", "wrong", "x", {})
+    e.experience("a", "case", "parse failed on pdf", {})
+    e.experience("a", "global", "pdfs need OCR first", {})
+    assert e.op.db.execute(
+        "SELECT COUNT(*) c FROM experience_bank").fetchone()["c"] \
+        == 2
