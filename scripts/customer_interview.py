@@ -221,16 +221,40 @@ PERSONAS = {
 }
 
 
+def _file_answers(path: str):
+    """Poll an answers file for the next appended line. Lets an
+    external driver feed answers without a real tty."""
+    seen = [0]
+    def get(key, q):
+        while True:
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    lines = [l.rstrip("\n") for l in f]
+                if len(lines) > seen[0]:
+                    ans = lines[seen[0]]
+                    seen[0] += 1
+                    return ans
+            import time as _t
+            _t.sleep(1.5)
+    return get
+
+
 def main():
     persona = None
+    answers_file = None
     for a in sys.argv[1:]:
         if a.startswith("--persona"):
-            persona = sys.argv[sys.argv.index(a) + 1] \
-                if "=" not in a else a.split("=")[1]
+            persona = a.split("=")[1] if "=" in a else \
+                sys.argv[sys.argv.index(a) + 1]
+        if a.startswith("--answers"):
+            answers_file = a.split("=")[1] if "=" in a else \
+                sys.argv[sys.argv.index(a) + 1]
     if persona:
         p = PERSONAS[persona]
         print(f"[persona: {persona}]")
         run_interview(lambda k, q: p[k])
+    elif answers_file:
+        run_interview(_file_answers(answers_file))
     else:
         run_interview(lambda k, q: input("YOU> "))
 
