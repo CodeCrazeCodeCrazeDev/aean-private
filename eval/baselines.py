@@ -295,6 +295,12 @@ def puct_guarded_v3(ranker, transition, n_sims: int = 16, depth: int = 2,
 
     def pick(env):
         obs = get_obs(env)
+        if obs.dim() == 1:
+            obs = obs.unsqueeze(0)      # obs_fn contract is (1,N)
+        elif obs.dim() > 2:
+            raise ValueError(
+                f"obs_fn returned shape {tuple(obs.shape)} — "
+                "expected (1,N)")
         hist.append(obs[0])
         seq = torch.cat(list(hist)).unsqueeze(0)     # (1, k*19) flat
         with torch.no_grad():

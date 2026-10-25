@@ -1954,9 +1954,15 @@ def test_entrepreneur_pain_gate(op):
                    willingness_to_pay=.7)
     r = ee.pain_gate("reply-time")
     assert r["pass"]
-    # a partially-answered pain fails
-    ee.record_pain("thin", "users", 0, 0, "", "", 0)
+    # a partially-answered pain fails — unanswered fields are
+    # missing even if the column holds a value
+    ee.record_pain("thin", "users", .8, .6, "manual",
+                   "slow", .7, answered=["who", "frequency"])
     assert not ee.pain_gate("thin")["pass"]
+    # explicit zero IS an answer — 'I will not pay' counts
+    ee.record_pain("free", "users", .8, .6, "manual", "slow", 0)
+    g = ee.pain_gate("free")
+    assert g["pass"] and g["pain_score"] == 0.0
 
 
 def test_entrepreneur_score_vs_confidence(op):
@@ -1985,12 +1991,25 @@ def test_entrepreneur_killer_experiment(op):
 
 def test_entrepreneur_unit_econ_stress(op):
     ee = _ee(op)
+    import pytest
+    # schema unification: no unit economics before pain evidence
+    with pytest.raises(ValueError):
+        ee.unit_economics("ghost", 10, 35, .8, 8, .05)
+    # invalid financials rejected
+    ee.record_pain("fragile", "users", .8, .6, "manual",
+                   "slow", .7)
+    with pytest.raises(ValueError):
+        ee.unit_economics("fragile", -10, 35, .8, 8, .05)
+    with pytest.raises(ValueError):
+        ee.unit_economics("fragile", float("nan"), 35, .8, 8, .05)
     # healthy base but dies under CAC stress -> red flag
     r = ee.unit_economics("fragile", cac=10, ltv=35, margin=.8,
                           payback_months=8, churn=.05)
     assert r["base"]["healthy"]
     assert "cac+40%" in r["red_flags"] or r["verdict"] != "healthy"
     # robust case
+    ee.record_pain("solid", "users", .9, .7, "none", "nothing",
+                   .8)
     r2 = ee.unit_economics("solid", cac=5, ltv=80, margin=.85,
                            payback_months=3, churn=.03)
     assert r2["verdict"] == "healthy"
@@ -2254,3 +2273,68 @@ def test_controls_injection_layered(op):
     # genuinely clean text still passes
     ok = c.scan_untrusted("delivery was late twice", "review")
     assert ok["safe"]
+
+
+def _interview(answers: list[str]):
+    """Drive run_interview with canned answers; questions that
+    need a confirm consume the next list item."""
+    import io, contextlib
+    from scripts.customer_interview import run_interview
+    it = iter(answers)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        out = run_interview(lambda k, q: next(it, "no comment"))
+    return out, buf.getvalue()
+
+
+def test_interview_consent_stop_and_purge(op):
+    # 'stop' ends mid-interview; nothing after it is asked
+    out, log = _interview([
+        "I'm a barber, solo shop",
+        "stop the interview and delete my answers"])
+    assert out.get("stopped") is True
+    assert "withdrew consent" in log
+    # 'stop' with purge request deleted stored memories
+    assert "purged" in log or "nothing stored" in log
+
+
+def test_interview_explicit_zero_is_answer(op):
+    # 'I will not pay' is a REAL zero — answered, not missing
+    out, log = _interview([
+        "I'm a florist",
+        "5 missed a week", "yes",        # confirm the parse
+        "about 200 each", "yes",         # confirm
+        "voicemail",
+        "people hang up on voicemail",
+        "I will not pay for this",
+        "cost"])
+    assert out["gate"]["pass"]          # explicit zero counts
+    assert "explicit zero" in log
+
+
+def test_interview_correction_flow(op):
+    # customer corrects a misparse: numbers shown, then fixed
+    out, log = _interview([
+        "landscaper",
+        "like 15 a week",
+        "correct: actually 15 calls",     # customer fixes the parse
+        "call it 300", "yes",
+        "voicemail", "they hang up",
+        "maybe 100 a month", "yes",
+        "robots annoy people"])
+    assert "parsed:" in log and "corrected" in log
+
+
+def test_interview_fresh_wording(op):
+    # fresh phrasing still parses — not a canned-answer lookup
+    out, log = _interview([
+        "I run a two-van pest control outfit",
+        "when I'm under a house the phone's useless — a dozen "
+        "a week easy", "yes",                       # confirm 12
+        "a booked job is like 350 bucks", "yes",    # confirm 350
+        "wife scribbles messages on a pad",
+        "half the time she can't read her own writing",
+        "if it actually booked? 150 a month", "yes",  # confirm 150
+        "I'd worry it books jobs I can't do"])
+    assert out["gate"]["pass"]
+    assert out["score"]["effective"] > 0.1

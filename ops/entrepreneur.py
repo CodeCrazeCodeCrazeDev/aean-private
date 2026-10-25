@@ -46,7 +46,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS pain_records(
   id INTEGER PRIMARY KEY, venture TEXT, who TEXT, frequency REAL,
   cost REAL, current_solution TEXT, inadequacy TEXT,
-  willingness_to_pay REAL, created_at REAL);
+  willingness_to_pay REAL, answered TEXT, created_at REAL);
 CREATE TABLE IF NOT EXISTS opportunities(
   id INTEGER PRIMARY KEY, venture TEXT, description TEXT,
   market_size REAL, pain_intensity REAL, wtp REAL,
@@ -94,15 +94,22 @@ class EntrepreneurEngine:
     def record_pain(self, venture: str, who: str, frequency: float,
                     cost: float, current_solution: str,
                     inadequacy: str,
-                    willingness_to_pay: float) -> int:
-        """Pain evidence — who hurts, how often, how much it costs,
-        why existing solutions fail, whether they'd pay."""
+                    willingness_to_pay: float,
+                    answered: list[str] | None = None) -> int:
+        """Pain evidence. `answered` lists which fields were
+        ACTUALLY answered — an explicit 'I will not pay' is a
+        real zero, not missing data."""
         cur = self.op.db.execute(
             "INSERT INTO pain_records(venture,who,frequency,cost,"
             "current_solution,inadequacy,willingness_to_pay,"
-            "created_at) VALUES(?,?,?,?,?,?,?,?)",
+            "answered,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
             (venture, who, frequency, cost, current_solution,
-             inadequacy, willingness_to_pay, self._now()))
+             inadequacy, willingness_to_pay,
+             json.dumps(answered or ["who", "frequency", "cost",
+                                     "current_solution",
+                                     "inadequacy",
+                                     "willingness_to_pay"]),
+             self._now()))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -115,11 +122,16 @@ class EntrepreneurEngine:
         if not r:
             return {"pass": False, "missing": "no pain evidence",
                     "reason": "pain-before-product gate"}
+        answered = set(json.loads(r["answered"] or "[]")) or \
+            {"who", "frequency", "cost", "current_solution",
+             "inadequacy", "willingness_to_pay"}
+        # 'answered' is what the customer actually said — an
+        # explicit zero ('I will not pay') counts as answered
         missing = [f for f in ("who", "current_solution",
-                               "inadequacy") if not r[f]] + \
-                  [f for f in ("frequency", "cost",
+                               "inadequacy",
+                               "frequency", "cost",
                                "willingness_to_pay")
-                   if not r[f]]
+                   if f not in answered]
         ok = not missing
         return {"pass": ok, "venture": venture,
                 "pain_score": round(r["frequency"] * r["cost"] *
@@ -185,7 +197,22 @@ class EntrepreneurEngine:
                        margin: float, payback_months: float,
                        churn: float) -> dict:
         """Hard gate: healthy base case AND surviving stress.
-        Stress: CAC+40%, LTV-25%, churn+50%."""
+        Rejects invalid financials AND unknown ventures — schema
+        unification, not vibes."""
+        for name, v in {"cac": cac, "ltv": ltv, "margin": margin,
+                        "payback_months": payback_months,
+                        "churn": churn}.items():
+            if not isinstance(v, (int, float)) or \
+                    math.isnan(v) or math.isinf(v) or v < 0:
+                raise ValueError(f"{name}={v} is not a valid "
+                                 "financial input")
+        if not self.op.db.execute(
+                "SELECT 1 FROM pain_records WHERE venture=?",
+                (venture,)).fetchone():
+            raise ValueError(f"venture '{venture}' has no pain "
+                             "record — unit economics before "
+                             "evidence is fiction")
+        # Stress: CAC+40%, LTV-25%, churn+50%.
         base = {"ltv_cac": ltv / max(cac, 0.01),
                 "healthy": ltv > 3 * cac and payback_months < 12}
         stresses = {}

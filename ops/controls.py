@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS spend_caps(
   scope TEXT PRIMARY KEY, per_event REAL, per_month REAL);
 CREATE TABLE IF NOT EXISTS spend_ledger(
   id INTEGER PRIMARY KEY, scope TEXT, amount REAL, month TEXT,
-  description TEXT, created_at REAL);
+  description TEXT, denied INTEGER DEFAULT 0, created_at REAL);
 CREATE TABLE IF NOT EXISTS failure_monitors(
   id INTEGER PRIMARY KEY, venture TEXT, rule TEXT, threshold REAL,
   consecutive INTEGER, paused INTEGER DEFAULT 0,
@@ -142,26 +142,40 @@ class Controls:
             (scope,)).fetchone()
         if not cap:
             raise PermissionError(f"no cap set for '{scope}'")
-        if amount > cap["per_event"]:
-            return {"allowed": False,
-                    "reason": f"${amount} > per-event cap "
-                              f"${cap['per_event']}",
-                    "tier": "hard"}
-        month_total = (self.op.db.execute(
+        month_total_check = self.op.db.execute(
             "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
-            "WHERE scope=? AND month=?", (scope, month)).fetchone()
-            ["t"]) + amount
+            "WHERE scope=? AND month=? AND denied=0",
+            (scope, month)).fetchone()["t"]
+        if amount > cap["per_event"] or month_total_check >                 cap["per_month"]:
+            pass  # fall through to unified deny below
+        if amount > cap["per_event"]:
+            return self._deny(scope, amount, month, description,
+                              f"${amount} > per-event cap "
+                              f"${cap['per_event']}")
+        month_total = month_total_check + amount
         if month_total > cap["per_month"]:
-            return {"allowed": False,
-                    "reason": f"month total ${month_total:.0f} > "
-                              f"cap ${cap['per_month']}",
-                    "tier": "hard"}
+            return self._deny(scope, amount, month, description,
+                              f"month total ${month_total:.0f} > "
+                              f"cap ${cap['per_month']}")
         self.op.db.execute(
             "INSERT INTO spend_ledger(scope,amount,month,"
             "description,created_at) VALUES(?,?,?,?,?)",
             (scope, amount, month, description, self._now()))
         self.op.db.commit()
         return {"allowed": True, "month_total": month_total}
+
+    def _deny(self, scope: str, amount: float, month: str,
+              description: str, reason: str) -> dict:
+        """A denied spend is still RECORDED — budget overruns are
+        audit data, not silent rejections."""
+        self.op.db.execute(
+            "INSERT INTO spend_ledger(scope,amount,month,"
+            "description,denied,created_at) VALUES(?,?,?,?,1,?)",
+            (scope, amount, month, f"DENIED: {reason} | "
+             f"{description}", self._now()))
+        self.op.db.commit()
+        return {"allowed": False, "reason": reason,
+                "tier": "hard", "recorded": True}
 
     # ---------------- injection defense ----------------
     def scan_untrusted(self, text: str, source: str) -> dict:

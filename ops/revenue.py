@@ -84,11 +84,17 @@ class RevenueGraph:
         enforced at write time."""
         refs = refs or []
         for r in refs:
-            if not self.op.db.execute(
-                    "SELECT 1 FROM flow_objects WHERE id=?",
-                    (r,)).fetchone():
+            p = self.op.db.execute(
+                "SELECT venture FROM flow_objects WHERE id=?",
+                (r,)).fetchone()
+            if not p:
                 raise ValueError(f"ref {r} does not exist — "
                                  "attribution chain would break")
+            if venture and p["venture"] and                     p["venture"] != venture:
+                raise ValueError(
+                    f"ref {r} belongs to venture "
+                    f"'{p['venture']}', not '{venture}' — "
+                    "cross-venture attribution is a leak")
         if kind not in KIND_ORDER:
             raise ValueError(f"unknown kind '{kind}'")
         cur = self.op.db.execute(

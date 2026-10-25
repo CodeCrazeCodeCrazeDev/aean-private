@@ -72,8 +72,21 @@ def scale01(nums: list[float], lo: float, hi: float) -> float:
     return round(min(1.0, max(0.0, (v - lo) / (hi - lo))), 3)
 
 
+STOP_WORDS = ("stop", "end interview", "don't contact",
+              "do not contact", "withdraw", "delete my answers",
+              "remove my data", "forget me")
+ZERO_WORDS = ("nothing", "zero", "will not pay", "won't pay",
+              "wouldn't pay", "not paying")
+# '0' as a substring matches '200'/'10' etc — only exact word
+ZERO_RE = re.compile(r"\b0\b|\$0\b")
+REFUSAL_WORDS = ("no comment", "rather not", "none of your",
+                 "skip", "pass", "don't know")
+
+
 def run_interview(get_answer):
-    """get_answer(question_key, question_text) -> str"""
+    """get_answer(question_key, question_text) -> str.
+    Consent rules: 'stop' halts immediately; 'don't keep my
+    answers' purges this session's stored records."""
     op = Operator(os.path.join(tempfile.mkdtemp(),
                                "interview.db"))
     mem = MemorySystem(op)
@@ -83,51 +96,114 @@ def run_interview(get_answer):
 
     print("=" * 60)
     print("AEAN live customer interview — venture:", venture)
-    print("system drives; customer answers freely; everything is")
-    print("recorded as 'reported', never as fact")
+    print("say 'stop' anytime to end; 'don't keep my answers'")
+    print("to purge. Everything is 'reported', never fact.")
     print("=" * 60)
 
     transcript = {}
-    for key, q in QUESTIONS:
-        print(f"\nAEAN> {q}")
-        ans = get_answer(key, q)
-        transcript[key] = ans
-        mem.admit(f"customer said [{key}]: {ans}",
-                  epistemic="reported", importance=0.7,
-                  usefulness=0.8, source="interview")
-        nums = extract_numbers(ans)
-        low = ans.lower().strip()
-        refusal = any(low.startswith(w) or low == w or
-                      (len(low.split()) <= 4 and w in low)
-                      for w in ("no comment", "rather not",
-                                "none of your", "skip", "pass",
-                                "don't know"))
-        if refusal:
-            print("  [signal: refusal — recorded as missing data, "
-                  "not zero]")
-            transcript[key] = ""      # missing, not a value
+    answered = []
+    stopped = False
+    try:
+        for key, q in QUESTIONS:
+            print(f"\nAEAN> {q}")
+            try:
+                ans = get_answer(key, q)
+            except (EOFError, KeyboardInterrupt):
+                print("\n[interview ended by customer]")
+                stopped = True
+                break
+            low = ans.lower().strip()
+            # consent: stop ends NOW, not at the end of a loop
+            if any(w in low for w in STOP_WORDS):
+                print("  [customer withdrew consent — stopping]")
+                stopped = True
+                if "delete" in low or "remove" in low or \
+                        "forget" in low or "withdraw" in low:
+                    n = op.db.execute(
+                        "DELETE FROM memories WHERE source="
+                        "'interview'").rowcount
+                    print(f"  [purged {n} stored answers]")
+                break
+            # confirm what was extracted
+            nums = extract_numbers(ans)
+            if nums:
+                print(f"  [parsed: {nums} — say 'no' or 'correct: "
+                      f"...' to fix]")
+                conf = get_answer(key + "_confirm",
+                                  "confirm extraction")
+                cl = conf.lower().strip()
+                if cl.startswith("no") or \
+                        cl.startswith("correct"):
+                    ans = conf.split(":", 1)[-1].strip() \
+                        if ":" in conf else \
+                        get_answer(key + "_retry",
+                                   "restate your answer")
+                    nums = extract_numbers(ans)
+                    print(f"  [corrected: {nums}]")
+            mem.admit(f"customer said [{key}]: {ans}",
+                      epistemic="reported", importance=0.7,
+                      usefulness=0.8, source="interview")
+            low = ans.lower().strip()
+            refusal = any(low.startswith(w) or low == w or
+                          (len(low.split()) <= 4 and w in low)
+                          for w in REFUSAL_WORDS)
+            if refusal:
+                print("  [signal: refusal — recorded as missing "
+                      "data, not zero]")
+                transcript[key] = ""
+            elif any(w in low for w in ZERO_WORDS) or \
+                    ZERO_RE.search(low):
+                print("  [signal: explicit zero — that's a real "
+                      "answer, not missing]")
+                transcript[key] = ans
+                answered.append(key)
+            else:
+                transcript[key] = ans
+                answered.append(key)
+    except KeyboardInterrupt:
+        print("\n[interview interrupted]")
+        stopped = True
 
-    # ---- parse into structured pain ----
-    freq = scale01(extract_numbers(transcript["frequency"]), 0, 21)
-    cost = scale01(extract_numbers(transcript["cost"]), 0, 2000)
-    wtp = scale01(extract_numbers(transcript["wtp"]), 0, 500)
-    cur = transcript["current"][:200]
-    inad = transcript["inadequacy"][:200]
-    who = transcript["who"][:200]
+    if stopped:
+        if not transcript:
+            print("nothing stored — no verdict")
+            return {"stopped": True}
+        n_q = len(transcript)
+        print(f"  [withdrawn after {n_q} answers — partial "
+              "transcript kept only if consent allowed]")
+        return {"stopped": True,
+                "partial_answers": n_q}
 
+    # ---- parse into structured pain (partial transcripts ok) ----
+    freq = scale01(extract_numbers(
+        transcript.get("frequency", "")), 0, 21)
+    cost = scale01(extract_numbers(transcript.get("cost", "")),
+                   0, 2000)
+    wtp = scale01(extract_numbers(transcript.get("wtp", "")),
+                  0, 500)
+    cur = transcript.get("current", "")[:200]
+    inad = transcript.get("inadequacy", "")[:200]
+    who = transcript.get("who", "")[:200]
+
+    field_map = {"who": "who", "frequency": "frequency",
+                 "cost": "cost", "current": "current_solution",
+                 "inadequacy": "inadequacy",
+                 "wtp": "willingness_to_pay"}
     ee.record_pain(venture, who or "unknown", freq, cost,
                    cur or "unstated", inad or "unstated",
-                   wtp)
+                   wtp,
+                   answered=[field_map[k] for k in answered
+                             if k in field_map])
     gate = ee.pain_gate(venture)
 
     # ---- contradiction scan ----
     contra = []
-    if "never miss" in transcript["frequency"].lower() and \
-            freq == 0 and cost > 0:
+    if "never miss" in transcript.get("frequency", "").lower() \
+            and freq == 0 and cost > 0:
         contra.append("claims never misses calls but assigns "
                       "nonzero cost")
     if wtp > 0 and cost == 0 and "nothing" in \
-            transcript["cost"].lower():
+            transcript.get("cost", "").lower():
         contra.append("says missed calls cost nothing but would "
                       "pay to fix them")
 
