@@ -285,3 +285,18 @@ What this architecture does NOT solve:
   contribution (it hasn't been measured against single-agent)
 - `DiscoveryEngine` if research debt doesn't correlate with
   discovery velocity
+
+## Cost & timeline estimates (added per operator critique)
+
+Estimates for THIS machine (Yoga 11e, 8GB, no GPU) — not hosted infra:
+
+| Phase | Scope | Est. effort | Est. $ cost |
+|---|---|---|---|
+| Gate 0 done | evidence ledger, attribution | done | $0 (local) |
+| Gate 1 | one venture, one outreach loop | 1-2 wk | <$20 (one sending acct) |
+| Gate 2 | typed adapters, campaign w/ budget | 3-6 wk | $50-200 (domain, ads min) |
+| Gate 3 | planning evals vs baselines | 4-8 wk | ~$0 (local CPU, slow) |
+| Gate 4 | second market, higher-fidelity pop | months | $100s+ |
+
+Caveats: local eval throughput ~1 eval/8min is the real constraint,
+not dollars. GPU work is out of scope on this hardware [EST].

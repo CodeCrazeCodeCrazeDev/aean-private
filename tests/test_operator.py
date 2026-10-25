@@ -2106,3 +2106,77 @@ def test_controls_customer_ops(op):
     pending = c.pending_customer()
     # refund requires review; normal ticket doesn't
     assert len(pending) == 1 and pending[0]["kind"] == "refund"
+
+
+def _rev(op):
+    from ops.revenue import RevenueGraph
+    return RevenueGraph(op)
+
+
+def test_revenue_attribution_chain(op):
+    rev = _rev(op)
+    sig = rev.emit("signal", {"text": "missed calls forum post"})
+    opp = rev.emit("opportunity", {"prob": .8}, [sig])
+    nar = rev.emit("narrative", {"msg": "never miss a job"},
+                   [opp])
+    vis = rev.emit("visual", {"variant": 3}, [nar])
+    lead = rev.emit("lead", {"consent": True}, [vis])
+    deal = rev.close_deal(lead, 400)
+    chain = rev.attribute(lead)
+    # attribution walks all the way back to the signal
+    assert chain["depth"] == 5
+    assert chain["origin"]["kind"] == "signal"
+    import pytest
+    # can't reference a parent that doesn't exist
+    with pytest.raises(ValueError):
+        rev.emit("lead", {}, [99999])
+
+
+def test_revenue_reconciliation(op):
+    rev = _rev(op)
+    l = rev.emit("lead", {}, [])
+    d = rev.close_deal(l, 1000)
+    # signed but unpaid shows up
+    assert len(rev.unreconciled()) == 1
+    r = rev.reconcile(d, 700)
+    assert "GAP" in r["status"] and r["gap"] == 300
+    r2 = rev.reconcile(d, 1000)
+    assert r2["status"] == "clean"
+
+
+def test_revenue_pattern_significance(op):
+    rev = _rev(op)
+    # anecdote doesn't become a pattern
+    r = rev.record_pattern("creative", "trades", "tiktok",
+                           {"face": True}, "ctr", 3, True, .9)
+    assert not r["stored"] and "anecdote" in r["reason"]
+    # real sample stores — wins AND losses equally
+    rev.record_pattern("creative", "trades", "tiktok",
+                       {"face": True}, "ctr", 50, True, .9)
+    rev.record_pattern("creative", "trades", "seo",
+                       {"face": True}, "ctr", 50, False, .8)
+    pats = rev.patterns_for("trades")
+    assert len(pats) == 2
+    signs = {p["sign"] for p in pats}
+    assert signs == {1, -1}   # losses stored with equal weight
+
+
+def test_revenue_cost_to_serve(op):
+    rev = _rev(op)
+    lead = rev.emit("lead", {}, [])
+    rev.tag_cost("ade", "l3", lead, 500, 2.50)
+    rev.tag_cost("are", "l4", lead, 800, 4.00)
+    r = rev.net_return(lead, 20.0)
+    assert r["system_cost"] == 6.5 and r["net"] == 13.5
+    # net, not gross — that's what allocation sees
+
+
+def test_revenue_saturation_and_consent(op):
+    rev = _rev(op)
+    assert rev.saturation_discount(1) == 1.0
+    assert rev.saturation_discount(10) < 0.6
+    # consent blocks contact
+    l = rev.lead({"consent": False}, [])
+    assert not l["contactable"] and l["block"]
+    l2 = rev.lead({"consent": True}, [])
+    assert l2["contactable"]
