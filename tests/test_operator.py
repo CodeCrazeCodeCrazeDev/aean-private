@@ -2490,3 +2490,76 @@ def test_memory_navigation_granularity(op):
     n = op.db.execute("SELECT COUNT(*) c FROM nav_log"
                       ).fetchone()["c"]
     assert n == 3
+
+
+def _st(op):
+    from ops.selftrain import SelfTrain
+    return SelfTrain(op)
+
+
+def test_selftrain_dense_feedback(op):
+    st = _st(op)
+    # error text names the step -> targeted blame
+    r = st.feedback_to_signal({"action": "parse"},
+                              "error: parse returned wrong field")
+    assert r["targeted"] and r["reward"] == -1.0
+    # unnamed step still gets signal but weaker
+    r2 = st.feedback_to_signal({"action": "fetch"},
+                               "the pipeline had a timeout")
+    assert not r2["targeted"] and r2["reward"] < 0
+
+
+def test_selftrain_correction_delta(op):
+    st = _st(op)
+    # second attempt scored higher -> delta positive
+    r = st.self_correct("a", "vague answer",
+                        "specific answer with numbers",
+                        lambda x: len(x) / 100.0)
+    assert r["better"] and r["delta"] > 0
+    # enough failed corrections -> 'theater' verdict
+    for _ in range(3):
+        st.self_correct("a", "good", "bad",
+                        lambda x: 1.0 if x == "good" else 0.0)
+    cr = st.correction_rate("a")
+    assert cr["n"] == 4 and cr["improvement_rate"] < .5
+    assert "theater" in cr["verdict"]
+
+
+def test_selftrain_hp_alternation_gate(op):
+    st = _st(op)
+    from ops.eos import EOSSubstrate
+    e = EOSSubstrate(op)
+    # P-step before plateau -> deferred
+    r = st.hp_step("sensor", "P", {"candidate": "w1"})
+    assert not r["unlocked"]
+    # force plateau -> P-step unlocks
+    for _ in range(3):
+        p = e.propose_edit("sensor", "prompt", {}, "fails")
+        e.validate(p, 0.3, 0.5, 100)
+    r2 = st.hp_step("sensor", "P", {"candidate": "w1"})
+    assert r2["unlocked"]
+
+
+def test_selftrain_group_rank_cost_aware(op):
+    st = _st(op)
+    ranked = st.group_rank([
+        {"id": "cheap-good", "score": .8, "cost": 1},
+        {"id": "pricey-good", "score": .85, "cost": 10},
+        {"id": "bad", "score": .2, "cost": 1}])
+    # cheap-good beats pricey-good on net advantage
+    assert ranked[0]["id"] == "cheap-good"
+    assert ranked[0]["net_advantage"] > \
+        ranked[1]["net_advantage"]
+
+
+def test_selftrain_offload_and_selftest(op):
+    st = _st(op)
+    st.offload("pipeline_state", {"cursor": 42}, "agent1")
+    assert st.recall_offload("pipeline_state")["cursor"] == 42
+    # failure -> self-generated regression case
+    r = st.self_test("parse broke on pdf",
+                     {"input": "pdf_doc", "expect": "fields"})
+    assert r["case_id"] > 0
+    n = st.op.db.execute("SELECT COUNT(*) c FROM self_tests"
+                         ).fetchone()["c"]
+    assert n == 1

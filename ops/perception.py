@@ -67,6 +67,7 @@ class PerceptionFabric:
     def __init__(self, op):
         self.op = op
         self._last = 0.0
+        self._cur_source = ""
         op.db.executescript(SCHEMA)
         op.db.commit()
 
@@ -84,6 +85,7 @@ class PerceptionFabric:
         now = self._now()
         te = ts_event if ts_event is not None else now
         latency = max(0.0, (now - te) * 1000)
+        self._cur_source = source
         flags = self._quality_gate(kind, value, te, now)
         self.op.db.execute(
             "INSERT INTO sources(name,reliability,obs_n) "
@@ -101,11 +103,13 @@ class PerceptionFabric:
     def _quality_gate(self, kind: str, value: float,
                       ts_event: float, now: float) -> list[str]:
         flags = []
-        # exact duplicate
+        # exact duplicate: same source+kind+value is a repeat
+        # regardless of WHEN it arrives — a time-window check
+        # flakes under load
         dup = self.op.db.execute(
-            "SELECT 1 FROM observations WHERE kind=? AND value=? "
-            "AND ABS(ts_event-?)<0.01",
-            (kind, value, ts_event)).fetchone()
+            "SELECT 1 FROM observations WHERE source=? AND kind=? "
+            "AND value=?",
+            (self._cur_source, kind, value)).fetchone()
         if dup:
             flags.append("duplicate")
         # outlier vs recent history

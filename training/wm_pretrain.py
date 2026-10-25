@@ -92,7 +92,8 @@ def collect_pairs_mixed(n_episodes: int, seed: int = 0,
 
 
 def collect_segments(n_episodes: int, seed: int = 0, horizon: int = 36,
-                     explore_frac: float = 0.5) -> list:
+                     explore_frac: float = 0.5, policy_fn=None,
+                     obs_fn=None) -> list:
     """Episode-segmented supervision: each element is an ordered list of
     (obs_t, a, p, r, done, obs_t1) pairs from ONE episode. Needed for
     multi-step consistency training -- unrolled prediction at step 2 is

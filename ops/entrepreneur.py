@@ -41,6 +41,7 @@ each step enforced by a gate, never by prose.
 import json
 import math
 import time
+from .domain_schema import ensure_domain_schema, venture_id
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pain_records(
@@ -82,7 +83,11 @@ class EntrepreneurEngine:
     def __init__(self, op):
         self.op = op
         self._last = 0.0
+        ensure_domain_schema(op)
         op.db.executescript(SCHEMA)
+        columns = {r['name'] for r in op.db.execute('PRAGMA table_info(pain_records)')}
+        if 'structured' not in columns:
+            op.db.execute("ALTER TABLE pain_records ADD COLUMN structured TEXT DEFAULT '{}'")
         op.db.commit()
 
     def _now(self) -> float:
@@ -95,21 +100,22 @@ class EntrepreneurEngine:
                     cost: float, current_solution: str,
                     inadequacy: str,
                     willingness_to_pay: float,
-                    answered: list[str] | None = None) -> int:
+                    answered: list[str] | None = None,
+                    structured: dict | None = None) -> int:
         """Pain evidence. `answered` lists which fields were
         ACTUALLY answered — an explicit 'I will not pay' is a
         real zero, not missing data."""
         cur = self.op.db.execute(
             "INSERT INTO pain_records(venture,who,frequency,cost,"
             "current_solution,inadequacy,willingness_to_pay,"
-            "answered,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+            "answered,created_at,structured) VALUES(?,?,?,?,?,?,?,?,?,?)",
             (venture, who, frequency, cost, current_solution,
              inadequacy, willingness_to_pay,
-             json.dumps(answered or ["who", "frequency", "cost",
+             json.dumps(answered if answered is not None else ["who", "frequency", "cost",
                                      "current_solution",
                                      "inadequacy",
                                      "willingness_to_pay"]),
-             self._now()))
+             self._now(), json.dumps(structured or {})))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -122,9 +128,8 @@ class EntrepreneurEngine:
         if not r:
             return {"pass": False, "missing": "no pain evidence",
                     "reason": "pain-before-product gate"}
-        answered = set(json.loads(r["answered"] or "[]")) or \
-            {"who", "frequency", "cost", "current_solution",
-             "inadequacy", "willingness_to_pay"}
+        answered = set(json.loads(r['answered'])) if r['answered'] is not None else {
+            'who', 'frequency', 'cost', 'current_solution', 'inadequacy', 'willingness_to_pay'}
         # 'answered' is what the customer actually said — an
         # explicit zero ('I will not pay') counts as answered
         missing = [f for f in ("who", "current_solution",
@@ -159,12 +164,12 @@ class EntrepreneurEngine:
         conf = min(0.95, evidence_quality *
                    (1 - len(unknowns) * 0.1))
         cur = self.op.db.execute(
-            "INSERT INTO opportunities(venture,description,"
-            "market_size,pain_intensity,wtp,competition,"
+            "INSERT INTO opportunities(venture_id,venture,description,"
+            "market_size,pain_intensity,wtp,competition_score,"
             "feasibility,capital_req,time_to_revenue,optionality,"
             "score,confidence,evidence_quality,unknowns,"
-            "created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (venture, description, market_size, pain_intensity,
+            "created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (venture_id(self.op, venture), venture, description, market_size, pain_intensity,
              wtp, competition, feasibility, capital_req,
              time_to_revenue, optionality, score, conf,
              evidence_quality, json.dumps(unknowns), self._now()))
@@ -213,8 +218,10 @@ class EntrepreneurEngine:
                              "record — unit economics before "
                              "evidence is fiction")
         # Stress: CAC+40%, LTV-25%, churn+50%.
+        if margin > 1 or churn > 1:
+            raise ValueError('margin and churn must be fractions between 0 and 1')
         base = {"ltv_cac": ltv / max(cac, 0.01),
-                "healthy": ltv > 3 * cac and payback_months < 12}
+                "healthy": margin > 0 and ltv > 3 * cac and payback_months < 12}
         stresses = {}
         for name, (dc, dl, dh) in {
             "cac+40%": (1.4, 1.0, 1.0),
@@ -281,6 +288,16 @@ class EntrepreneurEngine:
                  capital: float) -> dict:
         """Portfolio: EV * confidence * (1 + optionality) /
         (capital_req + risk). Not 'highest projected return'."""
+        if not isinstance(capital, (int, float)) or not math.isfinite(capital) or capital < 0:
+            raise ValueError('capital must be finite and nonnegative')
+        for v in ventures:
+            for name in ('expected_value', 'confidence', 'optionality', 'capital_req', 'risk'):
+                value = v.get(name, 0)
+                if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                    raise ValueError(f'{name} must be finite and nonnegative')
+        if not ventures:
+            return {'allocations': [], 'unallocated': capital, 'chosen_first': None}
+        ventures = [dict(v) for v in ventures]
         for v in ventures:
             v["rank"] = (v.get("expected_value", 0) *
                          v.get("confidence", 0.5) *

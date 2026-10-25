@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -113,6 +114,12 @@ class Operator:
         if "depends_on" not in cols:
             self.db.execute(
                 "ALTER TABLE tasks ADD COLUMN depends_on TEXT DEFAULT '[]'")
+        if 'budget_reserved' not in cols:
+            self.db.execute('ALTER TABLE tasks ADD COLUMN budget_reserved REAL DEFAULT 0')
+        self.db.execute('''CREATE TABLE IF NOT EXISTS tool_receipts(
+            id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, venture_id INTEGER NOT NULL,
+            tool TEXT NOT NULL, estimated_cost REAL NOT NULL, actual_cost REAL,
+            status TEXT NOT NULL, error TEXT, started_at REAL, completed_at REAL)''')
         rcols = {r["name"] for r in self.db.execute(
             "PRAGMA table_info(reports)")}
         if "opportunity_id" not in rcols:
@@ -336,11 +343,14 @@ class Operator:
     def record_cost(self, task_id: int, amount: float,
                     kind: str = "compute",
                     agent_id: str | None = None) -> None:
+        self._nonnegative(amount, 'cost')
         row = self.db.execute(
-            "SELECT budget_cap,cost_incurred FROM tasks WHERE id=?",
+            "SELECT budget_cap,cost_incurred,budget_reserved FROM tasks WHERE id=?",
             (task_id,)).fetchone()
+        if row is None:
+            raise ValueError('unknown task')
         new = row["cost_incurred"] + amount
-        if row["budget_cap"] and new > row["budget_cap"]:
+        if row["budget_cap"] and new + row['budget_reserved'] > row["budget_cap"]:
             self._log_only("budget_denied", "task", task_id, agent_id,
                            amount=amount, cap=row["budget_cap"])
             raise BudgetExceeded(
@@ -531,29 +541,63 @@ class Operator:
 
     # ---------- tool gateway ----------
 
+    @staticmethod
+    def _nonnegative(value, name):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError(f'{name} must be finite and nonnegative')
+
     def execute_tool(self, task_id: int, venture_id: int, agent_id: str,
                      tool_name: str, args: dict, fn,
                      est_cost: float = 0.0) -> dict:
         """The ONLY path a tool runs through: validate -> permission ->
         budget reservation -> execute -> record receipt. A callable
         smuggled in here cannot bypass the permission table."""
-        self.require(venture_id, f"tool:{tool_name}", 1, agent_id)
-        task = self.db.execute(
-            "SELECT budget_cap,cost_incurred FROM tasks WHERE id=?",
-            (task_id,)).fetchone()
-        if task["budget_cap"] and \
-                task["cost_incurred"] + est_cost > task["budget_cap"]:
-            self._log_only("budget_denied", "task", task_id, agent_id,
-                           est_cost=est_cost, cap=task["budget_cap"])
-            raise BudgetExceeded(
-                f"tool {tool_name}: est {est_cost} exceeds remaining "
-                f"budget on task {task_id}")
-        with self._tx("tool_called", "task", task_id, agent_id,
-                      tool=tool_name):
+        self._nonnegative(est_cost, 'estimated cost')
+        self.require(venture_id, f'tool:{tool_name}', 1, agent_id)
+        # Reserve the estimate atomically across connections before side effects.
+        try:
+            self.db.execute('BEGIN IMMEDIATE')
+            task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
+            if task is None:
+                raise ValueError('unknown task')
+            if task['venture_id'] != venture_id:
+                raise PermissionDenied('task belongs to another venture')
+            if task['status'] in ('failed', 'cancelled', 'done', 'resolved', 'partial'):
+                raise PermissionDenied('task is no longer executable')
+            if task['budget_cap'] and task['cost_incurred'] + task['budget_reserved'] + est_cost > task['budget_cap']:
+                raise BudgetExceeded('estimate exceeds remaining task budget')
+            self.db.execute('UPDATE tasks SET budget_reserved=budget_reserved+? WHERE id=?', (est_cost, task_id))
+            receipt = self.db.execute('INSERT INTO tool_receipts(task_id,venture_id,tool,estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)',
+                                      (task_id, venture_id, tool_name, est_cost, 'running', time.time())).lastrowid
+            self.db.execute('INSERT INTO events(ts,kind,entity,entity_id,agent_id,data) VALUES(?,?,?,?,?,?)',
+                            (time.time(), 'tool_called', 'task', task_id, agent_id, json.dumps({'tool': tool_name, 'receipt': receipt})))
+            self.db.commit()
+        except Exception as exc:
+            self.db.rollback()
+            if isinstance(exc, BudgetExceeded):
+                self._log_only('budget_denied', 'task', task_id, agent_id, est_cost=est_cost)
+            raise
+        try:
             result = fn(args)
-        actual = result.get("cost", est_cost)
-        self.record_cost(task_id, actual, kind=tool_name,
-                         agent_id=agent_id)
+            if not isinstance(result, dict):
+                raise ValueError('tool must return a receipt dictionary')
+            actual = result.get('cost', est_cost)
+            self._nonnegative(actual, 'actual cost')
+        except BaseException as exc:
+            with self._tx('tool_failed', 'task', task_id, agent_id, receipt=receipt, error=type(exc).__name__):
+                self.db.execute("UPDATE tasks SET budget_reserved=MAX(0,budget_reserved-?),status='failed',updated_at=? WHERE id=?", (est_cost, time.time(), task_id))
+                self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=?", (type(exc).__name__, time.time(), receipt))
+            raise
+        self.db.execute('BEGIN IMMEDIATE')
+        task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
+        total = task['cost_incurred'] + actual
+        breach = bool(task['budget_cap'] and total > task['budget_cap'])
+        with self._tx('budget_breached' if breach else 'cost_recorded', 'task', task_id, agent_id,
+                      receipt=receipt, amount=actual, cost_kind=tool_name):
+            self.db.execute("UPDATE tasks SET cost_incurred=?,budget_reserved=MAX(0,budget_reserved-?),status=CASE WHEN ? THEN 'failed' ELSE status END,updated_at=? WHERE id=?", (total, est_cost, breach, time.time(), task_id))
+            self.db.execute('UPDATE tool_receipts SET actual_cost=?,status=?,completed_at=? WHERE id=?', (actual, 'budget_breached' if breach else 'completed', time.time(), receipt))
+        if breach:
+            raise BudgetExceeded('actual cost exceeded budget; incurred cost recorded and task failed')
         return result
 
     # ---------- permissions (L0-L3 per action class) ----------

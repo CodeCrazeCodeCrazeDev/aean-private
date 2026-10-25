@@ -193,6 +193,8 @@ class SelfImproveLoop:
         primary metric must beat `baseline` by `min_delta` in the
         declared direction, and every capability in regression_set
         must have been measured."""
+        if self._contract(candidate_id) is not None:
+            raise PermissionError('candidate already has a locked evaluation contract')
         cur = self.op.db.execute(
             "INSERT INTO eval_contracts(candidate_id,capability,"
             "primary_metric,higher_is_better,baseline,min_delta,"
