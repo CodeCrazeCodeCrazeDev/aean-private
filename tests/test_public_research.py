@@ -243,3 +243,21 @@ def test_contract_domains_cannot_be_widened():
 def test_access_barrier_not_admitted():
     page=b'<html><title>Just a moment...</title><p>Please enable JavaScript and cookies to continue accessing this page.</p></html>'
     with pytest.raises(WebError,match='access barrier'):extract_page(Response('https://public.example/',200,{'content-type':'text/html'},page))
+
+
+def test_syndicated_copy_is_not_independent_evidence():
+    """Two domains serving near-identical text = one source, not
+    corroboration. The second is marked 'syndicated' and produces no
+    report — it can't inflate the evidence count."""
+    op,vid,r,cid=engine();op.grant(vid,'tool:public_web',1,'operator')
+    body=' '.join('the fictional study reports faster callbacks increase bookings for service firms'.split()*6)
+    base='<html><body><article><p>{}</p></article></body></html>'
+    c,calls=client({'https://news-a.example/study':(base.format(body)).encode(),
+                    'https://news-b.example/study':(base.format(body+' syndicated byline')).encode()})
+    brief=r.research_web(cid,queries=[],urls=['https://news-a.example/study','https://news-b.example/study'],
+                         providers=[],policy=c.policy,client=c)
+    st={s['requested_url']:s['status'] for s in brief['sources']}
+    assert st['https://news-a.example/study'] in ('retrieved','quarantined')
+    assert st['https://news-b.example/study']=='syndicated'
+    synd=[s for s in brief['sources'] if s['status']=='syndicated'][0]
+    assert synd['report_id'] is None

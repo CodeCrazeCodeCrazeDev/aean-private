@@ -164,6 +164,23 @@ def ensure_schema(op):
     op.db.commit()
 
 
+def _shingles(text,k=5):
+    words=text.lower().split()
+    return {tuple(words[i:i+k]) for i in range(max(1,len(words)-k+1))}
+
+def _near_dup(text,prior_texts,threshold=0.8):
+    """Syndicated copies are not independent corroboration: near-
+    duplicate text across different domains counts as ONE source.
+    Shingle Jaccard catches reposts exact hashing misses."""
+    a=_shingles(text)
+    best=(0.,None)
+    for aid,t in prior_texts:
+        b=_shingles(t)
+        if not a or not b:continue
+        sim=len(a&b)/len(a|b)
+        if sim>best[0]:best=(sim,aid)
+    return best if best[0]>=threshold else (None,None)
+
 def _contract(engine,contract_id):
     row=engine.op.db.execute('SELECT * FROM research_contracts WHERE id=?',(contract_id,)).fetchone()
     if row is None:raise ValueError('unknown research contract')
@@ -228,7 +245,7 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
             for i in range(max((len(x) for x in lists),default=0)):
                 discovered.extend(items[i] for items in lists if i<len(items))
         queue.extend(discovered)
-        seen=set();body_hashes=set();domain_counts={};accepted=0
+        seen=set();body_hashes=set();domain_counts={};accepted=0;accepted_texts=[]
         for hit in queue:
             if accepted>=policy.max_sources:break
             url=hit['url']
@@ -260,6 +277,11 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
                     _source_row(op,run_id,engine.vid,url,status='duplicate',final_url=final_url,text_hash=text_hash,retrieved_at=retrieved_at)
                     continue
                 body_hashes.add(text_hash)
+                sim,dup_of=_near_dup(page['text'],accepted_texts)
+                if sim is not None:
+                    _source_row(op,run_id,engine.vid,url,status='syndicated',final_url=final_url,text_hash=text_hash,retrieved_at=retrieved_at,
+                                metadata_json=json.dumps({'near_dup_of_artifact':dup_of,'jaccard':round(sim,3)}))
+                    continue
                 aid=op.store_artifact(engine.vid,'web:'+final_url,locator=final_url,content=page['text'],excerpt=page['excerpt'],
                                       observed_at=retrieved_at,agent_id='web-retriever')
                 claim='Source quotation (untrusted; not independently verified): '+page['excerpt']
@@ -268,7 +290,7 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
                 _source_row(op,run_id,engine.vid,url,status=source_status,artifact_id=aid,report_id=rid,final_url=final_url,title=page['title'],domain=urlsplit(final_url).hostname,
                             http_status=http_status,content_type=page['content_type'],body_hash=body_hash,text_hash=text_hash,body=body,text_content=page['text'],excerpt=page['excerpt'],
                             published_at=page['published_at'],retrieved_at=retrieved_at,flags=json.dumps(page['flags']),cached_from=cached['id'] if cached else None,metadata_json=json.dumps(page['metadata']))
-                accepted+=1;domain_counts[host]=domain_counts.get(host,0)+1
+                accepted+=1;accepted_texts.append((aid,page['text']));domain_counts[host]=domain_counts.get(host,0)+1
             except WebError as exc:
                 failures.append(dict(stage='fetch',url=url,error=str(exc)))
                 _source_row(op,run_id,engine.vid,url,status='failed',error=str(exc),retrieved_at=time.time())
