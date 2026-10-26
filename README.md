@@ -1,5 +1,11 @@
 # AEAN — Entrepreneur Foundation Model (reference implementation)
 
+For persistent customer interviews, consent/deletion controls, review, and the experiment-to-outcome workflow, see [Customer discovery workflow](docs/CUSTOMER_WORKFLOW.md).
+
+For live public-source search, bounded web retrieval, dated source snapshots and cited research briefs, see [Public research engine](docs/PUBLIC_RESEARCH.md).
+For GitHub, arXiv and Hugging Face discovery, public creator/model design dossiers and weakness-inversion experiments, see [Research intelligence](docs/RESEARCH_INTELLIGENCE.md).
+For the offline twenty-task development/holdout comparison, see [Workflow pilot](docs/WORKFLOW_PILOT.md).
+
 A working scaffold of the AEAN design: a ~3B-parameter foundation model for
 entrepreneurial decision-making, built on a scaled-down Kimi K3 architecture
 ("K3-mini"), plus the procedural multi-agent economy it trains in and the

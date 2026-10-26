@@ -81,6 +81,8 @@ class VerifierAgent:
     def _default_check(self, row: dict, artifacts: list[dict]) -> str:
         if row["provenance"] not in ("observed", "reported_by_source"):
             return "supported"          # marked classes pass through
+        if any((a.get('source_id') or '').startswith('web:') for a in artifacts):
+            return 'insufficient_evidence'  # retrieval integrity is not fact verification
         if not artifacts:
             return "insufficient_evidence"
         if any(a["content_hash"] is None for a in artifacts):

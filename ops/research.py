@@ -78,6 +78,24 @@ class ResearchEngine:
 
     # ---------- A. research contract ----------
 
+    def research_web(self, contract_id: int, **options) -> dict:
+        """Retrieve public sources into this contract via the tool gateway.
+
+        Requires tool:public_web permission; sources remain draft reports.
+        See docs/PUBLIC_RESEARCH.md for limits and free search providers.
+        """
+        from .web_research import run_research
+        return run_research(self,contract_id,**options)
+
+    def web_brief(self, contract_id: int, run_id: int | None = None):
+        from .web_research import web_brief
+        return web_brief(self,contract_id,run_id)
+
+    def observer(self):
+        """Public target observation, design dossiers and untested inversions."""
+        from .research_observer import ResearchObserver
+        return ResearchObserver(self)
+
     def open_contract(self, question: str, decision: str, scope: str = "",
                       falsifiers: str = "", allowed_sources: str = "",
                       budget_cap: float = 0.0, stop_rule: str = "",
@@ -505,6 +523,7 @@ class ResearchEngine:
                 self.next_investigations(contract_id, {})[:1]),
             "cost": cost, "scope": c["scope"],
             "falsifiers": c["falsifiers"],
+            "external_research": self.web_brief(contract_id),
         }
         snapshot = {"hypotheses": board,
                     "report_statuses": {

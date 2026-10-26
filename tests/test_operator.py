@@ -2630,3 +2630,41 @@ def test_verifier_do_before_judge(op):
     n = op.db.execute("SELECT COUNT(*) c FROM judge_records"
                       ).fetchone()["c"]
     assert n == 2
+
+
+def test_verifier_arex_research_loop(op):
+    v = _ver(op)
+    # gather resolves claims progressively; loop ends when all
+    # claims have evidence
+    gathered = []
+    def gather(unresolved):
+        gathered.append(list(unresolved))
+        return {"ev": unresolved}
+    def answer(ev):
+        # every claim cites what was gathered
+        return {"claims": [{"text": c, "evidence": [c]}
+                           for c in ev["ev"]]}
+    r = v.research_loop("market size?", gather, answer)
+    assert r["done"] and r["passes"] == 1
+
+    # a stubborn claim exhausts the budget honestly
+    def stubborn_answer(ev):
+        return {"claims": [{"text": "proven", "evidence": ["e"]},
+                           {"text": "unproven"}]}
+    r2 = v.research_loop("hard q", gather, stubborn_answer,
+                         max_passes=3)
+    assert not r2["done"] and r2["passes"] == 3
+    assert r2["still_unresolved"] == ["unproven"]
+
+
+def test_verifier_evolving_rubric(op):
+    v = _ver(op)
+    v.evolve_rubric("research", ["has_evidence", "concise"])
+    v.evolve_rubric("research",
+                    ["has_evidence", "concise", "fresh_source"],
+                    retire=["concise"],
+                    reason="verified answers kept failing")
+    r = v.current_rubric("research")
+    assert r["version"] == 2
+    assert "fresh_source" in r["criteria"]
+    assert "concise" in r["retired"]

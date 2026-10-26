@@ -95,6 +95,8 @@ def make_check_fn(min_overlap: float = 0.5):
         prov = report["provenance"]
         if prov not in ("observed", "reported_by_source"):
             return "supported"
+        if any((a.get('source_id') or '').startswith('web:') for a in artifacts):
+            return 'insufficient_evidence'  # lexical overlap cannot verify a web claim
         if not artifacts:
             return "insufficient_evidence"
         if any(a["content_hash"] is None for a in artifacts):

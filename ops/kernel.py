@@ -223,6 +223,7 @@ class Operator:
                    payload: dict | None = None, budget_cap: float = 0.0,
                    parent_id: int | None = None,
                    depends_on: list[int] | None = None) -> int:
+        self._nonnegative(budget_cap,'budget cap')
         now = time.time()
         with self._tx("task_spawned", "task", None,
                       task_kind=kind, budget_cap=budget_cap,
@@ -379,20 +380,26 @@ class Operator:
                       opportunity_id: int | None = None) -> int:
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
-        ch = self._hash(claim, provenance, evidence, known_at)
         with self._tx("report_submitted", "report", None, agent_id,
                       provenance=provenance,
                       opportunity_id=opportunity_id):
-            cur = self.db.execute(
-                "INSERT INTO reports(venture_id,task_id,agent_id,claim,"
-                "provenance,confidence,evidence,opportunity_id,"
-                "content_hash,known_at,created_at)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                (venture_id, task_id, agent_id, claim, provenance,
-                 confidence, json.dumps(evidence or []), opportunity_id,
-                 ch, known_at, time.time()))
-            rid = cur.lastrowid
+            rid = self._insert_report(venture_id,agent_id,claim,provenance,
+                                      confidence,evidence,known_at,task_id,opportunity_id)
         return rid
+
+    def _insert_report(self, venture_id, agent_id, claim, provenance,
+                       confidence=.5, evidence=None, known_at=None,
+                       task_id=None, opportunity_id=None):
+        """Insert inside the caller's audit transaction; never commits alone."""
+        if provenance not in PROVENANCE: raise ValueError('invalid provenance')
+        if task_id is not None:
+            owner=self.db.execute('SELECT venture_id FROM tasks WHERE id=?',(task_id,)).fetchone()
+            if owner is None: raise ValueError('unknown report task')
+            if owner['venture_id']!=venture_id: raise PermissionDenied('report task belongs to another venture')
+        return self.db.execute(
+            'INSERT INTO reports(venture_id,task_id,agent_id,claim,provenance,confidence,evidence,opportunity_id,content_hash,known_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+            (venture_id,task_id,agent_id,claim,provenance,confidence,json.dumps(evidence or []),opportunity_id,
+             self._hash(claim,provenance,evidence,known_at),known_at,time.time())).lastrowid
 
     def verify_report(self, report_id: int, verifier_id: str,
                       outcome: str, notes: str = "") -> None:

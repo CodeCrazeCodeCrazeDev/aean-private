@@ -86,6 +86,8 @@ class EntrepreneurEngine:
         ensure_domain_schema(op)
         op.db.executescript(SCHEMA)
         columns = {r['name'] for r in op.db.execute('PRAGMA table_info(pain_records)')}
+        if 'answered' not in columns:
+            op.db.execute('ALTER TABLE pain_records ADD COLUMN answered TEXT')
         if 'structured' not in columns:
             op.db.execute("ALTER TABLE pain_records ADD COLUMN structured TEXT DEFAULT '{}'")
         op.db.commit()
@@ -101,10 +103,12 @@ class EntrepreneurEngine:
                     inadequacy: str,
                     willingness_to_pay: float,
                     answered: list[str] | None = None,
-                    structured: dict | None = None) -> int:
+                    structured: dict | None = None,
+                    session_id: str | None = None) -> int:
         """Pain evidence. `answered` lists which fields were
         ACTUALLY answered — an explicit 'I will not pay' is a
         real zero, not missing data."""
+        self._check_session(venture,session_id)
         cur = self.op.db.execute(
             "INSERT INTO pain_records(venture,who,frequency,cost,"
             "current_solution,inadequacy,willingness_to_pay,"
@@ -116,15 +120,26 @@ class EntrepreneurEngine:
                                      "inadequacy",
                                      "willingness_to_pay"]),
              self._now(), json.dumps(structured or {})))
+        if session_id is not None:
+            self.op.db.execute('UPDATE interview_sessions SET pain_id=? WHERE id=?',(cur.lastrowid,session_id))
         self.op.db.commit()
         return cur.lastrowid
 
-    def pain_gate(self, venture: str) -> dict:
+    def _check_session(self,venture,session_id):
+        if session_id is None: return
+        row=self.op.db.execute('SELECT venture_id FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
+        if row is None or row['venture_id']!=venture_id(self.op,venture):
+            raise PermissionError('session does not belong to this venture')
+
+    def pain_gate(self, venture: str, record_id: int | None = None) -> dict:
         """Refuse to build something merely because it sounds clever.
         All five questions must be answered with real values."""
-        r = self.op.db.execute(
-            "SELECT * FROM pain_records WHERE venture=? ORDER BY "
-            "created_at DESC LIMIT 1", (venture,)).fetchone()
+        if record_id is not None:
+            r=self.op.db.execute('SELECT * FROM pain_records WHERE venture=? AND id=?',(venture,record_id)).fetchone()
+        else:
+            r = self.op.db.execute(
+                'SELECT * FROM pain_records WHERE venture=? ORDER BY created_at DESC,id DESC LIMIT 1',
+                (venture,)).fetchone()
         if not r:
             return {"pass": False, "missing": "no pain evidence",
                     "reason": "pain-before-product gate"}
@@ -153,10 +168,11 @@ class EntrepreneurEngine:
                           time_to_revenue: float,
                           optionality: float,
                           evidence_quality: float,
-                          unknowns: list[str]) -> dict:
+                          unknowns: list[str], session_id: str | None = None) -> dict:
         """Score AND confidence are separate rows. A clever idea
         with thin evidence scores lower than a boring idea with
         real pain data."""
+        self._check_session(venture,session_id)
         score = (market_size * .15 + pain_intensity * .2 +
                  wtp * .15 + (1 - competition) * .1 +
                  feasibility * .15 + optionality * .1 +
@@ -173,6 +189,8 @@ class EntrepreneurEngine:
              wtp, competition, feasibility, capital_req,
              time_to_revenue, optionality, score, conf,
              evidence_quality, json.dumps(unknowns), self._now()))
+        if session_id is not None:
+            self.op.db.execute('UPDATE interview_sessions SET opportunity_id=? WHERE id=?',(cur.lastrowid,session_id))
         self.op.db.commit()
         # score * confidence: a high-score guess < lower-score fact
         return {"id": cur.lastrowid, "score": round(score, 3),

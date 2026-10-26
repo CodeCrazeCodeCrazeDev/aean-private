@@ -24,7 +24,8 @@ QUESTIONS = [
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS interview_sessions(
  id TEXT PRIMARY KEY, venture_id INTEGER NOT NULL, status TEXT NOT NULL,
- pain_id INTEGER, opportunity_id INTEGER, created_at REAL, updated_at REAL);
+ pain_id INTEGER, opportunity_id INTEGER, eligible INTEGER DEFAULT 0,
+ created_at REAL, updated_at REAL);
 CREATE TABLE IF NOT EXISTS interview_answers(
  session_id TEXT NOT NULL, field TEXT NOT NULL, content TEXT NOT NULL,
  structured TEXT NOT NULL, memory_id INTEGER, PRIMARY KEY(session_id,field));
@@ -51,13 +52,23 @@ def delete_session(op, session_id):
     row=session_summary(op,session_id)['session']
     with op.db:
         mids=[r[0] for r in op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=?',(session_id,)) if r[0] is not None]
+        # Remove registered derived summaries as well as the original answers.
+        descendants=set(mids)
+        while True:
+            more={r['src'] for r in op.db.execute("SELECT src,dst FROM memory_links WHERE rel IN ('generalizes','derived_from','depends_on')") if r['dst'] in descendants}
+            if more <= descendants: break
+            descendants.update(more)
+        mids=list(descendants)
+        for consolidation in op.db.execute('SELECT id,episode_ids,semantic_id FROM consolidations').fetchall():
+            if consolidation['semantic_id'] in descendants or descendants.intersection(json.loads(consolidation['episode_ids'])):
+                op.db.execute('DELETE FROM consolidations WHERE id=?',(consolidation['id'],))
         for mid in mids:
             op.db.execute('DELETE FROM memory_links WHERE src=? OR dst=?',(mid,mid))
             op.db.execute('DELETE FROM memories WHERE id=?',(mid,))
         op.db.execute('DELETE FROM interview_answers WHERE session_id=?',(session_id,))
         op.db.execute('DELETE FROM pain_records WHERE id=?',(row['pain_id'],))
         op.db.execute('DELETE FROM opportunities WHERE id=?',(row['opportunity_id'],))
-        op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,updated_at=? WHERE id=?",(time.time(),session_id))
+        op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=?",(time.time(),session_id))
 
 
 def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
@@ -72,6 +83,9 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     mem=MemorySystem(op); ee=EntrepreneurEngine(op)
     op.db.execute('PRAGMA secure_delete=ON')
     op.db.executescript(SCHEMA)
+    if 'eligible' not in {r['name'] for r in op.db.execute('PRAGMA table_info(interview_sessions)')}:
+        op.db.execute('ALTER TABLE interview_sessions ADD COLUMN eligible INTEGER DEFAULT 0')
+        op.db.commit()
     vid=venture_id(op,venture)
     session_id=session_id or uuid.uuid4().hex
     old=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
@@ -191,8 +205,8 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     unconverted=[k for k in ('cost','wtp') if fields[k].get('value') and fields[k]['currency']!='USD']
     cost=scale01([fields['cost']['value']],0,2000) if fields['cost'].get('value') is not None and 'cost' not in unconverted else 0
     wtp=scale01([monthly_amount(fields['wtp'])],0,500) if fields['wtp'].get('value') is not None and 'wtp' not in unconverted else 0
-    pain_id=ee.record_pain(venture,fields['who']['raw'],freq,cost,fields['current']['raw'],fields['inadequacy']['raw'],wtp,answered=answered,structured=fields)
-    gate=ee.pain_gate(venture)
+    pain_id=ee.record_pain(venture,fields['who']['raw'],freq,cost,fields['current']['raw'],fields['inadequacy']['raw'],wtp,answered=answered,structured=fields,session_id=session_id)
+    gate=ee.pain_gate(venture,record_id=pain_id)
     contradictions=[]
     if weekly_frequency(fields['frequency'])==0 and ('miss' in normalized(fields['inadequacy']['raw'])) and any(n>0 for n in extract_numbers(fields['inadequacy']['raw'])):
         contradictions.append('conflicting missed-call frequencies; clarify before experiment')
@@ -202,12 +216,12 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         contradictions.append('positive stated WTP despite zero cost; clarify')
     coverage=len(answered)/len(fmap)
     score=ee.score_opportunity(venture,'Customer discovery: missed-call follow-up',.7,(freq+cost)/2,wtp,.4,.8,.2,.3,.4,
-                              evidence_quality=.5*coverage,unknowns=['retention','competitor pricing']+unconverted+contradictions)
+                              evidence_quality=.5*coverage,unknowns=['retention','competitor pricing']+unconverted+contradictions,session_id=session_id)
     verdict='PROBE FURTHER — reported evidence needs validation'
     if not gate['pass']: verdict='COMPLETE MISSING ANSWERS — no experiment yet'
     if contradictions: verdict='CLARIFY CONTRADICTIONS — no experiment yet'
     with op.db:
-        op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,updated_at=? WHERE id=?",(pain_id,score['id'],time.time(),session_id))
+        op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,eligible=?,updated_at=? WHERE id=?",(pain_id,score['id'],gate['pass'] and not contradictions,time.time(),session_id))
     print('\nSYSTEM VERDICT')
     print('pain_gate:',gate['pass'],'score:',score,'verdict:',verdict)
     if unconverted: print('Unconverted currency fields omitted from USD scoring:',unconverted)

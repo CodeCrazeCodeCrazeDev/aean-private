@@ -1,5 +1,6 @@
 """Conservative customer answer parsing; ambiguity stays explicit."""
 import re
+import math
 
 NUMBER = r'[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*[kK]\b)?'
 NUM = re.compile(r'(?<![\w.])' + NUMBER)
@@ -42,7 +43,7 @@ def parse_answer(key, text, default_currency='USD', previous=None):
     if key not in ('frequency', 'cost', 'wtp'):
         return out
     zero = (re.search(r"\b(?:zero|nothing)\b", s) or
-            (key == 'wtp' and re.search(r"\b(?:will not pay|won't pay|would not pay|wouldn't pay|not paying|not willing to pay)\b", s)) or
+            (key == 'wtp' and re.search(r"\b(?:(?:will|would|do|can) not pay|won't pay|wouldn't pay|don't pay|can't pay|not paying|not willing to pay|(?:do not|don't) want to pay)\b", s)) or
             (key == 'frequency' and re.search(r'\b(?:never miss|no missed calls)\b', s)))
     # A number immediately attached to the requested quantity beats unrelated counts.
     candidates = extract_numbers(text)
@@ -80,13 +81,13 @@ def parse_answer(key, text, default_currency='USD', previous=None):
     if len(set(candidates)) != 1:
         return dict(out, status='ambiguous', reason='multiple amounts; state the intended quantity')
     value = candidates[0]
-    if value < 0:
+    if not math.isfinite(value) or value < 0:
         return dict(out, status='invalid', reason='quantity cannot be negative')
     if key == 'frequency' and out['period'] is None:
         return dict(out, status='ambiguous', reason='state calls per day, week or month')
     if key != 'frequency' and out['currency'] is None:
         return dict(out, status='ambiguous', reason='state currency')
-    return dict(out, value=value)
+    return dict(out, value=value, status='zero' if value == 0 else 'answered')
 
 
 def weekly_frequency(field):

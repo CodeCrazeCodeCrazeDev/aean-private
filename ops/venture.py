@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS experiments(
 CREATE TABLE IF NOT EXISTS outcomes(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
   experiment_id INTEGER, metric TEXT NOT NULL, value REAL NOT NULL,
-  observed_at REAL NOT NULL, source TEXT, created_at REAL NOT NULL);
+  observed_at REAL NOT NULL, source TEXT, report_id INTEGER, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cash_ledger(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
   amount REAL NOT NULL, reason TEXT, experiment_id INTEGER,
@@ -69,6 +69,8 @@ class Venture:
             raise ValueError('unknown venture')
         ensure_domain_schema(op)
         op.db.executescript(VENTURE_SCHEMA)
+        if 'report_id' not in {r['name'] for r in op.db.execute('PRAGMA table_info(outcomes)')}:
+            op.db.execute('ALTER TABLE outcomes ADD COLUMN report_id INTEGER')
         cols = {r["name"] for r in op.db.execute(
             "PRAGMA table_info(experiments)")}
         if "locked" not in cols:
@@ -114,8 +116,10 @@ class Venture:
             self._owned('offers',offer_id)
         if interview_session_id is not None:
             session=self.op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(interview_session_id,)).fetchone()
-            if session is None or session['venture_id']!=self.vid or session['status']!='confirmed':
+            if session is None or session['venture_id']!=self.vid or session['status']!='confirmed' or not session['eligible']:
                 raise PermissionError('experiment requires this venture\'s confirmed interview')
+            if baseline is None or not stop_rule.strip():
+                raise ValueError('customer experiment requires a baseline and stop rule')
         tid = self.op.spawn_task(
             self.vid, f"experiment:{action}",
             payload={"hypothesis": hypothesis, "stop_rule": stop_rule},
@@ -175,6 +179,8 @@ class Venture:
         3 data points is noise, not knowledge (AI-EOS safeguard)."""
         if sample_size < min_samples:
             return None
+        if opportunity_id is not None:
+            self._owned('opportunities',opportunity_id)
         cur = self.op.db.execute(
             "INSERT INTO winning_patterns(venture_id,pattern_type,"
             "segment,channel,feature_set,outcome_metric,sample_size,"
@@ -259,6 +265,9 @@ class Venture:
         bad = set(fields) - allowed
         if bad:
             raise ValueError(f"cannot amend fields {bad}")
+        if 'cost_cap' in fields: self.op._nonnegative(fields['cost_cap'],'cost cap')
+        if 'baseline' in fields and fields['baseline'] is not None and not math.isfinite(fields['baseline']):
+            raise ValueError('baseline must be finite')
         for k, v in fields.items():
             self.op.db.execute(
                 f"UPDATE experiments SET {k}=? WHERE id=?",
@@ -288,28 +297,14 @@ class Venture:
             raise ValueError('outcome requires a metric, finite value and timestamp')
         if exp['interview_session_id'] and (not exp['locked'] or not exp['reviewed_by']):
             raise PermissionError('customer experiment requires operator review before outcomes')
-        cur = self.op.db.execute(
-            "INSERT INTO outcomes(venture_id,experiment_id,metric,"
-            "value,observed_at,source,created_at)"
-            " VALUES(?,?,?,?,?,?,?)",
-            (self.vid, experiment_id, metric, value, observed_at,
-             source, time.time()))
-        oid = cur.lastrowid
-        exp = self.op.db.execute(
-            "SELECT task_id,baseline,hypothesis FROM experiments "
-            "WHERE id=?", (experiment_id,)).fetchone()
-        opp = self.op.db.execute(
-            "SELECT offer_id FROM experiments WHERE id=?",
-            (experiment_id,)).fetchone()
-        rid = self.op.submit_report(
-            self.vid, by,
-            f"{metric} = {value} (source: {source})",
-            provenance="observed", known_at=observed_at,
-            task_id=exp["task_id"] if exp else None,
-            opportunity_id=opp["offer_id"] if opp else None)
-        self.op.db.commit()
-        delta = (value - exp["baseline"]
-                 if exp and exp["baseline"] is not None else None)
+        with self.op._tx('outcome_recorded','experiment',experiment_id,by,source=source):
+            rid=self.op._insert_report(self.vid,by,f'{metric} = {value} (source: {source})',
+                                       'observed',known_at=observed_at,task_id=exp['task_id'],
+                                       opportunity_id=exp['offer_id'])
+            oid=self.op.db.execute(
+                'INSERT INTO outcomes(venture_id,experiment_id,metric,value,observed_at,source,report_id,created_at) VALUES(?,?,?,?,?,?,?,?)',
+                (self.vid,experiment_id,metric,value,observed_at,source,rid,time.time())).lastrowid
+        delta=value-exp['baseline'] if exp['baseline'] is not None else None
         return {"outcome_id": oid, "report_id": rid, "delta": delta}
 
     # ---------- cash ----------

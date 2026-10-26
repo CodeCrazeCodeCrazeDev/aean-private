@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS rubric_verifications(
 CREATE TABLE IF NOT EXISTS judge_records(
   id INTEGER PRIMARY KEY, artifact TEXT, attempted INTEGER,
   score REAL, created_at REAL);
+CREATE TABLE IF NOT EXISTS rubric_versions(
+  id INTEGER PRIMARY KEY, thread TEXT, version INTEGER,
+  criteria TEXT, retired TEXT, reason TEXT, created_at REAL);
 """
 
 
@@ -171,3 +174,63 @@ class Verifier:
                 "next_pass": "targeted research on: " +
                 "; ".join(unresolved) if unresolved else
                 "no unresolved claims — answer is supported"}
+
+    # ---------------- AREX recursive loop ----------------
+    def research_loop(self, question: str, gather_fn,
+                      answer_fn, max_passes: int = 4) -> dict:
+        """AREX's inner/outer loop:
+          inner: gather evidence -> provisional answer
+          outer: audit claims -> unresolved -> targeted follow-up
+        Runs until the answer is fully supported or the pass
+        budget is spent — 'research more' is never the output;
+        'here's exactly what's unresolved' is."""
+        unresolved = [question]
+        passes = 0
+        while unresolved and passes < max_passes:
+            passes += 1
+            evidence = gather_fn(unresolved)
+            answer = answer_fn(evidence)
+            audit = self.audit_claims(answer)
+            unresolved = audit["unresolved"]
+        done = not unresolved
+        return {"question": question, "passes": passes,
+                "done": done,
+                "answer": answer if done else None,
+                "still_unresolved": unresolved,
+                "note": "loop ended with a supported answer"
+                if done else
+                "budget spent — these claims never got evidence"}
+
+    # ---------------- Red Queen: evolving rubric ----------------
+    def evolve_rubric(self, thread: str, new_criteria: list[str],
+                      retire: list[str] | None = None,
+                      reason: str = "") -> dict:
+        """DR Tulu / Red Queen: the evaluator co-evolves with
+        what's evaluated. When verified answers keep failing in
+        the world, the rubric was too weak — evolve it. Versions
+        keep old verdicts interpretable."""
+        last = self.op.db.execute(
+            "SELECT version,criteria FROM rubric_versions WHERE "
+            "thread=? ORDER BY version DESC LIMIT 1",
+            (thread,)).fetchone()
+        ver = (last["version"] + 1) if last else 1
+        cur = self.op.db.execute(
+            "INSERT INTO rubric_versions(thread,version,criteria,"
+            "retired,reason,created_at) VALUES(?,?,?,?,?,?)",
+            (thread, ver, json.dumps(new_criteria),
+             json.dumps(retire or []), reason, self._now()))
+        self.op.db.commit()
+        return {"thread": thread, "version": ver,
+                "active": new_criteria,
+                "retired": retire or [],
+                "note": "the evaluator evolves too — a static "
+                        "judge gets gamed"}
+
+    def current_rubric(self, thread: str) -> dict | None:
+        r = self.op.db.execute(
+            "SELECT * FROM rubric_versions WHERE thread=? ORDER "
+            "BY version DESC LIMIT 1", (thread,)).fetchone()
+        return ({"version": r["version"],
+                 "criteria": json.loads(r["criteria"]),
+                 "retired": json.loads(r["retired"])}
+                if r else None)
