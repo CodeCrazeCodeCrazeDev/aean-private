@@ -69,7 +69,9 @@ class WorldSystem:
                                         device=obs.device)
             pred_rec = self.errors.register_prediction(month, action,
                                                        probe["probs"])
-            env.step(cert.action_idx, list(cert.params))
+            # execute the GATED action, not the raw certificate — if the
+            # survival gate fired we must not bypass it through the cert
+            env.step(action, params)
             new_obs = env.obs_tokens()
             if env.trace[-1]["action"] != action:
                 raise RuntimeError("executed action differed from predicted action")

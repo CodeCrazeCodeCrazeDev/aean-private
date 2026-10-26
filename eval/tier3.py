@@ -95,15 +95,19 @@ class DecisionLedger:
                 if r.get("type") == "outcome"
                 and r["decision_id"] == decision_id]
 
-    def score(self, decision: dict, outcome_metrics: dict) -> float:
-        """Score a decision at one horizon: value created vs a declared
-        'do nothing' baseline, weighted by the log-scored confidence so
-        calibration counts, not just accuracy."""
+    def score(self, decision: dict, outcome_metrics: dict) -> dict:
+        """Score a decision at one horizon. Two separate numbers —
+        multiplying value by confidence is not a calibration score, it
+        just rewards underconfidence on losses:
+          value: value created vs a declared 'do nothing' baseline
+          brier: (confidence - survived)^2 — proper scoring rule,
+                 lower is better; rewards calibrated predictions"""
         delta_v = (outcome_metrics.get("valuation", 0.0)
                    - decision.get("baseline_valuation", 0.0))
         survived = float(not outcome_metrics.get("died", False))
-        conf = min(1.0, max(0.05, decision.get("confidence", 0.5)))
-        return (delta_v * survived) * conf
+        conf = min(1.0, max(0.0, decision.get("confidence", 0.5)))
+        return {"value": delta_v * survived,
+                "brier": round((conf - survived) ** 2, 6)}
 
     def score_due(self, now_months: float | None = None) -> dict:
         """Append immutable scores only for confirmed, dated evidence at
@@ -132,12 +136,13 @@ class DecisionLedger:
                         d["decision"].get("baseline_valuation"), (float, int)):
                     continue
                 outcome = min(valid, key=lambda o: o["metrics"]["known_at"])
+                s = self.score({**d["decision"],
+                                "confidence": d["confidence"]},
+                               outcome["metrics"])
                 self._append({"type": "score", "decision_id": d["id"],
                               "month": h, "outcome_ts": outcome["ts"],
-                              "value": self.score(
-                                  {**d["decision"],
-                                   "confidence": d["confidence"]},
-                                  outcome["metrics"]), "ts": time.time()})
+                              "value": s["value"], "brier": s["brier"],
+                              "ts": time.time()})
                 got = True
             if got:
                 scored.append(d["id"])
@@ -186,12 +191,20 @@ class DecisionLedger:
 
     def report(self) -> dict:
         ds = [r for r in self.records if r.get("type") == "decision"]
-        by_h = {str(h): [r["value"] for r in self.records
-                         if r.get("type") == "score" and r["month"] == h]
+        by_h = {str(h): {"value": [r["value"] for r in self.records
+                                    if r.get("type") == "score"
+                                    and r["month"] == h],
+                          "brier": [r.get("brier") for r in self.records
+                                    if r.get("type") == "score"
+                                    and r["month"] == h]}
                 for h in HORIZONS_MONTHS}
+        def _mean(v):
+            v = [x for x in v if x is not None]
+            return sum(v) / len(v) if v else None
         return {"decisions": len(ds),
-                "scored": {h: {"n": len(v),
-                               "mean": sum(v) / len(v) if v else None}
+                "scored": {h: {"n": len(v["value"]),
+                               "value_mean": _mean(v["value"]),
+                               "brier_mean": _mean(v["brier"])}
                            for h, v in by_h.items()},
                 "escalation_rate": (sum(1 for d in ds if d["escalated"])
                                     / max(len(ds), 1))}

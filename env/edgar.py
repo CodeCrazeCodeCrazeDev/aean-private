@@ -71,11 +71,12 @@ def _quarterly(cik: str, concept: str, as_of: str | None = None,
         if kind == "instant":
             if "start" in u:
                 continue
-        elif kind == "duration":
+        elif kind in ("duration", "annual"):
             if "start" not in u:
                 continue
             days = (date.fromisoformat(end) - date.fromisoformat(u["start"])).days
-            if not 70 <= days <= 105:
+            lo, hi = (70, 105) if kind == "duration" else (340, 380)
+            if not lo <= days <= hi:
                 continue
         else:
             raise ValueError(f"unsupported fact kind: {kind}")
@@ -99,7 +100,7 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
     if cik is None:
         return None
     time.sleep(sleep)
-    series = {}
+    series, annuals = {}, {}
     for field, names in CONCEPTS.items():
         for concept in names:
             kind = "instant" if field == "cash" else "duration"
@@ -112,18 +113,57 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
                     "accn": u.get("accn"), "form": u.get("form")}
                     for u in q}
                 break
+        if field != "cash":
+            # annual facts are derivation input only, never series data
+            for concept in names:
+                a = _quarterly(cik, concept, as_of=as_of, kind="annual")
+                time.sleep(sleep)
+                if a:
+                    annuals[field] = {u["end"]: {"concept": concept,
+                        "unit": "USD", "value": u["val"],
+                        "start": u.get("start"), "end": u["end"],
+                        "filed_at": u["filed"], "accn": u.get("accn"),
+                        "form": u.get("form")} for u in a}
+                    break
     if "cash" not in series:
         return None
 
     ends = sorted(series["cash"])
+    # derive missing Q4 duration facts: annual fact minus the three
+    # quarterly facts in the same fiscal window. Marked 'derived';
+    # annual facts themselves never enter the series.
+    for field, avals in annuals.items():
+        vals = series.get(field)
+        if not vals:
+            continue
+        for end, a in avals.items():
+            if end in vals:
+                continue  # explicit quarterly fact already exists
+            s = date.fromisoformat(a["start"])
+            qs = [v for v in vals.values()
+                  if v.get("start") and v["end"] != end
+                  and date.fromisoformat(v["start"]) >= s
+                  and date.fromisoformat(v["end"])
+                  <= date.fromisoformat(end)]
+            if len(qs) == 3:
+                vals[end] = {**a, "value": a["value"]
+                             - sum(q["value"] for q in qs),
+                             "derived": True,
+                             "basis": "annual_minus_q1_q3"}
+    # month index from real spacing between consecutive period ends —
+    # filings are not guaranteed contiguous quarters
     months = []
+    prev_end = None
     for end in ends:
+        d_end = date.fromisoformat(end)
+        month_idx = 0 if prev_end is None else months[-1]["month"] +             max(1, round((d_end - prev_end).days / 91.31))
+        prev_end = d_end
         facts = {field: values[end] for field, values in series.items()
                  if end in values}
         cash = facts["cash"]["value"] / 1e8
         revenue = (facts["revenue"]["value"] / 3e8
                    if "revenue" in facts else None)
-        months.append({"month": len(months) * 3, "cash": cash,
+        months.append({"month": month_idx, "cash": cash,
                        "revenue": revenue, "burn": None,
                        "customers": None, "share": None,
                        "date": end, "known_at": max(
@@ -140,15 +180,17 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
             "exit_valuation": None}
 
 
-def build_corpus(tickers: list, out_path: str) -> dict:
+def build_corpus(tickers: list, out_path: str,
+                 as_of: str | None = None) -> dict:
     """Fetch a batch -> validated episode JSONL. Failures are reported,
-    never silently skipped."""
+    never silently skipped. `as_of` (YYYY-MM-DD) limits facts to what
+    was filed by that date — required for leakage-free replay."""
     from .history import record_to_episode, validate_episode
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     ok, failed = [], []
     with open(out_path, "x", encoding="utf-8") as f:
         for t in tickers:
-            rec = fetch_trajectory(t)
+            rec = fetch_trajectory(t, as_of=as_of)
             if rec is None or len(rec["months"]) < 6:
                 failed.append(t)
                 continue

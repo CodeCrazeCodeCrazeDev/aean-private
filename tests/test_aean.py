@@ -329,7 +329,10 @@ def test_tier3_ledger(tmp_path=None):
         assert led.score_due()["newly_scored"] == [did]
         assert led.score_due()["newly_scored"] == []
     r = DecisionLedger(p).report()
-    assert abs(r["scored"]["6"]["mean"] - 0.42) < 1e-6
+    # value = delta_v*survived (0.6), calibration = (0.7-1)^2 (0.09) —
+    # reported separately; confidence is not a value multiplier
+    assert abs(r["scored"]["6"]["value_mean"] - 0.6) < 1e-6
+    assert abs(r["scored"]["6"]["brier_mean"] - 0.09) < 1e-6
 
 
 def test_tier3_rejects_leakage_and_proxies():
