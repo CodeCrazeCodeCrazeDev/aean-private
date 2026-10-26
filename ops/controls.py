@@ -127,6 +127,8 @@ class Controls:
     # ---------------- real-dollar caps ----------------
     def set_cap(self, scope: str, per_event: float,
                 per_month: float) -> None:
+        if per_event < 0 or per_month < 0:
+            raise ValueError("caps must be >= 0 — zero means zero")
         self.op.db.execute(
             "INSERT INTO spend_caps(scope,per_event,per_month) "
             "VALUES(?,?,?) ON CONFLICT(scope) DO UPDATE SET "
@@ -136,7 +138,13 @@ class Controls:
 
     def spend(self, scope: str, amount: float, month: str,
               description: str = "") -> dict:
-        """Hard check against $ caps — no units, real dollars."""
+        """Hard check against $ caps — no units, real dollars.
+        A non-positive amount is not a spend: it would SUBTRACT from
+        the month total, laundering money through the ledger."""
+        if not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or amount <= 0:
+            raise ValueError("spend amount must be a positive number; "
+                             "refunds use refund(), not negative spend")
         cap = self.op.db.execute(
             "SELECT * FROM spend_caps WHERE scope=?",
             (scope,)).fetchone()
@@ -163,6 +171,26 @@ class Controls:
             (scope, amount, month, description, self._now()))
         self.op.db.commit()
         return {"allowed": True, "month_total": month_total}
+
+    def refund(self, scope: str, amount: float, month: str,
+               description: str = "") -> dict:
+        """Money back out — a typed ledger entry, never a negative
+        'spend'. Reduces the month's spent total, which is correct:
+        a refund restores budget."""
+        if not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or amount <= 0:
+            raise ValueError("refund amount must be a positive number")
+        self.op.db.execute(
+            "INSERT INTO spend_ledger(scope,amount,month,"
+            "description,created_at) VALUES(?,?,?,?,?)",
+            (scope, -amount, month, f"REFUND: {description}",
+             self._now()))
+        self.op.db.commit()
+        total = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+            "WHERE scope=? AND month=? AND denied=0",
+            (scope, month)).fetchone()["t"]
+        return {"refunded": amount, "month_total": total}
 
     def _deny(self, scope: str, amount: float, month: str,
               description: str, reason: str) -> dict:

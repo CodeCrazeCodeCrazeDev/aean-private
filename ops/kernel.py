@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS tasks(
   id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, kind TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'queued', payload TEXT DEFAULT '{}',
   depends_on TEXT DEFAULT '[]',
-  budget_cap REAL DEFAULT 0, cost_incurred REAL DEFAULT 0,
+  budget_cap REAL DEFAULT NULL, cost_incurred REAL DEFAULT 0,
   assignee TEXT, parent_id INTEGER, created_at REAL NOT NULL,
   updated_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS agents(
@@ -107,6 +107,7 @@ class Operator:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
         # migrate older DBs that lack depends_on
         cols = {r["name"] for r in self.db.execute(
@@ -114,8 +115,16 @@ class Operator:
         if "depends_on" not in cols:
             self.db.execute(
                 "ALTER TABLE tasks ADD COLUMN depends_on TEXT DEFAULT '[]'")
+        # ONE-TIME budget semantics migration via user_version: legacy
+        # cap=0 meant "no cap" (falsy check); NULL is now uncapped and
+        # 0 is a strict zero budget. Runs once so strict-zero caps set
+        # afterwards survive reopen.
         if 'budget_reserved' not in cols:
             self.db.execute('ALTER TABLE tasks ADD COLUMN budget_reserved REAL DEFAULT 0')
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            self.db.execute(
+                "UPDATE tasks SET budget_cap=NULL WHERE budget_cap=0")
+            self.db.execute("PRAGMA user_version=1")
         self.db.execute('''CREATE TABLE IF NOT EXISTS tool_receipts(
             id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, venture_id INTEGER NOT NULL,
             tool TEXT NOT NULL, estimated_cost REAL NOT NULL, actual_cost REAL,
@@ -220,10 +229,24 @@ class Operator:
         return vid
 
     def spawn_task(self, venture_id: int, kind: str,
-                   payload: dict | None = None, budget_cap: float = 0.0,
+                   payload: dict | None = None,
+                   budget_cap: float | None = None,
                    parent_id: int | None = None,
                    depends_on: list[int] | None = None) -> int:
-        self._nonnegative(budget_cap,'budget cap')
+        """budget_cap: NULL = uncapped, 0 = strict zero spend.
+        depends_on/parent_id must be tasks in THIS venture — a foreign
+        task id is an ownership violation, not a typo."""
+        if budget_cap is not None:
+            self._nonnegative(budget_cap, 'budget cap')
+        for ref in (depends_on or []) + ([parent_id] if parent_id
+                                         is not None else []):
+            owner = self.db.execute(
+                "SELECT venture_id FROM tasks WHERE id=?",
+                (ref,)).fetchone()
+            if owner is None or owner["venture_id"] != venture_id:
+                raise PermissionDenied(
+                    f"task {ref} does not exist in venture "
+                    f"{venture_id} — dependencies cannot cross ventures")
         now = time.time()
         with self._tx("task_spawned", "task", None,
                       task_kind=kind, budget_cap=budget_cap,
@@ -351,7 +374,7 @@ class Operator:
         if row is None:
             raise ValueError('unknown task')
         new = row["cost_incurred"] + amount
-        if row["budget_cap"] and new + row['budget_reserved'] > row["budget_cap"]:
+        if row["budget_cap"] is not None and new + row["budget_reserved"] > row["budget_cap"]:
             self._log_only("budget_denied", "task", task_id, agent_id,
                            amount=amount, cap=row["budget_cap"])
             raise BudgetExceeded(
@@ -396,6 +419,9 @@ class Operator:
             owner=self.db.execute('SELECT venture_id FROM tasks WHERE id=?',(task_id,)).fetchone()
             if owner is None: raise ValueError('unknown report task')
             if owner['venture_id']!=venture_id: raise PermissionDenied('report task belongs to another venture')
+        for aid in (evidence or []):
+            a=self.db.execute('SELECT venture_id FROM artifacts WHERE id=?',(aid,)).fetchone()
+            if a is None or a['venture_id']!=venture_id: raise PermissionDenied('evidence artifact does not exist in this venture — evidence cannot cross ventures')
         return self.db.execute(
             'INSERT INTO reports(venture_id,task_id,agent_id,claim,provenance,confidence,evidence,opportunity_id,content_hash,known_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
             (venture_id,task_id,agent_id,claim,provenance,confidence,json.dumps(evidence or []),opportunity_id,
@@ -424,8 +450,7 @@ class Operator:
             raise VerificationError(
                 f"agent '{verifier_id}' cannot self-verify an "
                 f"{r['provenance']} claim")
-        ok = outcome == "supported" or \
-            (r["provenance"] not in NEEDS_VERIFIER)
+        ok = outcome == "supported"  # supported-in-scope only; contradicted/insufficient -> rejected
         with self._tx("report_verified", "report", report_id, verifier_id,
                       outcome=outcome):
             self.db.execute(
@@ -571,7 +596,7 @@ class Operator:
                 raise PermissionDenied('task belongs to another venture')
             if task['status'] in ('failed', 'cancelled', 'done', 'resolved', 'partial'):
                 raise PermissionDenied('task is no longer executable')
-            if task['budget_cap'] and task['cost_incurred'] + task['budget_reserved'] + est_cost > task['budget_cap']:
+            if task['budget_cap'] is not None and task['cost_incurred'] + task['budget_reserved'] + est_cost > task['budget_cap']:
                 raise BudgetExceeded('estimate exceeds remaining task budget')
             self.db.execute('UPDATE tasks SET budget_reserved=budget_reserved+? WHERE id=?', (est_cost, task_id))
             receipt = self.db.execute('INSERT INTO tool_receipts(task_id,venture_id,tool,estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)',
@@ -611,6 +636,12 @@ class Operator:
 
     def grant(self, venture_id: int, action_class: str, level: int,
               granted_by: str) -> None:
+        # authority must resolve to a real principal: the human
+        # operator or a registered agent — not a bare label.
+        if granted_by != "operator" and self.agent_role(
+                granted_by) is None:
+            raise PermissionDenied(
+                f"'{granted_by}' is not a registered principal")
         with self._tx("permission_granted", "venture", venture_id,
                       granted_by, action_class=action_class, level=level):
             self.db.execute(

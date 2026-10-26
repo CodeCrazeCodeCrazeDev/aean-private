@@ -108,6 +108,22 @@ class EntrepreneurEngine:
         """Pain evidence. `answered` lists which fields were
         ACTUALLY answered — an explicit 'I will not pay' is a
         real zero, not missing data."""
+        for name, v in (("who", who), ("current_solution",
+                                       current_solution),
+                        ("inadequacy", inadequacy)):
+            if not isinstance(v, str):
+                raise ValueError(f"pain field '{name}' must be text")
+        for name, v in (("frequency", frequency), ("cost", cost),
+                        ("willingness_to_pay", willingness_to_pay)):
+            if (isinstance(v, bool) or not isinstance(v, (int, float))
+                    or not math.isfinite(v) or v < 0):
+                raise ValueError(f"pain field '{name}' must be a "
+                                 "finite number >= 0")
+        known = {"who", "frequency", "cost", "current_solution",
+                 "inadequacy", "willingness_to_pay"}
+        if answered is not None and not set(answered) <= known:
+            raise ValueError("answered contains unknown fields: "
+                             f"{sorted(set(answered) - known)}")
         self._check_session(venture,session_id)
         cur = self.op.db.execute(
             "INSERT INTO pain_records(venture,who,frequency,cost,"
@@ -152,6 +168,17 @@ class EntrepreneurEngine:
                                "frequency", "cost",
                                "willingness_to_pay")
                    if f not in answered]
+        # Presence in `answered` is necessary, not sufficient: a
+        # recorded blank string or a nonsensical negative value is
+        # still missing data, not pain evidence.
+        for f in ("who", "current_solution", "inadequacy"):
+            if f in answered and not str(r[f] or '').strip():
+                missing.append(f)
+        for f in ("frequency", "cost", "willingness_to_pay"):
+            v = r[f]
+            if f in answered and (v is None or not isinstance(
+                    v, (int, float)) or not math.isfinite(v) or v < 0):
+                missing.append(f)
         ok = not missing
         return {"pass": ok, "venture": venture,
                 "pain_score": round(r["frequency"] * r["cost"] *

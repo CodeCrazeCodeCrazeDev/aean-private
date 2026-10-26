@@ -172,17 +172,26 @@ class GoalEngine:
         self.op.db.commit()
         return {"goal": gid, "status": status}
 
-    def approve(self, gid: int) -> dict:
+    def approve(self, gid: int, operator_approved: bool = False) -> dict:
         """Evaluation -> approval gate: constitution + Goodhart.
         Cognition proposes; this gate disposes. The check IS the
-        evaluation — proposed goals are evaluated in place."""
+        evaluation — proposed goals are evaluated in place.
+
+        External goals cannot be approved on an empty constitution —
+        with no rules installed, the check is vacuous, not a review.
+        operator_approved is a real caller assertion, not a default."""
         g = self._get(gid)
         if g["status"] == "proposed":
             self._set_status(gid, "evaluated")
         flags = {"external": "external" in g["source"],
                  "proxy_only": "proxy_only" in g["source"],
                  "success_metric": g["success_metric"],
-                 "operator_approved": False}
+                 "operator_approved": operator_approved}
+        if flags["external"] and not self.op.db.execute(
+                "SELECT 1 FROM constitution LIMIT 1").fetchone():
+            raise PermissionError(
+                "external goal needs installed constitution rules "
+                "before approval — an empty check is not a review")
         cc = self.check_constitution(flags)
         if not cc["ok"]:
             raise PermissionError(

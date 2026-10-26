@@ -63,7 +63,7 @@ def main():
         cid=args.contract_id or engine.open_contract(args.question,args.decision,falsifiers=args.falsifiers,
                 allowed_sources=json.dumps(args.allow_domain),stop_rule=f'At most {policy.max_sources} sources, {policy.max_requests} HTTP requests or {policy.max_seconds} seconds; no paid services')
         # Invoking this command authorizes only public read access for this venture.
-        op.grant(vid,'tool:public_web',1,'local-cli-user')
+        op.grant(vid,'tool:public_web',1,'operator')
         providers=args.provider if args.provider is not None else [] if args.url else ['wikipedia','crossref']
         brief=engine.research_web(cid,queries=args.query,urls=args.url,providers=providers,policy=policy,refresh=args.refresh)
         directory=Path(args.output);directory.mkdir(parents=True,exist_ok=True)

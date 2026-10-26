@@ -358,16 +358,31 @@ class SelfImproveLoop:
                 f"(baseline={base}, min_delta={ec['min_delta']}, "
                 f"higher_is_better={ec['higher_is_better']})")
         # measured regression checks at canary stage too — a pass on
-        # the primary metric with unmeasured collateral is not a pass
+        # the primary metric with unmeasured OR FAILED collateral is
+        # not a pass: each required regression needs >= min_samples
+        # and a non-negative measured delta.
         required = set(json.loads(ec["regression_set"]))
-        measured = {r2["metric"] for r2 in self.op.db.execute(
-            "SELECT metric FROM canary_results WHERE candidate_id=?",
-            (candidate_id,))}
-        missing = required - measured
+        measured = {}
+        for r2 in self.op.db.execute(
+                "SELECT metric,value,n FROM canary_results WHERE "
+                "candidate_id=? ORDER BY id", (candidate_id,)):
+            measured[r2["metric"]] = r2   # latest row per metric
+        missing = required - set(measured)
         if missing:
             raise PermissionError(
                 f"canary missing regression measurements: "
                 f"{sorted(missing)}")
+        for metric in sorted(required):
+            row = measured[metric]
+            if row["n"] < ec["min_samples"]:
+                raise PermissionError(
+                    f"canary regression '{metric}' has n={row['n']} "
+                    f"< min_samples={ec['min_samples']}")
+            if row["value"] < 0:
+                raise PermissionError(
+                    f"canary regression '{metric}' measured "
+                    f"{row['value']} < 0 — promoting a regression "
+                    "is how self-improvement rots")
         self.op.db.execute(
             "UPDATE improvement_candidates SET status='promoted' "
             "WHERE id=?", (candidate_id,))

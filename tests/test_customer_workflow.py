@@ -151,7 +151,7 @@ def test_schema_composition_and_migration(first,tmp_path):
 
 def test_ownership_and_provenance_before_side_effects():
     op=Operator(':memory:');a=op.create_venture('a');b=op.create_venture('b');va=Venture(op,a);vb=Venture(op,b)
-    task=op.spawn_task(a,'local',budget_cap=1);op.grant(b,'tool:local',1,'fixture');called=[]
+    task=op.spawn_task(a,'local',budget_cap=1);op.grant(b,'tool:local',1,'operator');called=[]
     with pytest.raises(PermissionDenied): op.execute_tool(task,b,'worker','local',{},lambda _:called.append(1) or {'cost':0})
     assert not called
     exp=va.open_experiment('fixture','local');offer=va.add_offer('fixture',.5,time.time()+60)
@@ -167,14 +167,14 @@ def test_ownership_and_provenance_before_side_effects():
 
 @pytest.mark.parametrize('amount',[-1,float('nan'),float('inf')])
 def test_invalid_costs_rejected(amount):
-    op=Operator(':memory:');v=op.create_venture('fixture');t=op.spawn_task(v,'local',budget_cap=1);op.grant(v,'tool:local',1,'fixture');calls=[]
+    op=Operator(':memory:');v=op.create_venture('fixture');t=op.spawn_task(v,'local',budget_cap=1);op.grant(v,'tool:local',1,'operator');calls=[]
     with pytest.raises(ValueError): op.record_cost(t,amount)
     with pytest.raises(ValueError): op.execute_tool(t,v,'worker','local',{},lambda _:calls.append(1),est_cost=amount)
     assert not calls
 
 
 def test_actual_overrun_and_exception_receipts(tmp_path):
-    path=tmp_path/'cost.db';op=Operator(str(path));v=op.create_venture('fixture');op.grant(v,'tool:local',1,'fixture')
+    path=tmp_path/'cost.db';op=Operator(str(path));v=op.create_venture('fixture');op.grant(v,'tool:local',1,'operator')
     task=op.spawn_task(v,'local',budget_cap=1);calls=[]
     with pytest.raises(BudgetExceeded):op.execute_tool(task,v,'worker','local',{},lambda _:calls.append(1) or {'cost':2},est_cost=.1)
     op.db.close();op=Operator(str(path))
@@ -190,7 +190,7 @@ def test_actual_overrun_and_exception_receipts(tmp_path):
 
 
 def test_budget_reservation_across_connections(tmp_path):
-    path=tmp_path/'reserve.db';a=Operator(str(path));v=a.create_venture('fixture');a.grant(v,'tool:local',1,'fixture');t=a.spawn_task(v,'local',budget_cap=1);b=Operator(str(path));calls=[]
+    path=tmp_path/'reserve.db';a=Operator(str(path));v=a.create_venture('fixture');a.grant(v,'tool:local',1,'operator');t=a.spawn_task(v,'local',budget_cap=1);b=Operator(str(path));calls=[]
     def outer(_):
         with pytest.raises(BudgetExceeded): b.execute_tool(t,v,'worker','local',{},lambda _:calls.append(1) or {'cost':.5},est_cost=.5)
         return {'cost':.75}
@@ -216,7 +216,7 @@ def test_complete_customer_to_outcome_reopen(tmp_path):
     with pytest.raises(PermissionError): v.record_outcome(exp,'booking_rate',.2,time.time(),'fictional-fixture')
     v.lock_experiment(exp,by='fixture-operator')
     tid=op.db.execute('SELECT task_id FROM experiments WHERE id=?',(exp,)).fetchone()[0]
-    op.grant(vid,'tool:local-draft',1,'fixture-operator')
+    op.grant(vid,'tool:local-draft',1,'operator')
     op.execute_tool(tid,vid,'fixture-worker','local-draft',{},lambda _:dict(cost=.25,draft='fictional draft only'),est_cost=.25)
     out=v.record_outcome(exp,'booking_rate',.2,time.time(),'fictional-fixture')
     with pytest.raises(VerificationError):op.commit_report(out['report_id'])

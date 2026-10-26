@@ -231,10 +231,17 @@ class MemorySystem:
 
     # ---------------- temporal + retrieval ----------------
     def retrieve(self, query: str, domain: str | None = None,
-                 limit: int = 5) -> list[dict]:
+                 limit: int = 5, clearance: str = "internal") -> list[dict]:
         """Multi-dimensional: semantic overlap + recency + importance
         + confidence + failure boost. Stale memories marked, never
-        silently current."""
+        silently current.
+
+        clearance caps the access_class returned: an 'internal' caller
+        cannot be handed 'private' or 'sensitive' rows. Classification
+        is an authorization boundary, not a ranking signal."""
+        if clearance not in ACCESS:
+            raise ValueError(f"clearance must be in {ACCESS}")
+        ceiling = ACCESS.index(clearance)
         toks = set(query.lower().split())
         rows = self.op.db.execute(
             "SELECT * FROM memories WHERE epistemic NOT IN "
@@ -242,6 +249,10 @@ class MemorySystem:
         now = time.time()
         out = []
         for r in rows:
+            ac = r["access_class"] if r["access_class"] in ACCESS \
+                else "sensitive"
+            if ACCESS.index(ac) > ceiling:
+                continue
             text = set(r["content"].lower().split())
             sem = len(toks & text) / max(len(toks), 1)
             age_days = (now - r["created_at"]) / 86400

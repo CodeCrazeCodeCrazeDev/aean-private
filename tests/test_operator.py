@@ -2671,3 +2671,169 @@ def test_verifier_evolving_rubric(op):
     assert r["version"] == 2
     assert "fresh_source" in r["criteria"]
     assert "concise" in r["retired"]
+
+
+# ---------------- audit-regression: authority, ownership, budgets ----------------
+
+def test_strict_zero_budget_and_persistence(op, tmp_path):
+    vid = op.create_venture('v')
+    tid = op.spawn_task(vid, 't', budget_cap=0.0)
+    with pytest.raises(BudgetExceeded):
+        op.record_cost(tid, 5)
+    with pytest.raises(ValueError):
+        op.record_cost(tid, -3)
+    # NULL = uncapped
+    op.record_cost(op.spawn_task(vid, 't2'), 10)
+    # strict zero survives reopen (one-time migration must not clear it)
+    path = tmp_path / 'k.db'
+    o2 = Operator(str(path)); v = o2.create_venture('v')
+    t = o2.spawn_task(v, 't', budget_cap=0.0); o2.db.close()
+    o2 = Operator(str(path))
+    with pytest.raises(BudgetExceeded):
+        o2.record_cost(t, 1)
+
+
+def test_cross_venture_references_denied(op):
+    v1 = op.create_venture('a'); v2 = op.create_venture('b')
+    aid = op.store_artifact(v2, 'foreign', content='x')
+    with pytest.raises(PermissionDenied):
+        op.submit_report(v1, 'w', 'claim', 'observed', evidence=[aid])
+    with pytest.raises(PermissionDenied):
+        op.submit_report(v1, 'w', 'claim', 'observed', evidence=[999])
+    ta = op.spawn_task(v2, 'other')
+    with pytest.raises(PermissionDenied):
+        op.spawn_task(v1, 'dep', depends_on=[ta])
+    with pytest.raises(PermissionDenied):
+        op.spawn_task(v1, 'dep', parent_id=ta)
+
+
+def test_contradicted_inference_is_rejected_not_verified(op):
+    op.register_agent('ver')
+    rid = op.submit_report(1, 'a', 'claim', 'inferred')
+    op.verify_report(rid, 'ver', 'contradicted')
+    assert op.db.execute('SELECT status FROM reports WHERE id=?',
+                         (rid,)).fetchone()['status'] == 'rejected'
+
+
+def test_grant_requires_real_principal(op):
+    with pytest.raises(PermissionDenied):
+        op.grant(1, 'tool:x', 1, 'nobody')
+    op.grant(1, 'tool:x', 1, 'operator')
+    op.register_agent('bot')
+    op.grant(1, 'tool:y', 1, 'bot')
+
+
+def test_controls_spend_refund_validation(op):
+    from ops.controls import Controls
+    c = Controls(op)
+    with pytest.raises(ValueError):
+        c.set_cap('s', -1, 100)
+    c.set_cap('s', 100, 500)
+    with pytest.raises(ValueError):
+        c.spend('s', -50, '2026-10')          # negative spend = laundering
+    c.spend('s', 100, '2026-10')
+    r = c.refund('s', 40, '2026-10')
+    assert r['month_total'] == 60
+    with pytest.raises(ValueError):
+        c.refund('s', -1, '2026-10')
+
+
+def test_attacks_schema_composes_both_orders(op):
+    from ops.research import ResearchEngine
+    from ops.adversary import AdversarialFabric
+    # research first — its NOT NULL hypothesis_id used to break
+    # adversary inserts against the shared table
+    re = ResearchEngine(op, 1)
+    hid = re.add_hypothesis(re.open_contract('q', 'd'), 'h')
+    re.generate_attacks(hid)
+    af = AdversarialFabric(op)
+    af.register_hidden_attack('adv_logical', 't', 'm')
+    assert af.visible_attacks() == []
+    op.db.execute("INSERT INTO attacks(adversary_id,target,method,"
+                  "hidden,created_at) VALUES(1,'t','m',0,0)")
+    op.db.commit()
+    assert len(af.visible_attacks()) == 1
+    assert len(re.attack_board(hid)) >= 3   # research rows intact
+
+
+def test_memory_retrieve_respects_clearance(op):
+    from ops.memory import MemorySystem
+    m = MemorySystem(op)
+    m.admit('public fact about plumbers', access_class='public')
+    m.admit('private customer phone number', access_class='private')
+    internal = m.retrieve('plumber phone', clearance='internal')
+    assert all(r['access_class'] != 'private' for r in internal)
+    priv = m.retrieve('plumber phone', clearance='private')
+    assert any(r['access_class'] == 'private' for r in priv)
+    with pytest.raises(ValueError):
+        m.retrieve('x', clearance='bogus')
+
+
+def test_pain_gate_rejects_blank_and_negative_values(op):
+    from ops.entrepreneur import EntrepreneurEngine
+    ee = EntrepreneurEngine(op)
+    with pytest.raises(ValueError):
+        ee.record_pain('v', 'who', -1, 5, 'vm', 'bad', 10)
+    rid = ee.record_pain('v', ' ', 5, 5, 'vm', 'bad', 10)
+    assert not ee.pain_gate('v', rid)['pass']
+    rid2 = ee.record_pain('v', 'owner', 5, 5, 'vm', 'bad', 10)
+    assert ee.pain_gate('v', rid2)['pass']
+
+
+def test_external_goal_needs_constitution(op):
+    from ops.goals import GoalEngine
+    g = GoalEngine(op)
+    gid = g.propose('ext objective', external=True)
+    with pytest.raises(PermissionError, match='constitution'):
+        g.approve(gid)
+    g.add_rule('needs_operator', 'needs_operator', '')
+    with pytest.raises(PermissionError):
+        g.approve(gid)                     # still no operator sign-off
+    assert g.approve(gid, operator_approved=True)['status'] == 'approved'
+
+
+def test_canary_regression_needs_samples_and_safe_values(op):
+    from ops.self_improve import SelfImproveLoop
+    sil = SelfImproveLoop(op, 1)
+    gap = sil.record_capability('cap', .5, .8)
+    cid = sil.propose(gap, 'fix', cost=0, risk=0, expected_gain=.1)
+    sil.lock_eval_contract(cid, 'cap', 'cap', baseline=.5, min_delta=.1,
+                           min_samples=5, regression_set=['reg'])
+    op.db.execute("UPDATE improvement_candidates SET status='canary' "
+                  "WHERE id=?", (cid,)); op.db.commit()
+    sil.record_canary(cid, 'cap', .7, n=10)
+    sil.record_canary(cid, 'reg', 0.1, n=2)    # below min_samples
+    with pytest.raises(PermissionError, match='min_samples'):
+        sil.promote(cid)
+    sil.record_canary(cid, 'reg', -.05, n=10)  # actual regression
+    with pytest.raises(PermissionError, match='regression'):
+        sil.promote(cid)
+    sil.record_canary(cid, 'reg', .02, n=10)   # safe value, enough n
+    sil.promote(cid)
+    assert op.db.execute('SELECT status FROM improvement_candidates '
+                         'WHERE id=?', (cid,)).fetchone()['status'] == 'promoted'
+
+
+def test_hive_completion_enforces_dependencies(op):
+    from ops.hive import Hive
+    h = Hive(op, 1)
+    a = h.add_task('acquire')
+    b = h.add_task('index', depends_on=[a])
+    with pytest.raises(PermissionError, match='dependencies'):
+        h.complete_task(b)
+    h.complete_task(a)
+    h.complete_task(b)
+
+
+def test_research_system_brief_and_stage_enforcement(op):
+    """Coordinator audit: brief() must not AttributeError, and the
+    stage DAG must refuse challenge before index is complete."""
+    from ops.research_system import ResearchSystem
+    op.db.execute('DELETE FROM ventures'); op.db.commit()
+    vid = op.create_venture('solo')
+    rs = ResearchSystem(op, vid)
+    jid = rs.open('q?', 'd', metric='m', unknowns=['u'],
+                  falsifiers=['f'])
+    assert rs.brief(jid)['status'] == 'planned'
+    with pytest.raises(Exception, match='dependencies'):
+        rs.audit(jid)

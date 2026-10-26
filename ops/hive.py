@@ -248,6 +248,21 @@ class Hive:
 
     def complete_task(self, task_id: int, result: str = "",
                       cost: float = 0.0) -> None:
+        """A task completes only when its dependencies are done —
+        'ready' is a rule enforced here, not just a query filter."""
+        row = self.op.db.execute(
+            "SELECT depends,status FROM hive_tasks WHERE id=?",
+            (task_id,)).fetchone()
+        if row is None:
+            raise ValueError(f"task {task_id} does not exist")
+        done = {r["id"] for r in self.op.db.execute(
+            "SELECT id FROM hive_tasks WHERE status='done'")}
+        pending = set(json.loads(row["depends"])) - done
+        if pending:
+            raise PermissionError(
+                f"task {task_id} has unfinished dependencies "
+                f"{sorted(pending)} — completing it early would "
+                "leak downstream work past its prerequisites")
         self.op.db.execute(
             "UPDATE hive_tasks SET status='done', result=?, cost=? "
             "WHERE id=?", (result, cost, task_id))

@@ -53,7 +53,7 @@ def main():
                 'Select one independently testable improvement hypothesis',
                 falsifiers='Public claims may fail independent evaluation; mechanisms may be wrong',
                 stop_rule='Bounded public reads; zero new spending; experiments require operator review')
-            op.grant(vid,'tool:public_web',1,'local-cli-user')
+            op.grant(vid,'tool:public_web',1,'operator')
             dossier=observer.observe(cid,a.kind,a.target,urls=a.url,queries=a.query,providers=a.provider,policy=policy,refresh=a.refresh)
             tid=dossier['target_id']
         else:

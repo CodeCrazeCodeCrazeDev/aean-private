@@ -40,7 +40,7 @@ def client(*,domains=(),bad=None):
 def setup(tmp_path=None):
     op=Operator(str(tmp_path/'observe.db') if tmp_path else ':memory:');vid=op.create_venture('fixture')
     r=ResearchEngine(op,vid);cid=r.open_contract('Study fictional model','Choose a measurement',falsifiers='no improvement')
-    op.grant(vid,'tool:public_web',1,'fixture')
+    op.grant(vid,'tool:public_web',1,'operator')
     c,calls,now=client();o=r.observer();d=o.observe(cid,'model','fixture/model',queries=[],providers=[],policy=c.policy,client=c)
     return op,vid,r,cid,o,d
 
