@@ -9,6 +9,7 @@ from .kernel import Operator
 from .memory import MemorySystem
 from .entrepreneur import EntrepreneurEngine
 from .domain_schema import venture_id
+from .controls import Controls
 from .intake import (consent_command, extract_numbers, normalized, parse_answer,
                      scale01, weekly_frequency, monthly_amount)
 
@@ -72,15 +73,20 @@ def delete_session(op, session_id):
 
 
 def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
-                  default_currency='USD', review=False):
+                  default_currency='USD', review=False, contact_consent=False):
     """Programmatic callers retain per-answer confirmation; CLI enables final review.
 
     Pass an Operator and session ID to resume the same local venture. All answers
     remain reported claims. USD is an explicit configurable context, never an FX rate.
+
+    contact_consent: the operator asserts the person agreed to be interviewed.
+    Required to start a session — contacting someone without consent is a
+    compliance violation, not a lead (same rule as revenue.lead). A resumed
+    session was already consented at creation.
     """
     own = op is None
     op = op or Operator(os.path.join(tempfile.mkdtemp(),'interview.db'))
-    mem=MemorySystem(op); ee=EntrepreneurEngine(op)
+    mem=MemorySystem(op); ee=EntrepreneurEngine(op); controls=Controls(op)
     op.db.execute('PRAGMA secure_delete=ON')
     op.db.executescript(SCHEMA)
     if 'eligible' not in {r['name'] for r in op.db.execute('PRAGMA table_info(interview_sessions)')}:
@@ -91,6 +97,15 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     old=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
     if old and old['venture_id']!=vid: raise PermissionError('session belongs to another venture')
     if old and old['status']=='deleted': raise PermissionError('session has been deleted')
+    if controls.is_paused(venture):
+        raise PermissionError(f'venture {venture} is auto-paused by a failure '
+                              'monitor — resolve it before contacting customers')
+    if not old and not contact_consent:
+        raise PermissionError('contact consent required — the operator must '
+                              'assert the person agreed to be interviewed')
+    controls.require('external_message',f'interview:{session_id}',approved=True)
+    controls.customer_event(venture,'interview',
+                            f'session {session_id} {"resumed" if old else "started"}')
     if not old:
         with op.db:
             op.db.execute('INSERT INTO interview_sessions(id,venture_id,status,created_at,updated_at) VALUES(?,?,?,?,?)',
@@ -109,7 +124,19 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         except (EOFError,KeyboardInterrupt): raise InterviewStopped()
         command=consent_command(answer)
         if command: raise InterviewStopped(purge=command=='delete')
-        return answer
+        # Customer text is untrusted: scan before it can enter memory.
+        # The answer is still stored verbatim as a reported claim —
+        # quarantine semantics mean it can never be parsed into
+        # instructions or beliefs, and a flag goes to the review queue.
+        scan=controls.scan_untrusted(answer,f'customer:{session_id}')
+        if not scan['safe']:
+            controls.customer_event(
+                venture,'injection_attempt',
+                f'field={key} tier={scan["tier"]} score={scan["score"]}',
+                requires_review=True)
+            print(f'  [flagged: instruction-like content '
+                  f'({scan["tier"]}) — stored as reported, queued for review]')
+        return answer,scan
 
     def save(key,answer,field):
         previous=op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND field=?',(session_id,key)).fetchone()
@@ -126,16 +153,16 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
             op.db.execute("UPDATE interview_sessions SET status='draft',updated_at=? WHERE id=?",(time.time(),session_id))
 
     def collect(key,question):
-        answer=ask(key,question)
+        answer,scan=ask(key,question)
         field=parse_answer(key,answer,default_currency)
         for attempt in range(3):
             if field['status'] in ('ambiguous','invalid'):
-                answer=ask(key+'_retry',field.get('reason','Please clarify')+'. Restate the answer or say skip.')
+                answer,scan=ask(key+'_retry',field.get('reason','Please clarify')+'. Restate the answer or say skip.')
                 field=parse_answer(key,answer,default_currency,previous=field)
                 continue
             if key in ('frequency','cost','wtp') and field.get('value') is not None and field['status']!='zero':
                 print('  [parsed:',json.dumps(field,ensure_ascii=False),'— yes, no, or correct: ...]')
-                confirmation=ask(key+'_confirm','Is that quantity, currency and period correct?')
+                confirmation,scan=ask(key+'_confirm','Is that quantity, currency and period correct?')
                 low=normalized(confirmation)
                 if low.startswith(('correct:','no:')):
                     answer=confirmation.split(':',1)[1].strip()
@@ -145,11 +172,11 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                         break
                     continue
                 if low in ('no','n') or low.startswith('no,'):
-                    answer=ask(key+'_retry','Restate the correct answer, including units/currency, or skip.')
+                    answer,scan=ask(key+'_retry','Restate the correct answer, including units/currency, or skip.')
                     field=parse_answer(key,answer,default_currency,previous=field)
                     continue
                 if not (low in ('yes','y','ok','okay','correct') or low.startswith(('yes,','yes.','yes '))):
-                    answer=ask(key+'_retry','Please state the intended value explicitly, or skip.')
+                    answer,scan=ask(key+'_retry','Please state the intended value explicitly, or skip.')
                     field=parse_answer(key,answer,default_currency,previous=field)
                     continue
                 # A confirmation may explicitly correct WTP to zero.
@@ -158,6 +185,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
             break
         else:
             field=dict(field,status='ambiguous',value=None,reason='clarification limit reached')
+        if not scan['safe']: field['injection_scan']=scan['tier']
         if field['status']=='zero': print('  [signal: explicit zero — answered, not missing]')
         if field['status']=='refused': print('  [signal: refusal — missing, not zero]')
         save(key,answer,field)
@@ -172,7 +200,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
             for attempt in range(5):
                 print('\nREVIEW — reported answers, not independently verified:')
                 print(json.dumps(session_summary(op,session_id)['fields'],indent=2,ensure_ascii=False))
-                answer=ask('review',"Confirm this summary with yes; use 'correct: field=answer', stop, or delete.")
+                answer,_=ask('review',"Confirm this summary with yes; use 'correct: field=answer', stop, or delete.")
                 if normalized(answer) in ('yes','y','confirm','confirmed'): break
                 if normalized(answer).startswith('correct:') and '=' in answer:
                     key,value=answer.split(':',1)[1].split('=',1); key=key.strip()

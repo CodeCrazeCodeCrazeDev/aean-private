@@ -86,6 +86,7 @@ def main():
     parser.add_argument('--session',help='session ID to resume, review or delete')
     parser.add_argument('--venture',default='reply-time')
     parser.add_argument('--currency',default='USD',help='explicit default currency for unlabelled money (default USD)')
+    parser.add_argument('--consented',action='store_true',help='assert the person agreed to be interviewed; required for live sessions')
     args=parser.parse_args()
     if (args.show_session or args.delete_session) and not (args.db and args.session):
         parser.error('--show-session and --delete-session require --db and --session')
@@ -113,8 +114,13 @@ def main():
             answer=_file_answers(args.answers)
         else:
             answer=lambda key,question: input('YOU> ')
-        run_interview(answer,op=op,venture=args.venture,session_id=args.session,
-                      default_currency=args.currency,review=True)
+        consent=args.consented or bool(args.persona)  # personas are fictional
+        try:
+            run_interview(answer,op=op,venture=args.venture,session_id=args.session,
+                          default_currency=args.currency,review=True,
+                          contact_consent=consent)
+        except PermissionError as e:
+            parser.exit(2,f'refused: {e}\n(pass --consented once the person has agreed)')
     finally:
         if op is not None: op.db.close()
 

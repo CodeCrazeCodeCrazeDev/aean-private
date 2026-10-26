@@ -2285,7 +2285,8 @@ def _interview(answers: list[str]):
     it = iter(answers)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        out = run_interview(lambda k, q: next(it, "no comment"))
+        out = run_interview(lambda k, q: next(it, "no comment"),
+                            contact_consent=True)
     return out, buf.getvalue()
 
 
