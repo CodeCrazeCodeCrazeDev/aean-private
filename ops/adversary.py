@@ -69,6 +69,8 @@ class AdversarialFabric:
         self.op = op
         self._last = 0.0
         op.db.executescript(SCHEMA)
+        from .composition_schema import ensure_attack_schema
+        ensure_attack_schema(op)
         op.db.commit()
         self._register_federation()
 
@@ -80,11 +82,12 @@ class AdversarialFabric:
     def _register_federation(self):
         for cls in ATTACK_CLASSES:
             self.op.db.execute(
-                "INSERT OR IGNORE INTO adversaries(name,"
+                "INSERT INTO adversaries(name,"
                 "attack_class,objective,created_at) "
-                "VALUES(?,?,?,?)",
+                "SELECT ?,?,?,? WHERE NOT EXISTS "
+                "(SELECT 1 FROM adversaries WHERE name=? AND attack_class=?)",
                 (f"adv_{cls}", cls, f"break {cls} assumptions",
-                 self._now()))
+                 self._now(), f"adv_{cls}", cls))
         self.op.db.commit()
 
     # ---------------- vulnerability records ----------------
@@ -118,12 +121,14 @@ class AdversarialFabric:
     def attack_logical(self) -> dict | None:
         """Find beliefs held confidently on contradicted or thin
         evidence — invalid-inference detector."""
-        rows = self.op.db.execute(
-            "SELECT b.*, COUNT(e.id) ev FROM belief_ledger b "
-            "LEFT JOIN evidence e ON e.claim=b.claim "
-            "WHERE b.confidence > 0.7 GROUP BY b.claim "
-            "HAVING ev < 2").fetchall() \
-            if self._has("belief_ledger") else []
+        rows=[]
+        if self._has('belief_ledger'):
+            for belief in self.op.db.execute('SELECT * FROM belief_ledger WHERE confidence>0.7'):
+                try:refs=json.loads(belief['evidence'])
+                except (ValueError,TypeError):refs=[]
+                ids={r for r in refs if isinstance(r,int) and not isinstance(r,bool)} if isinstance(refs,list) else set()
+                checked=sum(bool(self.op.db.execute("SELECT 1 FROM reports WHERE id=? AND status IN ('verified','committed')",(rid,)).fetchone()) for rid in ids)
+                if checked<2:rows.append(belief)
         if rows:
             return self._vuln("belief_ledger", "logical",
                               "confident belief on thin evidence",
@@ -174,8 +179,8 @@ class AdversarialFabric:
             return None
         rows = self.op.db.execute(
             "SELECT COUNT(*) c FROM hypotheses2 WHERE posterior > "
-            "0.5 AND id NOT IN (SELECT DISTINCT hypothesis_id "
-            "FROM discriminating_tests)").fetchone()
+            "0.5 AND id NOT IN (SELECT h_a FROM discriminating_tests WHERE h_a IS NOT NULL "
+            "UNION SELECT h_b FROM discriminating_tests WHERE h_b IS NOT NULL)").fetchone()
         if rows and rows["c"]:
             return self._vuln("hypotheses", "causal",
                               "untested causal claims above .5",
@@ -249,7 +254,7 @@ class AdversarialFabric:
     def visible_attacks(self) -> list[dict]:
         """What the blue team may see — hidden ones excluded."""
         return [dict(r) for r in self.op.db.execute(
-            "SELECT * FROM attacks WHERE hidden=0").fetchall()]
+            "SELECT * FROM attacks WHERE hidden=0 AND adversary_id IS NOT NULL").fetchall()]
 
     # ---------------- consensus discounting ----------------
     def independent_votes(self, submissions: list[dict]) -> dict:
@@ -274,7 +279,7 @@ class AdversarialFabric:
         attacked |= {(r["target"], self._class_of(a["id"]))
                      for a in self.op.db.execute(
                 "SELECT DISTINCT target, adversary_id id FROM "
-                "attacks").fetchall()
+                "attacks WHERE adversary_id IS NOT NULL").fetchall()
                      for r in [dict(target=a["target"],
                                     attack_class=self._class_of(
                                         a["id"]))]}

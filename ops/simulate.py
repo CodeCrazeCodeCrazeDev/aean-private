@@ -62,7 +62,7 @@ SCENARIOS = {
     "adv_tom":     ({"tom_competitors": 2}, {}),   # adaptive rivals
     "adv_citizens": ({"citizen_population": 24}, {}),  # agent demand
 }
-LABELS = {"base": "historical", "stress_cash": "synthetic",
+LABELS = {"base": "synthetic", "stress_cash": "synthetic",
           "stress_regime": "synthetic", "adv_tom": "adversarial",
           "adv_citizens": "adversarial"}
 

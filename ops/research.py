@@ -61,6 +61,8 @@ class ResearchEngine:
     def __init__(self, op, venture_id: int):
         self.op, self.vid = op, venture_id
         op.db.executescript(RESEARCH_SCHEMA)
+        from .composition_schema import ensure_attack_schema
+        ensure_attack_schema(op)
         # migrations for contracts/hypotheses created before the
         # research-OS extension
         for table, col, ddl in (

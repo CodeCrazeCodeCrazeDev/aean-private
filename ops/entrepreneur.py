@@ -329,15 +329,9 @@ class EntrepreneurEngine:
             v["allocated"] = round(take, 3)
             remaining -= take
             alloc.append(v["name"])
-        self.op.db.execute(
-            "INSERT INTO capital_alloc(venture,allocated,"
-            "expected_value,confidence,optionality,rank_score,"
-            "created_at) VALUES(?,?,?,?,?,?,?)",
-            (ventures[0]["name"], ventures[0]["allocated"],
-             ventures[0]["expected_value"],
-             ventures[0]["confidence"],
-             ventures[0]["optionality"], ventures[0]["rank"],
-             self._now()))
+        self.op.db.executemany(
+            "INSERT INTO capital_alloc(venture,allocated,expected_value,confidence,optionality,rank_score,created_at) VALUES(?,?,?,?,?,?,?)",
+            [(v['name'],v['allocated'],v.get('expected_value',0),v.get('confidence',.5),v.get('optionality',0),v['rank'],self._now()) for v in ventures])
         self.op.db.commit()
         return {"allocations": [{"venture": v["name"],
                                  "allocated": v["allocated"],
@@ -360,7 +354,8 @@ class EntrepreneurEngine:
             "SELECT * FROM unit_economics WHERE venture=? ORDER BY "
             "created_at DESC LIMIT 1", (venture,)).fetchone()
         out["unit_econ"] = dict(ue) if ue else "not yet measured"
-        out["action"] = "build" if ue and json.loads(
+        healthy_base=bool(ue and ue['margin']>0 and ue['ltv']>3*ue['cac'] and ue['payback_months']<12)
+        out["action"] = "build" if healthy_base and json.loads(
             ue["stress_results"]) and not any(
                 not v["survives"] for v in
                 json.loads(ue["stress_results"]).values()) \

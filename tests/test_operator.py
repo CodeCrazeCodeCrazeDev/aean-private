@@ -1812,7 +1812,9 @@ def test_sce_stress_separate_from_base(op):
     stress = sce.compare({"rules": _rules_pol}, seed=1,
                          scenario="stress_cash", runs=2)
     # labels stay separate — stress never launders into base
-    assert base["rules"]["label"] == "historical"
+    assert base["rules"]["label"] == "synthetic"
+    assert base["rules"]["scenario"] == "base"
+    assert stress["rules"]["scenario"] == "stress_cash"
     assert stress["rules"]["label"] == "synthetic"
     # halved cash can only hurt or tie
     assert stress["rules"]["p_survive"] <= base["rules"]["p_survive"] + 0.34

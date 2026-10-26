@@ -402,7 +402,7 @@ class SelfImproveLoop:
                     "status='open'"),
                 "unresolved_attacks": n(
                     "SELECT COUNT(*) AS n FROM attacks WHERE "
-                    "status='unresolved'")}
+                    "status='unresolved' AND hypothesis_id IS NOT NULL")}
 
     def improvement_policy(self) -> dict:
         """Meta-improvement: which kinds of candidates promote vs
