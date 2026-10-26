@@ -1351,3 +1351,21 @@ def test_review_blocks_stale_premises():
     r = ws.review_experiment(prop["id"], "op", approve=True,
                              approved_budget=5.0, acknowledge_stale=True)
     assert r["stale_premise"] is True
+
+
+def test_edgar_corpus_episodes_still_validate():
+    """Schema-drift guard: the production-written EDGAR corpus must
+    pass today's episode validator. If worldstate/history/validator
+    drift apart, this fails before a rerun silently trains on a
+    world that no longer exists."""
+    import json, os
+    from env.history import validate_episode
+    path = 'data/edgar_corpus.jsonl'
+    assert os.path.exists(path), 'corpus missing — replay is unverifiable'
+    bad = []
+    for ln in open(path, encoding='utf-8'):
+        rec = json.loads(ln)
+        errs = validate_episode(rec)
+        if errs:
+            bad.append((rec.get('ticker'), errs[:2]))
+    assert not bad, bad[:3]
