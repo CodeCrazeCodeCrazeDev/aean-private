@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS hive_tasks(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL,
   depends TEXT DEFAULT '[]', required_caps TEXT DEFAULT '[]',
   agent_id INTEGER, status TEXT DEFAULT 'open',
-  result TEXT, cost REAL DEFAULT 0, created_at REAL);
+  result TEXT, cost REAL DEFAULT 0, created_at REAL,
+  assigned_at REAL, stall_count INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS hive_submissions(
   id INTEGER PRIMARY KEY, task_id INTEGER, agent_id INTEGER,
   answer TEXT, consulted INTEGER DEFAULT 0, created_at REAL);
@@ -85,6 +86,7 @@ class Hive:
         self.op = op
         self.venture_id = venture_id
         op.db.executescript(SCHEMA)
+        self._ensure_liveness_cols()
         op.db.commit()
 
     # ---------------- lifecycle + tokens ----------------
@@ -205,6 +207,16 @@ class Hive:
             "ORDER BY version", (domain, key)).fetchall()]
 
     # ---------------- task DAG ----------------
+    def _ensure_liveness_cols(self):
+        cols={r['name'] for r in self.op.db.execute(
+            'PRAGMA table_info(hive_tasks)')}
+        for col,typ in (('assigned_at','REAL'),('stall_count',
+                        'INTEGER DEFAULT 0')):
+            if col not in cols:
+                self.op.db.execute(
+                    f'ALTER TABLE hive_tasks ADD COLUMN {col} {typ}')
+        self.op.db.commit()
+
     def add_task(self, name: str, depends_on: list[int] | None = None,
                  required_caps: list | None = None) -> int:
         cur = self.op.db.execute(
@@ -242,8 +254,9 @@ class Hive:
                 f"agent {agent_id} lacks required capabilities "
                 f"{sorted(missing)} — routing is capability-aware")
         self.op.db.execute(
-            "UPDATE hive_tasks SET agent_id=?, status='assigned' "
-            "WHERE id=?", (agent_id, task_id))
+            "UPDATE hive_tasks SET agent_id=?, status='assigned', "
+            "assigned_at=? WHERE id=?",
+            (agent_id, time.time(), task_id))
         self.op.db.commit()
 
     def complete_task(self, task_id: int, result: str = "",
@@ -267,6 +280,48 @@ class Hive:
             "UPDATE hive_tasks SET status='done', result=?, cost=? "
             "WHERE id=?", (result, cost, task_id))
         self.op.db.commit()
+
+    MAX_STALLS = 3
+
+    def reclaim_stale(self, max_age_seconds: float,
+                      now: float | None = None) -> list[int]:
+        """Liveness: an assigned task that outlives its deadline goes
+        back to 'open' and its stall count rises. After MAX_STALLS it
+        fails — dependents surface as 'blocked', not silently pending
+        forever. The task graph can idle; it must not wedge."""
+        self._ensure_liveness_cols()
+        now = time.time() if now is None else now
+        reclaimed = []
+        rows = self.op.db.execute(
+            "SELECT id,stall_count,assigned_at FROM hive_tasks "
+            "WHERE status='assigned' AND assigned_at<?",
+            (now - max_age_seconds,)).fetchall()
+        for r in rows:
+            if r["stall_count"] + 1 >= self.MAX_STALLS:
+                new_status, agent = 'failed', None
+            else:
+                new_status, agent = 'open', None
+            self.op.db.execute(
+                "UPDATE hive_tasks SET status=?, agent_id=?, "
+                "stall_count=stall_count+1 WHERE id=?",
+                (new_status, agent, r["id"]))
+            reclaimed.append(r["id"])
+        if reclaimed:
+            self.op.db.commit()
+        return reclaimed
+
+    def blocked_tasks(self) -> list[dict]:
+        """Tasks whose dependencies failed — visible, not silent."""
+        failed = {r["id"] for r in self.op.db.execute(
+            "SELECT id FROM hive_tasks WHERE status='failed'")}
+        out = []
+        for r in self.op.db.execute(
+                "SELECT * FROM hive_tasks WHERE status IN ('open','assigned')"):
+            deps = set(json.loads(r["depends"]))
+            if deps & failed:
+                d = dict(r); d["blocked_by"] = sorted(deps & failed)
+                out.append(d)
+        return out
 
     # ---------------- red/blue + referee ----------------
     def contest(self, task_id: int) -> dict:

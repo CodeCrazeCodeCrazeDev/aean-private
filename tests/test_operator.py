@@ -2837,3 +2837,34 @@ def test_research_system_brief_and_stage_enforcement(op):
     assert rs.brief(jid)['status'] == 'planned'
     with pytest.raises(Exception, match='dependencies'):
         rs.audit(jid)
+
+
+def test_hive_reclaims_stalled_tasks(op):
+    """A claimed-but-never-completed task must not wedge dependents:
+    it reopens after its deadline, fails after MAX_STALLS, and blocked
+    dependents surface visibly."""
+    import time as _t
+    from ops.hive import Hive
+    h = Hive(op, 1)
+    aid = h.spawn('worker', [], token={})
+    t = h.add_task('stall me')
+    h.assign(t, aid)
+    # not stale yet
+    assert h.reclaim_stale(60, now=_t.time()) == []
+    # stale -> back to open, stall_count=1
+    later = _t.time() + 120
+    assert h.reclaim_stale(60, now=later) == [t]
+    row = op.db.execute('SELECT status,stall_count,agent_id FROM '
+                        'hive_tasks WHERE id=?', (t,)).fetchone()
+    assert row['status'] == 'open' and row['stall_count'] == 1
+    # reassign and stall twice more -> failed
+    h.assign(t, aid)
+    h.reclaim_stale(60, now=later + 120)
+    h.assign(t, aid)
+    h.reclaim_stale(60, now=later + 240)
+    assert op.db.execute('SELECT status FROM hive_tasks WHERE id=?',
+                         (t,)).fetchone()['status'] == 'failed'
+    # dependent surfaces as blocked, not silently pending
+    dep = h.add_task('downstream', depends_on=[t])
+    blocked = h.blocked_tasks()
+    assert any(b['id'] == dep and t in b['blocked_by'] for b in blocked)
