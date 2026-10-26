@@ -238,7 +238,8 @@ class VentureWorkspace:
                             basis="draft")
 
     def review_experiment(self, proposal_id: str, reviewer: str,
-                          approve: bool, approved_budget: float = 0.0) -> dict:
+                          approve: bool, approved_budget: float = 0.0,
+                          acknowledge_stale: bool = False) -> dict:
         proposal = self._find(proposal_id, "proposal")
         if (not reviewer or not isinstance(approve, bool)
                 or approved_budget < 0 or approved_budget > proposal["cost_cap"]
@@ -246,8 +247,25 @@ class VentureWorkspace:
                 or any(e["kind"] == "review" and e["proposal_id"] == proposal_id
                        for e in self.events)):
             raise ValueError("review requires an operator and a valid budget")
-        return self._append("review", proposal_id=proposal_id, reviewer=reviewer,
-                            approved=approve, approved_budget=approved_budget,
+        # premise staleness: evidence corrected AFTER the proposal was
+        # drafted means the operator would be approving a premise the
+        # system already knows is wrong — surface it, don't hide it.
+        stale = [c["id"] for eid in proposal["evidence_ids"]
+                 for c in self.events
+                 if c["kind"] == "correction"
+                 and c["evidence_id"] == eid
+                 and c["created_at"] > proposal["created_at"]]
+        if stale and not acknowledge_stale:
+            raise PermissionError(
+                f"proposal {proposal_id} is stale: {len(stale)} premise "
+                f"evidence item(s) corrected after drafting "
+                f"({stale}) — re-read the brief and pass "
+                "acknowledge_stale=True only if the correction "
+                "doesn't change the decision")
+        return self._append("review", proposal_id=proposal_id,
+                            reviewer=reviewer, approved=approve,
+                            approved_budget=approved_budget,
+                            stale_premise=bool(stale),
                             basis="operator_input")
 
     def record_result(self, proposal_id: str, metric_value: float,

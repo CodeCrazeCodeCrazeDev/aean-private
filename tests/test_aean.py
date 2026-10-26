@@ -1326,3 +1326,28 @@ def test_workspace_correction_supersedes_not_rewrites():
     assert ws.events[1]["claim"] == "owners lose 30% of calls"
     for req in (0.5,):
         pass
+
+
+def test_review_blocks_stale_premises():
+    import os, tempfile
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "e.jsonl"),
+                          "v", "generic")
+    ev = ws.add_evidence("owners lose 30% of calls", "call-1",
+                         "2024-01-01", "2024-01-02", "reported_by_source")
+    prop = ws.draft_experiment("h", "m", 0.5, 10.0, "stop",
+                               ["wait"], [ev["id"]],
+                               what_would_change="x", failure_modes=["f"],
+                               permissions_needed=[])
+    # correction lands AFTER the draft -> premise is stale
+    ws.correct_evidence(ev["id"], "was 3%", "owners lose 3% of calls")
+    try:
+        ws.review_experiment(prop["id"], "op", approve=True,
+                             approved_budget=5.0)
+        raise AssertionError("stale premise approved silently")
+    except PermissionError:
+        pass
+    # explicit acknowledgment is the only override
+    r = ws.review_experiment(prop["id"], "op", approve=True,
+                             approved_budget=5.0, acknowledge_stale=True)
+    assert r["stale_premise"] is True
