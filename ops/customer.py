@@ -52,11 +52,16 @@ def delete_session(op, session_id):
     """
     row=session_summary(op,session_id)['session']
     with op.db:
+        from .field_trial import delete_session_trials
+        delete_session_trials(op,session_id)
+        from .commercial import delete_session_commercial
+        delete_session_commercial(op,session_id)
         mids=[r[0] for r in op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=?',(session_id,)) if r[0] is not None]
         # Remove registered derived summaries as well as the original answers.
         descendants=set(mids)
         while True:
             more={r['src'] for r in op.db.execute("SELECT src,dst FROM memory_links WHERE rel IN ('generalizes','derived_from','depends_on')") if r['dst'] in descendants}
+            more.update(r['dst'] for r in op.db.execute("SELECT src,dst FROM memory_links WHERE rel='resolved_by'") if r['src'] in descendants)
             if more <= descendants: break
             descendants.update(more)
         mids=list(descendants)
@@ -86,7 +91,8 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     """
     own = op is None
     op = op or Operator(os.path.join(tempfile.mkdtemp(),'interview.db'))
-    mem=MemorySystem(op); ee=EntrepreneurEngine(op); controls=Controls(op)
+    vid=venture_id(op,venture)
+    mem=MemorySystem(op, venture_id=vid); ee=EntrepreneurEngine(op); controls=Controls(op)
     op.db.execute('PRAGMA secure_delete=ON')
     op.db.executescript(SCHEMA)
     if 'eligible' not in {r['name'] for r in op.db.execute('PRAGMA table_info(interview_sessions)')}:

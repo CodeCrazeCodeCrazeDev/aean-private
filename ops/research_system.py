@@ -59,7 +59,7 @@ class ResearchSystem:
         from .self_improve import SelfImproveLoop
         from .hive import Hive
         from .research import ResearchEngine
-        self.perception=PerceptionFabric(op);self.memory=MemorySystem(op)
+        self.perception=PerceptionFabric(op);self.memory=MemorySystem(op,venture_id=self.vid)
         self.hypotheses=HypothesisEngine(op);self.discovery=DiscoveryEngine(op)
         self.entrepreneur=EntrepreneurEngine(op);self.simulation=SimulationEngine(op)
         self.goals=GoalEngine(op);self.self_model=SelfModel(op)
@@ -214,24 +214,9 @@ class ResearchSystem:
         return payload
 
     def assess_business(self,jid,*,session_id=None,economics=None):
-        job=self._job(jid,True);pain={'pass':False,'reason':'No confirmed, consented owner interview linked'}
-        if session_id:
-            tables={r['name'] for r in self.op.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            session=self.op.db.execute('SELECT * FROM interview_sessions WHERE id=? AND venture_id=?',(session_id,self.vid)).fetchone() if 'interview_sessions' in tables else None
-            if not session or session['status']!='confirmed' or not session['eligible']:raise PermissionError('interview must be confirmed, eligible, and owned by this workspace')
-            pain=self.entrepreneur.pain_gate(self.name,session['pain_id'])
-        unit=None
-        if economics is not None:
-            if not pain['pass']:raise PermissionError('owner evidence is required before business economics')
-            if set(economics)!={'cac','ltv','margin','payback_months','churn','currency'}:raise ValueError('economics requires CAC, LTV, margin, payback_months, churn, currency')
-            if economics['currency'] not in ('KES','USD','EUR','GBP'):raise ValueError('state one currency; no automatic FX conversion')
-            for k,v in economics.items():
-                if k!='currency' and (isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v)):raise ValueError('financial values must be finite numbers')
-            unit=self.entrepreneur.unit_economics(self.name,**{k:v for k,v in economics.items() if k!='currency'})
-            unit.update(currency=economics['currency'],basis='operator_supplied_assumptions',measurement_verified=False)
-        action='interview_consenting_owners' if not pain['pass'] else 'measure_unit_economics' if unit is None else 'kill_or_pivot_proposal' if unit['verdict']!='healthy' else 'review_small_experiment'
-        result=dict(pain_gate=pain,unit_economics=unit,action=action,build_authorized=False,new_spending=0,
-            allocation=self.entrepreneur.allocate([],0),note='Research and assumptions do not establish demand or measured economics; final actions remain operator decisions.')
+        self._job(jid,True)
+        result=self.entrepreneur.assess_business(self.name,session_id=session_id,economics=economics)
+        result['allocation']=self.entrepreneur.allocate([],0)
         self._event(jid,'business_assessed',result)
         return result
 

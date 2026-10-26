@@ -156,6 +156,22 @@ class ResearchEngine:
         "statistical_coincidence", "regime_dependence",
         "adversarial_counterexample", "replication_failure")
 
+    def unchallenged_hypotheses(self, contract_id: int) -> list[int]:
+        """Adversary coverage: hypotheses that were never REALLY
+        challenged — zero attacks at all, or every attack still
+        'unresolved'. The untested ones are the dangerous ones."""
+        out = []
+        for h in self.op.db.execute(
+                "SELECT id FROM hypotheses WHERE contract_id=?",
+                (contract_id,)).fetchall():
+            rows = self.op.db.execute(
+                "SELECT status FROM attacks WHERE hypothesis_id=?",
+                (h["id"],)).fetchall()
+            if not rows or all(r["status"] == "unresolved"
+                               for r in rows):
+                out.append(h["id"])
+        return out
+
     def link_evidence(self, hypothesis_id: int, report_id: int,
                       direction: str, tier: str | None = None) -> int:
         """A claim links to a hypothesis as SUPPORT or OPPOSITION.
@@ -163,6 +179,10 @@ class ResearchEngine:
         Tier comes from provenance unless explicitly set."""
         if direction not in ("supports", "opposes"):
             raise ValueError("direction must be supports|opposes")
+        self._owned_hypothesis(hypothesis_id)
+        report = self.op.db.execute('SELECT venture_id FROM reports WHERE id=?',(report_id,)).fetchone()
+        if not report or report['venture_id'] != self.vid:
+            raise PermissionError('unknown or foreign evidence report')
         if tier is None:
             prov = self.op.db.execute(
                 "SELECT provenance FROM reports WHERE id=?",
@@ -178,18 +198,39 @@ class ResearchEngine:
         return cur.lastrowid
 
     def _linked(self, hypothesis_id: int, direction: str) -> list:
+        self._owned_hypothesis(hypothesis_id)
         return self.op.db.execute(
-            "SELECT r.status FROM claim_links c JOIN reports r ON "
+            "SELECT DISTINCT r.id,r.status,c.tier FROM claim_links c JOIN reports r ON "
             "c.report_id=r.id WHERE c.hypothesis_id=? AND c.direction=?",
             (hypothesis_id, direction)).fetchall()
 
+    # tiers that can move a hypothesis to a confirmed status -
+    # theoretical/simulated links inform the board but cannot
+    # confirm or refute a claim about the world
+    CONFIRMING_TIERS = {"empirical", "controlled", "replicated",
+                      "ood", "real_world"}
+
+    def _owned_hypothesis(self, hypothesis_id):
+        row = self.op.db.execute('SELECT c.venture_id FROM hypotheses h JOIN research_contracts c ON c.id=h.contract_id WHERE h.id=?',
+                                 (hypothesis_id,)).fetchone()
+        if not row or row['venture_id'] != self.vid:
+            raise PermissionError('unknown or foreign research hypothesis')
+
+    def record_source_origin(self, source_id, original_source, reviewer, notes):
+        from .web_research import record_source_origin
+        return record_source_origin(self,source_id,original_source,reviewer,notes)
+
     def evaluate_hypothesis(self, hypothesis_id: int) -> str:
-        """Status from VERIFIED evidence only — drafts don't count."""
+        """Status from VERIFIED evidence at an empirical tier or
+        higher — drafts don't count, and a committed inference,
+        proxy or simulation still cannot confirm a real-world claim."""
         good = ("verified", "committed")
         sup = [l for l in self._linked(hypothesis_id, "supports")
-               if l["status"] in good]
+               if l["status"] in good
+               and l["tier"] in self.CONFIRMING_TIERS]
         opp = [l for l in self._linked(hypothesis_id, "opposes")
-               if l["status"] in good]
+               if l["status"] in good
+               and l["tier"] in self.CONFIRMING_TIERS]
         if sup and opp:
             return "contested"
         if sup:

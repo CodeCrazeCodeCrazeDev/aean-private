@@ -918,6 +918,10 @@ def test_locked_contract_enforcement(op):
                           baseline=0.5, min_delta=0.1,
                           min_samples=5,
                           regression_set=["memory"])
+    si.freeze_release(cid,development_cases=['dev'],heldout_cases=[f'holdout-{i}' for i in range(30)],
+                      baseline_version='old',candidate_version='new')
+    si.review_release(cid,case_ids=[f'holdout-{i}' for i in range(30)],reviewer='synthetic-reviewer',review_seconds=5)
+    si.rehearse_rollback(cid)
     # missing required regression -> insufficient, not a guess
     d = si.report_delta(cid, {"planning": 0.2}, {})
     assert d["decision"] == "insufficient"
@@ -1679,14 +1683,14 @@ def _pf(op):
 def test_perception_metadata_and_quality(op):
     pf = _pf(op)
     oid = pf.observe("broker_a", "price", 1.1734, quality=0.94,
-                     provenance="feed")
+                     provenance="feed", event_id='measurement-1')
     r = op.db.execute("SELECT * FROM observations WHERE id=?",
                       (oid,)).fetchone()
     # value is stored WITH its metadata, not reduced to a number
     assert r["source"] == "broker_a" and r["quality"] == 0.94
     assert r["provenance"] == "feed"
     # exact duplicate is flagged
-    oid2 = pf.observe("broker_a", "price", 1.1734)
+    oid2 = pf.observe("broker_a", "price", 1.1734, event_id='measurement-1')
     r2 = op.db.execute("SELECT * FROM observations WHERE id=?",
                        (oid2,)).fetchone()
     assert "duplicate" in r2["flagged"]
@@ -1885,10 +1889,11 @@ def test_adversary_data_attack_lowers_confidence(op):
     v = a.attack_data()
     # perception SHOULD defend correctly -> no vuln
     assert v is None
-    # and the hostile injection is in the observation log (auditable)
+    # Probe results are audited separately; live observations stay untouched.
     n = op.db.execute("SELECT COUNT(*) c FROM observations WHERE "
                       "source='hostile_feed'").fetchone()["c"]
-    assert n == 1
+    assert n == 0
+    assert any(e['kind']=='isolated_perception_probe' for e in op.event_log())
 
 
 def test_adversary_sweep_and_coverage(op):
@@ -2033,9 +2038,9 @@ def test_entrepreneur_pivot_preserves_problem(op):
 def test_entrepreneur_capital_allocation(op):
     ee = _ee(op)
     out = ee.allocate([
-        {"name": "safe", "expected_value": .8, "confidence": .9,
+        {"name": "safe", "eligible": True, "expected_value": .8, "confidence": .9,
          "optionality": .1, "capital_req": .3, "risk": .1},
-        {"name": "moonshot", "expected_value": .95,
+        {"name": "moonshot", "eligible": True, "expected_value": .95,
          "confidence": .2, "optionality": .8, "capital_req": .9,
          "risk": .7}], capital=1.0)
     # confidence*optionality-adjusted: 'safe' should rank above
@@ -2720,7 +2725,8 @@ def test_grant_requires_real_principal(op):
         op.grant(1, 'tool:x', 1, 'nobody')
     op.grant(1, 'tool:x', 1, 'operator')
     op.register_agent('bot')
-    op.grant(1, 'tool:y', 1, 'bot')
+    with pytest.raises(PermissionDenied):
+        op.grant(1, 'tool:y', 1, 'bot')
 
 
 def test_controls_spend_refund_validation(op):
@@ -2799,6 +2805,10 @@ def test_canary_regression_needs_samples_and_safe_values(op):
     cid = sil.propose(gap, 'fix', cost=0, risk=0, expected_gain=.1)
     sil.lock_eval_contract(cid, 'cap', 'cap', baseline=.5, min_delta=.1,
                            min_samples=5, regression_set=['reg'])
+    sil.freeze_release(cid,development_cases=['dev'],heldout_cases=[f'h-{i}' for i in range(10)],
+                       baseline_version='old',candidate_version='new')
+    sil.review_release(cid,case_ids=[f'h-{i}' for i in range(10)],reviewer='synthetic-reviewer',review_seconds=5)
+    sil.rehearse_rollback(cid)
     op.db.execute("UPDATE improvement_candidates SET status='canary' "
                   "WHERE id=?", (cid,)); op.db.commit()
     sil.record_canary(cid, 'cap', .7, n=10)
@@ -2891,3 +2901,213 @@ def test_memory_is_scoped_to_venture(op):
     c0 = {r['content'] for r in m0.retrieve('plumber bakery legacy',
                                           limit=50)}
     assert len(c0) == 3
+
+
+# ---------- Gate-0 promise hardening: the audit's confirmed defects ----------
+
+def test_perception_zero_quality_stale_yields_unknown(op):
+    from ops.perception import PerceptionFabric
+    import time
+    pf = PerceptionFabric(op)
+    pf.observe('feed', 'k', 10.0, ts_event=time.time() - 86400,
+               quality=0.0)
+    f = pf.fuse('k')
+    # an unusable observation is not a precise high-confidence answer
+    assert f['value'] is None and f['confidence'] <= 0.1
+
+
+def test_perception_repeated_measurement_is_not_duplicate(op):
+    from ops.perception import PerceptionFabric
+    pf = PerceptionFabric(op)
+    pf.observe('feed', 'k2', 5.0)
+    pf.observe('feed', 'k2', 5.0)   # re-measurement, same value
+    row = op.db.execute('SELECT flagged FROM observations WHERE '
+                        "kind='k2' ORDER BY id DESC LIMIT 1").fetchone()
+    assert 'duplicate' not in row['flagged']
+
+
+def test_memory_consolidation_inherits_clearance(op):
+    m = _mem(op)
+    src = m.admit('confidential customer detail', importance=1.0,
+                  novelty=1.0, access_class='sensitive')
+    sid = m.consolidate([src['id']], 'confidential summary')
+    visible = m.retrieve('confidential', clearance='internal')
+    assert sid not in {r['id'] for r in visible}
+
+
+def test_hypothesis_status_follows_posterior_both_directions(op):
+    from ops.hypotheses import HypothesisEngine
+    h = HypothesisEngine(op)
+    pid = h.record_phenomenon('p')
+    hid = h.propose(pid, 'claim', mechanism='m',
+                    predictions=['pred'])
+    h.update_evidence(hid, 1.0, quality=1.0, n=16)
+    assert h.h(hid)['status'] == 'supported'
+    h.update_evidence(hid, -1.0, quality=1.0, n=16)
+    # posterior collapsed -> stored verdict must reverse too
+    assert h.h(hid)['posterior'] < 0.25
+    assert h.h(hid)['status'] == 'rejected'
+    assert h.verdict(hid) == 'rejected'
+
+
+def test_simulation_calibration_bins_cannot_cancel(op):
+    from ops.simulate import SimulationEngine
+    se = SimulationEngine(op)
+    se._last_sim = 1
+    for p, out in [(0.99, False), (0.01, True)]:
+        cid = se.log_counterfactual('cf', p)
+        se.validate_counterfactual(cid, out)
+    assert se.calibration()['verdict'] == 'miscalibrated'
+
+
+def test_simulation_leakage_missing_known_at_fails_closed(op):
+    from ops.simulate import SimulationEngine
+    se = SimulationEngine(op)
+    res = se.check_leakage([{'source': 'undated'}], decision_t=1.0)
+    assert not res['ok']
+
+
+def test_external_goal_needs_operator_approval_always(op):
+    from ops.goals import GoalEngine
+    g = GoalEngine(op)
+    g.add_rule('metric', 'requires_metric')
+    gid = g.propose('sell things', external=True,
+                    success_metric='10 paid orders')
+    with pytest.raises(PermissionError):
+        g.approve(gid)                    # no operator assertion
+    assert g.approve(gid, operator_approved=True)['status'] == 'approved'
+
+
+def test_selfmodel_realize_is_idempotent(op):
+    sm = _sm(op)
+    pid = sm.self_predict('task', 'cap', 0.8)
+    sm.realize(pid, True)
+    with pytest.raises(PermissionError):
+        sm.realize(pid, True)             # one prediction, one outcome
+    assert sm.capability('cap')['n'] == 1
+
+
+def test_selfmodel_calibration_includes_certainty_bin(op):
+    sm = _sm(op)
+    sm.record_performance('cap', False, predicted_p=1.0)
+    cc = sm.calibration_curve('cap')
+    assert cc and cc[-1]['bin'] == '0.8-1.0'
+
+
+def test_adversary_probe_does_not_contaminate(op):
+    a = _aifs(op)
+    before = op.db.execute('SELECT COUNT(*) c FROM observations'
+                           ).fetchone()['c'] if op.db.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='observations'"
+        ).fetchone() else 0
+    a.attack_data()
+    a.attack_data()
+    after = op.db.execute('SELECT COUNT(*) c FROM observations'
+                          ).fetchone()['c']
+    assert after == before               # probes clean up after themselves
+
+
+def test_independent_votes_partial_overlap(op):
+    a = _aifs(op)
+    votes = a.independent_votes([
+        {'agent': 'a', 'sources': ['primary']},
+        {'agent': 'b', 'sources': ['primary', 'commentary']}])
+    assert votes['effective_votes'] == 1  # shared source = one vote
+
+
+def test_hive_terminated_agent_cannot_write(op):
+    h = _hive(op)
+    aid = h.spawn('worker', ['research'])
+    h.terminate(aid)
+    with pytest.raises(PermissionError):
+        h.write('d', 'k', 'v', aid)
+    with pytest.raises(PermissionError):
+        h.post(aid, None, 'result', 'x')
+
+
+def test_hive_referee_requires_real_submission(op):
+    h = _hive(op)
+    a = h.spawn('A', ['solve'])
+    t = h.add_task('decide')
+    out = h.referee(t, a, 'no submissions at all')
+    assert not out['resolved']
+    assert not h.verify_independence(t)   # empty != independent
+
+
+def test_executive_missing_hard_field_is_violation(op):
+    ec = _ec(op)
+    ec.add_constraint('resource', 'spend<=0', hard=True)
+    res = ec.check_constraints({'action': 'spend', 'payload': {}})
+    assert not res['allowed']            # undeclared spend is not zero spend
+
+
+def test_kernel_evidence_bundle_counts_report_once(op):
+    op.register_agent('verifier-2')
+    rid = op.submit_report(op.vid, 'analyst-1', 'claim',
+                           'reported_by_source')
+    op.verify_report(rid, 'verifier-1', 'supported')
+    op.verify_report(rid, 'verifier-2', 'supported')
+    bundle = op.evidence_bundle(op.vid)
+    assert len(bundle) == 1              # two reviews != two claims
+
+
+def test_kernel_tool_idempotent_replay(op):
+    op.grant(op.vid, 'tool:x', 1, 'operator')
+    tid = op.spawn_task(op.vid, 't', budget_cap=1)
+    calls = []
+    def fn(args):
+        calls.append(args); return {'cost': 0, 'result': 'ok'}
+    r1 = op.execute_tool(tid, op.vid, 'retriever-1', 'x', {},
+                         fn, idempotency_key='k1')
+    r2 = op.execute_tool(tid, op.vid, 'retriever-1', 'x', {},
+                         fn, idempotency_key='k1')
+    assert len(calls) == 1 and r1 == r2
+
+
+def test_research_inferred_support_is_not_confirmation(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'inferred claim')
+    # an inferred report commits without a verifier - the label is
+    # the warning - but it must not confirm the hypothesis
+    rid = op.submit_report(op.vid, 'analyst-1', 'inferred claim',
+                           'inferred')
+    op.commit_report(rid)
+    re.link_evidence(h, rid, 'supports')
+    assert re.evaluate_hypothesis(h) == 'unresolved'
+    d = re.synthesize(cid)
+    assert not d['answer'].startswith('evidence supports')
+    # simulated support is likewise not empirical confirmation
+    rid2 = op.submit_report(op.vid, 'analyst-1', 'sim says so',
+                            'simulated')
+    op.commit_report(rid2)
+    re.link_evidence(h, rid2, 'supports')
+    assert re.evaluate_hypothesis(h) == 'unresolved'
+
+
+def test_improvement_debt_cap(op):
+    """Unjudged improvement proposals can't pile up forever — the cap
+    forces a verdict before more are queued."""
+    from ops.self_improve import SelfImproveLoop
+    sil = SelfImproveLoop(op, 1)
+    gap = sil.record_capability('cap', .5, .8)
+    for i in range(sil.MAX_PENDING):
+        sil.propose(gap, f'fix {i}', cost=0, risk=0, expected_gain=.1)
+    with pytest.raises(PermissionError, match='decide'):
+        sil.propose(gap, 'one too many', cost=0, risk=0,
+                    expected_gain=.1)
+
+
+def test_unchallenged_hypotheses_visibility(op):
+    """Coverage: hypotheses with zero or all-unresolved attacks are
+    flagged — resolved challenges clear them."""
+    from ops.research import ResearchEngine
+    re_ = ResearchEngine(op, 1)
+    cid = re_.open_contract('q', 'd')
+    h1 = re_.add_hypothesis(cid, 'tested')
+    h2 = re_.add_hypothesis(cid, 'untested')
+    ids = re_.generate_attacks(h1)
+    assert set(re_.unchallenged_hypotheses(cid)) == {h1, h2}
+    re_.resolve_attack(ids[0], 'killed', 'refuted')
+    assert re_.unchallenged_hypotheses(cid) == [h2]
