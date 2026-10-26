@@ -2868,3 +2868,26 @@ def test_hive_reclaims_stalled_tasks(op):
     dep = h.add_task('downstream', depends_on=[t])
     blocked = h.blocked_tasks()
     assert any(b['id'] == dep and t in b['blocked_by'] for b in blocked)
+
+
+def test_memory_is_scoped_to_venture(op):
+    """memories rows carry venture_id; a scoped MemorySystem sees only
+    its own venture's rows — legacy NULL rows stay quarantined."""
+    from ops.memory import MemorySystem
+    v2 = op.create_venture('other')
+    m1 = MemorySystem(op, venture_id=1)
+    m2 = MemorySystem(op, venture_id=v2)
+    m1.admit('venture-one plumber discovery fact')
+    m2.admit('venture-two bakery discovery fact')
+    # legacy unscoped write -> NULL venture -> invisible to scoped reads
+    m0 = MemorySystem(op)
+    m0.admit('legacy unscoped memory row')
+    c1 = {r['content'] for r in m1.retrieve('plumber bakery legacy',
+                                          limit=50)}
+    assert 'venture-one plumber discovery fact' in c1
+    assert 'venture-two bakery discovery fact' not in c1
+    assert 'legacy unscoped memory row' not in c1
+    # unscoped operator view still sees everything
+    c0 = {r['content'] for r in m0.retrieve('plumber bakery legacy',
+                                          limit=50)}
+    assert len(c0) == 3

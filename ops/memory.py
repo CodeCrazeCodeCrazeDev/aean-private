@@ -37,7 +37,8 @@ import time
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS memories(
-  id INTEGER PRIMARY KEY, mclass TEXT NOT NULL, content TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, mclass TEXT NOT NULL,
+  content TEXT NOT NULL,
   epistemic TEXT DEFAULT 'observed', confidence REAL DEFAULT 0.5,
   source TEXT, provenance TEXT, importance REAL DEFAULT 0.5,
   surprise REAL DEFAULT 0.0, failure_severity REAL DEFAULT 0.0,
@@ -74,11 +75,22 @@ BELIEVABLE = {"supported", "replicated", "validated", "observed"}
 
 
 class MemorySystem:
-    def __init__(self, op):
+    def __init__(self, op, venture_id: int | None = None):
         self.op = op
+        self.vid = venture_id
         self._last_ts = 0.0
         op.db.executescript(SCHEMA)
+        cols = {r['name'] for r in op.db.execute(
+            'PRAGMA table_info(memories)')}
+        if 'venture_id' not in cols:
+            op.db.execute('ALTER TABLE memories ADD COLUMN '
+                          'venture_id INTEGER')
         op.db.commit()
+        # NULL = unknown legacy ownership: stays quarantined — a
+        # scoped system never sees it, only unscoped operator use
+
+    def _scope(self) -> tuple[str, list]:
+        return (' AND venture_id=?', [self.vid])             if self.vid is not None else ('', [])
 
     def _now(self) -> float:
         """Strictly increasing write clock — two memories in the same
@@ -116,12 +128,12 @@ class MemorySystem:
             return {"stored": False, "score": round(score, 3),
                     "action": "discard"}
         cur = self.op.db.execute(
-            "INSERT INTO memories(mclass,content,epistemic,"
-            "confidence,source,provenance,importance,surprise,"
-            "failure_severity,valid_from,valid_until,access_class,"
-            "access_count,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,"
-            "0,?)",
-            (mclass, content, epistemic, confidence, source,
+            "INSERT INTO memories(venture_id,mclass,content,"
+            "epistemic,confidence,source,provenance,importance,"
+            "surprise,failure_severity,valid_from,valid_until,"
+            "access_class,access_count,created_at) VALUES(?,?,?,?,?,?,"
+            "?,?,?,?,?,?,?,0,?)",
+            (self.vid, mclass, content, epistemic, confidence, source,
              provenance, importance, surprise, failure,
              self._now(), valid_until, access_class, self._now()))
         self.op.db.commit()
@@ -189,9 +201,10 @@ class MemorySystem:
     def promote_to_belief(self, memory_id: int) -> dict:
         """Memory can say 'this happened'; belief requires status.
         An unverified memory never silently becomes a belief."""
+        sc, sa = self._scope()
         r = self.op.db.execute(
             "SELECT epistemic,confidence,content FROM memories WHERE "
-            "id=?", (memory_id,)).fetchone()
+            "id=?" + sc, (memory_id,) + tuple(sa)).fetchone()
         if not r:
             raise KeyError(memory_id)
         if r["epistemic"] not in BELIEVABLE:
@@ -243,9 +256,10 @@ class MemorySystem:
             raise ValueError(f"clearance must be in {ACCESS}")
         ceiling = ACCESS.index(clearance)
         toks = set(query.lower().split())
+        sc, sa = self._scope()
         rows = self.op.db.execute(
             "SELECT * FROM memories WHERE epistemic NOT IN "
-            "('deprecated','rejected')").fetchall()
+            "('deprecated','rejected')" + sc, sa).fetchall()
         now = time.time()
         out = []
         for r in rows:
