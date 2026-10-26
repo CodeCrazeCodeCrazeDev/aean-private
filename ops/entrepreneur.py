@@ -1,42 +1,15 @@
-"""Entrepreneurial Engine — the composition layer that turns the
-cognitive stack into a venture system.
+"""Entrepreneurial calculations and a conservative shared decision gate.
 
-The spec's hard rules made structural:
+Pain completeness is not verified demand. Opportunity scores/confidence,
+experiment information gain and portfolio rankings are heuristics over supplied
+inputs. Financial ratios stress-test assumptions; they do not measure a market.
+Kill/pivot records are proposals and allocation is planning arithmetic.
 
-  PAIN BEFORE PRODUCT: an opportunity without answered pain
-  questions cannot advance — 'clever' is not evidence
-
-  SCORE != CONFIDENCE: opportunity A {score 83, conf .42} is NOT
-  opportunity B {score 79, conf .91} — stored separately, compared
-  on score * confidence
-
-  UNIT ECONOMICS AS HARD GATE: CAC/LTV/payback computed and
-  stress-tested; surviving base case but dying under 'CAC +40%'
-  is a red flag, not a footnote
-
-  KILL != FAILURE: explicit death criteria; sunk cost is not a
-  reason to continue
-
-  PIVOT PRESERVES THE PROBLEM: solutions die, problems persist —
-  the venture graph holds problem -> [solution A x, solution B x,
-  solution C ok]
-
-  CHEAPEST KILLER EXPERIMENT: experiments ranked by
-  information_gain / cost — the one that most cheaply can KILL
-  the hypothesis wins, not the most informative overall
-
-  CAPITAL ALLOCATION: portfolio across ventures by
-  expected_value * confidence * optionality / (capital + risk)
-
-  OPTION VALUE: a venture that creates 10 future options can beat
-  one with higher expected profit but no new options
-
-Composition: this engine does NOT re-implement perception /
-hypotheses / simulation — it CALLS them. The venture pipeline is
-  pain -> hypothesis -> research -> adversary -> simulate ->
-  experiment -> unit economics -> build/kill/pivot -> outcome ->
-  memory
-each step enforced by a gate, never by prose.
+tick()/assess_business() share the business policy with ResearchSystem. Neither
+grants authority to build, spend, contact customers, train or deploy. Research
+coordination, bounded execution and measured manual outcomes live respectively
+in ResearchSystem, the operator kernel and FieldTrial. This module does not
+demonstrate general entrepreneurial ability or automatically call every engine.
 """
 import json
 import math
@@ -199,13 +172,19 @@ class EntrepreneurEngine:
         """Score AND confidence are separate rows. A clever idea
         with thin evidence scores lower than a boring idea with
         real pain data."""
+        for name, value in dict(market_size=market_size, pain_intensity=pain_intensity,
+                                wtp=wtp, competition=competition, feasibility=feasibility,
+                                capital_req=capital_req, time_to_revenue=time_to_revenue,
+                                optionality=optionality, evidence_quality=evidence_quality).items():
+            self._number(value, name, maximum=1)
+        if not isinstance(unknowns, list) or any(not isinstance(u, str) or not u.strip() for u in unknowns):
+            raise ValueError('unknowns must be a list of nonempty text items')
         self._check_session(venture,session_id)
         score = (market_size * .15 + pain_intensity * .2 +
                  wtp * .15 + (1 - competition) * .1 +
                  feasibility * .15 + optionality * .1 +
                  (1 - capital_req) * .1 + (1 - time_to_revenue) * .05)
-        conf = min(0.95, evidence_quality *
-                   (1 - len(unknowns) * 0.1))
+        conf = min(0.95, evidence_quality * max(0, 1 - len(set(unknowns)) * 0.1))
         cur = self.op.db.execute(
             "INSERT INTO opportunities(venture_id,venture,description,"
             "market_size,pain_intensity,wtp,competition_score,"
@@ -223,13 +202,26 @@ class EntrepreneurEngine:
         return {"id": cur.lastrowid, "score": round(score, 3),
                 "confidence": round(conf, 3),
                 "effective": round(score * conf, 3),
-                "unknowns": unknowns}
+                "unknowns": unknowns, "confidence_basis": "heuristic_not_calibrated"}
 
     # ---------------- cheapest killer experiment ----------------
     def choose_experiment(self, candidates: list[dict]) -> dict:
         """Rank by (info_gain * can_kill) / cost. The experiment
         that most cheaply can FALSIFY wins — confirmation-seeking
         experiments are a waste."""
+        if not isinstance(candidates, list):
+            raise ValueError('candidates must be a list')
+        # Validate the entire batch before ranking; caller data is never mutated.
+        for c in candidates:
+            if not isinstance(c, dict) or not isinstance(c.get('design'), str) or not c['design'].strip():
+                raise ValueError('each experiment requires a design')
+            self._number(c.get('cost'), 'cost')
+            self._number(c.get('info_gain', 0), 'info_gain', maximum=1)
+            self._number(c.get('can_kill', .5), 'can_kill', maximum=1)
+        if not candidates:
+            return {'chosen': None, 'value': None, 'ranked': [],
+                    'reason': 'No eligible experiment; investigate or clarify first'}
+        candidates = [dict(c) for c in candidates]
         for c in candidates:
             c["value"] = (c.get("info_gain", 0) *
                           c.get("can_kill", 0.5)) / \
@@ -242,6 +234,12 @@ class EntrepreneurEngine:
                       "value": round(c["value"], 3)}
                      for c in candidates], key=lambda x: -x["value"])}
 
+    @staticmethod
+    def _number(value, name, maximum=None):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value < 0 or (maximum is not None and value > maximum)):
+            raise ValueError(f'{name} must be a finite number in [0, {maximum if maximum is not None else "infinity"}]')
+
     # ---------------- unit economics ----------------
     def unit_economics(self, venture: str, cac: float, ltv: float,
                        margin: float, payback_months: float,
@@ -252,7 +250,7 @@ class EntrepreneurEngine:
         for name, v in {"cac": cac, "ltv": ltv, "margin": margin,
                         "payback_months": payback_months,
                         "churn": churn}.items():
-            if not isinstance(v, (int, float)) or \
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or \
                     math.isnan(v) or math.isinf(v) or v < 0:
                 raise ValueError(f"{name}={v} is not a valid "
                                  "financial input")
@@ -279,6 +277,9 @@ class EntrepreneurEngine:
             surv = sl > 2.5 * sc and sh < 0.12
             stresses[name] = {"survives": surv,
                               "ltv_cac": round(sl / max(sc, .01), 2)}
+        combined_ratio = ltv * .75 / max(cac * 1.4, .01)
+        stresses['combined'] = dict(survives=ltv * .75 > 2.5 * cac * 1.4 and churn * 1.5 < .12,
+                                   ltv_cac=round(combined_ratio,2))
         red_flags = [k for k, v in stresses.items()
                      if not v["survives"]]
         self.op.db.execute(
@@ -293,6 +294,32 @@ class EntrepreneurEngine:
                 "verdict": "healthy" if base["healthy"]
                 and not red_flags else "fragile" if
                 base["healthy"] else "unhealthy"}
+
+    def burn_check(self, venture: str, capital: float,
+                   warn_fraction: float = 0.8) -> dict:
+        """Sunk-cost watcher: cumulative spend vs declared capital.
+        Past spend is not a reason to continue OR to kill — but
+        crossing the threshold forces an explicit kill/pivot REVIEW
+        instead of silently riding to zero. Returns a verdict the
+        caller must act on, not a suggestion."""
+        if capital <= 0:
+            raise ValueError("capital must be positive")
+        try:
+            spent = self.op.db.execute(
+                "SELECT COALESCE(SUM(amount),0) s FROM spend_ledger "
+                "WHERE scope=?", (venture,)).fetchone()["s"]
+        except Exception:
+            spent = 0.0  # no spend ledger yet -> nothing burned
+        frac = spent / capital
+        if frac >= 1.0:
+            verdict = "kill_review_required"
+        elif frac >= warn_fraction:
+            verdict = "review_required"
+        else:
+            verdict = "ok"
+        return {"venture": venture, "spent": spent,
+                "capital": capital, "burn_fraction": round(frac, 4),
+                "verdict": verdict}
 
     # ---------------- venture graph / pivot / kill ----------------
     def propose_solution(self, problem: str, solution: str) -> int:
@@ -332,14 +359,23 @@ class EntrepreneurEngine:
     def allocate(self, ventures: list[dict],
                  capital: float) -> dict:
         """Portfolio: EV * confidence * (1 + optionality) /
-        (capital_req + risk). Not 'highest projected return'."""
-        if not isinstance(capital, (int, float)) or not math.isfinite(capital) or capital < 0:
+        (capital_req + risk). Planning arithmetic only: no permission
+        or actual capital is granted by this method."""
+        if isinstance(capital,bool) or not isinstance(capital, (int, float)) or not math.isfinite(capital) or capital < 0:
             raise ValueError('capital must be finite and nonnegative')
         for v in ventures:
             for name in ('expected_value', 'confidence', 'optionality', 'capital_req', 'risk'):
                 value = v.get(name, 0)
-                if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                if isinstance(value,bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
                     raise ValueError(f'{name} must be finite and nonnegative')
+                if name in ('confidence','optionality') and value > 1:
+                    raise ValueError(f'{name} must not exceed one')
+            if 'eligible' in v and type(v['eligible']) is not bool:
+                raise ValueError('eligibility must be a boolean')
+        # Missing eligibility never becomes approval. Legacy callers must opt in
+        # to an explicit reviewed planning candidate, separately from spending.
+        ventures = [v for v in ventures if v.get('eligible') is True and v.get('expected_value',0) > 0
+                    and v.get('confidence',0) > 0]
         if not ventures:
             return {'allocations': [], 'unallocated': capital, 'chosen_first': None}
         ventures = [dict(v) for v in ventures]
@@ -368,23 +404,18 @@ class EntrepreneurEngine:
                 "chosen_first": alloc[0] if alloc else None}
 
     # ---------------- the master tick ----------------
-    def tick(self, venture: str) -> dict:
-        """One pass through the pipeline. Each stage is a GATE —
-        nothing advances on vibes."""
-        pain = self.pain_gate(venture)
-        out = {"venture": venture, "pain_gate": pain}
-        if not pain["pass"]:
-            out["action"] = ("research the pain — cannot design "
-                             "without it")
-            return out
-        ue = self.op.db.execute(
-            "SELECT * FROM unit_economics WHERE venture=? ORDER BY "
-            "created_at DESC LIMIT 1", (venture,)).fetchone()
-        out["unit_econ"] = dict(ue) if ue else "not yet measured"
-        healthy_base=bool(ue and ue['margin']>0 and ue['ltv']>3*ue['cac'] and ue['payback_months']<12)
-        out["action"] = "build" if healthy_base and json.loads(
-            ue["stress_results"]) and not any(
-                not v["survives"] for v in
-                json.loads(ue["stress_results"]).values()) \
-            else "validate unit economics first"
-        return out
+    def assess_business(self, venture: str, *, session_id=None, economics=None) -> dict:
+        from .business_gates import assess_business
+        return assess_business(self, venture, session_id=session_id, economics=economics)
+
+    def tick(self, venture: str, *, session_id=None, economics=None) -> dict:
+        """Same gates as ResearchSystem; a tick never grants build authority."""
+        return self.assess_business(venture, session_id=session_id, economics=economics)
+
+    def commercial_cycle(self, venture: str):
+        """Reviewed business operations; never infer a new venture or authority."""
+        from .commercial import CommercialCycle
+        rows = self.op.db.execute('SELECT id FROM ventures WHERE name=?', (venture,)).fetchall()
+        if len(rows) != 1:
+            raise PermissionError('one existing, unambiguous venture required')
+        return CommercialCycle(self.op, rows[0]['id'])

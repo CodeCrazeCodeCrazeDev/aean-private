@@ -19,6 +19,12 @@ from .public_web import PublicWebClient, WebPolicy, WebError, WebLimit, canonica
 from .research_sources import PROVIDERS,api_kind,search_specialist,specialist_document
 
 SCHEMA='''
+CREATE TABLE IF NOT EXISTS web_search_attempts(
+ id INTEGER PRIMARY KEY, run_id INTEGER, provider TEXT, query TEXT,
+ purpose TEXT, status TEXT, hits INTEGER, error TEXT, attempted_at REAL);
+CREATE TABLE IF NOT EXISTS web_source_origins(
+ source_id INTEGER PRIMARY KEY, original_source TEXT NOT NULL,
+ reviewer TEXT NOT NULL, notes TEXT NOT NULL, recorded_at REAL);
 CREATE TABLE IF NOT EXISTS web_runs(
  id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, contract_id INTEGER NOT NULL,
  task_id INTEGER, queries TEXT, providers TEXT, limits_json TEXT, status TEXT,
@@ -181,6 +187,20 @@ def _near_dup(text,prior_texts,threshold=0.8):
         if sim>best[0]:best=(sim,aid)
     return best if best[0]>=threshold else (None,None)
 
+def stale_sources(op, older_than: float = 7*86400,
+                  now: float | None = None) -> list[dict]:
+    """Source decay watcher: retrieved/cached sources older than the
+    window are stale — their claims may have amended, paywalled or
+    died since the snapshot. Stale ≠ wrong; stale = re-verify before
+    a decision leans on it. Briefs quietly outliving evidence is the
+    failure this exists to prevent."""
+    now = time.time() if now is None else now
+    return [dict(r) for r in op.db.execute(
+        "SELECT id,requested_url,status,retrieved_at,published_at "
+        "FROM web_sources WHERE status IN ('retrieved','cached',"
+        "'quarantined') AND retrieved_at<?",
+        (now - older_than,)).fetchall()]
+
 def _contract(engine,contract_id):
     row=engine.op.db.execute('SELECT * FROM research_contracts WHERE id=?',(contract_id,)).fetchone()
     if row is None:raise ValueError('unknown research contract')
@@ -234,6 +254,9 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
             for provider in providers:
                 try:
                     hits=search_public(client,provider,query,min(8,policy.max_sources*2))
+                    with op.db:op.db.execute('INSERT INTO web_search_attempts(run_id,provider,query,purpose,status,hits,attempted_at) VALUES(?,?,?,?,?,?,?)',
+                        (run_id,provider,query,'counterevidence' if re.search(r'counterevidence|limitation|fail|contradict',query,re.I) else 'discovery',
+                         'results' if hits else 'no_results',len(hits),time.time()))
                     for hit in hits:
                         hit.update(provider=provider,query=query)
                         with op.db:op.db.execute('INSERT INTO web_hits(run_id,provider,query,title,url,snippet,discovered_at) VALUES(?,?,?,?,?,?,?)',
@@ -241,10 +264,16 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
                     lists.append(hits)
                 except WebError as exc:
                     failures.append(dict(stage='search',provider=provider,query=query,error=str(exc)))
+                    with op.db:op.db.execute('INSERT INTO web_search_attempts(run_id,provider,query,purpose,status,hits,error,attempted_at) VALUES(?,?,?,?,?,?,?,?)',
+                        (run_id,provider,query,'counterevidence' if re.search(r'counterevidence|limitation|fail|contradict',query,re.I) else 'discovery',
+                         'failed',0,str(exc),time.time()))
             # Alternate providers rather than filling the budget with one index.
             for i in range(max((len(x) for x in lists),default=0)):
                 discovered.extend(items[i] for items in lists if i<len(items))
-        queue.extend(discovered)
+        # Round-robin query results too: the first popularity-ranked query
+        # must not consume all retrieval slots before counterevidence is seen.
+        batches = [[h for h in discovered if h['query']==q] for q in queries]
+        queue.extend(hits[i] for i in range(max((len(b) for b in batches),default=0)) for hits in batches if i<len(hits))
         seen=set();body_hashes=set();domain_counts={};accepted=0;accepted_texts=[]
         for hit in queue:
             if accepted>=policy.max_sources:break
@@ -320,9 +349,18 @@ def web_brief(engine,contract_id,run_id=None):
         item={key:source[key] for key in ('id','requested_url','final_url','title','domain','status','report_id','report_status','body_hash','text_hash','excerpt','published_at','retrieved_at','error','cached_from')}
         item.update(provenance='reported_by_source' if source['report_id'] else 'missing',flags=json.loads(source['flags'] or '[]'),publication_date_status='source_reported' if source['published_at'] else 'unknown',metadata=json.loads(source['metadata_json'] or '{}'))
         cards.append(item)
+        origin=op.db.execute('SELECT * FROM web_source_origins WHERE source_id=?',(source['id'],)).fetchone()
+        item['original_source']=dict(origin) if origin else None
+        item['origin_status']='operator_reported_lineage' if origin else 'unknown'
+    attempts=[dict(r) for r in op.db.execute('SELECT * FROM web_search_attempts WHERE run_id=? ORDER BY id',(row['id'],))]
     return dict(run_id=row['id'],contract_id=contract_id,question=c['question'],decision=c['decision'],status=row['status'],
                 answer='CANNOT DETERMINE from retrieval alone; inspect and independently verify source claims before treating them as findings.',
                 confidence_status='unassessed; retrieval is not a calibrated probability',
+                search_attempts=attempts,
+                counterevidence_searched=any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts),
+                unresolved=['Source independence and claim truth require review.',
+                            'No search results do not establish absence of counterevidence.'] +
+                           ([] if any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts) else ['Counterevidence search is incomplete.']),
                 sources=cards,discovered_links=op.db.execute('SELECT COUNT(*) FROM web_hits WHERE run_id=?',(row['id'],)).fetchone()[0],
                 distinct_domains=sorted({s['domain'] for s in cards if s['domain']}),requests_used=row['requests_used'],limits=json.loads(row['limits_json']),
                 errors=json.loads(row['error'] or '[]') if row['status']!='failed' else [row['error']],
@@ -331,6 +369,20 @@ def web_brief(engine,contract_id,run_id=None):
                             'Collect a different source or direct experiment for unresolved consequential claims.'],
                 limitations=['Search snippets are leads, not evidence.','Retrieved publication dates are source-reported; retrieval time is known_at.',
                              'Distinct domains do not prove independent sources.','No paid APIs, messaging, logins, forms or external writes.'])
+
+
+def record_source_origin(engine, source_id, original_source, reviewer, notes):
+    """Reviewed attribution is provenance, never an automatic truth upgrade."""
+    ensure_schema(engine.op)
+    row=engine.op.db.execute('SELECT venture_id FROM web_sources WHERE id=?',(source_id,)).fetchone()
+    if not row or row['venture_id']!=engine.vid: raise PermissionError('unknown or foreign source')
+    if reviewer!='operator' and engine.op.agent_role(reviewer)!='verifier':
+        raise PermissionError('origin attribution requires an operator or verifier')
+    if not all(isinstance(v,str) and v.strip() for v in (original_source,reviewer,notes)):
+        raise ValueError('origin, reviewer and review notes are required')
+    with engine.op._tx('source_origin_recorded','web_source',source_id,reviewer):
+        engine.op.db.execute('INSERT OR REPLACE INTO web_source_origins VALUES(?,?,?,?,?)',
+                             (source_id,original_source,reviewer,notes,time.time()))
 
 
 def markdown_brief(brief):

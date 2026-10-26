@@ -3143,3 +3143,37 @@ def test_goal_metric_conflict_blocks_approval(op):
     g.approve(a)
     with pytest.raises(PermissionError, match='conflict'):
         g.approve(b)
+
+
+def test_burn_check_forces_kill_review(op):
+    """Spending past the warn fraction must surface a review verdict —
+    not silently ride to zero."""
+    from ops.entrepreneur import EntrepreneurEngine
+    from ops.controls import Controls
+    ee = EntrepreneurEngine(op); c = Controls(op)
+    c.set_cap('v1', 1000, 10000)
+    c.spend('v1', 850, '2026-10')
+    r = ee.burn_check('v1', capital=1000)
+    assert r['verdict'] == 'review_required' and r['burn_fraction'] == .85
+    c.spend('v1', 200, '2026-10')
+    assert ee.burn_check('v1', 1000)['verdict'] == 'kill_review_required'
+    with pytest.raises(ValueError):
+        ee.burn_check('v1', 0)
+
+
+def test_source_decay_marks_stale(op):
+    """Sources older than the window surface for re-verification."""
+    import time as _t
+    from ops.web_research import SCHEMA as WSCHEMA, stale_sources
+    op.db.executescript(WSCHEMA)
+    op.db.execute("INSERT INTO web_sources(run_id,venture_id,"
+                  "requested_url,status,retrieved_at) VALUES(1,1,"
+                  "'https://a.example','retrieved',?)",
+                  (_t.time() - 8*86400,))
+    op.db.execute("INSERT INTO web_sources(run_id,venture_id,"
+                  "requested_url,status,retrieved_at) VALUES(1,1,"
+                  "'https://b.example','retrieved',?)",
+                  (_t.time(),))
+    op.db.commit()
+    rows = stale_sources(op)
+    assert [r['requested_url'] for r in rows] == ['https://a.example']
