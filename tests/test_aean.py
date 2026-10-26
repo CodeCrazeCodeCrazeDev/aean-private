@@ -946,7 +946,7 @@ def test_venture_workspace_audits_draft_to_outcome():
                 hypothesis="customers want faster invoicing", metric="interest_rate",
                 predicted_value=0.4, cost_cap=20.0,
                 stop_rule="stop after 10 consenting interviews",
-                alternatives=["use existing tools"], evidence_ids=[evidence["id"]])
+                alternatives=["use existing tools"], evidence_ids=[evidence["id"]],what_would_change="a change",failure_modes=["f"],permissions_needed=[])
             assert proposal["basis"] == "draft" and len(ws.events) == 3
             brief = ws.decision_brief(proposal["id"], cash=100.0,
                                       monthly_burn=10.0)
@@ -978,7 +978,7 @@ def test_venture_workspace_draft_only_tools():
                                "reported_by_source")
     proposal = ws.draft_experiment("test offer", "interest_rate", 0.4, 5.0,
                                    "stop after 10 replies", ["do nothing"],
-                                   [evidence["id"]])
+                                   [evidence["id"]],what_would_change="a change",failure_modes=["f"],permissions_needed=[])
     artifact = ws.draft_artifact(proposal["id"], "outreach",
                                  "Could we ask about your invoicing workflow?",
                                  request_id="draft-1")
@@ -1015,7 +1015,7 @@ def test_venture_workspace_rejects_missing_provenance_and_unauthorized_results()
                          basis="simulated")
     try:
         ws.draft_experiment("h", "interest", 0.5, 10.0, "stop after 10",
-                            ["do nothing"], [ev["id"]])
+                            ["do nothing"], [ev["id"]],what_would_change="a change",failure_modes=["f"],permissions_needed=[])
     except ValueError:
         pass
     else:
@@ -1025,7 +1025,7 @@ def test_venture_workspace_rejects_missing_provenance_and_unauthorized_results()
                                basis="reported_by_source")
     proposal = ws.draft_experiment("h", "interest", 0.5, 10.0,
                                    "stop after 10", ["do nothing"],
-                                   [evidence["id"]])
+                                   [evidence["id"]],what_would_change="a change",failure_modes=["f"],permissions_needed=[])
     try:
         ws.record_result(proposal["id"], 0.9, "interview-2",
                          "2024-02-01", "2024-02-02")
@@ -1105,7 +1105,10 @@ def test_venture_cycle_cli_full_loop():
                  "--hypothesis", "deposits convert", "--metric", "conv",
                  "--predicted", "0.15", "--cost-cap", "100",
                  "--stop-rule", "stop at $100", "--alternatives",
-                 "wait|lower price", "--evidence", ev["id"]]) == 0
+                 "wait|lower price", "--evidence", ev["id"],
+                 "--what-would-change", "no deposits in 30 visits",
+                 "--failure-modes", "wrong segment|price too high",
+                 "--permissions", "none"]) == 0
     ws = VentureWorkspace(os.path.join(d, "v1.jsonl"), "v1", "service")
     prop = [e for e in ws.events if e["kind"] == "proposal"][0]
     assert main(["--dir", d, "brief", "--venture", "v1",
@@ -1248,7 +1251,7 @@ def test_decision_brief_accepts_labeled_simulation_only():
     ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
                          "2024-01-02", "reported_by_source")
     prop = ws.draft_experiment("h", "m", 0.5, 10.0, "stop",
-                               ["wait"], [ev["id"]])
+                               ["wait"], [ev["id"]],what_would_change="a change",failure_modes=["f"],permissions_needed=[])
     brief = ws.decision_brief(prop["id"], simulated={
         "basis": "simulated", "ground_truth": False, "uncertainty": 0.8})
     assert brief["simulated_scenarios"] and brief["uncertainty"] == 0.8
@@ -1300,3 +1303,26 @@ if __name__ == "__main__":
             fn()
             print(f"PASS {name}")
     print("all tests passed")
+
+
+def test_workspace_correction_supersedes_not_rewrites():
+    import os, tempfile
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "e.jsonl"),
+                          "v", "generic")
+    ev = ws.add_evidence("owners lose 30% of calls", "call-1",
+                         "2024-01-01", "2024-01-02", "reported_by_source")
+    prop = ws.draft_experiment("h", "m", 0.5, 10.0, "stop",
+                               ["wait"], [ev["id"]],
+                               what_would_change="x", failure_modes=["f"],
+                               permissions_needed=[])
+    cor = ws.correct_evidence(ev["id"], "misread notes — was 3%",
+                              replacement_claim="owners lose 3% of calls")
+    assert cor["kind"] == "correction"
+    brief = ws.decision_brief(prop["id"])
+    assert brief["evidence"][0]["claim"] == "owners lose 3% of calls"
+    assert brief["evidence"][0]["corrected"] is True
+    # original record intact in the chain — nothing was rewritten
+    assert ws.events[1]["claim"] == "owners lose 30% of calls"
+    for req in (0.5,):
+        pass

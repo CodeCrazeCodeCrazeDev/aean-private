@@ -182,13 +182,47 @@ class VentureWorkspace:
                             observed_at=observed_at, known_at=known_at,
                             basis=basis, fields=fields or {})
 
+    def correct_evidence(self, evidence_id: str, reason: str,
+                         replacement_claim: str | None = None,
+                         corrected_by: str = "operator") -> dict:
+        """Supersede a mistaken assumption without rewriting history —
+        Gate 1 requires the operator to be able to correct evidence.
+        The original stays in the chain; downstream reads take the
+        newest correction."""
+        self._find(evidence_id, "evidence")
+        if not reason or not corrected_by:
+            raise ValueError("correction needs a reason and a corrector")
+        return self._append("correction", evidence_id=evidence_id,
+                            reason=reason,
+                            replacement_claim=replacement_claim,
+                            corrected_by=corrected_by,
+                            basis="operator_input")
+
+    def _live_evidence(self, evidence_id: str) -> dict:
+        """The evidence event plus its newest correction, if any."""
+        e = dict(self._find(evidence_id, "evidence"))
+        for ev in self.events:
+            if (ev["kind"] == "correction"
+                    and ev["evidence_id"] == evidence_id):
+                e["corrected"] = True
+                e["correction_reason"] = ev["reason"]
+                e["corrected_by"] = ev["corrected_by"]
+                if ev["replacement_claim"] is not None:
+                    e["claim"] = ev["replacement_claim"]
+        return e
+
     def draft_experiment(self, hypothesis: str, metric: str,
                          predicted_value: float, cost_cap: float,
                          stop_rule: str, alternatives: list,
-                         evidence_ids: list) -> dict:
+                         evidence_ids: list,
+                         what_would_change: str | None = None,
+                         failure_modes: list | None = None,
+                         permissions_needed: list | None = None) -> dict:
         if (not hypothesis or not metric or not stop_rule or not alternatives
                 or not evidence_ids or not 0 <= predicted_value <= 1
-                or cost_cap < 0):
+                or cost_cap < 0
+                or not what_would_change or not failure_modes
+                or permissions_needed is None):
             raise ValueError("experiment needs a metric, evidence and bounded plan")
         evidence = [self._find(e, "evidence") for e in evidence_ids]
         if not any(e["basis"] in ("observed", "reported_by_source")
@@ -197,7 +231,11 @@ class VentureWorkspace:
         return self._append("proposal", hypothesis=hypothesis, metric=metric,
                             predicted_value=predicted_value, cost_cap=cost_cap,
                             stop_rule=stop_rule, alternatives=alternatives,
-                            evidence_ids=evidence_ids, basis="draft")
+                            evidence_ids=evidence_ids,
+                            what_would_change=what_would_change,
+                            failure_modes=failure_modes,
+                            permissions_needed=permissions_needed,
+                            basis="draft")
 
     def review_experiment(self, proposal_id: str, reviewer: str,
                           approve: bool, approved_budget: float = 0.0) -> dict:
@@ -281,7 +319,7 @@ class VentureWorkspace:
                     "simulated payload must carry simulated provenance")
             sim_scen = [simulated]
             unc = simulated.get("uncertainty")
-        evidence = [self._find(e, "evidence") for e in proposal["evidence_ids"]]
+        evidence = [self._live_evidence(e) for e in proposal["evidence_ids"]]
         runway = (cash / monthly_burn if cash is not None
                   and monthly_burn is not None and monthly_burn > 0 else None)
         return {"venture_id": self.venture_id,
@@ -292,7 +330,12 @@ class VentureWorkspace:
                 "cost_cap": proposal["cost_cap"], "runway_months": runway,
                 "alternatives": proposal["alternatives"],
                 "stop_rule": proposal["stop_rule"],
+                "what_would_change": proposal.get("what_would_change"),
+                "failure_modes": proposal.get("failure_modes", []),
+                "permissions_needed": proposal.get(
+                    "permissions_needed", []),
                 "evidence": [{"id": e["id"], "claim": e["claim"],
+                              "corrected": e.get("corrected", False),
                               "source_id": e["source_id"],
                               "known_at": e["known_at"], "basis": e["basis"]}
                              for e in evidence],

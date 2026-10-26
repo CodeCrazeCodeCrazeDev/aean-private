@@ -89,6 +89,13 @@ def main(argv=None):
                    help="pipe-separated alternatives considered")
     p.add_argument("--evidence", nargs="+", required=True,
                    help="evidence ids (at least one observed/reported)")
+    p.add_argument("--what-would-change", required=True,
+                   help="the observation that would change this decision")
+    p.add_argument("--failure-modes", required=True,
+                   help="pipe-separated ways this could fail")
+    p.add_argument("--permissions", required=True,
+                   help="pipe-separated permissions the action needs "
+                        "(use 'none' if none)")
 
     p = sub.add_parser("brief")
     p.add_argument("--venture", required=True)
@@ -125,6 +132,13 @@ def main(argv=None):
     g.add_argument("--approve", action="store_true")
     g.add_argument("--reject", action="store_true")
 
+    p = sub.add_parser("correct")
+    p.add_argument("--venture", required=True)
+    p.add_argument("--evidence", required=True)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--replacement", default=None)
+    p.add_argument("--corrected-by", default="operator")
+
     p = sub.add_parser("result")
     p.add_argument("--venture", required=True)
     p.add_argument("--proposal", required=True)
@@ -151,7 +165,11 @@ def main(argv=None):
             _emit(_ws(args).draft_experiment(
                 args.hypothesis, args.metric, args.predicted,
                 args.cost_cap, args.stop_rule,
-                args.alternatives.split("|"), args.evidence))
+                args.alternatives.split("|"), args.evidence,
+                what_would_change=args.what_would_change,
+                failure_modes=args.failure_modes.split("|"),
+                permissions_needed=[] if args.permissions == "none"
+                else args.permissions.split("|")))
         elif args.cmd == "brief":
             print(json.dumps(_ws(args).decision_brief(
                 args.proposal, cash=args.cash,
@@ -169,6 +187,10 @@ def main(argv=None):
         elif args.cmd == "review-artifact":
             _emit(_ws(args).review_artifact(
                 args.artifact, args.reviewer, args.approve))
+        elif args.cmd == "correct":
+            _emit(_ws(args).correct_evidence(
+                args.evidence, args.reason, args.replacement,
+                corrected_by=args.corrected_by))
         elif args.cmd == "result":
             _emit(_ws(args).record_result(
                 args.proposal, args.value, args.source_id,
