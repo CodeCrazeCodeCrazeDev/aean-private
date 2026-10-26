@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS capability_registry(
 CREATE TABLE IF NOT EXISTS belief_ledger(
   id INTEGER PRIMARY KEY, claim TEXT NOT NULL,
   confidence REAL DEFAULT 0.5, evidence TEXT DEFAULT '[]',
+  samples INTEGER DEFAULT 0, successes INTEGER DEFAULT 0,
   contradictions TEXT DEFAULT '[]', assumptions TEXT DEFAULT '[]',
   origin TEXT, last_verified REAL, status TEXT DEFAULT 'open');
 CREATE TABLE IF NOT EXISTS outcome_attributions(
@@ -161,7 +162,10 @@ class ExecutiveCore:
         elif "<=" in rule:
             field, _, lim = rule.partition("<=")
             val = p.get(field.strip())
-            if val is not None and float(val) > float(lim):
+            import math
+            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
+                return f'{field.strip()} must be an explicit finite number'
+            if float(val) > float(lim):
                 return f"{field.strip()}={val} exceeds {lim}"
         return None
 
@@ -220,13 +224,50 @@ class ExecutiveCore:
         self.op.db.commit()
         return cur.lastrowid
 
+    PRIOR_SAMPLES = 5
+
+    def record_capability_outcome(self, capability_id: int,
+                                  success: bool) -> dict:
+        """Confidence is earned: each observed outcome nudges the
+        effective reliability toward the measured rate. Declared
+        reliability is a prior, not a credential."""
+        cols = {r['name'] for r in self.op.db.execute(
+            'PRAGMA table_info(capability_registry)')}
+        for col in ('samples INTEGER DEFAULT 0',
+                    'successes INTEGER DEFAULT 0'):
+            if col.split()[0] not in cols:
+                self.op.db.execute(
+                    f'ALTER TABLE capability_registry ADD COLUMN {col}')
+        self.op.db.execute(
+            "UPDATE capability_registry SET samples=samples+1,"
+            "successes=successes+? WHERE id=?",
+            (1 if success else 0, capability_id))
+        self.op.db.commit()
+        return self.capability_view(capability_id)
+
+    def capability_view(self, capability_id: int) -> dict:
+        r = self.op.db.execute(
+            "SELECT * FROM capability_registry WHERE id=?",
+            (capability_id,)).fetchone()
+        d = dict(r)
+        n, s = d.get('samples') or 0, d.get('successes') or 0
+        # shrink: declared prior weighted PRIOR_SAMPLES vs measured
+        d['effective_reliability'] = round(
+            (d['reliability'] * self.PRIOR_SAMPLES + s)
+            / (self.PRIOR_SAMPLES + n), 4)
+        return d
+
     def select_capability(self, kind: str = "tool") -> list[dict]:
-        """Resource selection by measured reliability × cost — the
-        executive picks what's actually best, not what's default."""
+        """Resource selection by MEASURED reliability × cost — declared
+        reliability counts only as much as the samples behind it."""
         rows = self.op.db.execute(
-            "SELECT * FROM capability_registry WHERE kind=? ORDER BY "
-            "reliability/(cost+0.01) DESC", (kind,)).fetchall()
-        return [dict(r) for r in rows]
+            "SELECT * FROM capability_registry WHERE kind=?",
+            (kind,)).fetchall()
+        out = [self.capability_view(r["id"]) for r in rows]
+        out.sort(key=lambda d:
+                 d['effective_reliability'] / (d['cost'] + 0.01),
+                 reverse=True)
+        return out
 
     # ---------------- belief ledger ----------------
     def record_belief(self, claim: str, confidence: float,
@@ -309,6 +350,16 @@ class ExecutiveCore:
         out["stages"].append({"stage": "adversarial", **adv})
 
         # 4. compute budget by stakes
+        if 'commercial_case_id' in state:
+            if self.venture_id is None:
+                raise PermissionError('commercial decisions require an owned venture context')
+            from .commercial import CommercialCycle
+            report = CommercialCycle(self.op, self.venture_id).report(state['commercial_case_id'])
+            out['stages'].append({'stage':'commercial','report':report})
+            out['verdict'] = report['next_decision']
+            out['action_authorized'] = False
+            return out
+
         cb = self.compute_budget(state.get("task", {}))
         out["stages"].append({"stage": "compute", **cb})
 

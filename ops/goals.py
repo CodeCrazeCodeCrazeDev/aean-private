@@ -27,6 +27,8 @@ What's new over executive.objectives:
     operator approval — cognition proposes, governance disposes
 """
 import json
+import hashlib
+import math
 import time
 
 SCHEMA = """
@@ -68,7 +70,62 @@ class GoalEngine:
         self.op = op
         self._last = 0.0
         op.db.executescript(SCHEMA)
+        op.db.execute('''CREATE TABLE IF NOT EXISTS goal_contracts(
+            goal_id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL, payload TEXT NOT NULL,
+            digest TEXT NOT NULL, reviewer TEXT, review_seconds REAL, review_source TEXT, reviewed_at REAL)''')
         op.db.commit()
+
+    def lock_contract(self, gid, venture_id, *, guardrails, non_goals, abandonment,
+                      deadline, budget=0, review_capacity_minutes=30, followup_at=None):
+        """Immutable execution contract. Goal approval alone never substitutes for it."""
+        goal = self._get(gid)
+        if goal['status'] not in ('proposed','evaluated','approved') or not goal['success_metric']:
+            raise PermissionError('a live goal with an explicit outcome metric is required')
+        if not self.op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
+            raise PermissionError('unknown venture')
+        if self.op.db.execute('SELECT 1 FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone():
+            raise PermissionError('goal contract is frozen')
+        if not isinstance(guardrails,dict) or not guardrails or not non_goals or not abandonment:
+            raise ValueError('guardrails, non-goals and abandonment criteria are required')
+        for value in [budget,deadline,review_capacity_minutes,*guardrails.values()]:
+            if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<0:
+                raise ValueError('limits must be finite nonnegative numbers')
+        if budget != 0 or deadline <= time.time() or review_capacity_minutes<=0:
+            raise ValueError('zero spending, future deadline and positive review capacity required')
+        if followup_at is not None and (not isinstance(followup_at,(int,float)) or not math.isfinite(followup_at) or followup_at < deadline):
+            raise ValueError('follow-up must be at or after the action deadline')
+        payload=json.dumps(dict(metric=goal['success_metric'],guardrails=guardrails,non_goals=non_goals,
+            abandonment=abandonment,deadline=deadline,budget=budget,review_capacity_minutes=review_capacity_minutes,
+            followup_at=followup_at),sort_keys=True,allow_nan=False)
+        with self.op._tx('goal_contract_frozen','goal',gid):
+            self.op.db.execute('INSERT INTO goal_contracts(goal_id,venture_id,payload,digest) VALUES(?,?,?,?)',
+                (gid,venture_id,payload,hashlib.sha256(payload.encode()).hexdigest()))
+
+    def review_contract(self, gid, *, reviewer, seconds, source, by='operator'):
+        if by!='operator': raise PermissionError('operator must record the review')
+        row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone()
+        if not row: raise PermissionError('freeze a goal contract first')
+        if not reviewer or not source or isinstance(seconds,bool) or not isinstance(seconds,(int,float)) or not math.isfinite(seconds) or seconds<=0:
+            raise ValueError('actual reviewer, source and positive measured review seconds required')
+        if seconds>json.loads(row['payload'])['review_capacity_minutes']*60:
+            raise PermissionError('review exceeds declared human review capacity; revise the plan')
+        with self.op._tx('goal_contract_reviewed','goal',gid,reviewer):
+            self.op.db.execute('UPDATE goal_contracts SET reviewer=?,review_seconds=?,review_source=?,reviewed_at=? WHERE goal_id=?',
+                              (reviewer,seconds,source,time.time(),gid))
+
+    def require_execution(self, gid, venture_id, values):
+        row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=? AND venture_id=?',(gid,venture_id)).fetchone()
+        if not row or not row['reviewer']: raise PermissionError('owned reviewed goal contract required')
+        if hashlib.sha256(row['payload'].encode()).hexdigest()!=row['digest']:
+            raise PermissionError('goal contract was changed')
+        goal=self._get(gid); policy=json.loads(row['payload'])
+        if goal['status'] not in ('approved','active') or policy['deadline']<=time.time() or goal['success_metric']!=policy['metric']:
+            raise PermissionError('goal stopped, expired or changed')
+        for key,cap in dict(policy['guardrails'],spend=policy['budget']).items():
+            v=values.get(key)
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 or v>cap:
+                raise PermissionError('missing or breached goal guardrail: '+key)
+        return policy
 
     def _now(self) -> float:
         t = max(time.time(), self._last + 0.001)
@@ -192,6 +249,8 @@ class GoalEngine:
             raise PermissionError(
                 "external goal needs installed constitution rules "
                 "before approval — an empty check is not a review")
+        if flags['external'] and operator_approved is not True:
+            raise PermissionError('external goals require explicit operator approval')
         cc = self.check_constitution(flags)
         if not cc["ok"]:
             raise PermissionError(
@@ -200,6 +259,25 @@ class GoalEngine:
         if gh["severe"]:
             raise PermissionError(
                 f"Goodhart risk: {gh['vectors']}")
+        # cross-goal conflict: two approved goals carrying the same
+        # success metric but different targets disagree about what
+        # winning means — surface it, don't silently allow both.
+        if g["success_metric"]:
+            for other in self.op.db.execute(
+                    "SELECT id,expected_value FROM goals WHERE "
+                    "status IN ('approved','active') AND "
+                    "success_metric=? AND id<>?",
+                    (g["success_metric"], gid)).fetchall():
+                if (other["expected_value"] is not None
+                        and g["expected_value"] is not None
+                        and abs(other["expected_value"]
+                                - g["expected_value"]) > 1e-9):
+                    raise PermissionError(
+                        f"goal conflict: approved goal {other['id']} "
+                        f"targets {g['success_metric']}="
+                        f"{other['expected_value']} but this goal "
+                        f"targets {g['expected_value']} — resolve "
+                        "which target is authoritative")
         return self._set_status(gid, "approved")
 
     # ---------------- Goodhart defense ----------------

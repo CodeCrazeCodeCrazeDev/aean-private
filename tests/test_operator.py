@@ -3111,3 +3111,35 @@ def test_unchallenged_hypotheses_visibility(op):
     assert set(re_.unchallenged_hypotheses(cid)) == {h1, h2}
     re_.resolve_attack(ids[0], 'killed', 'refuted')
     assert re_.unchallenged_hypotheses(cid) == [h2]
+
+
+def test_capability_reliability_is_earned(op):
+    """Declared reliability is a prior; measured outcomes dominate it.
+    A 0.95-declared tool with 0/1 measured success must not outrank a
+    proven 0.6 tool."""
+    from ops.executive import ExecutiveCore
+    ex = ExecutiveCore(op)
+    hot = ex.register_capability('shiny', reliability=0.95)
+    proven = ex.register_capability('proven', reliability=0.6)
+    for _ in range(8):
+        ex.record_capability_outcome(proven, True)
+    ex.record_capability_outcome(hot, False)
+    sel = ex.select_capability()
+    assert sel[0]['name'] == 'proven'
+    assert sel[0]['effective_reliability'] > sel[-1][
+        'effective_reliability']
+
+
+def test_goal_metric_conflict_blocks_approval(op):
+    """Two approved goals targeting the same metric with different
+    targets is a contradiction — second approval must fail."""
+    from ops.goals import GoalEngine
+    g = GoalEngine(op)
+    g.add_rule('m', 'requires_metric')
+    a = g.propose('reach 100', success_metric='bookings',
+                  expected_value=100)
+    b = g.propose('reach 50', success_metric='bookings',
+                  expected_value=50)
+    g.approve(a)
+    with pytest.raises(PermissionError, match='conflict'):
+        g.approve(b)
