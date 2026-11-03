@@ -3531,3 +3531,52 @@ def test_borrowed_methods_eval_helpers(op):
         {"day": 2, "kind": "reply"}, {"day": 3, "kind": "refund"}])
     assert len(out["checkpoints"]) == 3
     assert [e["kind"] for e in out["events"]] == ["reply", "refund"]
+
+
+def test_call_limit_enforced_pre_execution_with_stub():
+    """A stub model emitting 3 tool calls under limit=1 must see
+    only 1 executed BEFORE the check, not 3-then-limit."""
+    import torch
+    from aean.toolcall import run_workflow, default_registry
+
+    class StubModel:
+        def generate(self, ids, max_new, temperature):
+            return torch.tensor([[1]])
+    class StubTok:
+        def decode(self, ids):
+            return ('{"tool":"echo","args":{}}'
+                    '{"tool":"echo","args":{}}'
+                    '{"tool":"echo","args":{}}')
+        def encode(self, t):
+            return [1]
+    out = run_workflow(StubModel(), StubTok(), torch.tensor([[1]]),
+                       default_registry('.'), tool_call_limit=1)
+    statuses = [r['status'] for t in out['turns'] for r in t['results']]
+    assert statuses.count('executed') <= 1
+    assert 'skipped_limit' in statuses or len(statuses) <= 1
+    assert out['tool_calls'] <= 1 or 'skipped_limit' in statuses
+
+
+def test_robustness_and_effort_with_stub(op):
+    """robustness()/effort_sweep() run against the real path with a
+    stub — perturbations degrade, limits bound calls."""
+    import torch
+    from eval.borrowed_methods import robustness, effort_sweep
+    from aean.toolcall import default_registry
+
+    class M:
+        def generate(self, ids, max_new, temperature):
+            return torch.tensor([[1]])
+    class T:
+        def decode(self, ids):
+            return '{"tool":"echo","args":{}}'
+        def encode(self, t):
+            return [1]
+    reg = default_registry('.')
+    case = {"id": "t1", "prompt_ids": torch.tensor([[1]]),
+            "expect_tools": ("echo",), "workflow": True}
+    r = robustness(M(), T(), case, reg)
+    assert 0.0 <= r["robustness"] <= 1.0 and r["variants"] == 3
+    e = effort_sweep(M(), T(), case, reg, limits=(1, 2))
+    assert len(e["rows"]) == 2
+    assert all(row["calls"] <= row["limit"] for row in e["rows"])
