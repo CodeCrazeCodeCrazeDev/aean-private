@@ -3696,3 +3696,36 @@ def test_k3_infra_recipes(op):
     # kernel profile produces a real timing
     p = kernel_profile(lambda x: x + 1, (1,), n=2)
     assert p["mean_ms"] >= 0
+
+
+def test_world_rules_invariants(op):
+    """Physical/economic rules: real env transitions satisfy them;
+    a corrupted prediction violates the specific rule."""
+    from aean.worldrules import check_rules, rule_consistency
+    # a plausible real transition: cash decreases by burn, month +1
+    prev = [1.0, 5.0, 10.0, 10.0, 50.0, 0.5, 0.8, 12.0, 0.1, 0.2, 0.1,
+            3.0, 1.5, 3.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    nxt  = [1.1, 5.0, 10.0, 10.0, 50.0, 0.55, 0.8, 11.0, 0.1, 0.2, 0.1,
+            4.0, 1.6, 3.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    v = check_rules(prev, 0, nxt)
+    assert v == [], f"clean transition wrongly flagged: {v}"
+    # corrupted predictions violate specific rules
+    bad_month = list(nxt); bad_month[11] = 6.0
+    assert any(x["rule"] == "month_counter"
+               for x in check_rules(prev, 0, bad_month))
+    bad_cash = list(nxt); bad_cash[0] = -0.5
+    assert any(x["rule"] == "nonnegativity"
+               for x in check_rules(prev, 0, bad_cash))
+    bad_price = list(nxt); bad_price[1] = 60.0
+    assert any(x["rule"] == "price_bounds"
+               for x in check_rules(prev, 0, bad_price))
+    zombie = list(nxt); zombie[18] = 1.0
+    dead_prev = list(prev); dead_prev[18] = 0.0
+    assert any(x["rule"] == "death_absorbing"
+               for x in check_rules(dead_prev, 0, zombie))
+    # batch scoring
+    res = rule_consistency([
+        {"prev": prev, "action_idx": 0, "next": nxt},
+        {"prev": prev, "action_idx": 0, "next": bad_price}])
+    assert res["score"] == 0.5
+    assert "price_bounds" in res["violations"]
