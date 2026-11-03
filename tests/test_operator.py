@@ -3437,3 +3437,18 @@ def test_task_specific_evaluation(op):
     # unfinished task fails status check
     open_t = op.spawn_task(1, 'open')
     assert aos.evaluate_task(open_t)['verdict'] == 'fail'
+
+
+def test_research_workflow_four_stages(op):
+    """find->compare->calculate->verify runs in order with honest
+    stage reports — unverified stays unverified."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, 1)
+    cid = r.open_contract('q', 'd')
+    out = find_compare_calculate_verify(
+        r, cid, numbers={'margin': '200-60'})
+    assert set(out['stages']) == {'find', 'compare', 'calculate',
+                                  'verify'}
+    assert out['stages']['calculate']['computed']['margin'] == 140
+    assert out['verdict'] == 'retrieval_only_unverified'
