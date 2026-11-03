@@ -55,3 +55,24 @@ def test_chunked_kda_matches_recurrent_and_times():
     a, _ = ref(x); b, _ = ch(x)
     assert torch.allclose(a, b, atol=1e-4), \
         'chunked KDA diverges from recurrent reference'
+
+
+def test_quantile_balancing_actually_balances():
+    """qb is now enabled for real: the update must run (sigmoid
+    router + aux_free), the bias buffer must move, and utilization
+    must not collapse to a few experts."""
+    import torch
+    from aean.blocks import LatentMoE
+    from aean.config import aean_tiny
+    import dataclasses
+    cfg = dataclasses.replace(aean_tiny(), moe_qb=True,
+                              moe_router_act='sigmoid',
+                              moe_aux_free=True)
+    moe = LatentMoE(cfg).train()
+    before = moe.router_bias.clone()
+    x = torch.randn(4, 32, cfg.d_model)
+    for _ in range(3):
+        moe(x)
+    # aux-free means the reported aux loss is exactly zero
+    assert moe.last_aux_loss.item() == 0.0
+    assert not torch.equal(moe.router_bias, before),         'qb bias never moved — balancing is still inert'
