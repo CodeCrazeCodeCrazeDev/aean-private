@@ -152,8 +152,9 @@ def _apply_event(ws, e):
         out = ws.record_outcomes(
             e["proposal_id"],
             {e["kind"]: e.get("count", 1)},
-            e.get("source", "delayed-event"), "2024-02-01",
-            "2024-02-02")
+            e.get("source", "delayed-event"),
+            e.get("observed_at", "2024-02-01"),
+            e.get("known_at", "2024-02-02"))
         ws.reopen_on_outcome(e["proposal_id"], out["id"],
                              trigger=e["kind"])
         return out

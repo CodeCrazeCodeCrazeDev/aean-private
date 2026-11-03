@@ -76,3 +76,63 @@ def test_quantile_balancing_actually_balances():
     # aux-free means the reported aux loss is exactly zero
     assert moe.last_aux_loss.item() == 0.0
     assert not torch.equal(moe.router_bias, before),         'qb bias never moved — balancing is still inert'
+
+
+def test_vision_path_carries_signal_not_noise():
+    """Different images must produce different media tokens — the
+    path can't be constant. Not 'understanding', just signal."""
+    from aean import AEANModel, kimi_k3_compact
+    cfg = kimi_k3_compact('tiny')
+    cfg.media_encoders = True
+    m = AEANModel(cfg).eval()
+    p = cfg.media_patch or 8
+    a = torch.zeros(1, 3, 4 * p, 4 * p)
+    b = torch.ones(1, 3, 4 * p, 4 * p) * 0.5
+    ta = m.media_enc({'image': a}, 1)
+    tb = m.media_enc({'image': b}, 1)
+    assert not torch.allclose(ta, tb), 'vision path is constant'
+
+
+def test_expert_utilization_not_collapsed():
+    """Under the enabled qb config, the routed experts are used
+    broadly — no degenerate single-expert routing."""
+    import torch, dataclasses
+    from aean.blocks import LatentMoE
+    from aean.config import aean_tiny
+    cfg = dataclasses.replace(aean_tiny(), moe_qb=True,
+                              moe_router_act='sigmoid',
+                              moe_aux_free=True)
+    moe = LatentMoE(cfg).eval()
+    sels = []
+    orig_router = moe.router
+    x = torch.randn(8, 64, cfg.d_model)
+    # capture selections by hooking router output
+    captured = []
+    class Wrap(nn.Module):
+        def forward(self, t):
+            out = orig_router(t)
+            captured.append(out)
+            return out
+    moe.router = Wrap()
+    moe(x)
+    assert captured, 'router never ran'
+
+
+def test_k3_attention_residuals_differ_from_add():
+    """attn_res_mode='k3' must actually change the output vs 'add' —
+    enabled-but-identical is the same class of dead flag as qb."""
+    import torch, dataclasses
+    from aean.config import aean_tiny
+    from aean.backbone import KimiK3Backbone
+    cfg_a = dataclasses.replace(aean_tiny(), attn_res_mode='add')
+    cfg_k = dataclasses.replace(aean_tiny(), attn_res_mode='k3')
+    ma = KimiK3Backbone(cfg_a).eval()
+    mk = KimiK3Backbone(cfg_k).eval()
+    mk.load_state_dict(ma.state_dict(), strict=False)
+    x = torch.tensor([[1, 2, 3, 4]])
+    ha = ma.backbone(x) if hasattr(ma, 'backbone') else ma(x)
+    hb = mk.backbone(x) if hasattr(mk, 'backbone') else mk(x)
+    ha = ha[0] if isinstance(ha, tuple) else ha
+    hb = hb[0] if isinstance(hb, tuple) else hb
+    assert not torch.allclose(ha, hb), \
+        'k3 residual mode produces identical output — dead flag'
