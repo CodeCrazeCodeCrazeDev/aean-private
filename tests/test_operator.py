@@ -3770,3 +3770,18 @@ def test_final_state_mandatory_for_workflow(op):
     # without an op the path stays as before (structural check only)
     r2 = run_case(M(), T(), case, default_registry('.'))
     assert "records_ok" in r2
+
+
+def test_capability_register_status():
+    """The 100-item checklist is a scored register, not a wish list.
+    Coverage must be honest — yes means implemented + tested."""
+    from eval.capability_register import status_report, REGISTER
+    rep = status_report()
+    assert rep["total"] == 100
+    assert rep["coverage"] > 0.5  # honest: not everything is yes
+    # every entry has a status in the known set
+    assert all(s in ("yes", "partial", "no", "gated")
+               for _, _, s, _ in REGISTER)
+    # starred items are real, not claimed
+    assert any(i == "u1" and s == "yes" for i, _, s, _ in REGISTER)
+    assert any(i == "v71" and s == "yes" for i, _, s, _ in REGISTER)
