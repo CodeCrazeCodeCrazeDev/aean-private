@@ -3355,3 +3355,25 @@ def test_agentos_monitor_tick_surfaces_conditions(op):
     # the tick also records itself in the run trace
     assert any(t['kind'] == 'monitor_tick' for t in
                aos.get_trace('run-1'))
+
+
+def test_agentos_heavy_duty_step(op):
+    """Heavy-duty mode: checkpoint before, receipt during, monitor
+    after — a step leaves a resumable, audited trace at any point."""
+    from ops.agentos import AgentOS
+    aos = AgentOS(op, 1)
+    op.grant(1, 'tool:echo', 1, 'operator')
+    tid = op.spawn_task(1, 'job', budget_cap=10)
+    out = aos.heavy_duty_step(
+        'run-1', tid, 1, 'w', 'echo', {'m': 'x'},
+        lambda a: {'echo': a['m'], 'cost': 0}, est_cost=0)
+    assert out['status'] == 'completed'
+    assert out['result']['echo'] == 'x'
+    assert aos.reconcile(out['checkpoint'])['run_id'] == 'run-1'
+    kinds = [t['kind'] for t in aos.get_trace('run-1')]
+    assert 'checkpoint' in kinds and 'tool_result' in kinds
+    # denied tools still checkpoint + monitor — no silent failure
+    out2 = aos.heavy_duty_step(
+        'run-1', tid, 1, 'w', 'denied_tool', {}, lambda a: {},
+        est_cost=0)
+    assert out2['status'] == 'denied'

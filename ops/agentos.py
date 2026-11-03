@@ -197,3 +197,36 @@ class AgentOS:
                        json.dumps([a["kind"]
                                    for a in report["alerts"]]))
         return report
+
+    # ---------- heavy-duty mode ----------
+
+    def heavy_duty_step(self, run_id: str, task_id: int,
+                        venture_id: int, agent_id: str,
+                        tool_name: str, args: dict, fn,
+                        est_cost: float = 0.0,
+                        idempotency_key: str | None = None) -> dict:
+        """Heavy-duty mode: every step in a long-running verified job
+        is checkpoint-before / receipt-during / monitor-after. The
+        kernel still owns the permission and budget gates — this adds
+        the resumability + watcher discipline around them so a run can
+        be interrupted, resumed and audited at ANY step, not just at
+        the end."""
+        step = len(self.get_trace(run_id))
+        cp = self.checkpoint(run_id, f"pre-step-{step}")
+        self.trace(run_id, step, "checkpoint",
+                   f"checkpoint:{cp['id']}")
+        try:
+            result = self.op.execute_tool(
+                task_id, venture_id, agent_id, tool_name, args, fn,
+                est_cost=est_cost, idempotency_key=idempotency_key)
+            self.trace(run_id, step + 1, "tool_result",
+                       json.dumps({"tool": tool_name,
+                                   "cost": result.get("cost")}))
+            status = "completed"
+        except (BudgetExceeded, PermissionDenied) as exc:
+            self.trace(run_id, step + 1, "tool_denied", str(exc))
+            status = "denied"
+            result = {"error": str(exc)}
+        monitor = self.monitor_tick(run_id)
+        return {"step": step, "status": status, "result": result,
+                "checkpoint": cp["id"], "alerts": monitor["alerts"]}
