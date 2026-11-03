@@ -93,7 +93,8 @@ def run_calls(calls: list, registry: ToolRegistry,
 
 def agent_step(model, tokenizer, prompt_ids: torch.Tensor,
                registry: ToolRegistry, approved: tuple = (),
-               max_new: int = 64, temperature: float = 0.0) -> dict:
+               max_new: int = 64, temperature: float = 0.0,
+               call_limit: int | None = None) -> dict:
     """One agent turn: generate -> parse tool calls -> execute approved.
     Returns the raw text plus structured results; the caller decides
     whether a second turn feeds tool outputs back."""
@@ -101,8 +102,15 @@ def agent_step(model, tokenizer, prompt_ids: torch.Tensor,
     text = tokenizer.decode(ids[0].tolist()) \
         if hasattr(tokenizer, "decode") else str(ids[0].tolist())
     calls = parse_tool_calls(text)
-    return {"text": text, "calls": calls,
-            "results": run_calls(calls, registry, approved)}
+    if call_limit is not None:
+        skipped = calls[call_limit:]
+        calls = calls[:call_limit]
+    else:
+        skipped = []
+    results = run_calls(calls, registry, approved)
+    results += [{"name": c.get("name"), "status": "skipped_limit",
+                 "error": "tool_call_limit reached"} for c in skipped]
+    return {"text": text, "calls": calls, "results": results}
 
 
 def run_workflow(model, tokenizer, prompt_ids: torch.Tensor,
@@ -115,8 +123,13 @@ def run_workflow(model, tokenizer, prompt_ids: torch.Tensor,
     local 'reasoning effort' knobs -- bounded work, honest accounting."""
     ids, turns, calls_used, stopped = prompt_ids, [], 0, "no_more_calls"
     for _ in range(max_turns):
+        remaining = tool_call_limit - calls_used
+        if remaining <= 0:
+            stopped = "limit"
+            break
         step = agent_step(model, tokenizer, ids, registry, approved,
-                          max_new=max_new, temperature=0.0)
+                          max_new=max_new, temperature=0.0,
+                          call_limit=remaining)
         turns.append(step)
         done = [r for r in step["results"]
                 if r["status"] in ("executed", "error")]

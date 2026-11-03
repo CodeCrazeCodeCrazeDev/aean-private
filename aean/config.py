@@ -225,4 +225,6 @@ def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
     import dataclasses
     presets={'tiny':aean_tiny,'mid':aean_mid,'seed':aean_seed,'growth':aean_3b,'scale':aean_scale}
     if preset not in presets:raise ValueError('preset must be tiny, mid, seed, growth or scale')
-    return dataclasses.replace(presets[preset](), glu_act='situ', moe_qb=True)
+    return dataclasses.replace(presets[preset](), glu_act='situ',
+                               moe_qb=True, moe_router_act='sigmoid',
+                               moe_aux_free=True)

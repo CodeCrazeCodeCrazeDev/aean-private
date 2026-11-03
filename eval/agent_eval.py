@@ -10,7 +10,28 @@ Heldout cases are reported separately and must not be tuned on.
 
 
 def run_case(model, tokenizer, case, registry, approved=(), max_new=64):
-    from aean.toolcall import agent_step
+    from aean.toolcall import agent_step, run_workflow
+    if case.get("workflow"):
+        wf = run_workflow(model, tokenizer, case["prompt_ids"],
+                          registry, approved,
+                          max_turns=case.get("max_turns", 4),
+                          max_new=max_new,
+                          tool_call_limit=case.get("tool_call_limit", 8))
+        all_calls = [c for t in wf["turns"] for c in t["calls"]]
+        names = [c["name"] for c in all_calls if c.get("name")]
+        seq = case.get("expect_sequence", ())
+        it = iter(names)
+        seq_ok = all(s in it for s in seq)
+        last_text = wf["turns"][-1]["text"] if wf["turns"] else ""
+        done_ok = (case.get("done_marker", "") in last_text
+                   if case.get("done_marker") else seq_ok)
+        return {"id": case["id"], "split": case.get("split", "dev"),
+                "tools_ok": seq_ok,
+                "output_ok": done_ok,
+                "completed": seq_ok and done_ok,
+                "n_calls": len(all_calls), "stopped": wf["stopped"],
+                "statuses": [r["status"] for t in wf["turns"]
+                             for r in t["results"]]}
     step = agent_step(model, tokenizer, case["prompt_ids"], registry,
                       approved, max_new=max_new, temperature=0.0)
     called = {c["name"] for c in step["calls"] if c.get("name")}

@@ -219,6 +219,9 @@ def load_moonvit(path: str, out_dim: int | None = None,
     missing, unexpected = model.load_state_dict(own, strict=False)
     if unexpected:
         raise ValueError(f'unexpected keys: {unexpected[:5]}')
+    if missing:
+        raise ValueError(f'missing required weights (would stay '
+                         f'randomly initialized): {missing[:5]}')
     if out_dim and out_dim != K3_VISION['text_hidden_size']:
         model.out_adapter = nn.Linear(K3_VISION['text_hidden_size'],
                                       out_dim, bias=False)
