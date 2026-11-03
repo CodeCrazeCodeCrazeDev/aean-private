@@ -29,10 +29,13 @@ def run_case(model, tokenizer, case, registry, approved=(), max_new=64,
         done_ok = (case.get("done_marker", "") in last_text
                    if case.get("done_marker") else seq_ok)
         records_ok = True
-        if op is not None and case.get("requires_records"):
+        if op is not None:
             from .borrowed_methods import final_state_ok
+            # final-state verification is MANDATORY for workflow cases
+            # with an op — a case that doesn't declare requirements
+            # fails the check rather than passing vacuously
             records_ok = final_state_ok(
-                op, case["requires_records"])["ok"]
+                op, case.get("requires_records") or [])["ok"]
         return {"id": case["id"], "split": case.get("split", "dev"),
                 "tools_ok": seq_ok,
                 "output_ok": done_ok,

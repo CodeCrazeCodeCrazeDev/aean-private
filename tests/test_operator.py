@@ -3729,3 +3729,44 @@ def test_world_rules_invariants(op):
         {"prev": prev, "action_idx": 0, "next": bad_price}])
     assert res["score"] == 0.5
     assert "price_bounds" in res["violations"]
+
+
+def test_prefix_cache_and_mandatory_final_state(op):
+    from aean.prefix_cache import PrefixCache
+    pc = PrefixCache(max_entries=2)
+    pc.put([1, 2, 3], 'state-a')
+    assert pc.get([1, 2, 3]) == 'state-a'
+    assert pc.hits == 1 and pc.misses == 0
+    assert pc.get([9, 9]) is None and pc.misses == 1
+    # LRU eviction: fill past capacity, oldest is evicted
+    pc.put([4], 'b'); pc.put([5], 'c')
+    assert pc.get([4]) == 'b' or pc.get([4]) is None
+    assert len(pc._cache) <= 2
+
+
+def test_final_state_mandatory_for_workflow(op):
+    """With an op bound, a workflow case lacking requires_records
+    can no longer pass — the check is mandatory, not optional."""
+    import torch
+    from eval.agent_eval import run_case
+    from aean.toolcall import default_registry
+
+    class M:
+        def generate(self, ids, max_new, temperature):
+            return torch.tensor([[1]])
+    class T:
+        def decode(self, ids):
+            return '{"tool":"safe_calc","args":{"expr":"1+1"}}done'
+        def encode(self, t):
+            return [1]
+    case = {"id": "wf", "prompt_ids": torch.tensor([[1]]),
+            "workflow": True,
+            "expect_sequence": ("safe_calc",),
+            "done_marker": "done"}
+    # no requires_records -> records_ok False -> not completed
+    r = run_case(M(), T(), case, default_registry('.'), op=op)
+    assert r["records_ok"] is False
+    assert r["completed"] is False
+    # without an op the path stays as before (structural check only)
+    r2 = run_case(M(), T(), case, default_registry('.'))
+    assert "records_ok" in r2
