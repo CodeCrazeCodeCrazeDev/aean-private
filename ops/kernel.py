@@ -1,6 +1,7 @@
 """Deterministic operator kernel — the AgentOS of AEAN.
 
-SQLite-backed, task-agnostic, zero learned components. Owns authority:
+SQLite-backed, zero learned components. Owns authority and explicit
+customer-experiment preflights:
 tasks, budgets, permissions, the report pool, the evidence-artifact
 store, agent identities, and the event log. Every model or agent that
 wants a fact committed to evidence goes through
@@ -129,6 +130,15 @@ class Operator:
             id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, venture_id INTEGER NOT NULL,
             tool TEXT NOT NULL, estimated_cost REAL NOT NULL, actual_cost REAL,
             status TEXT NOT NULL, error TEXT, started_at REAL, completed_at REAL)''')
+        for table, additions in {
+            'permissions': {'expires_at':'REAL'},
+            'verifications': {'context_hash':'TEXT'},
+            'tool_receipts': {'idempotency_key':'TEXT','request_hash':'TEXT','result_json':'TEXT'}
+        }.items():
+            present = {r['name'] for r in self.db.execute(f'PRAGMA table_info({table})')}
+            for name, typ in additions.items():
+                if name not in present: self.db.execute(f'ALTER TABLE {table} ADD COLUMN {name} {typ}')
+        self.db.execute('CREATE UNIQUE INDEX IF NOT EXISTS tool_receipt_key ON tool_receipts(venture_id,task_id,idempotency_key) WHERE idempotency_key IS NOT NULL')
         rcols = {r["name"] for r in self.db.execute(
             "PRAGMA table_info(reports)")}
         if "opportunity_id" not in rcols:
@@ -436,8 +446,10 @@ class Operator:
             raise ValueError(f"outcome must be one of "
                              f"{VERIFICATION_OUTCOMES}")
         r = self.db.execute(
-            "SELECT agent_id,provenance,content_hash FROM reports "
+            "SELECT * FROM reports "
             "WHERE id=?", (report_id,)).fetchone()
+        if r is None:
+            raise VerificationError('unknown report')
         if self.agent_role(verifier_id) is None:
             self._log_only("unregistered_verifier_denied", "report",
                            report_id, verifier_id)
@@ -453,11 +465,22 @@ class Operator:
         ok = outcome == "supported"  # supported-in-scope only; contradicted/insufficient -> rejected
         with self._tx("report_verified", "report", report_id, verifier_id,
                       outcome=outcome):
+            # Acquire the source version and the review receipt under one lock.
+            if not self.db.in_transaction:
+                self.db.execute('BEGIN IMMEDIATE')
+            r = self.db.execute('SELECT * FROM reports WHERE id=?', (report_id,)).fetchone()
+            if r is None or self.agent_role(verifier_id) is None:
+                raise VerificationError('report or reviewer no longer exists')
+            if r['provenance'] in NEEDS_VERIFIER and verifier_id == r['agent_id']:
+                raise VerificationError('author cannot verify their own empirical report')
+            from .evidence_guard import review_context
+            # Revocation must remain possible even after a source was deleted.
+            context_hash = review_context(self, r)[0] if ok else None
             self.db.execute(
                 "INSERT INTO verifications(report_id,verifier_id,outcome,"
-                "report_hash,notes,created_at) VALUES(?,?,?,?,?,?)",
+                "report_hash,notes,created_at,context_hash) VALUES(?,?,?,?,?,?,?)",
                 (report_id, verifier_id, outcome, r["content_hash"],
-                 notes, time.time()))
+                 notes, time.time(), context_hash))
             self.db.execute(
                 "UPDATE reports SET status=?,verifier_id=?,verified_at=?"
                 " WHERE id=?",
@@ -475,6 +498,13 @@ class Operator:
             raise VerificationError(
                 f"report {report_id} ({r['provenance']}) is "
                 f"{r['status']} — cannot commit unverified evidence")
+        if r['provenance'] in NEEDS_VERIFIER:
+            from .evidence_guard import report_snapshot
+            owner = self.db.execute('SELECT venture_id FROM reports WHERE id=?', (report_id,)).fetchone()[0]
+            try:
+                report_snapshot(self, report_id, owner)
+            except PermissionError as exc:
+                raise VerificationError(str(exc)) from exc
         with self._tx("report_committed", "report", report_id, by):
             self.db.execute(
                 "UPDATE reports SET status='committed' WHERE id=?",
@@ -502,15 +532,24 @@ class Operator:
         outcome it received. Never reduces evidence to bare strings."""
         rows = self.db.execute(
             "SELECT r.*, v.outcome FROM reports r LEFT JOIN "
-            "verifications v ON v.report_id=r.id WHERE r.venture_id=? "
+            "verifications v ON v.id=(SELECT MAX(v2.id) FROM verifications v2 WHERE v2.report_id=r.id AND v2.report_hash=r.content_hash) WHERE r.venture_id=? "
             "AND r.status IN ('verified','committed')",
             (venture_id,))
-        return [{"claim": r["claim"], "provenance": r["provenance"],
+        from .evidence_guard import report_snapshot
+        result = []
+        for r in rows:
+            if r['provenance'] in NEEDS_VERIFIER:
+                try:
+                    report_snapshot(self, r['id'], venture_id)
+                except PermissionError:
+                    continue
+            result.append({"report_id": r['id'], "claim": r["claim"], "provenance": r["provenance"],
                  "confidence": r["confidence"],
                  "evidence": json.loads(r["evidence"]),
                  "known_at": r["known_at"],
                  "verification": r["outcome"],
-                 "agent_id": r["agent_id"]} for r in rows]
+                 "agent_id": r["agent_id"]})
+        return result
 
     # ---------- episode scoring (HDS6 axes) ----------
 
@@ -580,15 +619,23 @@ class Operator:
 
     def execute_tool(self, task_id: int, venture_id: int, agent_id: str,
                      tool_name: str, args: dict, fn,
-                     est_cost: float = 0.0) -> dict:
+                     est_cost: float = 0.0, *, idempotency_key: str | None = None) -> dict:
         """The ONLY path a tool runs through: validate -> permission ->
         budget reservation -> execute -> record receipt. A callable
         smuggled in here cannot bypass the permission table."""
         self._nonnegative(est_cost, 'estimated cost')
+        if idempotency_key is not None and (not isinstance(idempotency_key,str) or not idempotency_key.strip()):
+            raise ValueError('idempotency key must be nonempty text')
+        request_hash = self._hash(tool_name, agent_id, json.dumps(args,sort_keys=True,allow_nan=False), est_cost)
         self.require(venture_id, f'tool:{tool_name}', 1, agent_id)
         # Reserve the estimate atomically across connections before side effects.
         try:
             self.db.execute('BEGIN IMMEDIATE')
+            # Permission is checked again under the reservation lock.
+            permission = self.db.execute('SELECT * FROM permissions WHERE venture_id=? AND action_class=?',
+                                         (venture_id, f'tool:{tool_name}')).fetchone()
+            if not permission or permission['level'] < 1 or (permission['expires_at'] is not None and permission['expires_at'] <= time.time()):
+                raise PermissionDenied('tool permission missing, revoked or expired')
             task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
             if task is None:
                 raise ValueError('unknown task')
@@ -596,11 +643,66 @@ class Operator:
                 raise PermissionDenied('task belongs to another venture')
             if task['status'] in ('failed', 'cancelled', 'done', 'resolved', 'partial'):
                 raise PermissionDenied('task is no longer executable')
+            venture = self.db.execute('SELECT status FROM ventures WHERE id=?', (venture_id,)).fetchone()
+            if not venture or venture['status'] != 'active':
+                raise PermissionDenied('venture is no longer active')
+            for dep in json.loads(task['depends_on'] or '[]'):
+                row = self.db.execute('SELECT venture_id,status FROM tasks WHERE id=?', (dep,)).fetchone()
+                if not row or row['venture_id'] != venture_id or row['status'] != 'resolved':
+                    raise PermissionDenied('execution dependency is unresolved or cancelled')
+            # Customer-experiment consent/review must still hold at execution,
+            # including when an interview was stopped after task creation.
+            if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='experiments'").fetchone():
+                exp = self.db.execute('SELECT * FROM experiments WHERE task_id=?', (task_id,)).fetchone()
+                if exp and exp['interview_session_id']:
+                    session = self.db.execute('SELECT * FROM interview_sessions WHERE id=? AND venture_id=?',
+                                              (exp['interview_session_id'], venture_id)).fetchone()
+                    if (exp['venture_id'] != venture_id or not session or session['status'] != 'confirmed'
+                            or not session['eligible'] or not exp['locked'] or not exp['reviewed_by']
+                            or exp['baseline'] is None or not (exp['stop_rule'] or '').strip()):
+                        raise PermissionDenied('customer experiment requires current consent, baseline, stop rule and operator review')
+            payload = json.loads(task['payload'] or '{}')
+            if 'evidence_binding' in payload:
+                from .evidence_guard import require_task_evidence
+                require_task_evidence(self, venture_id, payload['evidence_binding'])
+            if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='constraints'").fetchone():
+                from .executive import ExecutiveCore
+                executive = object.__new__(ExecutiveCore)
+                executive.op, executive.venture_id = self, venture_id
+                checked = executive.check_constraints(dict(action=tool_name, payload=args))
+                if not checked['allowed']:
+                    raise PermissionDenied('current Executive hard constraints block execution')
+            if 'goal_id' in payload:
+                from .goals import GoalEngine
+                goal=object.__new__(GoalEngine); goal.op=self
+                goal.require_execution(payload['goal_id'],venture_id,args)
+            if payload.get('memory_ids'):
+                from .memory import MemorySystem
+                # Initialization is forbidden here because executescript commits the reservation.
+                memory = object.__new__(MemorySystem); memory.op = self; memory.vid = venture_id
+                memory.require_current(payload['memory_ids'])
+            if 'field_trial_id' in payload:
+                self.authorize_manual_trial(payload['field_trial_id'], venture_id)
+            if 'commercial_offer_id' in payload:
+                self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id)
+            if idempotency_key is not None:
+                previous = self.db.execute('SELECT * FROM tool_receipts WHERE venture_id=? AND task_id=? AND idempotency_key=?',
+                                           (venture_id,task_id,idempotency_key)).fetchone()
+                if previous:
+                    if previous['request_hash'] != request_hash:
+                        raise PermissionDenied('idempotency key reused with different request')
+                    if previous['status'] != 'completed':
+                        raise PermissionDenied('prior execution incomplete or failed; reconcile before retry')
+                    result = json.loads(previous['result_json'])
+                    self.db.commit()
+                    return result
             if task['budget_cap'] is not None and task['cost_incurred'] + task['budget_reserved'] + est_cost > task['budget_cap']:
                 raise BudgetExceeded('estimate exceeds remaining task budget')
             self.db.execute('UPDATE tasks SET budget_reserved=budget_reserved+? WHERE id=?', (est_cost, task_id))
             receipt = self.db.execute('INSERT INTO tool_receipts(task_id,venture_id,tool,estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)',
                                       (task_id, venture_id, tool_name, est_cost, 'running', time.time())).lastrowid
+            self.db.execute('UPDATE tool_receipts SET idempotency_key=?,request_hash=? WHERE id=?',
+                            (idempotency_key,request_hash,receipt))
             self.db.execute('INSERT INTO events(ts,kind,entity,entity_id,agent_id,data) VALUES(?,?,?,?,?,?)',
                             (time.time(), 'tool_called', 'task', task_id, agent_id, json.dumps({'tool': tool_name, 'receipt': receipt})))
             self.db.commit()
@@ -615,33 +717,85 @@ class Operator:
                 raise ValueError('tool must return a receipt dictionary')
             actual = result.get('cost', est_cost)
             self._nonnegative(actual, 'actual cost')
+            encoded_result = json.dumps(result,allow_nan=False)
         except BaseException as exc:
             with self._tx('tool_failed', 'task', task_id, agent_id, receipt=receipt, error=type(exc).__name__):
-                self.db.execute("UPDATE tasks SET budget_reserved=MAX(0,budget_reserved-?),status='failed',updated_at=? WHERE id=?", (est_cost, time.time(), task_id))
+                # Failure does not establish zero incurred cost. Hold the
+                # reservation until an operator reconciles the unknown receipt.
+                self.db.execute("UPDATE tasks SET status='failed',updated_at=? WHERE id=?", (time.time(), task_id))
                 self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=?", (type(exc).__name__, time.time(), receipt))
             raise
         self.db.execute('BEGIN IMMEDIATE')
         task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
         total = task['cost_incurred'] + actual
-        breach = bool(task['budget_cap'] and total > task['budget_cap'])
-        with self._tx('budget_breached' if breach else 'cost_recorded', 'task', task_id, agent_id,
+        breach = bool(task['budget_cap'] is not None and total > task['budget_cap'])
+        # the grant may have been revoked while the callable ran - the
+        # side effect already happened, so the receipt is FLAGGED, not
+        # hidden: 'completed_after_revocation' is audit truth.
+        revoked = not self.check(venture_id, f'tool:{tool_name}', 1)
+        cancelled = task['status'] == 'cancelled'
+        status = ('budget_breached' if breach else 'completed_after_cancellation' if cancelled else
+                  'completed_after_revocation' if revoked else 'completed')
+        kind = ('budget_breached' if breach else
+                'tool_completed_after_revocation' if revoked else 'cost_recorded')
+        with self._tx(kind, 'task', task_id, agent_id,
                       receipt=receipt, amount=actual, cost_kind=tool_name):
             self.db.execute("UPDATE tasks SET cost_incurred=?,budget_reserved=MAX(0,budget_reserved-?),status=CASE WHEN ? THEN 'failed' ELSE status END,updated_at=? WHERE id=?", (total, est_cost, breach, time.time(), task_id))
-            self.db.execute('UPDATE tool_receipts SET actual_cost=?,status=?,completed_at=? WHERE id=?', (actual, 'budget_breached' if breach else 'completed', time.time(), receipt))
+            self.db.execute('UPDATE tool_receipts SET actual_cost=?,status=?,completed_at=? WHERE id=?', (actual, status, time.time(), receipt))
+            self.db.execute('UPDATE tool_receipts SET result_json=? WHERE id=?', (encoded_result,receipt))
         if breach:
             raise BudgetExceeded('actual cost exceeded budget; incurred cost recorded and task failed')
+        if revoked:
+            result['completed_after_revocation'] = True
+        if cancelled:
+            result['completed_after_cancellation'] = True
         return result
+
+    def bind_task_evidence(self, task_id, venture_id, **kwargs):
+        from .evidence_guard import bind_task_evidence
+        return bind_task_evidence(self, task_id, venture_id, **kwargs)
+
+    def reconcile_tool_receipt(self, receipt_id, venture_id, *, actual_cost, source, by='operator'):
+        """Record an uncertain execution's cost; never replay its side effects."""
+        if by != 'operator': raise PermissionDenied('operator reconciliation required')
+        self._nonnegative(actual_cost,'reconciled actual cost')
+        if not isinstance(source,str) or not source.strip(): raise ValueError('reconciliation source required')
+        self.db.execute('BEGIN IMMEDIATE')
+        with self._tx('tool_cost_reconciled','receipt',receipt_id,by,source=source,amount=actual_cost):
+            receipt = self.db.execute('SELECT * FROM tool_receipts WHERE id=? AND venture_id=?', (receipt_id,venture_id)).fetchone()
+            if not receipt or receipt['status'] != 'failed' or receipt['actual_cost'] is not None:
+                raise PermissionDenied('owned failed receipt with unknown cost required')
+            self.db.execute("UPDATE tasks SET cost_incurred=cost_incurred+?,budget_reserved=MAX(0,budget_reserved-?) WHERE id=?",
+                            (actual_cost,receipt['estimated_cost'],receipt['task_id']))
+            self.db.execute("UPDATE tool_receipts SET actual_cost=?,status='reconciled_failed' WHERE id=?",(actual_cost,receipt_id))
+        return {'receipt_id':receipt_id,'actual_cost':actual_cost,'execution_status':'failed; no automatic retry'}
+
+    def authorize_manual_trial(self, trial_id: int, venture_id: int) -> None:
+        """Independently check a manual protocol; never perform a callback.
+
+        The human's scoped permission, current consent, frozen comparison,
+        deadline and zero-spending contract all remain mandatory.
+        """
+        from .field_trial import assert_manual_trial_ready
+        assert_manual_trial_ready(self, trial_id, venture_id)
+
+    def authorize_commercial_offer(self, offer_id: int, venture_id: int) -> None:
+        """Recheck a bounded manual offer; never send, sign, charge or deliver."""
+        from .commercial import assert_commercial_offer_ready
+        assert_commercial_offer_ready(self, offer_id, venture_id)
 
     # ---------- permissions (L0-L3 per action class) ----------
 
     def grant(self, venture_id: int, action_class: str, level: int,
-              granted_by: str) -> None:
+              granted_by: str, *, expires_at: float | None = None) -> None:
         # authority must resolve to a real principal: the human
         # operator or a registered agent — not a bare label.
-        if granted_by != "operator" and self.agent_role(
-                granted_by) is None:
+        if granted_by != "operator":
             raise PermissionDenied(
-                f"'{granted_by}' is not a registered principal")
+                'only the operator can grant authority')
+        if expires_at is not None:
+            self._nonnegative(expires_at, 'permission expiry')
+            if expires_at <= time.time(): raise ValueError('permission expiry must be in the future')
         with self._tx("permission_granted", "venture", venture_id,
                       granted_by, action_class=action_class, level=level):
             self.db.execute(
@@ -650,13 +804,25 @@ class Operator:
                 " VALUES(?,?,?,?,?)",
                 (venture_id, action_class, level, granted_by,
                  time.time()))
+            self.db.execute('UPDATE permissions SET expires_at=? WHERE venture_id=? AND action_class=?',
+                            (expires_at,venture_id,action_class))
 
     def check(self, venture_id: int, action_class: str,
               needed: int) -> bool:
         r = self.db.execute(
-            "SELECT level FROM permissions WHERE venture_id=? AND "
+            "SELECT level,expires_at FROM permissions WHERE venture_id=? AND "
             "action_class=?", (venture_id, action_class)).fetchone()
-        return bool(r and r["level"] >= needed)
+        return bool(r and r["level"] >= needed and (r['expires_at'] is None or r['expires_at'] > time.time()))
+
+    def revoke(self, venture_id, action_class, by='operator'):
+        if by != 'operator': raise PermissionDenied('only the operator can revoke authority')
+        with self._tx('permission_revoked','venture',venture_id,by,action_class=action_class):
+            self.db.execute('DELETE FROM permissions WHERE venture_id=? AND action_class=?', (venture_id,action_class))
+
+    def cancel_task(self, task_id, by='operator'):
+        if by != 'operator': raise PermissionDenied('only the operator can cancel this task')
+        with self._tx('task_cancelled','task',task_id,by):
+            self.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(),task_id))
 
     def require(self, venture_id: int, action_class: str,
                 needed: int, agent_id: str | None = None) -> None:

@@ -76,6 +76,10 @@ class SelfModel:
         self.op = op
         self._last = 0.0
         op.db.executescript(SCHEMA)
+        cols={r['name'] for r in op.db.execute('PRAGMA table_info(capability_perf)')}
+        for name,typ in {'source_id':'TEXT','elapsed_seconds':'REAL','cost':'REAL','basis':"TEXT DEFAULT 'unknown'"}.items():
+            if name not in cols: op.db.execute(f'ALTER TABLE capability_perf ADD COLUMN {name} {typ}')
+        op.db.execute('CREATE UNIQUE INDEX IF NOT EXISTS capability_source_once ON capability_perf(capability,source_id) WHERE source_id IS NOT NULL')
         op.db.commit()
 
     def _now(self) -> float:
@@ -88,24 +92,35 @@ class SelfModel:
                            difficulty: str = "medium",
                            context: str = "",
                            predicted_p: float | None = None,
-                           ood: bool = False) -> None:
+                           ood: bool = False, *, source_id=None, elapsed_seconds=None,
+                           cost=None, basis='unknown') -> None:
+        if type(success) is not bool or basis not in ('unknown','synthetic','observed'):
+            raise ValueError('explicit boolean outcome and known evidence basis required')
+        for value in (predicted_p,elapsed_seconds,cost):
+            if value is not None and (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<0):
+                raise ValueError('metrics must be finite and nonnegative or unknown')
+        if predicted_p is not None and predicted_p>1: raise ValueError('probability must not exceed one')
         self.op.db.execute(
             "INSERT INTO capability_perf(capability,difficulty,"
-            "context,predicted_p,outcome,ood,created_at)"
-            " VALUES(?,?,?,?,?,?,?)",
+            "context,predicted_p,outcome,ood,created_at,source_id,elapsed_seconds,cost,basis)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (capability, difficulty, context, predicted_p,
-             int(success), int(ood), self._now()))
+             int(success), int(ood), self._now(),source_id,elapsed_seconds,cost,basis))
         self.op.db.commit()
 
     def capability(self, name: str, difficulty: str | None = None,
-                   context: str | None = None) -> dict:
+                   context: str | None = None, *, basis: str | None = None) -> dict:
         """The measurable object: P(success) + n + confidence-in-
         estimate + OOD reliability + trend. 'I am probably ok at
         this, but I've only measured it 4 times' is a state the
         model can actually express."""
-        q = ("SELECT outcome,ood,created_at FROM capability_perf "
+        q = ("SELECT outcome,ood,created_at,basis,elapsed_seconds,cost FROM capability_perf "
              "WHERE capability=?")
         args = [name]
+        if basis not in (None, 'unknown', 'synthetic', 'observed'):
+            raise ValueError('unknown measurement basis')
+        if basis is not None:
+            q += ' AND basis=?'; args.append(basis)
         if difficulty:
             q += " AND difficulty=?"; args.append(difficulty)
         if context:
@@ -134,23 +149,33 @@ class SelfModel:
                    else "unreliable" if p < 0.4 and conf >= 0.5
                    else "uncertain")
         return {"capability": name, "p_success": round(p, 3),
+                'measurement_scope': basis or 'mixed basis; not a real-world ability estimate',
+                'observed_n': sum(r['basis']=='observed' for r in rows),
+                'real_ability': 'unmeasured' if not any(r['basis']=='observed' for r in rows) else 'requires task-specific outcome assessment',
+                'recorded_cost': sum(r['cost'] for r in rows) if all(r['cost'] is not None for r in rows) else None,
+                'basis_counts': {b:sum(r['basis']==b for r in rows) for b in {r['basis'] for r in rows}},
+                'confidence_basis':'heuristic, not a calibrated general-ability probability',
+                'mean_seconds': (sum(r['elapsed_seconds'] for r in rows if r['elapsed_seconds'] is not None)/sum(r['elapsed_seconds'] is not None for r in rows)) if any(r['elapsed_seconds'] is not None for r in rows) else None,
                 "n": n, "conf_in_estimate": round(conf, 3),
                 "ood_reliability": ood_p, "trend": trend,
                 "verdict": verdict}
 
     # ---------------- calibration ----------------
     def calibration_curve(self, capability: str,
-                          bins: int = 5) -> list[dict]:
+                          bins: int = 5, *, basis=None) -> list[dict]:
         """said-confidence vs actual-accuracy, binned — the honest
         measure of whether the system's confidence means anything."""
+        if type(bins) is not int or bins < 1 or basis not in (None,'unknown','synthetic','observed'):
+            raise ValueError('positive integer bins and a known basis required')
         rows = self.op.db.execute(
             "SELECT predicted_p,outcome FROM capability_perf WHERE "
-            "capability=? AND predicted_p IS NOT NULL",
-            (capability,)).fetchall()
+            "capability=? AND predicted_p IS NOT NULL" + (' AND basis=?' if basis else ''),
+            (capability,basis) if basis else (capability,)).fetchall()
         out = []
         for i in range(bins):
             lo, hi = i / bins, (i + 1) / bins
-            cell = [r for r in rows if lo <= r["predicted_p"] < hi]
+            cell = [r for r in rows if lo <= r["predicted_p"] < hi
+                    or (i == bins - 1 and r['predicted_p'] == 1)]
             if cell:
                 out.append({
                     "bin": f"{lo:.1f}-{hi:.1f}", "n": len(cell),
@@ -251,18 +276,25 @@ class SelfModel:
         r = self.op.db.execute(
             "SELECT * FROM self_predictions WHERE id=?",
             (pred_id,)).fetchone()
+        if r is None:
+            raise ValueError('unknown self prediction')
+        if r['realized_success'] is not None:
+            raise PermissionError('one prediction can have only one realized outcome')
         err = int(success) - r["predicted_p"]
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE self_predictions SET realized_success=?,"
             "realized_time=?,realized_regr=?,realized_ood=?,"
-            "error_self=? WHERE id=?",
+            "error_self=? WHERE id=? AND realized_success IS NULL",
             (int(success), time_taken,
              None if regression is None else int(regression),
              None if ood_issue is None else int(ood_issue),
              err, pred_id))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError('prediction already realized by another writer')
         self.record_performance(r["capability"], success,
                                 predicted_p=r["predicted_p"],
-                                ood=bool(ood_issue))
+                                ood=bool(ood_issue),source_id=f'self-prediction:{pred_id}',elapsed_seconds=time_taken)
         self.op.db.commit()
         return {"error_self": round(err, 3),
                 "lesson": "self-model accurate" if abs(err) < 0.25

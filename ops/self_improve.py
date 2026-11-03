@@ -79,6 +79,8 @@ class SelfImproveLoop:
             digest TEXT NOT NULL, reviewed_cases TEXT, reviewer TEXT, review_seconds REAL,
             rollback_tested INTEGER DEFAULT 0);
             CREATE TABLE IF NOT EXISTS release_versions(scope TEXT PRIMARY KEY, version TEXT NOT NULL);''')
+        if 'reviewed_result_hash' not in {r['name'] for r in op.db.execute('PRAGMA table_info(release_evaluations)')}:
+            op.db.execute('ALTER TABLE release_evaluations ADD COLUMN reviewed_result_hash TEXT')
         cols = {r["name"] for r in op.db.execute(
             "PRAGMA table_info(eval_contracts)")}
         for col, ddl in (
@@ -101,6 +103,8 @@ class SelfImproveLoop:
         if not ec: raise PermissionError('lock evaluation metrics first')
         if self.op.db.execute('SELECT 1 FROM delta_reports WHERE candidate_id=?',(candidate_id,)).fetchone():
             raise PermissionError('freeze before inspecting candidate results')
+        if self.op.db.execute('SELECT 1 FROM canary_results WHERE candidate_id=?',(candidate_id,)).fetchone():
+            raise PermissionError('freeze before inspecting canary results')
         if not all(isinstance(x,str) and x.strip() for x in [baseline_version,candidate_version]):
             raise ValueError('baseline and candidate version references are required')
         if not development_cases or not heldout_cases or any(not isinstance(x,str) or not x for x in development_cases+heldout_cases):
@@ -111,8 +115,10 @@ class SelfImproveLoop:
             raise ValueError('held-out case count is below min_samples')
         scope=str(self.vid) if self.vid is not None else 'operator-local'
         for r in self.op.db.execute('SELECT contract FROM release_evaluations WHERE scope=?',(scope,)):
-            if set(heldout_cases)&set(json.loads(r['contract'])['heldout_cases']):
-                raise PermissionError('held-out cases were already used; use fresh cases')
+            previous = json.loads(r['contract'])
+            exposed = set(previous['heldout_cases']) | set(previous['development_cases'])
+            if set(heldout_cases) & exposed:
+                raise PermissionError('held-out cases were already used or exposed in development; use fresh cases')
         contract=json.dumps(dict(development_cases=development_cases,heldout_cases=heldout_cases,
             baseline_version=baseline_version,candidate_version=candidate_version,metrics=dict(ec)),sort_keys=True)
         with self.op._tx('release_evaluation_frozen','candidate',candidate_id):
@@ -120,24 +126,40 @@ class SelfImproveLoop:
                 (candidate_id,scope,contract,hashlib.sha256(contract.encode()).hexdigest()))
             self.op.db.execute('INSERT OR IGNORE INTO release_versions VALUES(?,?)',(scope,baseline_version))
 
+    def _release(self, candidate_id):
+        row = self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?', (candidate_id,)).fetchone()
+        scope = str(self.vid) if self.vid is not None else 'operator-local'
+        if not row or row['scope'] != scope:
+            raise PermissionError('owned frozen release required')
+        if hashlib.sha256(row['contract'].encode()).hexdigest() != row['digest']:
+            raise PermissionError('release contract changed')
+        return row
+
+    def _result_hash(self, candidate_id):
+        records = {table:[dict(r) for r in self.op.db.execute(
+            f'SELECT * FROM {table} WHERE candidate_id=? ORDER BY id', (candidate_id,))]
+            for table in ('canary_results','delta_reports')}
+        if not records['canary_results']:
+            raise PermissionError('review must follow measured canary results')
+        return hashlib.sha256(json.dumps(records,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
     def review_release(self, candidate_id, *, case_ids, reviewer, review_seconds, by='operator'):
         """Record human review of the frozen holdout; role labels are attestations."""
         if by!='operator': raise PermissionError('operator records release review')
-        row=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
-        if not row: raise PermissionError('release evaluation was not frozen')
+        row=self._release(candidate_id)
+        result_hash=self._result_hash(candidate_id)
         c=json.loads(row['contract'])
         if set(case_ids)!=set(c['heldout_cases']) or len(case_ids)!=len(set(case_ids)):
             raise PermissionError('review must cover every frozen held-out case exactly once')
         if not reviewer or isinstance(review_seconds,bool) or not isinstance(review_seconds,(int,float)) or not math.isfinite(review_seconds) or review_seconds<=0:
             raise ValueError('actual reviewer and measured review time required')
         with self.op._tx('release_reviewed','candidate',candidate_id,reviewer):
-            self.op.db.execute('UPDATE release_evaluations SET reviewed_cases=?,reviewer=?,review_seconds=? WHERE candidate_id=?',
-                              (json.dumps(case_ids),reviewer,review_seconds,candidate_id))
+            self.op.db.execute('UPDATE release_evaluations SET reviewed_cases=?,reviewer=?,review_seconds=?,reviewed_result_hash=? WHERE candidate_id=?',
+                              (json.dumps(case_ids),reviewer,review_seconds,result_hash,candidate_id))
 
     def rehearse_rollback(self, candidate_id):
         """Exercise version-pointer restoration in a savepoint; no code deployment."""
-        row=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
-        if not row: raise PermissionError('freeze release first')
+        row=self._release(candidate_id)
         c=json.loads(row['contract'])
         self.op.db.execute('SAVEPOINT rollback_rehearsal')
         try:
@@ -388,6 +410,8 @@ class SelfImproveLoop:
                       notes: str = "") -> None:
         """Measured result from the shadow/canary stage — promotion
         requires this to exist and to meet the locked contract."""
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or type(n) is not int or n < 0:
+            raise ValueError('finite measurement and nonnegative integer sample count required')
         self.op.db.execute(
             "INSERT INTO canary_results(candidate_id,metric,value,n,"
             "notes,created_at) VALUES(?,?,?,?,?,?)",
@@ -458,9 +482,11 @@ class SelfImproveLoop:
                     f"canary regression '{metric}' measured "
                     f"{row['value']} < 0 — promoting a regression "
                     "is how self-improvement rots")
-        release=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
-        if not release or not release['reviewer'] or not release['rollback_tested']:
+        release=self._release(candidate_id)
+        if not release['reviewer'] or not release['rollback_tested']:
             raise PermissionError('promotion requires frozen held-out evaluation, actual review and rollback rehearsal')
+        if release['reviewed_result_hash'] != self._result_hash(candidate_id):
+            raise PermissionError('results changed since review; inspect the current results before promotion')
         if hashlib.sha256(release['contract'].encode()).hexdigest()!=release['digest']:
             raise PermissionError('release evaluation contract changed')
         c=json.loads(release['contract'])
@@ -473,6 +499,7 @@ class SelfImproveLoop:
 
     def rollback(self, candidate_id: int, reason: str = "") -> None:
         release=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
+        if release: release = self._release(candidate_id)
         with self.op._tx('local_release_rolled_back','candidate',candidate_id,reason=reason):
             if release:
                 c=json.loads(release['contract'])

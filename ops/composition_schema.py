@@ -46,3 +46,29 @@ def ensure_attack_schema(op):
             ALTER TABLE attacks_mig RENAME TO attacks;
         ''')
     op.db.commit()
+
+
+PATTERN_COLUMNS = {
+    'venture_id': 'INTEGER', 'pattern_type': 'TEXT', 'kind': 'TEXT',
+    'segment': 'TEXT', 'channel': 'TEXT', 'feature_set': "TEXT DEFAULT '{}'",
+    'outcome_metric': '', 'sample_size': 'INTEGER DEFAULT 0',
+    'confidence': 'REAL DEFAULT 0', 'opportunity_id': 'INTEGER', 'sign': 'INTEGER',
+    'created_at': 'REAL', 'record_family': 'TEXT',
+    'metric_name': 'TEXT', 'metric_value': 'REAL',
+}
+
+
+def ensure_pattern_schema(op):
+    """Preserve two producers' IDs and raw data, separating names from values.
+
+    Revenue's outcome_metric was a name; Venture's was a value. A sample-count
+    floor is not a statistical significance test or proof of customer benefit.
+    """
+    with op.db:
+        op.db.execute('CREATE TABLE IF NOT EXISTS winning_patterns(id INTEGER PRIMARY KEY)')
+        columns = {r['name'] for r in op.db.execute('PRAGMA table_info(winning_patterns)')}
+        for name, declaration in PATTERN_COLUMNS.items():
+            if name not in columns:
+                op.db.execute(f'ALTER TABLE winning_patterns ADD COLUMN {name} {declaration}')
+        op.db.execute("UPDATE winning_patterns SET record_family='revenue',metric_name=COALESCE(metric_name,CAST(outcome_metric AS TEXT)) WHERE record_family IS NULL AND kind IS NOT NULL AND pattern_type IS NULL")
+        op.db.execute("UPDATE winning_patterns SET record_family='venture',metric_value=COALESCE(metric_value,CAST(outcome_metric AS REAL)) WHERE record_family IS NULL AND pattern_type IS NOT NULL AND kind IS NULL AND typeof(outcome_metric) IN ('integer','real')")

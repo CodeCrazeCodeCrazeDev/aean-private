@@ -56,16 +56,25 @@ def safe_calc(args: dict) -> dict:
 
 def _within(path: str, root: str) -> str:
     p = os.path.abspath(path)
-    if not p.startswith(os.path.abspath(root) + os.sep):
+    r = os.path.abspath(root)
+    if p != r and not p.startswith(r + os.sep):
         raise PermissionError(f"{p} outside approved root {root}")
     return p
+
+
+def _resolve(path: str, root: str) -> str:
+    """Tool args may name paths relative to the approved root or absolute
+    paths already inside it; both resolve through the jail check."""
+    if not os.path.isabs(path):
+        path = os.path.join(root, path)
+    return _within(path, root)
 
 
 def make_file_read(root: str):
     """Approved-root file reader — feeds RetrieverAgent as `fetch`.
     Excerpt = first ~400 chars so the verifier can ground claims."""
     def file_read(args: dict) -> dict:
-        path = _within(args["path"], root)
+        path = _resolve(args["path"], root)
         with open(path, encoding="utf-8", errors="replace") as f:
             content = f.read()
         return {
@@ -85,7 +94,7 @@ def make_draft_write(root: str):
     """Write a draft artifact under data/ventures/ (or another approved
     root). Never sends anything; the file IS the draft."""
     def draft_write(args: dict) -> dict:
-        path = _within(args["path"], root)
+        path = _resolve(args["path"], root)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(args["text"])
@@ -95,3 +104,34 @@ def make_draft_write(root: str):
                     args["text"].encode()).hexdigest()[:16],
                 "cost": 0.0}
     return draft_write
+
+
+def make_run_python(root: str, timeout: float = 15.0,
+                    max_output: int = 4000):
+    """Bounded code execution: runs `code` via sys.executable -c with cwd
+    jailed under the approved root, a wall-clock timeout and truncated
+    output. Best-effort containment only -- there is NO OS-level sandbox;
+    network/file access outside the root is not prevented, so the kernel
+    must gate this tool behind an explicit permission."""
+    import subprocess
+    import sys
+
+    def run_python(args: dict) -> dict:
+        cwd = _resolve(args.get("cwd", "."), root)
+        env = {"PATH": os.environ.get("PATH", ""),
+               "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+               "PYTHONIOENCODING": "utf-8"}
+        try:
+            p = subprocess.run([sys.executable, "-c", args["code"]],
+                               cwd=cwd, env=env, timeout=timeout,
+                               capture_output=True, text=True)
+            return {"returncode": p.returncode,
+                    "stdout": p.stdout[:max_output],
+                    "stderr": p.stderr[:max_output],
+                    "truncated": len(p.stdout) + len(p.stderr)
+                                 > 2 * max_output,
+                    "cost": 0.0}
+        except subprocess.TimeoutExpired:
+            return {"returncode": None, "stdout": "", "stderr": "",
+                    "timeout_s": timeout, "cost": 0.0}
+    return run_python

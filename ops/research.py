@@ -15,6 +15,7 @@ A hypothesis's status is COMPUTED from the pool, never asserted:
 from __future__ import annotations
 
 import json
+import hashlib
 import time
 
 RESEARCH_SCHEMA = """
@@ -121,14 +122,20 @@ class ResearchEngine:
         return cur.lastrowid
 
     def _task_of(self, contract_id: int) -> int | None:
+        return self._owned_contract(contract_id)['task_id']
+
+    def _owned_contract(self, contract_id):
         r = self.op.db.execute(
-            "SELECT task_id FROM research_contracts WHERE id=?",
-            (contract_id,)).fetchone()
-        return r["task_id"] if r else None
+            'SELECT * FROM research_contracts WHERE id=? AND venture_id=?',
+            (contract_id,self.vid)).fetchone()
+        if not r:
+            raise PermissionError('unknown or foreign research contract')
+        return r
 
     # ---------- C. hypothesis board + claim-evidence graph ----------
 
     def add_hypothesis(self, contract_id: int, statement: str) -> int:
+        self._owned_contract(contract_id)
         cur = self.op.db.execute(
             "INSERT INTO hypotheses(contract_id,statement,created_at)"
             " VALUES(?,?,?)", (contract_id, statement, time.time()))
@@ -224,13 +231,20 @@ class ResearchEngine:
         """Status from VERIFIED evidence at an empirical tier or
         higher — drafts don't count, and a committed inference,
         proxy or simulation still cannot confirm a real-world claim."""
+        from .evidence_guard import report_snapshot
+        def current(link):
+            try:
+                report_snapshot(self.op, link['id'], self.vid)
+                return True
+            except PermissionError:
+                return False
         good = ("verified", "committed")
         sup = [l for l in self._linked(hypothesis_id, "supports")
                if l["status"] in good
-               and l["tier"] in self.CONFIRMING_TIERS]
+               and l["tier"] in self.CONFIRMING_TIERS and current(l)]
         opp = [l for l in self._linked(hypothesis_id, "opposes")
                if l["status"] in good
-               and l["tier"] in self.CONFIRMING_TIERS]
+               and l["tier"] in self.CONFIRMING_TIERS and current(l)]
         if sup and opp:
             return "contested"
         if sup:
@@ -240,6 +254,7 @@ class ResearchEngine:
         return "unresolved"
 
     def board(self, contract_id: int) -> list[dict]:
+        self._owned_contract(contract_id)
         return [{"id": h["id"], "statement": h["statement"],
                  "status": self.evaluate_hypothesis(h["id"]),
                  "supports": len(self._linked(h["id"], "supports")),
@@ -253,6 +268,7 @@ class ResearchEngine:
     def generate_attacks(self, hypothesis_id: int) -> int:
         """Spawn the standard adversarial checklist — the engine must
         try to KILL the hypothesis, not confirm it. Returns attack ids."""
+        self._owned_hypothesis(hypothesis_id)
         ids = []
         for t in self.ATTACK_TYPES:
             cur = self.op.db.execute(
@@ -275,6 +291,7 @@ class ResearchEngine:
         self.op.db.commit()
 
     def attack_board(self, hypothesis_id: int) -> list[dict]:
+        self._owned_hypothesis(hypothesis_id)
         return [dict(r) for r in self.op.db.execute(
             "SELECT attack_type,status,description FROM attacks "
             "WHERE hypothesis_id=?", (hypothesis_id,))]
@@ -332,12 +349,20 @@ class ResearchEngine:
     def confidence_profile(self, hypothesis_id: int) -> dict:
         """Not TRUE/FALSE — a profile: how much evidence, at what tier,
         how many independent replications, what attacks survived."""
+        self._owned_hypothesis(hypothesis_id)
         links = self.op.db.execute(
-            "SELECT c.direction,c.tier,r.status FROM claim_links c "
+            "SELECT DISTINCT c.direction,c.tier,r.id,r.status,r.provenance FROM claim_links c "
             "JOIN reports r ON c.report_id=r.id WHERE "
             "c.hypothesis_id=?", (hypothesis_id,)).fetchall()
-        verified = [l for l in links if l["status"] in
-                    ("verified", "committed")]
+        from .evidence_guard import report_snapshot
+        verified=[]
+        for link in links:
+            try: report_snapshot(self.op,link['id'],self.vid,empirical_only=False)
+            except PermissionError: continue
+            item=dict(link)
+            if item['provenance'] not in ('observed','reported_by_source'):
+                item['tier']=self.EVIDENCE_TIER.get(item['provenance'],'theoretical')
+            verified.append(item)
         tiers = {}
         for l in verified:
             tiers[l["tier"]] = tiers.get(l["tier"], 0) + 1
@@ -357,7 +382,8 @@ class ResearchEngine:
                 "replication": rep,
                 "attacks": {"survived": survived, "killed": killed,
                             "open": len(attacks) - survived - killed},
-                "confidence": confidence}
+                "confidence": confidence,
+                "confidence_basis": 'heuristic coverage of reviewed records; repetition, citations and worker agreement do not establish truth'}
 
     # ---------- 1. uncertainty map ----------
 
@@ -417,6 +443,8 @@ class ResearchEngine:
         """A premise report was rejected/superseded. Every hypothesis
         it fed must be re-evaluated — dependents go stale, they do
         NOT keep their old status. Returns affected hypothesis ids."""
+        if not self.op.db.execute('SELECT 1 FROM reports WHERE id=? AND venture_id=?', (report_id,self.vid)).fetchone():
+            raise PermissionError('unknown or foreign report')
         rows = self.op.db.execute(
             "SELECT DISTINCT hypothesis_id FROM claim_links "
             "WHERE report_id=?", (report_id,)).fetchall()
@@ -521,14 +549,44 @@ class ResearchEngine:
 
     # ---------- 4. structured deliverable ----------
 
+    def _dependency_digest(self, contract_id):
+        """Version this contract's evidence, not merely its coarse verdicts.
+
+        Store only a digest; do not create another copy of source excerpts.
+        Unrelated contracts do not invalidate this one.
+        """
+        context = dict(contract=dict(self._owned_contract(contract_id)),
+                       hypotheses=self.board(contract_id), reports=[],
+                       links=[dict(r) for r in self.op.db.execute(
+                           'SELECT c.* FROM claim_links c JOIN hypotheses h ON h.id=c.hypothesis_id WHERE h.contract_id=? ORDER BY c.id',
+                           (contract_id,))])
+        for rid in sorted({r['report_id'] for r in context['links']}):
+            row = self.op.db.execute('SELECT * FROM reports WHERE id=? AND venture_id=?', (rid,self.vid)).fetchone()
+            record = dict(report=dict(row) if row else None, artifacts=[], review=None)
+            if row:
+                for aid in json.loads(row['evidence']):
+                    artifact = self.op.db.execute('SELECT * FROM artifacts WHERE id=? AND venture_id=?', (aid,self.vid)).fetchone()
+                    record['artifacts'].append(dict(artifact) if artifact else None)
+                review = self.op.db.execute('SELECT * FROM verifications WHERE report_id=? ORDER BY id DESC LIMIT 1', (rid,)).fetchone()
+                record['review'] = dict(review) if review else None
+            context['reports'].append(record)
+        for table in ('attacks', 'boundary_conditions', 'replications'):
+            context[table] = [dict(r) for r in self.op.db.execute(
+                f'SELECT t.* FROM {table} t JOIN hypotheses h ON h.id=t.hypothesis_id WHERE h.contract_id=? ORDER BY t.id',
+                (contract_id,))]
+        context['external_research'] = self.web_brief(contract_id)
+        return hashlib.sha256(json.dumps(context,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
     def synthesize(self, contract_id: int) -> dict:
         """Build the deliverable from the pool + board — sections are
         mandatory even when empty. 'Cannot determine' is a success."""
-        c = self.op.db.execute(
-            "SELECT * FROM research_contracts WHERE id=?",
-            (contract_id,)).fetchone()
+        before = self._dependency_digest(contract_id)
+        c = self._owned_contract(contract_id)
         board = self.board(contract_id)
-        findings = self.op.evidence_bundle(self.vid)
+        linked_ids = {r['report_id'] for r in self.op.db.execute(
+            'SELECT DISTINCT c.report_id FROM claim_links c JOIN hypotheses h ON h.id=c.hypothesis_id WHERE h.contract_id=?',
+            (contract_id,))}
+        findings = [f for f in self.op.evidence_bundle(self.vid) if f['report_id'] in linked_ids]
         cost = self.op.db.execute(
             "SELECT COALESCE(SUM(cost_incurred),0) AS c FROM tasks "
             "WHERE venture_id=?", (self.vid,)).fetchone()["c"]
@@ -555,7 +613,7 @@ class ResearchEngine:
             "question": c["question"], "decision": c["decision"],
             "answer": answer,
             "supported_findings": [
-                f for f in findings if f["verification"] == "supported"],
+                f for f in findings if f["verification"] == "supported" and f['provenance'] in ('observed','reported_by_source')],
             "inferences": [f["claim"] for f in findings
                            if f["provenance"] == "inferred"],
             "counterevidence": [h["statement"] for h in
@@ -568,10 +626,9 @@ class ResearchEngine:
             "falsifiers": c["falsifiers"],
             "external_research": self.web_brief(contract_id),
         }
-        snapshot = {"hypotheses": board,
-                    "report_statuses": {
-                        str(r.id): r.status for r in
-                        self.op.read_pool(self.vid)}}
+        if self._dependency_digest(contract_id) != before:
+            raise PermissionError('evidence changed during synthesis; rebuild from the current sources')
+        snapshot = {"hypotheses": board, "dependency_digest": before}
         self.op.db.execute(
             "INSERT INTO deliverables(contract_id,content,snapshot,"
             "created_at) VALUES(?,?,?,?)",
@@ -581,13 +638,14 @@ class ResearchEngine:
         return content
 
     def is_stale(self, deliverable_id: int) -> bool:
-        """Compare the stored snapshot to live state — a deliverable
-        goes stale when any hypothesis re-evaluates differently."""
+        """Any changed evidence/contract/source version requires a new brief.
+
+        Legacy verdict-only snapshots cannot establish current evidence.
+        """
         row = self.op.db.execute(
             "SELECT contract_id,snapshot FROM deliverables WHERE id=?",
             (deliverable_id,)).fetchone()
+        if row is None: raise PermissionError('unknown deliverable')
+        self._owned_contract(row['contract_id'])
         snap = json.loads(row["snapshot"])
-        for h in snap["hypotheses"]:
-            if self.evaluate_hypothesis(h["id"]) != h["status"]:
-                return True
-        return False
+        return snap.get('dependency_digest') != self._dependency_digest(row['contract_id'])

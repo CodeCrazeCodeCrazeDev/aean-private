@@ -18,6 +18,7 @@ import json
 import time
 import math
 from .domain_schema import ensure_domain_schema
+from .composition_schema import ensure_pattern_schema
 
 VENTURE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS contacts(
@@ -68,6 +69,7 @@ class Venture:
         if not op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
             raise ValueError('unknown venture')
         ensure_domain_schema(op)
+        ensure_pattern_schema(op)
         op.db.executescript(VENTURE_SCHEMA)
         if 'report_id' not in {r['name'] for r in op.db.execute('PRAGMA table_info(outcomes)')}:
             op.db.execute('ALTER TABLE outcomes ADD COLUMN report_id INTEGER')
@@ -174,9 +176,8 @@ class Venture:
                        confidence: float = 0.0,
                        opportunity_id: int | None = None,
                        min_samples: int = 20) -> int | None:
-        """Write a WinningPattern to memory — but only past a
-        significance floor. Thin samples return None: a 'pattern' on
-        3 data points is noise, not knowledge (AI-EOS safeguard)."""
+        """Store past a sample floor; this is not a significance test
+        and does not itself establish a pattern, truth or customer benefit."""
         if sample_size < min_samples:
             return None
         if opportunity_id is not None:
@@ -184,11 +185,11 @@ class Venture:
         cur = self.op.db.execute(
             "INSERT INTO winning_patterns(venture_id,pattern_type,"
             "segment,channel,feature_set,outcome_metric,sample_size,"
-            "confidence,opportunity_id,created_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "confidence,opportunity_id,created_at,record_family,metric_value)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,'venture',?)",
             (self.vid, pattern_type, segment, channel,
              json.dumps(feature_set or {}), outcome_metric,
-             sample_size, confidence, opportunity_id, time.time()))
+             sample_size, confidence, opportunity_id, time.time(), outcome_metric))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -297,6 +298,11 @@ class Venture:
             raise ValueError('outcome requires a metric, finite value and timestamp')
         if exp['interview_session_id'] and (not exp['locked'] or not exp['reviewed_by']):
             raise PermissionError('customer experiment requires operator review before outcomes')
+        if exp['interview_session_id']:
+            session=self.op.db.execute('SELECT status,eligible FROM interview_sessions WHERE id=? AND venture_id=?',
+                                       (exp['interview_session_id'],self.vid)).fetchone()
+            if not session or session['status']!='confirmed' or not session['eligible']:
+                raise PermissionError('interview consent is no longer active')
         with self.op._tx('outcome_recorded','experiment',experiment_id,by,source=source):
             rid=self.op._insert_report(self.vid,by,f'{metric} = {value} (source: {source})',
                                        'observed',known_at=observed_at,task_id=exp['task_id'],

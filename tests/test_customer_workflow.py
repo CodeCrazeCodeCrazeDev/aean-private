@@ -185,7 +185,9 @@ def test_actual_overrun_and_exception_receipts(tmp_path):
     task2=op.spawn_task(v,'local',budget_cap=1)
     def fails(_): raise RuntimeError('fixture')
     with pytest.raises(RuntimeError):op.execute_tool(task2,v,'worker','local',{},fails,est_cost=.5)
-    assert op.db.execute('SELECT budget_reserved FROM tasks WHERE id=?',(task2,)).fetchone()[0]==0
+    # A failed callable has unknown actual cost; keep the estimate reserved
+    # until the operator reconciles a real receipt, instead of assuming zero.
+    assert op.db.execute('SELECT budget_reserved FROM tasks WHERE id=?',(task2,)).fetchone()[0]==.5
     assert op.db.execute('SELECT actual_cost FROM tool_receipts WHERE task_id=?',(task2,)).fetchone()[0] is None
 
 

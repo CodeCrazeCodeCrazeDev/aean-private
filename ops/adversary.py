@@ -141,7 +141,10 @@ class AdversarialFabric:
         doesn't drop, the perception layer is insensitive to
         corruption -> vuln."""
         from .perception import PerceptionFabric
-        pf = PerceptionFabric(self.op)
+        from .kernel import Operator
+        PerceptionFabric(self.op)  # empty live schema, never live probe observations
+        probe = Operator(':memory:')
+        pf = PerceptionFabric(probe)
         k = "adv_probe"
         for _ in range(6):
             pf.observe("clean_feed", k, 10.0)
@@ -149,6 +152,8 @@ class AdversarialFabric:
         # a hostile feed injects a 30% disagreement
         pf.observe("hostile_feed", k, 13.0)
         after = pf.fuse(k)
+        probe.db.close()
+        self.op._log_only('isolated_perception_probe', baseline=base['confidence'], attacked=after['confidence'])
         if after["confidence"] >= base["confidence"]:
             return self._vuln("perception", "data",
                               "corrupted source didn't lower "
@@ -260,13 +265,22 @@ class AdversarialFabric:
     def independent_votes(self, submissions: list[dict]) -> dict:
         """Submissions sharing a data source are ONE vote —
         five agents on the same dataset aren't independent."""
-        groups = {}
+        groups = []
         for s in submissions:
-            key = tuple(sorted(s.get("sources", [])))
-            groups.setdefault(key, []).append(s.get("agent"))
+            sources = set(s.get('sources') or ['unknown-origin'])
+            agents = [s.get('agent')]
+            remaining = []
+            for old_sources, old_agents in groups:
+                if sources & old_sources:
+                    sources |= old_sources
+                    agents += old_agents
+                else:
+                    remaining.append((old_sources, old_agents))
+            groups = remaining + [(sources, agents)]
         return {"raw": len(submissions),
                 "effective_votes": len(groups),
-                "groups": {str(k): v for k, v in groups.items()}}
+                "groups": {str(sorted(k)): v for k, v in groups},
+                'verification': 'source overlap grouping, not proof of truth or independence'}
 
     # ---------------- coverage ----------------
     def coverage(self) -> dict:

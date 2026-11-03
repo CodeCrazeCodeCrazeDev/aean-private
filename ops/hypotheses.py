@@ -83,6 +83,9 @@ class HypothesisEngine:
     def __init__(self, op):
         self.op = op
         op.db.executescript(SCHEMA)
+        if 'source_id' not in {r['name'] for r in op.db.execute('PRAGMA table_info(hypothesis_evidence)')}:
+            op.db.execute('ALTER TABLE hypothesis_evidence ADD COLUMN source_id TEXT')
+        op.db.execute('CREATE UNIQUE INDEX IF NOT EXISTS hypothesis_source_once ON hypothesis_evidence(hypothesis_id,source_id) WHERE source_id IS NOT NULL')
         op.db.commit()
 
     # ---------------- phenomenon first ----------------
@@ -197,6 +200,9 @@ class HypothesisEngine:
             (phenomenon_id,)).fetchall()
         covered = {r["hclass"] for r in rows}
         return {"hypotheses": [dict(r) for r in rows],
+                'none_adequate': not any(r['posterior'] > .75 and r['hclass'] != 'unknown' for r in rows),
+                'unknown_alternative': 'none of our current explanations is adequate',
+                'probability_basis': 'heuristic evidence updates; not calibrated likelihoods',
                 "classes_covered": sorted(covered),
                 "classes_missing": [c for c in EXPLANATION_CLASSES
                                     if c not in covered],
@@ -249,23 +255,30 @@ class HypothesisEngine:
     def update_evidence(self, hid: int, delta: float,
                         quality: float = 0.5, independent: bool = True,
                         n: int = 1, kind: str = "experiment",
-                        note: str = "") -> float:
+                        note: str = "", *, source_id=None) -> float:
         """Evidence moves belief continuously. weight = quality ×
         independence × size-factor — five replications outweigh one
         lucky pass."""
+        if (isinstance(delta,bool) or not isinstance(delta,(int,float)) or not math.isfinite(delta) or not -1 <= delta <= 1
+                or isinstance(quality,bool) or not isinstance(quality,(int,float)) or not math.isfinite(quality) or not 0 <= quality <= 1
+                or type(n) is not int or n < 1 or type(independent) is not bool):
+            raise ValueError('bounded evidence update, quality, positive sample count and explicit independence required')
+        if source_id is not None:
+            if not isinstance(source_id,str) or not source_id.strip(): raise ValueError('nonempty source ID required')
+            if self.op.db.execute('SELECT 1 FROM hypothesis_evidence WHERE hypothesis_id=? AND source_id=?',(hid,source_id)).fetchone():
+                raise PermissionError('source evidence already counted for this hypothesis')
         h = self.h(hid)
         w = quality * (1.0 if independent else 0.4) * min(
             math.sqrt(max(n, 1)) / 4.0, 1.0)
         post = min(0.99, max(0.01, h["posterior"] + delta * w))
         self.op.db.execute(
             "INSERT INTO hypothesis_evidence(hypothesis_id,delta,"
-            "quality,independent,n,kind,note,created_at)"
-            " VALUES(?,?,?,?,?,?,?,?)",
+            "quality,independent,n,kind,note,created_at,source_id)"
+            " VALUES(?,?,?,?,?,?,?,?,?)",
             (hid, delta, quality, int(independent), n, kind, note,
-             time.time()))
+             time.time(),source_id))
         status = h["status"]
-        if status in ("testing", "steelmanned", "competing",
-                      "discovered", "evolved"):
+        if status not in ('deprecated', 'superseded'):
             status = ("supported" if post > 0.75
                       else "rejected" if post < 0.25
                       else "uncertain")

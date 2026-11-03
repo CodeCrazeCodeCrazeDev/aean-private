@@ -35,6 +35,7 @@ grade layer on top:
     miscalibrated simulator is caught
 """
 import json
+import math
 import time
 
 from env.economy import EconomyEnv, EconomyConfig
@@ -178,8 +179,11 @@ class SimulationEngine:
                       decision_t: float) -> dict:
         """No record with known_at > t may enter a simulation. The
         #1 source of fake performance."""
+        import math
         leaks = [r for r in records
-                 if r.get("known_at", 0) > decision_t]
+                 if isinstance(r.get('known_at'), bool)
+                 or not isinstance(r.get('known_at'), (int, float))
+                 or not math.isfinite(r['known_at']) or r['known_at'] > decision_t]
         return {"ok": not leaks, "leaks": len(leaks),
                 "t": decision_t,
                 "note": "future data in a counterfactual is "
@@ -205,6 +209,8 @@ class SimulationEngine:
                            predicted_p: float) -> int:
         """Predicted outcome under do(intervention), for later
         grading against reality."""
+        if isinstance(predicted_p,bool) or not isinstance(predicted_p,(int,float)) or not math.isfinite(predicted_p) or not 0 <= predicted_p <= 1:
+            raise ValueError('forecast probability must be finite and within zero and one')
         cur = self.op.db.execute(
             "INSERT INTO counterfactuals(sim_id,intervention,"
             "predicted_p,created_at) VALUES(?,?,?,?)",
@@ -220,6 +226,10 @@ class SimulationEngine:
         cf = self.op.db.execute(
             "SELECT * FROM counterfactuals WHERE id=?",
             (cf_id,)).fetchone()
+        if type(realized) is not bool:
+            raise ValueError('observed label must be an explicit boolean')
+        if cf is None or cf['realized'] is not None:
+            raise PermissionError('unknown or already labelled counterfactual')
         verdict = ("CONFIRMED" if
                    (cf["predicted_p"] > 0.5) == bool(realized)
                    else "REFUTED")
@@ -242,11 +252,20 @@ class SimulationEngine:
             return {"n": 0}
         said = sum(r["predicted_p"] for r in rows) / len(rows)
         got = sum(r["realized"] for r in rows) / len(rows)
+        bins = []
+        for i in range(5):
+            cell = [r for r in rows if i / 5 <= r['predicted_p'] < (i + 1) / 5
+                    or (i == 4 and r['predicted_p'] == 1)]
+            if cell:
+                bins.append(dict(n=len(cell), gap=abs(sum(r['predicted_p'] - r['realized'] for r in cell) / len(cell))))
+        ece = sum(b['n'] * b['gap'] for b in bins) / len(rows)
         return {"n": len(rows), "said": round(said, 3),
                 "realized": round(got, 3),
                 "gap": round(said - got, 3),
-                "verdict": "miscalibrated" if abs(said - got) > 0.2
-                else "calibrated"}
+                'ece': ece, 'bins': bins,
+                'brier': sum((r['predicted_p']-r['realized'])**2 for r in rows)/len(rows),
+                'basis': 'recorded counterfactual labels; not independent real-world validation',
+                "verdict": "miscalibrated" if ece > 0.2 else "calibrated"}
 
     # ---------------- EVI ----------------
     def decide_posture(self, disagreement: float,

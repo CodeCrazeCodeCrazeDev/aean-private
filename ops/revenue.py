@@ -1,42 +1,16 @@
-"""AI-EOS Core — the shared revenue substrate.
+"""Legacy revenue attribution records and supplied-value calculations.
 
-The spec's contract rules made structural:
-
-  ATTRIBUTION CHAIN: every object crossing a layer boundary
-    carries its originating _ids — opportunity_id -> narrative_id
-    -> visual_id -> lead_id -> deal_id. attribute() walks the
-    whole chain back; 'why did this deal close' answers to the
-    signal that started it, not the last thing that touched it.
-
-  WINNING PATTERN STORE: failed experiments stored with EQUAL
-    weight to wins — a segment that didn't respond is exactly as
-    valuable as one that did. Patterns need significance (min
-    sample) before they're reusable — a 3-impression 'winner' is
-    noise, not a pattern.
-
-  RECONCILIATION: 'signed' != 'collected'. Deals flag
-    closed-but-unpaid — every downstream CAC/LTV number is
-    fictional until money reconciles.
-
-  COST-TO-SERVE: tag_cost() meters every agent call by
-    engine/layer/ref; net_return() subtracts system cost from
-    gross — an experiment with good gross return but expensive
-    compute scores net, not gross.
-
-  SATURATION: the cheap-opportunity trap — when N systems pursue
-    the same signal, expected value decays. opportunity value *
-    saturation_discount(n_pursuers).
-
-  CONSENT: outreach compliance is a first-class field on leads,
-    not an afterthought — consent=False blocks sales contact.
-
-The three engines (ADE/ARE/AVIE) need real channels/payments that
-this environment can't honestly provide — this module is the
-substrate they'd run on: objects, attribution, memory, money,
-cost. Everything here is a mechanism, not a mock.
+Reference chains describe provenance, not why a sale happened. Pattern sample
+floors are not statistical significance tests; confidence/saturation are supplied
+or heuristic. Legacy deal totals lack currency and receipt verification and
+must not be treated as actual collected revenue. CommercialCycle provides the
+scoped, currency-preserving, source-reviewed manual workflow. This module sends
+no messages or payments and grants no authority.
 """
 import json
 import time
+import math
+from .composition_schema import ensure_pattern_schema
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS flow_objects(
@@ -67,6 +41,7 @@ class RevenueGraph:
     def __init__(self, op):
         self.op = op
         self._last = 0.0
+        ensure_pattern_schema(op)
         op.db.executescript(SCHEMA)
         op.db.commit()
 
@@ -129,6 +104,10 @@ class RevenueGraph:
 
     # ---------------- deals & reconciliation ----------------
     def close_deal(self, lead_id: int, expected: float) -> int:
+        self._amount(expected, 'expected amount')
+        lead = self.op.db.execute('SELECT kind FROM flow_objects WHERE id=?', (lead_id,)).fetchone()
+        if not lead or lead['kind'] != 'lead':
+            raise ValueError('deal requires an existing lead')
         cur = self.op.db.execute(
             "INSERT INTO deals(lead_id,expected_amount,created_at) "
             "VALUES(?,?,?)", (lead_id, expected, self._now()))
@@ -138,6 +117,9 @@ class RevenueGraph:
     def reconcile(self, deal_id: int, received: float) -> dict:
         """'Signed' != 'collected'. A deal that closed but never
         got paid is flagged — the numbers downstream depend on it."""
+        self._amount(received, 'received amount')
+        if not self.op.db.execute('SELECT 1 FROM deals WHERE id=?', (deal_id,)).fetchone():
+            raise ValueError('unknown deal')
         self.op.db.execute(
             "UPDATE deals SET received_amount=?,reconciled=1 "
             "WHERE id=?", (received, deal_id))
@@ -148,6 +130,11 @@ class RevenueGraph:
         return {"deal": deal_id, "gap": round(gap, 2),
                 "status": "clean" if abs(gap) < 0.01 else
                 "GAP — signed but not fully collected"}
+
+    @staticmethod
+    def _amount(value, name):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError(f'{name} must be finite and nonnegative')
 
     def unreconciled(self) -> list[dict]:
         return [dict(r) for r in self.op.db.execute(
@@ -160,7 +147,13 @@ class RevenueGraph:
                        confidence: float) -> dict:
         """Failures stored with equal weight to wins — 'sign=-1'
         is a negative pattern, equally retrievable. Below
-        MIN_PATTERN_SAMPLE it's an anecdote, not a pattern."""
+        MIN_PATTERN_SAMPLE it is retained as no reusable pattern. The
+        threshold alone does not establish significance or truth."""
+        if type(sample_size) is not int or sample_size < 0 or type(won) is not bool:
+            raise ValueError('sample count and win/loss flag must be explicit')
+        self._amount(confidence, 'confidence')
+        if confidence > 1:
+            raise ValueError('confidence must be in [0,1]')
         if sample_size < MIN_PATTERN_SAMPLE:
             return {"stored": False,
                     "reason": f"n={sample_size} < "
@@ -169,17 +162,17 @@ class RevenueGraph:
         cur = self.op.db.execute(
             "INSERT INTO winning_patterns(kind,segment,channel,"
             "feature_set,outcome_metric,sample_size,confidence,"
-            "sign,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+            "sign,created_at,record_family,metric_name) VALUES(?,?,?,?,?,?,?,?,?,'revenue',?)",
             (kind, segment, channel, json.dumps(feature_set),
              outcome_metric, sample_size, confidence,
-             1 if won else -1, self._now()))
+             1 if won else -1, self._now(), outcome_metric))
         self.op.db.commit()
         return {"stored": True, "id": cur.lastrowid,
                 "sign": "win" if won else "loss"}
 
     def patterns_for(self, segment: str,
                      channel: str | None = None) -> list[dict]:
-        q = ("SELECT * FROM winning_patterns WHERE segment=?")
+        q = ("SELECT * FROM winning_patterns WHERE record_family='revenue' AND segment=?")
         args = [segment]
         if channel:
             q += " AND channel=?"; args.append(channel)
@@ -191,6 +184,7 @@ class RevenueGraph:
                  token_cost: float, dollar_cost: float) -> None:
         """Every agent call is metered — cost-per-lead is known,
         not assumed."""
+        self._amount(token_cost, 'token cost'); self._amount(dollar_cost, 'dollar cost')
         self.op.db.execute(
             "INSERT INTO cost_ledger(engine,layer,ref_id,"
             "token_cost,dollar_cost,created_at) VALUES(?,?,?,?,?,?)",
@@ -223,6 +217,8 @@ class RevenueGraph:
         """Leads carry consent — outreach without it is a
         compliance violation, not a lead."""
         consent = fields.get("consent", False)
+        if type(consent) is not bool:
+            raise ValueError('consent must be an explicit boolean; text is not authorization')
         lid = self.emit("lead", fields, refs, venture)
         return {"lead_id": lid, "consent": consent,
                 "contactable": bool(consent),

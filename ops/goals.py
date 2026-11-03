@@ -94,7 +94,7 @@ class GoalEngine:
             raise ValueError('zero spending, future deadline and positive review capacity required')
         if followup_at is not None and (not isinstance(followup_at,(int,float)) or not math.isfinite(followup_at) or followup_at < deadline):
             raise ValueError('follow-up must be at or after the action deadline')
-        payload=json.dumps(dict(metric=goal['success_metric'],guardrails=guardrails,non_goals=non_goals,
+        payload=json.dumps(dict(objective=goal['objective'],metric=goal['success_metric'],guardrails=guardrails,non_goals=non_goals,
             abandonment=abandonment,deadline=deadline,budget=budget,review_capacity_minutes=review_capacity_minutes,
             followup_at=followup_at),sort_keys=True,allow_nan=False)
         with self.op._tx('goal_contract_frozen','goal',gid):
@@ -119,7 +119,8 @@ class GoalEngine:
         if hashlib.sha256(row['payload'].encode()).hexdigest()!=row['digest']:
             raise PermissionError('goal contract was changed')
         goal=self._get(gid); policy=json.loads(row['payload'])
-        if goal['status'] not in ('approved','active') or policy['deadline']<=time.time() or goal['success_metric']!=policy['metric']:
+        if (goal['status'] not in ('approved','active') or policy['deadline']<=time.time()
+                or goal['success_metric']!=policy['metric'] or goal['objective']!=policy.get('objective')):
             raise PermissionError('goal stopped, expired or changed')
         for key,cap in dict(policy['guardrails'],spend=policy['budget']).items():
             v=values.get(key)

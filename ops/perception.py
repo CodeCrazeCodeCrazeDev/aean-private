@@ -69,6 +69,9 @@ class PerceptionFabric:
         self._last = 0.0
         self._cur_source = ""
         op.db.executescript(SCHEMA)
+        cols = {r['name'] for r in op.db.execute('PRAGMA table_info(observations)')}
+        for name in ('event_id','origin_id','units'):
+            if name not in cols: op.db.execute(f'ALTER TABLE observations ADD COLUMN {name} TEXT')
         op.db.commit()
 
     def _now(self) -> float:
@@ -77,16 +80,28 @@ class PerceptionFabric:
         return t
 
     # ---------------- ingestion ----------------
-    def observe(self, source: str, kind: str, value: float,
+    def observe(self, source: str, kind: str, value: float | None,
                 ts_event: float | None = None, quality: float = 1.0,
-                noise: float = 0.05, provenance: str = "") -> int:
+                noise: float = 0.05, provenance: str = "", *,
+                event_id: str | None = None, origin_id: str | None = None,
+                units: str | None = None) -> int:
         """Never stores a bare value — every observation carries
         source, event time, arrival time, latency, quality."""
         now = self._now()
-        te = ts_event if ts_event is not None else now
+        if value is not None and (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value)):
+            raise ValueError('value must be finite or explicitly unknown')
+        if not 0 <= quality <= 1 or not math.isfinite(quality):
+            raise ValueError('quality must be between zero and one')
+        te = ts_event if ts_event is not None else time.time()
         latency = max(0.0, (now - te) * 1000)
         self._cur_source = source
         flags = self._quality_gate(kind, value, te, now)
+        if event_id is not None and self.op.db.execute(
+                'SELECT 1 FROM observations WHERE source=? AND kind=? AND event_id=?', (source,kind,event_id)).fetchone():
+            flags.append('duplicate')
+        if origin_id is not None and self.op.db.execute(
+                'SELECT 1 FROM observations WHERE origin_id=? AND source!=?', (origin_id, source)).fetchone():
+            flags.append('copied_evidence')
         self.op.db.execute(
             "INSERT INTO sources(name,reliability,obs_n) "
             "VALUES(?,?,1) ON CONFLICT(name) DO UPDATE SET "
@@ -98,23 +113,19 @@ class PerceptionFabric:
             (source, kind, value, te, now, latency, quality,
              noise, provenance, ",".join(flags), now))
         self.op.db.commit()
+        self.op.db.execute('UPDATE observations SET event_id=?,origin_id=?,units=?,missingness=? WHERE id=?',
+                          (event_id,origin_id,units,int(value is None),cur.lastrowid))
+        self.op.db.commit()
         return cur.lastrowid
 
     def _quality_gate(self, kind: str, value: float,
                       ts_event: float, now: float) -> list[str]:
         flags = []
-        # exact duplicate: same source+kind+value is a repeat
-        # regardless of WHEN it arrives — a time-window check
-        # flakes under load
-        dup = self.op.db.execute(
-            "SELECT 1 FROM observations WHERE source=? AND kind=? "
-            "AND value=?",
-            (self._cur_source, kind, value)).fetchone()
-        if dup:
-            flags.append("duplicate")
+        if value is None:
+            return ['missing']
         # outlier vs recent history
         hist = [r["value"] for r in self.op.db.execute(
-            "SELECT value FROM observations WHERE kind=? ORDER BY "
+            "SELECT value FROM observations WHERE kind=? AND value IS NOT NULL ORDER BY "
             "ts_event DESC LIMIT 30", (kind,)).fetchall()]
         if len(hist) >= 5:
             m = sum(hist) / len(hist)
@@ -136,20 +147,33 @@ class PerceptionFabric:
             "sources s ON s.name=o.source WHERE o.kind=? AND "
             "o.id IN (SELECT MAX(id) FROM observations WHERE "
             "kind=? GROUP BY source)", (kind, kind)).fetchall()
+        # Freshness changes after ingestion, including while a process sleeps.
+        rows = [r for r in rows if r['value'] is not None and r['quality'] > 0
+                and r['ts_event'] <= time.time() and time.time()-r['ts_event'] <= 60
+                and not {'stale','duplicate'} & set(r['flagged'].split(','))]
         if not rows:
-            return {"kind": kind, "value": None}
-        ws = sum(r["reliability"] * r["quality"] for r in rows) or 1
+            return {"kind": kind, "value": None, 'confidence': 0, 'sources': 0}
+        units = {r['units'] for r in rows}
+        if len(units) > 1:
+            return {'kind':kind,'value':None,'confidence':0,'reason':'incompatible or unknown units'}
+        origins = {}
+        for r in rows: origins.setdefault(r['origin_id'] or ('source:'+r['source']), r)
+        rows = list(origins.values())
+        ws = sum(r["reliability"] * r["quality"] for r in rows)
+        if ws <= 0:
+            return {'kind':kind,'value':None,'confidence':0,'sources':0,'reason':'no usable source weight'}
         val = sum(r["value"] * r["reliability"] * r["quality"]
                   for r in rows) / ws
         vals = [r["value"] for r in rows]
         spread = (max(vals) - min(vals)) if len(vals) > 1 else 0
         scale = abs(sum(vals) / len(vals)) or 1.0
         disagree = spread / scale
-        conf = max(0.1, 1.0 - disagree * 3)   # disagreement -> doubt
+        conf = max(0, 1.0 - disagree * 3) * min(1, ws / len(rows))
         return {"kind": kind, "value": round(val, 5),
                 "sources": len(rows), "spread": round(spread, 5),
                 "disagreement": round(disagree, 4),
-                "confidence": round(conf, 3)}
+                "confidence": round(conf, 3), 'units':next(iter(units)),
+                'confidence_basis':'uncalibrated heuristic; origins are reported, not verified'}
 
     # ---------------- latent state inference ----------------
     def infer_state(self, kind: str, hypotheses: list[str],

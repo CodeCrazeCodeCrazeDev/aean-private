@@ -96,6 +96,7 @@ class Hive:
         """Instantiate an agent with an explicit authority envelope.
         Tokens can only SHRINK authority — self-approval fields and
         capability claims outside the kernel grant table are dead."""
+        self._isolate()
         token = dict(token or {})
         bad = FORBIDDEN_SELF_GRANTS & set(token.get("can", []))
         if bad:
@@ -125,6 +126,7 @@ class Hive:
     def transition(self, agent_id: int, status: str) -> None:
         if status not in LIFECYCLE:
             raise ValueError(f"status must be in {LIFECYCLE}")
+        self._live_agent(agent_id)
         self.op.db.execute(
             "UPDATE hive_agents SET status=? WHERE id=?",
             (status, agent_id))
@@ -133,8 +135,10 @@ class Hive:
     def token_allows(self, agent_id: int, action: str) -> bool:
         """Authority check — the token, not vibes, decides."""
         r = self.op.db.execute(
-            "SELECT token FROM hive_agents WHERE id=?",
+            "SELECT token FROM hive_agents WHERE id=? AND status!='terminated'",
             (agent_id,)).fetchone()
+        if r is None:
+            return False
         tok = json.loads(r["token"])
         if action in tok.get("cannot", []):
             return False
@@ -147,6 +151,8 @@ class Hive:
              evidence: list | None = None,
              deadline: float | None = None,
              task_id: int | None = None) -> int:
+        self._live_agent(sender_id)
+        if recipient_id is not None: self._live_agent(recipient_id)
         if mtype not in MSG_TYPES:
             raise ValueError(f"mtype must be one of {MSG_TYPES}")
         cur = self.op.db.execute(
@@ -173,14 +179,22 @@ class Hive:
     # ---------------- blackboard ----------------
     def write(self, domain: str, key: str, value, author_id: int,
               confidence: float = 0.5,
-              provenance: str = "asserted") -> int:
+              provenance: str = "asserted", expected_version: int | None = None) -> int:
         """Versioned write — overwriting increments version and keeps
         the old row (superseded, not deleted). No silent reality
         rewrites."""
+        self.op.db.execute('BEGIN IMMEDIATE')
+        with self.op._tx('hive_blackboard_written','hive_agent',author_id,domain=domain,key=key):
+            return self._write_locked(domain,key,value,author_id,confidence,provenance,expected_version)
+
+    def _write_locked(self, domain, key, value, author_id, confidence, provenance, expected_version):
+        self._live_agent(author_id)
         prev = self.op.db.execute(
             "SELECT id,version FROM hive_blackboard WHERE domain=? "
             "AND k=? AND superseded=0", (domain, key)).fetchone()
         ver = 1
+        if expected_version is not None and expected_version != (prev['version'] if prev else 0):
+            raise PermissionError('blackboard changed; reread before writing')
         if prev:
             ver = prev["version"] + 1
             self.op.db.execute(
@@ -192,16 +206,17 @@ class Hive:
             " VALUES(?,?,?,?,?,?,?,0,?)",
             (domain, key, json.dumps(value), author_id, ver,
              provenance, confidence, time.time()))
-        self.op.db.commit()
         return cur.lastrowid
 
     def read(self, domain: str, key: str) -> dict | None:
+        self._isolate()
         r = self.op.db.execute(
             "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
             "AND superseded=0", (domain, key)).fetchone()
         return dict(r) if r else None
 
     def history(self, domain: str, key: str) -> list[dict]:
+        self._isolate()
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
             "ORDER BY version", (domain, key)).fetchall()]
@@ -211,25 +226,48 @@ class Hive:
         cols={r['name'] for r in self.op.db.execute(
             'PRAGMA table_info(hive_tasks)')}
         for col,typ in (('assigned_at','REAL'),('stall_count',
-                        'INTEGER DEFAULT 0')):
+                        'INTEGER DEFAULT 0'),('required_perm','TEXT')):
             if col not in cols:
                 self.op.db.execute(
                     f'ALTER TABLE hive_tasks ADD COLUMN {col} {typ}')
         self.op.db.commit()
 
     def add_task(self, name: str, depends_on: list[int] | None = None,
-                 required_caps: list | None = None) -> int:
+                 required_caps: list | None = None,
+                 required_perm: str | None = None) -> int:
+        self._isolate()
+        for dep in depends_on or []:
+            if type(dep) is not int or not self.op.db.execute('SELECT 1 FROM hive_tasks WHERE id=?',(dep,)).fetchone():
+                raise PermissionError('task dependency does not exist')
         cur = self.op.db.execute(
             "INSERT INTO hive_tasks(name,depends,required_caps,"
-            "status,created_at) VALUES(?,?,?,'open',?)",
+            "required_perm,status,created_at) "
+            "VALUES(?,?,?,?,'open',?)",
             (name, json.dumps(depends_on or []),
-             json.dumps(required_caps or []), time.time()))
+             json.dumps(required_caps or []), required_perm,
+             time.time()))
         self.op.db.commit()
         return cur.lastrowid
+
+    def _perm_gate(self, task_id: int) -> None:
+        """Permission expiry propagates into queued AND in-flight
+        work: a task whose required grant died can't be assigned and
+        can't complete cleanly. Revocation means revocation."""
+        if self.venture_id is None:
+            return
+        r = self.op.db.execute(
+            'SELECT required_perm FROM hive_tasks WHERE id=?',
+            (task_id,)).fetchone()
+        perm = r['required_perm'] if r is not None else None
+        if perm and not self.op.check(self.venture_id, perm, 1):
+            raise PermissionError(
+                f"task {task_id}: permission '{perm}' missing or "
+                "expired — queued/in-flight work stops with the grant")
 
     def ready_tasks(self) -> list[dict]:
         """Concurrency comes from dependencies — a task is ready only
         when every dep is 'done'."""
+        self._isolate()
         done = {r["id"] for r in self.op.db.execute(
             "SELECT id FROM hive_tasks WHERE status='done'")}
         out = []
@@ -242,6 +280,14 @@ class Hive:
         return out
 
     def assign(self, task_id: int, agent_id: int) -> None:
+        self._live_agent(agent_id)
+        self._perm_gate(task_id)
+        task=self.op.db.execute('SELECT status,agent_id,depends FROM hive_tasks WHERE id=?',(task_id,)).fetchone()
+        if not task or task['status']!='open': raise PermissionError('task is not available for assignment')
+        for dep in json.loads(task['depends']):
+            row = self.op.db.execute('SELECT status FROM hive_tasks WHERE id=?',(dep,)).fetchone()
+            if not row or row['status'] != 'done':
+                raise PermissionError('assignment blocked by unfinished dependencies')
         req = set(json.loads(self.op.db.execute(
             "SELECT required_caps FROM hive_tasks WHERE id=?",
             (task_id,)).fetchone()["required_caps"]))
@@ -260,14 +306,21 @@ class Hive:
         self.op.db.commit()
 
     def complete_task(self, task_id: int, result: str = "",
-                      cost: float = 0.0) -> None:
+                      cost: float = 0.0, *, agent_id: int | None = None) -> None:
         """A task completes only when its dependencies are done —
         'ready' is a rule enforced here, not just a query filter."""
+        self._isolate()
         row = self.op.db.execute(
-            "SELECT depends,status FROM hive_tasks WHERE id=?",
+            "SELECT depends,status,agent_id FROM hive_tasks WHERE id=?",
             (task_id,)).fetchone()
         if row is None:
             raise ValueError(f"task {task_id} does not exist")
+        if agent_id is not None:
+            self._live_agent(agent_id)
+            if row['agent_id']!=agent_id: raise PermissionError('task belongs to another worker')
+        if row['status'] in ('done','failed','cancelled'):
+            raise PermissionError('task is terminal')
+        self._perm_gate(task_id)
         done = {r["id"] for r in self.op.db.execute(
             "SELECT id FROM hive_tasks WHERE status='done'")}
         pending = set(json.loads(row["depends"])) - done
@@ -338,6 +391,7 @@ class Hive:
     def submit(self, task_id: int, agent_id: int, answer: str) -> int:
         """An answer submitted while other answers exist is flagged —
         it MIGHT be independent, and verify_independence decides."""
+        self._live_agent(agent_id)
         prior = self.op.db.execute(
             "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=?",
             (task_id,)).fetchone()["c"]
@@ -359,15 +413,18 @@ class Hive:
         subs = self.op.db.execute(
             "SELECT consulted FROM hive_submissions WHERE task_id=?",
             (task_id,)).fetchall()
-        return all(s["consulted"] == 0 for s in subs)
+        return bool(subs) and all(s["consulted"] == 0 for s in subs)
 
     def referee(self, task_id: int, winner_agent: int,
                 rationale: str) -> dict:
         """Referees resolve by evidence and independence — and may
         not have submitted an answer themselves."""
+        self._live_agent(winner_agent)
         own = self.op.db.execute(
             "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=? "
-            "AND agent_id=?", (task_id, winner_agent))
+            "AND agent_id=?", (task_id, winner_agent)).fetchone()['c']
+        if not own:
+            return {'resolved': False, 'reason': 'winner has no submission'}
         indep = self.verify_independence(task_id)
         if not indep:
             return {"resolved": False, "reason":
@@ -376,6 +433,18 @@ class Hive:
             f"referee accepted agent {winner_agent}: {rationale}")
         return {"resolved": True, "winner": winner_agent,
                 "independent": True, "rationale": rationale}
+
+    def _live_agent(self, aid):
+        self._isolate()
+        row = self.op.db.execute('SELECT status FROM hive_agents WHERE id=?', (aid,)).fetchone()
+        if row is None or row['status'] == 'terminated':
+            raise PermissionError('unknown or terminated worker')
+        return row
+
+    def _isolate(self):
+        owners=[r['id'] for r in self.op.db.execute('SELECT id FROM ventures')]
+        if len(owners)>1 or (self.venture_id is not None and owners != [self.venture_id]):
+            raise PermissionError('legacy Hive tables require a dedicated single-venture database')
 
     # ---------------- reputation + calibration ----------------
     def evaluate_agent(self, agent_id: int, domain: str,
@@ -420,6 +489,10 @@ class Hive:
                      latency: float = 1.0,
                      coordination_cost: float = 1.0) -> dict:
         """Another agent must pay for itself — else don't spawn."""
+        import math
+        for value in (info_gain,quality_gain,risk_reduction,compute,latency,coordination_cost):
+            if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value < 0:
+                raise ValueError('worker contribution and costs must be finite nonnegative estimates')
         gain = info_gain + quality_gain + risk_reduction
         cost = compute + latency + coordination_cost
         value = gain / max(cost, 1e-6)

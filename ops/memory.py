@@ -85,6 +85,9 @@ class MemorySystem:
         if 'venture_id' not in cols:
             op.db.execute('ALTER TABLE memories ADD COLUMN '
                           'venture_id INTEGER')
+        if 'prev_epistemic' not in cols:
+            op.db.execute("ALTER TABLE memories ADD COLUMN "
+                          "prev_epistemic TEXT")
         op.db.commit()
         # NULL = unknown legacy ownership: stays quarantined — a
         # scoped system never sees it, only unscoped operator use
@@ -178,6 +181,15 @@ class MemorySystem:
     def link(self, src: int, dst: int, rel: str) -> int:
         if rel not in RELS:
             raise ValueError(f"rel must be in {RELS}")
+        a, b = self._owned_memory(src), self._owned_memory(dst)
+        if a['venture_id'] != b['venture_id']:
+            raise PermissionError('memory links cannot cross venture ownership')
+        if rel in ('depends_on', 'derived_from', 'generalizes'):
+            level = max(ACCESS.index(a['access_class']), ACCESS.index(b['access_class']))
+            for mid in self._dependents(src):
+                existing=self._owned_memory(mid)
+                self.op.db.execute('UPDATE memories SET access_class=? WHERE id=?',
+                                  (ACCESS[max(level,ACCESS.index(existing['access_class']))],mid))
         if rel == "contradicts":
             # contradiction is an object, not an overwrite
             self.op.db.execute(
@@ -189,18 +201,132 @@ class MemorySystem:
         self.op.db.commit()
         return cur.lastrowid
 
+    def _owned_memory(self, mid):
+        sc, args = self._scope()
+        row = self.op.db.execute('SELECT * FROM memories WHERE id=?' + sc, [mid] + args).fetchone()
+        if row is None:
+            raise PermissionError('unknown or foreign memory')
+        return row
+
+    def _dependents(self, mid):
+        self._owned_memory(mid)
+        found, todo = {mid}, [mid]
+        while todo:
+            parent = todo.pop()
+            for row in self.op.db.execute("SELECT src FROM memory_links WHERE dst=? AND rel IN ('depends_on','derived_from','generalizes')", (parent,)):
+                self._owned_memory(row['src'])
+                if row['src'] not in found:
+                    found.add(row['src']); todo.append(row['src'])
+        return sorted(found)
+
+    def invalidate(self, mid, reason='corrected or expired'):
+        """Invalidate a premise and every registered dependent; retain history."""
+        ids = self._dependents(mid)
+        with self.op._tx('memory_invalidated', 'memory', mid, reason=reason, affected=ids):
+            now = self._now()
+            self.op.db.executemany("UPDATE memories SET prev_epistemic=COALESCE(prev_epistemic,epistemic),epistemic='deprecated',confidence=0,valid_until=? WHERE id=?",
+                                  [(now, i) for i in ids])
+        return ids
+
+    def delete(self, mid):
+        """Purge registered derivatives as well as the source, in one
+        transaction. Returns a manifest: registered stores are emptied,
+        but artifacts the deleted rows cited (locators, snapshots,
+        exports) are NOT physically removed — the operator must handle
+        those. Reporting them is how 'deleted' stays honest."""
+        ids = set(self._dependents(mid))
+        while True:
+            replacements={r['dst'] for r in self.op.db.execute("SELECT src,dst FROM memory_links WHERE rel='resolved_by'") if r['src'] in ids}
+            more=set().union(*(set(self._dependents(i)) for i in replacements)) if replacements else set()
+            if more <= ids: break
+            ids |= more
+        ids=sorted(ids)
+        # collect the provenance of everything about to be purged so
+        # cited external material can be reported, not quietly orphaned
+        rows = [self.op.db.execute(
+            'SELECT source,provenance,venture_id FROM memories WHERE id=?',
+            (i,)).fetchone() for i in ids]
+        owners = {r['venture_id'] for r in rows}
+        srcs = {v for r in rows for v in (r['source'], r['provenance'])
+                if v}
+        external = []
+        if self.op.db.execute("SELECT 1 FROM sqlite_master WHERE "
+                              "name='artifacts'").fetchone():
+            for a in self.op.db.execute(
+                    'SELECT id,source_id,locator,venture_id FROM artifacts'):
+                # Unscoped use is the explicit operator-wide maintenance API.
+                if (self.vid is None or a['venture_id'] in owners) and (a['source_id'] in srcs or a['locator'] in srcs):
+                    external.append({'artifact_id': a['id'],
+                                     'source_id': a['source_id'],
+                                     'locator': a['locator']})
+        with self.op._tx('memory_deleted', 'memory', mid, affected=ids,
+                         external_copies=len(external)):
+            for i in ids:
+                self.op.db.execute('DELETE FROM memory_links WHERE src=? OR dst=?', (i, i))
+                self.op.db.execute('DELETE FROM consolidations WHERE semantic_id=?', (i,))
+                self.op.db.execute('DELETE FROM memories WHERE id=?', (i,))
+        return {'deleted': ids,
+                'external_copies': external,
+                'physical_deletion': 'registered stores only — '
+                    'locators/snapshots above require operator removal'}
+
+    def correct(self, mid, content, reason='source corrected'):
+        """Replace a premise and invalidate old derivatives without rewriting history."""
+        old=self._owned_memory(mid)
+        if not isinstance(content,str) or not content.strip(): raise ValueError('correction text required')
+        ids=self._dependents(mid)
+        now=self._now()
+        with self.op._tx('memory_corrected','memory',mid,affected=ids):
+            self.op.db.executemany("UPDATE memories SET prev_epistemic=COALESCE(prev_epistemic,epistemic),epistemic='deprecated',confidence=0,valid_until=? WHERE id=?",[(now,i) for i in ids])
+            new=self.op.db.execute('''INSERT INTO memories(venture_id,mclass,content,epistemic,confidence,source,provenance,importance,valid_from,access_class,created_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)''',(old['venture_id'],old['mclass'],content,'reported',0,old['source'],
+                    'correction',old['importance'],now,old['access_class'],now)).lastrowid
+            self.op.db.execute("INSERT INTO memory_links(src,dst,rel,created_at) VALUES(?,?,'resolved_by',?)",(mid,new,now))
+        return {'replacement_id':new,'invalidated':ids,'verification':'reported, not automatically verified'}
+
+    def require_current(self, ids):
+        """Execution-time check of a conclusion and its complete premise graph."""
+        seen, todo = set(), list(ids)
+        while todo:
+            mid = todo.pop()
+            if mid in seen: continue
+            seen.add(mid)
+            row = self._owned_memory(mid)
+            if row['epistemic'] in ('deprecated','rejected','contradicted','missing') or (
+                    row['valid_until'] is not None and row['valid_until'] <= time.time()):
+                raise PermissionError('memory premise is expired or invalidated')
+            todo.extend(r['dst'] for r in self.op.db.execute(
+                "SELECT dst FROM memory_links WHERE src=? AND rel IN ('depends_on','derived_from','generalizes')", (mid,)))
+        return sorted(seen)
+
     def related(self, mid: int, rel: str | None = None) -> list[dict]:
+        self._owned_memory(mid)
         q = ("SELECT m.*, l.rel FROM memory_links l JOIN memories m "
              "ON m.id=l.dst WHERE l.src=?")
         args = [mid]
         if rel:
             q += " AND l.rel=?"; args.append(rel)
-        return [dict(r) for r in self.op.db.execute(q, args).fetchall()]
+        visible = {r['id'] for r in self._visible_rows()}
+        if mid not in visible:
+            raise PermissionError('memory exceeds reader clearance')
+        return [dict(r) for r in self.op.db.execute(q, args).fetchall() if r['id'] in visible]
+
+    def _visible_rows(self, clearance='internal'):
+        """One ownership/clearance boundary for every memory read surface."""
+        if clearance not in ACCESS:
+            raise ValueError('unknown memory clearance')
+        scope, args = self._scope()
+        ceiling = ACCESS.index(clearance)
+        return [dict(r) for r in self.op.db.execute('SELECT * FROM memories WHERE 1=1' + scope, args)
+                if r['access_class'] in ACCESS and ACCESS.index(r['access_class']) <= ceiling]
 
     # ---------------- belief separation ----------------
-    def promote_to_belief(self, memory_id: int) -> dict:
+    def promote_to_belief(self, memory_id: int, *, clearance='internal') -> dict:
         """Memory can say 'this happened'; belief requires status.
         An unverified memory never silently becomes a belief."""
+        self.require_current([memory_id])
+        if memory_id not in {r['id'] for r in self._visible_rows(clearance)}:
+            raise PermissionError('memory exceeds reader clearance')
         sc, sa = self._scope()
         r = self.op.db.execute(
             "SELECT epistemic,confidence,content FROM memories WHERE "
@@ -293,7 +419,7 @@ class MemorySystem:
 
     # ---------------- active navigation ----------------
     def navigate(self, query: str,
-                 granularity: str | None = None) -> dict:
+                 granularity: str | None = None, *, clearance='internal') -> dict:
         """Memory as a structured ACTION SPACE (NapMem-style):
         the agent picks a granularity level — raw episodic,
         typed records, consolidated summaries, or profile —
@@ -303,15 +429,14 @@ class MemorySystem:
         The navigation itself is logged: WHICH granularity was
         chosen and WHAT was inspected is auditable — retrieval
         is a decision, not plumbing."""
+        visible = sorted((r for r in self._visible_rows(clearance)
+                          if r['epistemic'] not in ('deprecated','rejected')),
+                         key=lambda r: r['created_at'], reverse=True)
         pyramid = {
-            "profile": lambda: self.meta_memory(),
-            "summary": lambda: [dict(r) for r in self.op.db.execute(
-                "SELECT * FROM memories WHERE mclass='semantic'"
-                " ORDER BY created_at DESC LIMIT 10").fetchall()],
-            "typed": lambda: self.retrieve(query, limit=10),
-            "raw": lambda: [dict(r) for r in self.op.db.execute(
-                "SELECT * FROM memories WHERE mclass='episodic' "
-                "ORDER BY created_at DESC LIMIT 20").fetchall()],
+            'profile': lambda: self.meta_memory(clearance=clearance),
+            'summary': lambda: [r for r in visible if r['mclass']=='semantic'][:10],
+            'typed': lambda: self.retrieve(query, limit=10, clearance=clearance),
+            'raw': lambda: [r for r in visible if r['mclass']=='episodic'][:20],
         }
         g = granularity or self._suggest_granularity(query)
         if g not in pyramid:
@@ -347,18 +472,30 @@ class MemorySystem:
         return "typed"
 
     def contradicting(self, mid: int) -> list[dict]:
+        visible = {r['id'] for r in self._visible_rows()}
         return self.related(mid, "contradicts") + [
             dict(r) for r in self.op.db.execute(
                 "SELECT m.*, l.rel FROM memory_links l JOIN memories "
                 "m ON m.id=l.src WHERE l.dst=? AND l.rel="
-                "'contradicts'", (mid,)).fetchall()]
+                "'contradicts'", (mid,)).fetchall() if r['id'] in visible]
 
     # ---------------- consolidation ----------------
     def consolidate(self, episode_ids: list[int],
                     semantic_claim: str) -> int:
         """Episodes -> semantic knowledge. The new memory carries
         'generalizes' links back to every episode it abstracts."""
-        mem = self.admit(semantic_claim, mclass="semantic",
+        if not episode_ids:
+            raise ValueError('consolidation requires source memories')
+        sources = [self._owned_memory(eid) for eid in episode_ids]
+        owners = {r['venture_id'] for r in sources}
+        if len(owners) != 1:
+            raise PermissionError('cannot consolidate different venture owners')
+        self.require_current(episode_ids)
+        access = max((r['access_class'] for r in sources), key=ACCESS.index)
+        expiries = [r['valid_until'] for r in sources if r['valid_until'] is not None]
+        target = MemorySystem(self.op, sources[0]['venture_id'])
+        mem = target.admit(semantic_claim, mclass="semantic", access_class=access,
+                         valid_until=min(expiries) if expiries else None,
                          importance=0.8, epistemic="inferred",
                          provenance="consolidation")
         if not mem["stored"]:
@@ -375,12 +512,11 @@ class MemorySystem:
         return sid
 
     # ---------------- decay + integrity ----------------
-    def decay_report(self) -> list[dict]:
+    def decay_report(self, *, clearance='internal') -> list[dict]:
         """Retention = access frequency + importance + validation +
         failure — never mere age. A 10-year-old failure outranks
         yesterday's trivia."""
-        rows = self.op.db.execute(
-            "SELECT * FROM memories").fetchall()
+        rows = self._visible_rows(clearance)
         out = []
         for r in rows:
             retain = (0.3 * min(r["access_count"] / 10, 1.0)
@@ -394,13 +530,11 @@ class MemorySystem:
         out.sort(key=lambda x: x["retention"])
         return out                      # lowest retention first
 
-    def integrity_audit(self) -> dict:
+    def integrity_audit(self, *, clearance='internal') -> dict:
         """What am I forgetting? Orphaned, unresolved contradictions,
         stale, unprovenanced — memory is fallible infrastructure."""
         now = time.time()
-        all_mem = self.op.db.execute(
-            "SELECT id,epistemic,provenance,valid_until FROM "
-            "memories").fetchall()
+        all_mem = self._visible_rows(clearance)
         linked = {r["src"] for r in self.op.db.execute(
             "SELECT src FROM memory_links")} | \
                  {r["dst"] for r in self.op.db.execute(
@@ -418,22 +552,27 @@ class MemorySystem:
                               or r["provenance"] == "asserted"]}
 
     # ---------------- epistemic time travel ----------------
-    def beliefs_at(self, ts: float) -> list[dict]:
+    def beliefs_at(self, ts: float, *, clearance='internal') -> list[dict]:
         """Reconstruct belief state at time T — what did the system
-        accept then, and on what evidence."""
+        accept THEN, and on what evidence. Deprecation rewrites
+        epistemic in place, so rows deprecated *after* T are counted
+        by the status they carried at T (preserved in prev_epistemic),
+        not the status they carry now."""
+        visible = {r['id'] for r in self._visible_rows(clearance)}
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM memories WHERE created_at<=? AND "
-            "epistemic IN ('observed','supported','replicated',"
-            "'validated') AND (valid_until IS NULL OR valid_until>?)",
-            (ts, ts)).fetchall()]
+            "(valid_until IS NULL OR valid_until>?) AND ("
+            "epistemic IN ('observed','supported','replicated','validated') OR "
+            "(epistemic='deprecated' AND prev_epistemic IN "
+            "('observed','supported','replicated','validated')))",
+            (ts, ts)).fetchall() if r['id'] in visible]
 
     # ---------------- meta-memory ----------------
-    def meta_memory(self) -> dict:
+    def meta_memory(self, *, clearance='internal') -> dict:
         """Memory about the memory: class balance, contradiction rate,
         provenance quality, consolidation throughput."""
-        rows = self.op.db.execute(
-            "SELECT mclass,epistemic,provenance FROM memories"
-        ).fetchall()
+        rows = self._visible_rows(clearance)
+        visible = {r['id'] for r in rows}
         by_class = {}
         for r in rows:
             by_class[r["mclass"]] = by_class.get(r["mclass"], 0) + 1
@@ -445,6 +584,5 @@ class MemorySystem:
                 "provenance_rate": round(sum(
                     1 for r in rows if r["provenance"] and
                     r["provenance"] != "asserted") / n, 3),
-                "consolidations": self.op.db.execute(
-                    "SELECT COUNT(*) c FROM consolidations"
-                ).fetchone()["c"]}
+                "consolidations": sum(r['semantic_id'] in visible for r in self.op.db.execute(
+                    'SELECT semantic_id FROM consolidations'))}
