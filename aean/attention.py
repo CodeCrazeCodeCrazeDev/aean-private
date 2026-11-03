@@ -365,8 +365,9 @@ class GatedMLA(nn.Module):
             self.out = nn.Linear(self.h * self.dh, d, bias=False)
         self.theta = cfg.rope_theta
         if getattr(cfg, "per_head_muon", False):
-            for w in (self.q, self.v_up) if self.nope else \
-                    (self.q, self.k_up, self.v_up):
+            qw = self.q_up if getattr(self, "q_lora", 0) else self.q
+            for w in ((qw, self.v_up) if self.nope
+                      else (qw, self.k_up, self.v_up)):
                 w.weight.muon_per_head = self.h
 
     def _project_q(self, x: torch.Tensor) -> torch.Tensor:

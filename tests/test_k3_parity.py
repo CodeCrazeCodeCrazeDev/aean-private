@@ -152,13 +152,14 @@ def test_external_provider_refuses_without_endpoint():
 
 @pytest.mark.parametrize('change', [
     {'kda_conv_size': 1}, {'kda_gate_space': 'cubic'},
-    {'kda_log_gate_lb': 0.5}, {'qk_nope_dim': 16},
+    {'kda_log_gate_lb': 0.5},
     {'qk_rope_dim': 15, 'qk_nope_dim': 16}, {'moe_router_act': 'tanh'},
     {'moe_group_topk': 3}, {'moe_group_topk': 4, 'moe_topk_group': 8},
     {'moe_group_topk': 4, 'moe_topk_group': 1, 'top_k': 8},
     {'glu_act': 'silu'}, {'attn_res_mode': 'mix'}, {'situ_beta1': -1},
     {'kda_alpha_rank': -1},
 ])
+# NOTE: qk_nope_dim alone is now a VALID option (mla_full_nope)
 def test_invalid_parity_options_rejected(change):
     with pytest.raises(ValueError):
         KimiK3Backbone(replace(kimi_k3_compact(), **change))

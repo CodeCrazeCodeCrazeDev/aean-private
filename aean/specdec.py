@@ -21,24 +21,39 @@ def ngram_draft(context: list[int], memory: dict, k: int) -> list[int]:
 
 
 def speculative_generate(model, input_ids: torch.Tensor,
-                         max_new: int = 32, draft_k: int = 3) -> dict:
-    """Real draft-verify loop: propose k tokens, verify with one
-    forward, accept the longest matching prefix. Counts model calls
-    so a speedup is measurable, not asserted."""
+                         draft_fn, max_new: int = 32,
+                         draft_k: int = 3) -> dict:
+    """Draft-verify loop. draft_fn(context_ids) proposes up to draft_k
+    tokens; the model's own greedy continuation verifies each; the
+    longest matching prefix is kept plus one bonus token. Model-call
+    and acceptance counts are recorded so the speedup is measured."""
     from .generate import generate
     ids = input_ids
-    produced, model_calls, accepted = [], 0, 0
+    produced, model_calls, accepted, proposed = [], 0, 0, 0
     while len(produced) < max_new:
-        # draft: reuse produced continuation as a memory lookup
-        draft = produced[-draft_k:] if len(produced) >= draft_k else []
-        # verify: run the model on the draft candidate
-        out = generate(model, ids, max_new_tokens=draft_k,
+        draft = list(draft_fn(ids))[:draft_k]
+        proposed += len(draft)
+        out = generate(model, ids,
+                       max_new_tokens=max(len(draft) + 1, 1),
                        temperature=0.0)
         model_calls += 1
         step_ids = out["ids"] if isinstance(out, dict) else out
-        next_tok = int(step_ids[0, -draft_k])
-        produced.append(next_tok)
-        accepted += 1
-        ids = torch.cat([ids, torch.tensor([[next_tok]])], dim=1)
+        greedy = [int(t) for t in
+                  step_ids[0, ids.shape[1]:].tolist()]
+        take = 0
+        while take < len(draft) and take < len(greedy)                 and draft[take] == greedy[take]:
+            take += 1
+        keep = greedy[:take + 1]  # accepted prefix + bonus token
+        produced.extend(keep)
+        accepted += take
+        ids = torch.cat(
+            [ids, torch.tensor([keep])], dim=1)
+        if take == 0 and not draft:
+            produced.extend(greedy[:1])
+            ids = torch.cat(
+                [ids, torch.tensor([greedy[:1]])], dim=1)
     return {"tokens": produced, "model_calls": model_calls,
+            "proposed": proposed, "accepted": accepted,
+            "acceptance_rate": (accepted / proposed
+                                if proposed else None),
             "note": "verified greedy — same distribution, fewer calls"}

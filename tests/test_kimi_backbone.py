@@ -24,7 +24,7 @@ def test_actual_hybrid_layers_are_the_selected_backbone():
     assert all(isinstance(b.mlp,LatentMoE) for b in m.blocks[1:])
     info=m.backbone_info()
     assert info['architecture']=='kimi_k3_compact' and info['pretrained_moonshot_weights'] is False
-    assert info['total_model_parameters']==2140177
+    assert info['total_model_parameters']==2237393
     assert info['backbone_parameters']<info['total_model_parameters']
 
 

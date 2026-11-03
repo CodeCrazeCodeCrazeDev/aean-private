@@ -225,6 +225,12 @@ def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
     import dataclasses
     presets={'tiny':aean_tiny,'mid':aean_mid,'seed':aean_seed,'growth':aean_3b,'scale':aean_scale}
     if preset not in presets:raise ValueError('preset must be tiny, mid, seed, growth or scale')
-    return dataclasses.replace(presets[preset](), glu_act='situ',
-                               moe_qb=True, moe_router_act='sigmoid',
-                               moe_aux_free=True, attn_res_mode='k3')
+    return dataclasses.replace(
+        presets[preset](), glu_act='situ',
+        moe_qb=True, moe_router_act='sigmoid',
+        moe_aux_free=True, attn_res_mode='k3',
+        # K3-style detail options named in the audit — were present
+        # but disabled; the compact preset now selects them all
+        kda_full_rank_gate=True, kda_conv_size=4, kda_l2q=True,
+        kda_out_norm=True, mla_full_nope=True,
+        shared_full_width=True, per_head_muon=True)
