@@ -370,7 +370,8 @@ class MemorySystem:
 
     # ---------------- temporal + retrieval ----------------
     def retrieve(self, query: str, domain: str | None = None,
-                 limit: int = 5, clearance: str = "internal") -> list[dict]:
+                 limit: int = 5, clearance: str = "internal",
+                 epistemic: list[str] | None = None) -> list[dict]:
         """Multi-dimensional: semantic overlap + recency + importance
         + confidence + failure boost. Stale memories marked, never
         silently current.
@@ -381,6 +382,10 @@ class MemorySystem:
         if clearance not in ACCESS:
             raise ValueError(f"clearance must be in {ACCESS}")
         ceiling = ACCESS.index(clearance)
+        if epistemic is not None and (
+                not epistemic or any(e not in EPISTEMIC
+                                     for e in epistemic)):
+            raise ValueError(f"epistemic filter must be within {EPISTEMIC}")
         toks = set(query.lower().split())
         sc, sa = self._scope()
         rows = self.op.db.execute(
@@ -392,6 +397,8 @@ class MemorySystem:
             ac = r["access_class"] if r["access_class"] in ACCESS \
                 else "sensitive"
             if ACCESS.index(ac) > ceiling:
+                continue
+            if epistemic is not None and r["epistemic"] not in epistemic:
                 continue
             text = set(r["content"].lower().split())
             sem = len(toks & text) / max(len(toks), 1)
@@ -408,7 +415,7 @@ class MemorySystem:
             d = dict(r); d["score"] = round(score, 3)
             d["stale"] = bool(stale)
             out.append(d)
-        out.sort(key=lambda x: -x["score"])
+        out.sort(key=lambda x: (-x["score"], x["id"]))
         # touch access counts for retrieval-frequency retention
         for d in out[:limit]:
             self.op.db.execute(

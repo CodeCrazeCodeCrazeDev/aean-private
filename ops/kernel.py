@@ -784,6 +784,33 @@ class Operator:
         from .commercial import assert_commercial_offer_ready
         assert_commercial_offer_ready(self, offer_id, venture_id)
 
+    def reconcile_receipts(self, max_age: float = 900.0,
+                           now: float | None = None) -> list[int]:
+        """A receipt left 'started' past max_age means the tool call
+        died mid-flight (kill, power, exception) — its reservation is
+        a phantom holding budget. Mark it 'interrupted' and release
+        the estimate so the task's budget reflects reality. Logged;
+        an operator can still investigate."""
+        now = time.time() if now is None else now
+        rows = self.db.execute(
+            "SELECT id,task_id,estimated_cost FROM tool_receipts "
+            "WHERE status='started' AND started_at<?",
+            (now - max_age,)).fetchall()
+        ids = []
+        for r in rows:
+            with self._tx("receipt_interrupted", "receipt", r["id"],
+                          None, task_id=r["task_id"]):
+                self.db.execute(
+                    "UPDATE tool_receipts SET status='interrupted',"
+                    "error='no completion recorded',completed_at=? "
+                    "WHERE id=?", (now, r["id"]))
+                self.db.execute(
+                    "UPDATE tasks SET budget_reserved=MAX(0,"
+                    "budget_reserved-?),updated_at=? WHERE id=?",
+                    (r["estimated_cost"], now, r["task_id"]))
+            ids.append(r["id"])
+        return ids
+
     # ---------- permissions (L0-L3 per action class) ----------
 
     def grant(self, venture_id: int, action_class: str, level: int,

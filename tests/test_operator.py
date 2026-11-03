@@ -3377,3 +3377,63 @@ def test_agentos_heavy_duty_step(op):
         'run-1', tid, 1, 'w', 'denied_tool', {}, lambda a: {},
         est_cost=0)
     assert out2['status'] == 'denied'
+
+
+def test_retrieve_epistemic_filter_and_determinism(op):
+    """Evidence retrieval: callers can restrict to epistemic classes
+    and ordering is deterministic across reruns."""
+    from ops.memory import MemorySystem
+    m = MemorySystem(op, venture_id=1)
+    m.admit('observed plumbing failure rate doubled',
+            epistemic='observed', importance=0.9)
+    m.admit('inferred plumbing demand will rise',
+            epistemic='inferred', importance=0.9)
+    only = m.retrieve('plumbing', limit=10,
+                      epistemic=['observed'])
+    assert [r['epistemic'] for r in only] == ['observed']
+    both = m.retrieve('plumbing', limit=10)
+    assert {r['epistemic'] for r in both} >= {'observed', 'inferred'}
+    assert [r['id'] for r in m.retrieve('plumbing', limit=10)] == \
+           [r['id'] for r in m.retrieve('plumbing', limit=10)]
+    with pytest.raises(ValueError):
+        m.retrieve('x', epistemic=['bogus'])
+
+
+def test_reconcile_interrupted_receipts(op):
+    """A receipt stuck 'started' is a phantom reservation — reconcile
+    marks it interrupted and releases the budget."""
+    import time as _t
+    op.grant(1, 'tool:t', 1, 'operator')
+    tid = op.spawn_task(1, 'job', budget_cap=10)
+    # simulate a mid-flight death: receipt 'started', reservation held
+    rid = op.db.execute(
+        "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+        "estimated_cost,status,started_at) VALUES(?,1,'t',5,"
+        "'started',?)", (tid, _t.time() - 3600)).lastrowid
+    op.db.execute("UPDATE tasks SET budget_reserved=5 WHERE id=?",
+                  (tid,)); op.db.commit()
+    freed = op.reconcile_receipts(900)
+    assert freed == [rid]
+    assert op.db.execute("SELECT status FROM tool_receipts WHERE id=?",
+                         (rid,)).fetchone()['status'] == 'interrupted'
+    assert op.db.execute("SELECT budget_reserved FROM tasks WHERE id=?",
+                         (tid,)).fetchone()['budget_reserved'] == 0
+
+
+def test_task_specific_evaluation(op):
+    """evaluate_task judges by receipts+budget+declared outcomes —
+    'ran' is not 'done'."""
+    from ops.agentos import AgentOS
+    aos = AgentOS(op, 1)
+    op.grant(1, 'tool:fetch', 1, 'operator')
+    tid = op.spawn_task(1, 'research', budget_cap=10)
+    op.execute_tool(tid, 1, 'w', 'fetch', {}, lambda a: {'cost': 0})
+    op.complete_task(tid, 'w')
+    good = aos.evaluate_task(tid, required_outcomes=['fetch'])
+    assert good['verdict'] == 'pass'
+    miss = aos.evaluate_task(tid, required_outcomes=['summarize'])
+    assert miss['verdict'] == 'fail'
+    assert 'required_outcomes' in miss['failures']
+    # unfinished task fails status check
+    open_t = op.spawn_task(1, 'open')
+    assert aos.evaluate_task(open_t)['verdict'] == 'fail'

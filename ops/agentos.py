@@ -198,6 +198,41 @@ class AgentOS:
                                    for a in report["alerts"]]))
         return report
 
+    def evaluate_task(self, task_id: int,
+                      required_outcomes: list[str] | None = None
+                      ) -> dict:
+        """Task-specific evaluation: a completed task is judged by
+        its receipts, budget discipline and declared required
+        outcomes — not by 'it ran'. Returns pass/fail with reasons
+        so a bad task can't quietly count as done."""
+        task = self.op.db.execute(
+            "SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if task is None:
+            raise KeyError(task_id)
+        receipts = self.op.db.execute(
+            "SELECT * FROM tool_receipts WHERE task_id=?",
+            (task_id,)).fetchall()
+        checks = {}
+        checks["all_receipts_terminal"] = all(
+            r["status"] in ("completed", "failed", "budget_breached",
+                            "completed_after_cancellation", "denied",
+                            "interrupted")
+            for r in receipts)
+        checks["no_interrupted"] = not any(
+            r["status"] == "interrupted" for r in receipts)
+        checks["within_budget"] = (
+            task["budget_cap"] is None
+            or task["cost_incurred"] <= task["budget_cap"])
+        checks["status_done"] = task["status"] in ("done", "resolved")
+        produced = {r["tool"] for r in receipts}
+        checks["required_outcomes"] = (True if required_outcomes is None
+            else all(o in produced for o in required_outcomes))
+        fails = [n for n, ok in checks.items() if not ok]
+        return {"task_id": task_id,
+                "verdict": "pass" if not fails else "fail",
+                "checks": checks, "failures": fails,
+                "receipts": len(receipts)}
+
     # ---------- heavy-duty mode ----------
 
     def heavy_duty_step(self, run_id: str, task_id: int,
