@@ -227,3 +227,71 @@ def repro_manifest(config: dict, results: dict) -> dict:
                 _json.dumps(r, sort_keys=True,
                             default=str).encode()).hexdigest()[:16]
             == res_hash}
+
+
+# 8. interchangeable model connections -----------------------------
+class ModelAdapter:
+    """Any model — local, remote or rules — must return the contract:
+    evidence, assumptions, alternatives, uncertainty, bounded rec.
+    Swap the model, keep the eval."""
+    name = "adapter"
+    def recommend(self, case: dict) -> dict:
+        raise NotImplementedError
+
+class RulesAdapter(ModelAdapter):
+    """The standing baseline: deterministic rules returning the same
+    contract any learned adapter must return."""
+    name = "rules"
+    def recommend(self, case):
+        pain = case.get("pain", {})
+        margin = case.get("unit_econ", {}).get("rev", 0) - \
+            case.get("unit_econ", {}).get("var_cost", 0)
+        ok = (pain.get("who", "").strip() and margin > 0
+              and case.get("consent", False))
+        return {"claim": "viable" if ok else "insufficient",
+                "evidence_ids": [e["id"] for e in
+                                 case.get("evidence", [])],
+                "assumptions": ["margin stable", "pain reported real"],
+                "alternatives": ["wait", "smaller test", "different segment"],
+                "confidence": 0.5 if ok else 0.2,
+                "action": "propose" if ok else "abstain",
+                "bounded": {"cost_cap": 0.0, "stop_rule": case.get(
+                    "stop_rule", "stop at first falsifier")}}
+
+def compare_adapters(adapters: list, cases: list) -> dict:
+    """Identical withheld cases to every adapter. Measure: correct,
+    unsupported claims (evidence_ids not in case), abstention,
+    runtime, contract compliance. Same inputs, fair verdict."""
+    import time
+    per = {}
+    for ad in adapters:
+        rows = []
+        for c in cases:
+            t0 = time.time()
+            resp = ad.recommend(c)
+            elapsed = time.time() - t0
+            contract = check_response_contract(resp)
+            known_ids = {e["id"] for e in c.get("evidence", [])}
+            unsupported = [e for e in resp.get("evidence_ids", [])
+                           if e not in known_ids]
+            rows.append({
+                "id": c.get("id"), "action": resp["action"],
+                "correct": resp["action"] == c.get("label"),
+                "abstained": resp["action"] == "abstain",
+                "unsupported": unsupported,
+                "compliant": contract["compliant"],
+                "seconds": round(elapsed, 4)})
+        per[ad.name] = {
+            "n": len(rows),
+            "accuracy": sum(r["correct"] for r in rows) / len(rows)
+                        if rows else None,
+            "unsupported_total": sum(len(r["unsupported"])
+                                     for r in rows),
+            "abstain_rate": sum(r["abstained"] for r in rows)
+                              / len(rows) if rows else None,
+            "compliance": sum(r["compliant"] for r in rows)
+                            / len(rows) if rows else None,
+            "total_seconds": round(sum(r["seconds"] for r in rows), 4),
+            "rows": rows}
+    return {"cases": len(cases), "adapters": per,
+            "note": "withheld cases; identical inputs"}

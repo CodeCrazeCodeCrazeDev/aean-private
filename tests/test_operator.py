@@ -3637,3 +3637,33 @@ def test_response_contract_and_repro_manifest(op):
     m = repro_manifest({"seed": 7}, {"score": 0.9})
     assert m["verify"]({"score": 0.9}) is True
     assert m["verify"]({"score": 0.8}) is False
+
+
+def test_compare_adapters_identical_inputs(op):
+    """Adapters return the contract and are scored on identical
+    withheld cases — rules baseline included by construction."""
+    from eval.borrowed_methods import (RulesAdapter, compare_adapters,
+                                       ModelAdapter)
+    cases = [
+        {"id": "w1", "label": "propose", "consent": True,
+         "pain": {"who": "plumber", "freq": 5, "cost": 40},
+         "unit_econ": {"rev": 200, "var_cost": 60},
+         "evidence": [{"id": "e1"}]},
+        {"id": "w2", "label": "abstain", "consent": False,
+         "pain": {"who": "plumber", "freq": 5, "cost": 40},
+         "unit_econ": {"rev": 200, "var_cost": 60},
+         "evidence": [{"id": "e1"}]},
+    ]
+    out = compare_adapters([RulesAdapter()], cases)
+    r = out["adapters"]["rules"]
+    assert r["accuracy"] == 1.0 and r["compliance"] == 1.0
+    assert r["unsupported_total"] == 0
+    # any adapter must satisfy the same contract — a bad one fails
+    class Bad(ModelAdapter):
+        name = "bad"
+        def recommend(self, c):
+            return {"claim": "x", "action": "nonsense",
+                    "evidence_ids": ["fake"], "confidence": 0.9}
+    out2 = compare_adapters([Bad()], cases)
+    b = out2["adapters"]["bad"]
+    assert b["compliance"] == 0.0 and b["unsupported_total"] == 2
