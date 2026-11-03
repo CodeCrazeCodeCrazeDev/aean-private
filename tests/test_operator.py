@@ -3488,3 +3488,25 @@ def test_fact_extractor_preserves_invariants():
     assert find_contradictions(cf)
     lines = ledger_append(facts).split('\n')
     assert len(lines) == 4
+
+
+def test_model_output_never_bypasses_controls(op):
+    """Borrowed capability is advisory-only: a model-issued tool call
+    hits the same grant/consent/budget gates as everything else —
+    the model cannot escalate its own authority."""
+    # ungranted model tool call -> denied, not executed
+    tid = op.spawn_task(1, 'job', budget_cap=0.0)
+    with pytest.raises(PermissionDenied):
+        op.execute_tool(tid, 1, 'model', 'spend',
+                        {'amount': 50}, lambda a: {'done': 1})
+    # granted but budget=0 -> denied
+    op.grant(1, 'tool:spend', 1, 'operator')
+    with pytest.raises(BudgetExceeded):
+        op.execute_tool(tid, 1, 'model', 'spend',
+                        {'amount': 50}, lambda a: {'done': 1},
+                        est_cost=50)
+    # a model claiming higher authority is still bound by the grant
+    assert not op.check(1, 'tool:send_message', 1)
+    # model cannot grant itself anything
+    with pytest.raises(PermissionDenied):
+        op.grant(1, 'tool:send_message', 1, 'model')
