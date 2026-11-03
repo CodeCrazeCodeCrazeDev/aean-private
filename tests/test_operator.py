@@ -3510,3 +3510,24 @@ def test_model_output_never_bypasses_controls(op):
     # model cannot grant itself anything
     with pytest.raises(PermissionDenied):
         op.grant(1, 'tool:send_message', 1, 'model')
+
+
+def test_borrowed_methods_eval_helpers(op):
+    from eval.borrowed_methods import (final_state_ok, make_cases,
+                                       delayed_outcome_env)
+    # 1. final-state verification judges records, not words
+    tid = op.spawn_task(1, 'job')
+    res = final_state_ok(op, [{"table": "tasks", "status": "queued"}])
+    assert res["ok"] is True
+    res = final_state_ok(op, [{"table": "tasks",
+                               "status": "nonsense"}])
+    assert res["ok"] is False and res["missing"]
+    # 3. case factory: combos tagged dev/heldout at creation
+    cases = make_cases(seed=7)
+    assert all(c["split"] in ("dev", "heldout") for c in cases)
+    assert any(len(c["concepts"]) >= 2 for c in cases)
+    # 4. persistent env checkpoints per day and survives reconcile
+    out = delayed_outcome_env(op, days=3, events=[
+        {"day": 2, "kind": "reply"}, {"day": 3, "kind": "refund"}])
+    assert len(out["checkpoints"]) == 3
+    assert [e["kind"] for e in out["events"]] == ["reply", "refund"]

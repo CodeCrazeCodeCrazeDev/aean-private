@@ -227,4 +227,4 @@ def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
     if preset not in presets:raise ValueError('preset must be tiny, mid, seed, growth or scale')
     return dataclasses.replace(presets[preset](), glu_act='situ',
                                moe_qb=True, moe_router_act='sigmoid',
-                               moe_aux_free=True)
+                               moe_aux_free=True, attn_res_mode='k3')
