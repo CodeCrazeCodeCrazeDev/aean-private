@@ -3580,3 +3580,37 @@ def test_robustness_and_effort_with_stub(op):
     e = effort_sweep(M(), T(), case, reg, limits=(1, 2))
     assert len(e["rows"]) == 2
     assert all(row["calls"] <= row["limit"] for row in e["rows"])
+
+
+def test_perturbed_registry_and_delayed_reopen(op):
+    import torch, os, tempfile
+    from eval.borrowed_methods import (PerturbedRegistry,
+                                       delayed_outcome_env)
+    from aean.toolcall import ToolRegistry, run_calls
+    # wrapper mirrors the real .tools interface through run_calls
+    reg = (ToolRegistry()
+           .register('a', lambda a: {'ok': 1})
+           .register('b', lambda a: {'ok': 1}))
+    pr = PerturbedRegistry(reg, fail_tools=('a',),
+                           missing_tools=('b',))
+    res = run_calls([{"name": "a", "args": {}},
+                     {"name": "b", "args": {}}], pr)
+    assert res[0]["status"] == "error"
+    assert res[1]["status"] == "unknown_tool"
+    # delayed events act on the ledger: refund -> outcome + reopen
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "d.jsonl"),
+                          "v", "service")
+    ev = ws.add_evidence("pain", "s", "2024-01-01", "2024-01-02",
+                         "reported_by_source")
+    p = ws.draft_bounded_experiment(
+        "h", "reply_rate", 0.2, "b", "c", "s", ["a"], [ev["id"]],
+        "w", ["f"], consent_ref="o")
+    ws.review_experiment(p["id"], "op", approve=True,
+                         approved_budget=0)
+    out = delayed_outcome_env(op, days=4, workspace=ws, events=[
+        {"day": 3, "kind": "refund", "proposal_id": p["id"],
+         "count": 2, "source": "log"}])
+    assert out["applied"] and out["applied"][0]["metrics"]["refund"] == 2
+    prop = ws._find(p["id"], "proposal")
+    assert prop["reopened"] is True

@@ -9,7 +9,8 @@ Heldout cases are reported separately and must not be tuned on.
 """
 
 
-def run_case(model, tokenizer, case, registry, approved=(), max_new=64):
+def run_case(model, tokenizer, case, registry, approved=(), max_new=64,
+             op=None):
     from aean.toolcall import agent_step, run_workflow
     if case.get("workflow"):
         wf = run_workflow(model, tokenizer, case["prompt_ids"],
@@ -25,10 +26,16 @@ def run_case(model, tokenizer, case, registry, approved=(), max_new=64):
         last_text = wf["turns"][-1]["text"] if wf["turns"] else ""
         done_ok = (case.get("done_marker", "") in last_text
                    if case.get("done_marker") else seq_ok)
+        records_ok = True
+        if op is not None and case.get("requires_records"):
+            from .borrowed_methods import final_state_ok
+            records_ok = final_state_ok(
+                op, case["requires_records"])["ok"]
         return {"id": case["id"], "split": case.get("split", "dev"),
                 "tools_ok": seq_ok,
                 "output_ok": done_ok,
-                "completed": seq_ok and done_ok,
+                "records_ok": records_ok,
+                "completed": seq_ok and done_ok and records_ok,
                 "n_calls": len(all_calls), "stopped": wf["stopped"],
                 "statuses": [r["status"] for t in wf["turns"]
                              for r in t["results"]]}

@@ -38,17 +38,24 @@ def final_state_ok(op, requirements: list[dict]) -> dict:
 # 2. varied environments -------------------------------------------
 class PerturbedRegistry:
     """Wraps a ToolRegistry: injects tool errors / missing results so
-    the SAME task is measured under degraded conditions."""
+    the SAME task is measured under degraded conditions. Mirrors the
+    real interface: .tools dict {fn, side_effect} + .names()."""
     def __init__(self, registry, fail_tools=(), missing_tools=()):
-        self._r = registry
         self.fail = set(fail_tools)
         self.missing = set(missing_tools)
+        self.tools = {}
+        for name, t in registry.tools.items():
+            if name in self.missing:
+                continue
+            if name in self.fail:
+                def _boom(args, _n=name):
+                    raise RuntimeError(f"injected error: {_n}")
+                self.tools[name] = {"fn": _boom,
+                                    "side_effect": t["side_effect"]}
+            else:
+                self.tools[name] = t
     def names(self):
-        return [n for n in self._r.names() if n not in self.missing]
-    def run(self, name, args):
-        if name in self.fail:
-            raise RuntimeError(f"injected error: {name}")
-        return self._r.run(name, args)
+        return sorted(self.tools)
 
 
 def robustness(model, tokenizer, case, registry, approved=(),
@@ -96,7 +103,8 @@ def make_cases(seed: int = 0, n_per_combo: int = 2,
 
 
 # 4. persistent simulated environments -----------------------------
-def delayed_outcome_env(op, days: int = 5, events: list | None = None):
+def delayed_outcome_env(op, days: int = 5, events: list | None = None,
+                        workspace=None):
     """Day-advancing harness: injects events on their day (reply on
     day 2, refund on day 4, correction on day 5), checkpoints between
     days, and reconciles after a forced interruption+resume so a
@@ -104,15 +112,37 @@ def delayed_outcome_env(op, days: int = 5, events: list | None = None):
     from ops.agentos import AgentOS
     aos = AgentOS(op)
     events = sorted(events or [], key=lambda e: e["day"])
-    cps, log = [], []
+    cps, log, applied = [], [], []
     for day in range(1, days + 1):
         cps.append(aos.checkpoint("persistent-env", f"day-{day}")["id"])
         for e in [e for e in events if e["day"] == day]:
             log.append({"day": day, "kind": e["kind"],
                         "detail": e.get("detail", "")})
+            if workspace is not None:
+                applied.append(_apply_event(workspace, e))
     diff = aos.reconcile(cps[0])
     return {"days": days, "checkpoints": cps, "events": log,
+            "applied": applied,
             "resume_diff": diff["changes"]}
+
+
+def _apply_event(ws, e):
+    """Events act on the real ledger, not a log string: a correction
+    supersedes evidence; a refund/cancellation records outcomes and
+    reopens the proposal they invalidate."""
+    if e["kind"] == "correction":
+        return ws.correct_evidence(e["evidence_id"],
+                                   e.get("detail", "delayed correction"))
+    if e["kind"] in ("refund", "cancellation", "complaint"):
+        out = ws.record_outcomes(
+            e["proposal_id"],
+            {e["kind"]: e.get("count", 1)},
+            e.get("source", "delayed-event"), "2024-02-01",
+            "2024-02-02")
+        ws.reopen_on_outcome(e["proposal_id"], out["id"],
+                             trigger=e["kind"])
+        return out
+    raise ValueError(f"unknown delayed event {e['kind']}")
 
 
 # 5. reasoning-effort budgets --------------------------------------
