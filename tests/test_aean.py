@@ -1369,3 +1369,35 @@ def test_edgar_corpus_episodes_still_validate():
         if errs:
             bad.append((rec.get('ticker'), errs[:2]))
     assert not bad, bad[:3]
+
+
+def test_bounded_experiment_contract_and_delayed_outcomes():
+    """The consent-gated pilot: baseline+capacity+consent required,
+    zero-spend by construction; delayed metrics record as a set."""
+    import os, tempfile
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "e.jsonl"),
+                          "v", "service")
+    ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
+                         "2024-01-02", "reported_by_source")
+    # missing consent_ref is rejected before it can become a proposal
+    try:
+        ws.draft_bounded_experiment("h", "reply_rate", 0.2,
+                                    "20 manual calls/wk", "60 min/wk",
+                                    "stop at 40", ["wait"], [ev["id"]],
+                                    "x", ["f"], consent_ref="")
+        raise AssertionError("consentless bounded draft accepted")
+    except ValueError:
+        pass
+    p = ws.draft_bounded_experiment("h", "reply_rate", 0.2,
+                                    "20 manual calls/wk", "60 min/wk",
+                                    "stop at 40", ["wait"], [ev["id"]],
+                                    "x", ["f"], consent_ref="owner-1")
+    assert p["cost_cap"] == 0.0 and p["bounded"]["zero_spend"] is True
+    assert p["bounded"]["consent_ref"] == "owner-1"
+    ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    out = ws.record_outcomes(
+        p["id"], {"bookings": 3, "cancellations": 1,
+                  "complaints": 0, "owner_minutes": 45},
+        "owner-log", "2024-02-01", "2024-02-02")
+    assert out["metrics"]["bookings"] == 3

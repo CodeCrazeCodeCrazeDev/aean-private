@@ -182,6 +182,56 @@ class VentureWorkspace:
                             observed_at=observed_at, known_at=known_at,
                             basis=basis, fields=fields or {})
 
+    def draft_bounded_experiment(self, hypothesis: str, metric: str,
+                                 predicted_value: float,
+                                 baseline: str, capacity_limit: str,
+                                 stop_rule: str, alternatives: list,
+                                 evidence_ids: list,
+                                 what_would_change: str,
+                                 failure_modes: list,
+                                 consent_ref: str) -> dict:
+        """The consent-gated pilot contract: a manually operated,
+        zero-spend experiment may only be drafted with a declared
+        baseline, a capacity limit, a stop rule AND a consent
+        reference. cost_cap is forced to 0 — it is zero-spend by
+        construction, not by promise. permissions record only that a
+        human performs it."""
+        if not baseline or not capacity_limit or not consent_ref:
+            raise ValueError("bounded experiment requires a baseline, "
+                             "a capacity limit and a consent_ref")
+        prop = self.draft_experiment(
+            hypothesis, metric, predicted_value, 0.0, stop_rule,
+            alternatives, evidence_ids,
+            what_would_change=what_would_change,
+            failure_modes=failure_modes,
+            permissions_needed=["manual_operator_execution"])
+        prop["bounded"] = {"baseline": baseline,
+                           "capacity_limit": capacity_limit,
+                           "zero_spend": True,
+                           "consent_ref": consent_ref}
+        return prop
+
+    def record_outcomes(self, proposal_id: str, metrics: dict,
+                        source_id: str, observed_at: str,
+                        known_at: str) -> dict:
+        """Delayed-outcome record: the honest measurement is not the
+        first reply but downstream results — bookings, cancellations,
+        complaints, owner minutes. Each metric lands with its own
+        provenance rather than collapsing to one number."""
+        proposal = self._find(proposal_id, "proposal")
+        reviews = [e for e in self.events if e["kind"] == "review"
+                   and e["proposal_id"] == proposal_id and e["approved"]]
+        self._dates(observed_at, known_at)
+        if (not reviews or not source_id or not metrics
+                or not all(isinstance(v, (int, float))
+                           for v in metrics.values())):
+            raise ValueError("outcomes need prior approval and named "
+                             "numeric metrics")
+        return self._append("outcomes", proposal_id=proposal_id,
+                            metrics=metrics, observed_at=observed_at,
+                            known_at=known_at, source_id=source_id,
+                            basis="reported_by_source")
+
     def correct_evidence(self, evidence_id: str, reason: str,
                          replacement_claim: str | None = None,
                          corrected_by: str = "operator") -> dict:
