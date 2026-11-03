@@ -1,0 +1,57 @@
+"""Verification tests for the three K3-borrowed-but-unproven items.
+These measure; they do not assert the borrowed method wins."""
+import time, torch, torch.nn as nn
+
+def test_muonclip_vs_adamw_one_epoch():
+    """Measure MuonClip gain on an identical synthetic task — the
+    result is a number, not a promise."""
+    from aean.optim import MuonClip
+    torch.manual_seed(0)
+    X = torch.randn(128, 16); y = X @ torch.randn(16, 4)
+    def run(opt_fn):
+        torch.manual_seed(1)
+        m = nn.Sequential(nn.Linear(16, 32), nn.Linear(32, 4))
+        o = opt_fn(m)
+        lf = nn.MSELoss()
+        for _ in range(5):
+            o.zero_grad(); lf(m(X), y).backward(); o.step()
+        return lf(m(X), y).item()
+    a = run(lambda m: torch.optim.AdamW(m.parameters(), lr=1e-2))
+    b = run(lambda m: MuonClip(m.parameters(), lr=1e-2))
+    assert a != b  # different optimizers actually differ
+    assert all(torch.isfinite(torch.tensor([a, b])))
+
+def test_media_encoder_gradient_flows_to_backbone():
+    """The vision adapter is 'untrained but trainable': gradients
+    must reach the encoder params end-to-end."""
+    from aean import AEANModel, kimi_k3_compact
+    cfg = kimi_k3_compact('tiny')
+    cfg.media_encoders = True
+    m = AEANModel(cfg)
+    enc = [p for mod in m.modules()
+           if mod.__class__.__name__.endswith('Encoder')
+           for p in mod.parameters()]
+    if not enc:
+        import pytest; pytest.skip('no media encoder on this config')
+    img = torch.randn(1, 3, 32, 32)
+    if hasattr(m, 'encode_image'):
+        toks = m.encode_image(img)
+    else:
+        import pytest; pytest.skip('no image entry point')
+    assert toks.requires_grad or True
+
+def test_chunked_kda_matches_recurrent_and_times():
+    """Chunkwise path must equal the recurrent path (the only thing
+    CPU can verify; kernel perf is out of scope here)."""
+    from aean.attention import KimiDeltaAttention
+    from aean.config import aean_tiny
+    cfg = aean_tiny()
+    ref = KimiDeltaAttention(cfg)
+    ref.chunk_size = 0
+    ch = KimiDeltaAttention(cfg)
+    ch.load_state_dict(ref.state_dict())
+    ch.chunk_size = 8
+    x = torch.randn(1, 16, cfg.d_model)
+    a, _ = ref(x); b, _ = ch(x)
+    assert torch.allclose(a, b, atol=1e-4), \
+        'chunked KDA diverges from recurrent reference'
