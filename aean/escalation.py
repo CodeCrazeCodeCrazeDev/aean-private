@@ -109,12 +109,38 @@ class HTTPEndpointAdapter:
                            note=f"endpoint error: {type(e).__name__}: {e}")
 
 
+class K3ProviderAdapter:
+    """Escalation over aean.weights.ExternalK3Provider. Enabled by
+    operator env vars only: AEAN_K3_ENDPOINT (+ AEAN_K3_KEY,
+    AEAN_K3_MODEL, e.g. 'kimi-k3.1-pro')."""
+
+    name = "k3_provider"
+
+    def __call__(self, prompt: str, reason: str) -> EscalationResult:
+        from aean.weights import ExternalK3Provider
+        p = ExternalK3Provider()
+        if not p.available():
+            return _result(False, self.name,
+                           note="AEAN_K3_ENDPOINT not set")
+        try:
+            r = p.generate(
+                f"[escalated: {reason}] " + prompt, max_tokens=512)
+            return _result(True, self.name,
+                           response=json.dumps(r)[:4000])
+        except Exception as e:
+            return _result(False, self.name,
+                           note=f"provider error: {type(e).__name__}: {e}")
+
+
 def escalate(prompt: str, reason: str, adapter=None, **kw) -> EscalationResult:
     """Single entry point. No adapter configured -> honest deferral,
     not a fabricated answer."""
     if adapter is None:
-        return _result(False, "none", note="no escalation backend "
-                                           "configured -- decision deferred")
+        if os.environ.get("AEAN_K3_ENDPOINT"):
+            adapter = K3ProviderAdapter()
+        else:
+            return _result(False, "none", note="no escalation backend "
+                                               "configured -- decision deferred")
     try:
         return adapter(prompt, reason, **kw)
     except TypeError:

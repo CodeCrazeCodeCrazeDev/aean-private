@@ -1,5 +1,6 @@
 from .config import AEANConfig, aean_3b, aean_seed, aean_scale, aean_tiny, \
-    aean_mid
+    aean_mid, kimi_k3_compact
+from .backbone import KimiK3Backbone, backbone_spec
 from .model import AEANModel, param_count
 from .actions import ActionType, ACTION_NAMES
 from .optim import MuonClip, qk_clip
@@ -19,3 +20,10 @@ from .active import observation_candidates
 from .memory import BeliefHistory, VentureWorkspace
 from .worldsystem import WorldSystem
 from .causal_discover import propose_edges
+from .cache import BackboneCache
+from .generate import generate
+from .longctx import encode_windows, chunk_ids
+from .toolcall import ToolRegistry, parse_tool_calls, run_calls, \
+    default_registry, agent_step, run_workflow
+from .weights import save_checkpoint, load_checkpoint, ExternalK3Provider
+from .moonvit import MoonViTV2, load_moonvit

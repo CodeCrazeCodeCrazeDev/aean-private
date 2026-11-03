@@ -57,7 +57,16 @@ class MuonClip(Optimizer):
                     buf = state["mom"]
                     buf.mul_(group["momentum"]).add_(g)
                     u = g.add(buf, alpha=group["momentum"]) if group["nesterov"] else buf
-                    u = _ns5(u.view(u.size(0), -1), group["ns_steps"]).view_as(p)
+                    heads = getattr(p, "muon_per_head", 0)
+                    if heads:
+                        # K3 Per-Head Muon: orthogonalize each head's block
+                        # separately so large-scale heads don't dominate.
+                        rph = u.size(0) // heads
+                        u = _ns5(u.view(heads, rph, -1),
+                                 group["ns_steps"]).view_as(p)
+                    else:
+                        u = _ns5(u.view(u.size(0), -1),
+                                 group["ns_steps"]).view_as(p)
                     scale = max(1.0, p.size(-2) / p.size(-1)) ** 0.5
                     p.mul_(1 - group["lr"] * group["weight_decay"])
                     p.add_(u, alpha=-group["lr"] * scale)

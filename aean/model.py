@@ -1,4 +1,4 @@
-"""AEAN model: K3-mini backbone + entrepreneurial decision heads.
+"""AEAN model: explicit compact Kimi-K3-style backbone + decision heads.
 
 The backbone (KDA / Gated-MLA / AttnRes / LatentMoE) is shared across three
 roles: language I/O, the learned world model, and the policy. On top sit the
@@ -9,22 +9,19 @@ the nearest-death-mode classifier.
 import torch
 import torch.nn as nn
 
-from .attention import RMSNorm
-from .blocks import Block
+from .backbone import KimiK3Backbone
 from .actions import ACTION_NAMES
 
 
-class AEANModel(nn.Module):
+class AEANModel(KimiK3Backbone):
     def __init__(self, cfg):
-        super().__init__()
-        self.cfg = cfg
-        self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
-        self.blocks = nn.ModuleList(Block(cfg, i) for i in range(cfg.n_layers))
-        self.norm = RMSNorm(cfg.d_model, cfg.rms_eps)
+        # Keep the original initialization order and flat checkpoint keys.
+        super().__init__(cfg, initialize_state=False)
 
-        # language head -- tied embeddings
+        # language head -- tied embeddings (K3 unties; opt-in via config)
         self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
-        self.lm_head.weight = self.embed.weight
+        if not getattr(cfg, "untied_lm_head", False):
+            self.lm_head.weight = self.embed.weight
 
         # --- EFM heads (read from the last hidden state) ---
         r = cfg.attn_res_dim
@@ -56,32 +53,21 @@ class AEANModel(nn.Module):
         self.reward_head = nn.Linear(cfg.d_model, 1)
 
         # typed structured-state input path (stocks/flows/context)
-        from .state_encoder import TypedStateEncoder, TypedStatePool
-        self.state_encoder = TypedStateEncoder(cfg)
-        self.state_pool = TypedStatePool(cfg)
-
-    def backbone(self, input_ids: torch.Tensor,
-                 state: torch.Tensor | None = None,
-                 return_prev: bool = False) -> torch.Tensor:
-        x = self.embed(input_ids)
-        if state is not None:
-            s = self.state_pool(self.state_encoder(state))   # (B,Ts,D)
-            x = torch.cat([x, s], dim=1)                   # append state tokens
-        prev = []
-        for blk in self.blocks:
-            x = blk(x, prev)
-            prev.append(x)
-        out = self.norm(x)
-        return (out, prev) if return_prev else out
+        self._init_state_path()
+        if getattr(cfg, "media_encoders", False):
+            self._init_media_path()
 
     def forward(self, input_ids: torch.Tensor,
                 state: torch.Tensor | None = None,
-                contrast: tuple | None = None) -> dict:
+                contrast: tuple | None = None,
+                media: dict | None = None,
+                cache=None, use_cache: bool = False) -> dict:
         if contrast is None:
-            h = self.backbone(input_ids, state)   # (B,T[+Ts],D)
+            h = self.backbone(input_ids, state, media, cache, use_cache)
             prev = None
         else:
-            h, prev = self.backbone(input_ids, state, return_prev=True)
+            h, prev = self.backbone(input_ids, state, media, cache,
+                                    use_cache, return_prev=True)
         last = h[:, -1]                           # decision state
 
         beliefs_raw = self.belief_head(last)
@@ -121,15 +107,15 @@ class AEANModel(nn.Module):
             if self.wm_ensemble_heads else None,
         }
 
+    def generate(self, input_ids: torch.Tensor, max_new_tokens: int = 16,
+                 temperature: float = 1.0, eos_id: int | None = None,
+                 state: torch.Tensor | None = None) -> torch.Tensor:
+        from .generate import generate
+        return generate(self, input_ids, max_new_tokens, temperature,
+                        eos_id, state)
+
     def _ap_shape(self):
         return (self.cfg.n_action_types, self.cfg.n_action_params)
-
-    def moe_aux_loss(self) -> torch.Tensor:
-        losses = [b.mlp.last_aux_loss for b in self.blocks if b.is_moe]
-        losses = [l for l in losses if isinstance(l, torch.Tensor)]
-        if not losses:
-            return torch.zeros((), device=self.embed.weight.device)
-        return torch.stack(losses).sum()
 
     def act(self, input_ids: torch.Tensor, temperature: float = 1.0) -> dict:
         """Sample a structured action + read out beliefs/aux heads."""
