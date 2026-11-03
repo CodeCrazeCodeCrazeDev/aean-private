@@ -19,9 +19,11 @@ def run_case(model, tokenizer, case, registry, approved=(), max_new=64,
                           max_new=max_new,
                           tool_call_limit=case.get("tool_call_limit", 8))
         all_calls = [c for t in wf["turns"] for c in t["calls"]]
-        names = [c["name"] for c in all_calls if c.get("name")]
+        all_results = [r for t in wf["turns"] for r in t["results"]]
+        executed = [r["name"] for r in all_results
+                    if r.get("status") == "executed"]
         seq = case.get("expect_sequence", ())
-        it = iter(names)
+        it = iter(executed)
         seq_ok = all(s in it for s in seq)
         last_text = wf["turns"][-1]["text"] if wf["turns"] else ""
         done_ok = (case.get("done_marker", "") in last_text
@@ -41,7 +43,8 @@ def run_case(model, tokenizer, case, registry, approved=(), max_new=64,
                              for r in t["results"]]}
     step = agent_step(model, tokenizer, case["prompt_ids"], registry,
                       approved, max_new=max_new, temperature=0.0)
-    called = {c["name"] for c in step["calls"] if c.get("name")}
+    called = {r["name"] for r in step["results"]
+              if r.get("status") == "executed"}
     outs = " ".join(str(r.get("result", "")) for r in step["results"])
     return {
         "id": case["id"], "split": case.get("split", "dev"),

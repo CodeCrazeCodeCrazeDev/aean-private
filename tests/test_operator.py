@@ -3612,5 +3612,8 @@ def test_perturbed_registry_and_delayed_reopen(op):
         {"day": 3, "kind": "refund", "proposal_id": p["id"],
          "count": 2, "source": "log"}])
     assert out["applied"] and out["applied"][0]["metrics"]["refund"] == 2
-    prop = ws._find(p["id"], "proposal")
-    assert prop["reopened"] is True
+    assert ws.is_reopened(p["id"]) is True
+    # reload the ledger from disk — reopened must persist
+    from aean.memory import VentureWorkspace as VW
+    ws2 = VW(ws.path, "v", "service")
+    assert ws2.is_reopened(p["id"]) is True

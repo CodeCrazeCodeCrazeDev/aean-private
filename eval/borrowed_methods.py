@@ -20,6 +20,10 @@ import itertools, json, random
 def final_state_ok(op, requirements: list[dict]) -> dict:
     """Pass iff every required record exists with the required
     status/kind — text output is NOT evidence of work."""
+    if not requirements:
+        return {"ok": False, "missing": [],
+                "error": "empty checklist cannot verify anything",
+                "checked": 0}
     ok, missing = True, []
     for r in requirements:
         table = r["table"]
@@ -97,9 +101,20 @@ def make_cases(seed: int = 0, n_per_combo: int = 2,
                 i += 1
                 cases.append({
                     "id": f"kg-{i}", "concepts": list(combo),
+                    "expect_tools": [TOOL_FOR[c] for c in combo
+                                     if c in TOOL_FOR],
+                    "done_marker": "done",
                     "split": ("heldout" if rng.random() < heldout_frac
                               else "dev")})
     return cases
+
+
+# concept -> the tool a runnable case would exercise. Not a claim
+# that these cases are authored tasks; they are executable skeletons
+# with a real expected tool per concept.
+TOOL_FOR = {"consent": "draft_write", "currency": "safe_calc",
+            "capacity": "file_read", "corrections": "draft_write",
+            "uncertainty": "file_read"}
 
 
 # 4. persistent simulated environments -----------------------------

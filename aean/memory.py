@@ -243,11 +243,16 @@ class VentureWorkspace:
         out = self._find(outcome_id, "outcomes")
         if not trigger:
             raise ValueError("reopen requires a named trigger")
-        ev = self._append("reopen", proposal_id=proposal_id,
-                          outcome_id=outcome_id, trigger=trigger,
-                          detail=detail)
-        prop["reopened"] = True
-        return ev
+        return self._append("reopen", proposal_id=proposal_id,
+                            outcome_id=outcome_id, trigger=trigger,
+                            detail=detail)
+
+    def is_reopened(self, proposal_id: str) -> bool:
+        """Persisted state: a reopen event exists in the ledger —
+        survives process reload; a mutable flag would not."""
+        return any(e["kind"] == "reopen"
+                   and e["proposal_id"] == proposal_id
+                   for e in self.events)
 
     def correct_evidence(self, evidence_id: str, reason: str,
                          replacement_claim: str | None = None,

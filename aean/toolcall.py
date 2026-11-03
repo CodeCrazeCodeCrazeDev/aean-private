@@ -76,11 +76,11 @@ def run_calls(calls: list, registry: ToolRegistry,
         if c.get("error"):
             results.append({**c, "status": "rejected"})
             continue
-        t = registry.tools.get(c["name"])
+        t = registry.tools.get(c.get("name"))
         if t is None:
             results.append({**c, "status": "unknown_tool"})
             continue
-        if t["side_effect"] and c["name"] not in approved:
+        if t["side_effect"] and c.get("name") not in approved:
             results.append({**c, "status": "needs_approval"})
             continue
         try:

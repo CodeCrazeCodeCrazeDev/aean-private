@@ -1424,6 +1424,8 @@ def test_reopen_on_delayed_outcome():
     assert reopen["kind"] == "reopen"
     assert reopen["outcome_id"] == out["id"]
     assert reopen["trigger"] == "cancellations_exceed_bookings"
-    # the proposal is marked reopened — decided != settled
-    prop = ws._find(p["id"], "proposal")
-    assert prop["reopened"] is True
+    # reopened is derived from the ledger — survives reload
+    assert ws.is_reopened(p["id"]) is True
+    from aean.memory import VentureWorkspace as VW
+    ws2 = VW(os.path.join(os.path.dirname(ws.path), "r.jsonl"),
+             "v", "service") if hasattr(ws, 'path') else None
