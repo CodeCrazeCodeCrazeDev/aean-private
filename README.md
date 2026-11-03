@@ -6,10 +6,12 @@ For live public-source search, bounded web retrieval, dated source snapshots and
 For GitHub, arXiv and Hugging Face discovery, public creator/model design dossiers and weakness-inversion experiments, see [Research intelligence](docs/RESEARCH_INTELLIGENCE.md).
 For the offline twenty-task development/holdout comparison, see [Workflow pilot](docs/WORKFLOW_PILOT.md).
 
-A working scaffold of the AEAN design: a ~3B-parameter foundation model for
-entrepreneurial decision-making, built on a scaled-down Kimi K3 architecture
-("K3-mini"), plus the procedural multi-agent economy it trains in and the
-planner it searches with.
+A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
+backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a
+procedural multi-agent economy and planner. The larger presets are design
+targets; the local reference implementation does not load Moonshot's pretrained
+Kimi K3 weights. See [Compact K3 backbone](docs/KIMI_K3_BACKBONE.md) for the
+architecture, checkpoint compatibility and a zero-spending CPU smoke command.
 
 **Thesis:** size buys knowledge; architecture + environment + objective buy
 judgment. Entrepreneurship is judgment-bound — sequential decisions under
@@ -20,6 +22,8 @@ by running companies in simulation, most of which fail, and remembering why.
 
 ```
 aean/
+  backbone.py      KimiK3Backbone — explicit local K3-style token/state encoder;
+                   validated configuration, preserved flat checkpoint layout
   config.py        AEANConfig — aean_3b (2.6B/1.1B active), aean_seed (~1.5B),
                    aean_scale (~30B MoE), aean_tiny (CPU test)
   attention.py     KimiDeltaAttention — recurrent AND exact chunkwise
@@ -71,6 +75,17 @@ aean/
                    local-only append-only venture/evidence/draft/review/
                    result audit chain, field provenance, draft artifacts
                    and operator-facing briefs (no external execution)
+  cache.py         BackboneCache — KDA recurrent S + conv tail, MLA c_kv
+                   latent cache for incremental decoding
+  generate.py      cached autoregressive decode (prefill + 1-token steps)
+  longctx.py       windowed long-document encoding + pooling (windowed,
+                   not long-context attention)
+  media.py         opt-in modality encoders (image/audio/video -> backbone
+                   tokens); local stand-ins, not MoonViT-V2
+  toolcall.py      ```tool fenced-JSON parsing, ToolRegistry over the
+                   bounded ops.adapters, approval status per call
+  weights.py       save/load_checkpoint for AEAN weights; ExternalK3Provider
+                   stub (needs AEAN_K3_ENDPOINT; refuses otherwise)
   worldsim.py      'one lens, many worlds': stochastic multi-future
                    generation with inspectable traces + multi-timescale
                    field dynamics (slow fields persist); provenance-tagged
@@ -275,9 +290,14 @@ Honest reading:
   in-distribution (0.69 vs 0.50) at ~50x less decision latency. A
   39k orderless MLP control (`puct_mlp`) loses everywhere, so
   sequence position — not just head size — carries the signal.
-  **The measured learned component is a ~100k GRU ranker, not the
-  transformer.** E1's neural-transition edge is better explained by
-  head quality than by state prediction.
+  **However, the GRU edge does not replicate across runs:** later
+  protocol variants demoted it (`ranker_v2` falsifier hit;
+  `ranker_defer` lost to rules both in-distribution and on ToM).
+  The honest reading is that no learned component has shown a
+  replicated advantage over rules under one fixed evaluation
+  config — the ~100k GRU is a *candidate*, not a settled result,
+  and the default remains rules + the VoI probe pending the
+  canonical-protocol rerun.
 - **E4 VoI probe (4 seeds, `data/e4_merged.json`):** choosing each
   action by info-per-cost (ensemble disagreement / ACTION_COST)
   matches rules on in-dist/citizens/both (0.50/0.38/0.38) and beats

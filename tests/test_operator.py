@@ -920,7 +920,6 @@ def test_locked_contract_enforcement(op):
                           regression_set=["memory"])
     si.freeze_release(cid,development_cases=['dev'],heldout_cases=[f'holdout-{i}' for i in range(30)],
                       baseline_version='old',candidate_version='new')
-    si.review_release(cid,case_ids=[f'holdout-{i}' for i in range(30)],reviewer='synthetic-reviewer',review_seconds=5)
     si.rehearse_rollback(cid)
     # missing required regression -> insufficient, not a guess
     d = si.report_delta(cid, {"planning": 0.2}, {})
@@ -940,6 +939,7 @@ def test_locked_contract_enforcement(op):
     with pytest.raises(PermissionError):
         si.promote(cid)
     si.record_canary(cid, "memory", 0.51, n=30)
+    si.review_release(cid,case_ids=[f'holdout-{i}' for i in range(30)],reviewer='synthetic-reviewer',review_seconds=5)
     si.promote(cid)                   # all gates met -> promoted
     r = op.db.execute("SELECT status FROM improvement_candidates "
                       "WHERE id=?", (cid,)).fetchone()
@@ -2807,7 +2807,6 @@ def test_canary_regression_needs_samples_and_safe_values(op):
                            min_samples=5, regression_set=['reg'])
     sil.freeze_release(cid,development_cases=['dev'],heldout_cases=[f'h-{i}' for i in range(10)],
                        baseline_version='old',candidate_version='new')
-    sil.review_release(cid,case_ids=[f'h-{i}' for i in range(10)],reviewer='synthetic-reviewer',review_seconds=5)
     sil.rehearse_rollback(cid)
     op.db.execute("UPDATE improvement_candidates SET status='canary' "
                   "WHERE id=?", (cid,)); op.db.commit()
@@ -2819,6 +2818,7 @@ def test_canary_regression_needs_samples_and_safe_values(op):
     with pytest.raises(PermissionError, match='regression'):
         sil.promote(cid)
     sil.record_canary(cid, 'reg', .02, n=10)   # safe value, enough n
+    sil.review_release(cid,case_ids=[f'h-{i}' for i in range(10)],reviewer='synthetic-reviewer',review_seconds=5)
     sil.promote(cid)
     assert op.db.execute('SELECT status FROM improvement_candidates '
                          'WHERE id=?', (cid,)).fetchone()['status'] == 'promoted'
@@ -3086,6 +3086,144 @@ def test_research_inferred_support_is_not_confirmation(op):
     assert re.evaluate_hypothesis(h) == 'unresolved'
 
 
+# ---------- cross-system cascade: correction, replay, revocation ----------
+
+def test_correction_cascades_to_derivatives(op):
+    m = _mem(op)
+    premise = m.admit('owner says churn is 2%', importance=0.9,
+                      novelty=0.9, epistemic='observed')
+    derived = m.admit('churn model uses 2% input', importance=0.8,
+                      novelty=0.8, epistemic='inferred')
+    m.link(derived['id'], premise['id'], 'derived_from')
+    out = m.correct(premise['id'], 'owner corrected: churn is 9%')
+    assert derived['id'] in out['invalidated']
+    # the derivative is deprecated, not silently current
+    assert op.db.execute('SELECT epistemic FROM memories WHERE id=?',
+                         (derived['id'],)).fetchone()[0] == 'deprecated'
+    # and using it as a premise now refuses
+    with pytest.raises(PermissionError):
+        m.require_current([derived['id']])
+    # the correction is a new reported record, not an edit
+    repl = op.db.execute('SELECT * FROM memories WHERE id=?',
+                         (out['replacement_id'],)).fetchone()
+    assert repl['content'] == 'owner corrected: churn is 9%'
+    assert repl['provenance'] == 'correction'
+
+
+def test_beliefs_at_replays_state_before_correction(op):
+    import time
+    m = _mem(op)
+    mem = m.admit('premise true at t0', importance=0.9, novelty=0.9,
+                  epistemic='observed')
+    m.correct(mem['id'], 'premise was wrong')
+    row = op.db.execute('SELECT created_at,valid_until,epistemic,'
+                        'prev_epistemic FROM memories WHERE id=?',
+                        (mem['id'],)).fetchone()
+    assert row['epistemic'] == 'deprecated'
+    # replay at a time strictly between creation and deprecation:
+    # it WAS believed then - later correction must not rewrite the past
+    t_mid = (row['created_at'] + row['valid_until']) / 2
+    assert mem['id'] in {r['id'] for r in m.beliefs_at(t_mid)}
+    # now (after deprecation): not believed
+    t_now = row['valid_until'] + 0.01
+    assert mem['id'] not in {r['id'] for r in m.beliefs_at(t_now)}
+
+
+def test_permission_expiry_revokes_execution(op):
+    import time
+    op.grant(op.vid, 'tool:x', 1, 'operator',
+             expires_at=time.time() + 60)
+    tid = op.spawn_task(op.vid, 't', budget_cap=1)
+    assert op.check(op.vid, 'tool:x', 1)
+    # expiry arrives -> the grant is dead, not just stale metadata
+    op.db.execute('UPDATE permissions SET expires_at=? WHERE '
+                  'venture_id=? AND action_class=?',
+                  (time.time() - 1, op.vid, 'tool:x'))
+    op.db.commit()
+    assert not op.check(op.vid, 'tool:x', 1)
+    with pytest.raises(PermissionDenied):
+        op.execute_tool(tid, op.vid, 'retriever-1', 'x', {},
+                        lambda a: {'cost': 0})
+
+
+def test_research_deliverable_stales_on_premise_rejection(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'claim')
+    r = op.submit_report(op.vid, 'retriever-1', 'evidence',
+                         'reported_by_source')
+    re.link_evidence(h, r, 'supports')
+    op.verify_report(r, 'verifier-1', 'supported')
+    d = re.synthesize(cid)
+    assert d['stale'] == 0
+    op.db.execute("UPDATE reports SET status='rejected' WHERE id=?",
+                  (r,)); op.db.commit()
+    affected = re.invalidate(r)
+    assert h in affected
+    # the deliverable row itself is now marked stale
+    did = op.db.execute('SELECT id FROM deliverables ORDER BY id DESC'
+                        ' LIMIT 1').fetchone()['id']
+    assert re.is_stale(did)
+
+
+def test_tool_completion_after_revocation_is_flagged(op):
+    op.grant(op.vid, 'tool:x', 1, 'operator')
+    tid = op.spawn_task(op.vid, 't', budget_cap=1)
+    def fn(args):
+        # revoke while the callable is mid-flight
+        op.db.execute('DELETE FROM permissions WHERE venture_id=? '
+                      'AND action_class=?', (op.vid, 'tool:x'))
+        op.db.commit()
+        return {'cost': 0}
+    r = op.execute_tool(tid, op.vid, 'retriever-1', 'x', {}, fn)
+    assert r['completed_after_revocation'] is True
+    receipt = op.db.execute(
+        'SELECT status FROM tool_receipts ORDER BY id DESC LIMIT 1'
+        ).fetchone()
+    assert receipt['status'] == 'completed_after_revocation'
+
+
+def test_hive_required_perm_stops_queued_and_inflight(op):
+    h = _hive(op)
+    h.venture_id = op.vid
+    op.grant(op.vid, 'sensitive_work', 1, 'operator')
+    a = h.spawn('w', ['research'])
+    t = h.add_task('licensed work', required_perm='sensitive_work')
+    h.assign(t, a)
+    # grant dies mid-flight -> completion refuses, work can't land clean
+    op.revoke(op.vid, 'sensitive_work')
+    with pytest.raises(PermissionError):
+        h.complete_task(t, result='done under dead grant')
+    t2 = h.add_task('more licensed work', required_perm='sensitive_work')
+    with pytest.raises(PermissionError):
+        h.assign(t2, a)   # queued work can't start either
+
+
+def test_prev_epistemic_survives_repeat_invalidation(op):
+    m = _mem(op)
+    mem = m.admit('premise', importance=0.9, novelty=0.9,
+                  epistemic='observed')
+    m.invalidate(mem['id'])
+    m.invalidate(mem['id'])   # second pass must not erase the original
+    row = op.db.execute('SELECT prev_epistemic FROM memories WHERE id=?',
+                        (mem['id'],)).fetchone()
+    assert row['prev_epistemic'] == 'observed'
+
+
+def test_delete_reports_external_copies(op):
+    m = _mem(op)
+    mem = m.admit('cited claim', importance=0.9, novelty=0.9,
+                  source='artifact-src-1', epistemic='reported')
+    aid = op.store_artifact(op.vid, 'artifact-src-1',
+                            locator='file:///tmp/snap.txt')
+    out = m.delete(mem['id'])
+    assert mem['id'] in out['deleted']
+    assert out['external_copies'] and \
+        out['external_copies'][0]['locator'] == 'file:///tmp/snap.txt'
+    assert 'operator' in out['physical_deletion']
+
+
 def test_improvement_debt_cap(op):
     """Unjudged improvement proposals can't pile up forever — the cap
     forces a verdict before more are queued."""
@@ -3177,3 +3315,43 @@ def test_source_decay_marks_stale(op):
     op.db.commit()
     rows = stale_sources(op)
     assert [r['requested_url'] for r in rows] == ['https://a.example']
+
+
+def test_agentos_checkpoint_reconcile_and_trace(op):
+    """Checkpoints capture resumable state; reconcile() diffs live vs
+    snapshot so a long job knows exactly what moved."""
+    from ops.agentos import AgentOS
+    aos = AgentOS(op, 1)
+    tid = op.spawn_task(1, 'long-job', budget_cap=100)
+    cp = aos.checkpoint('run-1', 'after-spawn')
+    op.complete_task(tid, 'w')
+    diff = aos.reconcile(cp['id'])
+    assert diff['changes'] == [f'task {tid} queued->done']
+    assert diff['run_id'] == 'run-1'
+    aos.trace('run-1', 0, 'step', 'spawned task')
+    aos.trace('run-1', 1, 'step', 'completed task')
+    assert len(aos.get_trace('run-1')) == 2
+
+
+def test_agentos_monitor_tick_surfaces_conditions(op):
+    """The monitor tick activates the surface-only watchers: stale
+    claims, saturated budgets, verify backlog all land in alerts."""
+    from ops.agentos import AgentOS
+    import time as _t
+    aos = AgentOS(op, 1)
+    tid = op.spawn_task(1, 'x')
+    op.claim_task(tid, 'w')
+    op.db.execute("UPDATE tasks SET updated_at=? WHERE id=?",
+                  (_t.time() - 90000, tid))
+    op.db.execute("INSERT INTO reports(venture_id,agent_id,claim,"
+                  "provenance,confidence,evidence,content_hash,"
+                  "created_at,status) VALUES(1,'w','c','observed',.5,"
+                  "'[]','h',?,'open')", (_t.time() - 200000,))
+    op.db.commit()
+    rep = aos.monitor_tick('run-1')
+    kinds = {a['kind'] for a in rep['alerts']}
+    assert 'stalled_tasks' in kinds
+    assert 'verify_backlog' in kinds
+    # the tick also records itself in the run trace
+    assert any(t['kind'] == 'monitor_tick' for t in
+               aos.get_trace('run-1'))
