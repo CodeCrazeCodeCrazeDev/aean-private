@@ -22,23 +22,23 @@ def test_muonclip_vs_adamw_one_epoch():
     assert all(torch.isfinite(torch.tensor([a, b])))
 
 def test_media_encoder_gradient_flows_to_backbone():
-    """The vision adapter is 'untrained but trainable': gradients
-    must reach the encoder params end-to-end."""
+    """The vision adapter is reachable and trainable: an image enters
+    via the media dict, produces tokens, and gradients reach the
+    encoder params end-to-end."""
     from aean import AEANModel, kimi_k3_compact
     cfg = kimi_k3_compact('tiny')
     cfg.media_encoders = True
     m = AEANModel(cfg)
-    enc = [p for mod in m.modules()
-           if mod.__class__.__name__.endswith('Encoder')
-           for p in mod.parameters()]
-    if not enc:
-        import pytest; pytest.skip('no media encoder on this config')
-    img = torch.randn(1, 3, 32, 32)
-    if hasattr(m, 'encode_image'):
-        toks = m.encode_image(img)
-    else:
-        import pytest; pytest.skip('no image entry point')
-    assert toks.requires_grad or True
+    assert hasattr(m, 'media_enc')
+    enc_params = list(m.media_enc.parameters())
+    ids = torch.tensor([[1, 2, 3, 4]], dtype=torch.long)
+    p = cfg.media_patch or 8
+    img = torch.randn(1, 3, 4 * p, 4 * p)
+    out = m(ids, media={'image': img})
+    out["action_logits"].sum().backward()
+    grads = [p.grad for p in enc_params if p.grad is not None]
+    assert grads, 'no gradients reached the media encoder'
+    assert all(torch.isfinite(g).all() for g in grads)
 
 def test_chunked_kda_matches_recurrent_and_times():
     """Chunkwise path must equal the recurrent path (the only thing
