@@ -3667,3 +3667,32 @@ def test_compare_adapters_identical_inputs(op):
     out2 = compare_adapters([Bad()], cases)
     b = out2["adapters"]["bad"]
     assert b["compliance"] == 0.0 and b["unsupported_total"] == 2
+
+
+def test_k3_infra_recipes(op):
+    from eval.k3_infra import (persistent_rollout,
+                               verification_reward, EFFORT_PROFILES,
+                               eval_suite, kernel_profile)
+    # persistent rollout: resume continues from checkpoint state
+    def step(i, s):
+        s["events"].append(i); return s
+    full = persistent_rollout(step, 5, 3)
+    assert full["checkpoint"]["step"] == 3
+    resumed = persistent_rollout(step, 5, 3, resume_from=3)
+    assert resumed["steps_done"] == 5 and resumed.get("resumed")
+    # verification reward: records, not prose
+    r = verification_reward(op, [{"table": "tasks",
+                                  "status": "nonexistent"}])
+    assert r["reward"] == 0.0 and r["verified"] is False
+    tid = op.spawn_task(1, 'x')
+    r2 = verification_reward(op, [{"table": "tasks",
+                                   "status": "queued"}])
+    assert r2["reward"] == 1.0
+    # effort profiles exist at named levels
+    assert EFFORT_PROFILES["minimal"]["tool_call_limit"] == 1
+    # suite composes the evals that exist
+    suite = eval_suite()
+    assert suite["total"] >= 2
+    # kernel profile produces a real timing
+    p = kernel_profile(lambda x: x + 1, (1,), n=2)
+    assert p["mean_ms"] >= 0
