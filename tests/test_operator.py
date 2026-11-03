@@ -3452,3 +3452,39 @@ def test_research_workflow_four_stages(op):
                                   'verify'}
     assert out['stages']['calculate']['computed']['margin'] == 140
     assert out['verdict'] == 'retrieval_only_unverified'
+
+
+def test_fact_extractor_preserves_invariants():
+    from ops.fact_extractor import extract_facts, supersede, \
+        find_contradictions, ledger_append
+    text = ("I miss about 8 calls per week on busy days. "
+            "Average booking is $120 per call. "
+            "I have no complaints about speed. "
+            "Honestly I don't know my no-show rate.")
+    facts = extract_facts(text, 'owner-1', 1700000000.0,
+                          source_id='interview:1')
+    assert len(facts) == 4
+    f0 = facts[0]
+    assert f0['speaker'] == 'owner-1' and f0['said_at'] == 1700000000.0
+    kinds = {q['kind']: q for q in f0['quantities']}
+    assert kinds['count']['value'] == 8.0
+    f1 = facts[1]
+    cur = [q for q in f1['quantities'] if q['kind'] == 'currency']
+    assert cur and cur[0]['currency'] == 'USD' and cur[0]['value'] == 120
+    # 'no complaints' is an observed zero, not missing data
+    assert facts[2]['observed_zero'] is True
+    # 'don't know' is explicit unknown, never a fabricated value
+    assert facts[3]['explicit_unknown'] is True
+    # corrections supersede, never edit
+    new = extract_facts('I miss 3 calls per week.', 'owner-1',
+                        1700000100.0)[0]
+    old = supersede(new, f0)
+    assert old['status'] == 'superseded'
+    assert old['superseded_by'] == new['fact_id']
+    assert f0['claim'] == 'I miss about 8 calls per week on busy days'
+    # contradictory rate claims surface as pairs
+    cf = extract_facts('we lose 10% of callers. we lose 80% of callers.',
+                       'owner-1', 1.0)
+    assert find_contradictions(cf)
+    lines = ledger_append(facts).split('\n')
+    assert len(lines) == 4
