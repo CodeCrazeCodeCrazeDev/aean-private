@@ -232,6 +232,23 @@ class VentureWorkspace:
                             known_at=known_at, source_id=source_id,
                             basis="reported_by_source")
 
+    def reopen_on_outcome(self, proposal_id: str, outcome_id: str,
+                          trigger: str, detail: str = "") -> dict:
+        """A delayed outcome (refund, cancellation, complaint, miss)
+        can invalidate a *committed* decision. Reopen re-queues the
+        proposal for review rather than letting the stale verdict
+        stand — the original records stay; a reopen event links the
+        outcome that triggered it."""
+        prop = self._find(proposal_id, "proposal")
+        out = self._find(outcome_id, "outcomes")
+        if not trigger:
+            raise ValueError("reopen requires a named trigger")
+        ev = self._append("reopen", proposal_id=proposal_id,
+                          outcome_id=outcome_id, trigger=trigger,
+                          detail=detail)
+        prop["reopened"] = True
+        return ev
+
     def correct_evidence(self, evidence_id: str, reason: str,
                          replacement_claim: str | None = None,
                          corrected_by: str = "operator") -> dict:

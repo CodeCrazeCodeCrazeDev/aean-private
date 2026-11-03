@@ -1401,3 +1401,29 @@ def test_bounded_experiment_contract_and_delayed_outcomes():
                   "complaints": 0, "owner_minutes": 45},
         "owner-log", "2024-02-01", "2024-02-02")
     assert out["metrics"]["bookings"] == 3
+
+
+def test_reopen_on_delayed_outcome():
+    """A decided venture is re-queued when a delayed outcome lands —
+    cancellations after 'approved' reopen the proposal, not erase it."""
+    import os, tempfile
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "r.jsonl"),
+                          "v", "service")
+    ev = ws.add_evidence("pain", "s", "2024-01-01", "2024-01-02",
+                         "reported_by_source")
+    p = ws.draft_bounded_experiment(
+        "h", "reply_rate", 0.2, "base", "cap", "stop", ["a"],
+        [ev["id"]], "w", ["f"], consent_ref="o1")
+    ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    out = ws.record_outcomes(
+        p["id"], {"bookings": 2, "cancellations": 3,
+                  "complaints": 2}, "log", "2024-02-01", "2024-02-02")
+    reopen = ws.reopen_on_outcome(p["id"], out["id"],
+                                  trigger="cancellations_exceed_bookings")
+    assert reopen["kind"] == "reopen"
+    assert reopen["outcome_id"] == out["id"]
+    assert reopen["trigger"] == "cancellations_exceed_bookings"
+    # the proposal is marked reopened — decided != settled
+    prop = ws._find(p["id"], "proposal")
+    assert prop["reopened"] is True
