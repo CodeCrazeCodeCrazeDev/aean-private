@@ -3617,3 +3617,23 @@ def test_perturbed_registry_and_delayed_reopen(op):
     from aean.memory import VentureWorkspace as VW
     ws2 = VW(ws.path, "v", "service")
     assert ws2.is_reopened(p["id"]) is True
+
+
+def test_response_contract_and_repro_manifest(op):
+    from eval.borrowed_methods import (check_response_contract,
+                                       repro_manifest)
+    # schema compliance is not correctness
+    good = check_response_contract(
+        {"claim": "x", "evidence_ids": [], "confidence": 0.5,
+         "action": "propose"})
+    assert good["compliant"] is True
+    bad = check_response_contract({"claim": "x"})  # wrong but typed
+    assert bad["compliant"] is False
+    oob = check_response_contract(
+        {"claim": "x", "evidence_ids": [], "confidence": 1.5,
+         "action": "propose"})
+    assert "confidence_out_of_range" in oob["issues"]
+    # reproducible eval: same result hashes identically
+    m = repro_manifest({"seed": 7}, {"score": 0.9})
+    assert m["verify"]({"score": 0.9}) is True
+    assert m["verify"]({"score": 0.8}) is False

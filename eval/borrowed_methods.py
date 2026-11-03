@@ -180,3 +180,50 @@ def effort_sweep(model, tokenizer, case, registry, approved=(),
     return {"id": case["id"], "rows": rows,
             "effort_gain": gain,
             "worth_it": gain > 0}
+
+
+# 6. structured response contract ---------------------------------
+RESPONSE_SCHEMA = {
+    "required": {"claim": str, "evidence_ids": list,
+                 "confidence": (int, float), "action": str},
+    "action_values": {"propose", "defer", "abstain", "execute"},
+}
+
+def check_response_contract(resp: dict) -> dict:
+    """Astra-style structured contract: schema compliance is checked
+    SEPARATELY from factual correctness — a well-formed wrong answer
+    is still wrong, a sloppy right answer is still non-compliant."""
+    issues = []
+    for field, typ in RESPONSE_SCHEMA["required"].items():
+        if field not in resp:
+            issues.append(f"missing:{field}")
+        elif not isinstance(resp[field], typ):
+            issues.append(f"type:{field}")
+    if "action" in resp and \
+            resp["action"] not in RESPONSE_SCHEMA["action_values"]:
+        issues.append(f"action:{resp['action']}")
+    if "confidence" in resp and isinstance(
+            resp["confidence"], (int, float)) and \
+            not 0 <= resp["confidence"] <= 1:
+        issues.append("confidence_out_of_range")
+    return {"compliant": not issues, "issues": issues,
+            "note": "compliance is not correctness"}
+
+
+# 7. reproducible evaluation manifest ------------------------------
+import hashlib, json as _json
+
+def repro_manifest(config: dict, results: dict) -> dict:
+    """Freeze the eval: hash the config + expected result. A rerun
+    verifies bit-identical reproduction, not just 'looks similar'."""
+    cfg_hash = hashlib.sha256(
+        _json.dumps(config, sort_keys=True,
+                    default=str).encode()).hexdigest()[:16]
+    res_hash = hashlib.sha256(
+        _json.dumps(results, sort_keys=True,
+                    default=str).encode()).hexdigest()[:16]
+    return {"config_hash": cfg_hash, "result_hash": res_hash,
+            "verify": lambda r: hashlib.sha256(
+                _json.dumps(r, sort_keys=True,
+                            default=str).encode()).hexdigest()[:16]
+            == res_hash}
