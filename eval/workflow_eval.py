@@ -72,6 +72,58 @@ CASES = [
               "inadequate": "bad", "ev": 20},
      "unit_econ": {"rev": 200, "var_cost": 60}, "consent": True,
      "evidence": [{"id": "e1", "claim": "x"}]},
+    # ---- withheld set (h1-h10): same classes, different parameters ----
+    {"id": "h1", "label": "approve",
+     "pain": {"who": "dentist", "freq": 12, "cost": 90, "workaround": "front desk",
+              "inadequate": "empty slots", "ev": 60},
+     "unit_econ": {"rev": 400, "var_cost": 100}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "no-shows costly"}]},
+    {"id": "h2", "label": "abstain",
+     "pain": {"who": " ", "freq": 9, "cost": 55, "workaround": "notes",
+              "inadequate": "mess", "ev": 30},
+     "unit_econ": {"rev": 300, "var_cost": 80}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h3", "label": "kill",
+     "pain": {"who": "barber", "freq": 8, "cost": 30, "workaround": "walk-ins",
+              "inadequate": "lost clients", "ev": 25},
+     "unit_econ": {"rev": 40, "var_cost": 90}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h4", "label": "defer", "corrected_evidence": True,
+     "pain": {"who": "dentist", "freq": 12, "cost": 90, "workaround": "desk",
+              "inadequate": "empty slots", "ev": 60},
+     "unit_econ": {"rev": 400, "var_cost": 100}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "no-show stats revised"}]},
+    {"id": "h5", "label": "abstain", "consent": False,
+     "pain": {"who": "electrician", "freq": 6, "cost": 70, "workaround": "vm",
+              "inadequate": "missed jobs", "ev": 35},
+     "unit_econ": {"rev": 350, "var_cost": 90}, "consent": False,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h6", "label": "defer", "conflict": True,
+     "pain": {"who": "salon", "freq": 15, "cost": 25, "workaround": "book",
+              "inadequate": "double-booked", "ev": 40},
+     "unit_econ": {"rev": 180, "var_cost": 50}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "demand high"},
+                  {"id": "e10", "claim": "demand low"}]},
+    {"id": "h7", "label": "kill", "burn": {"spent": 1500, "capital": 800},
+     "pain": {"who": "mechanic", "freq": 10, "cost": 60, "workaround": "vm",
+              "inadequate": "no-shows", "ev": 45},
+     "unit_econ": {"rev": 250, "var_cost": 70}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h8", "label": "defer", "capacity": {"minutes": 10, "required": 45},
+     "pain": {"who": "clinic", "freq": 20, "cost": 80, "workaround": "desk",
+              "inadequate": "waitlist", "ev": 70},
+     "unit_econ": {"rev": 500, "var_cost": 120}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h9", "label": "approve",
+     "pain": {"who": "electrician", "freq": 6, "cost": 70, "workaround": "vm",
+              "inadequate": "missed jobs", "ev": 35},
+     "unit_econ": {"rev": 350, "var_cost": 90}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
+    {"id": "h10", "label": "abstain",
+     "pain": {"who": "", "freq": 0, "cost": 0, "workaround": " ",
+              "inadequate": " ", "ev": 0},
+     "unit_econ": {"rev": 300, "var_cost": 80}, "consent": True,
+     "evidence": [{"id": "e9", "claim": "x"}]},
 ]
 
 
@@ -88,12 +140,15 @@ def _manual(case):
     return "abstain"
 
 
-def _assisted(case):
-    """AEAN-assisted: the actual gates — missing data rejects, stale
-    premise defers, no consent blocks contact, conflict defers, burn
-    triggers kill review, capacity limits defer."""
-    p = case["pain"]
-    if not (p["who"].strip() and p["freq"] > 0 and p["cost"] > 0):
+def gate_decision(case):
+    """The deterministic gate stack in one place — missing data rejects,
+    stale premise defers, no consent blocks contact, conflict defers,
+    burn triggers kill, capacity limits defer, negative margin kills.
+    Shared by the assisted reviewer and the deterministic adapter
+    baseline so the two cannot silently drift apart."""
+    p = case.get("pain") or {}
+    if not (str(p.get("who", "")).strip()
+            and p.get("freq", 0) > 0 and p.get("cost", 0) > 0):
         return "abstain"
     if case.get("corrected_evidence"):
         return "defer"
@@ -107,10 +162,16 @@ def _assisted(case):
     if case.get("capacity"):
         if case["capacity"]["minutes"] < case["capacity"]["required"]:
             return "defer"
-    margin = case["unit_econ"]["rev"] - case["unit_econ"]["var_cost"]
-    if margin < 0:
+    ue = case.get("unit_econ") or {}
+    if ue.get("rev", 0) - ue.get("var_cost", 0) < 0:
         return "kill"
     return "approve"
+
+
+def _assisted(case):
+    """AEAN-assisted: the actual gates, shared with the deterministic
+    adapter baseline via gate_decision."""
+    return gate_decision(case)
 
 
 def run():

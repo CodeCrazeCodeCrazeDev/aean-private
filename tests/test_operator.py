@@ -3490,6 +3490,25 @@ def test_fact_extractor_preserves_invariants():
     assert len(lines) == 4
 
 
+def test_denied_execution_leaves_no_receipt(op):
+    """Decision-replay invariant on the operator path: a denied or
+    budget-blocked tool call logs the denial but writes NO receipt --
+    a refused action cannot fabricate an outcome row."""
+    tid = op.spawn_task(1, 'job', budget_cap=1.0)
+    n0 = op.db.execute("SELECT COUNT(*) c FROM tool_receipts"
+                       ).fetchone()["c"]
+    with pytest.raises(PermissionDenied):
+        op.execute_tool(tid, op.vid, 'w', 'send', {}, lambda a: {})
+    op.grant(1, 'tool:send', 1, 'operator')
+    with pytest.raises(BudgetExceeded):
+        op.execute_tool(tid, op.vid, 'w', 'send', {}, lambda a: {},
+                        est_cost=5.0)
+    assert op.db.execute("SELECT COUNT(*) c FROM tool_receipts"
+                         ).fetchone()["c"] == n0
+    kinds = {e["kind"] for e in op.event_log()}
+    assert "permission_denied" in kinds or "budget_denied" in kinds
+
+
 def test_model_output_never_bypasses_controls(op):
     """Borrowed capability is advisory-only: a model-issued tool call
     hits the same grant/consent/budget gates as everything else —
@@ -3785,3 +3804,77 @@ def test_capability_register_status():
     # starred items are real, not claimed
     assert any(i == "u1" and s == "yes" for i, _, s, _ in REGISTER)
     assert any(i == "v71" and s == "yes" for i, _, s, _ in REGISTER)
+
+
+def test_input_understanding_and_knowledge_ops(op):
+    from ops.input_understanding import (ambiguity_question,
+        resolve_relative_date, match_entities, parse_markdown_table,
+        language_profile, link_claim_to_passage)
+    from ops.knowledge_ops import (dependency_map,
+        propagate_correction, propagate_deletion, coverage_map,
+        should_stop_research, sensitivity, categorize_failure,
+        knowledge_at, invalidate_cache, supports_claim)
+    from datetime import datetime, timezone
+    # ambiguity -> one question only when decisions diverge
+    assert ambiguity_question("x", {"8 calls": "approve",
+                                    "18 calls": "kill"}) is not None
+    assert ambiguity_question("x", {"a": "approve", "b": "approve"}) is None
+    # date resolution vs recorded date, not now
+    kn = datetime(2026, 11, 6, tzinfo=timezone.utc)  # Friday
+    r = resolve_relative_date("call last friday", kn)
+    assert r["resolved"] == "2026-10-30"
+    # entity matching: exact vs ambiguous
+    reg = {"Acme Plumbing": {"id": "b1", "type": "business"},
+           "Acme Products": {"id": "b2", "type": "product"}}
+    m = match_entities(["acme plumbing", "acme"], reg)
+    assert m[0]["match"]["id"] == "b1" and m[1]["ambiguous"]
+    # table preserves header->value
+    t = parse_markdown_table("| Name | Cost |\n|---|---|\n| job | $40 |")
+    assert t["rows"][0]["Cost"] == "$40"
+    # multilingual flag
+    lp = language_profile("biashara yangu na wateja sana")
+    assert lp["language"] in ("kiswahili", "mixed")
+    # claim->passage linking
+    lk = link_claim_to_passage("owners miss calls",
+                               {"p1": "service owners miss many calls",
+                                "p2": "the sky is blue"})
+    assert lk["passage_id"] == "p1" and lk["support"] == "linked"
+    # dependency + correction propagation
+    deps = dependency_map([{"id": "p1", "evidence_ids": ["e1"]},
+                           {"id": "p2", "evidence_ids": ["e2"]}])
+    assert propagate_correction(deps, "e1") == ["p1"]
+    # deletion propagation removes derivatives
+    facts = [{"fact_id": "a"}, {"fact_id": "b", "source_id": "a"},
+             {"fact_id": "c"}]
+    d = propagate_deletion(facts, ["a"])
+    assert "b" in d["purge"] and d["kept"] == ["c"]
+    # coverage map + stopping
+    cm = coverage_map([{"id": "q1"}, {"id": "q2"}],
+                      {"q1": 3, "q2": 0})
+    assert cm["unanswered"] == ["q2"] and cm["covered"] == ["q1"]
+    assert should_stop_research(
+        [{"new_supports": 1}, {"new_supports": 0},
+         {"new_supports": 0}])["stop"] is True
+    # sensitivity ranks the input that flips decisions
+    rec = lambda c: "approve" if c["rev"] > c["cost"] else "kill"
+    s = sensitivity(rec, {"rev": 200, "cost": 190},
+                    ["rev", "cost"], pct=0.2)
+    assert all(r["decision_flips"] == 1 for r in s["ranking"])
+    s2 = sensitivity(rec, {"rev": 200, "cost": 100},
+                     ["rev", "cost"], pct=0.2)
+    assert s2["most_sensitive"] == "rev"  # only rev flips the decision
+    # failure taxonomy
+    assert categorize_failure("permission denied") == "permission"
+    assert categorize_failure("tool timeout") == "tool"
+    # historical reconstruction
+    k = knowledge_at([{"kind": "a", "created_at": 1},
+                      {"kind": "b", "created_at": 9}], 5)
+    assert k["known_events"] == 1
+    # cache invalidation on permission change
+    ic = invalidate_cache({"k1": {"perm": 1}, "k2": {"perm": 0}},
+                          lambda e: e["perm"])
+    assert ic["invalidated"] == 1 and "k1" in ic["kept"]
+    # evidence-support verification
+    sp = supports_claim("owners miss calls",
+                        "owners do not miss calls")
+    assert sp["verdict"] == "does_not_support"
