@@ -3909,3 +3909,17 @@ def test_citizen_probe_detects_blindness(op):
     aware = lambda o: 1 if o[17] > 2 else 0
     r2 = probe_policy_blindness(aware, obs)
     assert r2["blind_share"] < 0.5 and r2["verdict"] == "reads citizen fields"
+
+
+def test_citizen_step0_gate_routes_once(op):
+    """The gate decides the regime at step 0 and commits — citizen
+    obs -> rules, standard obs -> learned policy."""
+    from eval.citizen_gate import citizens_live, gated_policy
+    # no citizen signal -> learned runs
+    std = [0.5] * 15 + [0.0, 0.0, 0.0]
+    assert citizens_live(std) is False
+    assert gated_policy(std, lambda o: 7, lambda o: 9) == 7
+    # any c_* nonzero -> rules runs
+    cit = [0.5] * 15 + [0.0, 0.0, 0.8]
+    assert citizens_live(cit) is True
+    assert gated_policy(cit, lambda o: 7, lambda o: 9) == 9
