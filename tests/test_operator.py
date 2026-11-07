@@ -3878,3 +3878,34 @@ def test_input_understanding_and_knowledge_ops(op):
     sp = supports_claim("owners miss calls",
                         "owners do not miss calls")
     assert sp["verdict"] == "does_not_support"
+
+
+def test_citizens_probe_masking():
+    """The probe's discriminator: masking zeroes exactly the citizen
+    fields and nothing else."""
+    import torch
+    from eval.citizens_probe import mask_citizens, CITIZEN_FIELDS
+    obs = torch.ones(1, 19)
+    m = mask_citizens(obs)
+    assert (m[0, list(CITIZEN_FIELDS)] == 0).all()
+    assert (m[0, [i for i in range(19)
+                 if i not in CITIZEN_FIELDS]] == 1).all()
+    assert (obs[0, list(CITIZEN_FIELDS)] == 1).all()  # original untouched
+
+
+def test_citizen_probe_detects_blindness(op):
+    """A policy that reads c_demand must act differently under
+    masking; a blind policy must not."""
+    from eval.citizen_probe import probe_policy_blindness, mask_citizens
+    obs = [[0.0]*18 for _ in range(8)]
+    for i,o in enumerate(obs):
+        o[17] = i + 1  # vary c_demand 1..8
+        o[0] = 0.5
+    # blind policy: ignores fields
+    blind = lambda o: 3
+    r = probe_policy_blindness(blind, obs)
+    assert r["blind_share"] == 1.0 and r["verdict"] == "blind to citizens"
+    # aware policy: action tracks c_demand
+    aware = lambda o: 1 if o[17] > 2 else 0
+    r2 = probe_policy_blindness(aware, obs)
+    assert r2["blind_share"] < 0.5 and r2["verdict"] == "reads citizen fields"
