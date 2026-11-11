@@ -61,7 +61,7 @@ def main():
 
     torch.manual_seed(0)
     model = AEANModel(aean_tiny())
-    ckpt = torch.load(args.ckpt, weights_only=False)
+    ckpt = torch.load(args.ckpt, weights_only=True)
     model.load_state_dict(ckpt["state"])
     model.eval()
 

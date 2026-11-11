@@ -1,0 +1,74 @@
+{
+  "trial_id": 1,
+  "basis": "field",
+  "state": "awaiting_consent",
+  "protocol": {
+    "allowed_actions": [
+      "manual_callbacks",
+      "keep_current_process"
+    ],
+    "baseline_window_days": 7,
+    "callback_rule": "Owner returns eligible missed calls during the same business day within existing capacity and effort cap",
+    "currency": "KES",
+    "duration_days": 7,
+    "effort_cap_minutes": 60,
+    "eligibility": "Existing inbound enquiries only; exclude duplicates and opted-out callers",
+    "followup_window_days": 7,
+    "metric": "bookings/eligible_missed_calls",
+    "min_calls": 5,
+    "new_spending_cap": 0,
+    "non_goals": [
+      "build software",
+      "automated messages",
+      "train",
+      "deploy"
+    ],
+    "problem": "Missed calls may lose bookings",
+    "stop_rule": "Stop on withdrawal, deadline, any new spending or owner effort cap",
+    "target_delta": 0.1
+  },
+  "followups": [],
+  "outcome_maturity": "provisional; delayed outcomes unmeasured",
+  "expansion_authorized": false,
+  "snapshot_hash": null,
+  "baseline": {
+    "missed_calls": null,
+    "callbacks": null,
+    "bookings": null,
+    "effort_minutes": null,
+    "new_spending": null,
+    "records": 0,
+    "booking_rate": null,
+    "minutes_per_booking": null
+  },
+  "outcome": {
+    "missed_calls": null,
+    "callbacks": null,
+    "bookings": null,
+    "effort_minutes": null,
+    "new_spending": null,
+    "records": 0,
+    "booking_rate": null,
+    "minutes_per_booking": null
+  },
+  "descriptive_delta": null,
+  "result": "unmeasured",
+  "chosen_action": null,
+  "comparison": {},
+  "actual_field_outcomes": false,
+  "selection_risk": {
+    "level": "unknown",
+    "reason": "no sampling frame declared \u2014 generalization unassessed"
+  },
+  "verification": "operator_reported; independent log review required",
+  "entrepreneurial_ability": "not_established",
+  "revenue_profit": "unmeasured; bookings are not collected payments or profit",
+  "timing_basis": "Field human completion includes reading/thinking/typing; AEAN completion covers fixed-rule execution. Synthetic collector time is not human effort.",
+  "next_decision": "wait_for_evidence",
+  "limitations": [
+    "One owner and before/after periods do not establish causality or human superiority.",
+    "Only forecasts for the executed action can be scored; unexecuted policies are counterfactual.",
+    "Review correctness is a reviewer judgment, not independent ground truth.",
+    "Synthetic trials and automated test timing do not measure real customer benefit or human effort."
+  ]
+}

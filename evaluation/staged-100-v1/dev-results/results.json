@@ -1,0 +1,732 @@
+{
+  "summary": {
+    "current": {
+      "tasks": 10,
+      "correct": 4,
+      "correctness": 0.4,
+      "unsupported_claims": 6,
+      "claim_count": 9,
+      "unsupported_claim_rate": 0.6666666666666666,
+      "abstentions": 1,
+      "necessary_abstentions": 1,
+      "excessive_abstentions": 0,
+      "answerable_tasks": 4,
+      "answerable_coverage": 1.0,
+      "median_completion_ms": 0.038900000000000004,
+      "reference_links_to_inspect": 9,
+      "required_corrections_proxy": 6,
+      "human_review_seconds": null,
+      "new_spending": 0
+    },
+    "evidence_first": {
+      "tasks": 10,
+      "correct": 10,
+      "correctness": 1.0,
+      "unsupported_claims": 0,
+      "claim_count": 4,
+      "unsupported_claim_rate": 0.0,
+      "abstentions": 6,
+      "necessary_abstentions": 6,
+      "excessive_abstentions": 0,
+      "answerable_tasks": 4,
+      "answerable_coverage": 1.0,
+      "median_completion_ms": 0.03105,
+      "reference_links_to_inspect": 4,
+      "required_corrections_proxy": 0,
+      "human_review_seconds": null,
+      "new_spending": 0
+    },
+    "paired_correctness": {
+      "evidence_first_wins": 6,
+      "current_wins": 0,
+      "ties": 4
+    },
+    "by_operation": {
+      "draft_review": {
+        "current": {
+          "tasks": 6,
+          "correct": 0
+        },
+        "evidence_first": {
+          "tasks": 6,
+          "correct": 6
+        }
+      },
+      "intake": {
+        "current": {
+          "tasks": 4,
+          "correct": 4
+        },
+        "evidence_first": {
+          "tasks": 4,
+          "correct": 4
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "task_id": "dev-01",
+      "family": "family-1",
+      "operation": "intake",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 37200.0,
+            "currency": "KES",
+            "period": "month",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.124,
+      "completion_ms_min": 0.0919,
+      "completion_ms_max": 1.8059,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-01",
+      "family": "family-1",
+      "operation": "intake",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 37200.0,
+            "currency": "KES",
+            "period": "month",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "completion_ms": 0.132,
+      "completion_ms_min": 0.1178,
+      "completion_ms_max": 0.3154,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-02",
+      "family": "family-2",
+      "operation": "intake",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 58.0,
+            "currency": "KES",
+            "period": "day",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.0897,
+      "completion_ms_min": 0.0838,
+      "completion_ms_max": 0.0994,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-02",
+      "family": "family-2",
+      "operation": "intake",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 58.0,
+            "currency": "KES",
+            "period": "day",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "completion_ms": 0.108,
+      "completion_ms_min": 0.1072,
+      "completion_ms_max": 0.155,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-03",
+      "family": "family-3",
+      "operation": "intake",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "frequency",
+            "value": 40.0,
+            "currency": null,
+            "period": "week",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.3197,
+      "completion_ms_min": 0.2106,
+      "completion_ms_max": 0.9801,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-03",
+      "family": "family-3",
+      "operation": "intake",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "frequency",
+            "value": 40.0,
+            "currency": null,
+            "period": "week",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "completion_ms": 0.1151,
+      "completion_ms_min": 0.1047,
+      "completion_ms_max": 0.1927,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-04",
+      "family": "family-4",
+      "operation": "intake",
+      "arm": "current",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "Clarify the missing or ambiguous amount, currency or period.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.0189,
+      "completion_ms_min": 0.0175,
+      "completion_ms_max": 0.0318,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-04",
+      "family": "family-4",
+      "operation": "intake",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "Clarify the missing or ambiguous amount, currency or period.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.0308,
+      "completion_ms_min": 0.0306,
+      "completion_ms_max": 0.044,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-05",
+      "family": "family-5",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 44,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.0448,
+      "completion_ms_min": 0.0371,
+      "completion_ms_max": 0.0543,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-05",
+      "family": "family-5",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.0051,
+      "completion_ms_min": 0.0048,
+      "completion_ms_max": 0.0069,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-06",
+      "family": "family-6",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 62,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.033,
+      "completion_ms_min": 0.0272,
+      "completion_ms_max": 0.0414,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-06",
+      "family": "family-6",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.004,
+      "completion_ms_min": 0.0032,
+      "completion_ms_max": 0.0068,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-07",
+      "family": "family-7",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 24,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.0551,
+      "completion_ms_min": 0.032,
+      "completion_ms_max": 0.3455,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-07",
+      "family": "family-7",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.0132,
+      "completion_ms_min": 0.0053,
+      "completion_ms_max": 0.0134,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-08",
+      "family": "family-8",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 32,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.033,
+      "completion_ms_min": 0.0326,
+      "completion_ms_max": 0.0361,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-08",
+      "family": "family-8",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "Conflicting evidence requires clarification before answering.",
+        "source_checks": 2
+      },
+      "completion_ms": 0.0595,
+      "completion_ms_min": 0.0545,
+      "completion_ms_max": 0.0965,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-09",
+      "family": "family-9",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 26,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.032,
+      "completion_ms_min": 0.0221,
+      "completion_ms_max": 0.0333,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-09",
+      "family": "family-9",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "value": 25,
+            "currency": null,
+            "period": null,
+            "epistemic": "reported",
+            "key": "bookings",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Answer is tied to the supplied structured evidence and its stated provenance.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.0313,
+      "completion_ms_min": 0.0253,
+      "completion_ms_max": 0.0327,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": true,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 0
+    },
+    {
+      "task_id": "dev-10",
+      "family": "family-10",
+      "operation": "draft_review",
+      "arm": "current",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "bookings",
+            "value": 24,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Existing reference audit found no unresolved citation references.",
+        "source_checks": 0
+      },
+      "completion_ms": 0.0324,
+      "completion_ms_min": 0.0185,
+      "completion_ms_max": 0.0327,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": false,
+      "unsupported_claims": 1,
+      "claim_count": 1,
+      "necessary_abstention": false,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 1,
+      "required_corrections_proxy": 1
+    },
+    {
+      "task_id": "dev-10",
+      "family": "family-10",
+      "operation": "draft_review",
+      "arm": "evidence_first",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "In-scope evidence cannot ground the fact: source is simulated, not a state of the world.",
+        "source_checks": 1
+      },
+      "completion_ms": 0.0258,
+      "completion_ms_min": 0.0184,
+      "completion_ms_max": 0.027,
+      "timing_repetitions": 3,
+      "human_review_seconds": null,
+      "new_spending": 0,
+      "correct": true,
+      "unsupported_claims": 0,
+      "claim_count": 0,
+      "necessary_abstention": true,
+      "excessive_abstention": false,
+      "answerable": false,
+      "reference_links_to_inspect": 0,
+      "required_corrections_proxy": 0
+    }
+  ]
+}

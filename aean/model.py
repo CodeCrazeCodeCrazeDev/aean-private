@@ -88,6 +88,7 @@ class AEANModel(KimiK3Backbone):
                 - alpha * torch.log_softmax(early, -1)
         return {
             "logits": self.lm_head(h),                                  # (B,T,V)
+            "last_hidden": last,                                        # (B,d)
             "belief_mean": beliefs_raw[..., :n],
             "belief_logvar": beliefs_raw[..., n:].clamp(-8, 8),
             "action_logits": self.action_head(last),                    # (B,A)

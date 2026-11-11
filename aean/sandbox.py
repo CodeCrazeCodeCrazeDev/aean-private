@@ -53,6 +53,16 @@ class DecisionCertificate:
     epistemic: float = 0.0
     aleatoric: float = 0.0
     stakes: float = 0.0                # how much this decision mattered
+    # cross-channel OOD signal: agreement between the token-path
+    # decision state and the typed-state channel (JEPA good views).
+    # None unless a channel_predictor is supplied -- simulated-model
+    # evidence either way, never a measured property of the world.
+    channel_consistency: float | None = None
+    # caller-supplied off-manifold signal (any source, e.g. last step's
+    # temporal_consistency). Used as a SOFT feature -- it raises
+    # uncertainty by ood_weight * (1 - score) rather than hard-gating,
+    # because measured gate sensitivity is regime-fragile
+    ood_score: float | None = None
 
 
 def stakes_estimate(obs: torch.Tensor) -> float:
@@ -85,6 +95,9 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
                    p_death_ceiling: float = 0.6,
                    epistemic_ceiling: float | None = None,
                    auto_budget: bool = False,
+                   channel_predictor=None,
+                   ood_score: float | None = None,
+                   ood_weight: float = 0.0,
                    seed: int = 0) -> DecisionCertificate:
     """Simulate K futures per candidate; commit only through the gates.
 
@@ -103,6 +116,16 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
     epistemic_ceiling: if set, also refuse when ensemble disagreement
     exceeds it -- high epistemic means the model doesn't understand this
     region, the correct response is more data/escalation, not more sims.
+    channel_predictor: optional JEPA predictor (aean.jepa). When given,
+    the certificate carries channel_consistency -- how well the two
+    good-view channels agree on THIS input. Low vs a clean-calibrated
+    quantile = off-manifold input (see scripts/channel_gate_probe.py);
+    it cannot flag plausible-but-wrong field values.
+    ood_score / ood_weight: caller-supplied off-manifold signal used as
+    a SOFT defer feature -- uncertainty += ood_weight * (1 - ood_score).
+    Deliberately not a hard gate: measured flag sensitivity is
+    regime-fragile (scripts/temporal_gate_probe.py), so it nudges the
+    existing uncertainty gate instead of deciding alone.
     """
     if not candidates or n_futures < 1 or steps < 1:
         raise ValueError("candidates, n_futures and steps must be nonempty")
@@ -127,6 +150,8 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
     # uncertainty: disagreement across the best action's futures plus the
     # model's calibrated head -- both are model-internal, both labeled so
     uncertainty = stats[best]["std"] + unc_head
+    if ood_score is not None and ood_weight > 0:
+        uncertainty += ood_weight * (1.0 - float(ood_score))
 
     # epistemic/aleatoric decomposition on the chosen action -- the
     # ensemble answer to "is this uncertainty the world's or the model's?"
@@ -136,6 +161,13 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
                               device=obs.device)
     epistemic = dec["epistemic"].mean().item()
     aleatoric = dec["aleatoric"].mean().item()
+
+    chan = None
+    if channel_predictor is not None:
+        from .jepa import channel_consistency
+        chan = channel_consistency(model, channel_predictor, obs,
+                                   best_action, best_params,
+                                   device=obs.device)
 
     commit = True
     reasons = []
@@ -156,6 +188,10 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
         commit = False
         reasons.append(f"epistemic {epistemic:.3f} > {epistemic_ceiling}"
                        " -- model disagreement, gather data or escalate")
+    if ood_score is not None and ood_weight > 0:
+        reasons.append(f"ood_score {ood_score:.3f} raised uncertainty by"
+                       f" {ood_weight * (1.0 - float(ood_score)):.3f}"
+                       " (soft feature, not a gate)")
     reason = ("clears gates" if commit else
               "defer: " + "; ".join(reasons))
 
@@ -166,6 +202,7 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
         uncertainty=uncertainty, n_futures=n_futures, depth=depth,
         epistemic=epistemic, aleatoric=aleatoric,
         stakes=stakes_estimate(obs), candidate_index=best,
+        channel_consistency=chan, ood_score=ood_score,
         per_action={i: {k: v for k, v in st.items() if k != "futures"}
                     for i, st in stats.items()})
 
@@ -259,6 +296,10 @@ def render_certificate(cert: DecisionCertificate,
         f"disagreement, reducible by data) | aleatoric "
         f"{cert.aleatoric:.3f} (inherent randomness) | "
         f"stakes {cert.stakes:.2f}",
+    ] + ([
+        f"channel consistency (simulated): {cert.channel_consistency:.3f}"
+        " -- low vs clean-calibrated quantile = off-manifold input",
+    ] if cert.channel_consistency is not None else []) + [
         f"per-candidate (simulated): "
         + "  ".join(f"#{i} {names[st['action_idx']]} {st['params']}:"
                     f"{st['mean']:.3f}(p_d={st['p_death']:.2f})"

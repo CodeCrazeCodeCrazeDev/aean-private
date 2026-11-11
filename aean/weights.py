@@ -22,10 +22,32 @@ def save_checkpoint(model, path: str, meta: dict | None = None):
     return path
 
 
-def load_checkpoint(path: str, model=None, map_location: str = "cpu"):
+def trusted_torch_load(path: str, map_location: str = "cpu"):
+    """torch.load restricted to tensors + primitive containers
+    (weights_only=True). Repository checkpoints are plain dicts of
+    tensors and config primitives, so this covers them; anything else
+    needs an explicit untrusted load by the caller."""
+    return torch.load(path, map_location=map_location, weights_only=True)
+
+
+def load_checkpoint(path: str, model=None, map_location: str = "cpu",
+                    allow_untrusted: bool = False):
     """Return (model, meta). If `model` is None a fresh AEANModel is built
-    from the stored config; otherwise weights load into the given model."""
-    ckpt = torch.load(path, map_location=map_location, weights_only=False)
+    from the stored config; otherwise weights load into the given model.
+
+    Loads through the safe weights_only path by default. Pass
+    allow_untrusted=True ONLY for checkpoints you produced and trust --
+    an untrusted load runs unrestricted pickle code."""
+    try:
+        ckpt = trusted_torch_load(path, map_location)
+    except Exception:
+        if not allow_untrusted:
+            raise RuntimeError(
+                f"{path} failed the safe weights_only load; rerun with "
+                "allow_untrusted=True only if this checkpoint is one "
+                "you produced and trust")
+        ckpt = torch.load(path, map_location=map_location,
+                          weights_only=False)
     if model is None:
         from .config import AEANConfig
         from .model import AEANModel

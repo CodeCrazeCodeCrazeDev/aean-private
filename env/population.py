@@ -115,7 +115,7 @@ class CitizenPopulation:
         seg_weight = [0.0] * n_seg
         events = []
         # founder's offer attractiveness components
-        f_price = s.price
+        f_price = getattr(s, "eff_price", s.price)
         f_qual = s.product_quality * s.team_quality
 
         for c in self.citizens:

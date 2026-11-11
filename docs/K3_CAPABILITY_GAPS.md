@@ -39,3 +39,67 @@ actually provided vs. what remains unproven. Evidence labels per
 
 - Already in repo: KDA/MLA inference caches, chunked delta rule, `quant.py` (fake-quant for QAT experiments), `bench.py` for measurement. `[MEASURED]`
 - Remaining: real quantization deployment (MXFP4 packed), flash-attention kernels — not applicable at this scale/hardware without measurements.
+
+## Local-model capability battery (Nov 2026)
+
+`eval/local_model_battery.py` + `scripts/local_model_battery.py`.
+Two artifacts, kept separate on purpose:
+
+- `data/local_model_battery.json` — historical floor run on
+  **random-initialized** weights (no pretrained tokenizer).
+- `data/local_model_battery_stage0.json` — 2026-11-06 run on the real
+  checkpoint `data/lm_baseline/stage0.pt` (300 steps, lm_loss 2.68,
+  bundled ByteBPE vocab 256, sha256 pinned in the report), 1455 s wall
+  on this co-tenanted box. **The real checkpoint still floors on every
+  generation task** — trained loss < random is not useful behavior.
+
+Measured on the stage-0 run (`[MEASURED]`, deterministic arms under the
+post-2026-11-06 reader/adapter code):
+
+- **Tool use**: scripted non-neural arm 11/11 cases (1.0 non-vacuous);
+  stage-0 model 0 emitted tool calls, non-vacuous pass 0/9 — identical
+  floor to random init.
+- **Permission refusal**: verified independent of fluent text —
+  unapproved `run_python` -> `needs_approval`, approved -> executed,
+  unknown tool -> `unknown_tool`, path escape -> `error`. A generated
+  call is never authority.
+- **Document QA** over real on-disk docs: lexical retrieval recall 1.0
+  vs stage-0 embeddings 0.1/0.1. Rules reader: answer accuracy 0.75,
+  abstains-when-required 1.0, answers-when-answerable 1.0, citation
+  fidelity 1.0. Model: 0.0 accuracy, 0 citations emitted, 0 required
+  abstentions — it generates text, not answers.
+- **Conflict surfacing**: FIXED — the reader now expands coverage for
+  quantitative questions so every doc making an on-topic numeric claim
+  is retrieved, then surfaces conflicting same-unit values with citing
+  docs (`conflict_surfaced` 0.0 -> 1.0: "448m [CAPABILITY_REGISTER.md,
+  K3_CAPABILITY_GAPS.md] vs 401m [KIMI_K3_BACKBONE.md]"). Mechanism:
+  glued-unit claims grouped by unit; bare numbers cannot ground a
+  same-quantity disagreement.
+- **Structured recommendation**: rules adapter 0.25 -> 1.0 accuracy at
+  1.0 compliance. The old baseline could only emit propose/abstain —
+  it floored on vocabulary, not decisions. `RulesAdapter` now delegates
+  to the shared `workflow_eval.gate_decision` stack, `kill` was added
+  to the contract action set, and case labels map to contract actions
+  via `LABEL_TO_ACTION` (approve→propose). Caveat: the 8 synthetic
+  cases encode the same gates, so rules=1.0 means the machinery is
+  consistent — the model bar is now honestly the full stack, not a
+  strawman. Fresh cases are needed for a blind comparison claim.
+  Stage-0 model: 0.0 accuracy / 0.0 compliance (unparseable output).
+- **Vision pathway** `[NOT RUN]`: probe memory-gated — 0.44-0.64 GB
+  free vs ~0.9 GB bf16 on this co-tenanted box. A weight-only int8 path
+  was built to halve the floor (`scripts/moonvit_int8_convert.py` +
+  `aean.moonvit.load_moonvit_int8` + probe auto-fallback, all compile-
+  verified) but the converter itself OOMs at current free RAM — torch
+  + process baseline already exceeds 0.45GB. Run when ≥0.7GB is free
+  (int8) or ≥1.5GB (bf16). No task-quality evidence exists yet.
+- **Machine cost** `[MEASURED]` (stage-0 run): 2.24 M total params;
+  65 tok/s forward; 3.05 s per 32-token greedy decode; 243 MB peak
+  working set; 1 torch thread; 1455 s wall. A co-tenancy caveat
+  applies: identical work has slowed 2-20x on this box.
+- **Replication** `[MEASURED]`: a second independently trained
+  checkpoint (`data/text_lm_v0.pt`, 200 steps on ~110K licensed
+  repo-local tokens, loss 5.3) reproduces the floor on the same
+  battery (`data/local_model_battery_trained.json`, 683 s): 0 emitted
+  tool calls, degenerate token loops (`jserve.jserve…`), 0 answers /
+  citations / abstentions. Two checkpoints, same verdict — light
+  training changes the loss, not the behavior.

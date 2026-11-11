@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "id": "money",
+      "language": "mixed",
+      "tokens": 29,
+      "utf8_bytes": 48,
+      "exact_roundtrip": true,
+      "seconds": 0.05388870000024326
+    },
+    {
+      "id": "name",
+      "language": "mixed",
+      "tokens": 25,
+      "utf8_bytes": 45,
+      "exact_roundtrip": true,
+      "seconds": 0.056907300000602845
+    },
+    {
+      "id": "correction",
+      "language": "english",
+      "tokens": 19,
+      "utf8_bytes": 43,
+      "exact_roundtrip": true,
+      "seconds": 0.04164800000216928
+    },
+    {
+      "id": "unknown",
+      "language": "kiswahili",
+      "tokens": 20,
+      "utf8_bytes": 24,
+      "exact_roundtrip": true,
+      "seconds": 0.03496060000179568
+    },
+    {
+      "id": "table",
+      "language": "english",
+      "tokens": 35,
+      "utf8_bytes": 60,
+      "exact_roundtrip": true,
+      "seconds": 0.06801229999837233
+    }
+  ],
+  "exact_roundtrip_rate": 1.0,
+  "limitation": "encoding coverage is not language understanding",
+  "tokenizer_sha256": "392cc8450e9134d1cdb984275041065f0412a2555f99b142f08cf8fcda600c4d",
+  "tokenizer_path": "C:\\Users\\peterson\\aean\\data\\real_corpus_tok.json",
+  "training_steps": 0,
+  "new_spending": 0
+}

@@ -51,7 +51,7 @@ def main():
     print("  actions:", dict(a.most_common()))
 
     ck = torch.load("data/ranker_v2.pt", map_location="cpu",
-                    weights_only=False)
+                    weights_only=True)
     rk = make_ranker("gru"); rk.load_state_dict(ck["ranker_state"])
     rk.eval()
     from eval.baselines import puct_guarded

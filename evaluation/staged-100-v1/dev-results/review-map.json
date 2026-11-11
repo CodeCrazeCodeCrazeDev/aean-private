@@ -1,0 +1,82 @@
+{
+  "R009": {
+    "task_id": "dev-01",
+    "arm": "current"
+  },
+  "R006": {
+    "task_id": "dev-01",
+    "arm": "evidence_first"
+  },
+  "R019": {
+    "task_id": "dev-02",
+    "arm": "current"
+  },
+  "R007": {
+    "task_id": "dev-02",
+    "arm": "evidence_first"
+  },
+  "R003": {
+    "task_id": "dev-03",
+    "arm": "current"
+  },
+  "R001": {
+    "task_id": "dev-03",
+    "arm": "evidence_first"
+  },
+  "R004": {
+    "task_id": "dev-04",
+    "arm": "current"
+  },
+  "R011": {
+    "task_id": "dev-04",
+    "arm": "evidence_first"
+  },
+  "R008": {
+    "task_id": "dev-05",
+    "arm": "current"
+  },
+  "R017": {
+    "task_id": "dev-05",
+    "arm": "evidence_first"
+  },
+  "R013": {
+    "task_id": "dev-06",
+    "arm": "current"
+  },
+  "R015": {
+    "task_id": "dev-06",
+    "arm": "evidence_first"
+  },
+  "R010": {
+    "task_id": "dev-07",
+    "arm": "current"
+  },
+  "R018": {
+    "task_id": "dev-07",
+    "arm": "evidence_first"
+  },
+  "R016": {
+    "task_id": "dev-08",
+    "arm": "current"
+  },
+  "R005": {
+    "task_id": "dev-08",
+    "arm": "evidence_first"
+  },
+  "R012": {
+    "task_id": "dev-09",
+    "arm": "current"
+  },
+  "R020": {
+    "task_id": "dev-09",
+    "arm": "evidence_first"
+  },
+  "R002": {
+    "task_id": "dev-10",
+    "arm": "current"
+  },
+  "R014": {
+    "task_id": "dev-10",
+    "arm": "evidence_first"
+  }
+}

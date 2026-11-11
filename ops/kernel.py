@@ -133,7 +133,8 @@ class Operator:
         for table, additions in {
             'permissions': {'expires_at':'REAL'},
             'verifications': {'context_hash':'TEXT'},
-            'tool_receipts': {'idempotency_key':'TEXT','request_hash':'TEXT','result_json':'TEXT'}
+            'tool_receipts': {'idempotency_key':'TEXT','request_hash':'TEXT','result_json':'TEXT'},
+            'events': {'prev_hash':'TEXT','event_hash':'TEXT'}
         }.items():
             present = {r['name'] for r in self.db.execute(f'PRAGMA table_info({table})')}
             for name, typ in additions.items():
@@ -144,7 +145,33 @@ class Operator:
         if "opportunity_id" not in rcols:
             self.db.execute(
                 "ALTER TABLE reports ADD COLUMN opportunity_id INTEGER")
+        self._backfill_event_chain()
         self.db.commit()
+
+    def _backfill_event_chain(self):
+        """Rows written before the chain existed get hashed in id
+        order -- the log was already append-only, so the backfill just
+        computes the links retroactively and makes old rows tamper-
+        evident instead of trusting them forever."""
+        prev = None
+        rows = self.db.execute(
+            "SELECT id,ts,kind,entity,entity_id,agent_id,data,prev_hash,"
+            "event_hash FROM events WHERE event_hash IS NULL ORDER BY id"
+        ).fetchall()
+        # the backfilled chain must continue from the last real link
+        # if a partial chain somehow exists
+        if rows:
+            tip = self.db.execute(
+                "SELECT event_hash FROM events WHERE event_hash IS NOT NULL"
+                " ORDER BY id DESC LIMIT 1").fetchone()
+            prev = tip["event_hash"] if tip else None
+        for r in rows:
+            h = self._event_hash(prev, r["ts"], r["kind"], r["entity"],
+                                 r["entity_id"], r["agent_id"], r["data"])
+            self.db.execute(
+                "UPDATE events SET prev_hash=?,event_hash=? WHERE id=?",
+                (prev, h, r["id"]))
+            prev = h
 
     # ---------- plumbing ----------
 
@@ -156,11 +183,8 @@ class Operator:
         never land without its audit event."""
         try:
             yield
-            self.db.execute(
-                "INSERT INTO events(ts,kind,entity,entity_id,agent_id,data)"
-                " VALUES(?,?,?,?,?,?)",
-                (time.time(), kind, entity, entity_id, agent_id,
-                 json.dumps(data)))
+            self._append_event(kind, entity, entity_id, agent_id,
+                               json.dumps(data))
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -169,12 +193,59 @@ class Operator:
     def _log_only(self, kind: str, entity: str | None = None,
                   entity_id=None, agent_id: str | None = None, **data):
         """For denial/diagnostic events with no accompanying mutation."""
-        self.db.execute(
-            "INSERT INTO events(ts,kind,entity,entity_id,agent_id,data)"
-            " VALUES(?,?,?,?,?,?)",
-            (time.time(), kind, entity, entity_id, agent_id,
-             json.dumps(data)))
+        self._append_event(kind, entity, entity_id, agent_id,
+                           json.dumps(data))
         self.db.commit()
+
+    @staticmethod
+    def _event_hash(prev_hash, ts, kind, entity, entity_id, agent_id,
+                    data) -> str:
+        """Full sha256 over the row content plus the previous link --
+        same construction as the JSONL ledger's chain."""
+        return hashlib.sha256(json.dumps(
+            {"previous_hash": prev_hash, "ts": ts, "kind": kind,
+             "entity": entity, "entity_id": entity_id,
+             "agent_id": agent_id, "data": data},
+            sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+    def _append_event(self, kind: str, entity: str | None,
+                      entity_id, agent_id: str | None, data: str):
+        """The ONLY event-insert path: computes the previous link and
+        the row's own hash inside the caller's transaction, so a state
+        mutation and its chain-linked audit event commit or roll back
+        together."""
+        prev = self.db.execute(
+            "SELECT event_hash FROM events ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = prev["event_hash"] if prev else None
+        ts = time.time()
+        h = self._event_hash(prev_hash, ts, kind, entity, entity_id,
+                             agent_id, data)
+        self.db.execute(
+            "INSERT INTO events(ts,kind,entity,entity_id,agent_id,data,"
+            "prev_hash,event_hash) VALUES(?,?,?,?,?,?,?,?)",
+            (ts, kind, entity, entity_id, agent_id, data,
+             prev_hash, h))
+
+    def verify_event_chain(self) -> dict:
+        """Recompute the event log's hash chain genesis-to-tip.
+        Tampering with any stored row breaks the recomputed link."""
+        prev, checked = None, 0
+        for r in self.db.execute(
+                "SELECT id,ts,kind,entity,entity_id,agent_id,data,"
+                "prev_hash,event_hash FROM events ORDER BY id"):
+            if r["event_hash"] is None:
+                return {"ok": False, "bad_row": r["id"],
+                        "checked": checked,
+                        "reason": "row has no event_hash"}
+            h = self._event_hash(r["prev_hash"], r["ts"], r["kind"],
+                                 r["entity"], r["entity_id"],
+                                 r["agent_id"], r["data"])
+            if r["prev_hash"] != prev or r["event_hash"] != h:
+                return {"ok": False, "bad_row": r["id"],
+                        "checked": checked}
+            prev, checked = r["event_hash"], checked + 1
+        return {"ok": True, "checked": checked}
 
     def event_log(self) -> list[dict]:
         return [dict(r) for r in self.db.execute(
@@ -357,11 +428,8 @@ class Operator:
             " WHERE id=? AND status='queued'",
             (agent_id, time.time(), task_id))
         if cur.rowcount:
-            self.db.execute(
-                "INSERT INTO events(ts,kind,entity,entity_id,agent_id,data)"
-                " VALUES(?,?,?,?,?,?)",
-                (time.time(), "task_claimed", "task", task_id, agent_id,
-                 "{}"))
+            self._append_event("task_claimed", "task", task_id,
+                               agent_id, "{}")
             self.db.commit()
             return True
         self.db.rollback()
@@ -703,8 +771,9 @@ class Operator:
                                       (task_id, venture_id, tool_name, est_cost, 'running', time.time())).lastrowid
             self.db.execute('UPDATE tool_receipts SET idempotency_key=?,request_hash=? WHERE id=?',
                             (idempotency_key,request_hash,receipt))
-            self.db.execute('INSERT INTO events(ts,kind,entity,entity_id,agent_id,data) VALUES(?,?,?,?,?,?)',
-                            (time.time(), 'tool_called', 'task', task_id, agent_id, json.dumps({'tool': tool_name, 'receipt': receipt})))
+            self._append_event('tool_called', 'task', task_id, agent_id,
+                               json.dumps({'tool': tool_name,
+                                           'receipt': receipt}))
             self.db.commit()
         except Exception as exc:
             self.db.rollback()
@@ -726,6 +795,14 @@ class Operator:
                 self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=?", (type(exc).__name__, time.time(), receipt))
             raise
         self.db.execute('BEGIN IMMEDIATE')
+        receipt_state = self.db.execute('SELECT status,actual_cost FROM tool_receipts WHERE id=?', (receipt,)).fetchone()
+        if receipt_state['actual_cost'] is not None:
+            # A stale execution can finish after an operator reconciled it.
+            # Its cost was already counted; do not settle the reservation twice.
+            self._append_event('late_tool_completion_requires_review', 'receipt', receipt, agent_id,
+                               json.dumps({'reported_cost':actual,'recorded_cost':receipt_state['actual_cost']}))
+            self.db.commit()
+            raise PermissionDenied('receipt already reconciled; inspect late completion before further action')
         task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
         total = task['cost_incurred'] + actual
         breach = bool(task['budget_cap'] is not None and total > task['budget_cap'])
@@ -763,8 +840,8 @@ class Operator:
         self.db.execute('BEGIN IMMEDIATE')
         with self._tx('tool_cost_reconciled','receipt',receipt_id,by,source=source,amount=actual_cost):
             receipt = self.db.execute('SELECT * FROM tool_receipts WHERE id=? AND venture_id=?', (receipt_id,venture_id)).fetchone()
-            if not receipt or receipt['status'] != 'failed' or receipt['actual_cost'] is not None:
-                raise PermissionDenied('owned failed receipt with unknown cost required')
+            if not receipt or receipt['status'] not in ('failed','interrupted') or receipt['actual_cost'] is not None:
+                raise PermissionDenied('owned failed or interrupted receipt with unknown cost required')
             self.db.execute("UPDATE tasks SET cost_incurred=cost_incurred+?,budget_reserved=MAX(0,budget_reserved-?) WHERE id=?",
                             (actual_cost,receipt['estimated_cost'],receipt['task_id']))
             self.db.execute("UPDATE tool_receipts SET actual_cost=?,status='reconciled_failed' WHERE id=?",(actual_cost,receipt_id))
@@ -786,29 +863,38 @@ class Operator:
 
     def reconcile_receipts(self, max_age: float = 900.0,
                            now: float | None = None) -> list[int]:
-        """A receipt left 'started' past max_age means the tool call
-        died mid-flight (kill, power, exception) — its reservation is
-        a phantom holding budget. Mark it 'interrupted' and release
-        the estimate so the task's budget reflects reality. Logged;
-        an operator can still investigate."""
+        """Flag stale executions for investigation, retaining unknown costs.
+
+        Age alone does not prove a callable died or had no effect. Block new
+        actions on its task, keep the reservation, and require operator cost
+        reconciliation. Both the legacy 'started' and current 'running' states
+        are recognized. Never automatically replay an interrupted action.
+        """
+        self._nonnegative(max_age, 'maximum receipt age')
         now = time.time() if now is None else now
+        self._nonnegative(now, 'reconciliation time')
+        self.db.execute('BEGIN IMMEDIATE')
         rows = self.db.execute(
             "SELECT id,task_id,estimated_cost FROM tool_receipts "
-            "WHERE status='started' AND started_at<?",
+            "WHERE status IN ('started','running') AND started_at<?",
             (now - max_age,)).fetchall()
         ids = []
-        for r in rows:
-            with self._tx("receipt_interrupted", "receipt", r["id"],
-                          None, task_id=r["task_id"]):
+        try:
+            for r in rows:
                 self.db.execute(
                     "UPDATE tool_receipts SET status='interrupted',"
                     "error='no completion recorded',completed_at=? "
                     "WHERE id=?", (now, r["id"]))
                 self.db.execute(
-                    "UPDATE tasks SET budget_reserved=MAX(0,"
-                    "budget_reserved-?),updated_at=? WHERE id=?",
-                    (r["estimated_cost"], now, r["task_id"]))
-            ids.append(r["id"])
+                    "UPDATE tasks SET status=CASE WHEN status='cancelled' THEN status ELSE 'failed' END,updated_at=? WHERE id=?",
+                    (now, r['task_id']))
+                self._append_event('receipt_interrupted','receipt',r['id'],None,
+                                   json.dumps({'task_id':r['task_id'],'reservation_retained':True}))
+                ids.append(r['id'])
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
         return ids
 
     # ---------- permissions (L0-L3 per action class) ----------

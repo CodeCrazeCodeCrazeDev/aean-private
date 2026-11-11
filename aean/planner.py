@@ -344,7 +344,13 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
     nxt = (obs.clone() if transition is None
            else transition.next_tokens(obs, action_idx,
                                        params or [0.0] * 4))
-    dead = (nxt[0, 0] == 0).item()
+    # dead = the LAST frame's cash field. Windowed obs (k*F positions)
+    # put the current state at the tail -- reading position 0 would
+    # judge life/death from the oldest frame. Token obs: cash bin 0.
+    # Continuous obs: cash feature <= 0 (cash/5 scale, no bin slack).
+    last_cash = nxt[0, -N_STATE_FIELDS]
+    dead = (last_cash == 0).item() if nxt.dtype == torch.long \
+        else (last_cash <= 1e-6).item()
     return nxt, out["value"], dead, out["reward_pred"]
 
 

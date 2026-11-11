@@ -18,6 +18,14 @@ from datetime import date, datetime, timedelta, timezone
 
 HORIZONS_MONTHS = (6, 12, 24)
 
+# An outcome's as_of may lag the horizon by at most this many days.
+# The window runs BEFORE the horizon, never after: an observation dated
+# after the horizon already contains post-horizon state (a death or
+# valuation change in the gap cannot be un-mixed), which would leak
+# future information into a forward test. Staleness before the horizon
+# is honest, bounded, and disclosed on the score record.
+OBS_STALE_DAYS = 45
+
 
 def _hash(obj: dict) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()
@@ -64,8 +72,10 @@ class DecisionLedger:
 
     def record_outcome(self, decision_id: str, month: int,
                        metrics: dict) -> bool:
-        """Attach dated evidence at a scoring horizon; proxies can be
-        stored but cannot satisfy the forward-test score gate."""
+        """Attach dated evidence for a scoring horizon; proxies can be
+        stored but cannot satisfy the forward-test score gate. The
+        observation must describe state at or before the horizon
+        (post-horizon as_of leaks), within OBS_STALE_DAYS of it."""
         decision = next((r for r in self.records if r.get("id") == decision_id
                          and r.get("type") == "decision"), None)
         if decision is None or month not in HORIZONS_MONTHS:
@@ -77,7 +87,7 @@ class DecisionLedger:
             return False
         due = _horizon_date(decision["ts"], month)
         today = datetime.fromtimestamp(time.time(), timezone.utc).date()
-        if (period < due or period > due + timedelta(days=45)
+        if (period > due or period < due - timedelta(days=OBS_STALE_DAYS)
                 or known < period or known > today
                 or not metrics.get("source")
                 or metrics.get("basis") not in ("observed", "proxy")):
@@ -110,8 +120,10 @@ class DecisionLedger:
                 "brier": round((conf - survived) ** 2, 6)}
 
     def score_due(self, now_months: float | None = None) -> dict:
-        """Append immutable scores only for confirmed, dated evidence at
-        each elapsed calendar horizon; never score synthetic proxies."""
+        """Append immutable scores only for confirmed, dated evidence
+        observed at or before each elapsed calendar horizon (staleness
+        bound OBS_STALE_DAYS; the gap is disclosed on the score record);
+        never score synthetic proxies."""
         if now_months is not None:
             raise ValueError("calendar maturity cannot be overridden")
         scored, pending = [], 0
@@ -119,10 +131,11 @@ class DecisionLedger:
         for d in [r for r in self.records if r.get("type") == "decision"]:
             got = False
             for h in HORIZONS_MONTHS:
+                due = _horizon_date(d["ts"], h)
                 if any(r.get("type") == "score" and r["decision_id"] == d["id"]
                        and r["month"] == h for r in self.records):
                     continue
-                if today < _horizon_date(d["ts"], h):
+                if today < due:
                     continue
                 valid = [o for o in self._outcomes(d["id"])
                          if o["month"] == h
@@ -136,11 +149,14 @@ class DecisionLedger:
                         d["decision"].get("baseline_valuation"), (float, int)):
                     continue
                 outcome = min(valid, key=lambda o: o["metrics"]["known_at"])
+                obs_as_of = date.fromisoformat(outcome["metrics"]["as_of"])
                 s = self.score({**d["decision"],
                                 "confidence": d["confidence"]},
                                outcome["metrics"])
                 self._append({"type": "score", "decision_id": d["id"],
                               "month": h, "outcome_ts": outcome["ts"],
+                              "obs_as_of": outcome["metrics"]["as_of"],
+                              "staleness_days": (due - obs_as_of).days,
                               "value": s["value"], "brier": s["brier"],
                               "ts": time.time()})
                 got = True
@@ -171,13 +187,13 @@ class DecisionLedger:
             if today < due:
                 continue
             eligible = [m for m in rec["months"]
-                        if due <= date.fromisoformat(m["date"])
-                        <= due + timedelta(days=45)
+                        if due - timedelta(days=OBS_STALE_DAYS)
+                        <= date.fromisoformat(m["date"]) <= due
                         and m.get("known_at")
                         and date.fromisoformat(m["known_at"]) <= today]
             if not eligible:
                 continue
-            m = min(eligible, key=lambda x: x["date"])
+            m = max(eligible, key=lambda x: x["date"])
             metrics = {"cash": m["cash"], "revenue": m["revenue"],
                        "valuation_proxy": (m["cash"] + m["revenue"] * 12
                                            * valuation_multiple

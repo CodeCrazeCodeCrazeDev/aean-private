@@ -6,6 +6,7 @@ Built on the ledger's existing evidence_ids + supersede machinery —
 these functions give the 'partial' items working semantics."""
 
 import time
+import re
 
 
 # 22/23/24. dependency map + correction & deletion propagation -----
@@ -18,8 +19,12 @@ def dependency_map(proposals: list[dict]) -> dict:
 
 def propagate_correction(deps: dict, corrected_evidence: str) -> list:
     """Evidence changed -> every conclusion citing it is stale."""
-    return [pid for pid, evs in deps.items()
-            if corrected_evidence in evs]
+    invalid = {corrected_evidence}
+    while True:
+        more = {pid for pid, evs in deps.items() if invalid.intersection(evs)} - invalid
+        if not more: break
+        invalid.update(more)
+    return sorted(invalid - {corrected_evidence})
 
 
 def propagate_deletion(memories: list[dict], deleted_ids: list) -> dict:
@@ -27,15 +32,17 @@ def propagate_deletion(memories: list[dict], deleted_ids: list) -> dict:
     whose content_hash or source_id points at the deleted record is
     a derivative, not an independent copy."""
     deleted = set(deleted_ids)
-    originals = {m["fact_id"] for m in memories
-                 if m["fact_id"] in deleted}
-    derivatives = {m["fact_id"] for m in memories
-                   if m.get("source_id") in originals
-                   or m.get("superseded_by") in originals}
-    return {"purge": sorted(originals | derivatives),
+    # Traverse to a fixed point, including chains whose root was already purged.
+    while True:
+        more = {m['fact_id'] for m in memories if
+                m.get('source_id') in deleted or m.get('superseded_by') in deleted
+                or deleted.intersection(m.get('evidence_ids', []))
+                or deleted.intersection(m.get('depends_on', []))} - deleted
+        if not more: break
+        deleted.update(more)
+    return {"purge": sorted(deleted),
             "kept": [m["fact_id"] for m in memories
-                     if m["fact_id"] not in originals
-                     and m["fact_id"] not in derivatives]}
+                     if m["fact_id"] not in deleted]}
 
 
 # 18/19. coverage map + research stopping rule ---------------------
@@ -129,19 +136,24 @@ def invalidate_cache(cache_entries: dict, predicate) -> dict:
 # 16. evidence-support verification ---------------------------------
 def supports_claim(passage: str, claim: str,
                    min_overlap: float = 0.4) -> dict:
-    """Does cited material actually support the claim? Token-overlap
-    + negation check — a passage saying 'X failed' does not support
-    'X succeeded' even if words match."""
-    ct = set(claim.lower().split())
-    pt = set(passage.lower().split())
+    """Conservative passage triage, NOT a general entailment verifier.
+
+    Only an exact whole statement establishes textual attribution. Partial
+    overlap is a review lead, never verified support or truth. Numbers, roles,
+    qualifications and negation must not be erased by a bag-of-words score.
+    """
+    norm = lambda s: ' '.join(s.casefold().split()).rstrip('.!?')
+    ct = set(re.findall(r"[\w']+", claim.casefold()))
+    pt = set(re.findall(r"[\w']+", passage.casefold()))
     overlap = len(ct & pt) / max(len(ct), 1)
     neg_marks = {"not", "no", "never", "failed", "denied", "didn't"}
     claim_neg = bool(ct & neg_marks)
     passage_neg = bool(pt & neg_marks)
     contrad = claim_neg != passage_neg
-    return {"supports": overlap >= min_overlap and not contrad,
+    exact = bool(norm(claim)) and norm(claim) == norm(passage)
+    return {"supports": exact,
             "overlap": round(overlap, 3),
             "negation_mismatch": contrad,
-            "verdict": ("supports" if overlap >= min_overlap
-                        and not contrad
-                        else "does_not_support")}
+            "verification_status": "unverified",
+            "scope": "source attribution only; source truth and ownership require separate checks",
+            "verdict": ('attributed_statement' if exact else 'does_not_support' if contrad or overlap < min_overlap else 'needs_review')}

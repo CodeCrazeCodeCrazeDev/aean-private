@@ -59,6 +59,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dir", default="ventures",
                     help="workspace directory (local files only)")
+    ap.add_argument("--kernel-db", default=None,
+                    help="after a successful command, reconcile the "
+                         "workspace into this kernel SQLite db (draft "
+                         "reports + artifacts pointing back to the "
+                         "jsonl event hashes; idempotent)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("init")
@@ -76,6 +81,23 @@ def main(argv=None):
     p.add_argument("--known-at", required=True, help="YYYY-MM-DD")
     p.add_argument("--basis", required=True,
                    choices=sorted(VentureWorkspace.EVIDENCE_BASIS))
+
+    p = sub.add_parser("reviews")
+    p.add_argument("--venture", required=True)
+    p.add_argument("--source-id", required=True,
+                   help="stable id of the source page/export")
+    p.add_argument("--observed-at", required=True, help="YYYY-MM-DD")
+    p.add_argument("--known-at", required=True, help="YYYY-MM-DD")
+    p.add_argument("--file", required=True,
+                   help="JSON list of reviews: [{text, rating?, date?,"
+                        " url?, author_ref?}, ...]")
+    p.add_argument("--consent-basis", default="public_post",
+                   choices=["public_post", "operator_interview",
+                            "consented_export"])
+    p.add_argument("--record-coding", action="store_true",
+                   help="append a typed aggregate coding event "
+                        "(responsiveness_mention_rate, inferred) so the "
+                        "reviewer can ground on it")
 
     p = sub.add_parser("propose")
     p.add_argument("--venture", required=True)
@@ -161,6 +183,22 @@ def main(argv=None):
             _emit(_ws(args).add_evidence(
                 args.claim, args.source_id, args.observed_at,
                 args.known_at, args.basis))
+        elif args.cmd == "reviews":
+            from ops.review_intake import (ingest_reviews, coding_counts,
+                                           record_coding)
+            with open(args.file, encoding="utf-8") as f:
+                revs = json.load(f)
+            ws = _ws(args)
+            evs = ingest_reviews(ws, revs, args.source_id,
+                                 args.observed_at, args.known_at,
+                                 consent_basis=args.consent_basis)
+            out = {"ingested": len(evs), "coding": coding_counts(evs)}
+            if args.record_coding:
+                ce = record_coding(ws, evs,
+                                   args.source_id + "#lexical-coding",
+                                   args.known_at)
+                out["coding_evidence_id"] = ce["id"]
+            print(json.dumps(out, indent=2))
         elif args.cmd == "propose":
             _emit(_ws(args).draft_experiment(
                 args.hypothesis, args.metric, args.predicted,
@@ -197,6 +235,11 @@ def main(argv=None):
                 args.observed_at, args.known_at))
         elif args.cmd == "report":
             print(json.dumps(_ws(args).report(), indent=2))
+        if args.kernel_db:
+            from ops import Operator
+            from ops.jsonl_bridge import import_venture_workspace
+            print(json.dumps({"kernel_import": import_venture_workspace(
+                Operator(args.kernel_db), _ws(args).path)}, indent=2))
     except ValueError as e:
         print(f"rejected: {e}", file=sys.stderr)
         return 1

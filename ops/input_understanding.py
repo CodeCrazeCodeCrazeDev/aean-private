@@ -5,6 +5,7 @@ Rule-based, local, honest about coverage — these handle the common
 forms, not all language."""
 
 import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 
 
@@ -33,6 +34,8 @@ def resolve_relative_date(text: str, known_at: datetime,
     RECORDED date, not 'now' — the same expression must resolve the
     same way when replayed later."""
     t = text.lower()
+    if known_at.tzinfo is None or known_at.utcoffset() is None:
+        raise ValueError('known_at needs a recorded timezone; do not infer the laptop timezone')
     known_at = known_at.astimezone(tz)
     for word, d in _DAYS.items():
         if f"last {word}" in t:
@@ -40,7 +43,8 @@ def resolve_relative_date(text: str, known_at: datetime,
             return {"resolved": (known_at - timedelta(days=delta)).date().isoformat(),
                     "basis": "recorded known_at", "expr": f"last {word}"}
         if f"this {word}" in t:
-            delta = (d - known_at.weekday()) % 7
+            # 'this' means the current ISO week, including earlier days.
+            delta = d - known_at.weekday()
             return {"resolved": (known_at + timedelta(days=delta)).date().isoformat(),
                     "basis": "recorded known_at", "expr": f"this {word}"}
     if "yesterday" in t:
@@ -56,18 +60,19 @@ def match_entities(mentions: list[str],
     business/product) by normalized name; 'Acme Plumbing' and
     'acme plumbing' match, 'Acme' alone flags as ambiguous."""
     def norm(s):
-        return re.sub(r"[^a-z0-9 ]", "", s.lower()).strip()
+        s = unicodedata.normalize('NFKC', s).casefold()
+        return ' '.join(re.sub(r'[^\w\s]', ' ', s).split())
     out = []
     for m in mentions:
         nm = norm(m)
-        exact = [e for name, e in registry.items() if norm(name) == nm]
+        exact = [e for name, e in registry.items() if nm and norm(name) == nm]
         partial = [e for name, e in registry.items()
-                   if nm and nm in norm(name) and norm(name) != nm]
+                   if nm and (' '+nm+' ') in (' '+norm(name)+' ') and norm(name) != nm]
         out.append({"mention": m,
-                    "match": exact[0] if exact else None,
-                    "ambiguous": bool(not exact and len(partial) > 1),
-                    "candidates": [c["id"] for c in partial]
-                    if not exact else []})
+                    "match": exact[0] if len(exact) == 1 else None,
+                    "ambiguous": len(exact)>1 or (not exact and bool(partial)),
+                    "candidates": [c["id"] for c in (exact if len(exact)>1 else partial)]
+                    if len(exact)!=1 else []})
     return out
 
 
@@ -75,25 +80,45 @@ def match_entities(mentions: list[str],
 def parse_markdown_table(text: str) -> dict:
     """Preserve heading->row->value->footnote relationships; a cell
     keeps its column header, never just a bare number."""
-    lines = [l.strip() for l in text.strip().splitlines()
-             if l.strip().startswith("|")]
+    # Consume one contiguous table; never silently merge different sections.
+    lines = []
+    for line in text.splitlines():
+        if line.strip().startswith('|'):
+            lines.append(line.strip())
+        elif lines:
+            break
     if len(lines) < 2:
         return {"headers": [], "rows": [], "footnotes": []}
-    headers = [h.strip() for h in lines[0].strip("|").split("|")]
+    def cells(line):
+        return [c.strip().replace(r'\|','|') for c in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
+    headers = cells(lines[0])
+    separators = cells(lines[1])
+    errors = []
+    if len(headers)!=len(set(headers)) or any(not h for h in headers):
+        errors.append('duplicate or empty headers; clarify before using values')
+    if len(separators)!=len(headers) or any(not re.fullmatch(r':?-{3,}:?',s) for s in separators):
+        errors.append('invalid table separator')
     rows = []
-    for ln in lines[2:]:
-        cells = [c.strip() for c in ln.strip("|").split("|")]
-        rows.append({headers[i] if i < len(headers) else f"col{i}":
-                     c for i, c in enumerate(cells)})
-    foots = re.findall(r"\[\^?([^\]]+)\]|^\*+(.+)$", text, re.M)
+    if not errors:
+        for number, ln in enumerate(lines[2:], 3):
+            values = cells(ln)
+            if len(values)!=len(headers):
+                errors.append(f'row {number}: expected {len(headers)} cells, got {len(values)}')
+            else:
+                rows.append(dict(zip(headers, values)))
+    definitions = dict(re.findall(r'^\[\^([^\]]+)\]:\s*(.+)$',text,re.M))
+    foots = list(dict.fromkeys(re.findall(r'\[\^([^\]]+)\]', '\n'.join(lines))))
     return {"headers": headers, "rows": rows,
-            "footnotes": [f for pair in foots for f in pair if f],
+            "footnotes": foots, 'footnote_definitions': definitions,
+            'errors': errors, 'usable': not errors,
             "n_rows": len(rows)}
 
 
 # 9. multilingual input flagging -----------------------------------
 _SW = {"na", "ya", "kwa", "sasa", "sana", "biashara", "wateja",
        "pesa", "wiki", "mteja", "bei", "malipo", "soko"}
+_EN = {'i','we','my','the','calls','customers','per','week','cost','booking',
+       'bookings','miss','missed','price','business','pay','owner','and','is'}
 
 def language_profile(text: str) -> dict:
     """Flag English / Kiswahili / mixed so a downstream step knows
@@ -101,9 +126,10 @@ def language_profile(text: str) -> dict:
     toks = set(re.findall(r"[a-zA-Z']+", text.lower()))
     sw = len(toks & _SW)
     frac = sw / max(len(toks), 1)
-    lang = ("mixed" if 0.05 < frac < 0.4 else
-            "kiswahili" if frac >= 0.4 else "english")
+    en = len(toks & _EN)
+    lang = 'mixed' if sw and en else 'kiswahili' if sw else 'english' if en else 'unknown'
     return {"language": lang, "sw_hits": sw, "tokens": len(toks),
+            'method': 'small vocabulary heuristic; not translation or fluency evaluation',
             "extraction_confidence": "low" if lang != "english"
             else "normal"}
 

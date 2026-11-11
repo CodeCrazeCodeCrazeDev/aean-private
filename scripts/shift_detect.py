@@ -57,7 +57,7 @@ def main():
     torch.manual_seed(0)
     model = AEANModel(aean_tiny())
     model.load_state_dict(
-        torch.load("data/bakeoff_ckpt_19f.pt", weights_only=False)
+        torch.load("data/bakeoff_ckpt_19f.pt", weights_only=True)
         ["state"])
     model.eval()
 

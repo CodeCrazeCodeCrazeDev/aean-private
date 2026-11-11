@@ -1,0 +1,239 @@
+# 11 — Experimental results (`awi-mech-v1`)
+
+Date: 2026-11-08. Status: **exploratory comparison** (mandate §21 step 9).
+Runner: `scripts/awi_mech_probe.py` → `data/awi_mech_v1.json`
+(~55 CPU-s total, CPU-only). Tests: `tests/test_awi_mech.py` 8/8 pass.
+
+## Protocol amendment disclosure (integrity note)
+
+The preregistered decision metric (doc 10 §4: rules_policy + model spend
+veto) produced a **complete null** — 0 veto differences in 212 proposals,
+zero cash-trough deaths. Diagnosis: `rules_policy` refuses spends unless
+*observed* runway is already high, so the model is never load-bearing.
+Two metrics were added AFTER that null and are **exploratory**, not
+confirmatory: (a) `headroom` — spend size set by predicted trough
+headroom (the decision the mechanism actually governs); (b) `safety` —
+spend-safety classification vs realized env replay labels. The
+`pooled` arm (ridge on train+probe union — the fair big-data retrain
+control) was also added post-hoc. Confirmation would rerun the amended
+protocol on untouched seeds under a new protocol id.
+
+## Result 1 — mechanism detection (H-STRUCT: SUPPORTED)
+
+| | adapt detection | robustness cells | settle=0 control |
+|---|---|---|---|
+| tseed 0 | lag=3 PROMOTE (err 0.000 vs d0 0.050) | [3,3,3,3] | reject (d=0) |
+| tseed 1 | lag=3 PROMOTE (err 0.000 vs d0 0.014) | [3,3,3,3] | reject (d=0) |
+| tseed 2 | lag=3 PROMOTE (err 0.000 vs d0 0.045) | [3,3,3,3] | reject (d=0) |
+
+Accounting-residual scan recovers the true lag on **15/15** shifted
+probes and rejects on **3/3** in-distribution controls. False-discovery
+rate 0 in this cell.
+
+## Result 2 — cash prediction, shifted eval (H-COMPOSE: SUPPORTED)
+
+cash bin miss-rate, mean over 4 eval seeds (CI ±, lower better):
+
+| arm | tseed 0 | tseed 1 | tseed 2 |
+|---|---|---|---|
+| persist | 0.430 | 0.430 | 0.430 |
+| stale (Arch. A) | 0.411 | 0.451 | 0.424 |
+| retrain_plain (Arch. B, probe-only) | 0.576 | 0.582 | 0.508 |
+| pooled (train+probe refit) | 0.426 | 0.429 | 0.410 |
+| **constructed (Arch. C)** | **0.191** | **0.180** | **0.186** |
+| constructed_feat (lag columns) | 0.576 | 0.582 | 0.508 |
+| oracle | 0.191 | 0.180 | 0.186 |
+
+- Constructed == oracle **exactly** in every cell — detection+composition
+  recovered the true mechanism, not an approximation of it.
+- `pooled` ≈ `stale`: the (obs,action)→next feature map cannot express
+  "revenue arrives D months late", so pooling shifted data does not fix
+  the cash field. **Structure beats data here.**
+- `constructed_feat` fails: ridge + lag columns on ~200 probe
+  transitions is under-determined vs ~330 features — the feature-stack
+  compose needs far more shifted data than the equation compose.
+- Improvement −0.23 absolute vs stale and pooled — far past the −0.05
+  criterion.
+
+## Result 3 — decision impact (H-DECIDE: PARTIAL / mixed)
+
+### 3a. Spend-safety classification vs realized labels (exploratory)
+
+n≈51–59 proposals/eval seed, unsafe base rate 0.17–0.24.
+Mean over 4 eval seeds — accuracy / false-approve rate:
+
+| arm | tseed 0 | tseed 1 | tseed 2 |
+|---|---|---|---|
+| persist | 0.797 / 0.203 | 0.797 / 0.203 | 0.797 / 0.201 |
+| stale | 0.797 / 0.203 | 0.785 / 0.200 | 0.792 / 0.201 |
+| retrain_plain | 0.797 / 0.184 | 0.793 / 0.198 | 0.765 / 0.201 |
+| pooled | 0.797 / 0.203 | 0.793 / 0.204 | 0.788 / 0.202 |
+| **constructed** | **0.834 / 0.167** | **0.834 / 0.167** | **0.834 / 0.167** |
+| oracle | 0.834 / 0.167 | 0.834 / 0.167 | 0.834 / 0.167 |
+
+Constructed improves safety accuracy ~+4pp and cuts false-approvals
+~18% relative vs stale, identical across seeds. Stale ≈ persist: the
+trained model adds nothing over "cash stays constant" for this
+4-step safety horizon — the lag term is what carries the signal.
+
+### 3b. Headroom spend-sizing (exploratory)
+
+64 paired episodes (4 seeds × 16), D=3:
+
+| arm | reward | death rate |
+|---|---|---|
+| rules (ungated) | +0.774 | 0.17 |
+| persist | +0.954 | 0.41 |
+| stale | +0.955 / +0.953 / +0.937 | 0.41 |
+| retrain_plain | +1.016 / +0.880 / +1.041 | 0.36–0.41 |
+| pooled | +0.953 / +0.954 / +0.952 | 0.41 |
+| **constructed** | **+1.094** (all seeds) | **0.36** |
+| oracle | +1.094 | 0.36 |
+
+Aggressive sizing buys reward at the cost of deaths (0.17→~0.4);
+constructed gets the best reward AND fewest deaths of the guided arms —
+it picks spend sizes that clear the trough. Consistent across seeds.
+
+### 3c. Preregistered gate task — NULL (kept on record)
+
+All arms: reward +0.774, death 0.17, waste 0.00 — the veto never binds
+under rules_policy's own conservatism. **Reported as a negative
+result, not suppressed.**
+
+## Verdict on the bounded task
+
+- H-STRUCT **supported**: the constructor identifies an omitted
+  mechanism's class and parameter from residuals alone (15/15), with a
+  working false-discovery control (3/3 reject).
+- H-COMPOSE **supported**: equation-form composition beats stale AND
+  pooled retraining by ~2.3× on cash miss; equals oracle.
+- H-DECIDE **partial**: downstream-reward improvement is real but modest
+  and regime-dependent; the clearest decision-level effect is on
+  safety-classification (+4pp acc, −18% false-approve). The
+  preregistered channel was insensitive — which is itself a finding:
+  conservative hand-policies can hide model error.
+
+# 11b — Confirmation results (`awi-mech-v2`)
+
+Date: 2026-11-08. Runner: `scripts/awi_mech_v2.py` →
+`data/awi_mech_v2.json` (~60 CPU-min). UNTOUCHED seeds (train {10,11,12},
+eval {30000–30003}, decision {40000–40003}); amended metrics
+(headroom/safety/pooled/GRU) precommitted in doc 10 Protocol B.
+Tests: `tests/test_awi_v2.py` + `test_awi_mech.py` 15/15 pass.
+
+## Detection across the delay grid (H-STRUCT: CONFIRMED with boundary)
+
+- Promote on **42/42** shifted cells; in-distribution control rejects
+  **42/42** (lag=0). Delay sweep lags recovered exactly at probe≥10 on
+  every cell except one (`t10 d6_p10` → lag 3).
+- **Boundary found**: at probe=4, tseed 12 picked lag 2 under D∈{3,4,6}
+  (err ties ≈ 0 — warmup months with an unfilled pipeline are
+  lag-indistinguishable; argmin breaks toward shorter lag). Wrong lags
+  still beat stale (0.22–0.26 vs 0.41–0.48) but below oracle (0.18).
+  Detection is reliable ≥ probe 10, under-determined at 4 — a real
+  evidence-floor finding, not a defect to hide.
+- Robustness detections (fresh probe per eval seed): 165/168 correct.
+
+## Prediction (H-COMPOSE: CONFIRMED)
+
+constructed == oracle wherever detection was exact, and **constructed <
+stale AND pooled in 42/42 cells** (con ≈0.17–0.20 vs ~0.41–0.50).
+`pooled` never helps (cannot express lag). `retrain_plain`/
+`constructed_feat` improve with probe size (0.70@4 → ~0.42–0.52@20)
+but never reach constructed — **the feature stack does not close the
+gap inside the tested range; structure wins at every tested budget.**
+
+**GRU implicit construction FAILS**: gru_probe/gru_pooled cash miss
+0.59–0.83 — *worse than stale* in 41/42 cells. At 150 steps × this
+evidence budget the recurrent model does not learn the lag. Caveat:
+undertraining is plausible; the claim is "at matched CPU-class budget",
+not "RNNs can't".
+
+Substrates: constructed 0.17–0.19 vs stale 0.44–0.50 under citizens AND
+tom — construction survives micro-generated demand.
+
+## Decisions (H-DECIDE: CONFIRMED directionally, mixed at D=6)
+
+- **Safety**: constructed best-or-tied nearly everywhere
+  (acc ~0.78–0.83 vs stale ~0.69–0.80; fa ~0.17–0.26 vs ~0.20–0.32).
+  Exception: the wrong-lag cell t10 d6_p10 — constructed 0.708 <
+  retrain_plain 0.758; a wrong mechanism hurts more than no mechanism.
+- **Headroom**: D≤4: constructed ≥ stale reward AND ≤ deaths in every
+  cell (e.g. +2.77–2.99/0.19–0.25 vs +2.61–2.87/0.22–0.28; tom
+  +0.83–1.02/0.31–0.47 vs +0.69–1.02/0.34–0.53). **D=6 is mixed**:
+  deep troughs kill most guided arms (deaths 0.5–0.78); retrain_plain
+  beats constructed in 2/3 seeds (its pessimistic forecasts keep
+  spends tiny — surviving by accident, not accuracy).
+- **GRU occasionally wins a decision cell** (t12 citizens +1.306/0.25
+  vs constructed +1.167/0.34) despite terrible forecasts — noisy, kept
+  on record.
+- **Gate task**: still effectively null (death spread 0.00 in all
+  checked cells; reward spread ≤0.5). Consistent negative.
+
+## v2 verdict vs precommitted falsifiers (doc 10 Protocol B)
+
+1. Detection off D=3: met (boundary at probe=4 documented).
+2. constructed ≈ oracle / < stale & pooled: met, 42/42.
+3. Structure-vs-data crossover: met — no crossover inside tested range.
+4. gru ≈ constructed: **falsified** — GRU much worse; explicit
+   construction retains its advantage at this scale.
+5. Decision replication: directional replication (no ≥2-metric
+   reversal); D=6 headroom mixed, flagged.
+
+## What this does NOT establish
+
+- Detection of mechanisms *without* a conservation-law fingerprint
+  (shift-stat-v1's negative on spec-param drift stands — complementary
+  scope, not contradiction).
+- Benefit under honest big-data adaptation: `pooled` is the fair
+  comparison and loses on THIS feature map; a learned model with memory
+  might match the lag without explicit construction — untested.
+- Decision benefit at the level of final survival/valuation in a
+  non-engineered regime: headroom reward separation is partly an
+  artifact of the aggressive-policy design (accept more risk → more
+  spread for the model to matter in).
+- Multimodality, slots, explicit ops, resource allocation — untouched.
+
+# 11c — Second mechanism family (`awi-mech-v3`, partial)
+
+Date: 2026-11-08. Mechanism: `EconomyConfig.price_latency_months` —
+commanded price (obs-visible) takes effect L months late; market
+responds to effective price. No accounting-conservation fingerprint.
+Tests: `tests/test_awi_v3.py` 5/5 pass.
+
+## Detection — NEGATIVE (honest boundary)
+
+Signed-response scan (price-up -> customers-down at true lag) cannot
+separate signal from noise at probe<=16: L=3 cell rejects or lands on
+lag 2; clean-env cells FALSE-promote (lag 5, score 0.10 > signal
+0.084). The signature is real but below the evidence floor at
+CPU-class budget — consistent with shift-stat-v1's information limit:
+weak statistical signatures are not recoverable by residual scans.
+
+## Impact — near-null on the predicted fields
+
+Under latency, `stale` revenue/customers misses are ~0.00-0.04 already:
+commanded price is in obs and tracks effective price closely enough.
+`plag_oracle` is WORSE on cash (0.51-0.64 vs 0.29-0.51) — composing an
+irrelevant mechanism actively hurts.
+
+## Lifecycle lesson (the interesting part)
+
+Detection alone cannot gate composition for this family: it false-
+promotes. The lifecycle's TEST stage (held-out validation before
+promote) is what catches it — a composed model that regresses vs its
+base must be rejected even when a scan fires. Detection proposes;
+validation decides. This is now the promotion rule going forward.
+
+## Standing result across both families
+
+| | settle_delay (family 1) | price_latency (family 2) |
+|---|---|---|
+| fingerprint | exact accounting identity | weak statistical signature |
+| detection | 42/42 cells, 42/42 controls | below evidence floor; false-promotes |
+| impact on prediction | large (cash miss x2) | ~nil (stale already near-ceiling) |
+| right action | compose (oracle-level) | do NOT compose — keep stale |
+
+The constructor's job is not "always build" — it is "build iff the
+mechanism is identifiable AND load-bearing". Family 1 passes both;
+family 2 fails both.

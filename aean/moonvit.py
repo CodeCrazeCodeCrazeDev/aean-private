@@ -117,6 +117,25 @@ class Rope2D(nn.Module):
                           for t, h, w in grid_thws.tolist()], dim=0)
 
 
+class Int8Linear(nn.Module):
+    """Weight-only int8 linear for RAM-bound loading: weight stored
+    int8 + per-output-channel fp16 scale (~50% of bf16); the dequantized
+    copy is a per-call transient, never resident."""
+
+    def __init__(self, in_f, out_f, bias=True):
+        super().__init__()
+        self.register_buffer('weight_int8',
+                             torch.zeros(out_f, in_f, dtype=torch.int8))
+        self.register_buffer('weight_scale',
+                             torch.ones(out_f, dtype=torch.float16))
+        self.bias = nn.Parameter(torch.zeros(out_f)) if bias else None
+
+    def forward(self, x):
+        w = self.weight_int8.to(x.dtype) \
+            * self.weight_scale.to(x.dtype).unsqueeze(1)
+        return F.linear(x, w, self.bias)
+
+
 class EncoderLayer(nn.Module):
     def __init__(self, cfg):
         super().__init__()
@@ -222,6 +241,54 @@ def load_moonvit(path: str, out_dim: int | None = None,
     if missing:
         raise ValueError(f'missing required weights (would stay '
                          f'randomly initialized): {missing[:5]}')
+    if out_dim and out_dim != K3_VISION['text_hidden_size']:
+        model.out_adapter = nn.Linear(K3_VISION['text_hidden_size'],
+                                      out_dim, bias=False)
+        model.forward = (lambda orig: lambda *a, **k:
+                         model.out_adapter(orig(*a, **k)))(model.forward)
+    return model
+
+
+def load_moonvit_int8(path: str, out_dim: int | None = None) -> nn.Module:
+    """Low-RAM load of the weight-only int8 copy produced by
+    scripts/moonvit_int8_convert.py. Builds the skeleton on meta device
+    (no allocation), swaps every nn.Linear with a file entry for
+    Int8Linear, then fills tensors lazily from disk -- resident
+    footprint ~0.45GB instead of ~0.9GB bf16."""
+    from safetensors import safe_open
+    with torch.device('meta'):
+        model = MoonViTV2()
+    with safe_open(path, 'pt') as f:
+        keys = set(f.keys())
+        # swap Linears whose int8 entries exist
+        for name, mod in list(model.named_modules()):
+            if isinstance(mod, nn.Linear) and \
+                    f'{name}.weight.int8' in keys:
+                q = Int8Linear(mod.in_features, mod.out_features,
+                               bias=mod.bias is not None)
+                parent = model
+                parts = name.split('.')
+                for p in parts[:-1]:
+                    parent = getattr(parent, p) if not p.isdigit() \
+                        else parent[int(p)]
+                if parts[-1].isdigit():
+                    parent[int(parts[-1])] = q
+                else:
+                    setattr(parent, parts[-1], q)
+        # fill tensors one at a time (lazy reads -- no full copy)
+        for name, mod in model.named_modules():
+            if isinstance(mod, Int8Linear):
+                mod.weight_int8.copy_(
+                    f.get_tensor(f'{name}.weight.int8'))
+                mod.weight_scale.copy_(
+                    f.get_tensor(f'{name}.weight.scale').float())
+                if mod.bias is not None and f'{name}.bias' in keys:
+                    mod.bias.data = f.get_tensor(f'{name}.bias')
+            else:
+                for pname, p in mod.named_parameters(recurse=False):
+                    key = f'{name}.{pname}' if name else pname
+                    if key in keys:
+                        p.data = f.get_tensor(key)
     if out_dim and out_dim != K3_VISION['text_hidden_size']:
         model.out_adapter = nn.Linear(K3_VISION['text_hidden_size'],
                                       out_dim, bias=False)

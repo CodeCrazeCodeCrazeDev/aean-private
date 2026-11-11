@@ -32,10 +32,14 @@ class ResidualCusum:
     """
 
     def __init__(self, drift_allowance: float = 0.15, h: float = 2.0,
-                 h_pool: float = 6.0):
+                 h_pool: float = 6.0, min_miss_bins: int = 1):
         self.drift = drift_allowance
         self.h = h
         self.h_pool = h_pool
+        # off-by-one misses are mostly quantisation noise; a real
+        # dynamics shift produces misses several bins wide. Requiring
+        # |pred - real| >= min_miss_bins is what separates the two.
+        self.min_miss_bins = min_miss_bins
         self.S = np.zeros(F)
         self.t = 0
         self.hits = []                                   # (step, field) log
@@ -43,7 +47,7 @@ class ResidualCusum:
     def update(self, transition, obs, a, p, nxt) -> bool:
         pred = transition.next_bins(obs, a, p)
         real = nxt[0].numpy() - np.arange(F) * BINS_PER_FIELD
-        miss = (pred != real).astype(float)
+        miss = (np.abs(pred - real) >= self.min_miss_bins).astype(float)
         self.S = np.maximum(0.0, self.S + miss - self.drift)
         fired = self.S > self.h
         for f in np.nonzero(fired)[0].tolist():

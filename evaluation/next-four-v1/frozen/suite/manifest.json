@@ -1,0 +1,13 @@
+{
+  "schema": "staged-review-v1",
+  "seed": 4579077401923708365,
+  "files": {
+    "dev-tasks.json": "51f073b66d98338e063afdc6f95c5c681843446e131a0497dc90986fca28e841",
+    "dev-gold.json": "4937bd05355c8d296adcf51fead9c60bf307a8825cd04e1f81f9be23d29b1483",
+    "reserved-tasks.json": "17d690367c21950742e298eacacf6dbe14af0a6e5604e1a144257d0119e2b603",
+    "reserved-gold.json": "50f9b7dddd245da6ac3b61bcd77805411a11327842d9b7a763be6e9c9683e396"
+  },
+  "reserved_status": "not_evaluated",
+  "scope": "synthetic structured review; same families across splits",
+  "new_spending": 0
+}

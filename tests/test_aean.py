@@ -291,6 +291,27 @@ def test_tokenizer_roundtrip():
     assert t.decode(ids) == "the quick fox"
 
 
+def test_tokenizer_reserved_ids_clear_merges():
+    """Reserved action/belief ids sit ABOVE vocab_size: a trained
+    vocabulary of any size can never collide with them. The flat 300/320
+    constants are the legacy untrained layout only."""
+    from aean.tokenizer import ByteBPE, ACTION_TOKEN_START, \
+        BELIEF_TOKEN_START, N_ACTION_TOKENS
+    t = ByteBPE()
+    t.train(["".join(chr(32 + (i * 7 + j) % 90) for j in range(40))
+             for i in range(60)], target_vocab=400)
+    assert t.vocab_size > BELIEF_TOKEN_START  # merges overrun the legacy
+    # layout; reserved ids must live above them, not inside them
+    assert t.action_token_start == t.vocab_size
+    assert t.belief_token_start == t.vocab_size + N_ACTION_TOKENS
+    learned = set(t.encode("the quick brown fox"))
+    assert learned.isdisjoint(range(t.action_token_start,
+                                    t.action_token_start + N_ACTION_TOKENS))
+    # a serialization round-trip keeps the same reserved layout
+    t2 = ByteBPE.from_dict(t.to_dict())
+    assert t2.action_token_start == t.action_token_start
+
+
 def test_qat_forward():
     from aean.quant import qat_convert
     torch.manual_seed(0)
@@ -365,6 +386,43 @@ def test_tier3_rejects_leakage_and_proxies():
     assert DecisionLedger(p).report()["scored"]["6"]["n"] == 1
 
 
+def test_tier3_rejects_post_horizon_observation():
+    """An outcome whose as_of falls AFTER the scoring horizon contains
+    future information: a death or valuation change in the gap would
+    contaminate the horizon answer. Only observations describing state
+    at-or-before the horizon (within the staleness bound) may be
+    recorded and scored, and the score must disclose the gap."""
+    import os, tempfile
+    from unittest.mock import patch
+    from datetime import datetime, timezone
+    from eval.tier3 import DecisionLedger
+    p = os.path.join(tempfile.mkdtemp(), "l.jsonl")
+    start = datetime(2023, 1, 1, tzinfo=timezone.utc).timestamp()
+    after_due = datetime(2023, 8, 15, tzinfo=timezone.utc).timestamp()
+    with patch("eval.tier3.time.time", return_value=start):
+        led = DecisionLedger(p)
+        did = led.log_decision({"company": "x"}, {"action": "raise",
+                               "baseline_valuation": 0.5}, 0.7, {}, False)
+    metrics = {"valuation": 1.1, "died": False, "source": "operator",
+               "confirmed": True, "basis": "observed"}
+    with patch("eval.tier3.time.time", return_value=after_due):
+        # post-horizon leak: died/valuation reflects July, not the
+        # July-1 horizon -> must be refused, previously accepted
+        assert not led.record_outcome(did, 6, {**metrics, "died": True,
+            "as_of": "2023-07-31", "known_at": "2023-08-01"})
+        # beyond the staleness bound: too old to stand in for the horizon
+        assert not led.record_outcome(did, 6, {
+            "as_of": "2023-05-10", "known_at": "2023-05-20", **metrics})
+        # at-or-before the horizon within the bound: honest evidence
+        assert led.record_outcome(did, 6, {
+            "as_of": "2023-06-20", "known_at": "2023-07-05", **metrics})
+        assert led.score_due()["newly_scored"] == [did]
+    score = next(r for r in DecisionLedger(p).records
+                 if r.get("type") == "score")
+    assert score["obs_as_of"] == "2023-06-20"
+    assert score["staleness_days"] == 11
+
+
 def test_tier3_edgar_only_records_proxy():
     import os, tempfile
     from unittest.mock import patch
@@ -435,6 +493,124 @@ def test_pipeline_ckpt(tmp_path=None):
     for p1, p2 in zip(m.parameters(), m2.parameters()):
         assert torch.equal(p1, p2)
         break
+
+
+def test_pipeline_ckpt_bundles_tokenizer(tmp_path=None):
+    """The checkpoint must carry the vocabulary its token ids mean --
+    without it a reload silently decodes different text."""
+    import os, tempfile
+    from training.pipeline import (save_ckpt, load_ckpt,
+                                   tokenizer_from_meta)
+    from aean.tokenizer import ByteBPE
+    tok = ByteBPE()
+    tok.train(["the founder raised the seed round"] * 3,
+              target_vocab=270)
+    torch.manual_seed(0)
+    m = AEANModel(aean_tiny())
+    path = os.path.join(tempfile.mkdtemp(), "s0.pt")
+    save_ckpt(m, m.cfg, path, tokenizer=tok)
+    _, meta = load_ckpt(path)
+    tok2 = tokenizer_from_meta(meta)
+    assert tok2 is not None
+    assert tok2.merges == tok.merges
+    s = "the founder raised a seed"
+    assert tok2.encode(s) == tok.encode(s)
+    assert tok2.decode(tok2.encode(s)) == tok.decode(tok.encode(s))
+    assert meta["tokenizer_sha256"] == tok.fingerprint()
+
+
+def test_stage3_trains_each_report_on_its_own_state(tmp_path=None):
+    """Regression: advisor SFT must condition each report on the state
+    it was generated from. The earlier loop fed the env's CURRENT state
+    for every example, decoupling each input from its target."""
+    from training.pipeline import stage3_advisor
+    from aean.tokenizer import ByteBPE
+    torch.manual_seed(0)
+    m = AEANModel(aean_tiny())
+    s1 = torch.zeros(1, 1, 19)
+    s2 = torch.ones(1, 1, 19)
+    tok = ByteBPE()          # byte-level: reports stay >= 5 tokens
+    seen = []
+    orig = m.forward
+    def spy(ids, *a, **k):
+        seen.append(k.get("state"))
+        return orig(ids, *a, **k)
+    m.forward = spy
+    # Every training target has an explicit synthetic fixture review.
+    import tempfile
+    from pathlib import Path
+    from test_training_controls import reviewed_records,record
+    examples=[dict(record('alpha'),state=[0.]*19,report='alpha report'),
+              dict(record('beta'),state=[1.]*19,report='beta report')]
+    manifest,_=reviewed_records(Path(tempfile.mkdtemp()),examples,'advisor')
+    try:
+        stage3_advisor(m, pairs=[(s1, "alpha report"),
+                                 (s2, "beta report")], tokenizer=tok,corpus_manifest=manifest)
+    finally:
+        m.forward = orig
+    states = [s for s in seen if s is not None]
+    assert len(states) == 4                       # 2 pairs x 2 passes
+    for got, want in zip(states, [s1, s2, s1, s2]):
+        assert torch.equal(got, want)
+    # the state must reach the report tokens (prefill conditioning) --
+    # not sit after them where causal attention cannot see it
+    ids = torch.tensor([tok.encode("gamma report")], dtype=torch.long)
+    m.eval()
+    with torch.no_grad():
+        c1, c2 = m.new_cache(1), m.new_cache(1)
+        m(torch.zeros(1, 1, dtype=torch.long), state=s1, cache=c1,
+          use_cache=True)
+        l1 = m(ids[:, :-1], cache=c1, use_cache=True)["logits"]
+        m(torch.zeros(1, 1, dtype=torch.long), state=s2, cache=c2,
+          use_cache=True)
+        l2 = m(ids[:, :-1], cache=c2, use_cache=True)["logits"]
+    assert not torch.allclose(l1, l2)
+
+
+def test_checkpoint_is_weights_only_safe_and_bundles_tokenizer():
+    """New checkpoints must be plain tensors + config primitives: no
+    pickled AEANConfig object (weights_only=True is the trust boundary),
+    and the tokenizer travels inside meta so token ids keep their
+    meaning across processes."""
+    import os, tempfile
+    from training.pipeline import (save_ckpt, load_ckpt,
+                                   tokenizer_from_meta)
+    from aean.tokenizer import ByteBPE
+    from aean.weights import trusted_torch_load
+    torch.manual_seed(0)
+    m = AEANModel(aean_tiny())
+    tok = ByteBPE()
+    tok.train(["runway is cash divided by burn"], target_vocab=270)
+    path = os.path.join(tempfile.mkdtemp(), "s0.pt")
+    save_ckpt(m, m.cfg, path, meta={"stage": 0}, tokenizer=tok)
+    d = trusted_torch_load(path)                 # no allowlist needed
+    assert isinstance(d["cfg"], dict)            # primitives, not a
+    assert not hasattr(d["cfg"], "parameters")   # pickled object
+    m2, meta = load_ckpt(path)
+    tok2 = tokenizer_from_meta(meta)
+    assert tok2.vocab_size == tok.vocab_size
+    text = "runway is cash"
+    assert tok2.encode(text) == tok.encode(text)
+    assert tok2.decode(tok2.encode(text)) == text
+
+
+def test_load_any_checkpoint_accepts_both_layouts():
+    """weights-format (state/cfg) and pipeline-format (model/cfg) files
+    must both load through the same door."""
+    import os, tempfile
+    from aean.weights import save_checkpoint
+    from training.pipeline import save_ckpt, load_any_checkpoint
+    torch.manual_seed(0)
+    m = AEANModel(aean_tiny())
+    root = tempfile.mkdtemp()
+    p_w = save_checkpoint(m, os.path.join(root, "w.pt"), {"kind": "w"})
+    p_p = save_ckpt(m, m.cfg, os.path.join(root, "p.pt"),
+                    meta={"kind": "p"})
+    mw, meta_w = load_any_checkpoint(p_w)
+    mp, meta_p = load_any_checkpoint(p_p)
+    assert meta_w["kind"] == "w" and meta_p["kind"] == "p"
+    assert torch.equal(mw.state_dict()["embed.weight"],
+                       mp.state_dict()["embed.weight"])
 
 
 def test_escalation_http_live():

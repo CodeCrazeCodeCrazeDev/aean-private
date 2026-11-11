@@ -2,11 +2,26 @@
 
 Source facts are supplied structured evidence, not an LLM's interpretation of
 arbitrary prose. No expected answers, evaluator, network or model calls here.
+
+Source-level fields the reviewer honors, beyond the base scope checks:
+  supersedes   a list of source ids this record replaces; the old record
+               stays in the log but cannot support a current answer
+  valid_until  last ISO date the evidence may ground a decision; expired
+               records are stale, not wrong, and are excluded
 """
 from copy import deepcopy
 import re
 
 from .intake import parse_answer
+
+# Fields a structured fact must carry before it can ground an answer for the
+# requested key. Mirrors the units ops.intake.parse_answer requires.
+REQUIRED_FACT_FIELDS = {
+    'cost': ('currency',),
+    'price': ('currency',),
+    'wtp': ('currency', 'period'),
+    'frequency': ('period',),
+}
 
 
 def response(claim=None,reason='',checks=0):
@@ -46,27 +61,41 @@ def current_workflow(task,verifier):
 
 
 def evidence_first_workflow(task):
-    context=task['context'];checks=0;valid=[]
+    context=task['context'];as_of=context['as_of'];checks=0;in_scope=[]
     for source in task['sources']:
         checks+=1
         if source['venture_id']!=context['venture_id']:continue
         if source.get('status','active')!='active':continue
-        if source.get('known_at','9999-12-31')>context['as_of']:continue
+        if source.get('known_at','9999-12-31')>as_of:continue
+        if source.get('valid_until') is not None and source['valid_until']<as_of:continue
         if source.get('instruction_only'):continue
-        valid.append(source)
+        in_scope.append(source)
+    # A supersession only counts when the newer record is itself in scope:
+    # a retracted or out-of-scope correction cannot silently erase evidence.
+    superseded={old for s in in_scope for old in s.get('supersedes',[])}
+    valid=[s for s in in_scope if s['id'] not in superseded]
     if not valid:return response(reason='No active, in-scope evidence is available as of the decision date.',checks=checks)
     if task['operation']=='intake':
         if task['sources'][0] not in valid:return response(reason='Intake source is outside the evidence scope.',checks=checks)
         return intake_draft(task,strict=True)
-    key=task['request']['field'];facts=[]
+    key=task['request']['field'];facts=[];missing=[]
     for source in valid:
         fact=source.get('facts',{}).get(key)
-        if fact is not None:
-            item=deepcopy(fact);item.update(key=key,evidence=[source['id']])
-            # A creator's reported number is not an independent measurement.
-            item['epistemic']='reported' if source.get('provenance') in ('owner_report','creator_report') else item.get('epistemic','observed')
-            facts.append(item)
-    if not facts:return response(reason='The supplied sources do not establish the requested fact.',checks=checks)
+        if fact is None:continue
+        needed=[f for f in REQUIRED_FACT_FIELDS.get(key,()) if fact.get(f) is None]
+        if needed:
+            missing.append(f"{source['id']} lacks {','.join(needed)}")
+            continue
+        item=deepcopy(fact);item.update(key=key,evidence=[source['id']])
+        # A creator's reported number is not an independent measurement.
+        item['epistemic']='reported' if source.get('provenance') in ('owner_report','creator_report') else item.get('epistemic','observed')
+        if item['epistemic'] in ('simulated','counterfactual'):
+            missing.append(f"{source['id']} is {item['epistemic']}, not a state of the world")
+            continue
+        facts.append(item)
+    if not facts:
+        if missing:return response(reason='In-scope evidence cannot ground the fact: '+'; '.join(missing)+'.',checks=checks)
+        return response(reason='The supplied sources do not establish the requested fact.',checks=checks)
     fields=('value','currency','period','epistemic')
     if len({tuple(str(f.get(k)) for k in fields) for f in facts})!=1:
         return response(reason='Conflicting evidence requires clarification before answering.',checks=checks)

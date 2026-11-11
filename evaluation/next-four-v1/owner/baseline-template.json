@@ -1,0 +1,11 @@
+{
+  "phase": "baseline",
+  "observed_at": null,
+  "source": null,
+  "missed_calls": null,
+  "callbacks": null,
+  "bookings": null,
+  "effort_minutes": null,
+  "new_spending": 0,
+  "currency": "KES"
+}

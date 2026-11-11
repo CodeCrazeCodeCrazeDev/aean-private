@@ -9,3 +9,26 @@ __pycache__/
 node_modules/
 data/ops-*.db
 data/sensing-*/
+
+# --- megaplan Phase-0 additions ---
+# secrets / env — never commit
+.env
+.env.*
+*.pem
+*.key
+# operational state & private data (PII lives here)
+data/private/
+*.db
+*.sqlite
+*.sqlite3
+# generated site + mail artifacts
+site/
+*.eml
+outbox/
+inbox/
+# junk, logs, scratch
+nul
+.tmp/
+*.log
+traces.jsonl
+cockpit_session*

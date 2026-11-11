@@ -91,6 +91,130 @@ def collect_pairs_mixed(n_episodes: int, seed: int = 0,
     return pairs
 
 
+def _cf_rollout(env, snap, a, p, depth, follow_fn, gamma: float = 0.95):
+    """One counterfactual branch: restore the pre-decision snapshot,
+    take (a, p), then follow `follow_fn` for depth-1 more steps.
+    Returns (discounted branch return, first-step reward, done_first).
+    Both branches restore the SAME snapshot -> identical noise stream
+    -> the return difference is a paired multi-step ordering label."""
+    env.restore(snap)
+    _, r1, done, info = env.step(a, list(p))
+    total, disc = r1, gamma
+    for _ in range(depth - 1):
+        if done:
+            break
+        na, np_ = follow_fn(env)
+        _, r, done, info = env.step(na, list(np_))
+        total += disc * r
+        disc *= gamma
+    return total, r1, done
+
+
+def collect_cf_pairs(n_episodes: int, seed: int = 0, horizon: int = 36,
+                     explore_frac: float = 0.5,
+                     cfg: EconomyConfig | None = None,
+                     policy_fn=None, obs_fn=None, n_alt: int = 2,
+                     alt_grid=None, cf_depth: int = 1,
+                     follow_fn=None) -> tuple:
+    """Counterfactual supervision pairs: at each state, realize the
+    behavior action AND n_alt alternatives from the SAME snapshot --
+    giving (obs, a1,p1,r1, a2,p2,r2, d_ret) tuples where the realized
+    reward/return difference is a paired ordering label. This is the
+    label the decision audit found missing: the reward head cannot
+    order spend-vs-defensive actions because single-branch pairs never
+    show what the road-not-taken paid.
+
+    cf_depth > 1 rolls BOTH branches `cf_depth` months under follow_fn
+    (default: rules_policy) -- the multi-step label that catches
+    reward-myopic actions (e.g. PRICE+10%/month spam) that look fine
+    at 1 step. cf_depth=1 reduces to the 1-step label (d_ret = r2-r1).
+
+    Returns (pairs, cf): `pairs` are the standard single-step tuples
+    for the existing losses; `cf` tuples add the counterfactual arm.
+    Alternatives are drawn from `alt_grid` (default action_grid(env))
+    excluding the taken action+param combination."""
+    if follow_fn is None:
+        from eval.baselines import rules_policy
+        follow_fn = rules_policy
+    rng = random.Random(seed)
+    base = cfg or EconomyConfig(horizon_months=horizon)
+    env = EconomyEnv(EconomyConfig(**{**vars(base), "seed": seed}))
+    pairs, cf = [], []
+    for _ in range(n_episodes):
+        env.reset(axes=sample_axes(rng))
+        for _ in range(horizon):
+            obs_t = env.obs_tokens() if obs_fn is None else obs_fn(env)
+            snap = env.snapshot()
+            trlen = len(env.trace)
+            if rng.random() < explore_frac:
+                a1 = rng.randint(0, 9)
+                p1 = [rng.random() * 0.8] * 4
+            else:
+                a1, p1 = (scripted_founder(env.state, rng)
+                          if policy_fn is None else policy_fn(env))
+            grid = [c for c in (alt_grid or action_grid(env))
+                    if not (c[0] == a1
+                            and abs(c[1][0] - p1[0]) < 0.05)]
+            alts = rng.sample(grid, min(n_alt, len(grid)))
+            ret1, r1, _ = _cf_rollout(env, snap, a1, p1, cf_depth,
+                                      follow_fn)
+            for a2, p2 in alts:
+                ret2, r2, _ = _cf_rollout(env, snap, a2, p2, cf_depth,
+                                          follow_fn)
+                cf.append((obs_t, a1, p1, r1, a2, p2, r2,
+                           ret2 - ret1))
+            env.restore(snap)
+            del env.trace[trlen:]
+            _, r1b, done, _ = env.step(a1, list(p1))
+            nxt1 = (env.obs_tokens() if obs_fn is None else obs_fn(env))
+            pairs.append((obs_t, a1, p1, r1, done, nxt1))
+            if done:
+                break
+    return pairs, cf
+
+
+def collect_price_focus_cf(n_episodes: int, seed: int = 0,
+                           horizon: int = 36,
+                           cfg: EconomyConfig | None = None,
+                           cf_depth: int = 12,
+                           harm_action=(0, [0.6] * 4),
+                           follow_fn=None) -> list:
+    """Harm-state-restricted counterfactual pairs: at every step, pair
+    the diagnosed harm arm (action=harm_action, default PRICE p0=0.6)
+    against follow_fn's choice at the SAME snapshot, rolled cf_depth
+    months. Generic cf collection undersamples exactly the (state,
+    PRICE-spam) cells the decision audit named -- this collector puts
+    the harm arm on every pair so the ordering loss sees it densely."""
+    if follow_fn is None:
+        from eval.baselines import rules_policy
+        follow_fn = rules_policy
+    rng = random.Random(seed)
+    base = cfg or EconomyConfig(horizon_months=horizon)
+    env = EconomyEnv(EconomyConfig(**{**vars(base), "seed": seed}))
+    cf = []
+    a1, p1 = harm_action
+    for _ in range(n_episodes):
+        env.reset(axes=sample_axes(rng))
+        for _ in range(horizon):
+            obs_t = env.obs_tokens()
+            snap = env.snapshot()
+            trlen = len(env.trace)
+            a2, p2 = follow_fn(env)
+            ret1, r1, _ = _cf_rollout(env, snap, a1, list(p1),
+                                      cf_depth, follow_fn)
+            ret2, r2, _ = _cf_rollout(env, snap, a2, list(p2),
+                                      cf_depth, follow_fn)
+            if a2 != a1 or abs(p2[0] - p1[0]) > 0.05:
+                cf.append((obs_t, a1, list(p1), r1, a2, p2, r2,
+                           ret2 - ret1))
+            env.restore(snap)
+            del env.trace[trlen:]
+            _, _, done, _ = env.step(a2, list(p2))
+            if done:
+                break
+    return cf
+
+
 def collect_segments(n_episodes: int, seed: int = 0, horizon: int = 36,
                      explore_frac: float = 0.5, policy_fn=None,
                      obs_fn=None) -> list:
@@ -134,6 +258,11 @@ def pairs_from_trajectories(path: str) -> list:
     missing is not zero. pretrain_wm masks the wm loss with them and
     skips value/reward on partially-observed pairs."""
     eps = load_trajectories(path)
+    return pairs_from_episode_records(eps)
+
+
+def pairs_from_episode_records(eps):
+    """Convert already-admitted episode snapshots without rereading source files."""
     pairs = []
     for ep in eps:
         steps = ep["steps"]
@@ -180,7 +309,10 @@ def _obs_to_tokens(obs: dict) -> tuple:
 def pretrain_wm(model, pairs: list, epochs: int = 3, batch: int = 64,
                 lr: float = 1e-3, gamma: float = 0.95,
                 device: str = "cpu", segments: list | None = None,
-                field_weights: list | None = None) -> dict:
+                field_weights: list | None = None,
+                align_weight: float = 0.0,
+                jepa_weight: float = 0.0, jepa_mode: str = "channel",
+                sigreg_weight: float = 0.0, before_update=None) -> dict:
     """World-model training, three objectives:
 
     1. 1-step CE on every next-state field. field_weights (e.g. from
@@ -206,23 +338,52 @@ def pretrain_wm(model, pairs: list, epochs: int = 3, batch: int = 64,
        bakeoff comparing it to rules measures the wrong thing. Note the
        target is the corpus policy (scripted + exploration) -- imitation,
        not an optimized policy.
+    8. Optional PRH alignment loss (align_weight > 0): pulls the batch's
+       decision-state similarity structure toward the ridge
+       featurization's via differentiable CKA -- the repr_alignment audit
+       measured the two spaces as largely unconverged (CKA ~0.25,
+       stitch residual ~0.85). This is the hypothesis that the forecast
+       gap is representational; measure, don't assume.
+    9. Optional JEPA loss (jepa_weight > 0), per the PRH-with-JEPAs
+       result: encoders trained on GOOD views -- two observations of
+       one underlying state -- converge to a shared representation.
+       This repo's good views are the tokenized obs and the typed
+       state-encoder channel ('channel' mode: predict the pooled state
+       embedding from the decision state) and adjacent world states
+       ('temporal' mode: predict the next obs's embedding). A
+       SIGReg-style isotropic-Gaussian penalty (sigreg_weight) keeps
+       the latent from collapsing -- the constant-embedding failure
+       mode.
 
     Masked pairs (8-tuples from pairs_from_trajectories): the wm loss is
     supervised only on OBSERVED target fields; fabricated placeholder
     fields never become targets, and partial pairs are excluded from
     reward/value/policy supervision entirely."""
     model.to(device).train()
-    opt = torch.optim.AdamW(model.parameters(), lr=lr)
+    jepa_pred = sigreg = None
+    if jepa_weight > 0:
+        from aean.jepa import JEPAPredictor, SIGReg
+        jepa_pred = JEPAPredictor(model.cfg.d_model).to(device)
+        sigreg = SIGReg(model.cfg.d_model).to(device) \
+            if sigreg_weight > 0 else None
+    opt = torch.optim.AdamW(
+        list(model.parameters())
+        + (list(jepa_pred.parameters()) if jepa_pred else []), lr=lr)
     rng = random.Random(0)
     K = len(model.wm_ensemble_heads)
     fw = (torch.tensor(field_weights, dtype=torch.float32, device=device)
           if field_weights is not None else None)
-    hist, vhist, rhist, uhist, phist = [], [], [], [], []
+    if align_weight > 0:
+        from aean.repr_align import linear_cka_torch
+        from belief.forecaster import featurize as _featurize
+    hist, vhist, rhist, uhist, phist, ahist, jhist = \
+        [], [], [], [], [], [], []
     field_ids = (torch.arange(N_STATE_FIELDS, device=device)
                  * BINS_PER_FIELD).unsqueeze(0)
     for ep in range(epochs):
         rng.shuffle(pairs)
-        tot, vtot, rtot, utot, ptot, cnt = 0.0, 0.0, 0.0, 0.0, 0.0, 0
+        tot, vtot, rtot, utot, ptot, atot, jtot, cnt = \
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
         for i in range(0, len(pairs), batch):
             chunk = pairs[i:i + batch]
             B = len(chunk)
@@ -290,16 +451,44 @@ def pretrain_wm(model, pairs: list, epochs: int = 3, batch: int = 64,
                     1, acts[complete].view(-1, 1, 1).expand(-1, 1, 4)
                     ).squeeze(1)
                 l_pol = l_pol + F.mse_loss(ap_pred, prm[complete])
+            l_align = torch.zeros((), device=device)
+            if align_weight > 0:
+                fx = torch.tensor(
+                    _featurize([c[:6] for c in chunk])[0],
+                    dtype=torch.float32, device=device)
+                l_align = 1.0 - linear_cka_torch(
+                    out["last_hidden"], fx)
+            l_jepa = torch.zeros((), device=device)
+            if jepa_weight > 0:
+                if jepa_mode == "channel":
+                    from aean.jepa import state_channel_embedding
+                    obs = torch.cat([c[0] for c in chunk]).to(device)
+                    with torch.no_grad():
+                        target = state_channel_embedding(
+                            model, obs, field_ids, BINS_PER_FIELD)
+                else:                                   # temporal
+                    with torch.no_grad():
+                        target = model.backbone(tgt)[:, -1]
+                l_jepa = F.mse_loss(
+                    jepa_pred(out["last_hidden"]), target)
+                if sigreg is not None:
+                    l_jepa = l_jepa + sigreg_weight * sigreg(
+                        out["last_hidden"])
             loss = l_wm + l_val + l_rew + l_unc + l_pol + (
                 l_ens / max(K, 1) if isinstance(l_ens, torch.Tensor)
-                else 0.0)
-            opt.zero_grad(); loss.backward(); opt.step()
+                else 0.0) + align_weight * l_align \
+                + jepa_weight * l_jepa
+            opt.zero_grad(); loss.backward()
+            if before_update is not None:before_update()
+            opt.step()
             tot += l_wm.item(); vtot += l_val.item()
             rtot += l_rew.item(); utot += l_unc.item()
-            ptot += l_pol.item(); cnt += 1
+            ptot += l_pol.item(); atot += l_align.item()
+            jtot += l_jepa.item(); cnt += 1
         hist.append(tot / cnt); vhist.append(vtot / cnt)
         rhist.append(rtot / cnt); uhist.append(utot / cnt)
-        phist.append(ptot / cnt)
+        phist.append(ptot / cnt); ahist.append(atot / cnt)
+        jhist.append(jtot / cnt)
 
     # ---- multi-step consistency pass: unroll through own predictions ----
     unroll_loss = None
@@ -332,7 +521,56 @@ def pretrain_wm(model, pairs: list, epochs: int = 3, batch: int = 64,
     return {"wm_loss_history": hist, "value_loss_history": vhist,
             "reward_loss_history": rhist, "unc_loss_history": uhist,
             "policy_loss_history": phist,
+            "align_loss_history": ahist if align_weight > 0 else None,
+            "jepa_loss_history": jhist if jepa_weight > 0 else None,
+            "jepa_predictor": jepa_pred,
             "unrolled_2step_loss": unroll_loss}
+
+
+def wm_head_warmstart(model, pairs: list, lam: float = 1.0,
+                      batch: int = 64) -> dict:
+    """Warm-start wm_head from the closed-form ridge probe on the
+    model's own hidden states.
+
+    The probe audit (scripts/forecast_baselines.py 'probe' row and
+    scripts/head_fix_experiment.py) measured a ridge readout FROM the
+    backbone decision state beating the gradient-trained head in every
+    regime -- the head under-exploits the representation. This copies
+    the probe's solution into wm_head: free (zero gradient steps),
+    deterministic, and by construction no worse than the probe it
+    replicates. Returns the probe's fit diagnostics."""
+    import torch.nn.functional as Fn
+    from belief.forecaster import featurize as _featurize
+    from aean.repr_align import probe_predict
+    model.eval()
+    H = []
+    with torch.no_grad():
+        for i in range(0, len(pairs), batch):
+            ch = pairs[i:i + batch]
+            inp = torch.cat([with_action(c[0], c[1], c[2])
+                             for c in ch])
+            H.append(model.backbone(inp)[:, -1])
+    H = torch.cat(H)
+    _, _, Y = _featurize(pairs)
+    Yt = torch.as_tensor(Y, dtype=torch.long)
+    Xb = torch.cat([H, torch.ones(len(H), 1)], 1).double()
+    A = Xb.T @ Xb + lam * torch.eye(Xb.shape[1], dtype=torch.float64)
+    pinv = torch.linalg.solve(A, Xb.T)
+    with torch.no_grad():
+        for f in range(N_STATE_FIELDS):
+            W = pinv @ Fn.one_hot(
+                Yt[:, f], BINS_PER_FIELD).double()
+            model.wm_head.weight[
+                f * BINS_PER_FIELD:(f + 1) * BINS_PER_FIELD] = \
+                W[:-1].T.float()
+            model.wm_head.bias[
+                f * BINS_PER_FIELD:(f + 1) * BINS_PER_FIELD] = \
+                W[-1].float()
+    train_acc = float((torch.as_tensor(
+        probe_predict(H.numpy(), Ytr := Y, H.numpy()) == Ytr)
+        .float().mean()))
+    return {"n_pairs": len(pairs), "train_bin_acc": train_acc,
+            "basis": "simulated", "ground_truth": False}
 
 
 def weights_from_error_engine(engine) -> list:

@@ -72,6 +72,18 @@ RELS = ["caused", "contradicts", "depends_on", "derived_from",
 ACCESS = ["public", "internal", "private", "sensitive",
           "system-critical"]
 BELIEVABLE = {"supported", "replicated", "validated", "observed"}
+# Consolidation can never raise a claim's epistemic status above its
+# weakest source: a cluster of guesses stays a guess. Ordered weakest
+# -> strongest for floor propagation; statuses that require_current()
+# already rejects (-1) can never win a floor.
+EPISTEMIC_FLOOR = {"missing": -1, "contradicted": -1, "deprecated": -1,
+                   "rejected": -1, "counterfactual": 0, "proxy": 1,
+                   "hypothesized": 2, "inferred": 3, "reported": 4,
+                   "observed": 5, "supported": 6, "replicated": 7,
+                   "validated": 8}
+# A consolidation is at most an INFERENCE — generalizing N episodes,
+# however strong, does not itself validate the generalization.
+CONSOLIDATION_CEILING = "inferred"
 
 
 class MemorySystem:
@@ -500,10 +512,18 @@ class MemorySystem:
         self.require_current(episode_ids)
         access = max((r['access_class'] for r in sources), key=ACCESS.index)
         expiries = [r['valid_until'] for r in sources if r['valid_until'] is not None]
+        floor = min(EPISTEMIC_FLOOR[r['epistemic']] for r in sources)
+        if floor < 0:
+            raise PermissionError('dead epistemic status cannot ground a consolidation')
+        ceiling = EPISTEMIC_FLOOR[CONSOLIDATION_CEILING]
+        epistemic = next(e for e, s in EPISTEMIC_FLOOR.items()
+                         if s == min(floor, ceiling))
+        confidence = min(r['confidence'] for r in sources)
         target = MemorySystem(self.op, sources[0]['venture_id'])
         mem = target.admit(semantic_claim, mclass="semantic", access_class=access,
                          valid_until=min(expiries) if expiries else None,
-                         importance=0.8, epistemic="inferred",
+                         importance=0.8, epistemic=epistemic,
+                         confidence=confidence,
                          provenance="consolidation")
         if not mem["stored"]:
             return -1
@@ -517,6 +537,59 @@ class MemorySystem:
              time.time()))
         self.op.db.commit()
         return sid
+
+    # ---------------- consolidation fidelity ----------------
+    _FIDELITY_STOP = frozenset(
+        "with that this from were have been they their into under "
+        "when what said also each them then than some over such "
+        "will would could about there where which while".split())
+
+    @classmethod
+    def _sig_tokens(cls, text: str) -> set:
+        return {t for t in (w.strip(",.:;!?()[]{}\"'")
+                            for w in text.lower().split())
+                if len(t) >= 4 and t not in cls._FIDELITY_STOP}
+
+    def consolidation_fidelity(self, *, clearance='internal') -> list[dict]:
+        """Replay check: does the semantic memory still carry the
+        content of every episode it generalizes? Mechanical token
+        overlap, not a judge — each source episode must share at
+        least one significant token with the claim it was compressed
+        into. A failed check means the compression lost the episode:
+        sources stay, the semantic memory is flagged, never deleted
+        here."""
+        visible = {r['id'] for r in self._visible_rows(clearance)}
+        out = []
+        for c in self.op.db.execute(
+                'SELECT id,episode_ids,semantic_id FROM consolidations'):
+            if c['semantic_id'] not in visible:
+                continue
+            sem = self._owned_memory(c['semantic_id'])
+            claim_toks = self._sig_tokens(sem['content'])
+            episodes = json.loads(c['episode_ids'])
+            overlaps, missing = [], []
+            for eid in episodes:
+                ep = self.op.db.execute(
+                    'SELECT content FROM memories WHERE id=?',
+                    (eid,)).fetchone()
+                if ep is None:
+                    missing.append(eid)
+                    continue
+                shared = len(self._sig_tokens(ep['content']) & claim_toks)
+                overlaps.append(shared / max(len(self._sig_tokens(
+                    ep['content'])), 1) if shared else 0.0)
+            out.append({
+                'consolidation_id': c['id'],
+                'semantic_id': c['semantic_id'],
+                'epistemic': sem['epistemic'],
+                'n_episodes': len(episodes),
+                'missing_sources': missing,
+                'min_token_overlap': round(min(overlaps), 3)
+                if overlaps else 0.0,
+                'mean_token_overlap': round(
+                    sum(overlaps) / len(overlaps), 3) if overlaps else 0.0,
+                'ok': not missing and all(o > 0 for o in overlaps)})
+        return out
 
     # ---------------- decay + integrity ----------------
     def decay_report(self, *, clearance='internal') -> list[dict]:

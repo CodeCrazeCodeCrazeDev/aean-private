@@ -139,7 +139,7 @@ class KimiK3Backbone(nn.Module):
         if input_ids.ndim!=2 or not input_ids.shape[0] or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
         if input_ids.shape[1]>self.cfg.max_seq_len:raise ValueError('input exceeds configured context bound')
-        if cache is not None and (state is not None or media is not None):
+        if cache is not None and cache.pos>0 and (state is not None or media is not None):
             raise ValueError('state/media are consumed during prefill, not incremental steps')
         x=self.embed(input_ids)
         if state is not None:

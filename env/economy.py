@@ -43,8 +43,16 @@ def with_action(obs: torch.Tensor, action_idx: int,
     sequence so the world model's next-state prediction is conditioned on
     the *full* action -- not just its type. Two PRICE actions at different
     magnitudes must produce different world-model input, or the model
-    literally cannot price them."""
+    literally cannot price them.
+
+    Continuous-input variant (float obs, e.g. RankerCont): the action is
+    appended as a normalized scalar plus the raw params -- the same
+    conditioning information, in the feature dtype the model consumes."""
     p = (list(params or []) + [0.0] * 4)[:4]
+    if obs.dtype != torch.long:
+        app = torch.tensor([[action_idx / 10.0] + p] * obs.shape[0],
+                           dtype=obs.dtype, device=obs.device)
+        return torch.cat([obs, app], dim=1)
     toks = [ACTION_TOKEN_BASE + action_idx]
     toks += [PARAM_TOKEN_BASE + slot * BINS_PER_FIELD +
              min(BINS_PER_FIELD - 1, max(0, int(v * BINS_PER_FIELD)))
@@ -74,6 +82,14 @@ class EconomyConfig:
     tom_competitors: int = 0           # >0: this many rivals model the founder
                                        # (CitySim-style micro agents) instead
                                        # of the aggregate share function
+    settle_delay_months: int = 0       # >0: billed revenue enters a receivables
+                                       # pipeline and reaches cash D months
+                                       # later. Hidden mechanism: NOT in the
+                                       # 19-field obs schema (AWI probe).
+    price_latency_months: int = 0      # >0: commanded price (obs field) takes
+                                       # effect L months late; market responds
+                                       # to effective price. Hidden — second
+                                       # mechanism family, no cash identity.
 
 
 @dataclass
@@ -93,6 +109,8 @@ class CompanyState:
     month: int = 0
     price: float = 1.0
     equity: float = 1.0
+    eff_price: float = 1.0     # market-visible price (lags commanded when
+                               # price_latency_months>0); NOT in obs schema
 
 
 @dataclass
@@ -123,6 +141,10 @@ class EconomyEnv:
         self.competitors = self._build_competitors()
         self.customers = [0.0] * len(self.segments)
         self.pending = []           # delayed effects: [(apply_month, key, mag)]
+        self._recv = []             # receivables pipeline (settle_delay>0):
+                                    # [(cash_month, amount)] hidden from obs
+        self.state.eff_price = self.state.price  # market-visible price
+        self._price_pending = []    # commanded->effective queue (latency>0)
         self.marketing = 0.0
         self.population = (CitizenPopulation(self.spec, self.rng,
                                              self.cfg.citizen_population)
@@ -225,8 +247,13 @@ class EconomyEnv:
     def _apply_action(self, a: int, p: list, info: dict):
         s = self.state
         delay = self.spec.feedback_delay
-        if a == 0:                                        # PRICE (immediate)
+        if a == 0:                                        # PRICE
             s.price = min(50.0, max(0.1, s.price * (0.5 + p[0])))
+            if self.cfg.price_latency_months > 0:
+                self._price_pending.append(
+                    (s.month + self.cfg.price_latency_months, s.price))
+            else:
+                s.eff_price = s.price
         elif a == 1:                                      # BUILD (delayed)
             spend = s.cash * p[0]
             s.cash -= spend
@@ -298,7 +325,7 @@ class EconomyEnv:
             self._shocked = True
 
     def _step_competitors(self):
-        leader_price = self.state.price
+        leader_price = self.state.eff_price
         for c in self.competitors:
             f, agent = c["firm"], c["agent"]
             obs = {"price": f.price, "quality": f.quality, "share": f.share,
@@ -313,6 +340,15 @@ class EconomyEnv:
             elif act == C_SPEND:
                 f.spend += 0.05
 
+    def _apply_price_queue(self):
+        """Settle due commanded prices into the market-visible price."""
+        s = self.state
+        for m, pr in self._price_pending:
+            if m <= s.month:
+                s.eff_price = pr
+        self._price_pending = [(m, pr) for m, pr in self._price_pending
+                               if m > s.month]
+
     def _clear_market(self):
         """Allocate segment demand. Two substrates:
 
@@ -322,6 +358,7 @@ class EconomyEnv:
           personality/needs/memory/goals decisions -- inspectable micro
           events feed the trace. Synthetic demand, not measurement."""
         s = self.state
+        self._apply_price_queue()
         growth = self.spec.base_growth + REGIME_GROWTH[self.regime]
         installed = sum(self.customers)
         net_bonus = (1 + installed) ** self.spec.network_gamma
@@ -346,11 +383,11 @@ class EconomyEnv:
                 cap = max(res["seg_weight"][i], 1e-6)
                 self.customers[i] = (cc["subscribed"] / cap
                                      * self.segments[i].size)
-            s.revenue = sum(self.customers) * s.price
+            s.revenue = sum(self.customers) * s.eff_price
             s.churn = min(1.0, sum(cc["churned"] for cc in res["counts"])
                           / max(res["active"], 1))
             s.burn = self._burn()
-            s.cash += s.revenue - s.burn
+            self._credit_cash()
             s.product_quality = max(0.0, s.product_quality
                                     - s.tech_debt * 0.01)
             self._whale_loss = any(e["event"] == "churn" and
@@ -364,7 +401,7 @@ class EconomyEnv:
         for i, seg in enumerate(self.segments):
             seg.demand_shock = 1 + growth
             # founder's attractiveness
-            f_score = (math.exp(-seg.price_sensitivity * (s.price - 1))
+            f_score = (math.exp(-seg.price_sensitivity * (s.eff_price - 1))
                        * (0.3 + 0.7 * s.product_quality * s.team_quality)
                        * (0.5 + 0.5 * s.reputation) * net_bonus * channel)
             # competitors compete for the same pool
@@ -388,15 +425,32 @@ class EconomyEnv:
                     whale_loss = True
             self.customers[i] = max(0.0, self.customers[i] - churned + acquired)
             new_customers += acquired
-            total_rev += self.customers[i] * s.price
+            total_rev += self.customers[i] * s.eff_price
             seg.churn_obs = churned / max(self.customers[i] + churned, 1e-6)
 
         self._whale_loss = whale_loss
         s.revenue = total_rev
         s.churn = sum(seg.churn_obs for seg in self.segments) / len(self.segments)
         s.burn = self._burn()
-        s.cash += s.revenue - s.burn
+        self._credit_cash()
         s.product_quality = max(0.0, s.product_quality - s.tech_debt * 0.01)
+
+    def _credit_cash(self):
+        """Post this month's revenue to cash.
+
+        settle_delay_months == 0: instant settlement (legacy path).
+        >0: revenue is billed now but settles D months later through the
+        receivables pipeline. The firm observes billed revenue and ledger
+        cash; the pipeline itself is the hidden mechanism."""
+        s = self.state
+        if self.cfg.settle_delay_months <= 0:
+            s.cash += s.revenue - s.burn
+            return
+        self._recv.append((s.month + self.cfg.settle_delay_months,
+                           s.revenue))
+        due = sum(a for m, a in self._recv if m <= s.month)
+        self._recv = [(m, a) for m, a in self._recv if m > s.month]
+        s.cash += due - s.burn
 
     def _burn(self) -> float:
         s = self.state
@@ -515,6 +569,8 @@ class EconomyEnv:
             "competitors": copy.deepcopy(self.competitors),
             "customers": list(self.customers),
             "pending": copy.deepcopy(self.pending),
+            "receivables": copy.deepcopy(self._recv),
+            "price_pending": copy.deepcopy(self._price_pending),
             "marketing": self.marketing,
             "rng": self.rng.getstate(),
             "trajectory": copy.deepcopy(self.trajectory),
@@ -530,6 +586,8 @@ class EconomyEnv:
         self.competitors = copy.deepcopy(snap["competitors"])
         self.customers = list(snap["customers"])
         self.pending = copy.deepcopy(snap["pending"])
+        self._recv = copy.deepcopy(snap.get("receivables", []))
+        self._price_pending = copy.deepcopy(snap.get("price_pending", []))
         self.marketing = snap["marketing"]
         self.rng.setstate(snap["rng"])
         self.trajectory = copy.deepcopy(snap["trajectory"])
@@ -557,5 +615,8 @@ class EconomyEnv:
             "hidden": {"market_size": self.spec.market_size,
                        "price_sensitivity": self.spec.price_sensitivity,
                        "competitor_strength": self.spec.competitor_strength,
-                       "base_growth": self.spec.base_growth},
+                       "base_growth": self.spec.base_growth,
+                       "settle_delay": self.cfg.settle_delay_months,
+                       "receivables": sum(a for _, a in self._recv),
+                       "price_latency": self.cfg.price_latency_months},
         }

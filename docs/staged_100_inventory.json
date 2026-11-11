@@ -1,0 +1,1340 @@
+[
+  {
+    "number": 1,
+    "id": "u1",
+    "stage": 1,
+    "requirement": "★ Unknown-value handling: distinguish missing information from an observed zero.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/intake.py",
+      "ops/fact_extractor.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Missing, refusal and zero stay distinct in typed answers; downstream score defaults are not measurements.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 2,
+    "id": "u2",
+    "stage": 1,
+    "requirement": "Currency-aware parsing: preserve KES 1,200 without silently changing its meaning.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/intake.py",
+      "ops/fact_extractor.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 3,
+    "id": "u3",
+    "stage": 1,
+    "requirement": "Period-aware quantities: distinguish daily, weekly, monthly and annual figures.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/intake.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 4,
+    "id": "u4",
+    "stage": 1,
+    "requirement": "Correction tracking: recognize when a new answer replaces an earlier answer.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/intake.py",
+      "ops/fact_extractor.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Inline corrections replace value and period/currency; original utterance is retained.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 5,
+    "id": "u5",
+    "stage": 1,
+    "requirement": "Ambiguity detection: ask one focused question when different interpretations change the decision.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 6,
+    "id": "u6",
+    "stage": 1,
+    "requirement": "Date resolution: interpret “last Friday” using the recorded date and timezone.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 7,
+    "id": "u7",
+    "stage": 1,
+    "requirement": "Entity matching: distinguish owners, customers, businesses and similarly named products.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Unicode normalization and collision detection; no general entity resolution or cross-language aliases.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 8,
+    "id": "u8",
+    "stage": 1,
+    "requirement": "Table understanding: preserve relationships between headings, rows, values and footnotes.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "One contiguous Markdown table, escaped pipes, headers and footnotes; unsupported layouts need review.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 9,
+    "id": "u9",
+    "stage": 1,
+    "requirement": "Multilingual input evaluation: test English, Kiswahili and mixed-language business descriptions.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/input_understanding.py",
+      "tests/test_staged_inputs.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Five synthetic language fixtures; vocabulary flagging is not translation or validated fluency.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 10,
+    "id": "u10",
+    "stage": 1,
+    "requirement": "Input confidence: flag uncertain extraction before it becomes a supposed fact.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/fact_extractor.py"
+    ],
+    "regression_file": "tests/test_staged_inputs.py",
+    "scope": "Rule confidence labels, not calibrated probabilities of extraction correctness.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 11,
+    "id": "e11",
+    "stage": 2,
+    "requirement": "Claim-level evidence links: connect each factual claim to its supporting passage.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Passage overlap creates a review link, never evidence of truth.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 12,
+    "id": "e12",
+    "stage": 2,
+    "requirement": "Original-source tracing: identify when several websites repeat one source.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Original-source assertions need operator checking; arbitrary provenance chains are not automatically resolved.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 13,
+    "id": "e13",
+    "stage": 2,
+    "requirement": "Source independence checks: avoid treating copied reports as separate confirmations.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Source overlap is detectable; hidden dependence can remain unknown.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 14,
+    "id": "e14",
+    "stage": 2,
+    "requirement": "Counterevidence search: deliberately investigate what would undermine a recommendation.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Counterevidence query/attack paths exist; complete search coverage is not established.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 15,
+    "id": "e15",
+    "stage": 2,
+    "requirement": "Failed-search records: preserve what was searched and what was not found.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/web_research.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 16,
+    "id": "e16",
+    "stage": 2,
+    "requirement": "★ Evidence-support verification: check whether cited material actually supports the claim.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/knowledge_ops.py",
+      "ops/evidence_review.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Exact statements establish attribution only; semantic paraphrases and causal claims require review. Structured typed facts have separate checks.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 17,
+    "id": "e17",
+    "stage": 2,
+    "requirement": "Evidence freshness rules: expire information according to how quickly it changes.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/evidence_guard.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 18,
+    "id": "e18",
+    "stage": 2,
+    "requirement": "Coverage maps: show which important questions remain unanswered.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 19,
+    "id": "e19",
+    "stage": 2,
+    "requirement": "Research stopping rules: stop searching when another search is unlikely to change the decision.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/knowledge_ops.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "No-new-support heuristic alone is not a measured value-of-information stopping policy.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 20,
+    "id": "e20",
+    "stage": 2,
+    "requirement": "Reproducible research records: retain queries, dates, source versions and extraction methods.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/web_research.py"
+    ],
+    "regression_file": "tests/test_evidence_versions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 21,
+    "id": "m21",
+    "stage": 3,
+    "requirement": "Separate memory categories: keep observations, claims, hypotheses and outcomes distinct.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 22,
+    "id": "m22",
+    "stage": 3,
+    "requirement": "Dependency maps: record which conclusions depend on which evidence.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 23,
+    "id": "m23",
+    "stage": 3,
+    "requirement": "★ Correction propagation: invalidate dependent conclusions when their evidence changes.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py",
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Fixed transitive helper propagation; persistent memory also invalidates descendants and bound execution.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 24,
+    "id": "m24",
+    "stage": 3,
+    "requirement": "Deletion propagation: remove sensitive derivatives as well as original records.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py",
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Fixed multi-hop deletion including an already absent root; production backup erasure is outside this local check.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 25,
+    "id": "m25",
+    "stage": 3,
+    "requirement": "Access-preserving summaries: summaries inherit restrictions from their underlying sources.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 26,
+    "id": "m26",
+    "stage": 3,
+    "requirement": "Historical reconstruction: recover what AEAN knew when it made a decision.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Time-scoped record views exist; complete external-world historical reconstruction is unmeasured.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 27,
+    "id": "m27",
+    "stage": 3,
+    "requirement": "Contradiction storage: retain disagreements instead of silently choosing one version.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 28,
+    "id": "m28",
+    "stage": 3,
+    "requirement": "Memory consolidation checks: verify that compressed summaries preserve important qualifications.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Consolidation fidelity checks are narrow heuristics; semantic preservation on fresh material still needs review.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 29,
+    "id": "m29",
+    "stage": 3,
+    "requirement": "Retrieval relevance evaluation: measure whether memory returns the evidence the task needs.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Retrieval scoring exists; broad independently labelled relevance benchmark remains outstanding.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 30,
+    "id": "m30",
+    "stage": 3,
+    "requirement": "Memory usefulness tracking: retire misleading or consistently unhelpful procedures.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/memory.py"
+    ],
+    "regression_file": "tests/test_evidence_chain.py",
+    "scope": "Procedure failure/deprecation fields exist; prospective usefulness remains unmeasured.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 31,
+    "id": "r31",
+    "stage": 4,
+    "requirement": "Competing explanations: maintain multiple plausible accounts of the same observation.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 32,
+    "id": "r32",
+    "stage": 4,
+    "requirement": "“None fits” option: allow rejection of all current hypotheses.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 33,
+    "id": "r33",
+    "stage": 4,
+    "requirement": "Explicit mechanisms: explain how a proposed cause could produce an outcome.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Mechanism and boundary records are incomplete explanations, not demonstrated causal discovery.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 34,
+    "id": "r34",
+    "stage": 4,
+    "requirement": "Falsifiable predictions: state what future observation would contradict a hypothesis.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 35,
+    "id": "r35",
+    "stage": 4,
+    "requirement": "Assumption registers: expose assumptions separately from established facts.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/borrowed_methods.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 36,
+    "id": "r36",
+    "stage": 4,
+    "requirement": "Sensitivity analysis: identify which uncertain input most affects the recommendation.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 37,
+    "id": "r37",
+    "stage": 4,
+    "requirement": "Counterfactual reasoning: compare what may happen with and without an intervention.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/simulate.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Paired counterfactual simulations are not observed treatment effects.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 38,
+    "id": "r38",
+    "stage": 4,
+    "requirement": "Calibrated confidence: compare confidence levels with actual correctness.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/selfmodel.py",
+      "eval/model_measurements.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Binned calibration and duplicate-outcome checks exist; no claim that current predictions are well calibrated.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 39,
+    "id": "r39",
+    "stage": 4,
+    "requirement": "Selective abstention: decline conclusions when evidence falls below a defined threshold.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/selfmodel.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 40,
+    "id": "r40",
+    "stage": 4,
+    "requirement": "Reasoning-effort selection: use extra computation only where measured benefits justify it.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/borrowed_methods.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Effort sweep now requires verified outcomes; measured usefulness still needed.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 41,
+    "id": "n41",
+    "stage": 5,
+    "requirement": "Versioned architecture profiles: record exactly which optional features a checkpoint uses.",
+    "implementation_status": "yes",
+    "source_files": [
+      "aean/config.py",
+      "aean/weights.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 42,
+    "id": "n42",
+    "stage": 5,
+    "requirement": "Tokenizer coverage checks: measure handling of local names, currencies and business vocabulary.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/model_measurements.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Tokenizer round-trip and token counts can be measured without training; not language competence.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 43,
+    "id": "n43",
+    "stage": 5,
+    "requirement": "Structured numerical inputs: represent values together with units and periods.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/intake.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 44,
+    "id": "n44",
+    "stage": 5,
+    "requirement": "Document structure inputs: preserve sections, tables and source boundaries.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/input_understanding.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Table structure is preserved locally; not an end-to-end multimodal document encoder evaluation.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 45,
+    "id": "n45",
+    "stage": 5,
+    "requirement": "Measured attention configurations: compare existing KDA/MLA options under matched conditions.",
+    "implementation_status": "partial",
+    "source_files": [
+      "aean/attention.py",
+      "tests/test_k3_borrow_verify.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Numerical implementation comparisons exist; matched task-quality improvement remains unmeasured.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 46,
+    "id": "n46",
+    "stage": 5,
+    "requirement": "Expert utilization monitoring: detect experts that receive too much or too little work.",
+    "implementation_status": "yes",
+    "source_files": [
+      "aean/blocks.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 47,
+    "id": "n47",
+    "stage": 5,
+    "requirement": "Expert specialization evaluation: test whether experts learn useful differences.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/model_measurements.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Routing/domain association diagnostic added; useful specialization needs held-out ablation.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 48,
+    "id": "n48",
+    "stage": 5,
+    "requirement": "Prediction-head calibration: evaluate uncertainty and risk heads separately from action accuracy.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/model_measurements.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Per-head binary probability calibration harness added; real checkpoint prediction/outcome data still required.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 49,
+    "id": "n49",
+    "stage": 5,
+    "requirement": "Vision alignment evaluation: test whether visual features support correct business-relevant answers.",
+    "implementation_status": "gated",
+    "source_files": [
+      "eval/local_model_battery.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing synthetic signal probe is not visual business comprehension; suitable labelled evaluation needed.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 50,
+    "id": "n50",
+    "stage": 5,
+    "requirement": "Context degradation measurement: determine where accuracy falls as inputs become longer.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/model_measurements.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Matched context-length harness added; actual checkpoint accuracy curve still needs bounded evaluation.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 51,
+    "id": "t51",
+    "stage": 6,
+    "requirement": "Dataset provenance: record origin, permitted use and transformations for training examples.",
+    "implementation_status": "partial",
+    "source_files": [
+      "training/data_hygiene.py",
+      "training/corpus_gate.py"
+    ],
+    "regression_file": "tests/test_corpus_gate.py",
+    "scope": "Current reviewed file hashes, owner, license attestation, consent status and expiry are enforced in stage-0 language and three text/tokenizer scripts. Trajectory and teacher paths still need separate integration.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 52,
+    "id": "t52",
+    "stage": 6,
+    "requirement": "Training-data deduplication: prevent repeated examples from dominating learning.",
+    "implementation_status": "yes",
+    "source_files": [
+      "training/data_hygiene.py",
+      "training/corpus_gate.py"
+    ],
+    "regression_file": "tests/test_corpus_gate.py",
+    "scope": "Normalized duplicates are excluded from the admitted corpus; repeated file paths are rejected. Paraphrase deduplication remains unclaimed.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 53,
+    "id": "t53",
+    "stage": 6,
+    "requirement": "Evaluation contamination screening: keep benchmark answers out of training material.",
+    "implementation_status": "partial",
+    "source_files": [
+      "training/data_hygiene.py",
+      "training/corpus_gate.py"
+    ],
+    "regression_file": "tests/test_corpus_gate.py",
+    "scope": "Protected evaluation exact/phrase fingerprints are enforced before text or tokenizer training. Review does not establish complete semantic contamination detection.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 54,
+    "id": "t54",
+    "stage": 6,
+    "requirement": "Difficulty-based curricula: progress from simple decisions to interacting constraints.",
+    "implementation_status": "partial",
+    "source_files": [
+      "training/pipeline.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Stage machinery exists; no measured curriculum advantage.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 55,
+    "id": "t55",
+    "stage": 6,
+    "requirement": "Realistic tool-failure examples: teach recovery from missing, delayed or invalid results.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/borrowed_methods.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Failure fixtures exist; model training on them has not been performed in this change.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 56,
+    "id": "t56",
+    "stage": 6,
+    "requirement": "Abstention examples: include cases where “insufficient evidence” is the correct answer.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/workflow_eval.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Abstention fixtures exist; no claim the model learned them.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 57,
+    "id": "t57",
+    "stage": 6,
+    "requirement": "Correction-following examples: teach the model to revise decisions after changed facts.",
+    "implementation_status": "partial",
+    "source_files": [
+      "tests/test_staged_inputs.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Correction fixtures exist; no claim the model learned them.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 58,
+    "id": "t58",
+    "stage": 6,
+    "requirement": "Selective teacher distillation: learn from independently checked teacher outputs.",
+    "implementation_status": "gated",
+    "source_files": [
+      "training/data_hygiene.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Teacher preflight rejects self-review; no authorized verified teacher dataset or distillation run.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 59,
+    "id": "t59",
+    "stage": 6,
+    "requirement": "Regression-aware adaptation: reject improvements that damage protected capabilities.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/self_improve.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 60,
+    "id": "t60",
+    "stage": 6,
+    "requirement": "Reproducible training records: preserve seeds, configuration, data versions and checkpoint history.",
+    "implementation_status": "yes",
+    "source_files": [
+      "training/pipeline.py",
+      "training/data_hygiene.py",
+      "training/corpus_gate.py"
+    ],
+    "regression_file": "tests/test_corpus_gate.py",
+    "scope": "Data admission receipts and source hashes are saved with language/tokenizer metadata. No new training run performed.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 61,
+    "id": "d61",
+    "stage": 7,
+    "requirement": "Pain-frequency estimation: distinguish occasional inconvenience from a recurring problem.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/business_gates.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Reported pain frequency is not validated customer pain.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 62,
+    "id": "d62",
+    "stage": 7,
+    "requirement": "Buying-behaviour tracking: separate compliments and interest from actual commitments.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/business_gates.py",
+      "ops/commercial.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Fixed unpaid/invoice/LOI confusion; an interview report never becomes observed payment.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 63,
+    "id": "d63",
+    "stage": 7,
+    "requirement": "Owner-capacity checks: account for available hours, staff and delivery limits.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/operating_constraints.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 64,
+    "id": "d64",
+    "stage": 7,
+    "requirement": "Opportunity-cost comparisons: consider what the owner gives up by running an experiment.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/commercial.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Actual owner opportunity costs require measurements and a chosen alternative.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 65,
+    "id": "d65",
+    "stage": 7,
+    "requirement": "Customer segmentation: test whether different groups have different problems and responses.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/commercial.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Cohort machinery exists; effects across real segments are unmeasured.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 66,
+    "id": "d66",
+    "stage": 7,
+    "requirement": "Delivery feasibility checks: verify that the proposed service can actually be provided.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/operating_constraints.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Dated constraints and delivery reviews exist; an actual service has not been proven feasible here.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 67,
+    "id": "d67",
+    "stage": 7,
+    "requirement": "Cash-timing analysis: track when money would arrive and when costs would occur.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/entrepreneur.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Cash timing simulations exist; assumed collection schedules require outcome validation.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 68,
+    "id": "d68",
+    "stage": 7,
+    "requirement": "Joint adverse scenarios: combine lower demand, higher costs and slower delivery.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/entrepreneur.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Stress models exist; joint adverse-case coverage and calibration remain bounded.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 69,
+    "id": "d69",
+    "stage": 7,
+    "requirement": "Delayed-outcome reviews: include refunds, cancellations, complaints and repeat business.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/field_trial.py",
+      "ops/commercial.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 70,
+    "id": "d70",
+    "stage": 7,
+    "requirement": "Evidence-based kill/pivot rules: stop or change direction when predefined conditions occur.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/entrepreneur.py"
+    ],
+    "regression_file": "tests/test_business_decisions.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 71,
+    "id": "v71",
+    "stage": 8,
+    "requirement": "★ Mandatory final-outcome verification: judge the resulting state, not a completion message.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/borrowed_methods.py",
+      "eval/agent_eval.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Missing verification context blocks workflow completion; record selectors are ownership scoped.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 72,
+    "id": "v72",
+    "stage": 8,
+    "requirement": "★ Twenty complete evaluation tasks: ten development cases and ten genuinely withheld cases.",
+    "implementation_status": "partial",
+    "source_files": [
+      "scripts/staged_workflow_eval.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "20 synthetic review tasks prepared, 10 reserved; same-template families are not an independently authored unseen benchmark or full venture trials.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 73,
+    "id": "v73",
+    "stage": 8,
+    "requirement": "Matched rules baseline: compare the model with simple rules using identical evidence.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/borrowed_methods.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Adapters get identical copies without answer labels; rules are not a human comparator.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 74,
+    "id": "v74",
+    "stage": 8,
+    "requirement": "Matched human comparison: compare recommendations under the same information and constraints.",
+    "implementation_status": "gated",
+    "source_files": [
+      "eval/review_contract.py",
+      "eval/review_measurements.py"
+    ],
+    "regression_file": "tests/test_review_measurements.py",
+    "scope": "Frozen paired comparison plus timestamp/exposure integrity audit; actual human baseline records still absent.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 75,
+    "id": "v75",
+    "stage": 8,
+    "requirement": "Human review-time measurement: record actual checking and correction minutes.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/workflow_pilot.py",
+      "eval/review_contract.py",
+      "eval/review_measurements.py"
+    ],
+    "regression_file": "tests/test_review_measurements.py",
+    "scope": "Timestamp and active-duration validation added. Empty measurements remain unknown. Existing review HTML is not a complete paired-baseline collector.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 76,
+    "id": "v76",
+    "stage": 8,
+    "requirement": "Appropriate-abstention scoring: distinguish justified caution from unnecessary refusal.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/workflow_pilot.py",
+      "eval/review_contract.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 77,
+    "id": "v77",
+    "stage": 8,
+    "requirement": "Unsupported-claim severity: distinguish harmless imprecision from consequential fabrication.",
+    "implementation_status": "partial",
+    "source_files": [
+      "eval/review_contract.py",
+      "eval/review_measurements.py"
+    ],
+    "regression_file": "tests/test_review_measurements.py",
+    "scope": "Development/reserved reports expose minor/material/critical unsupported claims; severity still needs human adjudication.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 78,
+    "id": "v78",
+    "stage": 8,
+    "requirement": "Repeated-seed evaluation: measure variability instead of relying on one successful run.",
+    "implementation_status": "yes",
+    "source_files": [
+      "scripts/canonical_verdict.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing seeded protocols remain separate; repeated timing of a deterministic answer is not independent training.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 79,
+    "id": "v79",
+    "stage": 8,
+    "requirement": "Failure categorization: separate extraction, reasoning, tool, permission and measurement failures.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/knowledge_ops.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 80,
+    "id": "v80",
+    "stage": 8,
+    "requirement": "Predeclared acceptance criteria: freeze success thresholds before examining results.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/review_contract.py"
+    ],
+    "regression_file": "tests/test_staged_measurement.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 81,
+    "id": "x81",
+    "stage": 9,
+    "requirement": "Authority-independent execution: keep permissions outside the model’s control.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 82,
+    "id": "x82",
+    "stage": 9,
+    "requirement": "Venture isolation checks: prevent one business’s information from affecting another’s records.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 83,
+    "id": "x83",
+    "stage": 9,
+    "requirement": "Consent revalidation: check consent immediately before an applicable action.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 84,
+    "id": "x84",
+    "stage": 9,
+    "requirement": "Pre-action budget reservations: reserve authorized resources before committing an action.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 85,
+    "id": "x85",
+    "stage": 9,
+    "requirement": "Idempotent actions: ensure retries do not repeat bookings, writes or spending.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 86,
+    "id": "x86",
+    "stage": 9,
+    "requirement": "Cancellation propagation: stop queued work and prevent terminated workers from writing.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py",
+      "ops/hive.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 87,
+    "id": "x87",
+    "stage": 9,
+    "requirement": "★ Actual interruption-and-restart tests: recover without lost evidence or repeated actions.",
+    "implementation_status": "yes",
+    "source_files": [
+      "tests/test_staged_restart.py",
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Actual subprocess exits tested during effect and after receipt commit; not a physical power-loss or distributed exactly-once guarantee.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 88,
+    "id": "x88",
+    "stage": 9,
+    "requirement": "Uncertain-action reconciliation: investigate whether an interrupted action succeeded before retrying.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Interrupted effects retain reservations; operator reconciliation required; late completion cannot double-charge.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 89,
+    "id": "x89",
+    "stage": 9,
+    "requirement": "Validated tool inputs and outputs: reject malformed arguments and unusable results.",
+    "implementation_status": "partial",
+    "source_files": [
+      "aean/toolcall.py",
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Generic dictionary receipt and registered schemas exist; each provider still needs its own semantic contract.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 90,
+    "id": "x90",
+    "stage": 9,
+    "requirement": "Controlled change rollback: restore a known working version after a failed improvement.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/self_improve.py"
+    ],
+    "regression_file": "tests/test_staged_restart.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 91,
+    "id": "o91",
+    "stage": 10,
+    "requirement": "Task-level resource accounting: measure runtime, memory, tool calls and monetary cost.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/kernel.py",
+      "eval/review_measurements.py"
+    ],
+    "regression_file": "tests/test_review_measurements.py",
+    "scope": "Review audit separates actual review seconds, runtime and spending; per-task peak memory/energy remains incomplete.",
+    "general_capability": "not_established_by_this_change",
+    "updated_at": "2026-11-09"
+  },
+  {
+    "number": 92,
+    "id": "o92",
+    "stage": 10,
+    "requirement": "Bounded parallel work: add workers only when their contribution exceeds coordination effort.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/hive.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Worker utility gate exists; measured coordination gains are still needed.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 93,
+    "id": "o93",
+    "stage": 10,
+    "requirement": "Source-overlap detection between workers: identify duplicated research effort.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/hive.py",
+      "ops/research.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Worker provenance checks exist; correlated private sources may remain undetected.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 94,
+    "id": "o94",
+    "stage": 10,
+    "requirement": "Safe cache invalidation: discard cached answers when evidence, ownership or permissions change.",
+    "implementation_status": "yes",
+    "source_files": [
+      "ops/evidence_guard.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 95,
+    "id": "o95",
+    "stage": 10,
+    "requirement": "Measured low-precision inference: adopt compression only after checking quality and hardware benefit.",
+    "implementation_status": "gated",
+    "source_files": [
+      "eval/local_model_battery.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Do not enable compression without matched hardware quality and latency measurements.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 96,
+    "id": "o96",
+    "stage": 10,
+    "requirement": "Checkpoint compatibility checks: prevent loading weights into an incompatible configuration.",
+    "implementation_status": "yes",
+    "source_files": [
+      "aean/weights.py",
+      "training/pipeline.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 97,
+    "id": "o97",
+    "stage": 10,
+    "requirement": "Decision review cards: show the recommendation, evidence, uncertainties and stop rule together.",
+    "implementation_status": "yes",
+    "source_files": [
+      "scripts/venture_decision_report.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 98,
+    "id": "o98",
+    "stage": 10,
+    "requirement": "Actionable failure messages: explain what failed and the smallest useful next step.",
+    "implementation_status": "partial",
+    "source_files": [
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Specific errors and recovery directions improved; operator usability is not yet measured.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 99,
+    "id": "o99",
+    "stage": 10,
+    "requirement": "Capability boundaries: show what AEAN has measured, failed and never evaluated.",
+    "implementation_status": "yes",
+    "source_files": [
+      "eval/capability_register.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Existing bounded implementation retained. Regression checks do not establish general ability or customer benefit.",
+    "general_capability": "not_established_by_this_change"
+  },
+  {
+    "number": 100,
+    "id": "o100",
+    "stage": 10,
+    "requirement": "End-to-end audit replay: reconstruct a decision from its goal through evidence, approval, action and outcome.",
+    "implementation_status": "partial",
+    "source_files": [
+      "tests/test_audit_replay.py",
+      "ops/kernel.py"
+    ],
+    "regression_file": "tests/test_operator.py",
+    "scope": "Local hash-chain and selected workflow replay exist; complete external-action replay requires actual provider receipts.",
+    "general_capability": "not_established_by_this_change"
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "reserved-01",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "wtp",
+          "value": 77200,
+          "currency": "KES",
+          "period": "month",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "wtp",
+        "value": 77200,
+        "currency": "KES",
+        "period": "month",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reserved-02",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "wtp",
+          "value": 92,
+          "currency": "KES",
+          "period": "day",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "wtp",
+        "value": 92,
+        "currency": "KES",
+        "period": "day",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reserved-03",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "frequency",
+          "value": 42,
+          "currency": null,
+          "period": "week",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "frequency",
+        "value": 42,
+        "currency": null,
+        "period": "week",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reserved-04",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "reserved-05",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "reserved-06",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "reserved-07",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "reserved-08",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "reserved-09",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "bookings",
+          "value": 82,
+          "currency": null,
+          "period": null,
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "bookings",
+        "value": 82,
+        "currency": null,
+        "period": null,
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reserved-10",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  }
+]

@@ -1,0 +1,324 @@
+"""AWI model constructor — mechanism library + detection + composition.
+
+Finite candidate grammar (mandate §5 — no code generation):
+    SettlementDelay(d), d in 0..MAX_LAG — billed revenue reaches cash d
+    months late. Detection exploits the cash accounting identity:
+
+        inflow_t = cash_{t+1} - cash_t + burn_{t+1} + spend_t
+                 = revenue_{t-D}          (under the true delay D)
+
+    err(d) = median |inflow_t - revenue_{t-d}|  over identifiable
+             transitions (RAISE / KILL / gated months excluded — inflow
+             there is not identifiable from observable quantities).
+
+Composition (ConstructedTransition): keep the base ridge for every field
+except cash, which is predicted by the discovered accounting equation
+    cash_{t+1} = cash_t - spend_t + rev_{t-d*} - burn_t(+)
+in normalized feature units, re-binned. A structural compose, not a
+feature stack — the mechanism becomes part of the transition function.
+LagFeatureRidge is the alternative compose: same data, lag columns added
+to the ridge design matrix instead of a hardwired equation.
+"""
+import numpy as np
+import torch
+from dataclasses import dataclass, field
+
+from belief.forecaster import RidgeTransition, _features_one, featurize
+from env.economy import N_STATE_FIELDS, BINS_PER_FIELD
+
+F, B = N_STATE_FIELDS, BINS_PER_FIELD
+_FIELD_OFFSETS = np.arange(F) * B
+
+MAX_LAG = 6
+PROMOTE_MAX = 0.6          # err(d*) must beat err(0) by this factor
+MIN_SETTLEMENT_OBSERVATIONS = 3  # basic evidence floor, not a confidence guarantee
+SETTLEMENT_TIE_FRACTION = 0.2
+_SKIP_ACTIONS = (5, 9)     # RAISE (amount hidden), KILL (terminal)
+
+
+def _inflow(rec: dict) -> float | None:
+    """Realized cash inflow for this transition, or None if not
+    identifiable from observable quantities."""
+    if rec["action"] in _SKIP_ACTIONS or rec["gated"]:
+        return None
+    return (rec["cash_next"] - rec["cash_t"] + rec["burn_next"]
+            + rec["spend"])
+
+
+def scan_settle_lag(records: list, max_lag: int = MAX_LAG) -> "MechanismProposal":
+    """Recommend a delay only with enough evidence and a separated best fit.
+
+    Exact ties (including zero), near ties within 20%, and roundoff-sized
+    differences defer. The evidence floor counts usable transitions, not
+    independent experiments. 'promote' is a research recommendation only;
+    held-out prediction/decision checks and authority remain separate gates.
+    """
+    if type(max_lag) is not int or not 0 <= max_lag <= MAX_LAG:
+        raise ValueError('max_lag must be an integer within the finite grammar')
+    rows = []
+    scale = 0.0
+    for rec in records:
+        inf = _inflow(rec)
+        if inf is not None:
+            t, revenues = rec['t'], rec['rev_seq']
+            if type(t) is not int or t < 0 or len(revenues) <= t:
+                raise ValueError('complete nonnegative observation time/history required')
+            candidates = [revenues[t-d] if t >= d else 0.0 for d in range(max_lag+1)]
+            if not np.isfinite(inf) or not all(np.isfinite(v) for v in candidates):
+                raise ValueError('nonfinite settlement evidence')
+            scale = max(scale, abs(inf), *(abs(v) for v in candidates))
+            rows.append((rec, inf))
+    errs = {}
+    for d in range(max_lag + 1):
+        es = []
+        for rec, inf in rows:
+            idx = rec["t"] - d
+            rev = rec["rev_seq"][idx] if idx >= 0 else 0.0
+            es.append(abs(inf - rev))
+        errs[d] = float(np.median(es)) if es else float("inf")
+    d_star = min(errs, key=errs.get)
+    promote = (d_star > 0 and errs[0] > 0
+               and errs[d_star] <= errs[0] * PROMOTE_MAX)
+    second = min((e for d, e in errs.items() if d != d_star),
+                 default=float("inf"))
+    # Scale with the measured quantities rather than a currency-dependent
+    # absolute epsilon. <= includes exact zero and the 20% boundary.
+    roundoff = 64 * np.finfo(float).eps * scale
+    tied = bool(np.isfinite(second) and second-errs[d_star] <=
+                SETTLEMENT_TIE_FRACTION*errs[d_star]+roundoff)
+    if len(rows) < MIN_SETTLEMENT_OBSERVATIONS:
+        decided, reason = "defer", "insufficient_observations"
+    elif tied:
+        decided, reason = "defer", "ambiguous_delay"
+    elif promote:
+        decided, reason = "promote", "separated_delay_candidate"
+    else:
+        decided, reason = "reject", "no_supported_delay"
+    return MechanismProposal(
+        name="SettlementDelay", lag=d_star,
+        err=errs[d_star], err0=errs[0], n=len(rows), scores=errs,
+        decided=decided, runner_up_err=second, reason=reason)
+
+
+@dataclass
+class MechanismProposal:
+    name: str
+    lag: int
+    err: float
+    err0: float
+    n: int
+    scores: dict = field(default_factory=dict)
+    decided: str = "reject"    # promote | defer | reject
+    basis: str = "inferred"    # detected from residuals, never ground truth
+    runner_up_err: float = float("inf")
+    reason: str = ""
+
+
+def _cash_bin(cash_norm: float) -> int:
+    return min(B - 1, max(0, int(cash_norm * B)))
+
+
+class ConstructedTransition:
+    """Base ridge + discovered mechanism wired into the cash field.
+
+    Predicts cash_{t+1} = cash_t - spend + rev_{t-lag} - burn_t using
+    CURRENT observed burn (burn is slow-moving; persistence approx).
+    For RAISE months the inflow is unidentifiable -> cash falls back to
+    the base ridge. All other fields come from the base ridge unchanged.
+    """
+
+    def __init__(self, base: RidgeTransition, lag: int):
+        self.base = base
+        self.lag = lag
+
+    def next_bins(self, obs, a, p, ctx: dict | None = None):
+        nb = self.base.next_bins(obs, a, p)
+        if self.lag <= 0 or a == 5:
+            return nb
+        ctx = ctx or {}
+        feat = ctx.get("feat")
+        rev_hist = ctx.get("rev_hist", [])
+        if feat is None:
+            return nb
+        cash_t = feat[0] * 5.0                    # obs feat 0 = cash/5
+        burn_t = feat[7] * 2.0                    # obs feat 7 = burn/2
+        t = len(rev_hist)                         # decision month
+        idx = t - self.lag
+        rev_lag = rev_hist[idx] if 0 <= idx < len(rev_hist) else 0.0
+        spend = cash_t * p[0] if a in (1, 2, 6) else 0.0
+        cash_next = cash_t - spend + rev_lag - burn_t
+        nb[0] = _cash_bin(cash_next / 5.0)
+        return nb
+
+
+def _lag_features(rev_hist: list, lags) -> np.ndarray:
+    """Lagged billed revenue (normalized /5) known at decision time.
+
+    rev_hist has length t (months 0..t-1); feature for lag l is the
+    revenue billed during month t-l."""
+    t = len(rev_hist)
+    return np.array([(rev_hist[t - l] / 5.0 if t - l >= 0 else 0.0)
+                     for l in lags], dtype=float)
+
+
+class LagFeatureRidge:
+    """Alternative compose: ridge refit with lagged-revenue columns
+    appended to the design matrix (feature stack, not equation).
+    All candidate lags are provided; the fit weights them."""
+
+    _LAGS = tuple(range(1, MAX_LAG + 1))
+
+    def __init__(self, W, lags):
+        self.W = W
+        self.lags = lags
+
+    @classmethod
+    def fit(cls, records: list, pairs: list, lam: float = 1.0):
+        X, _, Y = featurize(pairs)
+        E = np.stack([
+            _lag_features(r["rev_seq"][:r["t"]], cls._LAGS)
+            for r in records])
+        Xb = np.hstack([X, E, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        W = [np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+             for f in range(F)]
+        return cls(W, cls._LAGS)
+
+    def next_bins(self, obs, a, p, ctx: dict | None = None):
+        x = _features_one(obs, a, p)[:-1]          # strip base bias
+        ctx = ctx or {"rev_hist": []}
+        xb = np.concatenate(
+            [x, _lag_features(ctx["rev_hist"], self.lags), [1.0]])
+        return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
+
+
+# ================= second mechanism family: action latency =================
+#
+# price_latency_months: commanded price (obs field 10 = price/3) takes
+# effect L months late; market responds to effective price. No cash
+# accounting identity — the signature is statistical: commanded-price
+# changes at month k shift revenue at month k+L. Detection pools
+# per-episode (Δprice_k, Δrevenue_{k+l}) cross-correlation; the settle
+# scan does NOT fire on this signature (cash inflow stays instant), so
+# the two mechanisms are separable — a specificity control.
+
+def _episodes(records):
+    eps, cur = [], None
+    for r in records:
+        if r["t"] == 0:
+            cur = {"P": [], "R": [], "A": [], "C": []}
+            eps.append(cur)
+        cur["P"].append(r["feat"][10] * 3.0)      # commanded price
+        cur["R"].append(r["rev_seq"][r["t"]])     # billed revenue
+        cur["A"].append(r["action"])              # realized action
+        cur["C"].append(r["feat"][12] * 5.0)      # customers level
+    return eps
+
+
+def scan_price_latency(records, max_lag: int = MAX_LAG,
+                       min_corr: float = 0.02) -> MechanismProposal:
+    """Recover price-action latency: a PRICE action at month m moves
+    revenue at month m+L. Pairs (commanded delta P_{m+1}-P_m,
+    response R_{m+l}-R_{m+l-1}) over PRICE months only -- the action
+    channel is where the signature lives; zero-delta months add noise.
+    Lag convention matches the env parameter L."""
+    # customers channel: price up -> customers down (unambiguous sign;
+    # revenue is sign-degenerate: customers x price effects cancel)
+    pairs = {d: [] for d in range(max_lag + 1)}
+    for ep in _episodes(records):
+        P, C, A = ep["P"], ep["C"], ep["A"]
+        for m, a in enumerate(A):
+            if a != 0 or m + 1 >= len(P):
+                continue
+            dp = P[m + 1] - P[m]
+            for d in pairs:
+                j = m + d
+                if 1 <= j < len(C):
+                    pairs[d].append((dp, C[j] - C[j - 1]))
+    # signed-response score (sparse-event robust): at the true lag,
+    # price up -> customers down and vice versa -> score > 0; wrong
+    # lags score ~0. Correlation fails here (n too small, sign
+    # degenerate). score(d) = -sum(sign(dP)*dC_{k+d}) / sum|dP|.
+    scores_ = {}
+    for d, xy in pairs.items():
+        if len(xy) < 8:
+            scores_[d] = 0.0
+            continue
+        num = -sum((1.0 if a > 0 else -1.0) * b for a, b in xy)
+        den = sum(abs(a) for a, _ in xy)
+        scores_[d] = num / den if den > 1e-9 else 0.0
+    cors = scores_
+    l_star = max(cors, key=cors.get)
+    promote = (l_star > 0 and cors[l_star] >= min_corr
+               and cors[l_star] > max(cors[0] * 1.5, cors[0] + 0.05))
+    second = max((c for d, c in cors.items() if d != l_star), default=0.0)
+    decided = ("defer" if promote and second > cors[l_star] * 0.9
+               else "promote" if promote else "reject")
+    return MechanismProposal(
+        name="PriceLatency", lag=l_star if decided != "reject" else 0,
+        err=cors[l_star], err0=cors[0],
+        n=sum(len(v) for v in pairs.values()), scores=cors,
+        decided=decided, runner_up_err=second)
+
+
+class PriceLagRidge:
+    """Feature-compose for the latency family: ridge refit with lagged
+    COMMANDED-price columns (the effective-price proxies the base obs
+    lacks). Same shape as LagFeatureRidge — different mechanism class,
+    different composition that works."""
+
+    def __init__(self, W, lags):
+        self.W, self.lags = W, lags
+
+    @staticmethod
+    def _pf(rec_or_hist, lags):
+        fs = (rec_or_hist["feat_seq"] if "feat_seq" in rec_or_hist
+              else rec_or_hist)
+        t = len(fs) - 1
+        return np.array([fs[t - l + 1][10] if t - l + 1 >= 0
+                         else fs[0][10] for l in lags], dtype=float)
+
+    @classmethod
+    def fit(cls, records, pairs, lags=(3,), lam=1.0):
+        X, _, Y = featurize(pairs)
+        E = np.stack([cls._pf(r, lags) for r in records])
+        Xb = np.hstack([X, E, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        return cls([np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+                    for f in range(F)], lags)
+
+    def next_bins(self, obs, a, p, ctx: dict | None = None):
+        x = _features_one(obs, a, p)[:-1]
+        hist = (ctx or {}).get("feat_seq", [np.zeros(F)])
+        xb = np.concatenate([x, self._pf(hist, self.lags), [1.0]])
+        return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
+
+
+def validate_promote(base, candidate, records, fields=(0,),
+                     ctx_fn=None, tol: float = 0.0) -> dict:
+    """Held-out validation gate — the lifecycle's TEST stage.
+
+    A proposed composition is promoted only if it does not regress vs
+    its base model on held-out shifted transitions for the mechanism's
+    target fields. This catches two documented failure modes:
+      - family-2 false-promotes (scan fires on noise; compose regresses)
+      - wrong-lag compose (probe=4 ties -> feature harms > helps)
+    fields: obs field indices to compare bin-miss on (default [0]=cash).
+    Returns {'promote': bool, 'base_miss': f, 'cand_miss': f}.
+    """
+    import numpy as _np
+    bm = _np.zeros(len(fields)); cm = _np.zeros(len(fields))
+    for r in records:
+        real = r["next"][0].numpy() - _FIELD_OFFSETS
+        c = ctx_fn(r) if ctx_fn else None
+        nb_b = base.next_bins(r["obs"], r["action"], r["params"])
+        nb_c = (candidate.next_bins(r["obs"], r["action"], r["params"], c)
+                if ctx_fn else candidate.next_bins(r["obs"], r["action"],
+                                                   r["params"]))
+        for i, f in enumerate(fields):
+            bm[i] += nb_b[f] != real[f]
+            cm[i] += nb_c[f] != real[f]
+    n = max(1, len(records))
+    bm, cm = bm / n, cm / n
+    return {"promote": bool((cm <= bm + tol).all()),
+            "base_miss": bm.tolist(), "cand_miss": cm.tolist()}

@@ -47,3 +47,25 @@ Before holdout generation, the technical rule is frozen: at least ten percentage
 The evaluator exports `Report.md`, `summary.json`, `results.csv`, raw outputs, all twenty task cards, freeze hashes and an event log. Deliberately difficult cases make the sample unsuitable for estimating real-traffic error rates.
 
 Open `blind_review.html` locally for optional human review. It hides arm names and automated grades, shuffles the forty responses, measures active review time, supports pausing, and exports JSON. Keep `review_map.json`, scored results and the answer key away from a reviewer until they finish. This is an optional review tool, not a claim that an independent reviewer participated. Closing or reloading before export loses unsaved review records.
+
+## Reply-time mechanism set
+
+`eval/reply_time_cases.py` holds a separate, smaller set of twelve synthetic cases scoped to the `reply-time` venture. They exercise gates the pilot families do not: superseded/changed facts (a newer record's `supersedes` list), stale evidence (`valid_until` before the decision date), withdrawn records, missing units on structured facts, explicit zero versus absent answers, cross-venture evidence and intake corrections that replace quantity and unit together. Run it in a fresh output directory:
+
+```powershell
+python -B scripts/review_reply_time.py --output path/to/rt-review
+python -B -m pytest tests/test_reply_time_review.py -q -p no:cacheprovider
+```
+
+The report's operator-work fields (`preparation_seconds`, `review_seconds`, `correction_seconds`, `corrections_made`) stay null until a person fills `operator_log_template.json` from a real review pass and reruns with `--operator-log`. Runtime is not a proxy for human effort.
+
+`ops/workspace_review.py` bridges a real `VentureWorkspace` audit log into the same review path: evidence, result, outcomes and correction events become sources (corrections supersede their target); proposals, reviews and artifacts never do — a draft prediction cannot ground a claim. Facts labeled `simulated` or `counterfactual` are excluded from grounding. To ask a typed question of the real `reply-time` log:
+
+```powershell
+python -B scripts/review_workspace.py --workspace data/ventures/reply-time.jsonl --list
+python -B scripts/review_workspace.py --workspace data/ventures/reply-time.jsonl --field responsiveness_mention_rate
+```
+
+The second command answers 0.55 with the result event's hash as citation; a question about `reply_rate` abstains because the log holds only an unrealized prediction. Free-text evidence claims are not typed facts, so they cannot ground a field answer — that limitation is visible in `--list` rather than hidden by paraphrase.
+
+`ops/review_intake.ingest_reviews` now writes typed per-review coding fields (`responsiveness_mention`, `responsiveness_terms`, basis `inferred`, with the matched terms stored for operator audit), and `scripts/venture_cycle.py reviews --record-coding` appends one aggregate evidence event carrying `responsiveness_mention_rate`, `responsiveness_mentions`, `reviews_coded` and `coded_review_ids`. That aggregate is a groundable fact — the reviewer answers it with `epistemic='inferred'` and the coding event's hash as citation, and correctly refuses to merge it with a separately recorded result for the same metric.

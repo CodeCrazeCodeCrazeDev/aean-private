@@ -66,6 +66,26 @@ def default_registry(root: str) -> ToolRegistry:
                       side_effect=True))
 
 
+def gate2_registry(root: str, operator=None,
+                   ledger: str | None = None) -> ToolRegistry:
+    """Gate-2 draft-only adapters: analytics/finance READS over the
+    local kernel store / venture JSONL, plus consent-gated CRM and
+    support DRAFTS. No providers are wired -- every tool is read or
+    draft-only by construction, and live actions still need a named
+    provider plus per-action operator approval."""
+    from ops.adapters import (make_analytics_snapshot, make_crm_draft,
+                              make_support_draft, make_finance_snapshot)
+    reg = ToolRegistry()
+    if operator is not None:
+        reg.register("analytics_snapshot",
+                     make_analytics_snapshot(operator))
+    reg.register("crm_draft", make_crm_draft(root))
+    reg.register("support_draft", make_support_draft(root))
+    if ledger is not None:
+        reg.register("finance_snapshot", make_finance_snapshot(ledger))
+    return reg
+
+
 def run_calls(calls: list, registry: ToolRegistry,
               approved: tuple = ()) -> list:
     """Execute non-side-effect tools plus anything named in `approved`.

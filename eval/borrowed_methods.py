@@ -13,11 +13,11 @@ parity claims). Five capabilities, all local:
 5. effort budgets — correctness vs tool_call_limit sweep; limits
    enforced before each action (see toolcall.call_limit).
 """
-import itertools, json, random
+import itertools, json, random, re, copy
 
 
 # 1. final-state verification --------------------------------------
-def final_state_ok(op, requirements: list[dict]) -> dict:
+def final_state_ok(op, requirements: list[dict], *, venture_id=None) -> dict:
     """Pass iff every required record exists with the required
     status/kind — text output is NOT evidence of work."""
     if not requirements:
@@ -25,12 +25,23 @@ def final_state_ok(op, requirements: list[dict]) -> dict:
                 "error": "empty checklist cannot verify anything",
                 "checked": 0}
     ok, missing = True, []
+    owner = venture_id if venture_id is not None else getattr(op, 'vid', None)
+    if owner is None:
+        return {'ok':False, 'missing':requirements, 'checked':0, 'error':'explicit venture scope required'}
     for r in requirements:
-        table = r["table"]
+        table = r.get('table', '')
         cols = {k: v for k, v in r.items() if k != "table"}
-        where = " AND ".join(f"{k}=?" for k in cols)
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',table) or any(not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',k) for k in cols):
+            return {'ok':False,'missing':[r], 'checked':0,'error':'invalid record selector'}
+        columns = {row['name'] for row in op.db.execute(f'PRAGMA table_info("{table}")')}
+        if 'venture_id' not in columns or not set(cols) <= columns or not cols:
+            return {'ok':False,'missing':[r], 'checked':0,'error':'require a venture-owned table and explicit outcome fields'}
+        if cols.get('venture_id', owner) != owner:
+            return {'ok':False,'missing':[r], 'checked':0,'error':'cross-venture outcome selector'}
+        cols['venture_id'] = owner
+        where = " AND ".join(f'"{k}" IS ?' for k in cols)
         row = op.db.execute(
-            f"SELECT COUNT(*) c FROM {table} WHERE {where}",
+            f'SELECT COUNT(*) c FROM "{table}" WHERE {where}',
             tuple(cols.values())).fetchone()
         if not row or row["c"] == 0:
             ok = False
@@ -163,7 +174,7 @@ def _apply_event(ws, e):
 
 # 5. reasoning-effort budgets --------------------------------------
 def effort_sweep(model, tokenizer, case, registry, approved=(),
-                 limits=(1, 3, 8, 16)):
+                 limits=(1, 3, 8, 16), op=None):
     """Correctness vs tool_call_limit. If accuracy doesn't rise with
     budget, extra reasoning effort isn't buying decisions — the
     honest signal to keep limits low."""
@@ -172,9 +183,9 @@ def effort_sweep(model, tokenizer, case, registry, approved=(),
     for lim in limits:
         c = dict(case); c["workflow"] = True
         c["tool_call_limit"] = lim
-        r = run_case(model, tokenizer, c, registry, approved)
+        r = run_case(model, tokenizer, c, registry, approved, op=op)
         rows.append({"limit": lim,
-                     "correct": bool(r["tools_ok"] and r["output_ok"]),
+                     "correct": bool(r.get('completed', False)),
                      "calls": r.get("n_calls", 0)})
     gain = rows[-1]["correct"] - rows[0]["correct"]
     return {"id": case["id"], "rows": rows,
@@ -186,7 +197,7 @@ def effort_sweep(model, tokenizer, case, registry, approved=(),
 RESPONSE_SCHEMA = {
     "required": {"claim": str, "evidence_ids": list,
                  "confidence": (int, float), "action": str},
-    "action_values": {"propose", "defer", "abstain", "execute"},
+    "action_values": {"propose", "defer", "abstain", "execute", "kill"},
 }
 
 def check_response_contract(resp: dict) -> dict:
@@ -194,18 +205,23 @@ def check_response_contract(resp: dict) -> dict:
     SEPARATELY from factual correctness — a well-formed wrong answer
     is still wrong, a sloppy right answer is still non-compliant."""
     issues = []
+    if not isinstance(resp, dict):
+        return {'compliant':False,'issues':['response_must_be_object']}
     for field, typ in RESPONSE_SCHEMA["required"].items():
         if field not in resp:
             issues.append(f"missing:{field}")
         elif not isinstance(resp[field], typ):
             issues.append(f"type:{field}")
-    if "action" in resp and \
-            resp["action"] not in RESPONSE_SCHEMA["action_values"]:
+    if "action" in resp and (not isinstance(resp['action'],str) or \
+            resp["action"] not in RESPONSE_SCHEMA["action_values"]):
         issues.append(f"action:{resp['action']}")
     if "confidence" in resp and isinstance(
             resp["confidence"], (int, float)) and \
             not 0 <= resp["confidence"] <= 1:
         issues.append("confidence_out_of_range")
+    if isinstance(resp.get('confidence'),bool):issues.append('confidence_must_be_number_not_boolean')
+    if isinstance(resp.get('evidence_ids'),list) and any(not isinstance(i,str) for i in resp['evidence_ids']):
+        issues.append('evidence_ids_must_be_strings')
     return {"compliant": not issues, "issues": issues,
             "note": "compliance is not correctness"}
 
@@ -238,23 +254,31 @@ class ModelAdapter:
     def recommend(self, case: dict) -> dict:
         raise NotImplementedError
 
+# case labels are decision semantics; adapter actions are the contract
+# vocabulary. Scoring maps one to the other instead of silently
+# conflating "approve" with "propose" or dropping "kill" entirely.
+LABEL_TO_ACTION = {"approve": "propose", "defer": "defer",
+                   "abstain": "abstain", "kill": "kill"}
+
+
 class RulesAdapter(ModelAdapter):
-    """The standing baseline: deterministic rules returning the same
-    contract any learned adapter must return."""
+    """The standing baseline: the same deterministic gate stack the
+    workflow cases are labeled on (workflow_eval.gate_decision),
+    wrapped in the response contract. A baseline that cannot emit
+    defer or kill floors on vocabulary, not on decision quality."""
     name = "rules"
     def recommend(self, case):
-        pain = case.get("pain", {})
-        margin = case.get("unit_econ", {}).get("rev", 0) - \
-            case.get("unit_econ", {}).get("var_cost", 0)
-        ok = (pain.get("who", "").strip() and margin > 0
-              and case.get("consent", False))
-        return {"claim": "viable" if ok else "insufficient",
+        from .workflow_eval import gate_decision
+        decision = gate_decision(case)
+        action = LABEL_TO_ACTION.get(decision, decision)
+        return {"claim": decision,
                 "evidence_ids": [e["id"] for e in
                                  case.get("evidence", [])],
                 "assumptions": ["margin stable", "pain reported real"],
                 "alternatives": ["wait", "smaller test", "different segment"],
-                "confidence": 0.5 if ok else 0.2,
-                "action": "propose" if ok else "abstain",
+                "confidence": {"propose": 0.6, "defer": 0.4,
+                               "abstain": 0.3, "kill": 0.7}[action],
+                "action": action,
                 "bounded": {"cost_cap": 0.0, "stop_rule": case.get(
                     "stop_rule", "stop at first falsifier")}}
 
@@ -268,16 +292,22 @@ def compare_adapters(adapters: list, cases: list) -> dict:
         rows = []
         for c in cases:
             t0 = time.time()
-            resp = ad.recommend(c)
+            # Labels stay with the scorer; mutation cannot affect another arm.
+            public={k:copy.deepcopy(v) for k,v in c.items() if k not in ('label','expected','gold','rationale')}
+            resp = ad.recommend(public)
             elapsed = time.time() - t0
             contract = check_response_contract(resp)
             known_ids = {e["id"] for e in c.get("evidence", [])}
-            unsupported = [e for e in resp.get("evidence_ids", [])
-                           if e not in known_ids]
+            resp = resp if isinstance(resp,dict) else {}
+            ids=resp.get('evidence_ids',[])
+            ids=ids if isinstance(ids,list) else []
+            unsupported = [e for e in ids if not isinstance(e,str) or e not in known_ids]
+            expected = LABEL_TO_ACTION.get(c.get("label"),
+                                           c.get("label"))
             rows.append({
-                "id": c.get("id"), "action": resp["action"],
-                "correct": resp["action"] == c.get("label"),
-                "abstained": resp["action"] == "abstain",
+                "id": c.get("id"), "action": resp.get("action"),
+                "correct": contract['compliant'] and resp.get("action") == expected,
+                "abstained": resp.get("action") == "abstain",
                 "unsupported": unsupported,
                 "compliant": contract["compliant"],
                 "seconds": round(elapsed, 4)})
@@ -287,6 +317,8 @@ def compare_adapters(adapters: list, cases: list) -> dict:
                         if rows else None,
             "unsupported_total": sum(len(r["unsupported"])
                                      for r in rows),
+            'unsupported_claims': None,
+            'support_check_scope': 'unknown citation IDs only; semantic claims not scored',
             "abstain_rate": sum(r["abstained"] for r in rows)
                               / len(rows) if rows else None,
             "compliance": sum(r["compliant"] for r in rows)
@@ -294,4 +326,4 @@ def compare_adapters(adapters: list, cases: list) -> dict:
             "total_seconds": round(sum(r["seconds"] for r in rows), 4),
             "rows": rows}
     return {"cases": len(cases), "adapters": per,
-            "note": "withheld cases; identical inputs"}
+            "note": "identical input copies, labels withheld from adapters; case novelty must be checked separately"}

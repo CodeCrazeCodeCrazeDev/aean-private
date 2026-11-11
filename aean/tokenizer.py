@@ -9,15 +9,31 @@ import json
 from collections import Counter
 
 
-# reserved id ranges (added on top of byte ids 0-255)
-ACTION_TOKEN_START = 300      # 11 action tokens
-BELIEF_TOKEN_START = 320      # belief slot markers
+# Reserved id ranges. The flat constants below describe the LEGACY
+# layout of an untrained tokenizer (vocab_size == 256): merges would
+# fill 256..299, action tokens sat at 300, belief markers at 320. Any
+# trained vocabulary larger than ~44 merges overruns that layout, so
+# reserved ids are allocated per tokenizer ABOVE vocab_size via
+# action_token_start / belief_token_start.
+ACTION_TOKEN_START = 300      # legacy flat layout, untrained vocab only
+BELIEF_TOKEN_START = 320      # legacy flat layout, untrained vocab only
+N_ACTION_TOKENS = 11
 
 
 class ByteBPE:
     def __init__(self):
         self.merges = []          # list of (idA, idB) -> new_id
         self.vocab_size = 256
+
+    @property
+    def action_token_start(self) -> int:
+        """Reserved ids sit above the learned vocabulary -- a merge id
+        can never collide with a structured token for any vocab_size."""
+        return self.vocab_size
+
+    @property
+    def belief_token_start(self) -> int:
+        return self.vocab_size + N_ACTION_TOKENS
 
     def train(self, corpus: list, target_vocab: int = 1000):
         seqs = [list(s.encode("utf-8")) for s in corpus]
@@ -59,14 +75,30 @@ class ByteBPE:
         return b"".join(id2bytes[i] for i in ids if i in id2bytes).decode(
             "utf-8", errors="replace")
 
-    def save(self, path: str):
-        json.dump({"merges": self.merges, "vocab_size": self.vocab_size},
-                  open(path, "w"))
+    def to_dict(self) -> dict:
+        """Primitive-dict form: merges as [a, b] lists so the payload is
+        json-serializable AND torch.load(weights_only=True) safe -- this
+        is what gets bundled inside checkpoints."""
+        return {"merges": [[a, b] for a, b in self.merges],
+                "vocab_size": self.vocab_size}
 
     @classmethod
-    def load(cls, path: str) -> "ByteBPE":
-        d = json.load(open(path))
+    def from_dict(cls, d: dict) -> "ByteBPE":
         t = cls()
         t.merges = [tuple(m) for m in d["merges"]]
         t.vocab_size = d["vocab_size"]
         return t
+
+    def fingerprint(self) -> str:
+        """sha256 over the canonical serialization -- token ids are only
+        meaningful against this exact vocabulary."""
+        import hashlib
+        return hashlib.sha256(json.dumps(
+            self.to_dict(), sort_keys=True).encode()).hexdigest()
+
+    def save(self, path: str):
+        json.dump(self.to_dict(), open(path, "w"))
+
+    @classmethod
+    def load(cls, path: str) -> "ByteBPE":
+        return cls.from_dict(json.load(open(path)))

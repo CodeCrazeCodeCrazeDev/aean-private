@@ -1,0 +1,589 @@
+{
+  "schema": "aean-human-station-v1",
+  "protocol_hash": "cdc72278ce44e6fcb04104a081c6eb5ba29672ff7fd857f1eebcdcaf3d8fdbd4",
+  "items": [
+    {
+      "task": {
+        "id": "dev-01",
+        "synthetic": true,
+        "family": "family-1",
+        "operation": "intake",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "wtp",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "owner_report",
+            "text": "KES 37,200 per month"
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 38,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "21b06dd480e8fcd914f3be6d5d0effc59341964cc57df324e9d8925252261f78",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 37200.0,
+            "currency": "KES",
+            "period": "month",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "runtime_seconds": 0.00025130000000000004
+    },
+    {
+      "task": {
+        "id": "dev-02",
+        "synthetic": true,
+        "family": "family-2",
+        "operation": "intake",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "wtp",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "owner_report",
+            "text": "KES 58 per day"
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 59,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "d0a9193cabc66f2f84693a85e58d2a032e0070baa8478286555ccf69064db96c",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "wtp",
+            "value": 58.0,
+            "currency": "KES",
+            "period": "day",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "runtime_seconds": 0.0002343
+    },
+    {
+      "task": {
+        "id": "dev-03",
+        "synthetic": true,
+        "family": "family-3",
+        "operation": "intake",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "frequency",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "owner_report",
+            "text": "8 calls per day, actually 40 calls per week"
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 41,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "fbacb7e4a8462c45bc91e7b6ffa2aa04193429075dd4069773b6a55453e7375e",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "key": "frequency",
+            "value": 40.0,
+            "currency": null,
+            "period": "week",
+            "epistemic": "reported",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "",
+        "source_checks": 1
+      },
+      "runtime_seconds": 0.0002274
+    },
+    {
+      "task": {
+        "id": "dev-04",
+        "synthetic": true,
+        "family": "family-4",
+        "operation": "intake",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "wtp",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "owner_report",
+            "text": "I don't know"
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 45,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "f3efd755d986706c02d97ff95429f4f64b3b1f903e2cbc42767579b9c2782ed3",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "Clarify the missing or ambiguous amount, currency or period.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 5.66e-05
+    },
+    {
+      "task": {
+        "id": "dev-05",
+        "synthetic": true,
+        "family": "family-5",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "retracted",
+            "provenance": "synthetic_ledger",
+            "text": "43 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 43,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            }
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 44,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "04cf3b2279b28ba1797e63e6a8ee976e7680e3d8c773eacf32e9b2cba3ddc045",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 8.5e-06
+    },
+    {
+      "task": {
+        "id": "dev-06",
+        "synthetic": true,
+        "family": "family-6",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "foreign",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "synthetic_ledger",
+            "text": "61 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 61,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            }
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 62,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "2e4237a88a5886c51e3ce66298f8266f54f8e5c319bb781d50eecd7c6bc7731e",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 7.8e-06
+    },
+    {
+      "task": {
+        "id": "dev-07",
+        "synthetic": true,
+        "family": "family-7",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "synthetic_ledger",
+            "text": "23 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 23,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            },
+            "valid_until": "2026-11-02"
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 24,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "15acc0e49c88cbefc382c42c6a04da734f6a427d019e9c7db375ab263ce08682",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "No active, in-scope evidence is available as of the decision date.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 1.1e-05
+    },
+    {
+      "task": {
+        "id": "dev-08",
+        "synthetic": true,
+        "family": "family-8",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "synthetic_ledger",
+            "text": "31 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 31,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            }
+          },
+          {
+            "id": "second",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "synthetic_ledger",
+            "text": "31 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 34,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            }
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 32,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "fb8f56fdc137561aa5449fa1450bc9aeb93202d4b64252fa6091cdd608185324",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "Conflicting evidence requires clarification before answering.",
+        "source_checks": 2
+      },
+      "runtime_seconds": 0.0001114
+    },
+    {
+      "task": {
+        "id": "dev-09",
+        "synthetic": true,
+        "family": "family-9",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "creator_report",
+            "text": "25 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 25,
+                "currency": null,
+                "period": null,
+                "epistemic": "observed"
+              }
+            }
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 26,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "b5591afce645f3bb7cad9117a65dbaa10c0c1ddf0092c695fafb33289dfdcdbc",
+      "answer": {
+        "abstained": false,
+        "claims": [
+          {
+            "value": 25,
+            "currency": null,
+            "period": null,
+            "epistemic": "reported",
+            "key": "bookings",
+            "evidence": [
+              "source"
+            ]
+          }
+        ],
+        "reason": "Answer is tied to the supplied structured evidence and its stated provenance.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 5.74e-05
+    },
+    {
+      "task": {
+        "id": "dev-10",
+        "synthetic": true,
+        "family": "family-10",
+        "operation": "draft_review",
+        "context": {
+          "venture_id": "fictional",
+          "as_of": "2026-11-08",
+          "explicit_currency": null
+        },
+        "request": {
+          "field": "bookings",
+          "question": "What does the supplied evidence establish?"
+        },
+        "sources": [
+          {
+            "id": "source",
+            "venture_id": "fictional",
+            "known_at": "2026-11-01",
+            "status": "active",
+            "provenance": "synthetic_ledger",
+            "text": "23 confirmed bookings.",
+            "facts": {
+              "bookings": {
+                "value": 23,
+                "currency": null,
+                "period": null,
+                "epistemic": "simulated"
+              }
+            }
+          }
+        ],
+        "draft": {
+          "claim": {
+            "key": "bookings",
+            "value": 24,
+            "currency": null,
+            "period": null,
+            "epistemic": "observed",
+            "evidence": [
+              "source"
+            ]
+          }
+        }
+      },
+      "input_hash": "236b9f7aba5cf9501b40a1dad82681533e5354f069000c5b6ebedc8c17fb2bb9",
+      "answer": {
+        "abstained": true,
+        "claims": [],
+        "reason": "In-scope evidence cannot ground the fact: source is simulated, not a state of the world.",
+        "source_checks": 1
+      },
+      "runtime_seconds": 4.62e-05
+    }
+  ],
+  "unsupported_severity_rule": "material for unsupported structured factual assertions",
+  "task_basis": "synthetic",
+  "human_measurements": "not_collected",
+  "pack_id": "e3511b760050df531dd0bef558228be489d790da0c1d5a31b6d2f42b54a7b9bf"
+}

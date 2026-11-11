@@ -76,6 +76,26 @@ def test_generate_appends_tokens_and_respects_eos():
     assert torch.equal(out, out2)                    # greedy is deterministic
 
 
+def test_state_prefill_conditions_continuation_and_is_rejected_mid_decode():
+    """state= is consumed during prefill (cache.pos == 0): it must
+    change the continuation logits and be rejected once decoding has
+    begun -- never silently dropped."""
+    m = model()
+    ids = torch.tensor([[3, 1, 4]])
+    s = torch.zeros(1, 1, 19)
+    with torch.no_grad():
+        with_state = m(ids, state=s)['logits'][:, -1]
+        without = m(ids)['logits'][:, -1]
+    assert not torch.allclose(with_state, without)
+    out = m.generate(ids, max_new_tokens=4, temperature=0.0, state=s)
+    assert out.shape[1] <= 7 and torch.equal(out[:, :3], ids)
+    cache = m.new_cache(1, ids.device)
+    with torch.no_grad():
+        m(ids, cache=cache, use_cache=True)
+        with pytest.raises(ValueError, match='prefill'):
+            m(ids[:, :1], state=s, cache=cache, use_cache=True)
+
+
 def test_media_encoders_append_tokens():
     m = model(parity_cfg(media_encoders=True, media_tokens=3, media_patch=8))
     ids = torch.tensor([[1, 2, 3, 4]])
@@ -139,6 +159,36 @@ def test_checkpoint_roundtrip(tmp_path):
     ids = torch.tensor([[1, 2, 3]])
     with torch.no_grad():
         assert torch.equal(m(ids)['logits'], loaded(ids)['logits'])
+
+
+def test_checkpoint_bundles_tokenizer_identity(tmp_path):
+    """Token ids are meaningless without their vocabulary: a checkpoint
+    saved with a ByteBPE must carry it -- and its fingerprint -- so a
+    reload can verify token ids mean exactly what training meant."""
+    from aean.tokenizer import ByteBPE
+    from training.pipeline import save_ckpt, load_ckpt, tokenizer_from_meta
+    m = model()
+    tok = ByteBPE()
+    tok.train(['the founder raised the seed round'] * 3,
+              target_vocab=270)
+    path = str(tmp_path / 'ck.pt')
+    save_ckpt(m, m.cfg, path, {'tag': 't'}, tokenizer=tok)
+    _, meta = load_ckpt(path)
+    tok2 = tokenizer_from_meta(meta)
+    assert tok2 is not None and tok2.merges == tok.merges
+    assert tok2.encode('the founder') == tok.encode('the founder')
+    assert meta['tokenizer_sha256'] == tok.fingerprint()
+
+
+def test_checkpoint_untrusted_pickle_requires_optin(tmp_path):
+    """A pickle containing a non-primitive object fails the safe
+    load path and only loads under the explicit untrusted opt-in."""
+    path = str(tmp_path / 'evil.pt')
+    torch.save({'state': {}, 'cfg': {}, 'gadget': object()}, path)
+    with pytest.raises(RuntimeError, match='allow_untrusted'):
+        load_checkpoint(path)
+    ck = torch.load(path, weights_only=False)   # caller-owned choice
+    assert 'gadget' in ck
 
 
 def test_external_provider_refuses_without_endpoint():

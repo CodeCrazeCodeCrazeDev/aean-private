@@ -6,6 +6,11 @@ Baselines per field (top-1 bin miss rate, lower is better):
   ridge       : per-field multinomial-ish via ridge on one-hot(obs,action)
                 -> argmax over bins (closed form, no torch training)
   neural      : trained AEAN world model checkpoint
+  probe       : ridge readout FROM the model's own hidden state
+                (fit on the same train pairs) -- the PRH audit's
+                complementary test: how much transition structure the
+                representation linearly contains vs what the trained
+                head actually uses
 
     PYTHONPATH=. python scripts/forecast_baselines.py --ckpt data/bakeoff_ckpt_19f.pt
 """
@@ -14,6 +19,7 @@ import numpy as np
 import torch
 
 from aean import AEANModel, aean_tiny
+from aean.repr_align import probe_predict
 from env.economy import (EconomyConfig, N_STATE_FIELDS, BINS_PER_FIELD,
                          with_action)
 from belief import featurize, RidgeTransition
@@ -32,6 +38,18 @@ F, B = N_STATE_FIELDS, BINS_PER_FIELD
 def ridge_predict(W, X):
     Xb = np.hstack([X, np.ones((len(X), 1))])
     return np.stack([(Xb @ W[f]).argmax(1) for f in range(F)], 1)
+
+
+def hidden_states(model, pairs, batch=64):
+    """Backbone decision-state (last position) per pair -- the input a
+    probe reads from, same states the wm head was trained on."""
+    H = []
+    with torch.no_grad():
+        for i in range(0, len(pairs), batch):
+            ch = pairs[i:i + batch]
+            inp = torch.cat([with_action(c[0], c[1], c[2]) for c in ch])
+            H.append(model.backbone(inp)[:, -1].numpy())
+    return np.concatenate(H)
 
 
 def neural_predict(model, pairs, contrast=None):
@@ -62,7 +80,7 @@ def main():
         contrast = (int(contrast[0]), contrast[1])
 
     model = AEANModel(aean_tiny())
-    model.load_state_dict(torch.load(args.ckpt, weights_only=False)["state"])
+    model.load_state_dict(torch.load(args.ckpt, weights_only=True)["state"])
     model.eval()
 
     # ridge trains on the SAME mixed distribution the neural model saw
@@ -73,9 +91,11 @@ def main():
         tr += collect_pairs(args.train_episodes // 3, seed=i * 1000,
                             horizon=args.horizon, cfg=c)
     ridge = RidgeTransition.fit(tr)
-    Xtr, _, _ = featurize(tr)
+    Xtr, _, Ytr = featurize(tr)
     W = ridge.W
-    print(f"ridge trained on {len(tr)} transitions (mixed)\n")
+    print(f"ridge trained on {len(tr)} transitions (mixed)")
+    Htr = hidden_states(model, tr)
+    print(f"hidden states extracted: {Htr.shape}\n")
 
     for name, cfg in {**CONFIGS,
                       "both": EconomyConfig(tom_competitors=2,
@@ -83,21 +103,25 @@ def main():
         te = collect_pairs(args.test_episodes, seed=9000,
                            horizon=args.horizon, cfg=cfg)
         Xte, cur, Yte = featurize(te)
+        Hte = hidden_states(model, te)
         miss = {
             "persist": (cur != Yte).mean(0),
             "ridge": (ridge_predict(W, Xte) != Yte).mean(0),
             "neural": (neural_predict(model, te, contrast)
                        != Yte).mean(0),
+            "probe": (probe_predict(Htr, Ytr, Hte) != Yte).mean(0),
         }
         print(f"=== {name}: {len(te)} held-out transitions ===")
-        print(f"{'field':<10}{'persist':>9}{'ridge':>9}{'neural':>9}")
+        print(f"{'field':<10}{'persist':>9}{'ridge':>9}{'neural':>9}"
+              f"{'probe':>9}")
         for f in range(F):
             best = min(miss, key=lambda k: miss[k][f])
             print(f"{FIELDS[f]:<10}{miss['persist'][f]:>9.3f}"
                   f"{miss['ridge'][f]:>9.3f}{miss['neural'][f]:>9.3f}"
-                  f"   <- {best}")
+                  f"{miss['probe'][f]:>9.3f}   <- {best}")
         print(f"{'MEAN':<10}{miss['persist'].mean():>9.3f}"
-              f"{miss['ridge'].mean():>9.3f}{miss['neural'].mean():>9.3f}\n")
+              f"{miss['ridge'].mean():>9.3f}{miss['neural'].mean():>9.3f}"
+              f"{miss['probe'].mean():>9.3f}\n")
 
 
 if __name__ == "__main__":

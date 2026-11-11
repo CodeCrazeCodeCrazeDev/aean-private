@@ -6,7 +6,7 @@ preserves the five invariants:
 - provenance: speaker/source_id + said_at + extracted_at
 - quantity: {value, currency, period, unit} kept distinct — '8 missed
   calls/week', '$1,200/booking', '30% of callers'
-- missing-vs-zero: explicit 'none'/'no X' is a real observed zero;
+- missing-vs-zero: explicit 'none'/'no X' is a reported zero;
   absence of data is 'unknown' — never silently filled
 - corrections/contradictions: a fact's content_hash lets a later,
   contradicting fact supersede it while both stay in the ledger
@@ -19,25 +19,26 @@ import re
 import time
 
 _CURRENCY = {"usd": "USD", "$": "USD", "eur": "EUR", "€": "EUR",
-             "kes": "KES"}
+             "kes": "KES", "ksh": "KES", "kshs": "KES", "gbp": "GBP",
+             "£": "GBP", "dollars": "USD", "euros": "EUR"}
 _PERIOD = {"day", "week", "month", "year", "weekend", "quarter"}
 
-_NUM = r"(\d[\d,.]*)"
+_NUM = r"(?<![\w.,])([-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?![\d,]|\.\d)"
 _PATTERNS = [
     ("quantity", re.compile(
-        rf"{_NUM}\s*(usd|\$|eur|€|kes|dollars|euros|ksh)\b", re.I)),
+        rf"{_NUM}\s*(usd|eur|kes|gbp|dollars|euros|kshs?)\b", re.I)),
     ("rate", re.compile(rf"{_NUM}\s*%", re.I)),
     ("count", re.compile(
         rf"{_NUM}\s*(missed calls?|calls?|bookings?|customers?|"
         r"appointments?|messages?|replies|hours?|minutes)\b", re.I)),
-    ("quantity", re.compile(r"(\$)\s*"+_NUM, re.I)),
+    ("currency_prefix", re.compile(r"(?<!\w)(usd|eur|kes|gbp|kshs?|\$|€|£)\s*"+_NUM, re.I)),
     ("period", re.compile(
-        rf"(?:per|a|an|each)\s+(day|week|month|year|quarter)", re.I)),
+        rf"(?:per|a|an|each|/)\s*(day|week|month|year|quarter)\b", re.I)),
 ]
-_ZERO_WORDS = ("none","nothing","zero","no calls","no call","no bookings","no booking","no complaints","no complaint","no issues","no issue","no shows","no show")
+_ZERO = re.compile(r"^(?:none|nothing|zero)$|\b(?:zero|no)\s+(?:missed\s+)?(?:calls?|bookings?|complaints?|issues?)\b", re.I)
 _UNKNOWN_WORDS = re.compile(r"\b(don't know|unsure|not sure|"
                             r"unknown|can't say)\b", re.I)
-_CLAIM_SPLIT = re.compile(r"[.!?;\n]+")
+_CLAIM_SPLIT = re.compile(r"(?<!\d)\.(?!\d)|\.(?!\d)|[!?;\n]+")
 
 
 def _content_hash(s: str) -> str:
@@ -51,18 +52,17 @@ def extract_facts(text: str, speaker: str, said_at: float,
     a self-contained record — downstream code never parses prose."""
     if not text or not text.strip():
         return []
-    extracted_at = extracted_at or time.time()
+    extracted_at = time.time() if extracted_at is None else extracted_at
     facts = []
     for i, sent in enumerate(_CLAIM_SPLIT.split(text)):
         sent = sent.strip()
-        if len(sent) < 10:
+        if not sent:
             continue
         quantities = []
         for kind, pat in _PATTERNS:
             for m in pat.finditer(sent):
-                if kind == "quantity":
-                    num = m.group(1) if m.group(1)[0].isdigit() else m.group(2)
-                    sym = m.group(2) if m.group(1)[0].isdigit() else m.group(1)
+                if kind in ("quantity", "currency_prefix"):
+                    num, sym = (m.group(1), m.group(2)) if kind == 'quantity' else (m.group(2), m.group(1))
                     quantities.append({
                         "kind": "currency",
                         "value": float(num.replace(",", "")),
@@ -82,11 +82,19 @@ def extract_facts(text: str, speaker: str, said_at: float,
                     quantities.append({"kind": "period",
                                        "value": m.group(1).lower(),
                                        "currency": None})
-        # missing-vs-zero: only an explicit none-word is an observed
-        # zero; absence of any quantity is 'unknown', not zero
-        observed_zero = any(w in sent.lower() for w in _ZERO_WORDS)
         explicit_unknown = bool(_UNKNOWN_WORDS.search(sent))
-        f = {"fact_id": f"{_content_hash(speaker + sent)}-{i}",
+        # Keep the legacy field name but never upgrade a report into observation.
+        observed_zero = not explicit_unknown and bool(_ZERO.search(sent) or any(
+            q['value'] == 0 for q in quantities if q['kind'] != 'period'))
+        periods = {q['value'] for q in quantities if q['kind'] == 'period'}
+        for q in quantities:
+            if q['kind'] != 'period':
+                q['period'] = next(iter(periods)) if len(periods) == 1 else None
+                q['period_ambiguous'] = len(periods) > 1
+        # Repeated statements at different events are distinct observations;
+        # content_hash separately exposes copies. Exact replay stays stable.
+        identity = json.dumps([speaker, source_id, said_at, sent, i], ensure_ascii=False)
+        f = {"fact_id": f"{_content_hash(identity)}-{i}",
              "claim": sent,
              "content_hash": _content_hash(sent),
              "speaker": speaker,
@@ -96,6 +104,7 @@ def extract_facts(text: str, speaker: str, said_at: float,
              "quantities": quantities,
              "observed_zero": observed_zero,
              "explicit_unknown": explicit_unknown,
+             "extraction_confidence": "low" if explicit_unknown or len(periods)>1 else "rule_parsed_unverified",
              "status": "active",
              "claim_scope": _scope(sent, quantities),
              "basis": "reported_by_source"}

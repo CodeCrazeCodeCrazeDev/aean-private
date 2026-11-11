@@ -45,6 +45,11 @@ CREATE TABLE IF NOT EXISTS capital_alloc(
   id INTEGER PRIMARY KEY, venture TEXT, allocated REAL,
   expected_value REAL, confidence REAL, optionality REAL,
   rank_score REAL, created_at REAL);
+CREATE TABLE IF NOT EXISTS cashflow_checks(
+  id INTEGER PRIMARY KEY, venture TEXT, cash_on_hand REAL,
+  monthly_fixed_cost REAL, price REAL, inputs TEXT, months INTEGER,
+  min_cash REAL, death_month INTEGER, survived INTEGER,
+  created_at REAL);
 """
 
 BUSINESS_MODELS = ["saas", "marketplace", "api", "service",
@@ -294,6 +299,85 @@ class EntrepreneurEngine:
                 "verdict": "healthy" if base["healthy"]
                 and not red_flags else "fragile" if
                 base["healthy"] else "unhealthy"}
+
+    # ---------------- cash-flow survival ----------------
+    def cashflow_survival(self, venture: str, cash_on_hand: float,
+                          monthly_fixed_cost: float, price: float,
+                          new_customers_per_month: float, churn: float,
+                          cac: float, collection_lag_months: int = 0,
+                          refund_rate: float = 0.0,
+                          support_cost_per_customer: float = 0.0,
+                          implementation_cost_per_customer: float = 0.0,
+                          sales_cycle_months: int = 0,
+                          months: int = 24,
+                          new_customers_curve: list | None = None) -> dict:
+        """Lifetime economics can be healthy while the firm runs out
+        of cash waiting to be paid. Monthly simulation: CAC and
+        implementation cost hit at sale, collections land
+        `collection_lag_months` later, support and fixed costs run
+        continuously, churn shrinks the paying base. A 'dies' verdict
+        overrides an 'ltv>cac' headline — the question is cash before
+        collection, not the ratio."""
+        vals = dict(cash_on_hand=cash_on_hand,
+                    monthly_fixed_cost=monthly_fixed_cost, price=price,
+                    new_customers_per_month=new_customers_per_month,
+                    churn=churn, cac=cac, refund_rate=refund_rate,
+                    support_cost_per_customer=support_cost_per_customer,
+                    implementation_cost_per_customer=
+                    implementation_cost_per_customer)
+        for name, v in vals.items():
+            self._number(v, name)
+        if churn > 1 or refund_rate > 1:
+            raise ValueError('churn and refund_rate must be fractions')
+        if not 0 <= months <= 360:
+            raise ValueError('months must be 0..360')
+        if new_customers_curve is not None:
+            if not isinstance(new_customers_curve, list) or any(
+                    isinstance(v, bool) or not isinstance(v, (int, float))
+                    or not math.isfinite(v) or v < 0
+                    for v in new_customers_curve):
+                raise ValueError('new_customers_curve must be a list of finite nonnegatives')
+        cash, active = cash_on_hand, 0.0
+        hist = []          # active customer count per month
+        min_cash, death_month = cash, None
+        for m in range(months):
+            if new_customers_curve is not None:
+                src = m - sales_cycle_months
+                sales = (new_customers_curve[src]
+                         if 0 <= src < len(new_customers_curve) else 0.0)
+            else:
+                sales = (new_customers_per_month
+                         if m >= sales_cycle_months else 0.0)
+            spend = (monthly_fixed_cost + cac * sales
+                     + implementation_cost_per_customer * sales
+                     + support_cost_per_customer * active)
+            active += sales - churn * active
+            hist.append(active)
+            lag_src = m - collection_lag_months
+            revenue = (hist[lag_src] * price * (1 - refund_rate)
+                       if lag_src >= 0 else 0.0)
+            cash += revenue - spend
+            if cash < min_cash:
+                min_cash = cash
+            if cash < 0 and death_month is None:
+                death_month = m
+        survived = death_month is None
+        self.op.db.execute(
+            "INSERT INTO cashflow_checks(venture,cash_on_hand,"
+            "monthly_fixed_cost,price,inputs,months,min_cash,"
+            "death_month,survived,created_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (venture, cash_on_hand, monthly_fixed_cost, price,
+             json.dumps(vals), months, min_cash, death_month,
+             int(survived), self._now()))
+        self.op.db.commit()
+        return {"venture": venture, "survived": survived,
+                "death_month": death_month, "min_cash": round(min_cash, 2),
+                "ending_cash": round(cash, 2),
+                "verdict": "survives" if survived
+                else f"dies_month_{death_month}",
+                "note": "cash timing simulation — LTV/CAC health is "
+                        "not survival; collections lag kills"}
 
     def burn_check(self, venture: str, capital: float,
                    warn_fraction: float = 0.8) -> dict:

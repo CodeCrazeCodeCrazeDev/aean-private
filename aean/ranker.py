@@ -91,6 +91,7 @@ class RankerCont(_RankerBase):
         return h[:, -1]
 
 
-def make_ranker(kind: str = "gru") -> _RankerBase:
+def make_ranker(kind: str = "gru", emb: int = 64,
+                hidden: int = 128) -> _RankerBase:
     return {"gru": RankerGRU, "mlp": RankerMLP,
-            "cont": RankerCont}[kind]()
+            "cont": RankerCont}[kind](emb=emb, hidden=hidden)

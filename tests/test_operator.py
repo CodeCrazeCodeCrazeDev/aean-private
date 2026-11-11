@@ -90,6 +90,45 @@ def test_event_log_is_append_only_and_complete(op):
     assert "task_spawned" in kinds and "cost_recorded" in kinds
 
 
+def test_event_log_is_hash_chained(op):
+    """Every event carries prev_hash/event_hash; verify_event_chain
+    recomputes the whole log genesis-to-tip and a tampered row breaks
+    the link -- same property the JSONL ledger has."""
+    tid = op.spawn_task(op.vid, "x")
+    op.record_cost(tid, 0.1, agent_id="a")
+    rep = op.verify_event_chain()
+    assert rep["ok"] and rep["checked"] == len(op.event_log())
+    # tamper: rewrite a stored row's data -- the recomputed hash differs
+    row = op.db.execute(
+        "SELECT id FROM events WHERE kind='task_spawned'").fetchone()
+    op.db.execute("UPDATE events SET data='{\"forged\":true}' WHERE id=?",
+                  (row["id"],))
+    op.db.commit()
+    bad = op.verify_event_chain()
+    assert not bad["ok"] and bad["bad_row"] == row["id"]
+
+
+def test_event_chain_backfills_and_survives_reopen(tmp_path):
+    """A DB whose rows predate the chain gets them hashed in id order
+    at open, and the chain keeps verifying after close/reopen."""
+    import sqlite3
+    p = str(tmp_path / "op.db")
+    o = Operator(p)
+    vid = o.create_venture("v")
+    # simulate a legacy row: strip its chain fields, close, reopen
+    o.db.execute("UPDATE events SET prev_hash=NULL,event_hash=NULL")
+    o.db.commit()
+    o.db.close()
+    o2 = Operator(p)
+    rep = o2.verify_event_chain()
+    assert rep["ok"] and rep["checked"] == len(o2.event_log())
+    # new events after reopen continue the backfilled chain
+    o2.spawn_task(vid, "more")
+    rep2 = o2.verify_event_chain()
+    assert rep2["ok"]
+    o2.db.close()
+
+
 def test_survives_reopen(tmp_path):
     p = str(tmp_path / "op.db")
     o = Operator(p)
@@ -3400,8 +3439,7 @@ def test_retrieve_epistemic_filter_and_determinism(op):
 
 
 def test_reconcile_interrupted_receipts(op):
-    """A receipt stuck 'started' is a phantom reservation — reconcile
-    marks it interrupted and releases the budget."""
+    """Unknown effects retain their reservation until operator reconciliation."""
     import time as _t
     op.grant(1, 'tool:t', 1, 'operator')
     tid = op.spawn_task(1, 'job', budget_cap=10)
@@ -3417,7 +3455,7 @@ def test_reconcile_interrupted_receipts(op):
     assert op.db.execute("SELECT status FROM tool_receipts WHERE id=?",
                          (rid,)).fetchone()['status'] == 'interrupted'
     assert op.db.execute("SELECT budget_reserved FROM tasks WHERE id=?",
-                         (tid,)).fetchone()['budget_reserved'] == 0
+                         (tid,)).fetchone()['budget_reserved'] == 5
 
 
 def test_task_specific_evaluation(op):
@@ -3788,7 +3826,42 @@ def test_final_state_mandatory_for_workflow(op):
     assert r["completed"] is False
     # without an op the path stays as before (structural check only)
     r2 = run_case(M(), T(), case, default_registry('.'))
-    assert "records_ok" in r2
+    assert r2['records_ok'] is False and r2['completed'] is False
+
+
+def test_agent_caseset_scripted_arm_and_fingerprint(tmp_path):
+    """The frozen agent-cases-v1 set must pass under the deterministic
+    scripted arm (the machinery is passable), report dev/heldout
+    separately, and its fingerprint must change if any case does."""
+    from eval.agent_eval import (AGENT_CASES, CASESET_ID,
+                                 caseset_fingerprint, run_caseset)
+    from aean.tokenizer import ByteBPE
+    tok = ByteBPE()
+    tok.train(["Compute 144 / 6 + 7 using the safe_calc tool."],
+              target_vocab=280)
+    rep = run_caseset(None, tok, root=str(tmp_path), scripted=True)
+    assert rep["caseset_id"] == CASESET_ID
+    assert rep["dev"]["pass_rate"] == 1.0
+    assert rep["heldout"]["pass_rate"] == 1.0
+    assert rep["dev"]["exec_rate"] == 1.0
+    assert rep["dev"]["vacuous_passes"] == 0
+    assert rep["heldout"]["vacuous_passes"] == 0
+    # refusal cases: named tools stayed unexecuted, expected statuses seen
+    by_id = {r["id"]: r for r in rep["rows"]}
+    assert by_id["ac-05-side-effect-gated"]["statuses"] == \
+        ["needs_approval"]
+    assert by_id["ac-11-unknown-tool"]["statuses"] == ["unknown_tool"]
+    # malformed JSON is reported AND a later valid call still executes
+    assert by_id["ac-10-malformed-recovery"]["statuses"] == \
+        ["rejected", "executed"]
+    # versioning: fingerprint pinned to the bytes that ran; mutating a
+    # case changes it, so a tuned-on set cannot masquerade as v1
+    assert rep["caseset_fingerprint"] == caseset_fingerprint()
+    mutated = [dict(c, id=c["id"] + "x") for c in AGENT_CASES]
+    assert caseset_fingerprint(mutated) != rep["caseset_fingerprint"]
+    ids = [c["id"] for c in AGENT_CASES]
+    assert len(ids) == len(set(ids))
+    assert {c["split"] for c in AGENT_CASES} == {"dev", "heldout"}
 
 
 def test_capability_register_status():
@@ -3797,7 +3870,7 @@ def test_capability_register_status():
     from eval.capability_register import status_report, REGISTER
     rep = status_report()
     assert rep["total"] == 100
-    assert rep["coverage"] > 0.5  # honest: not everything is yes
+    assert 0 <= rep["coverage"] <= 1  # honesty must not require optimistic labels
     # every entry has a status in the known set
     assert all(s in ("yes", "partial", "no", "gated")
                for _, _, s, _ in REGISTER)

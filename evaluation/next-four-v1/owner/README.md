@@ -1,0 +1,1 @@
+DRAFT ONLY: no owner has consented. These null templates are not observations. Trial 1 remains awaiting_consent. Read docs/NEXT_FOUR_OPERATOR_GUIDE.md before entering real data. Currency KES is a proposed setting to confirm with the owner.

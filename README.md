@@ -48,6 +48,14 @@ aean/
                    action/belief structured tokens
   retrieval.py     hash-vector LocalCorpus + EmbeddingCorpus (docs encoded
                    in the model's own backbone space)
+  repr_align.py    Platonic Representation Hypothesis toolkit: mutual k-NN
+                   (Huh 2024), linear CKA (Kornblith 2019), orthogonal
+                   Procrustes + ridge stitching residuals, differentiable
+                   torch CKA, closed-form linear probes, pair-free
+                   rotation recovery (eigenbasis + skew sign matching)
+  jepa.py          JEPA good-views machinery (arXiv:2610.39302): latent
+                   predictor, channel/temporal view targets, SIGReg-style
+                   isotropic-Gaussian anti-collapse regularizer
   quant.py         QAT — fake-quant Linear (MXFP4-style int4 weights /
                    int8 activations), qat_convert
   escalation.py    adapters: sibling checkpoint, OpenAI-compatible HTTP,
@@ -140,6 +148,13 @@ eval/
   tier3.py         DecisionLedger — append-only forward-test scores at
                    exact 6/12/24-month maturity with dated confirmed
                    outcomes; EDGAR valuation proxy cannot earn a score
+  stats.py         shared paired-comparison estimators (CI95, two-sided
+                   normal p, Holm step-down, mean/SE)
+  track.py         the local model eval track: hash-pinned baseline
+                   registry, observable-only env proxy, instrumented
+                   episode runner (evidence flags / defer fires / costs /
+                   memory), evidence probes, forecast isolation, paired
+                   decision cells, promotion gate, append-only run ledger
 training/
   wm_pretrain.py   Stage-1 world-model pretraining: 1-step CE + ensemble
                    heads on bootstrap bags + multi-step consistency (unroll
@@ -164,6 +179,38 @@ scripts/
   scale_fidelity.py the key experiment: world-model action-ranking rho vs
                    parameter count on a shared corpus — does scale buy
                    fidelity or is the bottleneck data/objective?
+  repr_alignment.py  PRH audit on held-out transitions: backbone hidden
+                   state vs ridge featurization (mutual k-NN + CKA +
+                   stitch residual), per-field encoding, per-layer
+                   convergence, ensemble-head convergence, the
+                   typed-state channel, ridge probes, and optional
+                   cross-checkpoint alignment (--ckpt-b / 'init')
+  align_experiment.py  paired PRH intervention: same init + data, train
+                   with/without a differentiable CKA alignment loss on
+                   the decision state (--aux cka) or a JEPA good-views
+                   loss (--aux jepa, channel/temporal), then measure
+                   alignment + 1-step miss on held-out regimes
+  channel_gate_probe.py  cross-channel consistency gate: after JEPA
+                   training, cosine(predictor(decision_state),
+                   state_channel_embedding) flags off-manifold inputs
+                   (calibrated on clean held-out quantiles)
+  temporal_gate_probe.py  the independent-observation check the
+                   channel gate cannot give: cosine(pred(h(s_t,a)),
+                   h(s_{t+1})) flags corrupted next-states, scored
+                   alongside a wm-NLL control and an OR-union row
+  head_fix_experiment.py paired arm test: warm-start wm_head from the
+                   ridge probe vs head-only retrain vs untouched head
+  canonical_verdict.py  the frozen rules-vs-ranker protocol
+                   (canonical-verdict-v1): 4 fresh training seeds x 4
+                   withheld eval seeds x paired episodes on all 4 regimes
+  eval_track.py    the local model evaluation track CLI: freeze/verify
+                   the baseline, run frozen arms, judge candidates —
+                   see the 'Local model evaluation track' section
+ops/
+  review_intake.py Gate-2 draft-first adapter for the reply-time
+                   venture: operator-pasted public reviews -> hash-
+                   chained, per-field-provenance evidence records
+                   (never fetches, never sends; consent_basis tagged)
   device_audit.py  static device-plumbing audit: every tensor creation
                    must carry device= or ride an input's device; catches
                    CUDA crashers without CUDA hardware
@@ -293,11 +340,165 @@ Honest reading:
   **However, the GRU edge does not replicate across runs:** later
   protocol variants demoted it (`ranker_v2` falsifier hit;
   `ranker_defer` lost to rules both in-distribution and on ToM).
-  The honest reading is that no learned component has shown a
-  replicated advantage over rules under one fixed evaluation
-  config — the ~100k GRU is a *candidate*, not a settled result,
-  and the default remains rules + the VoI probe pending the
-  canonical-protocol rerun.
+- **Canonical verdict (`scripts/canonical_verdict.py`,
+  `data/canonical_verdict.json`, canonical-verdict-v1, 4 independent
+  training seeds x 4 withheld eval seeds x 6 paired episodes on all
+  four regimes, horizon 24, 79 min CPU):** the frozen-protocol rerun
+  of the rules-vs-ranker question. Paired survival deltas vs rules:
+  `ranker_gru` ties in-dist (-0.10 CI -0.20..-0.01, ns) and ToM
+  (-0.07, ns) but collapses under citizens (-0.31, p_holm<0.001) and
+  both (-0.26, p_holm=0.001) — and one of four training seeds
+  (4202) produced a ranker that died everywhere, confirming
+  training-seed instability. `ranker_defer` rescues the citizen
+  regimes to an *exact* rules tie (the observable-field gate defers
+  at step 0) but wins nowhere. `ranker_mlp` (orderless control)
+  posted a Holm-significant ToM win (+0.21) while *also*
+  collapsing in-dist (-0.11, p_holm=0.018), citizens (-0.32) and
+  both (-0.33) — and it beat the GRU on ToM here, inverting E3's
+  "sequence position carries the signal" reading. The saved
+  seed-7000 checkpoint arm replicated the documented verdict:
+  nothing learned significantly beats rules. **Verdict: NO-ADVANCE
+  — operating policy stays rules + VoI probe.**
+  `ranker_v3` (windowed history + proportional mask + graded unc
+  gate) rerun at its own protocol — 4 seeds x 4 tables x 6 episodes,
+  `data/ranker_v3_results.json`: rules ahead on every table
+  (in-dist -0.21, citizens -0.12, ToM -0.21, both -0.17, n=24 —
+  underpowered for +0.15 detection but sign-consistent). Script's
+  own falsifier verdict: **DEMOTED**.
+- **Decision audit (`scripts/decision_audit.py`, `eval/decision_audit.py`,
+  `data/decision_audit_{gru,mlp,cont}_s4101.json`, decision-audit-v1,
+  2 withheld eval seeds x 4 episodes x 4 tables, h=24, paired
+  counterfactual replays cf_depth 12 x 3 shared-noise reps, rules
+  follow-on):** the canonical NO-ADVANCE verdict decomposed into named
+  (state, action) pairs — SIMULATED paired estimates, diagnosis not a
+  gate. (a) **The losing pairs are spend-vs-defensive at low runway:**
+  canonical GRU's top regret cell in EVERY table is BUILD->RAISE or
+  HIRE->RAISE at runway<6 (in-dist BUILD->RAISE n=40, 58% of total
+  regret); the MLP loses on different pairs (FIRE->BUILD/WAIT->BUILD at
+  high runway, PRICE->WAIT mid). (b) **Head ordering is the bottleneck:**
+  GRU's reward-head sign-accuracy on divergent pairs is BELOW CHANCE
+  (0.29-0.42) and pearson(head delta, realized delta) ~= 0 in all
+  tables — PUCT searches faithfully over scores that rank wrong. MLP
+  orders better (0.55-0.73) yet still loses on its own pair set.
+  (c) **Cash/downside blindness, measured:** the GRU value head's top
+  |dV| fields are at_risk/sub_sat/sub_frac (0.13-0.59); cash and burn
+  never make top-6 in any table. High-burn divergences under citizens:
+  P(branch death within 12mo) 0.98-0.99, reward optimism +0.39-0.43.
+  (d) **Uncertainty cannot rescue it:** at p85 the flag catches only
+  9-18% of harmful divergences (~= flag rate, anti-selective), and in
+  20/30 dying episodes no p85 flag precedes the first harmful decision
+  (harm lands at month 0-2, flags arrive 6+ or never). Spearman(unc,
+  |r_err|) is ANTI-correlated under citizens (-0.35/-0.49). (e) **Input
+  ablation — quantization falsified as the handicap:** the first-ever
+  RankerCont evaluation (continuous obs_features, same protocol) shows
+  near-FLAT heads (max |dV| ~0.009 vs GRU's 0.59) and degenerate priors
+  (PIVOT->WAIT spam +5.0 regret, RAISE spam under citizens) — the
+  16-bin bottleneck was not where the loss lived (same-budget caveat:
+  cont may simply need retuning, but there is no support for
+  quantization as the binding constraint).
+- **Pairwise-ordering fix (`scripts/ranker_ordering.py`,
+  `collect_cf_pairs` + `pretrain_ranker_pairwise`, ranker-ordering-v1,
+  3 fresh train seeds x 354 held-out counterfactual pairs, same init
+  for control/treatment):** the audit's recommended fix, tested.
+  Counterfactual pair supervision (both arms realized from one
+  snapshot, logistic loss on sign of realized delta) has a real dose
+  response on held-out pairwise sign-accuracy: w=0.3 +0.07 (demoted),
+  w=0.6 +0.15 mean (+0.13/+0.20/+0.13 all >= +0.10, reward-MSE ratios
+  1.03/1.24/1.15 <= 1.25 -> PROMOTED at head level), w=1.0 +0.22 but
+  reward MSE +34% in the worst seed (demoted on the calibration
+  guardrail). **Decision-level check (decision-audit on the w=0.6
+  treatment ckpt, `data/decision_audit_trt_w06_s5101.json`):** the
+  diagnosed failure cell is FIXED — BUILD->RAISE/HIRE->RAISE at
+  runway<6 no longer dominate; sign-acc on real divergent decisions
+  improved on all four tables (0.39/0.68/0.39/0.39 vs ctl
+  0.39/0.42/0.29/0.31); deaths fell 7->5 in-dist, 7->4 ToM, 8->7 both
+  (citizens unchanged 8/8); uncertainty became POSITIVELY informative
+  under citizens (spearman +0.63 vs -0.35). BUT the harm surface moved
+  to a new class: PRICE->RAISE/WAIT/BUILD cells now dominate regret
+  (repricing when it should hold), one ToM PRICE->BUILD cell (n=6)
+  carries a +204 single-cell outlier, and citizens still dies 8/8.
+  **Net: the ordering fix repaired the diagnosed bottleneck and
+  improved survival on 3/4 tables, but it is NOT a promotion — the
+  loss relocated to price-parameter decisions, and a paired
+  canonical-style eval is still required.** Iteration target for the
+  next audit: PRICE parameterization.
+- **Canonical-style eval of the ordering treatment
+  (`scripts/ranker_ordering_eval.py`,
+  `data/ranker_ordering_eval.json`, canonical-verdict-v1-trtW06 —
+  canonical-v1 constants, rules cells REUSED from
+  canonical_verdict.json so pairing is exact, trt_w06 = 3 independent
+  train seeds x 4 withheld eval cells = 12 paired cells/table):** the
+  first learned arm with a protocol-level win — shifted_tom paired
+  delta +0.39 survival, Holm p<0.001 WIN; in-dist +0.14 (Holm p=0.020,
+  below the +0.15 bar). But citizens/both still collapse (-0.22/-0.17,
+  Holm p=0.020) -> **NO-ADVANCE** under the frozen rule; operating
+  policy stays rules + VoI probe. Versus canonical ranker_gru on the
+  identical cells the treatment improved every table's delta
+  (+0.24 in-dist, +0.46 ToM, +0.09 citizens, +0.09 both): the ordering
+  fix is a real, measured step — and its remaining loss is the
+  citizen-demand policy itself, where ranker_defer's observable-field
+  gate already supplies the correct answer (defer to rules at step 0).
+  **Citizen-regime autopsy (paired, seed 777, 6 eps h=24):** rules
+  (4/6 survive) act WAIT/HIRE/RAISE/BUILD and die only no_demand;
+  trt_w06 (0/6) emits PRICE 46/WAIT 35/SPEND 9, never hires or
+  raises (equity 1.0), and dies regulated_out x5 + no_demand x1 —
+  it spends cash on price hikes and marketing in a regime whose
+  demand driver is emergent citizen satisfaction, then dies to the
+  stochastic regulatory shock that rules' cash buffer absorbs. The
+  citizen gap is an action-MIX failure, not a knowledge gap: the
+  safe policy under emergent demand is conservative cash-preserving
+  idleness, which the gate already supplies.
+  Next iteration: PRICE parameterization (the relocated harm cell) and
+  wiring the citizen gate onto the treatment arm for a rerun.
+- **trt_w06_defer PROMOTED (`scripts/ranker_ordering_eval.py --arms
+  defer`, `data/ranker_ordering_eval_defer.json`, variant
+  canonical-verdict-v1-trtW06-defer):** the observable-citizen gate
+  (ranker_defer semantics) on the ordering-trained ranker produced the
+  FIRST arm to clear the frozen promotion rule: shifted_tom +0.39
+  survival Holm p<0.001 WIN, in-dist +0.14 (p=0.029, below the +0.15
+  bar), citizens and both EXACT +0.00 ties (the gate returns rules, so
+  the learned component contributes nothing there — a constructed tie,
+  not learned competence). Under the canonical promotion rule (>=+0.15
+  Holm win in >=1 table, no Holm-significant loss anywhere) this arm
+  promotes. **Replication on fresh eval seeds
+  (`--eval-seeds 730001-733001`,
+  `data/ranker_ordering_eval_defer_repl.json`):** the win holds —
+  shifted_tom +0.21 Holm p<0.001 WIN (attenuated vs +0.39 but still
+  above the +0.15 bar), citizens/both exact +0.00 ties, in-dist +0.04
+  ns; PROMOTED again. Honest caveat: the win is entirely ToM; the
+  learned policy adds nothing under citizen demand, and a defer arm is
+  rules+gate, not a founder. **Remaining diagnosed bottleneck (`data/trt_w06_steps.jsonl`,
+  step-dump audit, 617 decisions):** 65% of harmful divergences are a
+  single grid action — PRICE(p0=0.6), a +10%/month price hike used as
+  a quasi-default vs rules' WAIT/RAISE. Mechanism: 1-step reward
+  myopia — a small price raise is positive in single-step rewards
+  (what the pairwise loss trains on) while compounding demand/share
+  loss over months. **Multi-step label test
+  (ranker-ordering-v1-w0.6-cf8, `data/ranker_ordering_w06_cf8.json`,
+  cf_depth=8 rules-follow-on branch returns):** DEMOTED — mean
+  sign-acc gain +0.054 on 8-step paired labels (1/3 seeds >= +0.10),
+  and the 1-step-trained control barely orders multi-step returns
+  either (~0.50). The myopia is real (the harm is named) but paired
+  return labels at this weight/data budget do not fix the ordering —
+  the label horizon is not the binding constraint here either.
+  **PRICE-mask ablation (`--mask 0`,
+  `data/ranker_ordering_eval_nop0.json`):** dropping PRICE from the
+  grid removed the harm AND the benefit — ToM collapsed +0.39 ->
+  +0.07 ns, citizens/both losses shrank (-0.22/-0.17 -> -0.08/-0.04).
+  PRICE is instrumental under ToM and harmful in-dist: a flat mask
+  trades the win away (both masked arms NO-ADVANCE). **Conditional
+  mask (`--arms deferc`, `data/ranker_ordering_eval_p0lt12.json` —
+  PRICE dropped only when runway<12, where the audit localized the
+  harm):** keeps the ToM win (+0.39 Holm p<0.001) and the citizen
+  ties, but in-dist goes -0.01 ns — PROMOTED, yet buys nothing over
+  the plain defer arm. Reading: PRICE harm showed up in
+  counterfactual RETURN (audit regret cells), not in canonical-v1
+  survival; no mask variant improves survival on this protocol.
+  **Frequency cap (`--arms deferf`,
+  `data/ranker_ordering_eval_p0gap2.json` — PRICE blocked on
+  consecutive months):** ToM +0.36 Holm p<0.001 WIN kept, citizens
+  tied, in-dist -0.01 — PROMOTED but no better than plain defer.
+  All three PRICE-guard variants converge on the same reading.
 - **E4 VoI probe (4 seeds, `data/e4_merged.json`):** choosing each
   action by info-per-cost (ensemble disagreement / ACTION_COST)
   matches rules on in-dist/citizens/both (0.50/0.38/0.38) and beats
@@ -325,6 +526,128 @@ Honest reading:
   not protection: the model is most confidently wrong exactly when the
   shift is fresh. Gate-3's "reliable defer under shift" is NOT met by
   this mechanism.
+- **Representation alignment (PRH audit, `scripts/repr_alignment.py`,
+  `data/repr_alignment.json`, ~100-134 held-out pairs per config):**
+  the backbone decision state and the ridge featurization measure the
+  same states but have NOT converged — CKA 0.23-0.29, mutual-kNN
+  overlap 0.14-0.26 at k<=10, Procrustes stitch residual 0.85-0.88.
+  The learned representation's geometry is not the geometry the
+  trivial-but-better forecaster exploits; the forecast gap is
+  representational, not just decoding. Per-field CKA against each
+  field's bin one-hot is 0.00-0.10 (cash/month/share/quality highest;
+  zeros are mostly constant-bin fields, flagged by `n_unique_*`).
+  The linear-probe complement says the geometry divergence is real
+  but the information gap is narrower than CKA implies: a ridge
+  readout FROM the hidden state reaches 0.66-0.78 mean next-bin
+  accuracy (vs 0.77-0.88 from the ridge features, 0.86-0.91
+  persistence) — the representation carries most of the decodable
+  transition structure in a different geometry, and its own trained
+  wm head under-exploits even that (head miss 0.30-0.49).
+  Confirmed directly in `forecast_baselines.py`: the probe baseline
+  (ridge readout fit on the model's own hidden states) misses
+  0.22-0.29 vs the trained head's 0.30-0.46 in every regime —
+  better than the head, still 2-3x worse than persistence.
+- **Alignment-loss intervention (paired, `data/align_experiment.json`,
+  445 mixed pairs, 3 epochs, align_weight 0.5):** the differentiable
+  CKA term decreased in training (0.758 -> 0.649) but moved held-out
+  hidden~ridge CKA only +0.00-0.01 and changed 1-step miss by
+  < 0.01 in every regime; cross-arm decision-state CKA stayed 0.98.
+  A single batch-level CKA pull is too weak at this budget — the
+  representational gap is not closed by one cheap auxiliary term.
+- **JEPA good-views intervention (paired, same protocol,
+  `data/jepa_experiment.json` + `data/jepa_temporal_experiment.json`,
+  jepa_weight 0.5, sigreg 0.05):** per arXiv:2610.39302, encoders
+  trained on two observations of ONE state (good views) converge up
+  to a rotation. Both modes — channel (decision state → pooled
+  typed-state embedding) and temporal (decision state → next-state
+  embedding) — RAISED state-channel alignment on all four regimes
+  (+0.03-0.12 CKA: e.g. aggregate 0.37→0.44/0.49, citizens
+  0.75→0.80) with no collapse, while hidden~ridge CKA, probe
+  accuracy and 1-step miss stayed flat (<0.01). The good-views
+  theorem holds directionally at toy scale: JEPA converges the two
+  channels, but channel convergence does not translate into forecast
+  accuracy — consistent with the earlier finding that the gap is
+  between the representation and the statistical-feature geometry,
+  not between the two input channels.
+- **Cross-channel consistency gate (`scripts/channel_gate_probe.py`,
+  `data/channel_gate.json`, JEPA-channel model, cosine score
+  calibrated at the clean p05):** clean held-out states score ~0.93
+  (flag rate ~0.05 at threshold, as calibrated); `extreme` inputs
+  (all fields pinned to max bin) flag 0.86-1.00; injected
+  foreign-field tokens flag 0.36-0.38; plausible single-field bin
+  changes do NOT flag (~0.06, indistinguishable from clean — both
+  views derive from the same obs, so the gate detects off-manifold
+  states, not corruption of one channel). An input-familiarity
+  sensor, not a tamper detector. Wired as an optional field:
+  `sandbox_decide(..., channel_predictor=pred)` attaches
+  `channel_consistency` to the DecisionCertificate and the
+  WorldSystem report (basis stays simulated).
+- **Temporal-consistency gate (`scripts/temporal_gate_probe.py`,
+  `data/temporal_gate.json`, JEPA-temporal model):** the check the
+  channel gate cannot give — the (obs_t, a) → obs_{t+1} pair uses
+  independent observations, so corrupting the next state breaks only
+  one side. Score = cosine(pred(h(s_t,a)), h(s_{t+1})) vs a wm-head
+  NLL control. Measured: `extreme` flags 1.00 under aggregate/tom
+  (jepa_cos 0.43 mean vs 0.86 clean); plausible corruption flags
+  modestly better than either channel gate or wm_nll (scramble3
+  0.18-0.22 vs ~0.06/0.12-0.16). BUT under citizens jepa_cos misses
+  even `extreme` (flag 0.00 — clean scores collapse to 0.47, the
+  predictor itself is unreliable there) while wm_nll still flags
+  1.00. Same failure shape as the lagging uncertainty head: the
+  gate is weakest exactly in the shifted regime. Wired:
+  `WorldSystem(model, temporal_predictor=p)` puts
+  `temporal_consistency` on each executed step's realized report and
+  feeds it forward as the NEXT decision's `ood_score` -- a soft
+  feature (sandbox `ood_score`/`ood_weight` raise uncertainty, never
+  hard-gate). An `or_union` detector row (either signal flags) never
+  reduces coverage vs its components; a small-n rerun
+  (`data/temporal_gate_union.json`, 138 pairs) is noisier and
+  illustrative only.
+- **Head warm-start fix (`scripts/head_fix_experiment.json`,
+  `data/head_fix.json`, 342 train pairs):** copying the closed-form
+  ridge probe INTO wm_head recovers the entire probe advantage for
+  free (warmstart miss = probe miss exactly: 0.22-0.29 vs trained
+  head 0.30-0.46 in every regime). Head-only CE retraining on cached
+  hidden states helps under shift (citizens 0.46→0.39, both
+  0.40→0.34) but is dominated by the warm-start, which costs zero
+  gradient steps. Still ~2-3x worse than persistence — consistent
+  with forecast quality not being the decision bottleneck.
+  DECISION-SIDE CHECK (`data/bakeoff_ws.json` vs
+  `data/bakeoff_orig_paired.json`, paired seed-0 eval): warm-starting
+  the head made forecasting better AND planning WORSE — puct
+  survival fell 0.75→0.50 in-dist and 1.00→0.25 under ToM while
+  rules were unchanged. The trained head's forecast errors are
+  decision-aligned; the probe's accuracy is not. Do NOT ship
+  `wm_head_warmstart` as a default — the utility exists
+  (training/wm_pretrain.py) for further study, e.g. as a transition
+  variant in the E1-style ablation grid.
+- **Pair-free rotation recovery (eigenbasis + skew sign matching,
+  `pair_free_procrustes`):** works on identifiable distributions in
+  unit tests, but FAILS on all three neural representation pairs
+  tested — trained-vs-init (residual 1.21 vs paired 0.65),
+  bakeoff-vs-ckpt_19f (1.32 vs 0.56), and even the near-rotational
+  bakeoff-vs-CKA-arm pair at CKA 0.96 (1.33 vs 0.18). Diagnosis:
+  spectral mismatch ~23% (a true rotation preserves eigenvalues
+  exactly) plus near-degenerate eigengaps (~5e-9) leave free
+  rotations the moments cannot resolve. The paper's
+  alignment-needs-no-pairs result holds in the converged limit;
+  at our divergence the spaces are related by more than a rotation.
+- **Trained vs untrained checkpoint:** decision-state CKA 0.58 /
+  mutual-kNN 0.63 (aggregate) — training moved the representation
+  substantially toward task structure, and it is still far from the
+  statistical-feature geometry.
+- **Ensemble independence, measured:** pairwise CKA between the 4
+  wm head output spaces is 0.97-0.98 in every regime — bootstrap bags
+  on a shared backbone have converged to nearly the same function.
+  The "shared backbone is not independent evidence" caveat is now
+  quantified: treat `wm_predict_ensemble` epistemic disagreement as a
+  shallow single-model signal, not deep-ensemble independence.
+- **Layer convergence:** block-to-final CKA reaches ~0.90 at block 4-5
+  of 8 and ~0.98 by block 6 — quantifying the earlier early-exit
+  observation that half depth suffices for this task.
+- **Typed state channel vs token path:** CKA 0.55-0.73 — partial
+  convergence, so the state token is not a redundant re-encoding of
+  the token stream (nor a fully converged one).
 
 **Failure forensics (states immediately before death):**
 - `regulated_out`: pre-death cash is already ≈ −0.02…−0.15 with burn
@@ -380,6 +703,56 @@ the first page of the same source, n=20 is a point estimate, and public
 competitor reviews are weaker evidence than customer interviews — this
 exercises the loop, it does not validate the venture.
 
+## Local model evaluation track
+
+`scripts/eval_track.py` (`eval/track.py`, protocol `eval-track-v1`) is
+where a checkpoint goes to be judged. It exists because every prior
+ranker experiment ran under a different protocol and the recorded
+results disagree — see [Checkpoint inventory](docs/CHECKPOINT_INVENTORY.md)
+and [Eval track](docs/EVAL_TRACK.md) for the full contract.
+
+```bash
+PYTHONPATH=. python scripts/eval_track.py freeze    # pin the baseline FIRST
+PYTHONPATH=. python scripts/eval_track.py verify    # re-hash the pins
+PYTHONPATH=. python scripts/eval_track.py run --arm ranker_defer_frozen
+PYTHONPATH=. python scripts/eval_track.py candidate --ckpt X.pt --kind gru
+PYTHONPATH=. python scripts/eval_track.py run --arm ranker_defer_frozen --smoke
+```
+
+What the track enforces:
+
+- **Frozen baseline before any model change.** `freeze` sha256-pins the
+  ten registered checkpoints, fits + serializes the ridge transition,
+  and records the git rev. `verify` fails loudly if a pinned file
+  moved. The frozen suite: rules (the bar), random (the floor), VoI
+  probe on the pinned 2.15M checkpoint, and the pinned GRU/MLP rankers.
+- **Three separate questions.** Evidence (unsupported actions, gate
+  false fires, defer lag), forecast (persistence/ridge/neural on
+  identical held-out histories), and decision (paired-world survival vs
+  rules). A win on one implies nothing about the others — the 2.15M
+  model already proved that divergence empirically.
+- **Fresh held-out cases only.** Track eval seeds 900001+ and train
+  seeds 5101+ collide with no prior run; `shifted_both` stays out of
+  training; `ObservableEnv` structurally blocks policies from reading
+  hidden state (spec, population internals, trajectory, rng) — leakage
+  is impossible-by-construction for observable channels and audited
+  numerically for seeds.
+- **Failures recorded like successes.** Per step: evidence-flag
+  violations, env-gated spend attempts, defer-gate fires, action cost,
+  decision ms; per episode: death mode, min cash, P(cash<0), flagged
+  episodes and estimated operator-review minutes; per cell: tracemalloc
+  peak and RSS. Every run — losers included — is preserved under
+  `data/eval_track/runs/` and indexed in `runs.jsonl`.
+- **Shift + early defer.** Citizen-demand tables get a defer audit:
+  median fire lag must be ≤1 step (the observable-field detector fires
+  at step 0; the uncertainty head's ~5-step lag failed this before),
+  zero missed episodes, near-zero false fires on non-citizen tables.
+- **Promotion gate.** +0.15 paired survival with Holm p<0.05 in ≥1
+  table AND no significant loss in ANY table; underpowered cells are
+  labeled, not smoothed. A promotion writes a `promotions.jsonl`
+  recommendation — it is not deployment authority, and the pinned
+  checkpoints remain experiment artifacts, not production weights.
+
 ## Verified
 
 - Chunked KDA (UT transform) matches the recurrent reference to ~2e-5 max
@@ -403,7 +776,9 @@ exercises the loop, it does not validate the venture.
 - Tier-2 replay skips missing fields and excludes inferred actions from
   action-match scoring; with no eligible observations it reports no score.
   Tier-3 records outcomes only when dated, and scores only human-confirmed
-  observations at elapsed calendar horizons (proxies remain unscored).
+  observations whose as_of is at or before each elapsed calendar horizon
+  (45-day staleness bound, disclosed on the score record; post-horizon
+  observations are rejected as leakage, proxies remain unscored).
 - Corpus tooling validates/converts external company records into the
   schema; `data/edgar_corpus.jsonl` holds 4 SEC-derived public-company
   trajectories (198 quarterly steps) with filing-date provenance,

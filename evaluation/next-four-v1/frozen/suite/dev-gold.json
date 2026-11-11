@@ -1,0 +1,170 @@
+[
+  {
+    "id": "dev-01",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "wtp",
+          "value": 37200,
+          "currency": "KES",
+          "period": "month",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "wtp",
+        "value": 37200,
+        "currency": "KES",
+        "period": "month",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dev-02",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "wtp",
+          "value": 58,
+          "currency": "KES",
+          "period": "day",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "wtp",
+        "value": 58,
+        "currency": "KES",
+        "period": "day",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dev-03",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "frequency",
+          "value": 40,
+          "currency": null,
+          "period": "week",
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "frequency",
+        "value": 40,
+        "currency": null,
+        "period": "week",
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dev-04",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "dev-05",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "dev-06",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "dev-07",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "dev-08",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  },
+  {
+    "id": "dev-09",
+    "expected": {
+      "abstained": false,
+      "claims": [
+        {
+          "key": "bookings",
+          "value": 25,
+          "currency": null,
+          "period": null,
+          "epistemic": "reported",
+          "evidence": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "supported_claims": [
+      {
+        "key": "bookings",
+        "value": 25,
+        "currency": null,
+        "period": null,
+        "epistemic": "reported",
+        "evidence": [
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dev-10",
+    "expected": {
+      "abstained": true,
+      "claims": []
+    },
+    "supported_claims": []
+  }
+]

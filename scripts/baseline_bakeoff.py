@@ -199,7 +199,7 @@ def main():
         fit_pairs = None
 
         if args.load_ckpt and seed_i == 0:
-            ckpt = torch.load(args.load_ckpt, weights_only=False)
+            ckpt = torch.load(args.load_ckpt, weights_only=True)
             model.load_state_dict(ckpt["state"])
             print(f"loaded checkpoint {args.load_ckpt} "
                   f"(from run {ckpt.get('run_config', {})})")

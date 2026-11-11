@@ -341,3 +341,84 @@ def test_observed_zero_is_distinct_from_no_observation(op):
     assert report['outcome']['missed_calls'] == 0 and report['outcome']['records'] == 1
     assert report['outcome']['booking_rate'] is None
     assert report['result'] == 'insufficient_sample'
+
+
+
+# ---------- deeper economics gates: cash timing, payer role, evidence tier ----------
+
+def _assess(op, econ=None):
+    from ops.business_gates import assess_business
+    eng = EntrepreneurEngine(op)
+    return assess_business(eng, 'fictional', session_id='s', economics=econ)
+
+
+def test_cash_runway_kills_healthy_ratio_venture(op):
+    interview(op)
+    econ = dict(ECON, cash_on_hand=30, monthly_fixed_cost=10, price=2,
+                new_customers_per_month=3, collection_lag_months=4)
+    out = _assess(op, econ)
+    # ltv=100/cac=10 is "healthy"; the firm still dies waiting to be paid
+    assert out['action'] == 'kill_or_pivot_proposal'
+    assert out['cashflow']['survived'] is False
+
+
+def test_stated_wtp_downgrades_reason_not_action(op):
+    interview(op)
+    out = _assess(op, ECON)
+    assert out['action'] == 'review_small_experiment'
+    assert 'Stated willingness' in out['reason']
+    assert out['checks']['payer_evidence_tier'] == 'stated'
+    assert out['checks']['paid_demand_observed'] is False
+
+
+def test_non_decision_maker_clarifies_before_economics(op):
+    interview(op)
+    op.db.execute("INSERT INTO interview_answers(session_id,field,content,structured) "
+                  "VALUES('s','user_is_buyer','','{\"value\": \"no, procurement approves\"}')")
+    op.db.commit()
+    out = _assess(op, ECON)
+    assert out['action'] == 'clarify' and 'budget owner' in out['reason']
+    # paid-tier evidence upgrades the experiment rationale
+    op.db.execute("UPDATE interview_answers SET structured='{\"value\": \"same\"}' "
+                  "WHERE session_id='s' AND field='user_is_buyer'")
+    op.db.execute("INSERT INTO interview_answers(session_id,field,content,structured) "
+                  "VALUES('s','wtp_evidence','','{\"value\": \"deposit placed\"}')")
+    op.db.commit()
+    out2 = _assess(op, ECON)
+    assert out2['checks']['payer_evidence_tier'] == 'prepaid'
+    assert out2['checks']['paid_demand_reported'] is True
+    assert out2['checks']['paid_demand_observed'] is False
+    assert out2['action'] == 'review_small_experiment'
+
+
+
+def test_selection_bias_flagged_in_report(op):
+    trial, tid, vid = start_trial(op)
+    r = trial.report(tid)
+    assert r['selection_risk']['level'] == 'unknown'
+    trial.sampling(tid, target_population='local service SMBs',
+                   frame='service SMB newsletter readers', recruitment='volunteer opt-in',
+                   self_selected=True, n=20)
+    r2 = trial.report(tid)
+    assert r2['selection_risk']['level'] == 'high'
+    trial.sampling(tid, target_population='SMBs',
+                   frame='SMB business registry',
+                   recruitment='stratified random sample of SMBs',
+                   self_selected=False, n=40)
+    assert trial.report(tid)['selection_risk']['level'] == 'low'
+
+
+def test_long_sales_cycle_vs_runway_gate(op):
+    interview(op)
+    # 5 mo sales cycle + 1 mo lag = 6 mo before revenue; 40/10 = 4 mo runway
+    econ = dict(ECON, cash_on_hand=40, monthly_fixed_cost=10, price=2,
+                new_customers_per_month=3, sales_cycle_months=5,
+                collection_lag_months=1)
+    out = _assess(op, econ)
+    assert out['checks']['sales_cycle']['pre_revenue_runway_ok'] is False
+    assert out['action'] == 'kill_or_pivot_proposal'
+    assert out['checks']['sales_cycle']['pre_revenue_months'] == 6
+    # ample runway clears the flag
+    econ2 = dict(econ, cash_on_hand=400)
+    out2 = _assess(op, econ2)
+    assert out2['checks']['sales_cycle']['pre_revenue_runway_ok'] is True

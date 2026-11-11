@@ -27,10 +27,17 @@ class WorldSystem:
     """The persistent world-model loop. State that survives across steps:
     the belief history, the prediction-error engine, agent models."""
 
-    def __init__(self, model, n_competitors: int = 0):
+    def __init__(self, model, n_competitors: int = 0,
+                 temporal_predictor=None):
         self.model = model
         self.errors = ErrorEngine()
         self.beliefs = BeliefHistory()
+        # optional JEPA temporal predictor: when set, each executed step
+        # scores whether the realized obs is plausible under the
+        # (prev_obs, action) view pair -- the corruption check the
+        # channel gate cannot give, since the temporal views are
+        # independent observations
+        self.temporal_predictor = temporal_predictor
         from env.agent_model import AgentModels
         self.agents = AgentModels(n_competitors) if n_competitors else None
         self.history = []
@@ -47,8 +54,15 @@ class WorldSystem:
         ws = WorldState.from_env(env, basis="environment_realized")
 
         # -- COUNTERFACTUALS + SANDBOX: simulate before committing --
-        cert = sandbox_decide(self.model, obs, candidates,
-                              **(sandbox_kw or {}))
+        # the previous executed step's temporal consistency feeds the
+        # sandbox as a soft OOD feature: an implausible last transition
+        # raises this decision's uncertainty rather than hard-gating it
+        skw = dict(sandbox_kw or {})
+        if (self.temporal_predictor is not None
+                and getattr(self, "_last_temporal", None) is not None
+                and "ood_score" not in skw):
+            skw["ood_score"] = self._last_temporal
+        cert = sandbox_decide(self.model, obs, candidates, **skw)
 
         # -- AGENT MODELS: who else is in this world? --
         rival_forecast = None
@@ -80,6 +94,13 @@ class WorldSystem:
             realized_report.update(basis="environment_realized",
                                    ground_truth=False,
                                    substrate="synthetic_economy")
+            if self.temporal_predictor is not None:
+                from .jepa import temporal_consistency
+                self._last_temporal = temporal_consistency(
+                    self.model, self.temporal_predictor, obs,
+                    action, params, new_obs, device=obs.device)
+                realized_report["temporal_consistency"] = \
+                    self._last_temporal
             self.beliefs.update(
                 "world_model_cash_accuracy",
                 1.0 - min(1.0, realized_report["field_errors"]["cash"] / 8),
@@ -91,6 +112,7 @@ class WorldSystem:
             "substrate": "synthetic_economy", "ground_truth": False,
             "world_state": ws, "certificate": cert,
             "epistemic": cert.epistemic, "aleatoric": cert.aleatoric,
+            "channel_consistency": cert.channel_consistency,
             "rival_forecast": rival_forecast,
             "realized_error_report": realized_report,
             "unstable_beliefs": self.beliefs.unstable(),

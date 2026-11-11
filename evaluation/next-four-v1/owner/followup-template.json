@@ -1,0 +1,11 @@
+{
+  "observed_at": null,
+  "source": null,
+  "completed_bookings": null,
+  "cancellations": null,
+  "complaints": null,
+  "refunds_minor": null,
+  "owner_minutes": null,
+  "currency": "KES",
+  "window_complete": false
+}

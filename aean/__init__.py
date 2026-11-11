@@ -25,5 +25,6 @@ from .generate import generate
 from .longctx import encode_windows, chunk_ids
 from .toolcall import ToolRegistry, parse_tool_calls, run_calls, \
     default_registry, agent_step, run_workflow
-from .weights import save_checkpoint, load_checkpoint, ExternalK3Provider
+from .weights import (save_checkpoint, load_checkpoint,
+                      trusted_torch_load, ExternalK3Provider)
 from .moonvit import MoonViTV2, load_moonvit

@@ -36,6 +36,15 @@ CREATE TABLE IF NOT EXISTS field_reviews(
  trial_id INTEGER NOT NULL,arm TEXT NOT NULL,reviewer TEXT NOT NULL,
  content TEXT NOT NULL,elapsed_seconds REAL NOT NULL,created_at REAL NOT NULL,
  PRIMARY KEY(trial_id,arm));
+CREATE TABLE IF NOT EXISTS field_sampling(
+ trial_id INTEGER NOT NULL,target_population TEXT NOT NULL,
+ frame TEXT NOT NULL,recruitment TEXT NOT NULL,self_selected INTEGER NOT NULL,
+ n INTEGER,notes TEXT,created_at REAL NOT NULL,
+ PRIMARY KEY(trial_id));
+CREATE TABLE IF NOT EXISTS field_followups(
+ id INTEGER PRIMARY KEY,trial_id INTEGER NOT NULL,observed_at REAL NOT NULL,
+ source TEXT NOT NULL,content TEXT NOT NULL,created_at REAL NOT NULL,
+ UNIQUE(trial_id,source));
 '''
 ACTIONS = ('manual_callbacks', 'keep_current_process', 'collect_more_evidence', 'stop')
 REQUIRED_SCOPES = {'interview', 'manual_callbacks', 'aggregate_records'}
@@ -157,8 +166,9 @@ def delete_session_trials(op, session_id):
     if not op.db.execute("SELECT 1 FROM sqlite_master WHERE name='field_trials'").fetchone():
         return
     for row in op.db.execute('SELECT id,task_id FROM field_trials WHERE session_id=?', (session_id,)).fetchall():
-        for table in ('field_reviews', 'field_recommendations', 'field_observations'):
-            op.db.execute(f'DELETE FROM {table} WHERE trial_id=?', (row['id'],))
+        for table in ('field_reviews', 'field_recommendations', 'field_observations', 'field_sampling', 'field_followups'):
+            if op.db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(table,)).fetchone():
+                op.db.execute(f'DELETE FROM {table} WHERE trial_id=?', (row['id'],))
         op.db.execute("UPDATE field_trials SET state='deleted',protocol='{}',consent=NULL,snapshot=NULL,snapshot_hash=NULL,chosen_action=NULL WHERE id=?", (row['id'],))
         if row['task_id']:
             op.db.execute("UPDATE tasks SET status='cancelled',payload='{}',updated_at=? WHERE id=?", (time.time(), row['task_id']))
@@ -210,7 +220,7 @@ class FieldTrial:
                         stop_rule='Stop on withdrawal, deadline, any new spending or owner effort cap',
                         eligibility='Existing inbound enquiries only; exclude duplicates and opted-out callers',
                         callback_rule='Owner returns eligible missed calls during the same business day within existing capacity and effort cap',
-                        baseline_window_days=7,
+                        baseline_window_days=7,followup_window_days=7,
                         non_goals=['build software', 'automated messages', 'train', 'deploy'],
                         allowed_actions=['manual_callbacks', 'keep_current_process'])
         with self._event('field_trial_prepared', None, basis=basis):
@@ -450,6 +460,36 @@ class FieldTrial:
             results.append(dict(arm=row['arm'], review_seconds=elapsed))
         return results
 
+    def sampling(self, trial_id, *, target_population, frame, recruitment,
+                 self_selected, n=None, notes=''):
+        """Who the evidence is ABOUT vs who it CAME FROM. Volunteers
+        and inbound respondents concentrate pain — a selection flag,
+        not a verdict. Recorded, never inferred away."""
+        self._trial(trial_id)
+        _text(target_population,'target_population');_text(frame,'frame');_text(recruitment,'recruitment')
+        if n is not None: _number(n,'n')
+        self.op.db.execute('INSERT OR REPLACE INTO field_sampling(trial_id,target_population,frame,recruitment,self_selected,n,notes,created_at) VALUES(?,?,?,?,?,?,?,?)',
+                           (trial_id,target_population,frame,recruitment,int(bool(self_selected)),n,notes,time.time()))
+        self.op.db.commit()
+        return {'trial_id':trial_id,'self_selected':bool(self_selected)}
+
+    def _selection_risk(self, trial_id):
+        r=self.op.db.execute('SELECT * FROM field_sampling WHERE trial_id=?',(trial_id,)).fetchone()
+        if not r: return {'level':'unknown','reason':'no sampling frame declared — generalization unassessed'}
+        # frame/population consistency: significant target-population
+        # terms must appear in frame or recruitment text — a registry
+        # of plumbers can't answer a question about restaurants
+        stop={'the','a','an','of','and','for','in','on','local','all','any'}
+        pop_terms={w.strip('.,') for w in r['target_population'].lower().split()}-stop
+        frame_text=((r['frame'] or '')+' '+(r['recruitment'] or '')).lower()
+        if pop_terms and not any(t in frame_text for t in pop_terms):
+            return {'level':'mismatch','reason':f"frame '{r['frame']}' shares no declared term with target '{r['target_population']}' — evidence may not address the population"}
+        if r['self_selected'] or any(k in (r['recruitment'] or '').lower() for k in ('volunteer','inbound','respondent','opt-in','mailing list')):
+            return {'level':'high','reason':f"recruitment frame '{r['frame']}' is self-selected — pain concentration vs '{r['target_population']}' unmeasured"}
+        if any(k in (r['recruitment'] or '').lower() for k in ('random','stratified','sample frame','outbound list')):
+            return {'level':'low','reason':f"declared sampling frame '{r['frame']}' targets '{r['target_population']}'"}
+        return {'level':'unclear','reason':f"recruitment method '{r['recruitment']}' not classified"}
+
     def report(self, trial_id):
         trial = self._trial(trial_id)
         rows = self.op.db.execute('SELECT * FROM field_observations WHERE trial_id=?', (trial_id,)).fetchall()
@@ -479,20 +519,63 @@ class FieldTrial:
                   or (outcome['bookings'] or 0) >= constraints.get('delivery_capacity',0))
         status = ('stopped_guardrail' if breach else 'unmeasured' if not outcome['records'] else
                   'insufficient_sample' if not enough else 'descriptive_improvement' if delta >= protocol['target_delta'] else 'target_not_met')
+        followups=[json.loads(r['content']) for r in self.op.db.execute('SELECT content FROM field_followups WHERE trial_id=? ORDER BY observed_at',(trial_id,))]
+        matured=bool(followups and followups[-1]['window_complete'])
+        delayed_harm=bool(followups and any((followups[-1][k] or 0)>0 for k in ('cancellations','complaints','refunds_minor')))
         return dict(trial_id=trial_id, basis=trial['basis'], state=trial['state'], protocol=protocol,
+                    followups=followups,outcome_maturity='followup_recorded' if matured else 'provisional; delayed outcomes unmeasured',
+                    expansion_authorized=False,
                     snapshot_hash=trial['snapshot_hash'], baseline=baseline, outcome=outcome, descriptive_delta=delta,
                     result=status, chosen_action=trial['chosen_action'], comparison=arms,
                     actual_field_outcomes=trial['basis'] == 'field' and outcome['records'] > 0,
+                    selection_risk=self._selection_risk(trial_id),
                     verification='operator_reported; independent log review required',
                     entrepreneurial_ability='not_established',
                     revenue_profit='unmeasured; bookings are not collected payments or profit',
                     timing_basis='Field human completion includes reading/thinking/typing; AEAN completion covers fixed-rule execution. Synthetic collector time is not human effort.',
-                    next_decision='review_replication' if status == 'descriptive_improvement' else
+                    next_decision='review_delayed_harm' if delayed_harm else 'review_replication' if status == 'descriptive_improvement' and matured else
                                   'review_stop_or_pivot' if status in ('target_not_met', 'stopped_guardrail') else 'wait_for_evidence',
                     limitations=['One owner and before/after periods do not establish causality or human superiority.',
                                  'Only forecasts for the executed action can be scored; unexecuted policies are counterfactual.',
                                  'Review correctness is a reviewer judgment, not independent ground truth.',
                                  'Synthetic trials and automated test timing do not measure real customer benefit or human effort.'])
+
+    def followup(self,trial_id,*,observed_at,source,completed_bookings,cancellations,
+                 complaints,refunds_minor,owner_minutes,currency,window_complete):
+        """Cumulative delayed outcomes; null means unmeasured, never zero.
+
+        This extends an existing aggregate-record consent; it grants no authority
+        to contact a customer. The owner must consent to delayed_followup too.
+        """
+        trial=self._trial(trial_id)
+        if trial['state'] not in ('active','stopped','closed') or not trial['started_at']:
+            raise PermissionError('follow-up requires a started trial')
+        self._live_consent(trial)
+        if 'delayed_followup' not in json.loads(trial['consent'])['scopes']:
+            raise PermissionError('delayed follow-up consent is required')
+        protocol=json.loads(trial['protocol']);observed=_timestamp(observed_at)
+        if not trial['started_at']<=observed<=time.time():raise ValueError('follow-up time outside observed history')
+        if currency!=protocol['currency']:raise ValueError('currency mismatch')
+        if type(window_complete) is not bool:raise ValueError('explicit window status required')
+        values=dict(completed_bookings=completed_bookings,cancellations=cancellations,complaints=complaints,refunds_minor=refunds_minor,owner_minutes=owner_minutes)
+        for key,value in values.items():
+            if value is not None:
+                _number(value,key)
+                if key!='owner_minutes' and type(value) is not int:raise ValueError('counts and minor currency units require integers')
+        if window_complete and (any(v is None for v in values.values()) or observed<trial['ends_at']+protocol.get('followup_window_days',7)*86400):
+            raise ValueError('complete follow-up needs all measurements and a matured window')
+        bookings=self.op.db.execute("SELECT COALESCE(SUM(bookings),0) FROM field_observations WHERE trial_id=? AND phase='experiment'",(trial_id,)).fetchone()[0]
+        if sum(v or 0 for v in (completed_bookings,cancellations))>bookings:
+            raise ValueError('completed and cancelled bookings exceed recorded bookings')
+        prior=self.op.db.execute('SELECT MAX(observed_at) FROM field_followups WHERE trial_id=?',(trial_id,)).fetchone()[0]
+        if prior is not None and observed<=prior:raise ValueError('follow-up snapshots must advance time')
+        source=_text(source,'dated aggregate source')
+        payload=dict(values,observed_at=observed,currency=currency,window_complete=window_complete,basis='operator_reported',source=source)
+        with self._event('field_followup_recorded',trial_id):
+            self.op.db.execute('INSERT INTO field_followups(trial_id,observed_at,source,content,created_at) VALUES(?,?,?,?,?)',(trial_id,observed,source,_json(payload),time.time()))
+            if trial['state']=='closed':
+                self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=?",(trial_id,))
+        return dict(recorded=True,window_complete=window_complete,expansion_authorized=False)
 
     def close(self, trial_id):
         trial = self._trial(trial_id)
@@ -502,7 +585,7 @@ class FieldTrial:
         report = self.report(trial_id)
         from .memory import MemorySystem
         MemorySystem(self.op)
-        summary = {k: report[k] for k in ('trial_id', 'basis', 'baseline', 'outcome', 'descriptive_delta',
+        summary = {k: report[k] for k in ('trial_id', 'basis', 'baseline', 'outcome', 'descriptive_delta','followups','outcome_maturity',
                                          'result', 'chosen_action', 'next_decision', 'verification', 'entrepreneurial_ability')}
         with self._event('field_trial_closed', trial_id):
             # Reported outcome memory, linked to the interview for deletion.

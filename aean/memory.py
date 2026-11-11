@@ -238,9 +238,16 @@ class VentureWorkspace:
         can invalidate a *committed* decision. Reopen re-queues the
         proposal for review rather than letting the stale verdict
         stand — the original records stay; a reopen event links the
-        outcome that triggered it."""
+        outcome that triggered it. `outcome_id` may name an `outcomes`
+        event or a `result` event: a preregistered metric that lands
+        far from its prediction is a delayed outcome too."""
         prop = self._find(proposal_id, "proposal")
-        out = self._find(outcome_id, "outcomes")
+        out = next((e for e in self.events if e["id"] == outcome_id
+                    and e["kind"] in ("outcomes", "result")), None)
+        if out is None:
+            raise ValueError(f"unknown outcome: {outcome_id}")
+        if out["proposal_id"] != proposal_id:
+            raise ValueError("outcome does not belong to that proposal")
         if not trigger:
             raise ValueError("reopen requires a named trigger")
         return self._append("reopen", proposal_id=proposal_id,
@@ -253,6 +260,187 @@ class VentureWorkspace:
         return any(e["kind"] == "reopen"
                    and e["proposal_id"] == proposal_id
                    for e in self.events)
+
+    HARM_OUTCOME_METRICS = ("refund", "cancellation", "complaint",
+                            "churn")
+
+    @staticmethod
+    def _parse_falsifier(text: "str | None") -> "dict | None":
+        """Mechanical parse of a declared `what_would_change` falsifier.
+
+        Only two grammars are recognized — anything else returns None
+        and the text is surfaced verbatim for the operator:
+          "<metric> below|above|under|over <x>"   (e.g. 'reply_rate
+              below 0.05' -> crossed when realized < 0.05)
+          "(fewer|less) than <n> in <d>"          (e.g. 'fewer than
+              1 in 4 owners report ...' -> crossed when realized < n/d)
+        """
+        import re
+        if not text:
+            return None
+        t = text.lower()
+        m = re.search(r"(\w[\w-]*)\s+(?:is\s+|be\s+)?"
+                      r"(below|above|under|over)\s+(\d*\.?\d+)", t)
+        if m:
+            direction = ("below" if m.group(2) in ("below", "under")
+                         else "above")
+            return {"expr": m.group(0), "metric_ref": m.group(1),
+                    "direction": direction,
+                    "threshold": float(m.group(3))}
+        m = re.search(r"(?:fewer|less) than\s+(\d*\.?\d+)\s*in\s*(\d+)",
+                      t)
+        if m:
+            n, d = float(m.group(1)), float(m.group(2))
+            if d:
+                return {"expr": m.group(0), "metric_ref": None,
+                        "direction": "below", "threshold": n / d}
+        return None
+
+    def outcome_review(self, confirm_tol: float = 0.10,
+                       miss_tol: float = 0.25,
+                       pending_window_days: int = 14,
+                       today: "date | None" = None) -> dict:
+        """Outcome-side control, read-only: pair every proposal with its
+        review/result/outcomes and produce typed attribution plus the
+        reopen recommendations a sleep cycle should surface.
+
+        Lifecycle per proposal:
+          drafted -> approved/rejected -> closed (result) / reopened
+        Attribution for closed proposals:
+          band = confirmed | off_target | miss   (vs confirm_tol/miss_tol)
+          premise_bases = basis mix of the premise evidence AFTER
+          corrections; corrected_premise flags evidence superseded
+          after drafting (the premise the approval actually saw).
+        Reopen recommendations (deterministic triggers):
+          harm_outcome:<metric>  - an `outcomes` event carries a
+                                 nonzero harm metric (refund/
+                                 cancellation/complaint/churn)
+          prediction_miss        - |realized - predicted| >= miss_tol
+        Nothing is appended here; `reopen_on_outcome` remains the only
+        writer. `today` is injectable for deterministic tests."""
+        today = today or date.today()
+        proposals = [e for e in self.events if e["kind"] == "proposal"]
+        out, recs, pending = [], [], []
+        agg = {"confirmed": 0, "off_target": 0, "miss": 0}
+        errors = []
+        for p in proposals:
+            pid = p["id"]
+            reviews = [e for e in self.events if e["kind"] == "review"
+                       and e["proposal_id"] == pid]
+            approved = any(r["approved"] for r in reviews)
+            result = next((e for e in self.events
+                           if e["kind"] == "result"
+                           and e["proposal_id"] == pid), None)
+            outcomes = [e for e in self.events
+                        if e["kind"] == "outcomes"
+                        and e["proposal_id"] == pid]
+            artifacts = [e["id"] for e in self.events
+                         if e["kind"] == "artifact"
+                         and e["proposal_id"] == pid]
+            reopened = self.is_reopened(pid)
+            state = ("reopened" if reopened else
+                     "closed" if result else
+                     "approved_pending" if approved else
+                     "rejected" if reviews else "drafted")
+            row = {"id": pid, "metric": p["metric"],
+                   "predicted_value": p["predicted_value"],
+                   "state": state, "approved": approved,
+                   "reopened": reopened, "artifacts": artifacts,
+                   "created_at": p["created_at"]}
+            premise = [self._live_evidence(eid)
+                       for eid in p["evidence_ids"]]
+            row["premise_bases"] = {
+                b: sum(1 for e in premise if e["basis"] == b)
+                for b in self.EVIDENCE_BASIS
+                if any(e["basis"] == b for e in premise)}
+            row["corrected_premise"] = any(
+                e.get("corrected") for e in premise)
+            row["what_would_change"] = p.get("what_would_change")
+            falsifier = self._parse_falsifier(p.get("what_would_change"))
+            row["falsifier_check"] = falsifier
+            if state == "approved_pending":
+                days_open = (today - date.fromisoformat(
+                    p["created_at"][:10])).days
+                pending.append({
+                    "proposal_id": pid, "metric": p["metric"],
+                    "days_open": days_open,
+                    "overdue": days_open >= pending_window_days,
+                    "stop_rule": p["stop_rule"]})
+            if result:
+                err = round(result["metric_value"]
+                            - p["predicted_value"], 6)
+                errors.append(err)
+                band = ("confirmed" if abs(err) <= confirm_tol
+                        else "miss" if abs(err) >= miss_tol
+                        else "off_target")
+                agg[band] += 1
+                row.update(result_id=result["id"],
+                           realized=result["metric_value"], error=err,
+                           band=band,
+                           days_to_result=(date.fromisoformat(
+                               result["observed_at"]) -
+                               date.fromisoformat(
+                                   p["created_at"][:10])).days)
+                crossed = None
+                if falsifier is not None:
+                    thr = falsifier["threshold"]
+                    crossed = (result["metric_value"] < thr
+                               if falsifier["direction"] == "below"
+                               else result["metric_value"] > thr)
+                    row["falsifier_check"] = {**falsifier,
+                                              "crossed": crossed}
+                if crossed and not reopened:
+                    recs.append({"kind": "reopen",
+                                 "proposal_id": pid,
+                                 "outcome_id": result["id"],
+                                 "trigger": "falsifier_crossed",
+                                 "reason": f"realized "
+                                           f"{result['metric_value']} "
+                                           f"crossed declared falsifier "
+                                           f"'{falsifier['expr']}'"})
+                elif band == "miss" and not reopened:
+                    recs.append({"kind": "reopen",
+                                 "proposal_id": pid,
+                                 "outcome_id": result["id"],
+                                 "trigger": "prediction_miss",
+                                 "reason": f"|err| {abs(err):.2f} "
+                                           f">= {miss_tol}"})
+            if not reopened:
+                for o in outcomes:
+                    hit = next(
+                        ((m, v) for m, v in o["metrics"].items()
+                         if v > 0 and m.rstrip("s") in
+                         self.HARM_OUTCOME_METRICS), None)
+                    if hit:
+                        m, v = hit
+                        recs.append({"kind": "reopen",
+                                     "proposal_id": pid,
+                                     "outcome_id": o["id"],
+                                     "trigger": "harm_outcome:"
+                                                + m.rstrip("s"),
+                                     "reason": f"{m}={v}"})
+            out.append(row)
+        return {"protocol": "outcome-loop-v1",
+                "venture_id": self.venture_id,
+                "constants": {"confirm_tol": confirm_tol,
+                              "miss_tol": miss_tol,
+                              "pending_window_days":
+                                  pending_window_days,
+                              "harm_metrics":
+                                  list(self.HARM_OUTCOME_METRICS)},
+                "proposals": out,
+                "reopen_recommendations": recs,
+                "awaiting_outcome": pending,
+                "calibration": {
+                    "closed": len(errors),
+                    "mean_signed_error": round(
+                        sum(errors) / len(errors), 6) if errors
+                        else None,
+                    "mean_abs_error": round(
+                        sum(abs(e) for e in errors) / len(errors), 6)
+                        if errors else None,
+                    **agg},
+                "external_actions": 0}
 
     def correct_evidence(self, evidence_id: str, reason: str,
                          replacement_claim: str | None = None,
@@ -322,11 +510,14 @@ class VentureWorkspace:
         # premise staleness: evidence corrected AFTER the proposal was
         # drafted means the operator would be approving a premise the
         # system already knows is wrong — surface it, don't hide it.
+        # Ledger position decides "after", not created_at: wall-clock
+        # resolution (~15ms on some timers) can give two events the same
+        # timestamp, while the append order is the chain of record.
+        prop_pos = self.events.index(proposal)
         stale = [c["id"] for eid in proposal["evidence_ids"]
-                 for c in self.events
+                 for c in self.events[prop_pos + 1:]
                  if c["kind"] == "correction"
-                 and c["evidence_id"] == eid
-                 and c["created_at"] > proposal["created_at"]]
+                 and c["evidence_id"] == eid]
         if stale and not acknowledge_stale:
             raise PermissionError(
                 f"proposal {proposal_id} is stale: {len(stale)} premise "
