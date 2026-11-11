@@ -1,58 +1,115 @@
-# AEAN capability register (as of commit 6e7e2f3)
+# AEAN capability register (reconciled 2026-11-06)
 
-Statuses: UNIMPLEMENTED / IMPLEMENTED-UNTESTED / SIMULATOR-QUALIFIED /
-REAL-WORLD-PILOT-QUALIFIED / QUALIFIED-FOR-OPERATING-SCOPE.
-Every claim links to code + evidence. UNKNOWN where evidence is absent.
+Statuses: UNIMPLEMENTED / PARTIAL / IMPLEMENTED-UNTESTED /
+SIMULATOR-QUALIFIED / QUALIFIED-FOR-SCOPE / REAL-WORLD-PILOT-QUALIFIED.
+
+Every row states five things separately — they are not interchangeable:
+**implementation** (code exists), **test evidence** (suite coverage),
+**eval artifact** (a saved measurement), **scope** (where the claim
+holds), and **missing proof** (what would change the status). A status
+never exceeds its evidence: QUALIFIED-FOR-SCOPE means the bounded
+software path is test-covered, not that real-world ability is proven.
+`real_ability` stays `unmeasured` in `ops/entrepreneur_capabilities.py`
+for all 20 catalog areas — that is the honest global position.
 
 ## Discovery & opportunity
-| Ability | Status | Evidence |
-|---|---|---|
-| Record dated, provenance-typed evidence | QUALIFIED-FOR-SCOPE | `aean/memory.py` VentureWorkspace; hash chain tested |
-| Problem recognition (pain gate) | QUALIFIED-FOR-SCOPE | `ops/entrepreneur.py` pain_gate; blank/negative rejected (tests) |
-| Customer discovery | IMPLEMENTED-UNTESTED on real people | `scripts/customer_interview.py` — personas only, 0 real customers |
-| Competitor/market research | QUALIFIED-FOR-SCOPE | `ops/web_research` — dated snapshots, draft claims, tests |
-| Opportunity scoring w/ confidence separation | QUALIFIED-FOR-SCOPE | `entrepreneur.score_opportunity`, effective=score×confidence |
-| Segmentation / competitor map | PARTIAL | saturation_discount in `revenue.py`; no real map built |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Record dated, provenance-typed evidence | QUALIFIED-FOR-SCOPE | `aean/memory.py` VentureWorkspace; `ops/jsonl_bridge.py`; `test_venture_workspace_audits_draft_to_outcome`, `test_jsonl_bridge.py` | `data/ventures/reply-time.jsonl` (13 events, hash chain) | local JSONL + kernel import | source authenticity still needs human verification |
+| Problem recognition (pain gate) | QUALIFIED-FOR-SCOPE | `ops/entrepreneur.py` pain_gate; operator tests | — | blank/negative pains rejected | prospective opportunities checked against outcomes |
+| Customer discovery | IMPLEMENTED-UNTESTED | `scripts/customer_interview.py`, `ops/customer.py`; `test_customer_workflow.py` | — | personas + intake only | real consenting participants and logged interviews |
+| Competitor/market research | QUALIFIED-FOR-SCOPE | `ops/web_research.py`, `scripts/research_web.py`; `test_public_research.py` | `data/research-output/research-*.json` | bounded GET, dated snapshots, draft claims | decisions measurably improved by the research |
+| Opportunity scoring (score × confidence) | QUALIFIED-FOR-SCOPE | `entrepreneur.score_opportunity` | — | heuristic separation | calibration against realized opportunity outcomes |
+| Segmentation / competitor map | PARTIAL | `saturation_discount` in `revenue.py` | — | synthetic saturation only | a real dated competitor map |
 
 ## Offering & business design
-| Solution/pivot/kill mechanics | QUALIFIED-FOR-SCOPE | `entrepreneur.kill/pivot/propose_solution`, tests |
-| Value-prop design | UNIMPLEMENTED real | interfaces only |
-| Pricing | UNIMPLEMENTED real | unit_econ gate exists; no pricing workflow |
-| Product spec→deploy | UNIMPLEMENTED | draft artifacts only; `external_actions=0` |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Solution/pivot/kill mechanics | QUALIFIED-FOR-SCOPE | `entrepreneur.kill/pivot/propose_solution` | — | mechanics + audit | real ventures actually killed/pivoted with measured consequences |
+| Value-prop / offer design | PARTIAL | `CommercialCycle.draft_offer` (scope, criteria, price, versions) | `test_commercial.py` | operator-reviewed one-time service offers | real customer response to a drafted offer |
+| Pricing | IMPLEMENTED-UNTESTED | `evaluate_offer` (price −20%, labour +50% stress; zero-WTP blocks paid offer) | `test_commercial.py` | bounded offer evaluation | market-tested pricing |
+| Product spec→deploy | UNIMPLEMENTED | draft artifacts only; `external_actions=0` | — | — | any deployed artifact and its incident record |
 
 ## Evidence & learning
-| Assumption prioritization | QUALIFIED-FOR-SCOPE | `choose_experiment` by cheapest falsification |
-| Experiment design (frozen baseline/stop) | QUALIFIED-FOR-SCOPE | VentureWorkspace draft_experiment (required fields) |
-| Demand validation | UNTESTED | 1 weak result n=20 (0.55 pred = 0.55 realized) |
-| Forecasting w/ uncertainty | SIMULATOR-QUALIFIED | persistence > neural on 18/19 fields [MEASURED] |
-| Causal reasoning | SIMULATOR-QUALIFIED | causal.py do() vs P(); declared-edge ≠ proof |
-| Learning from outcomes | QUALIFIED-FOR-SCOPE | prediction_errors in report(); corrections append-only |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Assumption prioritization | QUALIFIED-FOR-SCOPE | `choose_experiment` (cheapest falsification) | — | heuristic ranking | experiments that actually falsified/confirmed cheaply |
+| Experiment design (baseline/stop/preregister) | QUALIFIED-FOR-SCOPE | VentureWorkspace `draft_experiment`; review gate before outcomes | `reply-time.jsonl` proposal/review chain | draft-first workflow | preregistered predictions at scale |
+| Demand validation | UNTESTED | `scripts/venture_cycle.py` end-to-end | `reply-time.jsonl`: prereg 0.55 = realized 0.55 (n=20 public reviews) | one weak-tier real loop | customer interviews / conversion evidence |
+| Forecasting w/ uncertainty | SIMULATOR-QUALIFIED | `belief/forecaster.py`, wm heads | forecast isolation: persistence > neural on 18/19 fields | synthetic env fields | real-domain calibrated forecasts |
+| Causal reasoning | SIMULATOR-QUALIFIED | `causal.py` do()/counterfactual; `causal_discover.py` proposals | — | declared-graph toy estimator | identifiability vs confounding on real data |
+| Learning from outcomes | QUALIFIED-FOR-SCOPE | `prediction_errors`, append-only corrections | — | recorded compare/update | repeated measured improvement on fresh decisions |
+| Evidence-grounded QA | PARTIAL | `ops/workspace_review.py`, `ops/evidence_review.py`; `test_workspace_review.py`, `test_reply_time_review.py` | `data/local_model_battery.json`: reader acc 0.75, abstention 1.0, citations 1.0, **conflict surfacing 0.0** | typed facts only; free-text claims cannot ground answers | conflict surfacing; arbitrary-prose grounding |
+| Forward-tested decisions (Tier-3) | IMPLEMENTED-UNTESTED | `eval/tier3.py`; `test_tier3_*` (post-horizon leak rejected, staleness bound + disclosure added 2026-11-06) | — | append-only paper ledger | real decisions matured at 6/12/24 months |
 
 ## Commercial execution
-| All (marketing/sales/negotiation/distribution/retention) | UNIMPLEMENTED | interfaces only; zero real channel |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Offer versioning & counteroffers | QUALIFIED-FOR-SCOPE | `CommercialCycle` offer versions | `test_commercial.py` | operator-reviewed records | real negotiation outcome |
+| Sales (acceptance records) | IMPLEMENTED-UNTESTED | `record()` acceptance/decline | — | journal entry only | a real accepted offer |
+| Payment/refund reconciliation | QUALIFIED-FOR-SCOPE | `money()` decimal, unique source txns, rejection paths | `test_commercial.py` | manual records | live provider + statement reconciliation |
+| Delivery acknowledgment | IMPLEMENTED-UNTESTED | delivery/follow-up record kinds | — | journal entry only | real delivery acceptance |
+| Support/retention indicators | PARTIAL | support records, distinct repeat-paid indicator | — | records only | resolved real issues and mature cohorts |
+| Marketing/distribution channel | UNIMPLEMENTED | — | — | — | any real channel (requires approval) |
+| Recorded cash contribution | PARTIAL | `CommercialCycle.report` | `test_commercial.py` | explicit caveat: not complete profit | full cost/tax/overhead accounting |
 
 ## Economics & resources
-| Unit economics hard gate | QUALIFIED-FOR-SCOPE | `unit_economics` + stress; base+stress both required |
-| Cash/budget caps | QUALIFIED-FOR-SCOPE | `controls.spend` ($ caps, denied→recorded), kernel NULL/0 caps |
-| Capital allocation | SIMULATOR-QUALIFIED | `allocate()` ranks EV/conf/optionality; per-venture rows |
-| Financing | UNIMPLEMENTED | — |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Unit economics hard gate | QUALIFIED-FOR-SCOPE | `unit_economics` + stress; base+stress both required | — | per-offer evaluation | validated against real unit economics |
+| Cash/budget caps | QUALIFIED-FOR-SCOPE | `controls.spend`, kernel NULL/0 caps | — | local budget enforcement | reconciliation to real statements |
+| Capital allocation | SIMULATOR-QUALIFIED | `allocate()` EV/conf/optionality ranking | — | per-venture rows | real capital deployed with outcomes |
+| Financing | UNIMPLEMENTED | — | — | — | — |
+| Global capacity allocation | UNIMPLEMENTED | effort caps per case only | — | — | real staff/capacity optimization |
 
 ## Delivery & organization
-| Task/delegate w/ receipts | QUALIFIED-FOR-SCOPE | kernel tasks+receipts, dep ownership enforced |
-| Supplier/hiring/leadership | UNIMPLEMENTED | — |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Task/delegate w/ receipts | QUALIFIED-FOR-SCOPE | kernel tasks + receipts, dep ownership | `test_evidence_chain.py`, `test_operator.py` | local operator | multi-party real delegation |
+| Supplier/hiring/leadership | UNIMPLEMENTED | — | — | — | human-dependent by design |
 
 ## Strategy & adaptation
-| Decisions under uncertainty | SIMULATOR-QUALIFIED | sandbox_decide cert gates; puct/rules bakeoff |
-| Kill/pivot/closure | QUALIFIED-FOR-SCOPE | entrepreneur.kill/pivot; stop rules in proposals |
-| Defer/abstain | QUALIFIED-FOR-SCOPE | puct_defer (observable citizen fields); commit=False path |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Decisions under uncertainty | SIMULATOR-QUALIFIED | `sandbox_decide` gates; PUCT/rules bakeoff | `data/canonical_verdict.json`, `data/ranker_ordering_eval_defer*.json` (trt_w06_defer: ToM +0.39/+0.21, citizens exact ties) | paired synthetic episodes | realized decision outcomes |
+| Kill/pivot/closure | QUALIFIED-FOR-SCOPE | `entrepreneur.kill/pivot`; stop rules in proposals | — | mechanics | measured real closures |
+| Defer/abstain | QUALIFIED-FOR-SCOPE | `commit=False` paths; `puct_defer` observable-field gate | `data/defer_probe.json`, ordering eval ties | defer is honest, not competence | calibrated defer on real distribution shift |
+
+## Model capability (the "AI" claims, held to the same standard)
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Text backbone forward/generation | IMPLEMENTED; quality = FLOOR on QA, PARTIAL on tool-emission | `KimiK3Backbone`, `generate.py`; `test_kimi_backbone.py` | `local_model_battery_toolv3.json`: fenced tool calls emit + execute (0.364 nonvacuous); QA/document tasks still at floor — boundary measured in `data/milestone_lm_sft_v1.json` | mechanics + emission contract verified | context-grounded extraction (falsified at this scale) |
+| Tool-use loop | machinery QUALIFIED-FOR-SCOPE; hybrid arm PARTIAL-QUALIFIED; model arm PARTIAL | `aean/toolcall.py`; `aean/grounding.py`; `training/tool_sft.py`; scripted arm 11/11 | `local_model_battery_hybrid_toolv3.json` + `toolv6_hybrid.json`: hybrid nonvacuous 0.636 = measured plateau (v5 diversity regressed to 0.40, v6 recovered with new composition — send_email→unknown_tool routing gained, draft/workflow lost); routing interventions trade cases not counts | permission refusal verified independent of fluency; arg provenance logged; routing plateau is capacity-bound at 2.3M | routing beyond plateau needs model capacity, not data |
+| Document QA (model) | NEGATIVE-RESULT (boundary measured); hybrid verifier QUALIFIED as confabulation gate | `training/evidence_sft.py` SFT campaign v3–v7; `aean/grounding.answer_supported` | v3 battery: abstains_when_required 1.0 but abstains on everything; fact-only arm produces perfect answer form with memorized (wrong) content — grounding never forms; hybrid battery: verifier refused all 8 garbled drafts, missing_abstention 2→0 vs raw model; boundary doc: `data/milestone_lm_sft_v1.json` | abstain collapse mechanism measured; verify-or-abstain gate measured to refuse unverifiable drafts | context-grounded extraction at this scale |
+| Structured recommendation (model) | UNTESTED | — | stage-0 model: 0.0 acc / 0.0 compliance | — | contract-compliant correct recommendations |
+| Structured recommendation (rules) | QUALIFIED-FOR-SCOPE | `RulesAdapter` -> shared `gate_decision` stack | 1.0 acc / 1.0 compliance on the 8 synthetic cases (by construction — gates encode labels; fresh cases needed for blind claim) | deterministic adapter | accuracy on cases not designed around the gates |
+| Vision pathway | PARTIAL | `aean/moonvit.py` (448M safetensors on disk) + untrained adapter | probe NOT RUN (insufficient free RAM) | pretrained features in, random projection out | a run + task-quality evidence |
+| External K3 endpoint | IMPLEMENTED-UNTESTED | `ExternalK3Provider` (needs `AEAN_K3_ENDPOINT`) | — | adapter only | authorized endpoint + provider audit |
+| Long-document analysis | PARTIAL | `longctx.encode_windows` (windowed ≠ long context) | retrieval recall: lexical 0.9 vs embed 0.2 | machinery only | quality at real document scale |
+| Planning (PUCT/ranker) | SIMULATOR-QUALIFIED | `planner.py`, `ranker.py` | canonical + ordering evals above | synthetic regimes only | prospective real-decision value |
+| CUDA/GPU correctness | NOT VERIFIED | `device_audit.py` (static heuristic) | — | no CUDA hardware on this box | actual hardware run |
 
 ## Protection & limits
-| Consent before contact | QUALIFIED-FOR-SCOPE | contact_consent gate + revenue.lead (tests) |
-| Injection defense | QUALIFIED-FOR-SCOPE | scan_untrusted on every answer; review queue |
-| Auto-pause / kill-switch | QUALIFIED-FOR-SCOPE | controls.monitor; paused venture refuses interviews |
-| Legal entity / signatory | IMPLEMENTED-UNTESTED | controls.set_entity + commit review queue |
-| Secrets/credential handling | PARTIAL | no secrets in artifacts (rule); no vault |
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Consent before contact | QUALIFIED-FOR-SCOPE | `contact_consent` gate + `revenue.lead` | tests | scoped consent records | real consent enforcement end-to-end |
+| Injection defense | PARTIAL | `scan_untrusted` on every answer; quarantine flags | `test_public_research.py` | heuristic phrases | not a promise to catch every malicious input |
+| Auto-pause / kill-switch | QUALIFIED-FOR-SCOPE | `controls.monitor`; paused venture refuses interviews | tests | local pause | — |
+| Source-version freshness | QUALIFIED-FOR-SCOPE | review fingerprints, stale-rejection | `test_evidence_versions.py` | reviewed-version checks | authenticity/independence of sources |
+| Legal entity / signatory | IMPLEMENTED-UNTESTED | `controls.set_entity` + commit review queue | — | records only | qualified legal review; real authority |
+| Secrets/credential handling | PARTIAL | no secrets in artifacts (rule) | — | hygiene rule only | a real vault + scoped credentials |
 
 ## Cross-cutting provenance rules
-simulated ≠ observed; zero WTP is data not missing; losses stored equal weight;
-VERIFIED = supported only (all provenance classes).
+
+simulated ≠ observed; zero WTP is data not missing; losses stored equal
+weight; VERIFIED = supported only (all provenance classes); a score or
+certificate never grants external-action permission.
