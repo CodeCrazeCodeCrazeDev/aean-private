@@ -40,6 +40,7 @@ for all 20 catalog areas — that is the honest global position.
 | Experiment design (baseline/stop/preregister) | QUALIFIED-FOR-SCOPE | VentureWorkspace `draft_experiment`; review gate before outcomes | `reply-time.jsonl` proposal/review chain | draft-first workflow | preregistered predictions at scale |
 | Demand validation | UNTESTED | `scripts/venture_cycle.py` end-to-end | `reply-time.jsonl`: prereg 0.55 = realized 0.55 (n=20 public reviews) | one weak-tier real loop | customer interviews / conversion evidence |
 | Forecasting w/ uncertainty | SIMULATOR-QUALIFIED | `belief/forecaster.py`, wm heads | forecast isolation: persistence > neural on 18/19 fields | synthetic env fields | real-domain calibrated forecasts |
+| Statistical belief layer (per-field persist/EWMA/delta + residual-CUSUM) | QUALIFIED-FOR-SCOPE | `belief/summary.py` `Obs`/`BeliefSummary`/`metric_stream`/`summarize`; `test_belief_summary.py` (15 tests); read-only `beliefs` stage in `scripts/sleep_cycle.py` | live run on `reply-time.jsonl` (2026-11-08): `responsiveness_mention_rate` n=1, persist 0.55, reported_by_source | venture-metric streams; shift flag is a hint not a gate | real decisions routed by belief summaries |
 | Causal reasoning | SIMULATOR-QUALIFIED | `causal.py` do()/counterfactual; `causal_discover.py` proposals | — | declared-graph toy estimator | identifiability vs confounding on real data |
 | Learning from outcomes | QUALIFIED-FOR-SCOPE | `prediction_errors`, append-only corrections | — | recorded compare/update | repeated measured improvement on fresh decisions |
 | Evidence-grounded QA | PARTIAL | `ops/workspace_review.py`, `ops/evidence_review.py`; `test_workspace_review.py`, `test_reply_time_review.py` | `data/local_model_battery.json`: reader acc 0.75, abstention 1.0, citations 1.0, **conflict surfacing 0.0** | typed facts only; free-text claims cannot ground answers | conflict surfacing; arbitrary-prose grounding |
@@ -107,6 +108,19 @@ for all 20 catalog areas — that is the honest global position.
 | Source-version freshness | QUALIFIED-FOR-SCOPE | review fingerprints, stale-rejection | `test_evidence_versions.py` | reviewed-version checks | authenticity/independence of sources |
 | Legal entity / signatory | IMPLEMENTED-UNTESTED | `controls.set_entity` + commit review queue | — | records only | qualified legal review; real authority |
 | Secrets/credential handling | PARTIAL | no secrets in artifacts (rule) | — | hygiene rule only | a real vault + scoped credentials |
+
+Checkpoint gate notes (2026-11-08, `scripts/forgetting_regression.py`
+vs frozen suite `data/forgetting_suite.json`, baseline
+`data/bakeoff_ckpt_19f.pt`): `bakeoff_ckpt_19f_ws.pt` PASS (no
+regressions, logit_drift_max ~3.106); `k3_canonical_ckpt.pt` PASS
+(drift ~1.6e-05); `align_ckpt.pt` NOT GATABLE — legacy checkpoint
+format, `load_any_checkpoint` raises `KeyError: 'cfg'` (format/integrity
+issue, not a capability verdict). Pass is a gate input only — no
+checkpoint was promoted. Eval-track bookkeeping: the three
+2026-11-07 `trt_w06_defer` runs are complete (s5101/s5202 ADVANCE,
+s5303 NO-ADVANCE); `20261105-202431_random-puct_..._voi_frozen.partial`
+remains a stale incomplete artifact (valid JSON, `finished_at` absent,
+n_cells=0) — not a completed run and not evidence.
 
 ## Cross-cutting provenance rules
 

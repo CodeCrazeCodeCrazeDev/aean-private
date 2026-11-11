@@ -1,0 +1,339 @@
+"""Sleep cycle -- the offline consolidation phase for one venture.
+
+Implements the wake/sleep split from the sleep-framework transfer
+(docs/SLEEP_FRAMEWORK_TRANSFER.md) using only existing machinery. The
+venture acts while awake; this script runs while input is stopped and
+performs deterministic stages:
+
+  1. reconcile   -- venture JSONL -> kernel store (draft-only, idempotent)
+                    + post-import check: no missing artifacts, no
+                    auto-verified reports
+  2. attribute   -- pair logged predictions with realized outcomes
+                    (workspace prediction errors + kernel report
+                    provenance/status counts)
+  2b. outcome    -- outcome-loop-v1 review: per-proposal lifecycle,
+                    typed error bands, reopen recommendations,
+                    approved-but-unclosed experiments (the
+                    outcome-side control loop; read-only)
+  2c. beliefs    -- per-field statistical belief summary: persistence,
+                    EWMA, ridge delta, residual-CUSUM shift flag,
+                    staleness; provenance bases preserved (read-only)
+  3. consolidate -- MEM-X episodic -> semantic, epistemic floor
+                    propagated, then a replay fidelity check on every
+                    consolidation in scope
+  4. rebuild     -- time-safe dataset export: kernel reports with
+                    known_at <= --as-of only, provenance preserved
+  5. candidate   -- OPTIONAL (--candidate): at most one eval_track
+                    candidate arm; frozen arms untouched
+  6. prune+report-- volatile-state recommendations only. Nothing is
+                    deleted: the ledger and raw evidence are not the
+                    transient tier.
+
+No external actions, no promotions. The output is a report for the
+operator; promotion decisions stay in eval_track's recommendations-only
+channel.
+
+    PYTHONPATH=. python scripts/sleep_cycle.py \
+        --db data/kernel.sqlite --venture reply-time \
+        --jsonl data/ventures/reply-time.jsonl
+    PYTHONPATH=. python scripts/sleep_cycle.py \
+        --db data/kernel.sqlite --venture reply-time --candidate gru --smoke
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from dataclasses import asdict
+from datetime import date, datetime, timezone
+
+from belief.summary import metric_stream, summarize
+from ops import Operator
+from ops.jsonl_bridge import import_venture_workspace, reconcile
+from ops.memory import MemorySystem
+
+PROTOCOL = "sleep-cycle-v1"
+
+
+def _venture_id(op: Operator, name: str | None, vid: int | None) -> int | None:
+    if vid is not None:
+        return vid
+    if name is None:
+        return None
+    row = op.db.execute("SELECT id FROM ventures WHERE name=?",
+                        (name,)).fetchone()
+    return row["id"] if row else op.create_venture(name)
+
+
+def stage_reconcile(op: Operator, jsonl_path: str | None,
+                    venture_name: str | None) -> dict:
+    if not jsonl_path:
+        return {"skipped": "no --jsonl workspace log given"}
+    imp = import_venture_workspace(op, jsonl_path, venture_name)
+    rec = reconcile(op, jsonl_path)
+    return {"import": imp, "check": rec, "ok": rec["ok"]}
+
+
+def stage_attribute(op: Operator, vid: int | None,
+                    ws_report: dict | None) -> dict:
+    sc, args = (" WHERE venture_id=?", [vid]) if vid is not None else ("", [])
+    by_prov, by_status = {}, {}
+    for r in op.db.execute(
+            "SELECT provenance, COUNT(*) c FROM reports" + sc +
+            " GROUP BY provenance", args):
+        by_prov[r["provenance"]] = r["c"]
+    for r in op.db.execute(
+            "SELECT status, COUNT(*) c FROM reports" + sc +
+            " GROUP BY status", args):
+        by_status[r["status"]] = r["c"]
+    out = {"reports_by_provenance": by_prov,
+           "reports_by_status": by_status,
+           "basis": "observed" if by_status.get("verified") else
+                    "reported_by_source"}
+    if ws_report is not None:
+        out["prediction_errors"] = ws_report["prediction_errors"]
+        out["experiments_with_results"] = \
+            ws_report["experiments_with_results"]
+    return out
+
+
+def stage_outcome(ws) -> dict:
+    """Outcome-side control: lifecycle + typed attribution + reopen
+    recommendations for every proposal. Read-only -- `reopen_on_outcome`
+    stays an explicit write (scripts/outcome_loop.py --apply)."""
+    if ws is None:
+        return {"skipped": "no --jsonl workspace log given"}
+    return ws.outcome_review()
+
+
+def stage_beliefs(ws, today: date | None) -> dict:
+    """Statistical belief layer: per-field persist/EWMA/ridge-delta +
+    residual-CUSUM over every dated numeric observation in the ledger
+    (evidence fields, results, outcome metrics). Read-only; the flag is
+    a hint for the operator, not a gate."""
+    if ws is None:
+        return {"skipped": "no --jsonl workspace log given"}
+    table = summarize(metric_stream(ws.events), today=today)
+    return {"fields": {name: asdict(s) for name, s in table.items()},
+            "shifted": sorted(n for n, s in table.items() if s.shifted),
+            "stale": sorted(n for n, s in table.items() if s.stale)}
+
+
+def _auto_claim(cluster: list[dict], shared: set) -> str:
+    """A mechanical, non-invented claim: it describes the grouping,
+    nothing more."""
+    return ("sleep-cycle cluster: %d episodes sharing terms [%s]" %
+            (len(cluster), ", ".join(sorted(shared)[:8])))
+
+
+def stage_consolidate(op: Operator, vid: int | None,
+                      max_clusters: int = 4) -> dict:
+    """Cluster unconsolidated episodic memories by shared significant
+    tokens and consolidate clusters of >=2. Claims are mechanically
+    generated from the shared terms -- the semantic memory states what
+    the cluster literally shares; epistemic floor propagation keeps a
+    counterfactual/proxy source from upgrading the result."""
+    mem = MemorySystem(op, vid)
+    done = set()
+    for c in op.db.execute("SELECT episode_ids FROM consolidations"):
+        done.update(json.loads(c["episode_ids"]))
+    episodes = [r for r in mem._visible_rows()
+                if r["mclass"] == "episodic"
+                and r["id"] not in done
+                and r["epistemic"] not in
+                ("deprecated", "rejected", "contradicted", "missing")
+                and (r["valid_until"] is None
+                     or r["valid_until"] > time.time())]
+    clusters: list[dict] = []
+    for ep in episodes:
+        toks = MemorySystem._sig_tokens(ep["content"])
+        placed = False
+        for cl in clusters:
+            if len(toks & cl["shared"]) >= 2:
+                cl["members"].append(ep)
+                cl["shared"] &= toks or cl["shared"]
+                placed = True
+                break
+        if not placed:
+            clusters.append({"members": [ep], "shared": set(toks)})
+    consolidated = []
+    for cl in [c for c in clusters if len(c["members"]) >= 2
+               ][:max_clusters]:
+        sid = mem.consolidate(
+            [e["id"] for e in cl["members"]],
+            _auto_claim(cl["members"], cl["shared"]))
+        consolidated.append({"semantic_id": sid,
+                             "episodes": len(cl["members"]),
+                             "terms": sorted(cl["shared"])[:8]})
+    fidelity = mem.consolidation_fidelity()
+    return {"new_consolidations": consolidated,
+            "unclustered_episodes": sum(
+                1 for c in clusters if len(c["members"]) < 2),
+            "fidelity": fidelity,
+            "fidelity_ok": all(f["ok"] for f in fidelity)}
+
+
+def stage_rebuild(op: Operator, vid: int | None, as_of: float | None,
+                  dataset_dir: str) -> dict:
+    """Time-safe dataset: only reports knowable at --as-of. Provenance
+    and status ride along; nothing is re-labeled."""
+    cutoff = as_of if as_of is not None else time.time()
+    sc, args = (" AND venture_id=?", [vid]) if vid is not None else ("", [])
+    rows = [dict(r) for r in op.db.execute(
+        "SELECT id,venture_id,claim,provenance,confidence,status,"
+        "known_at,created_at FROM reports WHERE "
+        "(known_at IS NULL OR known_at<=?)" + sc +
+        " ORDER BY known_at, id", [cutoff] + args)]
+    withheld = op.db.execute(
+        "SELECT COUNT(*) c FROM reports WHERE known_at>?" + sc,
+        [cutoff] + args).fetchone()["c"]
+    os.makedirs(dataset_dir, exist_ok=True)
+    stamp = datetime.fromtimestamp(cutoff, timezone.utc).date().isoformat()
+    path = os.path.join(dataset_dir, f"reports-asof-{stamp}.jsonl")
+    with open(path, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+    return {"path": path, "rows": len(rows),
+            "withheld_future": withheld, "as_of": stamp}
+
+
+def stage_candidate(candidate_kind: str | None, smoke: bool) -> dict:
+    if not candidate_kind:
+        return {"skipped": "candidate evaluation runs through "
+                "eval_track.py out-of-band; pass --candidate KIND "
+                "to run one arm"}
+    cmd = [sys.executable,
+           os.path.join(os.path.dirname(__file__), "eval_track.py"),
+           "candidate", "--train", "--kind", candidate_kind]
+    if smoke:
+        cmd.append("--smoke")
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    return {"kind": candidate_kind, "returncode": proc.returncode,
+            "tail": proc.stdout.strip().splitlines()[-5:],
+            "note": "run is preserved under data/eval_track/runs/; "
+                    "promotion remains a recommendation, never applied"}
+
+
+def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
+    """Volatile-tier report ONLY. The sleep paper prunes parameters;
+    AEAN's transient tier is scratch/context -- the ledger and raw
+    evidence are never pruned."""
+    return {"integrity": mem.integrity_audit(),
+            "lowest_retention": mem.decay_report()[:bottom_n],
+            "deletions": 0,
+            "note": "recommendations only -- operator decides what "
+                    "volatile state to drop"}
+
+
+def run(args) -> dict:
+    op = Operator(args.db)
+    ws, ws_report = None, None
+    if args.jsonl:
+        from aean.memory import VentureWorkspace
+        ws = VentureWorkspace(args.jsonl,
+                              venture_id=json.loads(open(
+                                  args.jsonl, encoding="utf-8")
+                                  .readline())["venture_id"])
+        ws_report = ws.report()
+    rec = stage_reconcile(op, args.jsonl, args.venture)
+    vid = _venture_id(op, args.venture, args.venture_id)
+    if vid is None and rec.get("import"):
+        vid = rec["import"]["venture_id"]
+    as_of = (datetime.fromisoformat(args.as_of).timestamp()
+             if args.as_of else None)
+    beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
+                     else date.today())
+    report = {
+        "protocol": PROTOCOL, "venture": args.venture,
+        "venture_id": vid,
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "stages": {
+            "reconcile": rec,
+            "attribute": stage_attribute(op, vid, ws_report),
+            "outcome": stage_outcome(ws),
+            "beliefs": stage_beliefs(ws, beliefs_today),
+            "consolidate": stage_consolidate(op, vid,
+                                             args.max_clusters),
+            "rebuild": stage_rebuild(op, vid, as_of,
+                                     args.dataset_dir),
+            "candidate": stage_candidate(args.candidate, args.smoke),
+            "prune": stage_prune(MemorySystem(op, vid)),
+        },
+        "external_actions": 0,
+    }
+    reasons = []
+    if rec.get("ok") is False:
+        reasons.append("reconcile check failed")
+    oc = report["stages"]["outcome"]
+    if oc.get("reopen_recommendations"):
+        reasons.append("reopen recommended: " + ", ".join(
+            r["proposal_id"] for r in oc["reopen_recommendations"]))
+    if oc.get("awaiting_outcome"):
+        reasons.append("approved proposals awaiting outcome: "
+                       + ", ".join(p["proposal_id"]
+                                   for p in oc["awaiting_outcome"]))
+    bel = report["stages"]["beliefs"]
+    if bel.get("shifted"):
+        reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
+    if bel.get("stale"):
+        reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
+    cons = report["stages"]["consolidate"]
+    if not cons["fidelity_ok"]:
+        reasons.append("consolidation fidelity failure")
+    integ = report["stages"]["prune"]["integrity"]
+    if integ["contradicted_open"]:
+        reasons.append("open contradictions: "
+                       + str(integ["contradicted_open"]))
+    cand = report["stages"]["candidate"]
+    if cand.get("returncode", 0) != 0:
+        reasons.append("candidate run failed")
+    if reasons:
+        report["recommendation"] = "operator_review"
+        report["reasons"] = reasons
+    elif args.candidate:
+        report["recommendation"] = ("operator_review: candidate arm "
+                                    "completed; see eval_track report")
+        report["reasons"] = []
+    else:
+        report["recommendation"] = "no_action"
+        report["reasons"] = []
+    return report
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--db", required=True, help="kernel SQLite path")
+    ap.add_argument("--venture", default=None,
+                    help="venture name (created if missing)")
+    ap.add_argument("--venture-id", type=int, default=None)
+    ap.add_argument("--jsonl", default=None,
+                    help="venture workspace JSONL to reconcile first")
+    ap.add_argument("--as-of", default=None,
+                    help="YYYY-MM-DD knowledge cutoff for the dataset "
+                         "export (default: now)")
+    ap.add_argument("--dataset-dir", default="data/datasets")
+    ap.add_argument("--max-clusters", type=int, default=4,
+                    help="cap on new auto-consolidations per cycle")
+    ap.add_argument("--candidate", default=None,
+                    choices=["gru", "mlp", "cont"], metavar="KIND",
+                    help="run one eval_track candidate arm (long)")
+    ap.add_argument("--smoke", action="store_true",
+                    help="plumbing probe -- passed through to eval_track")
+    ap.add_argument("--out", default=None,
+                    help="report path (default: print only)")
+    args = ap.parse_args(argv)
+    report = run(args)
+    text = json.dumps(report, indent=2, default=str)
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)),
+                    exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
