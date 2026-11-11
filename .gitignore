@@ -4,6 +4,8 @@ data/ventures/*
 !data/ventures/*.jsonl
 !data/ventures/*.md
 !data/ventures/*-metrics.json
+!data/founder_bench_v1.json
+!data/llm_prices.yaml
 __pycache__/
 *.pyc
 .venv/
@@ -19,6 +21,7 @@ data/sensing-*/
 *.key
 # operational state & private data (PII lives here)
 data/private/
+data/demo/
 *.db
 *.sqlite
 *.sqlite3

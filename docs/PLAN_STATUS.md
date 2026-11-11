@@ -40,12 +40,13 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 | WP | Status | Notes |
 |---|---|---|
-| WP-C1 `ops/brain.py` + `ops/redact.py` + `ops/verify_out.py` | pending | |
-| WP-C2 FounderBench v1 + bake-off | pending | |
-| WP-C3 demo + data room | pending | |
-| WP-C4 release freeze `beta-a` | pending | |
+| WP-C1 `ops/brain.py` + `ops/redact.py` + `ops/verify_out.py` | **done** | scripted/local/remote backends; remote refuses without opt-in+price+budget; PII-redact proven against stub; llm_calls chain-logged; async brain_jobs + worker; 10 tests `[MEASURED]` |
+| WP-C2 FounderBench v1 + bake-off | **done (rules/scripted)** | `founder-bench-v1` frozen (24/12/16/QA/8); thresholds predeclared in script; `[MEASURED]` rules 5/5 skills pass, scripted fails S1/S2 as designed; **qwen_raw/hybrid not yet run** (CPU minutes) `[NOT RUN]` |
+| WP-C3 demo + data room | **done** | `demo_rehearse.py` golden path on `demo-synth` closes end-to-end (4 tests); `docs/dataroom/` generated, every number hash-pinned, claims lint clean `[MEASURED]` |
+| WP-C4 release freeze `beta-a` | code done, tag held | `release_check.py` → `go:true` (4 ledgers verify, 0 orphan receipts, 97 focused tests, lint clean) `[MEASURED]`; tag waits for Gate-B real-world exit |
 
 ## Baseline measurements
 
-- Full suite baseline: pending (WP-0.6). Expected ~862 pass `[USER]`.
+- Full suite baseline: **933 passed / 0 failed in 533 s** `[MEASURED]`.
+- Focused tier (release gate): **97 passed in 52 s** `[MEASURED]`.
 - Free disk: 9.07 GB `[MEASURED]` (was ~1.5 GB during earlier planning).

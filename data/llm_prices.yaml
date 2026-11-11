@@ -1,0 +1,6 @@
+# Remote model price table — a remote call REFUSES unless its model
+# is listed here (unknown price = unbudgeted spend). USD per 1K tokens.
+# Update deliberately; this file is the budget's price source.
+gpt-4o-mini:
+  in_per_1k: 0.00015
+  out_per_1k: 0.0006
