@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}approvals — AEAN{% endblock %}
+{% block body %}
+<h2>approval queue</h2>
+{% if no_db %}
+<p class="warn">no kernel db found — approval queue is empty until the
+kernel is initialized.</p>
+{% else %}
+<p class="small">Deciding here is the operator's act. Execution is a
+separate deliberate step:
+<code>python scripts/approval_exec.py --db {{ ventures_dir }}
+--item N</code> — a click in this page never reaches a provider.</p>
+
+<h3>pending ({{ pending|length }})</h3>
+{% for item in pending %}
+<div class="card">
+  <p><b>#{{ item.id }}</b> <code>{{ item.kind }}</code>
+     requested by {{ item.requested_by }}
+     — hash <code>{{ item.payload_hash[:16] }}…</code></p>
+  <pre>{{ item.payload | tojson(indent=1) }}</pre>
+  <form method="post" action="/approvals/{{ item.id }}/decide"
+        style="display:inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="seconds" id="sec-{{ item.id }}" value="0">
+    <button name="approve" value="approve">approve</button>
+    <button name="approve" value="reject">reject</button>
+  </form>
+</div>
+{% else %}
+<p>no pending items</p>
+{% endfor %}
+
+<h3>history</h3>
+<table>
+  <tr><th>#</th><th>kind</th><th>status</th><th>decided by</th>
+      <th>receipt</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.id }}</td><td><code>{{ h.kind }}</code></td>
+      <td>{{ h.status }}</td><td>{{ h.decided_by or "—" }}</td>
+      <td>{{ h.receipt_id or "—" }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

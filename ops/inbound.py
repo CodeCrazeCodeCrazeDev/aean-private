@@ -1,0 +1,232 @@
+"""Inbound mail processing (inbound-v1): classify, suppress, record.
+
+Every inbound message is untrusted input. Flow per message:
+
+  parse -> classify (bounce | auto | opt_out | human) ->
+  sender check -> injection scan -> store raw privately ->
+  typed effect (suppress contact / ledger evidence / quarantine)
+
+Rules only — the model never sees raw inbound text; a human-classified
+reply lands as ``reported_by_source`` ledger evidence with the alias
+and a ≤280-char excerpt, while the verbatim body stays under
+``data/private/``. Unknown senders and quarantined text never become
+evidence claims about the person.
+"""
+from __future__ import annotations
+
+import email
+import email.policy
+import hashlib
+import os
+import re
+import time
+
+STOP_RE = re.compile(
+    r"\b(stop|unsubscribe|opt[\s-]*out|remove me|do not contact|"
+    r"don't contact|take me off)\b", re.I)
+AUTO_HEADERS = ("auto-submitted", "x-autoreply", "x-autorespond",
+                "precedence", "x-auto-response-suppress")
+AUTO_VALUES = re.compile(
+    r"auto[- ]?(replied|generated|notified)|bulk|list|junk", re.I)
+
+
+def parse(raw: bytes):
+    return email.message_from_bytes(
+        raw, policy=email.policy.default)
+
+
+def extract_text(msg) -> str:
+    if msg.is_multipart():
+        for part in msg.walk():
+            if (part.get_content_type() == "text/plain"
+                    and "attachment" not in
+                    (part.get("Content-Disposition") or "")):
+                try:
+                    return part.get_content()
+                except Exception:
+                    try:
+                        return part.get_payload(decode=True).decode(
+                            "utf-8", "replace")
+                    except Exception:
+                        return ""
+        return ""
+    try:
+        return msg.get_content()
+    except Exception:
+        payload = msg.get_payload(decode=True)
+        return (payload or b"").decode("utf-8", "replace")
+
+
+def classify(msg, text: str) -> str:
+    ctype = msg.get_content_type()
+    if (ctype == "multipart/report"
+            and "delivery-status" in
+            (msg.get_content_type() + str(msg.get_params()))
+            or re.search(r"(mailer-daemon|postmaster)@",
+                         str(msg.get("From", "")), re.I)
+            or msg.get("Return-Path") == "<>"):
+        return "bounce"
+    for h in AUTO_HEADERS:
+        v = msg.get(h)
+        if v and AUTO_VALUES.search(str(v)):
+            return "auto"
+    if msg.get("Auto-Submitted") and str(
+            msg["Auto-Submitted"]).lower() not in ("no",):
+        return "auto"
+    # opt-out only fires on a short human-looking message — a long
+    # quoted thread containing the word 'unsubscribe' is not a request
+    if len(text) < 600 and STOP_RE.search(text):
+        return "opt_out"
+    return "human"
+
+
+def _store(private_dir: str, venture: str, sub: str,
+           data: bytes | str, ext: str) -> str:
+    sha = hashlib.sha256(
+        data if isinstance(data, bytes)
+        else data.encode()).hexdigest()
+    d = os.path.join(private_dir, sub, venture)
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, f"{int(time.time())}-{sha[:12]}{ext}")
+    mode = "wb" if isinstance(data, bytes) else "w"
+    with open(path, mode, **({} if mode == "wb"
+                             else {"encoding": "utf-8"})) as f:
+        f.write(data)
+    return path
+
+
+def process(raw: bytes, ctx: dict) -> dict:
+    """ctx: contact_book, ws (VentureWorkspace), controls (optional
+    ops.controls.Controls for injection scan), private_dir, venture,
+    uid (optional source ref). Returns a typed outcome dict."""
+    book, ws = ctx["contact_book"], ctx["ws"]
+    private_dir = ctx["private_dir"]
+    venture = ctx["venture"]
+    controls = ctx.get("controls")
+    msg = parse(raw)
+    text = extract_text(msg)
+    kind = classify(msg, text)
+    frm = email.utils.parseaddr(str(msg.get("From", "")))[1].lower()
+    source = ctx.get("uid") or msg.get("Message-ID") or "drop"
+    raw_path = _store(private_dir, venture, "inbound-raw", raw, ".eml")
+
+    out = {"kind": kind, "from": frm, "source": str(source),
+           "raw": raw_path}
+
+    if kind in ("bounce", "auto"):
+        out["action"] = "none"
+        return out
+
+    sender = book.eligibility(frm) if frm else {"ok": False}
+    if kind == "opt_out":
+        if frm:
+            book.suppress(frm, "opt_out",
+                          detail=f"inbound {source}")
+        if sender.get("ok") and ws is not None:
+            ws.add_evidence(
+                f"Opt-out received from {sender['alias']} — "
+                "address suppressed",
+                f"mailbox:{source}", today(), today(),
+                basis="observed",
+                fields={"reply_class": {
+                    "value": "opt_out", "basis": "observed",
+                    "known_at": today(), "source_id": f"mailbox:{source}"}})
+        out["action"] = "suppressed"
+        return out
+
+    # human — but only if we know them
+    if not sender.get("ok"):
+        q = _store(private_dir, venture, "quarantine", raw, ".eml")
+        out["action"] = "quarantined"
+        out["reason"] = "unknown sender"
+        out["path"] = q
+        return out
+
+    if controls is not None:
+        scan = controls.scan_untrusted(text, f"mailbox:{sender['alias']}")
+        if not scan["safe"]:
+            q = _store(private_dir, venture, "quarantine", raw, ".eml")
+            out["action"] = "quarantined"
+            out["reason"] = f"injection scan tier={scan['tier']}"
+            out["path"] = q
+            return out
+
+    excerpt = re.sub(r"\s+", " ", text).strip()[:280]
+    _store(private_dir, venture, "inbound-text", text, ".txt")
+    if ws is not None:
+        ws.add_evidence(
+            f"Reply from {sender['alias']}: {excerpt}",
+            f"mailbox:{source}", today(), today(),
+            basis="reported_by_source",
+            fields={"reply_class": {
+                "value": "human", "basis": "observed",
+                "known_at": today(),
+                "source_id": f"mailbox:{source}"}})
+    out["action"] = "evidence"
+    out["alias"] = sender["alias"]
+    out["excerpt"] = excerpt
+    return out
+
+
+def today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def poll_dropdir(ctx: dict) -> list[dict]:
+    """Zero-config inbound: operator drops .eml files into
+    <private_dir>/inbox/<venture>/. Processed files move to
+    inbox-processed/."""
+    d = os.path.join(ctx["private_dir"], "inbox", ctx["venture"])
+    if not os.path.isdir(d):
+        return []
+    done = os.path.join(ctx["private_dir"], "inbox-processed",
+                        ctx["venture"])
+    os.makedirs(done, exist_ok=True)
+    out = []
+    for name in sorted(os.listdir(d)):
+        if not name.endswith(".eml"):
+            continue
+        raw = open(os.path.join(d, name), "rb").read()
+        out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
+        os.replace(os.path.join(d, name), os.path.join(done, name))
+    return out
+
+
+def poll_imap(ctx: dict) -> list[dict]:
+    """Read-only IMAP poll. Requires ctx['op'] to hold a current
+    mail_poll grant (kind 'mail_poll' approval) — checked here, not
+    assumed. ctx adds: op, vid, imap (config), state_path."""
+    op, vid = ctx["op"], ctx["vid"]
+    op.require(vid, "mail_poll", 1, "inbound")
+    cfg = ctx.get("imap")
+    if cfg is None:
+        return []
+    from .providers.mailbox_imap import fetch_new
+    state_path = ctx["state_path"]
+    state = _load_state(state_path)
+    msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
+    out = []
+    for uid, raw in msgs:
+        out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+    state["watermark"] = watermark
+    _save_state(state_path, state)
+    return out
+
+
+def _load_state(path: str) -> dict:
+    import json
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_state(path: str, state: dict):
+    import json
+    os.makedirs(os.path.dirname(os.path.abspath(path)),
+                exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    os.replace(tmp, path)

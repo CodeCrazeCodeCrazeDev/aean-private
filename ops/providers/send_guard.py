@@ -1,0 +1,150 @@
+"""Send guard (send-guard-v1): composes approval payloads for email
+sends and enforces caps/spacing/eligibility.
+
+The operator approves the *final body text* — the payload hash binds
+exactly what leaves the mailbox. Templates are versioned constants
+in this file (v1 = a short, honest research email); changing a
+template bumps its version so the approval record shows which text
+was signed off.
+
+Footer is appended at compose time and names the sender + the opt-out
+path; it is part of the hashed payload, so it cannot be stripped
+after approval.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+
+from ..copylint import lint
+
+TEMPLATES = {
+    "warm-research-v1": {
+        "version": 1,
+        "subject": "quick question about validating your idea",
+        "body": (
+            "Hi{greeting},\n\n"
+            "I'm researching how solo founders validate ideas before "
+            "building — what the process looks like, where it eats "
+            "time, and where it goes wrong.\n\n"
+            "Would you be up for a short reply? Two questions:\n\n"
+            "1. What are you building right now?\n"
+            "2. What's been the hardest part of figuring out whether "
+            "anyone wants it?\n\n"
+            "This is research, not a pitch — honest answers only, "
+            "and I won't add you to anything.\n\n"
+            "Thanks,\n{sender}\n\n"
+            "--\nSent with the help of an AI assistant I'm building; "
+            "a human reviewed and sent this.\n"
+            "Reply STOP and I'll never email you again.\n"),
+    },
+    "warm-followup-v1": {
+        "version": 1,
+        "subject": "re: validating your idea",
+        "body": (
+            "Hi{greeting},\n\n"
+            "Bumping once in case my earlier note got buried — still "
+            "curious how you're validating what you're building.\n\n"
+            "No worries if now's a bad time.\n\n"
+            "Thanks,\n{sender}\n\n"
+            "--\nSent with the help of an AI assistant I'm building; "
+            "a human reviewed and sent this.\n"
+            "Reply STOP and I'll never email you again.\n"),
+    },
+}
+
+MAX_DAILY_SENDS = 20
+MIN_SECONDS_BETWEEN = 60.0
+STATE_FILE = "send_state.json"
+
+
+def _state_path(private_dir: str) -> str:
+    return os.path.join(private_dir, STATE_FILE)
+
+
+def _state(private_dir: str) -> dict:
+    try:
+        with open(_state_path(private_dir), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_state(private_dir: str, state: dict):
+    os.makedirs(private_dir, exist_ok=True)
+    tmp = _state_path(private_dir) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    os.replace(tmp, _state_path(private_dir))
+
+
+def sends_today(private_dir: str, now: float | None = None) -> int:
+    day = time.strftime("%Y-%m-%d", time.gmtime(now or time.time()))
+    return int(_state(private_dir).get(day, {}).get("n", 0))
+
+
+def last_send_at(private_dir: str) -> float:
+    return float(_state(private_dir).get("last_send_at", 0.0))
+
+
+def note_send(private_dir: str, now: float | None = None):
+    """Called by the executor after a live send (any result)."""
+    now = now or time.time()
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    st = _state(private_dir)
+    st.setdefault(day, {})["n"] = int(st.get(day, {}).get("n", 0)) + 1
+    st["last_send_at"] = now
+    _save_state(private_dir, st)
+
+
+def cap_status(private_dir: str, now: float | None = None) -> dict:
+    n = sends_today(private_dir, now)
+    last = last_send_at(private_dir)
+    wait = max(0.0, MIN_SECONDS_BETWEEN - ((now or time.time()) - last))
+    return {"sent_today": n, "cap": MAX_DAILY_SENDS,
+            "under_cap": n < MAX_DAILY_SENDS,
+            "wait_seconds": round(wait, 1)}
+
+
+def compose(contact_book, to_alias: str, template_id: str,
+            sender: str, vars: dict | None = None,
+            private_dir: str = "data/private",
+            batch_id: str | None = None,
+            in_reply_to: str | None = None) -> dict:
+    """Build the approval payload for one send. Raises on any guard
+    violation — the request never reaches the queue if the contact is
+    suppressed, the template is unknown, the copy lints, or the daily
+    cap is already spent."""
+    tpl = TEMPLATES.get(template_id)
+    if tpl is None:
+        raise ValueError(f"unknown template {template_id!r} — "
+                         f"known: {sorted(TEMPLATES)}")
+    elig = contact_book.eligibility(to_alias)
+    if not elig["ok"]:
+        raise PermissionError(
+            f"{to_alias} not eligible: {elig['reason']}")
+    caps = cap_status(private_dir)
+    if not caps["under_cap"]:
+        raise PermissionError(
+            f"daily send cap reached ({caps['sent_today']}/"
+            f"{caps['cap']}) — wait for tomorrow")
+    if not sender or not sender.strip():
+        raise ValueError("sender identity is required (no anonymous "
+                         "outreach)")
+    name = ""
+    row = contact_book._resolve(to_alias)
+    if row is not None and row["name"]:
+        name = f" {row['name'].split()[0]}"
+    body = tpl["body"].format(greeting=name, sender=sender.strip(),
+                              **(vars or {}))
+    hits = lint(body)
+    if hits:
+        raise ValueError("copylint violations in composed body: "
+                         + "; ".join(h["rule"] for h in hits))
+    return {"to_alias": elig["alias"], "to_sha": elig["email_sha"],
+            "subject": tpl["subject"], "body": body,
+            "template_id": template_id,
+            "template_version": tpl["version"],
+            "batch_id": batch_id, "in_reply_to": in_reply_to}

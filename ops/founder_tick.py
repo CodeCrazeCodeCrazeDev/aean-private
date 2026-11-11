@@ -1,0 +1,175 @@
+"""Founder tick (founder-tick-v1): deterministic rules+VoI policy.
+
+Reads ledger state + metric computations + queue state, emits
+**recommendation cards only** — a card never executes anything and
+never writes to the ledger. This is the honest "AI entrepreneur
+brain" for beta: per the canonical verdict, rules plus
+value-of-information beat every learned ranker measured so far.
+
+Card kinds, in priority order:
+  pause_sends        harm signal (≥2 opt-outs or a complaint) — p0
+  operator_decision  pending approvals are waiting — p1
+  close_metric       metric has power or passed stop_after — p1
+  iterate_or_pivot   closed result below weaken_below — p1
+  design_partner     problem-confirm + pilot-opt-in ≥ support — p2
+  review_experiment  drafted proposal awaiting operator — p2
+  continue_experiment approved metric still underpowered — p3
+  begin_outreach     no sends yet, eligible contacts exist — p3
+"""
+from __future__ import annotations
+
+from . import metrics as _metrics
+
+VERSION = "founder-tick-v1"
+
+
+def _card(kind: str, priority: int, title: str, detail: str,
+          **kw) -> dict:
+    return {"kind": kind, "priority": priority, "title": title,
+            "detail": detail, "basis": VERSION, **kw}
+
+
+def tick(ctx: dict) -> dict:
+    """ctx keys:
+      ledger       - ops.ledger_read.LedgerView
+      registry     - metric specs (ops.metrics.load_registry)
+      today        - ISO date (default: now)
+      pending      - pending approval items (optional list)
+      opt_outs     - count of opt-out evidence events (computed if
+                     not given)
+      contacts     - {"eligible": n} summary (optional)
+      send_state   - send_guard.cap_status() dict (optional)
+    """
+    import time
+    ledger = ctx["ledger"]
+    specs = ctx.get("registry") or []
+    today = ctx.get("today") or time.strftime("%Y-%m-%d",
+                                              time.gmtime())
+    pending = ctx.get("pending")
+    cards: list[dict] = []
+    computed = {}
+
+    props = {p.event["id"]: p for p in ledger.proposals()}
+
+    # --- harm signal first: opt-outs recorded as ledger evidence ---
+    opt_outs = ctx.get("opt_outs")
+    if opt_outs is None:
+        opt_outs = sum(
+            1 for e in ledger.by_kind("evidence")
+            if (e.get("fields") or {}).get("reply_class", {})
+            .get("value") == "opt_out")
+    if opt_outs >= 2:
+        cards.append(_card(
+            "pause_sends", 0, "Pause outreach — harm signal",
+            f"{opt_outs} opt-outs recorded in the ledger. Stop "
+            "requesting sends until the operator reviews copy and "
+            "audience.", suggested_action="pause",
+            evidence_ids=[e["id"] for e in ledger.by_kind("evidence")
+                          if (e.get("fields") or {})
+                          .get("reply_class", {})
+                          .get("value") == "opt_out"]))
+
+    if pending:
+        cards.append(_card(
+            "operator_decision", 1,
+            f"{len(pending)} approval(s) waiting",
+            "Every external action needs your explicit approve or "
+            "reject — decide or let them expire.",
+            items=[p.get("id") for p in pending]))
+
+    # --- experiment state machine ---
+    rates = {}
+    for spec in specs:
+        comp = _metrics.compute(ledger.events, spec)
+        computed[spec["id"]] = comp
+        rates[spec["id"]] = (comp, spec)
+        pv = props.get(spec["proposal_id"])
+        if pv is None:
+            cards.append(_card(
+                "registry_gap", 1,
+                f"Metric {spec['id']} names a missing proposal",
+                f"Registry points at {spec['proposal_id']} which is "
+                "not in this ledger — fix the registry before "
+                "closing."))
+            continue
+        if pv.state == "drafted":
+            cards.append(_card(
+                "review_experiment", 2,
+                f"Review experiment: {spec['id']}",
+                f"Predicted {pv.event.get('predicted_value')}, "
+                f"cost cap {pv.event.get('cost_cap')}, stop rule: "
+                f"{pv.event.get('stop_rule')}. Approve or reject in "
+                "the decisions view.",
+                proposal_id=spec["proposal_id"]))
+            continue
+        if pv.state == "rejected":
+            continue
+        if pv.result is not None:
+            val = pv.result["metric_value"]
+            if val < spec.get("weaken_below", -1):
+                cards.append(_card(
+                    "iterate_or_pivot", 1,
+                    f"{spec['id']} closed at {val:.2f} — below "
+                    f"weaken_below {spec.get('weaken_below')}",
+                    "The preregistered threshold says this evidence "
+                    "weakens the premise. Options: new offer framing, "
+                    "different segment, or stop this venture line.",
+                    proposal_id=spec["proposal_id"],
+                    observed=val, predicted=pv.event.get(
+                        "predicted_value")))
+            continue
+        if _metrics.due(spec, comp, today):
+            cards.append(_card(
+                "close_metric", 1, f"Close metric: {spec['id']}",
+                (f"{comp['k']}/{comp['n']} "
+                 f"(value {comp['value']})"
+                 if comp["value"] is not None else
+                 f"{comp['k']} counted — denominator caveat: "
+                 "report count, not a rate")
+                + f" vs prediction "
+                  f"{pv.event.get('predicted_value')}. "
+                  "Run the close to lock prediction-vs-outcome.",
+                proposal_id=spec["proposal_id"], computed=comp))
+        elif pv.state == "approved_pending":
+            cards.append(_card(
+                "continue_experiment", 3,
+                f"{spec['id']} underpowered ({comp['n'] or 0}/"
+                f"{spec.get('min_n')})",
+                "Approved but not enough denominator evidence yet — "
+                "the next VoI-positive move is more of the approved "
+                "action, not a new idea.",
+                proposal_id=spec["proposal_id"]))
+
+    # --- design-partner gate: both demand signals over support ---
+    def supported(mid):
+        comp, spec = rates.get(mid, (None, None))
+        if comp is None:
+            return False
+        pv = props.get(spec["proposal_id"])
+        val = (pv.result["metric_value"] if pv and pv.result
+               else comp["value"])
+        return (val is not None
+                and val >= spec.get("support_above", 1)
+                and (comp["n"] or 0) >= spec.get("min_n", 0))
+    if (supported("problem_confirm_rate")
+            and supported("pilot_optin_rate")):
+        cards.append(_card(
+            "design_partner", 2, "Design-partner motion is justified",
+            "Problem-confirmation and pilot-opt-in both cleared their "
+            "preregistered support bars with enough n. Next "
+            "recommendation: offer the 3–5 reply-positive contacts a "
+            "design-partner slot (still approval-per-send)."))
+
+    # --- cold start ---
+    sent = computed.get("reply_rate", {}).get("n")
+    if sent == 0 and ctx.get("contacts", {}).get("eligible", 0) > 0:
+        cards.append(_card(
+            "begin_outreach", 3, "Start the outreach experiment",
+            f"{ctx['contacts']['eligible']} eligible warm contacts, "
+            "zero sends recorded. E-1 (reply rate) is the cheapest "
+            "falsification on the board.",
+            suggested_kind="email_send"))
+
+    cards.sort(key=lambda c: (c["priority"], c["kind"]))
+    return {"version": VERSION, "today": today, "cards": cards,
+            "computed": computed}

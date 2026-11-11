@@ -1,0 +1,201 @@
+"""metrics-v1 + founder-tick-v1 + approval_exec path: selectors,
+Wilson, close guards, recommendation-only cards, and the end-to-end
+request -> decide -> execute -> ledger-sync flow proving no external
+action happens without an approved item."""
+import json
+import os
+
+import pytest
+
+from aean.memory import VentureWorkspace
+from ops import founder_tick, metrics
+from ops.approvals import Approvals
+from ops.contacts import ContactBook
+from ops.kernel import Operator
+from ops.ledger_read import load
+from ops.providers.email_smtp import send_email
+
+TODAY = "2026-11-11"
+TPL = {"version": 1}
+
+
+def _ws(tmp_path):
+    ws = VentureWorkspace(str(tmp_path / "v.jsonl"), "v",
+                          business_type="svc")
+    ev = ws.add_evidence("prior", "src", TODAY, TODAY,
+                         basis="observed")
+    prop = ws.draft_experiment(
+        "replies come", "reply_rate", 0.2, 0.0, "stop",
+        ["alt"], [ev["id"]], what_would_change="x",
+        failure_modes=["y"], permissions_needed=["email_send"])
+    return ws, ev, prop
+
+
+def _registry(prop_id):
+    return [{"id": "reply_rate", "proposal_id": prop_id,
+             "numerator": {"field": "reply_class", "value": "human"},
+             "denominator": {"field": "send_completed",
+                             "value": "sent"},
+             "support_above": 0.3, "weaken_below": 0.05,
+             "min_n": 2, "stop_after": "2026-12-01"}]
+
+
+def test_compute_selectors_and_wilson(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    ws.add_evidence("Reply from contact-001: hi", "mailbox:1",
+                    TODAY, TODAY, basis="reported_by_source",
+                    fields={"reply_class": {"value": "human",
+                                            "basis": "observed",
+                                            "known_at": TODAY,
+                                            "source_id": "mailbox:1"}})
+    for i in range(3):
+        ws.add_evidence(f"send {i}", f"r:{i}", TODAY, TODAY,
+                        basis="observed",
+                        fields={"send_completed": {
+                            "value": "sent", "basis": "observed",
+                            "known_at": TODAY, "source_id": f"r:{i}"}})
+    comp = metrics.compute(ws.events, _registry(prop["id"])[0])
+    assert comp["k"] == 1 and comp["n"] == 3
+    assert abs(comp["value"] - 1 / 3) < 1e-9
+    assert comp["wilson_lo"] < comp["value"] < comp["wilson_hi"]
+    assert comp["underpowered"] is False      # min_n=2, n=3
+
+
+def test_denominator_missing_counts_only(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    spec = dict(_registry(prop["id"])[0])
+    spec["denominator"] = None
+    ws.add_evidence("signup", "w:1", TODAY, TODAY,
+                    basis="reported_by_source",
+                    fields={"waitlist_signup": {
+                        "value": True, "basis": "reported_by_source",
+                        "known_at": TODAY, "source_id": "w:1"}})
+    spec["numerator"] = {"field": "waitlist_signup", "value": True}
+    comp = metrics.compute(ws.events, spec)
+    assert comp["k"] == 1 and comp["n"] is None
+    assert comp["value"] is None and comp["denominator_missing"]
+    out = metrics.close_if_due(ws, spec, comp,
+                               "2026-12-02", "2026-12-02")
+    assert out["status"] == "blocked"          # no rate, no close
+
+
+def test_close_blocked_until_operator_reviews(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    for i in range(2):
+        ws.add_evidence(f"send {i}", f"r:{i}", TODAY, TODAY,
+                        basis="observed",
+                        fields={"send_completed": {
+                            "value": "sent", "basis": "observed",
+                            "known_at": TODAY, "source_id": f"r:{i}"}})
+    spec = _registry(prop["id"])[0]
+    comp = metrics.compute(ws.events, spec)
+    out = metrics.close_if_due(ws, spec, comp, TODAY, TODAY)
+    assert out["status"] == "blocked"          # needs a review first
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    out = metrics.close_if_due(ws, spec, comp, TODAY, TODAY)
+    assert out["status"] == "closed" and out["value"] == 0.0
+    # idempotent — second call sees the result
+    out = metrics.close_if_due(ws, spec, comp, TODAY, TODAY)
+    assert out["already"] is True
+
+
+def test_due_respects_min_n_and_stop(tmp_path):
+    spec = {"min_n": 5, "stop_after": "2026-12-01"}
+    assert metrics.due(spec, {"n": 5, "value": 0}, "2026-11-01")
+    assert not metrics.due(spec, {"n": 2, "value": 0}, "2026-11-01")
+    assert metrics.due(spec, {"n": 2, "value": 0}, "2026-12-01")
+
+
+def _approved_exec_env(tmp_path):
+    """kernel + approvals + contact book + ws, one sent item executed
+    through the real provider in dry-run (no smtp cfg)."""
+    op = Operator(str(tmp_path / "k.sqlite"))
+    vid = op.create_venture("v")
+    appr = Approvals(op)
+    book = ContactBook(str(tmp_path / "contacts.sqlite"))
+    book.add("v", "w@x.com", "warm_operator",
+             operator_assertion=True)
+    ws, ev, prop = _ws(tmp_path)
+    ctx = {"contact_book": book, "smtp": None,
+           "private_dir": str(tmp_path / "private"),
+           "outbox": str(tmp_path / "private" / "outbox")}
+    return op, vid, appr, book, ws, ctx, prop
+
+
+def test_execute_then_sync_marks_dry_run_not_sent(tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    item = appr.request(vid, "email_send",
+                        {"to_alias": "contact-001", "subject": "s",
+                         "body": "b"}, requested_by="system")
+    appr.decide(item, True, decided_by="operator")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+    out = appr.execute(item, reg)
+    assert out["status"] == "executed"
+    n = metrics.sync_send_evidence(ws, op)
+    assert n == 1
+    assert metrics.sync_send_evidence(ws, op) == 0   # idempotent
+    comp = metrics.compute(ws.events, _registry(prop["id"])[0])
+    assert comp["n"] == 0        # dry_run never feeds the denominator
+    assert appr.orphan_receipts() == []
+
+
+def test_no_receipt_without_approval(tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    item = appr.request(vid, "email_send",
+                        {"to_alias": "contact-001", "subject": "s",
+                         "body": "b"}, requested_by="system")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+    with pytest.raises(PermissionError):
+        appr.execute(item, reg)          # pending, not approved
+    # tamper with the stored payload after approval
+    appr.decide(item, True, decided_by="operator")
+    op.db.execute("UPDATE pending_items SET payload_json=? WHERE id=?",
+                  (json.dumps({"to_alias": "contact-001",
+                               "subject": "EVIL", "body": "b"}),
+                   item))
+    op.db.commit()
+    with pytest.raises(PermissionError, match="diverged"):
+        appr.execute(item, reg)
+
+
+def test_tick_cards(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    view = load(str(tmp_path / "v.jsonl"))
+    ctx = {"ledger": view, "registry": _registry(prop["id"]),
+           "today": TODAY,
+           "contacts": {"eligible": 3},
+           "pending": [{"id": 9}]}
+    out = founder_tick.tick(ctx)
+    kinds = [c["kind"] for c in out["cards"]]
+    assert "review_experiment" in kinds       # drafted proposal
+    assert "operator_decision" in kinds       # pending approval
+    assert "begin_outreach" in kinds          # no sends, contacts exist
+    # approve -> continue_experiment (underpowered)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    out = founder_tick.tick({**ctx,
+                             "ledger": load(str(tmp_path / "v.jsonl"))})
+    assert "continue_experiment" in [c["kind"] for c in out["cards"]]
+    # 2 opt-outs -> pause_sends at priority 0
+    for i in range(2):
+        ws.add_evidence(f"Opt-out {i}", f"m:{i}", TODAY, TODAY,
+                        basis="observed",
+                        fields={"reply_class": {
+                            "value": "opt_out", "basis": "observed",
+                            "known_at": TODAY, "source_id": f"m:{i}"}})
+    out = founder_tick.tick({**ctx,
+                             "ledger": load(str(tmp_path / "v.jsonl"))})
+    assert out["cards"][0]["kind"] == "pause_sends"
+
+
+def test_tick_iterate_or_pivot_and_design_partner(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    ws.record_result(prop["id"], 0.0, source_id="close", 
+                     observed_at=TODAY, known_at=TODAY)
+    out = founder_tick.tick({
+        "ledger": load(str(tmp_path / "v.jsonl")),
+        "registry": _registry(prop["id"]), "today": TODAY})
+    assert "iterate_or_pivot" in [c["kind"] for c in out["cards"]]

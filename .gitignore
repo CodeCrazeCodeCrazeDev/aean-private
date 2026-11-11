@@ -3,6 +3,7 @@ data/*
 data/ventures/*
 !data/ventures/*.jsonl
 !data/ventures/*.md
+!data/ventures/*-metrics.json
 __pycache__/
 *.pyc
 .venv/

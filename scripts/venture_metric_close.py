@@ -30,6 +30,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aean.memory import VentureWorkspace  # noqa: E402
+from ops.metrics import record_close  # noqa: E402
 
 SEND_RE = re.compile(r"^outreach-(\d+)-send$")
 REPLY_RE = re.compile(r"^outreach-(\d+)(?:-reply)?$")
@@ -111,11 +112,13 @@ def main():
         "dry_run": args.dry_run}, indent=1))
     if args.dry_run:
         return
-    ev = ws.record_result(prop["id"], value,
-                          source_id="metric-close:" + provenance[:180],
-                          observed_at=args.observed_at,
-                          known_at=args.known_at)
-    print(f"[result] {ev['id']} -> proposal {prop['id']} "
+    out = record_close(ws, prop["id"], value,
+                       source_id="metric-close:" + provenance[:180],
+                       observed_at=args.observed_at,
+                       known_at=args.known_at)
+    if out["status"] != "closed":
+        sys.exit(f"close blocked: {out.get('reason')}")
+    print(f"[result] {out['result_id']} -> proposal {prop['id']} "
           f"(hash-chained)")
 
 

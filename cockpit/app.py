@@ -6,8 +6,12 @@ passphrase configured is a setup flow. Sessions are itsdangerous-signed
 cookies (12 h); the same signed payload carries the CSRF token every
 mutating form must echo back.
 
-All Phase-A routes are GET-only. POST exists solely for login/setup/
-logout — nothing here mutates venture records.
+Phase-B mutating routes: /approvals POST endpoints call
+``Approvals.decide`` — the operator's approve/reject is the only
+mutation the console can make, and it can never execute. Execution
+stays in ``scripts/approval_exec.py`` (a deliberate second step so a
+browser click alone never reaches a provider). Every mutating form
+echoes the session CSRF token.
 """
 from __future__ import annotations
 
@@ -234,5 +238,77 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         return templates.TemplateResponse(request, "audit.html", ctx(
             request, vid=vid, view=view, chain=view.chain,
             timeline=timeline, trails=trails))
+
+    # ---------- approvals (decide only — never execute) ----------
+    def _approvals():
+        if not os.path.exists(settings.kernel_db):
+            return None
+        from ops.approvals import Approvals
+        from ops.kernel import Operator
+        op = Operator(settings.kernel_db)
+        return Approvals(op)
+
+    def _csrf_ok(sess: dict, token: str) -> bool:
+        return bool(token) and hmac.compare_digest(
+            str(sess.get("csrf", "")), str(token))
+
+    @app.get("/approvals", response_class=HTMLResponse)
+    def approvals_view(request: Request):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        appr = _approvals()
+        if appr is None:
+            return templates.TemplateResponse(
+                request, "approvals.html", ctx(
+                    request, no_db=True, pending=[], history=[]))
+        pending, history = appr.pending(), appr.history(limit=50)
+        appr.op.db.close()
+        for row in pending:
+            row["payload"] = json.loads(row["payload_json"])
+        return templates.TemplateResponse(
+            request, "approvals.html", ctx(
+                request, no_db=False, pending=pending,
+                history=history, csrf=sess["csrf"]))
+
+    @app.post("/approvals/{item_id}/decide")
+    def approvals_decide(request: Request, item_id: int,
+                         approve: str = Form(...),
+                         csrf: str = Form(default=""),
+                         seconds: float = Form(default=0.0)):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        if not _csrf_ok(sess, csrf):
+            return HTMLResponse("bad csrf token", status_code=403)
+        appr = _approvals()
+        if appr is None:
+            return HTMLResponse("no kernel db", status_code=404)
+        try:
+            appr.decide(item_id, approve == "approve",
+                        decided_by="operator",
+                        seconds=seconds or None)
+        finally:
+            appr.op.db.close()
+        return RedirectResponse("/approvals", status_code=303)
+
+    @app.get("/v/{vid}/weekly", response_class=HTMLResponse)
+    def weekly(request: Request, vid: str):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        view = _load_or_404(vid)
+        if view is None or view.venture is None:
+            return HTMLResponse("unknown venture", status_code=404)
+        import glob
+        reports = sorted(glob.glob(os.path.join(
+            settings.ventures_dir, f"{vid}-weekly-*.md")))
+        latest = None
+        if reports:
+            with open(reports[-1], encoding="utf-8") as f:
+                latest = f.read()
+        return templates.TemplateResponse(request, "weekly.html", ctx(
+            request, vid=vid, view=view, report=latest,
+            reports=[os.path.basename(r) for r in reports]))
 
     return app

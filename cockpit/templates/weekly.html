@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ vid }} weekly — AEAN{% endblock %}
+{% block body %}
+<h2>{{ vid }} — weekly reports</h2>
+{% if report %}
+<p class="small">latest of {{ reports|length }} report(s). Regenerate:
+<code>python scripts/weekly_report.py --venture {{ vid }}</code></p>
+<pre class="card">{{ report }}</pre>
+{% else %}
+<p>no weekly report yet — run
+<code>python scripts/weekly_report.py --venture {{ vid }}</code></p>
+{% endif %}
+{% endblock %}

@@ -115,3 +115,44 @@ def test_no_mutation_routes(client):
     # GET-only surface: arbitrary POSTs are 405 (only login/logout exist)
     for path in ("/", "/v/v-test", "/v/v-test/audit"):
         assert client.post(path).status_code == 405
+
+
+def test_approvals_route_decides_not_executes(client, env, tmp_path):
+    """The console can approve/reject but has no execute path — a
+    decided item still needs approval_exec.py to reach a provider."""
+    from ops.approvals import Approvals
+    from ops.kernel import Operator
+    kdb = str(tmp_path / "k.sqlite")
+    op = Operator(kdb)
+    appr = Approvals(op)
+    vid = op.create_venture("v-test")
+    item = appr.request(vid, "email_send",
+                        {"to_alias": "contact-001", "subject": "s",
+                         "body": "b"}, requested_by="system")
+    op.db.close()
+    app = create_app(CockpitSettings(
+        ventures_dir=env["ventures"], private_dir=env["private"],
+        kernel_db=kdb))
+    c = TestClient(app)
+    c.post("/login", data={"passphrase": "correct horse",
+                           "passphrase2": "correct horse"})
+    r = c.get("/approvals")
+    assert r.status_code == 200 and "email_send" in r.text
+    # CSRF required
+    r = c.post(f"/approvals/{item}/decide",
+               data={"approve": "approve", "csrf": "wrong"})
+    assert r.status_code == 403
+    # extract the real token from the rendered form
+    import re as _re
+    tok = _re.search(r'name="csrf" value="([^"]+)"',
+                     c.get("/approvals").text).group(1)
+    r = c.post(f"/approvals/{item}/decide",
+               data={"approve": "approve", "csrf": tok, "seconds": 4},
+               follow_redirects=False)
+    assert r.status_code == 303
+    op = Operator(kdb)
+    appr = Approvals(op)
+    row = [h for h in appr.history() if h["id"] == item][0]
+    assert row["status"] == "approved"     # approved, NOT executed
+    assert row["receipt_id"] is None       # nothing reached a provider
+    op.db.close()

@@ -1,0 +1,154 @@
+"""weekly_report -- one-page operator report for a venture
+(weekly-report-v1). Writes data/ventures/<v>-weekly-<ISO week>.md.
+Read-only over ledger + kernel + private stores.
+
+    PYTHONPATH=. python scripts/weekly_report.py --venture aean-beta \
+        --db data/kernel-beta.sqlite --private data/private
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+from ops.founder_tick import tick  # noqa: E402
+from ops.ledger_read import load_venture  # noqa: E402
+from ops.metrics import compute, load_registry  # noqa: E402
+
+
+def build(args) -> dict:
+    view = load_venture(args.ventures_dir, args.venture)
+    registry_path = os.path.join(
+        args.ventures_dir, f"{args.venture}-metrics.json")
+    registry = (load_registry(registry_path)
+                if os.path.exists(registry_path) else [])
+    pending, spend, op_minutes = [], 0.0, 0.0
+    if args.db and os.path.exists(args.db):
+        from ops.kernel import Operator
+        from ops.approvals import Approvals
+        op = Operator(args.db)
+        row = op.db.execute(
+            "SELECT id FROM ventures WHERE name=?",
+            (args.venture,)).fetchone()
+        if row:
+            vid = row["id"]
+            appr = Approvals(op)
+            pending = appr.pending(vid)
+            hist = appr.history(vid)
+            op_minutes = round(sum(
+                (h["decision_seconds"] or 0) for h in hist) / 60, 1)
+            r = op.db.execute(
+                "SELECT COALESCE(SUM(actual_cost),0) s FROM "
+                "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
+            spend = r["s"] or 0.0
+        op.db.close()
+    ctx = {"ledger": view, "registry": registry, "pending": pending}
+    contacts_db = os.path.join(args.private, "contacts.sqlite")
+    if os.path.exists(contacts_db):
+        from ops.contacts import ContactBook
+        book = ContactBook(contacts_db)
+        contacts = book.list(args.venture)
+        ctx["contacts"] = {
+            "total": len(contacts),
+            "eligible": sum(1 for c in contacts
+                            if not c.get("suppressed")),
+            "suppressed": sum(1 for c in contacts
+                              if c.get("suppressed"))}
+        book.close()
+    recs = tick(ctx)
+    return {"view": view, "registry": registry, "recs": recs,
+            "pending": pending, "spend": spend,
+            "op_minutes": op_minutes,
+            "contacts": ctx.get("contacts", {}), "args": args}
+
+
+def render(data: dict) -> str:
+    view, recs = data["view"], data["recs"]
+    s = view.summary()
+    week = time.strftime("%Y-W%W", time.gmtime())
+    lines = [f"# {s['venture_id']} weekly report — {week}",
+             "",
+             f"Chain: {'OK' if s['chain_ok'] else 'BROKEN'} "
+             f"({s['chain_checked']} events verified)",
+             "",
+             "## Observed counts", ""]
+    for mid, comp in recs["computed"].items():
+        n = "n/a" if comp["n"] is None else comp["n"]
+        val = ("—" if comp["value"] is None
+               else f"{comp['value']:.2f}")
+        lines.append(
+            f"- **{mid}**: {comp['k']}/{n} → {val}"
+            + (f" (wilson [{comp['wilson_lo']:.2f},"
+               f"{comp['wilson_hi']:.2f}])"
+               if comp["wilson_lo"] is not None else "")
+            + (" — denominator caveat: count only"
+               if comp["denominator_missing"] else "")
+            + (" — underpowered" if comp["underpowered"] else ""))
+    lines += ["", "## Predicted vs realized", ""]
+    any_result = False
+    for p in view.proposals():
+        if p.result:
+            any_result = True
+            lines.append(
+                f"- `{p.event['id']}` {p.event.get('metric')}: "
+                f"predicted {p.event.get('predicted_value')}, "
+                f"realized {p.result['metric_value']} "
+                f"(err {p.prediction_error:+.3f})")
+    if not any_result:
+        lines.append("- none yet — no metric has closed")
+    lines += ["", "## Approvals", ""]
+    if data["pending"]:
+        for p in data["pending"]:
+            lines.append(f"- pending #{p['id']} `{p['kind']}` "
+                         f"hash {p['payload_hash'][:12]}…")
+    else:
+        lines.append("- no pending items")
+    lines += ["", "## Recommendations (founder-tick-v1)", ""]
+    for c in recs["cards"]:
+        lines.append(f"- **[{c['kind']}]** {c['title']} — {c['detail']}")
+    if not recs["cards"]:
+        lines.append("- no cards — nothing new to recommend")
+    lines += ["", "## Operator load & spend", "",
+              f"- operator decision time: {data['op_minutes']} min "
+              "(decide() calls)",
+              f"- recorded tool spend: ${data['spend']:.2f}",
+              ""]
+    if data["contacts"]:
+        c = data["contacts"]
+        lines += ["## Contacts", "",
+                  f"- {c['total']} total, {c['eligible']} eligible, "
+                  f"{c['suppressed']} suppressed", ""]
+    if view.warnings or s["unknown_bases"]:
+        lines += ["## Risks / warnings", ""]
+        for w in view.warnings:
+            lines.append(f"- {w}")
+        for u in s["unknown_bases"]:
+            lines.append(f"- unknown basis {u.get('basis')} on "
+                         f"{u.get('kind')} {u.get('id')}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--venture", required=True)
+    ap.add_argument("--ventures-dir", default="data/ventures")
+    ap.add_argument("--db", default="data/kernel-beta.sqlite")
+    ap.add_argument("--private", default="data/private")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args(argv)
+    text = render(build(args))
+    week = time.strftime("%Y-W%W", time.gmtime())
+    out = args.out or os.path.join(
+        args.ventures_dir, f"{args.venture}-weekly-{week}.md")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
