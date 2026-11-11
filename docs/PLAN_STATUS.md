@@ -12,16 +12,16 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | WP-0.3 private GitHub backup | **blocked** | `gh` absent; GCM has a cached github.com credential. Needs operator-created empty private repo URL — see `docs/OPERATOR_INBOX.md` |
 | WP-0.4 disk inventory | **done** | `docs/disk-inventory.md` — 33 files ≥8 MB, free 9.07 GB `[MEASURED]`; awaiting operator dispositions |
 | WP-0.5 packaging + pins | **done** | `ops*/awi*/belief*/cockpit*` added to packages; extras `console`,`local-llm`,`dev`; `requirements.lock.txt` (observed env); `pytest.ini` with `live` marker |
-| WP-0.6 baseline test run | running | `python -m pytest tests --timeout 900` in background |
+| WP-0.6 baseline test run | **done** | **933 passed in 533 s, 0 failures** `[MEASURED]` (docs said 862 — suite grew); slowest `test_learned_reward_rollout` 51 s |
 | WP-0.7 plan-in-repo files | **done** | this file + MEGAPLAN/OPEN_QUESTIONS/OPERATOR_INBOX/DECISIONS + `.devin/rules/megaplan-guardrails.md` |
 
 ## Phase A — Founder cockpit
 
 | WP | Status | Notes |
 |---|---|---|
-| WP-A1 `ops/ledger_read.py` | pending | |
-| WP-A2 `cockpit/` app | pending | |
-| WP-A3 `aean-beta` venture init | pending | |
+| WP-A1 `ops/ledger_read.py` | **done** | 13 tests; both hash steps + id bindings replayed `[MEASURED]` |
+| WP-A2 `cockpit/` app | **done** | 7 tests; FastAPI 127.0.0.1, PBKDF2 auth, GET-only `[MEASURED]` |
+| WP-A3 `aean-beta` venture init | in progress | |
 | WP-A4 market brief | pending | |
 
 ## Phase B — Controlled real-world loop
