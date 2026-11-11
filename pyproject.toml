@@ -9,5 +9,12 @@ description = "Entrepreneur Foundation Model — K3-mini backbone + procedural e
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2"]
 
+[project.optional-dependencies]
+console = ["fastapi>=0.133", "uvicorn>=0.41", "jinja2>=3.1",
+           "python-multipart>=0.0.27", "itsdangerous>=2.2"]
+local-llm = ["transformers>=5.12"]
+dev = ["pytest>=9.1", "pytest-timeout>=2.4", "pytest-asyncio>=1.4"]
+
 [tool.setuptools.packages.find]
-include = ["aean*", "env*", "training*", "eval*"]
+include = ["aean*", "env*", "training*", "eval*", "ops*", "awi*",
+           "belief*", "cockpit*"]
