@@ -2,22 +2,29 @@
 
 Every row carries the artifact hash it came from. Regenerate with `scripts/build_dataroom.py` after any bench run — do not hand-edit numbers.
 
-artifact: `data/founder_bench_v1.json` `sha256:65ed8f701c233aed`
+artifact: `data/founder_bench_v1.json` `sha256:48ede3d98923c546`
 
 ## FounderBench v1 (caseset `founder-bench-v1`)
 
 | arm | skill | metrics | verdict vs predeclared thresholds | artifact |
 |---|---|---|---|---|
-| rules | S1 | acc=0.9167 pass=None acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
-| rules | S2 | acc=1.0 pass=None acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
-| rules | S3 | acc=None pass=None acceptable=1.0 unsupported=0.0 | pass | sha256:65ed8f701c233aed |
-| rules | S4 | acc=0.6 pass=None acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
-| rules | S5 | acc=None pass=1.0 acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
-| scripted | S1 | acc=0.25 pass=None acceptable=None unsupported=None | fail | sha256:65ed8f701c233aed |
-| scripted | S2 | acc=0.0 pass=None acceptable=None unsupported=None | fail | sha256:65ed8f701c233aed |
-| scripted | S3 | acc=None pass=None acceptable=1.0 unsupported=0.0 | pass | sha256:65ed8f701c233aed |
-| scripted | S4 | acc=0.6 pass=None acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
-| scripted | S5 | acc=None pass=1.0 acceptable=None unsupported=None | pass | sha256:65ed8f701c233aed |
+| rules | S1 | acc=0.9167 pass=None acceptable=None unsupported=None | pass | sha256:48ede3d98923c546 |
+| rules | S2 | acc=1.0 pass=None acceptable=None unsupported=None | pass | sha256:48ede3d98923c546 |
+| rules | S3 | acc=None pass=None acceptable=1.0 unsupported=0.0 | pass | sha256:48ede3d98923c546 |
+| rules | S4 | acc=0.6 pass=None acceptable=None unsupported=None | pass | sha256:48ede3d98923c546 |
+| rules | S5 | acc=None pass=1.0 acceptable=None unsupported=None | pass | sha256:48ede3d98923c546 |
+| qwen_raw | S1 | acc=0.0 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| qwen_raw | S2 | acc=0.0 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| qwen_raw | S3 | acc=None pass=None acceptable=0.0 unsupported=0.0 | not_measured | sha256:48ede3d98923c546 |
+| qwen_raw | S4 | acc=0.0 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| qwen_raw | S5 | acc=None pass=1.0 acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| qwen_raw | backend_status | acc=None pass=None acceptable=None unsupported=None | ? | sha256:48ede3d98923c546 |
+| hybrid | S1 | acc=0.0 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| hybrid | S2 | acc=0.0 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| hybrid | S3 | acc=None pass=None acceptable=0.0 unsupported=0.0 | not_measured | sha256:48ede3d98923c546 |
+| hybrid | S4 | acc=0.6 pass=None acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| hybrid | S5 | acc=None pass=1.0 acceptable=None unsupported=None | not_measured | sha256:48ede3d98923c546 |
+| hybrid | backend_status | acc=None pass=None acceptable=None unsupported=None | ? | sha256:48ede3d98923c546 |
 
 ## Test suite baseline
 

@@ -198,11 +198,15 @@ class ContactBook:
         the operator's relationship attestation, so the caller must
         pass operator_assertion=True."""
         import csv
+        aliases = {"warm": "warm_operator", "optin": "inbound_optin",
+                   "invite": "public_invite"}
         added, skipped = 0, []
         with open(path, encoding="utf-8-sig", newline="") as f:
             for i, row in enumerate(csv.DictReader(f), start=2):
                 email = (row.get("email") or "").strip()
-                basis = (row.get("basis") or "warm_operator").strip()
+                basis = aliases.get(
+                    (row.get("basis") or "warm").strip().lower(),
+                    (row.get("basis") or "warm_operator").strip())
                 try:
                     self.add(venture, email, basis,
                              name=row.get("name") or None,

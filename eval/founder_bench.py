@@ -243,6 +243,12 @@ def verdict(results: dict, thresholds: dict) -> dict:
     out = {}
     for arm, skills in results.items():
         arm_v = {}
+        bs = skills.get("backend_status")
+        not_measured = (bs is not None
+                        and not bs.get("completed"))
+        if not_measured:
+            out[arm] = {s: "not_measured" for s in thresholds}
+            continue
         for skill, t in thresholds.items():
             m = skills.get(skill, {})
             checks = []
@@ -270,10 +276,23 @@ def run(arms: list[str], repo_root: str,
         brain_factory=None) -> dict:
     """brain_factory(backend_name) -> BrainClient — lets the caller
     inject scripted/local brains without this module importing
-    transformers."""
-    results, brains = {}, {}
+    transformers. For LLM arms the artifact records each call's
+    status too — a refused call is 'not measured', never a 0.0
+    model score."""
+    results = {}
     for arm in arms:
         brain = (brain_factory(arm) if brain_factory
                  and arm in ("qwen_raw", "hybrid") else None)
+        before = 0
+        if brain is not None and getattr(brain, "op", None) is not None:
+            before = (brain.op.db.execute(
+                "SELECT COALESCE(MAX(id),0) m FROM llm_calls")
+                .fetchone()["m"])
         results[arm] = run_arm(arm, repo_root, brain=brain)
+        if brain is not None and getattr(brain, "op", None) is not None:
+            rows = brain.op.db.execute(
+                "SELECT status, COUNT(*) c FROM llm_calls "
+                "WHERE id > ? GROUP BY status", (before,)).fetchall()
+            results[arm]["backend_status"] = {
+                r["status"]: r["c"] for r in rows}
     return {"caseset": CASESET_ID, "arms": results}

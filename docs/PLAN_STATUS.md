@@ -41,7 +41,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | WP | Status | Notes |
 |---|---|---|
 | WP-C1 `ops/brain.py` + `ops/redact.py` + `ops/verify_out.py` | **done** | scripted/local/remote backends; remote refuses without opt-in+price+budget; PII-redact proven against stub; llm_calls chain-logged; async brain_jobs + worker; 10 tests `[MEASURED]` |
-| WP-C2 FounderBench v1 + bake-off | **done (rules/scripted)** | `founder-bench-v1` frozen (24/12/16/QA/8); thresholds predeclared in script; `[MEASURED]` rules 5/5 skills pass, scripted fails S1/S2 as designed; **qwen_raw/hybrid not yet run** (CPU minutes) `[NOT RUN]` |
+| WP-C2 FounderBench v1 + bake-off | **done** | `founder-bench-v1` frozen (24/12/16/QA/8); thresholds predeclared in script. `[MEASURED]` **rules ships all 5 skills** (S1 acc .917, S2 1.0, S4 acc .60 + abstention 1.0); qwen_raw/hybrid **not_measured** — local backend refused all 68 calls/arm at the ≥1.5 GB RAM gate (~1.1–1.3 GB free on this box) — artifact records `backend_status` so refusals can't be misread as scores. Assist stays off for LLM skills until a run with free RAM measures them |
 | WP-C3 demo + data room | **done** | `demo_rehearse.py` golden path on `demo-synth` closes end-to-end (4 tests); `docs/dataroom/` generated, every number hash-pinned, claims lint clean `[MEASURED]` |
 | WP-C4 release freeze `beta-a` | code done, tag held | `release_check.py` → `go:true` (4 ledgers verify, 0 orphan receipts, 97 focused tests, lint clean) `[MEASURED]`; tag waits for Gate-B real-world exit |
 

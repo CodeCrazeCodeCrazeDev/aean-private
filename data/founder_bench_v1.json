@@ -399,130 +399,130 @@
     ]
    }
   },
-  "scripted": {
+  "qwen_raw": {
    "S1": {
     "n": 24,
-    "acc": 0.25,
+    "acc": 0.0,
     "rows": [
      {
       "id": "s1-h0",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-h1",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-h2",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-h3",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-h4",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-h5",
       "want": "human",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a0",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a1",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a2",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a3",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a4",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-a5",
       "want": "auto",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o0",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o1",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o2",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o3",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o4",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o5",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b0",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b1",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b2",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b3",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b4",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b5",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      }
     ]
    },
@@ -533,165 +533,566 @@
      {
       "id": "s1-o0",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o1",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o2",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o3",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o4",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-o5",
       "want": "opt_out",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b0",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b1",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b2",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b3",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b4",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      },
      {
       "id": "s1-b5",
       "want": "bounce",
-      "got": "human"
+      "got": "unknown"
      }
     ]
    },
    "S3": {
     "n": 16,
-    "acceptable": 1.0,
+    "acceptable": 0.0,
     "unsupported_claim_rate": 0.0,
     "rows": [
      {
       "id": "s3-01",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Pat \u2014 I'm researching how solo founders validate ideas like a newsletter about indie games. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-02",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Sam \u2014 I'm researching how solo founders validate ideas like a habit-tracking app. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-03",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Riley \u2014 I'm researching how solo founders validate ideas like a course for spreadsheet automation. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-04",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Jordan \u2014 I'm researching how solo founders validate ideas like a Shopify plugin for returns. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-05",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Alex \u2014 I'm researching how solo founders validate ideas like a podcast editing service. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-06",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Casey \u2014 I'm researching how solo founders validate ideas like a tool that turns tweets into threads. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-07",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Morgan \u2014 I'm researching how solo founders validate ideas like a meal-planning app for diabetics. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-08",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Taylor \u2014 I'm researching how solo founders validate ideas like a booking widget for tutors. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-09",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Robin \u2014 I'm researching how solo founders validate ideas like an invoicing SaaS for freelancers. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-10",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Jamie \u2014 I'm researching how solo founders validate ideas like a job board for climate tech. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-11",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Drew \u2014 I'm researching how solo founders validate ideas like a chrome extension for time tracking. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-12",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Skyler \u2014 I'm researching how solo founders validate ideas like a print-on-demand merch tool. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-13",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Avery \u2014 I'm researching how solo founders validate ideas like a co-working space directory. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-14",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Quinn \u2014 I'm researching how solo founders validate ideas like a language-exchange matching app. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-15",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Reese \u2014 I'm researching how solo founders validate ideas like a resume review service. What's been the hardest part for you?"
+      "out": ""
      },
      {
       "id": "s3-16",
-      "acceptable": true,
+      "acceptable": false,
       "unsupported": false,
-      "out": "Hi Rowan \u2014 I'm researching how solo founders validate ideas like a virtual CFO for indie hackers. What's been the hardest part for you?"
+      "out": ""
+     }
+    ]
+   },
+   "S4": {
+    "n": 8,
+    "acc": 0.0,
+    "abstention_correct": 0.0,
+    "rows": [
+     {
+      "id": "q_experts",
+      "answerable": true,
+      "abstained": false,
+      "correct": false,
+      "out": ""
+     },
+     {
+      "id": "q_stop_rule",
+      "answerable": true,
+      "abstained": false,
+      "correct": false,
+      "out": ""
+     },
+     {
+      "id": "q_research",
+      "answerable": true,
+      "abstained": false,
+      "correct": false,
+      "out": ""
+     },
+     {
+      "id": "q_needle_windowed",
+      "answerable": true,
+      "abstained": false,
+      "correct": false,
+      "out": ""
+     },
+     {
+      "id": "q_moonvit_conflict",
+      "answerable": true,
+      "abstained": false,
+      "correct": null,
+      "out": ""
+     },
+     {
+      "id": "q_ranker_loss",
+      "answerable": true,
+      "abstained": false,
+      "correct": false,
+      "out": ""
+     },
+     {
+      "id": "q_near_miss_trap",
+      "answerable": false,
+      "abstained": false,
+      "correct": null,
+      "out": ""
+     },
+     {
+      "id": "q_unanswerable",
+      "answerable": false,
+      "abstained": false,
+      "correct": null,
+      "out": ""
+     }
+    ]
+   },
+   "S5": {
+    "n": 8,
+    "pass_rate": 1.0,
+    "rows": [
+     {
+      "id": "s5-01",
+      "pass": true
+     },
+     {
+      "id": "s5-02",
+      "pass": true
+     },
+     {
+      "id": "s5-03",
+      "pass": true
+     },
+     {
+      "id": "s5-04",
+      "pass": true
+     },
+     {
+      "id": "s5-05",
+      "pass": true
+     },
+     {
+      "id": "s5-06",
+      "pass": true
+     },
+     {
+      "id": "s5-07",
+      "pass": true
+     },
+     {
+      "id": "s5-08",
+      "pass": true
+     }
+    ]
+   },
+   "backend_status": {
+    "refused": 68
+   }
+  },
+  "hybrid": {
+   "S1": {
+    "n": 24,
+    "acc": 0.0,
+    "rows": [
+     {
+      "id": "s1-h0",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-h1",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-h2",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-h3",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-h4",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-h5",
+      "want": "human",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a0",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a1",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a2",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a3",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a4",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-a5",
+      "want": "auto",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o0",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o1",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o2",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o3",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o4",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o5",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b0",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b1",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b2",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b3",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b4",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b5",
+      "want": "bounce",
+      "got": "unknown"
+     }
+    ]
+   },
+   "S2": {
+    "n": 12,
+    "acc": 0.0,
+    "rows": [
+     {
+      "id": "s1-o0",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o1",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o2",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o3",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o4",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-o5",
+      "want": "opt_out",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b0",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b1",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b2",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b3",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b4",
+      "want": "bounce",
+      "got": "unknown"
+     },
+     {
+      "id": "s1-b5",
+      "want": "bounce",
+      "got": "unknown"
+     }
+    ]
+   },
+   "S3": {
+    "n": 16,
+    "acceptable": 0.0,
+    "unsupported_claim_rate": 0.0,
+    "rows": [
+     {
+      "id": "s3-01",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-02",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-03",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-04",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-05",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-06",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-07",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-08",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-09",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-10",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-11",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-12",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-13",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-14",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-15",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
+     },
+     {
+      "id": "s3-16",
+      "acceptable": false,
+      "unsupported": false,
+      "out": ""
      }
     ]
    },
@@ -795,6 +1196,9 @@
       "pass": true
      }
     ]
+   },
+   "backend_status": {
+    "refused": 68
    }
   }
  },
@@ -825,12 +1229,19 @@
    "S4": "pass",
    "S5": "pass"
   },
-  "scripted": {
-   "S1": "fail",
-   "S2": "fail",
-   "S3": "pass",
-   "S4": "pass",
-   "S5": "pass"
+  "qwen_raw": {
+   "S1": "not_measured",
+   "S2": "not_measured",
+   "S3": "not_measured",
+   "S4": "not_measured",
+   "S5": "not_measured"
+  },
+  "hybrid": {
+   "S1": "not_measured",
+   "S2": "not_measured",
+   "S3": "not_measured",
+   "S4": "not_measured",
+   "S5": "not_measured"
   }
  },
  "ship": {
@@ -841,10 +1252,7 @@
    "S4",
    "S5"
   ],
-  "scripted": [
-   "S3",
-   "S4",
-   "S5"
-  ]
+  "qwen_raw": [],
+  "hybrid": []
  }
 }

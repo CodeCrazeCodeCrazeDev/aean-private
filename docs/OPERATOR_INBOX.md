@@ -18,7 +18,8 @@ answers at the start of each session. Time estimates in brackets.
 - [ ] **`nul` file** — a 28-byte artifact at the repo root from a bad
   shell redirect. Approve deleting it (needs `del "\\?\...\nul"`).
 
-## Before Phase B goes live (~30 min total)
+## Before Phase B goes live (~30 min total) — ALL code is built and
+## tested; these four inputs are the only remaining blockers
 
 - [ ] **Dedicated mailbox**: provider + address + app password. Put
   creds in `.env` at repo root (gitignored) as `AEAN_SMTP_HOST/PORT/
@@ -29,6 +30,19 @@ answers at the start of each session. Time estimates in brackets.
 - [ ] **Warm contact list**: CSV `email,name?,basis,note` — `basis`
   must be `warm` (you assert the relationship), `inbound_optin`, or
   `public_invite` (with a URL). Place at `data/private/contacts.csv`
-  (gitignored) or hand me the rows.
-- [ ] **Approvals**: positioning statement, landing copy, and each
-  email batch need your explicit approve in the cockpit.
+  (gitignored) or hand me the rows. `basis` in the CSV maps to
+  `warm_operator`/`inbound_optin`/`public_invite` in the book.
+- [ ] **Approvals** (in the cockpit, `python scripts/serve_cockpit.py`):
+  positioning statement, landing copy, the 4 draft experiments, and
+  each email batch. The `/approvals` page decides; nothing executes
+  from the page — `scripts/approval_exec.py` runs it.
+- [ ] **Experiment reviews**: the 4 preregistered experiments
+  (E-1..E-4 in `/v/aean-beta/decisions`) need your approve/reject —
+  metric close can't happen on drafts.
+
+## Optional
+
+- [ ] **Remote LLM** (only if you want the remote assist path):
+  `.env` `AEAN_REMOTE_LLM=1`, `AEAN_LLM_ENDPOINT`, `AEAN_LLM_KEY`,
+  `AEAN_LLM_MODEL` (must be priced in `data/llm_prices.yaml`),
+  `AEAN_LLM_BUDGET_USD` (default 25). Off = local/scripted only.
