@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}AEAN Cockpit{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <span class="brand">AEAN founder cockpit</span>
+  <nav>
+    {% for href,label in breadcrumbs %}<a href="{{ href }}">{{ label }}</a>{% if not loop.last %} / {% endif %}{% endfor %}
+  </nav>
+  {% if session %}<form method="post" action="/logout" class="inline"><button>log out</button></form>{% endif %}
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+<footer>local operator console — no external actions without an approval</footer>
+</body>
+</html>

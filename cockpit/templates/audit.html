@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ vid }} audit — AEAN{% endblock %}
+{% block body %}
+<h1>{{ vid }} — audit trail</h1>
+<p><a href="/v/{{ vid }}">← venture</a></p>
+<p>{% if chain.ok %}<span class="badge ok">hash chain verified genesis→tip · {{ chain.checked }} events</span>
+{% else %}<span class="badge bad">CHAIN BROKEN at row {{ chain.bad_index }} (id {{ chain.bad_id }}): {{ chain.reason }}</span>{% endif %}</p>
+{% if view.warnings %}<p class="alert">{% for w in view.warnings %}{{ w }}<br>{% endfor %}</p>{% endif %}
+
+<h2>Decision trails</h2>
+{% for t in trails %}
+<div class="card">
+  <p><code>{{ t.proposal_id }}</code> → evidence {{ t.evidence_ids | join(', ') }}
+    → {% if t.review %}{{ 'approved' if t.review.approved else 'rejected' }} by {{ t.review.reviewer }}{% else %}<em>no review</em>{% endif %}
+    → {% if t.result %}result {{ t.result.metric_value }} ({{ t.result.source_id }}){% else %}<em>awaiting result</em>{% endif %}
+    — <span class="badge state-{{ t.state }}">{{ t.state.replace('_',' ') }}</span></p>
+</div>
+{% endfor %}
+
+<h2>Event timeline ({{ timeline|length }})</h2>
+<table>
+<thead><tr><th>id</th><th>kind</th><th>created (UTC)</th><th>basis</th></tr></thead>
+<tbody>
+{% for e in timeline %}
+<tr><td><code>{{ e.id }}</code></td><td>{{ e.kind }}</td><td>{{ e.created_at }}</td>
+    <td>{% if e.basis %}<span class="badge basis-{{ e.basis }}">{{ e.basis }}</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

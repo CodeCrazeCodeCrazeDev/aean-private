@@ -1,0 +1,131 @@
+"""ledger-read-v1: the read-only venture view replays both hash steps,
+survives (flags) tampering instead of crashing, merges corrections,
+and computes proposal lifecycle states on the real ledgers."""
+import json
+import os
+
+import pytest
+
+from ops.ledger_read import (BASES, LedgerView, list_ventures, load,
+                             load_venture, parse_events, verify_chain,
+                             workspace_for)
+
+VENTURES = os.path.join(os.path.dirname(__file__), os.pardir,
+                        "data", "ventures")
+REAL = {"reply-time": 14, "review-gap": 25, "no-show-followup": 4}
+
+
+def test_lists_and_loads_real_ledgers():
+    found = set(list_ventures(VENTURES))
+    assert set(REAL) <= found
+    for vid, n in REAL.items():
+        view = load_venture(VENTURES, vid)
+        assert view.ok, f"{vid}: {view.chain}"
+        assert view.chain["checked"] == len(view.events) == n
+        assert view.venture_id == vid
+        s = view.summary()
+        assert s["chain_ok"] and not s["unknown_bases"]
+
+
+def test_reply_time_states_and_calibration():
+    view = load_venture(VENTURES, "reply-time")
+    props = view.proposals()
+    states = {p.state for p in props}
+    assert "closed" in states
+    closed = next(p for p in props if p.state == "closed")
+    assert closed.prediction_error == 0.0          # 0.55 predicted = 0.55
+    assert closed.review and closed.review["approved"]
+    # the other two proposals have reviews but no result
+    pending = [p for p in props if p.state != "closed"]
+    assert all(p.result is None for p in pending)
+    s = view.summary()
+    assert s["results"] == 1 and s["mean_abs_error"] == 0.0
+
+
+def test_evidence_view_merges_corrections(tmp_path):
+    path = _make_ledger(tmp_path)
+    view = load(str(path))
+    ev = view.evidence()
+    corrected = [e for e in ev if e.get("corrected")]
+    assert corrected and corrected[0]["live_claim"] == "replacement"
+    assert corrected[0]["claim"] == "original claim"
+    assert corrected[0]["correction_reason"] == "typo"
+
+
+def _make_ledger(tmp_path):
+    """Small valid ledger written through the real writer."""
+    from aean.memory import VentureWorkspace
+    p = tmp_path / "v1.jsonl"
+    ws = VentureWorkspace(str(p), "v1", business_type="svc")
+    ev = ws.add_evidence("original claim", "src-1", "2026-01-01",
+                         "2026-01-01", basis="observed")
+    ws.correct_evidence(ev["id"], reason="typo",
+                        replacement_claim="replacement")
+    return p
+
+
+@pytest.mark.parametrize("mutate", ["claim", "previous_hash", "drop",
+                                    "metric", "reorder", "id"])
+def test_tamper_is_flagged_not_raised(tmp_path, mutate):
+    src = os.path.join(VENTURES, "reply-time.jsonl")
+    if not os.path.exists(src):
+        pytest.skip("reply-time ledger not present")
+    evs = parse_events(src)
+    if mutate == "claim":
+        evs[1]["claim"] += " (edited)"
+    elif mutate == "previous_hash":
+        evs[5]["previous_hash"] = "0" * 64
+    elif mutate == "drop":
+        del evs[4]
+    elif mutate == "metric":
+        next(e for e in evs if e["kind"] == "result"
+             )["metric_value"] = 0.9
+    elif mutate == "reorder":
+        evs[2], evs[3] = evs[3], evs[2]
+    elif mutate == "id":
+        evs[6]["id"] = "f" * 16
+    p = tmp_path / "bad.jsonl"
+    p.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                         for e in evs), encoding="utf-8")
+    view = load(str(p))
+    assert not view.ok
+    assert view.chain["bad_index"] is not None
+    # a viewer still gets typed rows for display even when broken
+    assert isinstance(view.summary()["proposals"], int)
+
+
+def test_workspace_for_rejects_bad_ids(tmp_path):
+    for bad in ("../x", "a/b", "", "UPPER", "a b", "x" * 65, None):
+        with pytest.raises(ValueError):
+            workspace_for(str(tmp_path), bad)
+    assert workspace_for(str(tmp_path), "ok-vid").endswith("ok-vid.jsonl")
+
+
+def test_missing_ledger_is_empty_view(tmp_path):
+    view = load_venture(str(tmp_path), "nope")
+    assert view.ok and view.events == [] and view.venture is None
+    assert "does not exist" in view.warnings[0]
+
+
+def test_genesis_warning_for_non_venture_first(tmp_path):
+    p = _make_ledger(tmp_path)
+    evs = parse_events(str(p))
+    evs[0]["kind"] = "not-venture"          # breaks hash too — fine
+    p2 = tmp_path / "bad-genesis.jsonl"
+    p2.write_text(json.dumps(evs[0], sort_keys=True) + "\n",
+                  encoding="utf-8")
+    view = load(str(p2))
+    assert any("genesis" in w for w in view.warnings)
+    assert not view.ok
+
+
+def test_basis_vocabulary_drift_flagged(tmp_path):
+    p = _make_ledger(tmp_path)
+    evs = parse_events(str(p))
+    evs[1]["basis"] = "definitely-real"     # also breaks chain
+    p2 = tmp_path / "drift.jsonl"
+    p2.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                          for e in evs), encoding="utf-8")
+    view = load(str(p2))
+    drift = view.summary()["unknown_bases"]
+    assert drift and drift[0]["basis"] == "definitely-real"

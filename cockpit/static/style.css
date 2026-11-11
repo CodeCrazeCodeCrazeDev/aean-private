@@ -1,0 +1,46 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+       margin: 0; line-height: 1.45; }
+header { display: flex; gap: 1rem; align-items: baseline; padding: .6rem 1rem;
+         border-bottom: 1px solid #8884; }
+.brand { font-weight: 700; }
+header nav { flex: 1; }
+form.inline { display: inline; margin: 0; }
+main { max-width: 1080px; margin: 0 auto; padding: 1rem; }
+footer { padding: 1rem; color: #888; font-size: .85rem; border-top: 1px solid #8884; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #8883;
+         vertical-align: top; }
+code { font-size: .85em; }
+pre { white-space: pre-wrap; background: #8881; padding: .6rem; border-radius: 6px;
+      max-height: 24rem; overflow: auto; }
+.card { border: 1px solid #8885; border-radius: 8px; padding: .8rem 1rem;
+        margin: .8rem 0; }
+.card.narrow { max-width: 26rem; }
+.muted { color: #888; }
+.alert { color: #b3261e; font-weight: 600; }
+.corrected td { opacity: .75; }
+label { display: block; margin: .5rem 0; }
+button { padding: .35rem .9rem; }
+dl { display: grid; grid-template-columns: 11rem 1fr; gap: .15rem .8rem; }
+dt { font-weight: 600; color: #888; }
+dd { margin: 0; }
+
+/* provenance badges — always text-labelled, never colour-only */
+.badge { display: inline-block; font-size: .75rem; font-weight: 600;
+         border-radius: 4px; padding: .05rem .4rem; border: 1px solid #8886; }
+.badge.ok { background: #1a7f3722; border-color: #1a7f37; color: #1a7f37; }
+.badge.bad { background: #b3261e22; border-color: #b3261e; color: #b3261e; }
+.badge.warn { background: #9a670022; border-color: #9a6700; color: #9a6700; }
+.basis-observed { background: #1a7f3722; }
+.basis-reported_by_source { background: #0969da22; }
+.basis-inferred { background: #9a670022; }
+.basis-simulated, .basis-counterfactual { background: #8250df22; }
+.basis-proxy, .basis-missing { background: #6e778122; }
+.basis-draft { background: #6e778122; }
+.basis-operator_input { background: #0969da22; }
+.state-closed { background: #1a7f3722; }
+.state-approved_pending { background: #0969da22; }
+.state-drafted { background: #6e778122; }
+.state-rejected, .state-reopened { background: #b3261e22; }

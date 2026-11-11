@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ vid }} decisions — AEAN{% endblock %}
+{% block body %}
+<h1>{{ vid }} — decision cards</h1>
+<p><a href="/v/{{ vid }}">← evidence</a> · <a href="/v/{{ vid }}/audit">audit trail</a></p>
+{% for c in cards %}
+<div class="card">
+  <h3>{{ c.p.event.hypothesis }}</h3>
+  <p><span class="badge state-{{ c.p.state }}">{{ c.p.state.replace('_',' ') }}</span>
+     metric <code>{{ c.p.event.metric }}</code> · predicted <b>{{ c.p.event.predicted_value }}</b>
+     {% if c.p.result %}· realized <b>{{ c.p.result.metric_value }}</b> (error {{ c.p.prediction_error }}){% endif %}</p>
+  <dl>
+    <dt>stop rule</dt><dd>{{ c.p.event.stop_rule }}</dd>
+    <dt>cost cap</dt><dd>{{ c.p.event.cost_cap }}</dd>
+    <dt>alternatives</dt><dd>{{ c.p.event.alternatives | join('; ') }}</dd>
+    <dt>what would change it</dt><dd>{{ c.p.event.what_would_change }}</dd>
+    <dt>failure modes</dt><dd>{{ (c.p.event.failure_modes or []) | join('; ') }}</dd>
+    <dt>permissions needed</dt><dd>{{ (c.p.event.permissions_needed or []) | join(', ') }}</dd>
+    {% if c.p.review %}<dt>review</dt><dd>{{ 'approved' if c.p.review.approved else 'rejected' }} by {{ c.p.review.reviewer }} (budget {{ c.p.review.approved_budget }}){% if c.p.review.stale_premise %} <span class="badge warn">stale premise acknowledged</span>{% endif %}</dd>{% endif %}
+  </dl>
+  <details><summary>premise evidence ({{ c.premise|length }})</summary>
+    <ul>{% for e in c.premise %}<li><span class="badge basis-{{ e.basis }}">{{ e.basis }}</span> {{ e.live_claim }} <span class="muted">({{ e.source_id }}, known {{ e.known_at }}){% if e.corrected %} — <em>corrected</em>{% endif %}</span></li>{% endfor %}</ul>
+  </details>
+</div>
+{% endfor %}
+{% if artifacts %}
+<h2>Artifacts ({{ artifacts|length }})</h2>
+{% for a in artifacts %}
+<div class="card">
+  <h3>{{ a.artifact_type }} <code>{{ a.id }}</code></h3>
+  <p class="muted">proposal {{ a.proposal_id }} · request {{ a.request_id }} ·
+    {% if a.review %}{{ 'approved' if a.review.approved else 'rejected' }} by {{ a.review.reviewer }}{% else %}awaiting review{% endif %}</p>
+  <pre>{{ a.content }}</pre>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

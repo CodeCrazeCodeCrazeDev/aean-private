@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ vid }} — AEAN{% endblock %}
+{% block body %}
+<h1>{{ vid }} <span class="muted">{{ summary.business_type }}</span></h1>
+<p>
+  {% if summary.chain_ok %}<span class="badge ok">chain verified · {{ summary.chain_checked }} events</span>
+  {% else %}<span class="badge bad">CHAIN BROKEN at row {{ view.chain.bad_index }}</span>{% endif %}
+  <a href="/v/{{ vid }}/decisions">decision cards</a> ·
+  <a href="/v/{{ vid }}/audit">audit trail</a>
+</p>
+<p class="muted">states: {{ summary.states | tojson }} · mean abs prediction error: {{ summary.mean_abs_error if summary.mean_abs_error is not none else 'n/a' }}</p>
+
+<h2>Evidence ({{ evidence|length }})</h2>
+<table>
+<thead><tr><th>id</th><th>basis</th><th>claim</th><th>source</th><th>observed</th><th>known</th><th></th></tr></thead>
+<tbody>
+{% for e in evidence %}
+<tr{% if e.corrected %} class="corrected"{% endif %}>
+  <td><code>{{ e.id }}</code></td>
+  <td><span class="badge basis-{{ e.basis }}">{{ e.basis }}</span></td>
+  <td>{{ e.live_claim }}{% if e.corrected %} <em class="muted">(corrected: {{ e.correction_reason }})</em>{% endif %}</td>
+  <td>{{ e.source_id }}</td>
+  <td>{{ e.observed_at }}</td><td>{{ e.known_at }}</td>
+  <td>{% if e.corrected %}<span class="badge warn">superseded</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}
