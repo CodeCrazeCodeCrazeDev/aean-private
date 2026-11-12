@@ -1,9 +1,14 @@
 """proposal-scan-v1: requirement-aware proposal cards, advisory only."""
+import os
+
 import pytest
 
+from ops import Operator
+from ops.approvals import Approvals
 from ops.claim_graph import ClaimStore
 from ops.package_registry import PackageRegistry
-from ops.proposal_scan import requirement_scan
+from ops.proposal_scan import (requirement_scan,
+                               tick_requirement_scan)
 from ops.quotes import QuoteRegistry
 from ops.work_orders import WorkOrderRegistry
 
@@ -84,3 +89,39 @@ def test_gates_exclude_and_customer_required():
     ex = rep["excluded"][0]
     assert ex["package_id"] == "callback-plan-v1"
     assert "currency_mismatch" in ex["reasons"]
+
+
+def test_tick_requirement_scan_files_approvals(tmp_path):
+    """Opt-in tick: scan + file quote_issue approvals, nothing
+    executes."""
+    mdir = str(tmp_path / "mkt")
+    os.makedirs(mdir, exist_ok=True)
+    claims = ClaimStore(os.path.join(mdir, "claims.json"))
+    pkgs = PackageRegistry(os.path.join(mdir, "packages.json"),
+                           claims=claims)
+    pkgs.register(_pkg("callback-plan-v1", "expert-a"))
+    for st, kw in (("structurally_valid", {}),
+                   ("evidence_qualified",
+                    {"evidence_by_subject": _EV}),
+                   ("operator_review", {}), ("listed", {})):
+        pkgs.transition("callback-plan-v1", st, 1, **kw)
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    appr = Approvals(op)
+
+    res = tick_requirement_scan(
+        appr, vid,
+        {"customer": "cust-1", "terms": ["callback"]},
+        marketplace_dir=mdir)
+    assert res["scanned"] == 1 and len(res["filed"]) == 1
+    assert res["failed"] == []
+    pend = appr.pending(vid)
+    assert len(pend) == 1 and pend[0]["kind"] == "quote_issue"
+    # idempotent: second tick on same requirements files nothing new
+    # (approvals.request collapses identical pending payloads and the
+    # idempotency_key is deterministic)
+    res2 = tick_requirement_scan(
+        appr, vid,
+        {"customer": "cust-1", "terms": ["callback"]},
+        marketplace_dir=mdir)
+    assert len(appr.pending(vid)) == 1

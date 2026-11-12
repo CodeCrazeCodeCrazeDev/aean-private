@@ -31,6 +31,16 @@ customer requirements ──► package_search.search (gates + score)
 - `counts` — listed/evaluated/eligible/proposed/skipped-live.
 - `advisory_only`, `files_nothing`, `authorizes` — all structural.
 
+## Opt-in adoption
+
+`tick_requirement_scan(appr, venture_id, requirements, ...)` is the
+requirement-driven counterpart of `tick_marketplace`: same approval-
+filing path (`propose_quote`), same safety properties (approval
+requests only), but the cards come from `requirement_scan` instead of
+the cartesian scan. It lives in `ops/proposal_scan.py` — the bridge
+file is untouched; the operator opts in by calling it with a
+customer's requirements. Nothing else changes by default.
+
 ## Honesty rules
 
 1. `requirements.customer` is mandatory — a proposal without a
