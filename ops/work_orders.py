@@ -63,10 +63,11 @@ class WorkOrderRegistry:
     """
 
     def __init__(self, path: str | None = None, op=None,
-                 packages=None):
+                 packages=None, auth=None):
         self.path = path
         self.op = op
         self.packages = packages
+        self.auth = auth
         self._orders: dict[str, dict] = {}
         self._idem: dict[str, str] = {}
 
@@ -151,6 +152,7 @@ class WorkOrderRegistry:
             "permissions": permissions or [],
             "capacity": capacity,
             "consent_ref": None, "kernel_receipt_id": None,
+            "authorization_id": None,
             "receipt_verified": None, "acceptance": None,
             "outcome": None, "settlement_ref": None,
             "history": [{"ts": time.time(), "by": by, "from": None,
@@ -168,6 +170,7 @@ class WorkOrderRegistry:
                    by: str = "operator", note: str = "",
                    consent_ref: str | None = None,
                    kernel_receipt_id: int | None = None,
+                   authorization_id: int | None = None,
                    acceptance: dict | None = None,
                    outcome: dict | None = None,
                    settlement_ref: str | None = None) -> dict:
@@ -196,16 +199,34 @@ class WorkOrderRegistry:
                     "recorded before authority")
             wo["consent_ref"] = consent_ref
         if to_state == "executing":
-            if not isinstance(kernel_receipt_id, int) \
-                    or isinstance(kernel_receipt_id, bool):
+            has_tool = isinstance(kernel_receipt_id, int) \
+                and not isinstance(kernel_receipt_id, bool)
+            has_auth = isinstance(authorization_id, int) \
+                and not isinstance(authorization_id, bool)
+            if not (has_tool or has_auth):
                 raise ValueError(
-                    "executing requires kernel_receipt_id — no "
-                    "transition into executing is valid without a "
-                    "Kernel authorization receipt")
-            verified = self._verify_receipt(wo, kernel_receipt_id)
-            wo["kernel_receipt_id"] = kernel_receipt_id
+                    "executing requires kernel_receipt_id or "
+                    "authorization_id — no transition into executing "
+                    "is valid without a Kernel authorization receipt")
+            verified = True
+            if has_tool:
+                verified = self._verify_receipt(wo, kernel_receipt_id)
+                wo["kernel_receipt_id"] = kernel_receipt_id
+            if has_auth:
+                if self.auth is None:
+                    raise ValueError(
+                        "authorization_id given but no "
+                        "AuthorizationLedger bound")
+                res = self.auth.verify(authorization_id,
+                                       venture_id=wo.get("venture_id"))
+                if not res["valid"]:
+                    raise ValueError(
+                        f"authorization {authorization_id} invalid: "
+                        f"{res['reason']}")
+                wo["authorization_id"] = authorization_id
             wo["receipt_verified"] = verified
             data = {"kernel_receipt_id": kernel_receipt_id,
+                    "authorization_id": authorization_id,
                     "receipt_verified": verified}
         if to_state == "accepted":
             if not isinstance(acceptance, dict) or not acceptance:
@@ -283,9 +304,9 @@ class WorkOrderRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str, *, op=None, packages=None
+    def load(cls, path: str, *, op=None, packages=None, auth=None
              ) -> "WorkOrderRegistry":
-        reg = cls(path, op=op, packages=packages)
+        reg = cls(path, op=op, packages=packages, auth=auth)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:
