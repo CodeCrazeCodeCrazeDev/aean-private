@@ -174,6 +174,51 @@ def scan_for_proposals(packages: PackageRegistry,
     return cards
 
 
+def tick_marketplace(appr: Approvals, venture_id: int,
+                     customers: list[str], *,
+                     requested_by: str = "founder_tick",
+                     marketplace_dir: str = "data/marketplace",
+                     db_path: str | None = None,
+                     max_new: int = 10) -> dict:
+    """One proactive entrepreneur pass: scan listed packages x known
+    customers for quote gaps and file quote_issue approval requests.
+    Idempotent — approvals.request collapses identical pending requests
+    and scan_for_proposals suppresses live quotes, so repeated ticks
+    never spam the queue. The only effect is pending_items rows; nothing
+    reaches a provider without operator approval + approval_exec."""
+    _, _, pkgs, _, quotes, _, _, _ = _world(marketplace_dir, db_path)
+    cards = scan_for_proposals(pkgs, quotes, customers)
+    filed, failed = [], []
+    for c in cards[:max_new]:
+        pkg = pkgs.get(c["package_id"], c["package_version"]) or {}
+        fields = {
+            "package_id": c["package_id"],
+            "version": c["package_version"],
+            "customer": c["customer"],
+            "goal": pkg.get("promised_outcome")
+                    or f"deliver {c['package_id']}",
+            "acceptance_criteria": pkg.get("target")
+                                   or pkg.get("promised_outcome")
+                                   or "delivered per package terms",
+            "deadline": pkg.get("deadline") or "14 days",
+            "idempotency_key":
+                f"mktq-{c['package_id']}-v{c['package_version']}-"
+                f"{c['customer']}",
+        }
+        try:
+            item = propose_quote(appr, venture_id, fields,
+                                 requested_by=requested_by,
+                                 marketplace_dir=marketplace_dir,
+                                 db_path=db_path)
+            filed.append({"item": item,
+                          "package_id": c["package_id"],
+                          "customer": c["customer"]})
+        except Exception as e:  # noqa: BLE001 — one bad card must not
+            failed.append({"card": c, "error": str(e)[:200]})  # kill tick
+    return {"scanned": len(cards), "filed": filed, "failed": failed,
+            "capped": max(0, len(cards) - max_new)}
+
+
 # ---------- execution side (operator approved -> executor runs) ----------
 
 def _close(op):

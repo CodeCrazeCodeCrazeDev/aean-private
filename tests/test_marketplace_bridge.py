@@ -151,3 +151,22 @@ def test_scan_for_proposals_cards_and_dedup(tmp_path):
                  idempotency_key="k-x")
     cards2 = scan_for_proposals(pkgs, quotes, ["cust-1", "cust-2"])
     assert [c["customer"] for c in cards2] == ["cust-2"]
+
+
+def test_tick_marketplace_files_and_dedups(tmp_path):
+    from ops.marketplace_bridge import tick_marketplace
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    out = tick_marketplace(appr, vid, ["cust-1", "cust-2"],
+                           marketplace_dir=mdir)
+    assert out["scanned"] == 2 and len(out["filed"]) == 2
+    pend = pending_marketplace(appr, vid)
+    assert len(pend) == 2
+    # second tick: same pending requests collapse, no new items
+    out2 = tick_marketplace(appr, vid, ["cust-1", "cust-2"],
+                            marketplace_dir=mdir)
+    assert len(pending_marketplace(appr, vid)) == 2
+    # payload carries package-derived goal/criteria/deadline
+    payload = json.loads(appr._get(out2["filed"][0]["item"])
+                         ["payload_json"])
+    assert payload["goal"] == "p"  # promised_outcome from package
+    assert payload["idempotency_key"].startswith("mktq-")
