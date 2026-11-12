@@ -43,7 +43,75 @@ def load_ledger(path):
     return recs, chain_ok
 
 
-def report(recs, chain_ok, vid):
+def _pending_marketplace(db_path: str, venture: str) -> list:
+    """Pending approval items for the venture — read-only."""
+    import os
+    if not db_path or not os.path.exists(db_path):
+        return []
+    try:
+        from ops.kernel import Operator
+        op = Operator(db_path)
+        try:
+            row = op.db.execute(
+                "SELECT id FROM ventures WHERE name=?",
+                (venture,)).fetchone()
+            if row is None:
+                return []
+            return [dict(r) for r in op.db.execute(
+                "SELECT id,kind,requested_by FROM pending_items "
+                "WHERE venture_id=? AND status='pending' "
+                "ORDER BY id", (row["id"],))]
+        finally:
+            op.db.close()
+    except Exception:
+        return []
+
+
+def marketplace_lines(mdir: str, db_path: str,
+                      venture: str) -> list:
+    """Optional 'Marketplace & approvals' section — read-only over the
+    catalog dir and kernel queue. Returns [] when there's nothing to
+    show, so ventures without a marketplace see no change."""
+    import os
+    health = None
+    try:
+        if os.path.isdir(mdir):
+            from scripts.sleep_cycle import stage_marketplace
+            health = stage_marketplace(mdir)
+    except Exception:
+        health = None
+    pending = _pending_marketplace(db_path, venture)
+    if (health is None or not health.get("present")) and not pending:
+        return []
+    L = ["", "## Marketplace & approvals", ""]
+    if health and health.get("present"):
+        bs = health.get("packages_by_state", {})
+        bits = ", ".join(f"{k} {v}" for k, v in sorted(bs.items()))
+        L.append(f"- catalog `{mdir}`: packages — {bits or 'none'}; "
+                 f"{health.get('claims_invalidating', 0)} "
+                 "invalidating claims; "
+                 f"{len(health.get('listed_with_stale_deps', []))} "
+                 "listed with stale deps")
+        wo = health.get("work_orders_by_state", {})
+        if wo:
+            L.append("- work orders: " + ", ".join(
+                f"{k} {v}" for k, v in sorted(wo.items())))
+        q = health.get("quotes_by_status", {})
+        if q:
+            L.append("- quotes: " + ", ".join(
+                f"{k} {v}" for k, v in sorted(q.items())))
+        d = health.get("disputes", {})
+        if d.get("open"):
+            L.append(f"- open disputes: {d['open']}")
+        if health.get("errors"):
+            L.append(f"- catalog errors: {len(health['errors'])}")
+    if pending:
+        L.append("- pending approvals: " + ", ".join(
+            f"#{i['id']} {i['kind']}" for i in pending))
+    return L
+
+
+def report(recs, chain_ok, vid, extra_lines=None):
     v = next(r for r in recs if r["kind"] == "venture")
     ev = {r["id"]: r for r in recs if r["kind"] == "evidence"}
     props = [r for r in recs if r["kind"] == "proposal"]
@@ -117,6 +185,8 @@ def report(recs, chain_ok, vid):
     else:
         L.append("- no approved-open proposals; draft the next "
                  "experiment or close the venture.")
+    if extra_lines:
+        L += extra_lines
     L += ["", "## Operator sign-off", "",
           "- [ ] I reviewed the evidence table and every claim's basis",
           "- [ ] predictions shown are preregistered, not post-hoc",
@@ -129,10 +199,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--venture", required=True)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--marketplace", default="data/marketplace")
+    ap.add_argument("--db", default="data/kernel-beta.sqlite")
     args = ap.parse_args()
     path = LEDGER.format(vid=args.venture)
     recs, ok = load_ledger(path)
-    md = report(recs, ok, args.venture)
+    extra = marketplace_lines(args.marketplace, args.db,
+                              args.venture)
+    md = report(recs, ok, args.venture, extra_lines=extra)
     out = args.out or f"data/ventures/{args.venture}-decision-report.md"
     with open(out, "w", encoding="utf-8") as f:
         f.write(md)
