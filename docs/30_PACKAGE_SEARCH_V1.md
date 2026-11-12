@@ -78,6 +78,14 @@ absent data reports `"unmeasured"`, which is not zero outcomes.
 Exact top-score ties set `top_tie: true` on every tied candidate;
 ordering is otherwise deterministic (`-score, package_id, version`).
 
+## Operator surface
+
+`scripts/package_search.py --catalog packages.json --claims claims.json
+--query query.json [--outcomes manual_outcomes.json]
+[--reputation <marketplace-dir>] [--format json|markdown]`. The
+`--reputation` flag attaches `package-reputation-v1` receipt counters
+(complaints/disputes) beside each candidate — counters, never a score.
+
 ## Non-goals
 
 - No learned ranking, no embeddings, no popularity/payment signals.
