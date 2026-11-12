@@ -57,6 +57,10 @@ for all 20 catalog areas — that is the honest global position.
 | Support/retention indicators | PARTIAL | support records, distinct repeat-paid indicator | — | records only | resolved real issues and mature cohorts |
 | Marketing/distribution channel | UNIMPLEMENTED | — | — | — | any real channel (requires approval) |
 | Recorded cash contribution | PARTIAL | `CommercialCycle.report` | `test_commercial.py` | explicit caveat: not complete profit | full cost/tax/overhead accounting |
+| Outcome-package catalog (versioned, claim-gated) | QUALIFIED-FOR-SCOPE | `ops/package_registry.py`, `ops/claim_graph.py`; `test_package_work_orders.py`, `test_claim_graph.py` | `stage1-workflow-demo-v1` artifacts | synthetic catalog only | one real listed package + real transaction |
+| Quotes & work orders (consent→authorization→acceptance) | QUALIFIED-FOR-SCOPE | `ops/quotes.py`, `ops/work_orders.py`, `ops/authorization.py`; `test_quotes_disputes.py`, `test_authorization.py` | `stage1-workflow-demo-v1` replay | synthetic workflow | real customer work order end-to-end |
+| Disputes & settlement recommendations | QUALIFIED-FOR-SCOPE | `ops/disputes.py`, `ops/settlement.py`; `test_quotes_disputes.py`, `test_settlement.py` | — | recommendation-only records | a real dispute and settlement instruction |
+| Connector reputation (receipt-derived) | QUALIFIED-FOR-SCOPE | `ops/connectors.py` `reputation()`; `test_connectors.py` | — | declaration layer, `min_receipts=5` | real receipt volume before reputation means anything |
 
 ## Economics & resources
 

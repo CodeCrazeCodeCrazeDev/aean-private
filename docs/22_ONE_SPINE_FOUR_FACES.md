@@ -98,9 +98,11 @@ never a payment). The connector/execution side is specified in
 | Bounded tool adapters (draft/read-only, consent-gated) | `ops/adapters.py`, `aean/toolcall.py` `gate2_registry` | `[REPO]` built |
 | Live execution providers | `ops/providers/` | `[REPO]` built, approval-gated |
 | Connector contract + registry (declaration, lifecycle, reputation-from-receipts) | `ops/connectors.py`, `docs/CONNECTOR_CONTRACT_V1.md` | `[REPO]` contract-v1 registry; internal catalog only |
-| Package registry / version lifecycle / listing states | — | `[NOT RUN]` per 21 §10 |
-| Work Orders, quotes, purchase, acceptance, dispute, refund, settlement services | — | `[NOT RUN]` per 21 §10 |
-| Marketplace search, contextual reputation service, creator payouts | — | `[NOT RUN]` per 21 §10 |
+| Package registry / version lifecycle / listing states | `ops/package_registry.py`, `docs/PACKAGE_WORK_ORDER_V1.md` | `[REPO]` contract-v1; claim-gated eligibility |
+| Work Orders, quotes, acceptance, dispute, settlement records | `ops/work_orders.py`, `ops/quotes.py`, `ops/disputes.py`, `ops/settlement.py`, `ops/manual_outcome.py`, `ops/authorization.py` | `[REPO]` contracts v1; recommendation-only, `payment_executed: False` structural |
+| Claim/dependency invalidation graph | `ops/claim_graph.py`, `docs/CLAIM_GRAPH_V1.md` | `[REPO]` contract-v1; stale deps block purchasability |
+| Marketplace↔entrepreneur wiring | `ops/marketplace_bridge.py`, `scripts/marketplace_tick.py`, `scripts/founder_tick.py` marketplace cards | `[REPO]` propose→approve→execute via approval queue; agent_loop candidates |
+| Marketplace search, contextual reputation service, creator payouts | `ops/connectors.py` reputation (receipt-derived) | `[NOT RUN]` search/payouts per 21 §10; reputation needs real receipt volume |
 | Third-party onboarding / portability SDK | — | `[NOT RUN]` Stage 4 of 21 §11 |
 
 ## 3. The loop that closes
