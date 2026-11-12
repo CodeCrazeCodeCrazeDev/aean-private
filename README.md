@@ -5,6 +5,8 @@ For persistent customer interviews, consent/deletion controls, review, and the e
 For live public-source search, bounded web retrieval, dated source snapshots and cited research briefs, see [Public research engine](docs/PUBLIC_RESEARCH.md).
 For GitHub, arXiv and Hugging Face discovery, public creator/model design dossiers and weakness-inversion experiments, see [Research intelligence](docs/RESEARCH_INTELLIGENCE.md).
 For the offline twenty-task development/holdout comparison, see [Workflow pilot](docs/WORKFLOW_PILOT.md).
+For the evidence-first software-selection service, operator commands and read-only cockpit workflow, see [Software selection v1](docs/26_SOFTWARE_SELECTION_V1.md).
+For the current marketplace landscape, competing entry markets and unresolved demand evidence, see [Market opportunity evidence v1](docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a

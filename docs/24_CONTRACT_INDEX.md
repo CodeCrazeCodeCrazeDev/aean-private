@@ -30,6 +30,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | stage1-workflow-demo-v1 | module docstring | `scripts/stage1_workflow_demo.py` | `test_stage1_demo.py` (1) |
 | outcome-orders lifecycle | `docs/22_OUTCOME_ORDER_LIFECYCLE.md` | `ops/outcome_orders.py` + `ops/outcome_order_screen.py` + `scripts/outcome_order.py` | `test_outcome_orders.py` (12) |
 | outcome-order-e2e-v2 | `evaluation/outcome_order_e2e_v2/` (frozen) | `scripts/outcome_order_e2e{,_v2}.py` | `run-20261112`: 13/13 gate_passed; v1 harness-failure receipt preserved |
+| software-selection-v1 | `docs/26_SOFTWARE_SELECTION_V1.md` (+ audit `docs/25_AEAN_MANDATE_AUDIT.md`) | `ops/software_selection.py` + `ops/software_selection_screen.py` + `scripts/software_selection.py` + cockpit `/software-selection/{venture_id}/{case_id}` | `test_software_selection.py` + `test_software_selection_screen.py` (11 direct) + `test_marketplace_bridge.py` (7 previously measured) |
+| software-selection-eval-v1 | `evaluation/software_selection_v1/` (frozen) | `scripts/software_selection_eval.py` | `run-20261112`: evidence-first 14/14; cheapest-only 2/14; safety gate passed |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 

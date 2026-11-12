@@ -323,6 +323,35 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
                 breadcrumbs=[("/", "ventures"),
                              ("/marketplace", "marketplace")]))
 
+    @app.get("/software-selection/{venture_id}/{case_id}",
+             response_class=HTMLResponse)
+    def software_selection(request: Request, venture_id: int, case_id: str):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        if not os.path.exists(settings.kernel_db):
+            return HTMLResponse("kernel database not found", status_code=404)
+        from ops.kernel import Operator
+        from ops.software_selection import SoftwareSelectionService
+        from ops.software_selection_screen import build_selection_screen
+        operator = Operator(settings.kernel_db)
+        try:
+            screen = build_selection_screen(
+                SoftwareSelectionService(operator), case_id, venture_id)
+        except Exception as exc:  # noqa: BLE001 - fail closed; do not leak rows
+            return HTMLResponse(
+                f"software-selection case unavailable: {str(exc)[:160]}",
+                status_code=404)
+        finally:
+            operator.db.close()
+        return templates.TemplateResponse(
+            request, "software_selection.html", ctx(
+                request, selection=screen,
+                breadcrumbs=[("/", "ventures"),
+                             ("/marketplace", "marketplace"),
+                             (f"/software-selection/{venture_id}/{case_id}",
+                              case_id)]))
+
     @app.get("/orders/{venture_id}/{order_id}", response_class=HTMLResponse)
     def outcome_order(request: Request, venture_id: int, order_id: str):
         sess = require(request)
@@ -357,7 +386,7 @@ def _marketplace_snapshot(settings) -> dict:
     d = settings.marketplace_dir
     snap = {"dir": d, "exists": os.path.isdir(d), "errors": [],
             "packages": [], "quotes": [], "work_orders": [],
-            "outcome_orders": [],
+            "outcome_orders": [], "software_selection_cases": [],
             "disputes_open": 0, "claims_invalidating": 0,
             "connectors": [], "manual_by_kind": {}}
     from ops.claim_graph import ClaimStore, INVALIDATING
@@ -436,6 +465,7 @@ def _marketplace_snapshot(settings) -> dict:
                 snap["manual_by_kind"].get(k, 0) + 1
     if os.path.exists(settings.kernel_db):
         import sqlite3
+        db = None
         try:
             db = sqlite3.connect(settings.kernel_db)
             db.row_factory = sqlite3.Row
@@ -447,8 +477,27 @@ def _marketplace_snapshot(settings) -> dict:
                     "SELECT order_id,venture_id,package_id,customer_id,status,"
                     "budget_cap,currency,updated_at FROM outcome_orders "
                     "ORDER BY updated_at DESC LIMIT 100")]
-            db.close()
+            exists = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' "
+                "AND name='software_selection_cases'").fetchone()
+            if exists:
+                cases = [dict(row) for row in db.execute(
+                    "SELECT case_id,venture_id,customer_alias,status,"
+                    "budget_minor,currency,billing_period,consent_status,"
+                    "consent_expires_at,updated_at FROM software_selection_cases "
+                    "ORDER BY updated_at DESC LIMIT 100")]
+                for case in cases:
+                    latest = db.execute(
+                        "SELECT result_id,decision,status FROM "
+                        "software_selection_results WHERE venture_id=? AND "
+                        "case_id=? ORDER BY created_at DESC,result_id DESC LIMIT 1",
+                        (case["venture_id"], case["case_id"])).fetchone()
+                    case["result"] = None if latest is None else dict(latest)
+                snap["software_selection_cases"] = cases
         except Exception as e:  # noqa: BLE001
             snap["errors"].append({"file": settings.kernel_db,
                                    "error": str(e)[:160]})
+        finally:
+            if db is not None:
+                db.close()
     return snap

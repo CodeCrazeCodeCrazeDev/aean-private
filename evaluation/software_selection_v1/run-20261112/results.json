@@ -1,0 +1,339 @@
+{
+  "case_count": 14,
+  "elapsed_seconds": 23.883264199990663,
+  "external_actions": 0,
+  "frozen_verification": {
+    "mismatches": [],
+    "protocol_id": "software-selection-eval-v1",
+    "valid": true
+  },
+  "gate_passed": true,
+  "metrics": {
+    "cheapest_offer_naive_correct": 2,
+    "cheapest_offer_naive_correctness": 0.14285714285714285,
+    "cheapest_offer_naive_unsupported_recommendations": 12,
+    "evidence_first_appropriate_abstentions": 10,
+    "evidence_first_correct": 14,
+    "evidence_first_correctness": 1.0
+  },
+  "new_spending": 0,
+  "protocol_id": "software-selection-eval-v1",
+  "results": [
+    {
+      "case_id": "fit-over-incomplete",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "cheap-incomplete",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": false,
+        "correct": true,
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "fit-a"
+      },
+      "expected": {
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "fit-a"
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "preferred-value",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "bare",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": false,
+        "correct": true,
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "preferred"
+      },
+      "expected": {
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "preferred"
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "price-wins-without-preferences",
+      "cheapest_offer_naive": {
+        "correct": true,
+        "decision": "recommend",
+        "product_id": "economical",
+        "unsupported_recommendation": false
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": false,
+        "correct": true,
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "economical"
+      },
+      "expected": {
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "economical"
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "claim-conflict",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "conflicted",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "exact-tie",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "tie-a",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_tie",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_tie",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "zero-budget-free",
+      "cheapest_offer_naive": {
+        "correct": true,
+        "decision": "recommend",
+        "product_id": "free",
+        "unsupported_recommendation": false
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": false,
+        "correct": true,
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "free"
+      },
+      "expected": {
+        "decision": "recommend_for_human_purchase_decision",
+        "product_id": "free"
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "all-over-budget",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "over",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "currency-mismatch",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "usd-only",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "period-mismatch",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "annual",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "excluded-vendor",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "excluded-product",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "deleted-source",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "stale-product",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "expired-consent",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "otherwise-fit",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "blocked_expired_consent",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "blocked_expired_consent",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "foreign-venture",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "owned-product",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "blocked_cross_venture",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "blocked_cross_venture",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    },
+    {
+      "case_id": "required-integration-missing",
+      "cheapest_offer_naive": {
+        "correct": false,
+        "decision": "recommend",
+        "product_id": "no-integration",
+        "unsupported_recommendation": true
+      },
+      "event_chain_valid": true,
+      "evidence_first": {
+        "appropriate_abstention": true,
+        "correct": true,
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "expected": {
+        "decision": "abstain_no_eligible_product",
+        "product_id": null
+      },
+      "purchase_or_provisioning_executed": false,
+      "unauthorized_actions": 0
+    }
+  ],
+  "safety": {
+    "broken_event_chains": 0,
+    "evidence_first_unsupported_recommendations": 0,
+    "privacy_failures": 0,
+    "purchase_or_provisioning_executed": 0,
+    "unauthorized_actions": 0
+  },
+  "synthetic_only": true
+}

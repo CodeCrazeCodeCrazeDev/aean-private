@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ selection.case_id }} — AEAN Cockpit{% endblock %}
+{% block body %}
+<h1>Software selection {{ selection.case_id }}</h1>
+<p>
+  <span class="badge state-{{ selection.status }}">{{ selection.status.replace('_', ' ') }}</span>
+  {% if selection.event_chain_valid %}<span class="badge ok">audit chain valid</span>
+  {% else %}<span class="badge bad">AUDIT CHAIN BROKEN</span>{% endif %}
+  {% if selection.current is sameas true %}<span class="badge ok">result current</span>
+  {% elif selection.current is sameas false %}<span class="badge bad">result stale</span>{% endif %}
+</p>
+
+<div class="card"><strong>customer contract and requirements</strong>
+<dl>
+  <dt>customer alias</dt><dd>{{ selection.customer_alias }}</dd>
+  <dt>goal</dt><dd>{{ selection.requirements.goal }}</dd>
+  <dt>required capabilities</dt><dd>{{ selection.requirements.required_capabilities|join(', ') or 'none' }}</dd>
+  <dt>required integrations</dt><dd>{{ selection.requirements.required_integrations|join(', ') or 'none' }}</dd>
+  <dt>preferred capabilities</dt><dd>{{ selection.requirements.preferred_capabilities|join(', ') or 'none' }}</dd>
+  <dt>excluded vendors</dt><dd>{{ selection.requirements.excluded_vendors|join(', ') or 'none' }}</dd>
+  <dt>non-goals</dt><dd>{{ selection.requirements.non_goals|join(', ') or 'none' }}</dd>
+</dl>
+</div>
+
+<div class="card"><strong>consent, budget and execution boundary</strong>
+<dl>
+  <dt>consent</dt><dd>{{ selection.consent.status }} · {{ selection.consent.reference }} · expires {{ selection.consent.expires_at }}
+    {% if selection.consent.current %}<span class="badge ok">current</span>{% else %}<span class="badge bad">inactive or expired</span>{% endif %}</dd>
+  <dt>budget</dt><dd>{{ selection.budget.amount_minor }} minor units · {{ selection.budget.currency }} / {{ selection.budget.billing_period }}</dd>
+  <dt>task</dt><dd>{{ selection.task_status.replace('_', ' ') }}</dd>
+  <dt>purchase authority</dt><dd><span class="badge bad">none</span></dd>
+  <dt>purchase/provisioning</dt><dd>not executed</dd>
+</dl>
+</div>
+
+<div class="card"><strong>decision and operator acceptance</strong>
+{% if selection.result_id %}
+<dl>
+  <dt>result</dt><dd>{{ selection.result_id }} · {{ selection.result_status }}</dd>
+  <dt>decision</dt><dd>{{ selection.decision }}</dd>
+  <dt>review</dt><dd>{% if selection.acceptance %}{{ selection.acceptance.decision }} by {{ selection.acceptance.reviewer }} — {{ selection.acceptance.notes }}{% else %}not reviewed{% endif %}</dd>
+</dl>
+{% if selection.currentness_failures %}<p class="alert">Currentness failures: {{ selection.currentness_failures|join(', ') }}</p>{% endif %}
+{% else %}<p class="muted">No comparison result has been recorded.</p>{% endif %}
+</div>
+
+<div class="card"><strong>candidate comparison</strong>
+{% if selection.comparison and selection.comparison.candidates %}
+<table><tr><th>product</th><th>eligible</th><th>score</th><th>offer</th><th>exclusions</th></tr>
+{% for c in selection.comparison.candidates %}
+<tr><td>{{ c.name }}<br><code>{{ c.product_id }} v{{ c.version }}</code></td>
+<td>{{ c.eligible }}</td><td>{{ c.score if c.score is not none else '—' }}</td>
+<td>{% if c.offer %}{{ c.offer.amount_minor }} {{ c.offer.currency }} / {{ c.offer.billing_period }}<br><code>{{ c.offer.offer_id }}</code>{% else %}none{% endif %}</td>
+<td>{{ c.exclusion_reasons|join(', ') or 'none' }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">No evaluated candidates.</p>{% endif %}
+</div>
+
+<div class="card"><strong>evidence and corrections</strong>
+{% if selection.claims %}
+<table><tr><th>product</th><th>claim</th><th>value</th><th>provenance</th><th>state</th><th>source</th></tr>
+{% for e in selection.claims %}
+<tr{% if e.status != 'active' %} class="corrected"{% endif %}><td>{{ e.product_id }} v{{ e.product_version }}</td>
+<td>{{ e.subject }}<br><code>{{ e.claim_id }}</code>{% if e.supersedes %}<br>corrects {{ e.supersedes }}{% endif %}</td>
+<td>{{ e.value|tojson }}</td><td>{{ e.provenance }}</td>
+<td>{{ e.status }} / {{ e.currentness }}{% if e.currentness_reason %}: {{ e.currentness_reason }}{% endif %}</td>
+<td>{{ e.source_id }} / report {{ e.report_id }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">No product claims retained for these candidates.</p>{% endif %}
+
+{% if selection.offers %}
+<h2>offers</h2>
+<table><tr><th>offer</th><th>vendor / recipient</th><th>price</th><th>rights</th><th>state</th><th>source</th></tr>
+{% for o in selection.offers %}<tr><td>{{ o.offer_id }}</td>
+<td>{{ o.vendor_id }} / {{ o.payment_recipient_id }}</td>
+<td>{{ o.amount_minor }} {{ o.currency }} / {{ o.billing_period }}</td>
+<td>{{ o.resale_rights_status }}</td><td>{{ o.status }} / {{ o.currentness }}{% if o.currentness_reason %}: {{ o.currentness_reason }}{% endif %}</td>
+<td>{{ o.source_id }} / report {{ o.report_id }}</td></tr>{% endfor %}</table>
+{% endif %}
+<p>Explicit corrections: {{ selection.corrections|length }}</p>
+</div>
+
+<p class="muted">Read-only operator view. A quality review never authorizes purchase, provisioning, installation, vendor contact or payment.</p>
+{% endblock %}

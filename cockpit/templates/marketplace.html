@@ -5,6 +5,19 @@
 <p class="muted">{{ mkt.dir }} — read-only view; mutations happen via
 operator-run tooling, never the browser.</p>
 
+<div class="card"><strong>software-selection cases</strong>
+({{ mkt.software_selection_cases|length }})
+{% if mkt.software_selection_cases %}
+<table><tr><th>case</th><th>customer</th><th>budget</th><th>consent</th><th>status</th><th>latest decision</th></tr>
+{% for s in mkt.software_selection_cases %}
+<tr><td><a href="/software-selection/{{ s.venture_id }}/{{ s.case_id }}">{{ s.case_id }}</a></td>
+<td>{{ s.customer_alias }}</td><td>{{ s.budget_minor }} {{ s.currency }} / {{ s.billing_period }}</td>
+<td>{{ s.consent_status }} · expires {{ s.consent_expires_at }}</td><td>{{ s.status }}</td>
+<td>{% if s.result %}{{ s.result.decision }} / {{ s.result.status }}{% else %}not compared{% endif %}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
+
 {% if not mkt.exists %}
 <p>No marketplace catalog directory yet. Registries write here when
 bound with <code>path=data/marketplace/&lt;name&gt;.json</code>.</p>
