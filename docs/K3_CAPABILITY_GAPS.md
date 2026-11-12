@@ -85,13 +85,16 @@ post-2026-11-06 reader/adapter code):
   consistent — the model bar is now honestly the full stack, not a
   strawman. Fresh cases are needed for a blind comparison claim.
   Stage-0 model: 0.0 accuracy / 0.0 compliance (unparseable output).
-- **Vision pathway** `[NOT RUN]`: probe memory-gated — 0.44-0.64 GB
-  free vs ~0.9 GB bf16 on this co-tenanted box. A weight-only int8 path
-  was built to halve the floor (`scripts/moonvit_int8_convert.py` +
-  `aean.moonvit.load_moonvit_int8` + probe auto-fallback, all compile-
-  verified) but the converter itself OOMs at current free RAM — torch
-  + process baseline already exceeds 0.45GB. Run when ≥0.7GB is free
-  (int8) or ≥1.5GB (bf16). No task-quality evidence exists yet.
+- **Vision pathway** `[MEASURED]` 2026-11-07 (bf16 weights,
+  `data/vision_probe_result.json`): probe on real MoonViT features 1.0,
+  through untrained adapter 0.933, through trained adapter 1.0 on a
+  synthetic 4-class texture/channel task — pathway sanity confirmed,
+  adapter is trainable. **Not measured and unclaimed**: real image
+  understanding (caption/VQA on licensed data). The int8 path
+  (`scripts/moonvit_int8_convert.py` + `load_moonvit_int8`) is now
+  blocked on DISK, not RAM — conversion needs ~450 MB and the drive
+  has <60 MB free (2026-11-12); operator dispositions pending in
+  `docs/OPERATOR_INBOX.md`.
 - **Machine cost** `[MEASURED]` (stage-0 run): 2.24 M total params;
   65 tok/s forward; 3.05 s per 32-token greedy decode; 243 MB peak
   working set; 1 torch thread; 1455 s wall. A co-tenancy caveat

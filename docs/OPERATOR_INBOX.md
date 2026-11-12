@@ -9,6 +9,16 @@ answers at the start of each session. Time estimates in brackets.
   aean-private; master + tags pushed 2026-11-12. (WP-0.3)
 
 ## Now (unblocks Phase 0)
+- [ ] **DISK EMERGENCY — C: has <60 MB free** (measured 2026-11-12
+  18:05, was 9.07 GB on 2026-11-11): sqlite commits, pip, eval writes
+  and any future file writes will start failing imminently and could
+  corrupt databases mid-transaction. The disk-inventory dispositions
+  below are now urgent, not routine — `data/moonvit_v2.safetensors`
+  (895 MB, re-downloadable) alone fixes this. If you want the int8
+  MoonViT path preserved, say so BEFORE deleting — conversion needs
+  ~450 MB free first (order: convert, then delete the bf16 original).
+  Suggest also checking what else filled ~9 GB since yesterday —
+  outside this repo if needed (`%TEMP%`, caches).
 - [ ] **Disk cleanup dispositions** (~10 min): see
   `docs/disk-inventory.md`. The big two are `data/moonvit_v2.safetensors`
   (895 MB, re-downloadable) and `.tmp/k3_index.json` (60 MB scratch).
