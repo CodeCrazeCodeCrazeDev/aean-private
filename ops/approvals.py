@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS pending_items(
   receipt_id INTEGER);
 """
 
-EXECUTE_KINDS = {"email_send", "page_deploy", "page_rollback"}
+EXECUTE_KINDS = {"email_send", "page_deploy", "page_rollback",
+                 "quote_issue", "quote_accept"}
 GRANT_KINDS = {"mail_poll", "forms_pull"}
 KINDS = EXECUTE_KINDS | GRANT_KINDS
 

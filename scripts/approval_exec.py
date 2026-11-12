@@ -30,12 +30,16 @@ from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
 from ops.providers.email_smtp import smtp_config_from_env, send_email  # noqa: E402
 from ops.providers.netlify_api import deploy, rollback  # noqa: E402
+from ops.marketplace_bridge import (quote_issue_exec,  # noqa: E402
+                                    quote_accept_exec)
 from aean.memory import VentureWorkspace  # noqa: E402
 
 
 def registry() -> dict:
     return {"email_send": send_email, "page_deploy": deploy,
-            "page_rollback": rollback}
+            "page_rollback": rollback,
+            "quote_issue": quote_issue_exec,
+            "quote_accept": quote_accept_exec}
 
 
 def build_ctx(args) -> dict:
@@ -43,7 +47,9 @@ def build_ctx(args) -> dict:
                 os.path.join(args.private, "contacts.sqlite")),
             "smtp": smtp_config_from_env(),
             "private_dir": args.private,
-            "outbox": os.path.join(args.private, "outbox")}
+            "outbox": os.path.join(args.private, "outbox"),
+            "marketplace_dir": args.marketplace,
+            "kernel_db": args.db}
 
 
 def main(argv=None) -> int:
@@ -57,6 +63,8 @@ def main(argv=None) -> int:
                     help="ledger venture id for send-evidence sync")
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--marketplace", default="data/marketplace",
+                    help="dir holding the marketplace catalogs")
     ap.add_argument("--env", default=".env")
     args = ap.parse_args(argv)
 

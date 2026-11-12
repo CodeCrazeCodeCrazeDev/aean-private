@@ -113,6 +113,9 @@ def main(argv=None) -> int:
     ap.add_argument("--prev-deploy")
     # grant kinds
     ap.add_argument("--grant-ttl", type=int, default=3600)
+    # marketplace kinds (quote_issue / quote_accept)
+    ap.add_argument("--payload", default=None,
+                    help="JSON payload for quote_issue/quote_accept")
     args = ap.parse_args(argv)
 
     envfile.load(args.env)
@@ -125,6 +128,12 @@ def main(argv=None) -> int:
         out = _queue_sends(args, appr, vid, book)
     elif args.kind == "page_deploy":
         out = _queue_deploy(args, appr, vid)
+    elif args.kind in ("quote_issue", "quote_accept"):
+        if not args.payload:
+            ap.error("--payload JSON required for marketplace kinds")
+        item_id = appr.request(vid, args.kind, json.loads(args.payload),
+                               args.requested_by)
+        out = {"kind": args.kind, "queued": [{"id": item_id}]}
     else:  # mail_poll, forms_pull — approving issues the grant
         item_id = appr.request(vid, args.kind,
                                {"ttl_seconds": args.grant_ttl},
