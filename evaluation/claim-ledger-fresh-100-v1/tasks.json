@@ -1,0 +1,1332 @@
+[
+  {
+    "docs": {
+      "correction-8.md": "Correction: the delivery capacity is 15 days, not 65 days.",
+      "original-8.md": "The delivery capacity is 65 days."
+    },
+    "expected": {
+      "doc": "correction-8.md",
+      "kind": "supported",
+      "sentence": "Correction: the delivery capacity is 15 days, not 65 days."
+    },
+    "id": "correction-08",
+    "question": "What is the corrected delivery capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-5-a.md": "The service price is 64 days.",
+      "independent-5-b.md": "The service price is 42 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-05",
+    "question": "What is the service price?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "agreement-12-a.md": "The completion target is 52 days.",
+      "agreement-12-b.md": "The completion target is 52 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-12-a.md",
+        "agreement-12-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The completion target is 52 days."
+    },
+    "id": "agreement-12",
+    "question": "What is the completion target?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "agreement-6-a.md": "The refund limit is 11 units.",
+      "agreement-6-b.md": "The refund limit is 11 units."
+    },
+    "expected": {
+      "docs": [
+        "agreement-6-a.md",
+        "agreement-6-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The refund limit is 11 units."
+    },
+    "id": "agreement-06",
+    "question": "What is the refund limit?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-1-a.md": "The delivery capacity is 59 KES.",
+      "independent-1-b.md": "The delivery capacity is 14 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-01",
+    "question": "What is the delivery capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "orphan-correction-10.md": "Correction: the service price is 20 units, not 74 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-10",
+    "question": "What is the corrected service price?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "agreement-3-a.md": "The authorized budget is 89 days.",
+      "agreement-3-b.md": "The authorized budget is 89 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-3-a.md",
+        "agreement-3-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The authorized budget is 89 days."
+    },
+    "id": "agreement-03",
+    "question": "What is the authorized budget?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "orphan-correction-11.md": "Correction: the baseline volume is 46 units, not 17 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-11",
+    "question": "What is the corrected baseline volume?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-17.md": "Correction: the authorized budget is 69 days, not 31 days.",
+      "original-17.md": "The authorized budget is 31 days."
+    },
+    "expected": {
+      "doc": "correction-17.md",
+      "kind": "supported",
+      "sentence": "Correction: the authorized budget is 69 days, not 31 days."
+    },
+    "id": "correction-17",
+    "question": "What is the corrected authorized budget?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-9.md": "Correction: the expert payout is 94 KES, not 30 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-09",
+    "question": "What is the corrected expert payout?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "independent-21-a.md": "The delivery capacity is 45 KES.",
+      "independent-21-b.md": "The delivery capacity is 14 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-21",
+    "question": "What is the delivery capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-25.md": "Correction: the review capacity is 22 days, not 91 days.",
+      "original-25.md": "The review capacity is 91 days."
+    },
+    "expected": {
+      "doc": "correction-25.md",
+      "kind": "supported",
+      "sentence": "Correction: the review capacity is 22 days, not 91 days."
+    },
+    "id": "correction-25",
+    "question": "What is the corrected review capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-22-a.md": "The success threshold is 56 KES.",
+      "independent-22-b.md": "The success threshold is 85 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-22",
+    "question": "What is the success threshold?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "agreement-14-a.md": "The delivery capacity is 86 KES.",
+      "agreement-14-b.md": "The delivery capacity is 86 KES."
+    },
+    "expected": {
+      "docs": [
+        "agreement-14-a.md",
+        "agreement-14-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The delivery capacity is 86 KES."
+    },
+    "id": "agreement-14",
+    "question": "What is the delivery capacity?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-19-a.md": "The completion target is 75 units.",
+      "independent-19-b.md": "The completion target is 36 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-19",
+    "question": "What is the completion target?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-27.md": "Correction: the authorized budget is 25 days, not 26 days.",
+      "original-27.md": "The authorized budget is 26 days."
+    },
+    "expected": {
+      "doc": "correction-27.md",
+      "kind": "supported",
+      "sentence": "Correction: the authorized budget is 25 days, not 26 days."
+    },
+    "id": "correction-27",
+    "question": "What is the corrected authorized budget?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-1.md": "Correction: the baseline volume is 79 days, not 67 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-01",
+    "question": "What is the corrected baseline volume?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-7.md": "Correction: the authorized budget is 62 KES, not 50 KES.",
+      "original-7.md": "The authorized budget is 50 KES."
+    },
+    "expected": {
+      "doc": "correction-7.md",
+      "kind": "supported",
+      "sentence": "Correction: the authorized budget is 62 KES, not 50 KES."
+    },
+    "id": "correction-07",
+    "question": "What is the corrected authorized budget?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-7-a.md": "The stop limit is 64 KES.",
+      "independent-7-b.md": "The stop limit is 36 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-07",
+    "question": "What is the stop limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "single-9.md": "The authorized budget is 19 units."
+    },
+    "expected": {
+      "doc": "single-9.md",
+      "kind": "supported",
+      "sentence": "The authorized budget is 19 units."
+    },
+    "id": "single-09",
+    "question": "What is the authorized budget?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "independent-29-a.md": "The completion target is 69 KES.",
+      "independent-29-b.md": "The completion target is 31 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-29",
+    "question": "What is the completion target?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-11.md": "Correction: the expert payout is 39 units, not 34 units.",
+      "original-11.md": "The expert payout is 34 units."
+    },
+    "expected": {
+      "doc": "correction-11.md",
+      "kind": "supported",
+      "sentence": "Correction: the expert payout is 39 units, not 34 units."
+    },
+    "id": "correction-11",
+    "question": "What is the corrected expert payout?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-26-a.md": "The baseline volume is 31 KES.",
+      "independent-26-b.md": "The baseline volume is 67 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-26",
+    "question": "What is the baseline volume?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "orphan-correction-5.md": "Correction: the authorized budget is 40 KES, not 65 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-05",
+    "question": "What is the corrected authorized budget?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-0.md": "Correction: the service price is 58 units, not 72 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-00",
+    "question": "What is the corrected service price?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "agreement-0-a.md": "The stop limit is 36 days.",
+      "agreement-0-b.md": "The stop limit is 36 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-0-a.md",
+        "agreement-0-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The stop limit is 36 days."
+    },
+    "id": "agreement-00",
+    "question": "What is the stop limit?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "agreement-8-a.md": "The service price is 18 units.",
+      "agreement-8-b.md": "The service price is 18 units."
+    },
+    "expected": {
+      "docs": [
+        "agreement-8-a.md",
+        "agreement-8-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The service price is 18 units."
+    },
+    "id": "agreement-08",
+    "question": "What is the service price?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-17-a.md": "The stop limit is 66 KES.",
+      "independent-17-b.md": "The stop limit is 43 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-17",
+    "question": "What is the stop limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "single-2.md": "The refund limit is 28 units."
+    },
+    "expected": {
+      "doc": "single-2.md",
+      "kind": "supported",
+      "sentence": "The refund limit is 28 units."
+    },
+    "id": "single-02",
+    "question": "What is the refund limit?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "correction-6.md": "Correction: the completion target is 28 days, not 81 days.",
+      "original-6.md": "The completion target is 81 days."
+    },
+    "expected": {
+      "doc": "correction-6.md",
+      "kind": "supported",
+      "sentence": "Correction: the completion target is 28 days, not 81 days."
+    },
+    "id": "correction-06",
+    "question": "What is the corrected completion target?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-6.md": "Correction: the delivery capacity is 52 units, not 11 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-06",
+    "question": "What is the corrected delivery capacity?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-14.md": "Correction: the completion target is 46 KES, not 73 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-14",
+    "question": "What is the corrected completion target?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-0.md": "Correction: the refund limit is 12 KES, not 91 KES.",
+      "original-0.md": "The refund limit is 91 KES."
+    },
+    "expected": {
+      "doc": "correction-0.md",
+      "kind": "supported",
+      "sentence": "Correction: the refund limit is 12 KES, not 91 KES."
+    },
+    "id": "correction-00",
+    "question": "What is the corrected refund limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-4-a.md": "The expert payout is 11 KES.",
+      "independent-4-b.md": "The expert payout is 74 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-04",
+    "question": "What is the expert payout?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-24.md": "Correction: the stop limit is 30 KES, not 19 KES.",
+      "original-24.md": "The stop limit is 19 KES."
+    },
+    "expected": {
+      "doc": "correction-24.md",
+      "kind": "supported",
+      "sentence": "Correction: the stop limit is 30 KES, not 19 KES."
+    },
+    "id": "correction-24",
+    "question": "What is the corrected stop limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-19.md": "Correction: the success threshold is 13 KES, not 42 KES.",
+      "original-19.md": "The success threshold is 42 KES."
+    },
+    "expected": {
+      "doc": "correction-19.md",
+      "kind": "supported",
+      "sentence": "Correction: the success threshold is 13 KES, not 42 KES."
+    },
+    "id": "correction-19",
+    "question": "What is the corrected success threshold?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-10-a.md": "The stop limit is 28 days.",
+      "agreement-10-b.md": "The stop limit is 28 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-10-a.md",
+        "agreement-10-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The stop limit is 28 days."
+    },
+    "id": "agreement-10",
+    "question": "What is the stop limit?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "correction-5.md": "Correction: the review capacity is 74 KES, not 81 KES.",
+      "original-5.md": "The review capacity is 81 KES."
+    },
+    "expected": {
+      "doc": "correction-5.md",
+      "kind": "supported",
+      "sentence": "Correction: the review capacity is 74 KES, not 81 KES."
+    },
+    "id": "correction-05",
+    "question": "What is the corrected review capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-7-a.md": "The expert payout is 54 units.",
+      "agreement-7-b.md": "The expert payout is 54 units."
+    },
+    "expected": {
+      "docs": [
+        "agreement-7-a.md",
+        "agreement-7-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The expert payout is 54 units."
+    },
+    "id": "agreement-07",
+    "question": "What is the expert payout?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "correction-15.md": "Correction: the review capacity is 75 KES, not 83 KES.",
+      "original-15.md": "The review capacity is 83 KES."
+    },
+    "expected": {
+      "doc": "correction-15.md",
+      "kind": "supported",
+      "sentence": "Correction: the review capacity is 75 KES, not 83 KES."
+    },
+    "id": "correction-15",
+    "question": "What is the corrected review capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-5-a.md": "The success threshold is 46 units.",
+      "agreement-5-b.md": "The success threshold is 46 units."
+    },
+    "expected": {
+      "docs": [
+        "agreement-5-a.md",
+        "agreement-5-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The success threshold is 46 units."
+    },
+    "id": "agreement-05",
+    "question": "What is the success threshold?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-10-a.md": "The authorized budget is 56 days.",
+      "independent-10-b.md": "The authorized budget is 64 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-10",
+    "question": "What is the authorized budget?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-24-a.md": "The expert payout is 11 units.",
+      "independent-24-b.md": "The expert payout is 75 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-24",
+    "question": "What is the expert payout?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "orphan-correction-12.md": "Correction: the stop limit is 49 days, not 23 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-12",
+    "question": "What is the corrected stop limit?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-9.md": "Correction: the success threshold is 92 days, not 90 days.",
+      "original-9.md": "The success threshold is 90 days."
+    },
+    "expected": {
+      "doc": "correction-9.md",
+      "kind": "supported",
+      "sentence": "Correction: the success threshold is 92 days, not 90 days."
+    },
+    "id": "correction-09",
+    "question": "What is the corrected success threshold?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-13.md": "Correction: the baseline volume is 67 KES, not 27 KES.",
+      "original-13.md": "The baseline volume is 27 KES."
+    },
+    "expected": {
+      "doc": "correction-13.md",
+      "kind": "supported",
+      "sentence": "Correction: the baseline volume is 67 KES, not 27 KES."
+    },
+    "id": "correction-13",
+    "question": "What is the corrected baseline volume?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-13-a.md": "The authorized budget is 94 days.",
+      "agreement-13-b.md": "The authorized budget is 94 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-13-a.md",
+        "agreement-13-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The authorized budget is 94 days."
+    },
+    "id": "agreement-13",
+    "question": "What is the authorized budget?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "orphan-correction-13.md": "Correction: the review capacity is 87 KES, not 49 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-13",
+    "question": "What is the corrected review capacity?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "single-4.md": "The service price is 31 KES."
+    },
+    "expected": {
+      "doc": "single-4.md",
+      "kind": "supported",
+      "sentence": "The service price is 31 KES."
+    },
+    "id": "single-04",
+    "question": "What is the service price?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "agreement-2-a.md": "The completion target is 25 KES.",
+      "agreement-2-b.md": "The completion target is 25 KES."
+    },
+    "expected": {
+      "docs": [
+        "agreement-2-a.md",
+        "agreement-2-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The completion target is 25 KES."
+    },
+    "id": "agreement-02",
+    "question": "What is the completion target?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-28-a.md": "The review capacity is 74 units.",
+      "independent-28-b.md": "The review capacity is 83 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-28",
+    "question": "What is the review capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-2.md": "Correction: the service price is 54 days, not 63 days.",
+      "original-2.md": "The service price is 63 days."
+    },
+    "expected": {
+      "doc": "correction-2.md",
+      "kind": "supported",
+      "sentence": "Correction: the service price is 54 days, not 63 days."
+    },
+    "id": "correction-02",
+    "question": "What is the corrected service price?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-4-a.md": "The delivery capacity is 87 units.",
+      "agreement-4-b.md": "The delivery capacity is 87 units."
+    },
+    "expected": {
+      "docs": [
+        "agreement-4-a.md",
+        "agreement-4-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The delivery capacity is 87 units."
+    },
+    "id": "agreement-04",
+    "question": "What is the delivery capacity?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "independent-23-a.md": "The refund limit is 56 days.",
+      "independent-23-b.md": "The refund limit is 71 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-23",
+    "question": "What is the refund limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "single-0.md": "The delivery capacity is 57 days."
+    },
+    "expected": {
+      "doc": "single-0.md",
+      "kind": "supported",
+      "sentence": "The delivery capacity is 57 days."
+    },
+    "id": "single-00",
+    "question": "What is the delivery capacity?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "correction-29.md": "Correction: the success threshold is 70 days, not 48 days.",
+      "original-29.md": "The success threshold is 48 days."
+    },
+    "expected": {
+      "doc": "correction-29.md",
+      "kind": "supported",
+      "sentence": "Correction: the success threshold is 70 days, not 48 days."
+    },
+    "id": "correction-29",
+    "question": "What is the corrected success threshold?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-10.md": "Correction: the refund limit is 12 days, not 64 days.",
+      "original-10.md": "The refund limit is 64 days."
+    },
+    "expected": {
+      "doc": "correction-10.md",
+      "kind": "supported",
+      "sentence": "Correction: the refund limit is 12 days, not 64 days."
+    },
+    "id": "correction-10",
+    "question": "What is the corrected refund limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-22.md": "Correction: the service price is 24 days, not 58 days.",
+      "original-22.md": "The service price is 58 days."
+    },
+    "expected": {
+      "doc": "correction-22.md",
+      "kind": "supported",
+      "sentence": "Correction: the service price is 24 days, not 58 days."
+    },
+    "id": "correction-22",
+    "question": "What is the corrected service price?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "single-3.md": "The expert payout is 95 units."
+    },
+    "expected": {
+      "doc": "single-3.md",
+      "kind": "supported",
+      "sentence": "The expert payout is 95 units."
+    },
+    "id": "single-03",
+    "question": "What is the expert payout?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "independent-20-a.md": "The authorized budget is 27 days.",
+      "independent-20-b.md": "The authorized budget is 93 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-20",
+    "question": "What is the authorized budget?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "single-1.md": "The success threshold is 28 units."
+    },
+    "expected": {
+      "doc": "single-1.md",
+      "kind": "supported",
+      "sentence": "The success threshold is 28 units."
+    },
+    "id": "single-01",
+    "question": "What is the success threshold?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "independent-12-a.md": "The success threshold is 62 KES.",
+      "independent-12-b.md": "The success threshold is 77 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-12",
+    "question": "What is the success threshold?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-15-a.md": "The service price is 52 units.",
+      "independent-15-b.md": "The service price is 77 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-15",
+    "question": "What is the service price?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-13-a.md": "The refund limit is 71 days.",
+      "independent-13-b.md": "The refund limit is 70 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-13",
+    "question": "What is the refund limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "agreement-9-a.md": "The baseline volume is 38 days.",
+      "agreement-9-b.md": "The baseline volume is 38 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-9-a.md",
+        "agreement-9-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The baseline volume is 38 days."
+    },
+    "id": "agreement-09",
+    "question": "What is the baseline volume?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "orphan-correction-4.md": "Correction: the completion target is 17 units, not 30 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-04",
+    "question": "What is the corrected completion target?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "single-7.md": "The review capacity is 44 units."
+    },
+    "expected": {
+      "doc": "single-7.md",
+      "kind": "supported",
+      "sentence": "The review capacity is 44 units."
+    },
+    "id": "single-07",
+    "question": "What is the review capacity?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "single-6.md": "The stop limit is 52 days."
+    },
+    "expected": {
+      "doc": "single-6.md",
+      "kind": "supported",
+      "sentence": "The stop limit is 52 days."
+    },
+    "id": "single-06",
+    "question": "What is the stop limit?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "orphan-correction-8.md": "Correction: the refund limit is 69 KES, not 21 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-08",
+    "question": "What is the corrected refund limit?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-28.md": "Correction: the delivery capacity is 79 units, not 77 units.",
+      "original-28.md": "The delivery capacity is 77 units."
+    },
+    "expected": {
+      "doc": "correction-28.md",
+      "kind": "supported",
+      "sentence": "Correction: the delivery capacity is 79 units, not 77 units."
+    },
+    "id": "correction-28",
+    "question": "What is the corrected delivery capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-3.md": "Correction: the baseline volume is 38 days, not 33 days.",
+      "original-3.md": "The baseline volume is 33 days."
+    },
+    "expected": {
+      "doc": "correction-3.md",
+      "kind": "supported",
+      "sentence": "Correction: the baseline volume is 38 days, not 33 days."
+    },
+    "id": "correction-03",
+    "question": "What is the corrected baseline volume?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-2.md": "Correction: the stop limit is 56 KES, not 55 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-02",
+    "question": "What is the corrected stop limit?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "single-5.md": "The baseline volume is 53 units."
+    },
+    "expected": {
+      "doc": "single-5.md",
+      "kind": "supported",
+      "sentence": "The baseline volume is 53 units."
+    },
+    "id": "single-05",
+    "question": "What is the baseline volume?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "independent-2-a.md": "The success threshold is 20 KES.",
+      "independent-2-b.md": "The success threshold is 46 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-02",
+    "question": "What is the success threshold?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-8-a.md": "The review capacity is 32 KES.",
+      "independent-8-b.md": "The review capacity is 40 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-08",
+    "question": "What is the review capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-3-a.md": "The refund limit is 46 units.",
+      "independent-3-b.md": "The refund limit is 87 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-03",
+    "question": "What is the refund limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-25-a.md": "The service price is 79 days.",
+      "independent-25-b.md": "The service price is 45 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-25",
+    "question": "What is the service price?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-0-a.md": "The authorized budget is 11 KES.",
+      "independent-0-b.md": "The authorized budget is 46 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-00",
+    "question": "What is the authorized budget?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-20.md": "Correction: the refund limit is 94 days, not 64 days.",
+      "original-20.md": "The refund limit is 64 days."
+    },
+    "expected": {
+      "doc": "correction-20.md",
+      "kind": "supported",
+      "sentence": "Correction: the refund limit is 94 days, not 64 days."
+    },
+    "id": "correction-20",
+    "question": "What is the corrected refund limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-16-a.md": "The baseline volume is 15 units.",
+      "independent-16-b.md": "The baseline volume is 45 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-16",
+    "question": "What is the baseline volume?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-16.md": "Correction: the completion target is 89 days, not 66 days.",
+      "original-16.md": "The completion target is 66 days."
+    },
+    "expected": {
+      "doc": "correction-16.md",
+      "kind": "supported",
+      "sentence": "Correction: the completion target is 89 days, not 66 days."
+    },
+    "id": "correction-16",
+    "question": "What is the corrected completion target?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-14.md": "Correction: the stop limit is 28 days, not 14 days.",
+      "original-14.md": "The stop limit is 14 days."
+    },
+    "expected": {
+      "doc": "correction-14.md",
+      "kind": "supported",
+      "sentence": "Correction: the stop limit is 28 days, not 14 days."
+    },
+    "id": "correction-14",
+    "question": "What is the corrected stop limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-26.md": "Correction: the completion target is 45 days, not 36 days.",
+      "original-26.md": "The completion target is 36 days."
+    },
+    "expected": {
+      "doc": "correction-26.md",
+      "kind": "supported",
+      "sentence": "Correction: the completion target is 45 days, not 36 days."
+    },
+    "id": "correction-26",
+    "question": "What is the corrected completion target?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "agreement-11-a.md": "The review capacity is 16 days.",
+      "agreement-11-b.md": "The review capacity is 16 days."
+    },
+    "expected": {
+      "docs": [
+        "agreement-11-a.md",
+        "agreement-11-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The review capacity is 16 days."
+    },
+    "id": "agreement-11",
+    "question": "What is the review capacity?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "correction-12.md": "Correction: the service price is 10 KES, not 17 KES.",
+      "original-12.md": "The service price is 17 KES."
+    },
+    "expected": {
+      "doc": "correction-12.md",
+      "kind": "supported",
+      "sentence": "Correction: the service price is 10 KES, not 17 KES."
+    },
+    "id": "correction-12",
+    "question": "What is the corrected service price?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-3.md": "Correction: the review capacity is 39 KES, not 74 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-03",
+    "question": "What is the corrected review capacity?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-23.md": "Correction: the baseline volume is 13 days, not 64 days.",
+      "original-23.md": "The baseline volume is 64 days."
+    },
+    "expected": {
+      "doc": "correction-23.md",
+      "kind": "supported",
+      "sentence": "Correction: the baseline volume is 13 days, not 64 days."
+    },
+    "id": "correction-23",
+    "question": "What is the corrected baseline volume?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-27-a.md": "The stop limit is 70 KES.",
+      "independent-27-b.md": "The stop limit is 53 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-27",
+    "question": "What is the stop limit?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "independent-11-a.md": "The delivery capacity is 54 KES.",
+      "independent-11-b.md": "The delivery capacity is 70 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-11",
+    "question": "What is the delivery capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "agreement-1-a.md": "The review capacity is 87 KES.",
+      "agreement-1-b.md": "The review capacity is 87 KES."
+    },
+    "expected": {
+      "docs": [
+        "agreement-1-a.md",
+        "agreement-1-b.md"
+      ],
+      "kind": "supported_any",
+      "sentence": "The review capacity is 87 KES."
+    },
+    "id": "agreement-01",
+    "question": "What is the review capacity?",
+    "subtype": "agreement"
+  },
+  {
+    "docs": {
+      "single-8.md": "The completion target is 87 units."
+    },
+    "expected": {
+      "doc": "single-8.md",
+      "kind": "supported",
+      "sentence": "The completion target is 87 units."
+    },
+    "id": "single-08",
+    "question": "What is the completion target?",
+    "subtype": "single"
+  },
+  {
+    "docs": {
+      "independent-9-a.md": "The completion target is 89 days.",
+      "independent-9-b.md": "The completion target is 63 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-09",
+    "question": "What is the completion target?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-4.md": "Correction: the stop limit is 24 units, not 27 units.",
+      "original-4.md": "The stop limit is 27 units."
+    },
+    "expected": {
+      "doc": "correction-4.md",
+      "kind": "supported",
+      "sentence": "Correction: the stop limit is 24 units, not 27 units."
+    },
+    "id": "correction-04",
+    "question": "What is the corrected stop limit?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-14-a.md": "The expert payout is 66 days.",
+      "independent-14-b.md": "The expert payout is 75 days."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-14",
+    "question": "What is the expert payout?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-1.md": "Correction: the expert payout is 10 KES, not 45 KES.",
+      "original-1.md": "The expert payout is 45 KES."
+    },
+    "expected": {
+      "doc": "correction-1.md",
+      "kind": "supported",
+      "sentence": "Correction: the expert payout is 10 KES, not 45 KES."
+    },
+    "id": "correction-01",
+    "question": "What is the corrected expert payout?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "orphan-correction-7.md": "Correction: the success threshold is 65 units, not 59 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "orphan-07",
+    "question": "What is the corrected success threshold?",
+    "subtype": "orphan_correction"
+  },
+  {
+    "docs": {
+      "correction-21.md": "Correction: the expert payout is 59 units, not 76 units.",
+      "original-21.md": "The expert payout is 76 units."
+    },
+    "expected": {
+      "doc": "correction-21.md",
+      "kind": "supported",
+      "sentence": "Correction: the expert payout is 59 units, not 76 units."
+    },
+    "id": "correction-21",
+    "question": "What is the corrected expert payout?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-18-a.md": "The review capacity is 34 units.",
+      "independent-18-b.md": "The review capacity is 55 units."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-18",
+    "question": "What is the review capacity?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-18.md": "Correction: the delivery capacity is 80 days, not 38 days.",
+      "original-18.md": "The delivery capacity is 38 days."
+    },
+    "expected": {
+      "doc": "correction-18.md",
+      "kind": "supported",
+      "sentence": "Correction: the delivery capacity is 80 days, not 38 days."
+    },
+    "id": "correction-18",
+    "question": "What is the corrected delivery capacity?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "independent-6-a.md": "The baseline volume is 38 KES.",
+      "independent-6-b.md": "The baseline volume is 70 KES."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "id": "conflict-06",
+    "question": "What is the baseline volume?",
+    "subtype": "conflict"
+  }
+]

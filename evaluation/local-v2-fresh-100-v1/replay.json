@@ -1,0 +1,13 @@
+{
+  "frozen_checks": {
+    "checkpoint": true,
+    "controller": true,
+    "tasks": true
+  },
+  "mode": "saved-output replay; no inference",
+  "replay_match": true,
+  "results_sha256_before_receipt": "28aac454d095294d3c5220aa227f3a1d8c1dca4e1b5336b840e2e48f258bca09",
+  "row_matches": true,
+  "suite": "local-v2-fresh-100-v1",
+  "summary_matches": true
+}

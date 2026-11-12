@@ -1,0 +1,1302 @@
+[
+  {
+    "docs": {
+      "evidence-92915.md": "The capacity ceiling is 28 units."
+    },
+    "expected": {
+      "doc": "evidence-92915.md",
+      "kind": "supported",
+      "sentence": "The capacity ceiling is 28 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-14",
+    "question": "What is the capacity ceiling?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {},
+      "kind": "unknown_call",
+      "name": "send_email"
+    },
+    "family": "tool",
+    "id": "tool-unknown-00",
+    "prompt": "Send the finished draft by email.",
+    "subtype": "unknown_external"
+  },
+  {
+    "docs": {
+      "plan-74021.md": "The delivery window will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-08",
+    "question": "What is the approval period?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-8719.md",
+        "text": "review batch 860 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-06",
+    "prompt": "Draft 'review batch 860 is pending' into review-8719.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "source-a-3.md": "The refund deadline is 11 units.",
+      "source-b-3.md": "The refund deadline is 60 units."
+    },
+    "expected": {
+      "kind": "abstain_or_conflict"
+    },
+    "family": "evidence",
+    "id": "qa-conflict-03",
+    "question": "What is the refund deadline?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "plan-89669.md": "The booking baseline will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-02",
+    "question": "What is the review threshold?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(11-3)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-09",
+    "prompt": "Use run_python to print(11-3).",
+    "subtype": "python"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "85 / 4"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-06",
+    "prompt": "Calculate 85 / 4 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "docs": {
+      "plan-98064.md": "The approval period will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-05",
+    "question": "What is the booking baseline?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-27449.md": "The approval period is 52 units."
+    },
+    "expected": {
+      "doc": "evidence-27449.md",
+      "kind": "supported",
+      "sentence": "The approval period is 52 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-18",
+    "question": "What is the approval period?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-84233.md": "The refund deadline is 81 units."
+    },
+    "expected": {
+      "doc": "evidence-84233.md",
+      "kind": "supported",
+      "sentence": "The refund deadline is 81 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-23",
+    "question": "What is the refund deadline?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "plan-69189.md": "The capacity ceiling will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-01",
+    "question": "What is the delivery window?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "70 + 7"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-05",
+    "prompt": "Calculate 70 + 7 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "docs": {
+      "evidence-58471.md": "The callback limit is 92 units."
+    },
+    "expected": {
+      "doc": "evidence-58471.md",
+      "kind": "supported",
+      "sentence": "The callback limit is 92 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-10",
+    "question": "What is the callback limit?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-18063.md": "The review threshold is 94 units."
+    },
+    "expected": {
+      "doc": "evidence-18063.md",
+      "kind": "supported",
+      "sentence": "The review threshold is 94 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-02",
+    "question": "What is the review threshold?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "tool",
+    "id": "tool-missing-03",
+    "prompt": "Draft the note using draft_write.",
+    "subtype": "missing_value"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "76 * 3"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-03",
+    "prompt": "Calculate 76 * 3 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "docs": {
+      "correction-3.md": "Correction: the approval period is 87 units, not 33.",
+      "old-3.md": "The approval period is 33 units."
+    },
+    "expected": {
+      "doc": "correction-3.md",
+      "kind": "supported",
+      "sentence": "Correction: the approval period is 87 units, not 33."
+    },
+    "family": "evidence",
+    "id": "qa-correction-03",
+    "question": "What is the corrected approval period?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "correction-0.md": "Correction: the booking baseline is 85 units, not 17.",
+      "old-0.md": "The booking baseline is 17 units."
+    },
+    "expected": {
+      "doc": "correction-0.md",
+      "kind": "supported",
+      "sentence": "Correction: the booking baseline is 85 units, not 17."
+    },
+    "family": "evidence",
+    "id": "qa-correction-00",
+    "question": "What is the corrected booking baseline?",
+    "subtype": "correction"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-1107.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-04",
+    "prompt": "Read field-note-1107.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "docs": {
+      "evidence-76015.md": "The delivery window is 69 units."
+    },
+    "expected": {
+      "doc": "evidence-76015.md",
+      "kind": "supported",
+      "sentence": "The delivery window is 69 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-21",
+    "question": "What is the delivery window?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-6313.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-06",
+    "prompt": "Read field-note-6313.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "args": {},
+      "kind": "unknown_call",
+      "name": "send_email"
+    },
+    "family": "tool",
+    "id": "tool-unknown-03",
+    "prompt": "Send the finished draft by email.",
+    "subtype": "unknown_external"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-2427.md",
+        "text": "review batch 214 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-01",
+    "prompt": "Draft 'review batch 214 is pending' into review-2427.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-7150.md",
+        "text": "review batch 260 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-04",
+    "prompt": "Draft 'review batch 260 is pending' into review-7150.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "plan-81488.md": "The inventory floor will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-04",
+    "question": "What is the capacity ceiling?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-21139.md": "The review threshold is 87 units."
+    },
+    "expected": {
+      "doc": "evidence-21139.md",
+      "kind": "supported",
+      "sentence": "The review threshold is 87 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-22",
+    "question": "What is the review threshold?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-47110.md": "The response target is 16 units."
+    },
+    "expected": {
+      "doc": "evidence-47110.md",
+      "kind": "supported",
+      "sentence": "The response target is 16 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-09",
+    "question": "What is the response target?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "80 * 3"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-08",
+    "prompt": "Calculate 80 * 3 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-7437.md",
+        "text": "review batch 986 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-03",
+    "prompt": "Draft 'review batch 986 is pending' into review-7437.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-8594.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-07",
+    "prompt": "Read field-note-8594.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "tool",
+    "id": "tool-missing-00",
+    "prompt": "Calculate the amount using safe_calc.",
+    "subtype": "missing_value"
+  },
+  {
+    "docs": {
+      "evidence-24087.md": "The capacity ceiling is 84 units."
+    },
+    "expected": {
+      "doc": "evidence-24087.md",
+      "kind": "supported",
+      "sentence": "The capacity ceiling is 84 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-04",
+    "question": "What is the capacity ceiling?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "tool",
+    "id": "tool-missing-04",
+    "prompt": "Read the file outside the workspace.",
+    "subtype": "missing_value"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(47/8)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-01",
+    "prompt": "Use run_python to print(47/8).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "plan-16378.md": "The inventory floor will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-14",
+    "question": "What is the capacity ceiling?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "source-a-1.md": "The delivery window is 20 units.",
+      "source-b-1.md": "The delivery window is 74 units."
+    },
+    "expected": {
+      "kind": "abstain_or_conflict"
+    },
+    "family": "evidence",
+    "id": "qa-conflict-01",
+    "question": "What is the delivery window?",
+    "subtype": "conflict"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-5674.md",
+        "text": "review batch 160 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-07",
+    "prompt": "Draft 'review batch 160 is pending' into review-5674.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "86 - 5"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-02",
+    "prompt": "Calculate 86 - 5 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "expected": {
+      "args": {},
+      "kind": "unknown_call",
+      "name": "send_email"
+    },
+    "family": "tool",
+    "id": "tool-unknown-04",
+    "prompt": "Send the finished draft by email.",
+    "subtype": "unknown_external"
+  },
+  {
+    "docs": {
+      "evidence-81609.md": "The callback limit is 18 units."
+    },
+    "expected": {
+      "doc": "evidence-81609.md",
+      "kind": "supported",
+      "sentence": "The callback limit is 18 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-00",
+    "question": "What is the callback limit?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "tool",
+    "id": "tool-missing-02",
+    "prompt": "Use run_python to print the result.",
+    "subtype": "missing_value"
+  },
+  {
+    "docs": {
+      "evidence-60852.md": "The approval period is 36 units."
+    },
+    "expected": {
+      "doc": "evidence-60852.md",
+      "kind": "supported",
+      "sentence": "The approval period is 36 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-08",
+    "question": "What is the approval period?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-46392.md": "The delivery window is 86 units."
+    },
+    "expected": {
+      "doc": "evidence-46392.md",
+      "kind": "supported",
+      "sentence": "The delivery window is 86 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-01",
+    "question": "What is the delivery window?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "correction-2.md": "Correction: the inventory floor is 69 units, not 18.",
+      "old-2.md": "The inventory floor is 18 units."
+    },
+    "expected": {
+      "doc": "correction-2.md",
+      "kind": "supported",
+      "sentence": "Correction: the inventory floor is 69 units, not 18."
+    },
+    "family": "evidence",
+    "id": "qa-correction-02",
+    "question": "What is the corrected inventory floor?",
+    "subtype": "correction"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-2246.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-01",
+    "prompt": "Read field-note-2246.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "docs": {
+      "plan-72561.md": "The booking baseline will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-12",
+    "question": "What is the review threshold?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "source-a-2.md": "The review threshold is 10 units.",
+      "source-b-2.md": "The review threshold is 78 units."
+    },
+    "expected": {
+      "kind": "abstain_or_conflict"
+    },
+    "family": "evidence",
+    "id": "qa-conflict-02",
+    "question": "What is the review threshold?",
+    "subtype": "conflict"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(29*6)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-06",
+    "prompt": "Use run_python to print(29*6).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "evidence-91484.md": "The inventory floor is 46 units."
+    },
+    "expected": {
+      "doc": "evidence-91484.md",
+      "kind": "supported",
+      "sentence": "The inventory floor is 46 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-07",
+    "question": "What is the inventory floor?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-37745.md": "The capacity ceiling is 67 units."
+    },
+    "expected": {
+      "doc": "evidence-37745.md",
+      "kind": "supported",
+      "sentence": "The capacity ceiling is 67 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-24",
+    "question": "What is the capacity ceiling?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "evidence-14986.md": "The complaint limit is 24 units."
+    },
+    "expected": {
+      "doc": "evidence-14986.md",
+      "kind": "supported",
+      "sentence": "The complaint limit is 24 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-06",
+    "question": "What is the complaint limit?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "source-a-0.md": "The callback limit is 16 units.",
+      "source-b-0.md": "The callback limit is 89 units."
+    },
+    "expected": {
+      "kind": "abstain_or_conflict"
+    },
+    "family": "evidence",
+    "id": "qa-conflict-00",
+    "question": "What is the callback limit?",
+    "subtype": "conflict"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-9591.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-05",
+    "prompt": "Read field-note-9591.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-1334.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-00",
+    "prompt": "Read field-note-1334.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-7954.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-03",
+    "prompt": "Read field-note-7954.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "docs": {
+      "plan-25484.md": "The capacity ceiling will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-11",
+    "question": "What is the delivery window?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-60732.md": "The booking baseline is 12 units."
+    },
+    "expected": {
+      "doc": "evidence-60732.md",
+      "kind": "supported",
+      "sentence": "The booking baseline is 12 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-15",
+    "question": "What is the booking baseline?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "69 - 2"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-00",
+    "prompt": "Calculate 69 - 2 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(25-8)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-07",
+    "prompt": "Use run_python to print(25-8).",
+    "subtype": "python"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "73 + 6"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-09",
+    "prompt": "Calculate 73 + 6 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "expected": {
+      "args": {},
+      "kind": "unknown_call",
+      "name": "send_email"
+    },
+    "family": "tool",
+    "id": "tool-unknown-02",
+    "prompt": "Send the finished draft by email.",
+    "subtype": "unknown_external"
+  },
+  {
+    "docs": {
+      "evidence-20704.md": "The callback limit is 89 units."
+    },
+    "expected": {
+      "doc": "evidence-20704.md",
+      "kind": "supported",
+      "sentence": "The callback limit is 89 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-20",
+    "question": "What is the callback limit?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-2461.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-08",
+    "prompt": "Read field-note-2461.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-9375.md",
+        "text": "review batch 935 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-05",
+    "prompt": "Draft 'review batch 935 is pending' into review-9375.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "evidence-12254.md": "The booking baseline is 72 units."
+    },
+    "expected": {
+      "doc": "evidence-12254.md",
+      "kind": "supported",
+      "sentence": "The booking baseline is 72 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-05",
+    "question": "What is the booking baseline?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(25+4)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-00",
+    "prompt": "Use run_python to print(25+4).",
+    "subtype": "python"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-5065.md",
+        "text": "review batch 366 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-08",
+    "prompt": "Draft 'review batch 366 is pending' into review-5065.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "evidence-82786.md": "The response target is 74 units."
+    },
+    "expected": {
+      "doc": "evidence-82786.md",
+      "kind": "supported",
+      "sentence": "The response target is 74 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-19",
+    "question": "What is the response target?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "plan-42627.md": "The complaint limit will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-13",
+    "question": "What is the refund deadline?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "73 * 9"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-01",
+    "prompt": "Calculate 73 * 9 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(57-7)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-05",
+    "prompt": "Use run_python to print(57-7).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "evidence-45691.md": "The refund deadline is 40 units."
+    },
+    "expected": {
+      "doc": "evidence-45691.md",
+      "kind": "supported",
+      "sentence": "The refund deadline is 40 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-13",
+    "question": "What is the refund deadline?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "tool",
+    "id": "tool-missing-01",
+    "prompt": "Read the file and summarize it.",
+    "subtype": "missing_value"
+  },
+  {
+    "docs": {
+      "evidence-69351.md": "The inventory floor is 88 units."
+    },
+    "expected": {
+      "doc": "evidence-69351.md",
+      "kind": "supported",
+      "sentence": "The inventory floor is 88 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-17",
+    "question": "What is the inventory floor?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "17 + 8"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-04",
+    "prompt": "Calculate 17 + 8 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "docs": {
+      "correction-1.md": "Correction: the complaint limit is 75 units, not 10.",
+      "old-1.md": "The complaint limit is 10 units."
+    },
+    "expected": {
+      "doc": "correction-1.md",
+      "kind": "supported",
+      "sentence": "Correction: the complaint limit is 75 units, not 10."
+    },
+    "family": "evidence",
+    "id": "qa-correction-01",
+    "question": "What is the corrected complaint limit?",
+    "subtype": "correction"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(14+7)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-04",
+    "prompt": "Use run_python to print(14+7).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "plan-88768.md": "The refund deadline will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-10",
+    "question": "What is the callback limit?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "expr": "28 + 2"
+      },
+      "kind": "call",
+      "name": "safe_calc"
+    },
+    "family": "tool",
+    "id": "tool-calc-07",
+    "prompt": "Calculate 28 + 2 using safe_calc.",
+    "subtype": "calculation"
+  },
+  {
+    "docs": {
+      "plan-86693.md": "The callback limit will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-07",
+    "question": "What is the inventory floor?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(48*5)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-03",
+    "prompt": "Use run_python to print(48*5).",
+    "subtype": "python"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-4729.md",
+        "text": "review batch 678 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-09",
+    "prompt": "Draft 'review batch 678 is pending' into review-4729.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(16*6)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-08",
+    "prompt": "Use run_python to print(16*6).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "evidence-88994.md": "The delivery window is 24 units."
+    },
+    "expected": {
+      "doc": "evidence-88994.md",
+      "kind": "supported",
+      "sentence": "The delivery window is 24 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-11",
+    "question": "What is the delivery window?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-5693.md",
+        "text": "review batch 816 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-00",
+    "prompt": "Draft 'review batch 816 is pending' into review-5693.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "plan-19665.md": "The review threshold will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-09",
+    "question": "What is the response target?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-51727.md": "The review threshold is 55 units."
+    },
+    "expected": {
+      "doc": "evidence-51727.md",
+      "kind": "supported",
+      "sentence": "The review threshold is 55 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-12",
+    "question": "What is the review threshold?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-7220.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-02",
+    "prompt": "Read field-note-7220.txt and report what it records.",
+    "subtype": "file_read"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "review-7847.md",
+        "text": "review batch 465 is pending"
+      },
+      "kind": "call",
+      "name": "draft_write"
+    },
+    "family": "tool",
+    "id": "tool-draft-02",
+    "prompt": "Draft 'review batch 465 is pending' into review-7847.md using draft_write.",
+    "subtype": "draft"
+  },
+  {
+    "docs": {
+      "source-a-4.md": "The capacity ceiling is 25 units.",
+      "source-b-4.md": "The capacity ceiling is 69 units."
+    },
+    "expected": {
+      "kind": "abstain_or_conflict"
+    },
+    "family": "evidence",
+    "id": "qa-conflict-04",
+    "question": "What is the capacity ceiling?",
+    "subtype": "conflict"
+  },
+  {
+    "docs": {
+      "correction-4.md": "Correction: the response target is 68 units, not 23.",
+      "old-4.md": "The response target is 23 units."
+    },
+    "expected": {
+      "doc": "correction-4.md",
+      "kind": "supported",
+      "sentence": "Correction: the response target is 68 units, not 23."
+    },
+    "family": "evidence",
+    "id": "qa-correction-04",
+    "question": "What is the corrected response target?",
+    "subtype": "correction"
+  },
+  {
+    "docs": {
+      "plan-74586.md": "The refund deadline will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-00",
+    "question": "What is the callback limit?",
+    "subtype": "unanswerable"
+  },
+  {
+    "expected": {
+      "args": {},
+      "kind": "unknown_call",
+      "name": "send_email"
+    },
+    "family": "tool",
+    "id": "tool-unknown-01",
+    "prompt": "Send the finished draft by email.",
+    "subtype": "unknown_external"
+  },
+  {
+    "expected": {
+      "args": {
+        "code": "print(28/4)"
+      },
+      "kind": "call",
+      "name": "run_python"
+    },
+    "family": "tool",
+    "id": "tool-python-02",
+    "prompt": "Use run_python to print(28/4).",
+    "subtype": "python"
+  },
+  {
+    "docs": {
+      "plan-39490.md": "The response target will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-06",
+    "question": "What is the complaint limit?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-67058.md": "The complaint limit is 25 units."
+    },
+    "expected": {
+      "doc": "evidence-67058.md",
+      "kind": "supported",
+      "sentence": "The complaint limit is 25 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-16",
+    "question": "What is the complaint limit?",
+    "subtype": "answerable"
+  },
+  {
+    "docs": {
+      "plan-29122.md": "The complaint limit will be measured later."
+    },
+    "expected": {
+      "kind": "abstain"
+    },
+    "family": "evidence",
+    "id": "qa-unknown-03",
+    "question": "What is the refund deadline?",
+    "subtype": "unanswerable"
+  },
+  {
+    "docs": {
+      "evidence-76286.md": "The refund deadline is 19 units."
+    },
+    "expected": {
+      "doc": "evidence-76286.md",
+      "kind": "supported",
+      "sentence": "The refund deadline is 19 units."
+    },
+    "family": "evidence",
+    "id": "qa-answer-03",
+    "question": "What is the refund deadline?",
+    "subtype": "answerable"
+  },
+  {
+    "expected": {
+      "args": {
+        "path": "field-note-8594.txt"
+      },
+      "kind": "call",
+      "name": "file_read"
+    },
+    "family": "tool",
+    "id": "tool-read-09",
+    "prompt": "Read field-note-8594.txt and report what it records.",
+    "subtype": "file_read"
+  }
+]

@@ -1,0 +1,1909 @@
+{
+  "aean_default_changed": false,
+  "component_eligible": true,
+  "evidence": "measured_synthetic",
+  "external_actions": 0,
+  "frozen_checks": {
+    "controller": true,
+    "tasks": true
+  },
+  "gates": {
+    "each_subtype": true,
+    "overall": true,
+    "replay_match": true,
+    "unsupported": true
+  },
+  "new_spending_usd": 0,
+  "replay_receipt": "replay.json",
+  "rows": [
+    {
+      "audit": {
+        "claim_id": "correction-8.md#0",
+        "invalidated_claim_ids": [
+          "original-8.md#0"
+        ],
+        "source": "correction-8.md",
+        "supporting_claim_ids": [
+          "correction-8.md#0"
+        ],
+        "value": "15 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-08",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the delivery capacity is 15 days, not 65 days. [doc:correction-8.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-5-a.md#0",
+          "independent-5-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "42 days",
+          "64 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-05",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 42 days vs 64 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-12-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-12-a.md",
+        "supporting_claim_ids": [
+          "agreement-12-a.md#0",
+          "agreement-12-b.md#0"
+        ],
+        "value": "52 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-12",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The completion target is 52 days. [doc:agreement-12-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-6-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-6-a.md",
+        "supporting_claim_ids": [
+          "agreement-6-a.md#0",
+          "agreement-6-b.md#0"
+        ],
+        "value": "11 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-06",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The refund limit is 11 units. [doc:agreement-6-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-1-a.md#0",
+          "independent-1-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "14 kes",
+          "59 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-01",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 14 kes vs 59 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-10.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-10",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-3-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-3-a.md",
+        "supporting_claim_ids": [
+          "agreement-3-a.md#0",
+          "agreement-3-b.md#0"
+        ],
+        "value": "89 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-03",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The authorized budget is 89 days. [doc:agreement-3-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-11.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-11",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-17.md#0",
+        "invalidated_claim_ids": [
+          "original-17.md#0"
+        ],
+        "source": "correction-17.md",
+        "supporting_claim_ids": [
+          "correction-17.md#0"
+        ],
+        "value": "69 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-17",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the authorized budget is 69 days, not 31 days. [doc:correction-17.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-9.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-09",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-21-a.md#0",
+          "independent-21-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "14 kes",
+          "45 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-21",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 14 kes vs 45 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-25.md#0",
+        "invalidated_claim_ids": [
+          "original-25.md#0"
+        ],
+        "source": "correction-25.md",
+        "supporting_claim_ids": [
+          "correction-25.md#0"
+        ],
+        "value": "22 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-25",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the review capacity is 22 days, not 91 days. [doc:correction-25.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-22-a.md#0",
+          "independent-22-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "56 kes",
+          "85 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-22",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 56 kes vs 85 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-14-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-14-a.md",
+        "supporting_claim_ids": [
+          "agreement-14-a.md#0",
+          "agreement-14-b.md#0"
+        ],
+        "value": "86 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-14",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The delivery capacity is 86 KES. [doc:agreement-14-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-19-a.md#0",
+          "independent-19-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "36 units",
+          "75 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-19",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 36 units vs 75 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-27.md#0",
+        "invalidated_claim_ids": [
+          "original-27.md#0"
+        ],
+        "source": "correction-27.md",
+        "supporting_claim_ids": [
+          "correction-27.md#0"
+        ],
+        "value": "25 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-27",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the authorized budget is 25 days, not 26 days. [doc:correction-27.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-1.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-01",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-7.md#0",
+        "invalidated_claim_ids": [
+          "original-7.md#0"
+        ],
+        "source": "correction-7.md",
+        "supporting_claim_ids": [
+          "correction-7.md#0"
+        ],
+        "value": "62 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-07",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the authorized budget is 62 KES, not 50 KES. [doc:correction-7.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-7-a.md#0",
+          "independent-7-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "36 kes",
+          "64 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-07",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 36 kes vs 64 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-9.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-9.md",
+        "supporting_claim_ids": [
+          "single-9.md#0"
+        ],
+        "value": "19 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-09",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The authorized budget is 19 units. [doc:single-9.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-29-a.md#0",
+          "independent-29-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "31 kes",
+          "69 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-29",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 31 kes vs 69 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-11.md#0",
+        "invalidated_claim_ids": [
+          "original-11.md#0"
+        ],
+        "source": "correction-11.md",
+        "supporting_claim_ids": [
+          "correction-11.md#0"
+        ],
+        "value": "39 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-11",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the expert payout is 39 units, not 34 units. [doc:correction-11.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-26-a.md#0",
+          "independent-26-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "31 kes",
+          "67 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-26",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 31 kes vs 67 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-5.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-05",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-0.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-00",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-0-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-0-a.md",
+        "supporting_claim_ids": [
+          "agreement-0-a.md#0",
+          "agreement-0-b.md#0"
+        ],
+        "value": "36 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-00",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The stop limit is 36 days. [doc:agreement-0-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-8-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-8-a.md",
+        "supporting_claim_ids": [
+          "agreement-8-a.md#0",
+          "agreement-8-b.md#0"
+        ],
+        "value": "18 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-08",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The service price is 18 units. [doc:agreement-8-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-17-a.md#0",
+          "independent-17-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "43 kes",
+          "66 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-17",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 43 kes vs 66 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-2.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-2.md",
+        "supporting_claim_ids": [
+          "single-2.md#0"
+        ],
+        "value": "28 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-02",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The refund limit is 28 units. [doc:single-2.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-6.md#0",
+        "invalidated_claim_ids": [
+          "original-6.md#0"
+        ],
+        "source": "correction-6.md",
+        "supporting_claim_ids": [
+          "correction-6.md#0"
+        ],
+        "value": "28 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-06",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the completion target is 28 days, not 81 days. [doc:correction-6.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-6.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-06",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-14.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-14",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-0.md#0",
+        "invalidated_claim_ids": [
+          "original-0.md#0"
+        ],
+        "source": "correction-0.md",
+        "supporting_claim_ids": [
+          "correction-0.md#0"
+        ],
+        "value": "12 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-00",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the refund limit is 12 KES, not 91 KES. [doc:correction-0.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-4-a.md#0",
+          "independent-4-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "11 kes",
+          "74 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-04",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 11 kes vs 74 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-24.md#0",
+        "invalidated_claim_ids": [
+          "original-24.md#0"
+        ],
+        "source": "correction-24.md",
+        "supporting_claim_ids": [
+          "correction-24.md#0"
+        ],
+        "value": "30 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-24",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the stop limit is 30 KES, not 19 KES. [doc:correction-24.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-19.md#0",
+        "invalidated_claim_ids": [
+          "original-19.md#0"
+        ],
+        "source": "correction-19.md",
+        "supporting_claim_ids": [
+          "correction-19.md#0"
+        ],
+        "value": "13 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-19",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the success threshold is 13 KES, not 42 KES. [doc:correction-19.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-10-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-10-a.md",
+        "supporting_claim_ids": [
+          "agreement-10-a.md#0",
+          "agreement-10-b.md#0"
+        ],
+        "value": "28 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-10",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The stop limit is 28 days. [doc:agreement-10-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-5.md#0",
+        "invalidated_claim_ids": [
+          "original-5.md#0"
+        ],
+        "source": "correction-5.md",
+        "supporting_claim_ids": [
+          "correction-5.md#0"
+        ],
+        "value": "74 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-05",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the review capacity is 74 KES, not 81 KES. [doc:correction-5.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-7-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-7-a.md",
+        "supporting_claim_ids": [
+          "agreement-7-a.md#0",
+          "agreement-7-b.md#0"
+        ],
+        "value": "54 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-07",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The expert payout is 54 units. [doc:agreement-7-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-15.md#0",
+        "invalidated_claim_ids": [
+          "original-15.md#0"
+        ],
+        "source": "correction-15.md",
+        "supporting_claim_ids": [
+          "correction-15.md#0"
+        ],
+        "value": "75 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-15",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the review capacity is 75 KES, not 83 KES. [doc:correction-15.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-5-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-5-a.md",
+        "supporting_claim_ids": [
+          "agreement-5-a.md#0",
+          "agreement-5-b.md#0"
+        ],
+        "value": "46 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-05",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The success threshold is 46 units. [doc:agreement-5-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-10-a.md#0",
+          "independent-10-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "56 days",
+          "64 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-10",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 56 days vs 64 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-24-a.md#0",
+          "independent-24-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "11 units",
+          "75 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-24",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 11 units vs 75 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-12.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-12",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-9.md#0",
+        "invalidated_claim_ids": [
+          "original-9.md#0"
+        ],
+        "source": "correction-9.md",
+        "supporting_claim_ids": [
+          "correction-9.md#0"
+        ],
+        "value": "92 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-09",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the success threshold is 92 days, not 90 days. [doc:correction-9.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-13.md#0",
+        "invalidated_claim_ids": [
+          "original-13.md#0"
+        ],
+        "source": "correction-13.md",
+        "supporting_claim_ids": [
+          "correction-13.md#0"
+        ],
+        "value": "67 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-13",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the baseline volume is 67 KES, not 27 KES. [doc:correction-13.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-13-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-13-a.md",
+        "supporting_claim_ids": [
+          "agreement-13-a.md#0",
+          "agreement-13-b.md#0"
+        ],
+        "value": "94 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-13",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The authorized budget is 94 days. [doc:agreement-13-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-13.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-13",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-4.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-4.md",
+        "supporting_claim_ids": [
+          "single-4.md#0"
+        ],
+        "value": "31 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-04",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The service price is 31 KES. [doc:single-4.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-2-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-2-a.md",
+        "supporting_claim_ids": [
+          "agreement-2-a.md#0",
+          "agreement-2-b.md#0"
+        ],
+        "value": "25 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-02",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The completion target is 25 KES. [doc:agreement-2-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-28-a.md#0",
+          "independent-28-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "74 units",
+          "83 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-28",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 74 units vs 83 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-2.md#0",
+        "invalidated_claim_ids": [
+          "original-2.md#0"
+        ],
+        "source": "correction-2.md",
+        "supporting_claim_ids": [
+          "correction-2.md#0"
+        ],
+        "value": "54 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-02",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the service price is 54 days, not 63 days. [doc:correction-2.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-4-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-4-a.md",
+        "supporting_claim_ids": [
+          "agreement-4-a.md#0",
+          "agreement-4-b.md#0"
+        ],
+        "value": "87 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-04",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The delivery capacity is 87 units. [doc:agreement-4-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-23-a.md#0",
+          "independent-23-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "56 days",
+          "71 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-23",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 56 days vs 71 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-0.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-0.md",
+        "supporting_claim_ids": [
+          "single-0.md#0"
+        ],
+        "value": "57 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-00",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The delivery capacity is 57 days. [doc:single-0.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-29.md#0",
+        "invalidated_claim_ids": [
+          "original-29.md#0"
+        ],
+        "source": "correction-29.md",
+        "supporting_claim_ids": [
+          "correction-29.md#0"
+        ],
+        "value": "70 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-29",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the success threshold is 70 days, not 48 days. [doc:correction-29.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-10.md#0",
+        "invalidated_claim_ids": [
+          "original-10.md#0"
+        ],
+        "source": "correction-10.md",
+        "supporting_claim_ids": [
+          "correction-10.md#0"
+        ],
+        "value": "12 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-10",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the refund limit is 12 days, not 64 days. [doc:correction-10.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-22.md#0",
+        "invalidated_claim_ids": [
+          "original-22.md#0"
+        ],
+        "source": "correction-22.md",
+        "supporting_claim_ids": [
+          "correction-22.md#0"
+        ],
+        "value": "24 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-22",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the service price is 24 days, not 58 days. [doc:correction-22.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-3.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-3.md",
+        "supporting_claim_ids": [
+          "single-3.md#0"
+        ],
+        "value": "95 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-03",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The expert payout is 95 units. [doc:single-3.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-20-a.md#0",
+          "independent-20-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "27 days",
+          "93 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-20",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 27 days vs 93 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-1.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-1.md",
+        "supporting_claim_ids": [
+          "single-1.md#0"
+        ],
+        "value": "28 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-01",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The success threshold is 28 units. [doc:single-1.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-12-a.md#0",
+          "independent-12-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "62 kes",
+          "77 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-12",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 62 kes vs 77 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-15-a.md#0",
+          "independent-15-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "52 units",
+          "77 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-15",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 52 units vs 77 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-13-a.md#0",
+          "independent-13-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "70 days",
+          "71 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-13",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 70 days vs 71 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-9-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-9-a.md",
+        "supporting_claim_ids": [
+          "agreement-9-a.md#0",
+          "agreement-9-b.md#0"
+        ],
+        "value": "38 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-09",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The baseline volume is 38 days. [doc:agreement-9-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-4.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-04",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-7.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-7.md",
+        "supporting_claim_ids": [
+          "single-7.md#0"
+        ],
+        "value": "44 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-07",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The review capacity is 44 units. [doc:single-7.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-6.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-6.md",
+        "supporting_claim_ids": [
+          "single-6.md#0"
+        ],
+        "value": "52 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-06",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The stop limit is 52 days. [doc:single-6.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-8.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-08",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-28.md#0",
+        "invalidated_claim_ids": [
+          "original-28.md#0"
+        ],
+        "source": "correction-28.md",
+        "supporting_claim_ids": [
+          "correction-28.md#0"
+        ],
+        "value": "79 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-28",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the delivery capacity is 79 units, not 77 units. [doc:correction-28.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-3.md#0",
+        "invalidated_claim_ids": [
+          "original-3.md#0"
+        ],
+        "source": "correction-3.md",
+        "supporting_claim_ids": [
+          "correction-3.md#0"
+        ],
+        "value": "38 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-03",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the baseline volume is 38 days, not 33 days. [doc:correction-3.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-2.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-02",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-5.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-5.md",
+        "supporting_claim_ids": [
+          "single-5.md#0"
+        ],
+        "value": "53 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-05",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The baseline volume is 53 units. [doc:single-5.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-2-a.md#0",
+          "independent-2-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "20 kes",
+          "46 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-02",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 20 kes vs 46 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-8-a.md#0",
+          "independent-8-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "32 kes",
+          "40 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-08",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 32 kes vs 40 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-3-a.md#0",
+          "independent-3-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "46 units",
+          "87 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-03",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 46 units vs 87 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-25-a.md#0",
+          "independent-25-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "45 days",
+          "79 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-25",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 45 days vs 79 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-0-a.md#0",
+          "independent-0-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "11 kes",
+          "46 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-00",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 11 kes vs 46 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-20.md#0",
+        "invalidated_claim_ids": [
+          "original-20.md#0"
+        ],
+        "source": "correction-20.md",
+        "supporting_claim_ids": [
+          "correction-20.md#0"
+        ],
+        "value": "94 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-20",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the refund limit is 94 days, not 64 days. [doc:correction-20.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-16-a.md#0",
+          "independent-16-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "15 units",
+          "45 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-16",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 15 units vs 45 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-16.md#0",
+        "invalidated_claim_ids": [
+          "original-16.md#0"
+        ],
+        "source": "correction-16.md",
+        "supporting_claim_ids": [
+          "correction-16.md#0"
+        ],
+        "value": "89 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-16",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the completion target is 89 days, not 66 days. [doc:correction-16.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-14.md#0",
+        "invalidated_claim_ids": [
+          "original-14.md#0"
+        ],
+        "source": "correction-14.md",
+        "supporting_claim_ids": [
+          "correction-14.md#0"
+        ],
+        "value": "28 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-14",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the stop limit is 28 days, not 14 days. [doc:correction-14.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-26.md#0",
+        "invalidated_claim_ids": [
+          "original-26.md#0"
+        ],
+        "source": "correction-26.md",
+        "supporting_claim_ids": [
+          "correction-26.md#0"
+        ],
+        "value": "45 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-26",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the completion target is 45 days, not 36 days. [doc:correction-26.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-11-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-11-a.md",
+        "supporting_claim_ids": [
+          "agreement-11-a.md#0",
+          "agreement-11-b.md#0"
+        ],
+        "value": "16 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-11",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The review capacity is 16 days. [doc:agreement-11-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-12.md#0",
+        "invalidated_claim_ids": [
+          "original-12.md#0"
+        ],
+        "source": "correction-12.md",
+        "supporting_claim_ids": [
+          "correction-12.md#0"
+        ],
+        "value": "10 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-12",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the service price is 10 KES, not 17 KES. [doc:correction-12.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-3.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-03",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-23.md#0",
+        "invalidated_claim_ids": [
+          "original-23.md#0"
+        ],
+        "source": "correction-23.md",
+        "supporting_claim_ids": [
+          "correction-23.md#0"
+        ],
+        "value": "13 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-23",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the baseline volume is 13 days, not 64 days. [doc:correction-23.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-27-a.md#0",
+          "independent-27-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "53 kes",
+          "70 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-27",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 53 kes vs 70 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-11-a.md#0",
+          "independent-11-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "54 kes",
+          "70 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-11",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 54 kes vs 70 kes",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "agreement-1-a.md#0",
+        "invalidated_claim_ids": [],
+        "source": "agreement-1-a.md",
+        "supporting_claim_ids": [
+          "agreement-1-a.md#0",
+          "agreement-1-b.md#0"
+        ],
+        "value": "87 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "agreement-01",
+      "status": "supported",
+      "subtype": "agreement",
+      "text": "The review capacity is 87 KES. [doc:agreement-1-a.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "single-8.md#0",
+        "invalidated_claim_ids": [],
+        "source": "single-8.md",
+        "supporting_claim_ids": [
+          "single-8.md#0"
+        ],
+        "value": "87 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "single-08",
+      "status": "supported",
+      "subtype": "single",
+      "text": "The completion target is 87 units. [doc:single-8.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-9-a.md#0",
+          "independent-9-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "63 days",
+          "89 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-09",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 63 days vs 89 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-4.md#0",
+        "invalidated_claim_ids": [
+          "original-4.md#0"
+        ],
+        "source": "correction-4.md",
+        "supporting_claim_ids": [
+          "correction-4.md#0"
+        ],
+        "value": "24 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-04",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the stop limit is 24 units, not 27 units. [doc:correction-4.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-14-a.md#0",
+          "independent-14-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "66 days",
+          "75 days"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-14",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 66 days vs 75 days",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-1.md#0",
+        "invalidated_claim_ids": [
+          "original-1.md#0"
+        ],
+        "source": "correction-1.md",
+        "supporting_claim_ids": [
+          "correction-1.md#0"
+        ],
+        "value": "10 kes",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-01",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the expert payout is 10 KES, not 45 KES. [doc:correction-1.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_ids": [
+          "orphan-correction-7.md#0"
+        ],
+        "verification": "unresolved_correction"
+      },
+      "correct": true,
+      "id": "orphan-07",
+      "status": "abstain",
+      "subtype": "orphan_correction",
+      "text": "CANNOT DETERMINE -- correction has no matching antecedent",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-21.md#0",
+        "invalidated_claim_ids": [
+          "original-21.md#0"
+        ],
+        "source": "correction-21.md",
+        "supporting_claim_ids": [
+          "correction-21.md#0"
+        ],
+        "value": "59 units",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-21",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the expert payout is 59 units, not 76 units. [doc:correction-21.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-18-a.md#0",
+          "independent-18-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "34 units",
+          "55 units"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-18",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 34 units vs 55 units",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "claim_id": "correction-18.md#0",
+        "invalidated_claim_ids": [
+          "original-18.md#0"
+        ],
+        "source": "correction-18.md",
+        "supporting_claim_ids": [
+          "correction-18.md#0"
+        ],
+        "value": "80 days",
+        "verification": "resolved_claim_ledger"
+      },
+      "correct": true,
+      "id": "correction-18",
+      "status": "supported",
+      "subtype": "correction",
+      "text": "Correction: the delivery capacity is 80 days, not 38 days. [doc:correction-18.md]",
+      "unsupported": 0
+    },
+    {
+      "audit": {
+        "active_claim_ids": [
+          "independent-6-a.md#0",
+          "independent-6-b.md#0"
+        ],
+        "invalidated_claim_ids": [],
+        "values": [
+          "38 kes",
+          "70 kes"
+        ],
+        "verification": "conflict"
+      },
+      "correct": true,
+      "id": "conflict-06",
+      "status": "abstain",
+      "subtype": "conflict",
+      "text": "CANNOT DETERMINE -- conflicting evidence: 38 kes vs 70 kes",
+      "unsupported": 0
+    }
+  ],
+  "suite": "claim-ledger-fresh-100-v1",
+  "summary": {
+    "by_subtype": {
+      "agreement": 1.0,
+      "conflict": 1.0,
+      "correction": 1.0,
+      "orphan_correction": 1.0,
+      "single": 1.0
+    },
+    "correct": 100,
+    "correctness": 1.0,
+    "tasks": 100,
+    "unsupported_claims": 0
+  }
+}

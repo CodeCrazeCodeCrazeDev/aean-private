@@ -1,0 +1,10 @@
+{
+  "frozen_checks": {
+    "controller": true,
+    "tasks": true
+  },
+  "mode": "saved-output replay",
+  "results_sha256": "166d6e4a8ca63ed77ec64206f1be032a05d4b8265597e4efb64d5bd1d8372b70",
+  "suite": "claim-ledger-fresh-100-v1",
+  "summary_match": true
+}

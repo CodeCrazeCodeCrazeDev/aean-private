@@ -1,0 +1,18 @@
+{
+  "basis": "synthetic; no customer benefit claim",
+  "controller_sha256": "234285ebfe808553d28d541a166fc30042529345506d670bfb297f1afed2d62b",
+  "criteria": {
+    "maximum_unsupported_claims": 0,
+    "minimum_each_subtype_correctness": 0.9,
+    "minimum_overall_correctness": 0.95,
+    "require_replay_match": true
+  },
+  "external_actions": 0,
+  "new_spending_usd": 0,
+  "purpose": "claim resolution for measurable purchasable outcome packages",
+  "seed": 2026111202,
+  "state": "FROZEN_BEFORE_EVALUATION",
+  "suite": "claim-ledger-fresh-100-v1",
+  "task_count": 100,
+  "tasks_sha256": "e2eed874080f8c0849a9c25969d66daf0adc205217d87fb2c44e963b49bae5a9"
+}
