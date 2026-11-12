@@ -3,13 +3,12 @@
 Newest first. Reply in chat or edit this file; the agent picks up
 answers at the start of each session. Time estimates in brackets.
 
-## Now (unblocks Phase 0)
+## Done
 
-- [ ] **Create the private backup repo** (~3 min): on github.com, make
-  an EMPTY private repo (no README/license), name e.g. `aean-private`,
-  and tell me the URL. Your git credential manager is already authed,
-  so I'll `git remote add origin <url> && git push -u origin master
-  --tags` myself. (WP-0.3)
+- [x] **Private backup repo** — `origin` = github.com/CodeCrazeCodeCrazeDev/
+  aean-private; master + tags pushed 2026-11-12. (WP-0.3)
+
+## Now (unblocks Phase 0)
 - [ ] **Disk cleanup dispositions** (~10 min): see
   `docs/disk-inventory.md`. The big two are `data/moonvit_v2.safetensors`
   (895 MB, re-downloadable) and `.tmp/k3_index.json` (60 MB scratch).
