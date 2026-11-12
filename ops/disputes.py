@@ -17,6 +17,8 @@ import math
 import os
 import time
 
+from .audit_emit import emit
+
 CONTRACT = "dispute-v1"
 RESOLUTIONS = ("refund_full", "refund_partial", "reject_claim",
                "no_action")
@@ -36,9 +38,10 @@ class DisputeRegistry:
     path=None keeps disputes in memory."""
 
     def __init__(self, path: str | None = None,
-                 work_orders=None):
+                 work_orders=None, op=None):
         self.path = path
         self.work_orders = work_orders
+        self.op = op
         self._disputes: dict[str, dict] = {}
 
     def get(self, dispute_id: str) -> dict | None:
@@ -92,6 +95,9 @@ class DisputeRegistry:
         }
         self._disputes[did] = rec
         self._persist()
+        emit(self.op, "dispute_opened", "dispute", did, by,
+             work_order_id=work_order_id, reason=reason,
+             wo_transitioned=transitioned)
         return rec
 
     def resolve(self, dispute_id: str, *, resolution: str,
@@ -151,6 +157,10 @@ class DisputeRegistry:
                              "from": "open", "to": "resolved",
                              "note": resolution, "data": None})
         self._persist()
+        emit(self.op, "dispute_resolved", "dispute", dispute_id, by,
+             work_order_id=d["work_order_id"],
+             resolution=resolution,
+             wo_transitioned=wo_transitioned)
         return d
 
     # ---------- persistence ----------
@@ -170,9 +180,9 @@ class DisputeRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str, work_orders=None
+    def load(cls, path: str, work_orders=None, op=None
              ) -> "DisputeRegistry":
-        reg = cls(path, work_orders=work_orders)
+        reg = cls(path, work_orders=work_orders, op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:

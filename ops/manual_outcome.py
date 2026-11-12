@@ -21,6 +21,8 @@ import os
 import re
 import time
 
+from .audit_emit import emit
+
 CONTRACT = "manual-outcome-v1"
 KINDS = ("consent", "delivery", "outcome", "reopen")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
@@ -40,9 +42,10 @@ class ManualOutcomeStore:
     orders. path=None keeps records in memory."""
 
     def __init__(self, path: str | None = None,
-                 work_orders=None):
+                 work_orders=None, op=None):
         self.path = path
         self.work_orders = work_orders
+        self.op = op
         self._records: dict[str, dict] = {}
 
     # ---------- helpers ----------
@@ -71,6 +74,13 @@ class ManualOutcomeStore:
                "created_at": time.time(), **fields}
         self._records[rid] = rec
         self._persist()
+        emit(self.op, f"manual_outcome_{kind}", "manual_outcome",
+             rid, by, work_order_id=work_order_id,
+             **{k: v for k, v in fields.items()
+                if k in ("customer", "scope", "method",
+                         "delivered_by", "artifact_ref",
+                         "owner_minutes", "cost", "reason",
+                         "state_at_request", "settlement_ready")})
         return rec
 
     def list(self, work_order_id: str | None = None,
@@ -213,9 +223,9 @@ class ManualOutcomeStore:
         self._persist()
 
     @classmethod
-    def load(cls, path: str, work_orders=None
+    def load(cls, path: str, work_orders=None, op=None
              ) -> "ManualOutcomeStore":
-        store = cls(path, work_orders=work_orders)
+        store = cls(path, work_orders=work_orders, op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:

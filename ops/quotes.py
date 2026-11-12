@@ -15,6 +15,8 @@ import math
 import os
 import time
 
+from .audit_emit import emit
+
 CONTRACT = "quote-v1"
 STATES = ("issued", "accepted", "declined", "expired", "superseded")
 TRANSITIONS = {
@@ -38,10 +40,11 @@ class QuoteRegistry:
     on acceptance."""
 
     def __init__(self, path: str | None = None, packages=None,
-                 work_orders=None):
+                 work_orders=None, op=None):
         self.path = path
         self.packages = packages
         self.work_orders = work_orders
+        self.op = op
         self._quotes: dict[str, dict] = {}
         self._idem: dict[str, str] = {}
 
@@ -125,6 +128,9 @@ class QuoteRegistry:
         self._quotes[qid] = quote
         self._idem[idempotency_key] = qid
         self._persist()
+        emit(self.op, "quote_issued", "quote", qid, by,
+             package_id=package_id, package_version=pkg["version"],
+             customer=customer, amount=amount, currency=quote["currency"])
         return {"quote": quote, "replayed": False}
 
     # ---------- lifecycle ----------
@@ -153,6 +159,8 @@ class QuoteRegistry:
                              "from": cur, "to": to, "note": note,
                              "data": data})
         self._persist()
+        emit(self.op, "quote_transition", "quote", quote_id, by,
+             frm=cur, to=to, note=note)
         return q
 
     def accept(self, quote_id: str, *, by: str = "operator") -> dict:
@@ -221,9 +229,10 @@ class QuoteRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str, packages=None, work_orders=None
-             ) -> "QuoteRegistry":
-        reg = cls(path, packages=packages, work_orders=work_orders)
+    def load(cls, path: str, packages=None, work_orders=None,
+             op=None) -> "QuoteRegistry":
+        reg = cls(path, packages=packages, work_orders=work_orders,
+                  op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:

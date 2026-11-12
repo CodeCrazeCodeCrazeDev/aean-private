@@ -13,6 +13,7 @@ import os
 import re
 import time
 
+from .audit_emit import emit
 from .outcome_package import (package_eligibility,
                               validate_outcome_package)
 
@@ -44,9 +45,11 @@ class PackageRegistry:
     demoted to 'draft' (fail-closed), never silently left listed.
     """
 
-    def __init__(self, path: str | None = None, claims=None):
+    def __init__(self, path: str | None = None, claims=None,
+                 op=None):
         self.path = path
         self.claims = claims
+        self.op = op
         self._catalog: dict[str, dict[int, dict]] = {}
         self.load_report: list[dict] = []
 
@@ -150,6 +153,8 @@ class PackageRegistry:
                             "to": "draft", "note": "", "data": None}]}
         vers[ver] = rec
         self._persist()
+        emit(self.op, "package_registered", "package",
+             f"{pid}@v{ver}", by, package_id=pid, version=ver)
         return self.get(pid, ver)
 
     def transition(self, package_id: str, to_state: str,
@@ -198,6 +203,9 @@ class PackageRegistry:
         e["history"].append({"ts": time.time(), "by": by, "from": cur,
                              "to": to_state, "note": note, "data": data})
         self._persist()
+        emit(self.op, "package_transition", "package",
+             f"{package_id}@v{e['package']['version']}", by,
+             frm=cur, to=to_state, note=note)
         return self.get(package_id, e["package"]["version"])
 
     def _register_evidence_claims(self, package_id: str, version: int,
@@ -242,8 +250,9 @@ class PackageRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str, claims=None) -> "PackageRegistry":
-        reg = cls(path, claims=claims)
+    def load(cls, path: str, claims=None, op=None
+             ) -> "PackageRegistry":
+        reg = cls(path, claims=claims, op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:

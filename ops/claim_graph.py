@@ -24,6 +24,7 @@ import os
 import re
 import time
 
+from .audit_emit import emit
 from .kernel import PROVENANCE
 
 CONTRACT = "claim-graph-v1"
@@ -61,8 +62,9 @@ class ClaimStore:
     arrive as new claims naming `supersedes`.
     """
 
-    def __init__(self, path: str | None = None):
+    def __init__(self, path: str | None = None, op=None):
         self.path = path
+        self.op = op
         self._claims: dict[str, dict] = {}
         self._deps: dict[tuple[str, str], set[str]] = {}
         self.load_report: list[dict] = []
@@ -110,6 +112,8 @@ class ClaimStore:
                "created_at": time.time()}
         self._claims[cid] = rec
         self._persist()
+        emit(self.op, "claim_registered", "claim", cid, by,
+             subject=rec["subject"], provenance=rec["provenance"])
         return rec
 
     def get(self, claim_id: str) -> dict | None:
@@ -141,6 +145,8 @@ class ClaimStore:
                              "from": cur, "to": to_status,
                              "note": note, "data": data})
         self._persist()
+        emit(self.op, "claim_transition", "claim", claim_id, by,
+             frm=cur, to=to_status, note=note)
         return c
 
     def correct(self, claim_id: str, correction: dict, *,
@@ -167,6 +173,8 @@ class ClaimStore:
                                "note": f"corrected by {rec['claim_id']}",
                                "data": {"replacement": rec["claim_id"]}})
         self._persist()
+        emit(self.op, "claim_corrected", "claim", claim_id, by,
+             replacement=rec["claim_id"])
         return rec
 
     # ---------- dependency index ----------
@@ -228,8 +236,8 @@ class ClaimStore:
         self._persist()
 
     @classmethod
-    def load(cls, path: str) -> "ClaimStore":
-        store = cls(path)
+    def load(cls, path: str, op=None) -> "ClaimStore":
+        store = cls(path, op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:

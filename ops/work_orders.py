@@ -16,6 +16,7 @@ import math
 import os
 import time
 
+from .audit_emit import emit
 from .outcome_package import settlement_candidate
 
 CONTRACT = "work-order-v1"
@@ -162,6 +163,10 @@ class WorkOrderRegistry:
         self._orders[wo_id] = wo
         self._idem[idempotency_key] = wo_id
         self._persist()
+        emit(self.op, "work_order_quoted", "work_order", wo_id, by,
+             package_id=package_id,
+             package_version=wo["package_version"],
+             customer=customer)
         return {"work_order": wo, "replayed": False}
 
     # ---------- lifecycle ----------
@@ -264,6 +269,8 @@ class WorkOrderRegistry:
                               "from": cur, "to": to_state,
                               "note": note, "data": data})
         self._persist()
+        emit(self.op, "work_order_transition", "work_order",
+             work_order_id, by, frm=cur, to=to_state, note=note)
         return wo
 
     def _verify_receipt(self, wo: dict, receipt_id: int) -> bool:

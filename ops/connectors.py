@@ -19,6 +19,8 @@ import os
 import re
 import time
 
+from .audit_emit import emit
+
 CONTRACT = "connector-contract-v1"
 SIDEEFFECT_CLASSES = ("read", "draft", "external_mutation",
                        "financial", "regulated")
@@ -133,8 +135,9 @@ class ConnectorRegistry:
     entry fails closed to 'rejected', never silently to 'listed'.
     """
 
-    def __init__(self, path: str | None = None):
+    def __init__(self, path: str | None = None, op=None):
         self.path = path
+        self.op = op
         self._catalog: dict[str, dict[int, dict]] = {}
         self.load_report: list[dict] = []
 
@@ -202,6 +205,8 @@ class ConnectorRegistry:
                "credentialed_at": None}
         vers[ver] = rec
         self._persist()
+        emit(self.op, "connector_registered", "connector",
+             f"{cid}@v{ver}", by, connector_id=cid, version=ver)
         return self.get(cid, ver)
 
     def transition(self, connector_id: str, to_state: str,
@@ -237,6 +242,10 @@ class ConnectorRegistry:
                              "to": to_state,
                              "note": credential_ref or note})
         self._persist()
+        emit(self.op, "connector_transition", "connector",
+             f"{connector_id}@v{e['spec']['version']}", by,
+             frm=cur, to=to_state,
+             note=credential_ref or note)
         return self.get(connector_id,
                         e["spec"]["version"])
 
@@ -329,8 +338,8 @@ class ConnectorRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str) -> "ConnectorRegistry":
-        reg = cls(path)
+    def load(cls, path: str, op=None) -> "ConnectorRegistry":
+        reg = cls(path, op=op)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:
