@@ -109,6 +109,13 @@ class WorkOrderRegistry:
                 raise ValueError(f"{name} is required")
         pkg = self.packages.purchasable(package_id, version)
         if pkg is None:
+            st = self.packages.staleness(package_id, version) \
+                if hasattr(self.packages, "staleness") else None
+            if st and st.get("stale"):
+                raise ValueError(
+                    f"package {package_id!r} has invalidated "
+                    f"evidence dependencies: {st['stale']} — stale "
+                    "claims cannot authorize work (21 §4.3)")
             raise ValueError(
                 f"package {package_id!r} has no listed version — "
                 "only listed packages are purchasable")

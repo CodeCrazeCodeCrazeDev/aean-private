@@ -16,6 +16,8 @@ import time
 from .outcome_package import (package_eligibility,
                               validate_outcome_package)
 
+_SUBJECT_SLUG = re.compile(r"[^a-z0-9]+")
+
 CONTRACT = "package-registry-v1"
 STATES = ("draft", "structurally_valid", "evidence_qualified",
           "operator_review", "listed", "paused", "suspended", "retired")
@@ -42,8 +44,9 @@ class PackageRegistry:
     demoted to 'draft' (fail-closed), never silently left listed.
     """
 
-    def __init__(self, path: str | None = None):
+    def __init__(self, path: str | None = None, claims=None):
         self.path = path
+        self.claims = claims
         self._catalog: dict[str, dict[int, dict]] = {}
         self.load_report: list[dict] = []
 
@@ -94,7 +97,36 @@ class PackageRegistry:
             return e if e and e["state"] == "listed" else None
         cands = [e for e in self.list("listed")
                  if e["package_id"] == package_id]
-        return max(cands, key=lambda e: e["version"]) if cands else None
+        pick = max(cands, key=lambda e: e["version"]) if cands else None
+        if pick is not None and self._fresh(package_id,
+                                            pick["version"]) is False:
+            return None
+        return pick
+
+    @staticmethod
+    def _owner_id(package_id: str, version: int) -> str:
+        return f"{package_id}@v{version}"
+
+    def _fresh(self, package_id: str, version: int) -> bool | None:
+        """None when no claim store is bound (freshness unknowable —
+        legacy behavior); otherwise True iff no dependency is
+        invalidated (21 §4.3: stale claims cannot authorize work)."""
+        if self.claims is None:
+            return None
+        return not self.claims.stale_claims(
+            "package", self._owner_id(package_id, version))
+
+    def staleness(self, package_id: str,
+                  version: int | None = None) -> dict:
+        """Invalidated evidence dependencies for one package version —
+        the reason a listed package stopped being purchasable."""
+        e = self._entry(package_id, version)
+        oid = self._owner_id(package_id, e["package"]["version"])
+        if self.claims is None:
+            return {"owner_id": oid, "bound": False, "stale": []}
+        stale = self.claims.stale_claims("package", oid)
+        return {"owner_id": oid, "bound": True, "stale": stale,
+                "fresh": not stale}
 
     # ---------- lifecycle ----------
 
@@ -158,11 +190,38 @@ class PackageRegistry:
             data = {"checks": len(res["evidence_checks"]),
                     "unresolved_subjects": [],
                     "authority_granted": res["authority_granted"]}
+            if self.claims is not None:
+                data["claims"] = self._register_evidence_claims(
+                    package_id, e["package"]["version"],
+                    evidence_by_subject)
         e["state"] = to_state
         e["history"].append({"ts": time.time(), "by": by, "from": cur,
                              "to": to_state, "note": note, "data": data})
         self._persist()
         return self.get(package_id, e["package"]["version"])
+
+    def _register_evidence_claims(self, package_id: str, version: int,
+                                  evidence_by_subject: dict) -> int:
+        """Each supplied evidence document becomes a 'reported_by_source'
+        claim and a package dependency — the invalidation graph 21 §4.3
+        requires. claim_id is version-scoped so a corrected re-list
+        under a new version never collides with the old claims."""
+        oid = self._owner_id(package_id, version)
+        n = 0
+        for subject, docs in evidence_by_subject.items():
+            slug = _SUBJECT_SLUG.sub("_", subject.lower()).strip("_")
+            for doc_key, text in (docs or {}).items():
+                cid = (f"{package_id}@v{version}:{slug}:"
+                       f"{_SUBJECT_SLUG.sub('_', str(doc_key).lower())}")
+                if self.claims.get(cid) is None:
+                    self.claims.register_claim({
+                        "claim_id": cid, "subject": subject,
+                        "value": str(text)[:2000],
+                        "source_id": str(doc_key),
+                        "provenance": "reported_by_source"})
+                self.claims.add_dependency("package", oid, cid)
+                n += 1
+        return n
 
     # ---------- persistence ----------
 
@@ -183,8 +242,8 @@ class PackageRegistry:
         self._persist()
 
     @classmethod
-    def load(cls, path: str) -> "PackageRegistry":
-        reg = cls(path)
+    def load(cls, path: str, claims=None) -> "PackageRegistry":
+        reg = cls(path, claims=claims)
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("contract") != CONTRACT:
