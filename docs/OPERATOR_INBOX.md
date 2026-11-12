@@ -9,21 +9,19 @@ answers at the start of each session. Time estimates in brackets.
   aean-private; master + tags pushed 2026-11-12. (WP-0.3)
 
 ## Now (unblocks Phase 0)
-- [ ] **DISK EMERGENCY — C: has <60 MB free** (measured 2026-11-12
-  18:05, was 9.07 GB on 2026-11-11): sqlite commits, pip, eval writes
-  and any future file writes will start failing imminently and could
-  corrupt databases mid-transaction. The disk-inventory dispositions
-  below are now urgent, not routine — `data/moonvit_v2.safetensors`
-  (895 MB, re-downloadable) alone fixes this. If you want the int8
-  MoonViT path preserved, say so BEFORE deleting — conversion needs
-  ~450 MB free first (order: convert, then delete the bf16 original).
-  Suggest also checking what else filled ~9 GB since yesterday —
-  outside this repo if needed (`%TEMP%`, caches).
-- [ ] **Disk cleanup dispositions** (~10 min): see
-  `docs/disk-inventory.md`. The big two are `data/moonvit_v2.safetensors`
-  (895 MB, re-downloadable) and `.tmp/k3_index.json` (60 MB scratch).
-  Reply keep/delete per row; ~30 nine-MB checkpoints need a keep/delete
-  decision after you glance at `docs/CHECKPOINT_INVENTORY.md`.
+- [x] **DISK EMERGENCY — resolved ~23:30** (was 0 bytes at ~23:05 on
+  2026-11-12): `data/moonvit_v2.safetensors` (895 MB bf16) was
+  converted in place to `data/moonvit_v2_int8.safetensors` (432 MB)
+  and the original removed — ~450 MB freed. C: back to ~250 MB free.
+  Verify the int8 weights load before deleting the script:
+  `python scripts/moonvit_real_image_probe.py` is the parallel
+  session's probe.
+- [ ] **Disk cleanup dispositions** (~5 min — emergency over, this is
+  now routine): the bf16 moonvit file is already gone (converted to
+  int8, 432 MB). Remaining asks: `.tmp/k3_index.json` (57 MB scratch,
+  re-derivable) — keep/delete; `nul` (28 B) below; ~30 nine-MB
+  checkpoints — keep/delete after glancing at
+  `docs/CHECKPOINT_INVENTORY.md`. See `docs/disk-inventory.md`.
 - [ ] **`nul` file** — a 28-byte artifact at the repo root from a bad
   shell redirect. Approve deleting it (needs `del "\\?\...\nul"`).
 

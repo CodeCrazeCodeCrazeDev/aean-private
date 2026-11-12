@@ -32,6 +32,22 @@ Status `[REPO]` = verified by reading code + tests this session.
 | outcome-order-e2e-v2 | `evaluation/outcome_order_e2e_v2/` (frozen) | `scripts/outcome_order_e2e{,_v2}.py` | `run-20261112`: 13/13 gate_passed; v1 harness-failure receipt preserved |
 | software-selection-v1 | `docs/26_SOFTWARE_SELECTION_V1.md` (+ audit `docs/25_AEAN_MANDATE_AUDIT.md`) | `ops/software_selection.py` + `ops/software_selection_screen.py` + `scripts/software_selection.py` + cockpit `/software-selection/{venture_id}/{case_id}` | `test_software_selection.py` + `test_software_selection_screen.py` (11 direct) + `test_marketplace_bridge.py` (7 previously measured) |
 | software-selection-eval-v1 | `evaluation/software_selection_v1/` (frozen) | `scripts/software_selection_eval.py` | `run-20261112`: evidence-first 14/14; cheapest-only 2/14; safety gate passed |
+| commercial-readiness-v1 | `docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md` | `ops/commercial_readiness.py` + `scripts/commercial_readiness.py` | `test_commercial_readiness.py` (5); documentation readiness only, never authority/payment |
+| mandate-adversarial-review-v1 | `docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md` | `audit/mandate_adversarial_findings_v1.json` + `scripts/mandate_adversarial_audit.py` | `test_mandate_adversarial_audit.py` (4); 20 findings, scale gate fails |
+| economic-model-v1 | `docs/35_ECONOMIC_FINANCIAL_MODEL_V1.md` | `ops/economic_model.py` + `scripts/economic_model.py` + frozen input/receipt | `test_economic_model.py` (9); 3 offers × base/adverse/scale, 0 commercially verified, never authority |
+| mandate-roadmap-v1 | `docs/36_MANDATE_ROADMAP_V1.md` | `audit/mandate_roadmap_v1.json` + `scripts/mandate_roadmap.py` | `test_mandate_roadmap.py` (4); phases 0–8 present, no phase qualified, scale false |
+| entrepreneurial-qualification-v1 | `docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md` | `audit/entrepreneurial_qualification_v1.json` + `scripts/entrepreneurial_qualification.py` | `test_entrepreneurial_qualification.py` (5); all 20 domains, 0 real-ability qualifications, autonomy remains Level 1 |
+| cognitive-architecture-v1 | `docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md` | `audit/cognitive_architecture_v1.json` + `scripts/cognitive_architecture.py` | `test_cognitive_architecture.py` (5); 9 advisory components, 10 interfaces, 7 gaps, independent kernel |
+| enterprise-os-v1 | `docs/41_ENTERPRISE_OS_V1.md` | `audit/enterprise_os_v1.json` + `scripts/enterprise_os.py` | `test_enterprise_os.py` (5); 13 workflows, 8 tool classes, 8 gaps, zero external authority |
+| package-search-v1 | `docs/30_PACKAGE_SEARCH_V1.md` | `ops/package_search.py` + `scripts/package_search.py` | `test_package_search.py` (9); advisory ranking only, never quote/purchase |
+| package-reputation-v1 | `docs/31_PACKAGE_REPUTATION_V1.md` | `ops/package_reputation.py` + `scripts/package_reputation.py` | `test_package_reputation.py` (5); receipt counters only, `is_score:false` structural |
+| review-queue-v1 | `docs/32_REVIEW_QUEUE_V1.md` | `ops/review_queue.py` | `test_review_queue.py` (4); read-only aggregation, mutates/authorizes nothing |
+| org-identity-v1 | `docs/35_ORG_IDENTITY_V1.md` | `ops/org_identity.py` | `test_org_identity.py` (5); directory only, authorizes nothing |
+| connector-sdk-v1 | `docs/36_CONNECTOR_SDK_V1.md` | `ops/connector_sdk.py` | `test_connector_sdk.py` (4); helpers only, executes_real_connector:false structural |
+| onboarding-status-v1 | `docs/37_ONBOARDING_STATUS_V1.md` | `ops/onboarding.py` | `test_onboarding.py` (4); derived rollup, mutates/authorizes nothing |
+| proposal-scan-v1 | `docs/38_PROPOSAL_SCAN_V1.md` | `ops/proposal_scan.py` | `test_proposal_scan.py` (3); composes package-search gates, files_nothing:true |
+| onboarding-records-v1 | `docs/39_ONBOARDING_RECORDS_V1.md` | `ops/onboarding_records.py` | `test_onboarding_records.py` (3); intake lifecycle store, aliases only |
+| role-policy-v1 | `docs/40_ROLE_POLICY_V1.md` | `ops/role_policy.py` | `test_role_policy.py` (4); declared mapping, kernel_enforces:true |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 

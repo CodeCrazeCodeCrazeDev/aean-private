@@ -1148,8 +1148,9 @@ def run_vision_probe(moonvit_path, out_dim=128, n_per_class=12, seed=0):
         avail = None
     int8_path = moonvit_path.replace('.safetensors',
                                      '_int8.safetensors')
-    use_int8 = (avail is not None and avail < 1_000_000_000
-                and os.path.exists(int8_path))
+    use_int8 = (os.path.exists(int8_path)
+                and (not os.path.exists(moonvit_path)
+                     or (avail is not None and avail < 1_000_000_000)))
     need = 550_000_000 if use_int8 else 1_000_000_000
     if avail is not None and avail < need:
         return {"evidence": "not_run",

@@ -34,6 +34,12 @@ business records or contact vendors.
 The case cannot open until every required field is present and consent is active
 and unexpired.
 
+Before any non-public customer information is collected, run the
+`commercial-readiness-v1` `research_pilot` gate described in
+`docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md`. Its status must be
+`ready_for_human_review`, followed by operator approval. This readiness result
+does not itself authorize outreach or data collection.
+
 ## Frozen pilot design
 
 Customer task: choose one software product for one specific operational problem.

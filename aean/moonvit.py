@@ -275,6 +275,8 @@ def load_moonvit_int8(path: str, out_dim: int | None = None) -> nn.Module:
                     parent[int(parts[-1])] = q
                 else:
                     setattr(parent, parts[-1], q)
+        # materialize the remaining meta params before filling
+        model.to_empty(device='cpu')
         # fill tensors one at a time (lazy reads -- no full copy)
         for name, mod in model.named_modules():
             if isinstance(mod, Int8Linear):
@@ -283,12 +285,13 @@ def load_moonvit_int8(path: str, out_dim: int | None = None) -> nn.Module:
                 mod.weight_scale.copy_(
                     f.get_tensor(f'{name}.weight.scale').float())
                 if mod.bias is not None and f'{name}.bias' in keys:
-                    mod.bias.data = f.get_tensor(f'{name}.bias')
+                    mod.bias.data = f.get_tensor(
+                        f'{name}.bias').to(mod.bias.dtype)
             else:
                 for pname, p in mod.named_parameters(recurse=False):
                     key = f'{name}.{pname}' if name else pname
                     if key in keys:
-                        p.data = f.get_tensor(key)
+                        p.data = f.get_tensor(key).to(p.dtype)
     if out_dim and out_dim != K3_VISION['text_hidden_size']:
         model.out_adapter = nn.Linear(K3_VISION['text_hidden_size'],
                                       out_dim, bias=False)

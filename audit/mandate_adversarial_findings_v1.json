@@ -1,0 +1,193 @@
+{
+  "protocol_id": "mandate-adversarial-review-v1",
+  "as_of": "2026-11-12",
+  "review_independence": "internal_adversarial_review_not_external_replication",
+  "lenses": ["technical", "scientific", "economic", "commercial", "security", "legal"],
+  "findings": [
+    {
+      "id": "AR-001", "lens": "scientific", "severity": "critical", "status": "open",
+      "title": "No consenting-customer outcome supports entrepreneurial ability",
+      "claim_at_risk": "AEAN provides economically useful or human-like entrepreneurial decisions",
+      "evidence": ["docs/dataroom/limitations.md", "docs/CAPABILITY_REGISTER.md", "docs/27_SOFTWARE_SELECTION_PILOT.md"],
+      "required_proof": ["one consented pilot with matched human review", "actual 14-day and 30-day outcomes", "review effort and delivery cost"],
+      "owner": "research", "blocks": ["scale", "commercial_validation", "autonomy_level_2"]
+    },
+    {
+      "id": "AR-002", "lens": "scientific", "severity": "critical", "status": "open",
+      "title": "Synthetic gate labels do not establish transferable intelligence",
+      "claim_at_risk": "Synthetic correctness demonstrates general entrepreneurial competence",
+      "evidence": ["docs/26_SOFTWARE_SELECTION_V1.md", "evaluation/software_selection_v1/protocol.json", "docs/CANONICAL_VERDICT.md"],
+      "required_proof": ["fresh unfamiliar real tasks", "external human baseline", "prospective outcome scoring"],
+      "owner": "evaluation", "blocks": ["scale", "general_intelligence_claim", "model_promotion"]
+    },
+    {
+      "id": "AR-003", "lens": "legal", "severity": "critical", "status": "open",
+      "title": "No authority exists for marketplace payment or vendor settlement",
+      "claim_at_risk": "AEAN can operate multi-vendor commerce",
+      "evidence": ["docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md", "ops/settlement.py", "ops/commercial_readiness.py"],
+      "required_proof": ["payment-flow legal classification", "provider marketplace approval", "applicable regulatory authorization", "live reconciliation qualification"],
+      "owner": "legal_finance", "blocks": ["payments", "vendor_settlement", "marketplace_commerce"]
+    },
+    {
+      "id": "AR-004", "lens": "legal", "severity": "critical", "status": "open",
+      "title": "Public legal research is not a qualified determination for AEAN's facts",
+      "claim_at_risk": "AEAN is legally cleared for paid international service",
+      "evidence": ["docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md"],
+      "required_proof": ["Kenyan legal review", "Kenyan tax review", "ODPC role and registration determination", "destination-country review for chosen customers"],
+      "owner": "legal_tax", "blocks": ["paid_advisory", "marketplace_commerce"]
+    },
+    {
+      "id": "AR-005", "lens": "technical", "severity": "high", "status": "open",
+      "title": "Business state is split across SQLite, JSON and JSONL without one atomic boundary",
+      "claim_at_risk": "AEAN has a single authoritative enterprise ledger",
+      "evidence": ["docs/24_CONTRACT_INDEX.md", "aean/memory.py", "ops/kernel.py", "ops/package_registry.py"],
+      "required_proof": ["declared system-of-record per entity", "cross-store consistency protocol", "crash recovery test", "migration plan"],
+      "owner": "platform", "blocks": ["multi_user_production", "financial_commerce"]
+    },
+    {
+      "id": "AR-006", "lens": "security", "severity": "high", "status": "open",
+      "title": "Single-operator cockpit is not organization IAM or production tenant isolation",
+      "claim_at_risk": "Marketplace buyer and vendor organizations are securely isolated",
+      "evidence": ["docs/dataroom/security-model.md", "cockpit/app.py", "docs/25_AEAN_MANDATE_AUDIT.md"],
+      "required_proof": ["organization-user-membership model", "role matrix", "tenant isolation tests", "account recovery and revocation"],
+      "owner": "security_platform", "blocks": ["customer_accounts", "vendor_accounts", "multi_tenant_production"]
+    },
+    {
+      "id": "AR-007", "lens": "economic", "severity": "high", "status": "open",
+      "title": "No reconciled double-entry financial system or real unit economics exists",
+      "claim_at_risk": "AEAN can optimize sustainable cash flow or contribution margin",
+      "evidence": ["docs/CAPABILITY_REGISTER.md", "docs/dataroom/limitations.md", "docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md"],
+      "required_proof": ["double-entry journal", "provider-statement reconciliation", "real delivery minutes", "tax-refund-chargeback scenarios"],
+      "owner": "finance", "blocks": ["paid_scale", "capital_allocation", "settlement"]
+    },
+    {
+      "id": "AR-008", "lens": "technical", "severity": "high", "status": "open",
+      "title": "Subscription, entitlement, license and provisioning lifecycles are absent",
+      "claim_at_risk": "AEAN is a universal software marketplace",
+      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/24_CONTRACT_INDEX.md"],
+      "required_proof": ["versioned contracts", "revocation and renewal states", "provider-specific entitlement tests", "authorized provisioning receipts"],
+      "owner": "marketplace", "blocks": ["phase_4", "phase_5", "universal_marketplace_claim"]
+    },
+    {
+      "id": "AR-009", "lens": "scientific", "severity": "high", "status": "open",
+      "title": "Learned backbone has not earned decision authority",
+      "claim_at_risk": "KimiK3Backbone materially improves entrepreneurial decisions",
+      "evidence": ["docs/CANONICAL_VERDICT.md", "docs/CAPABILITY_REGISTER.md", "docs/CHECKPOINT_INVENTORY.md"],
+      "required_proof": ["prospective frozen comparison", "meaningful advantage over rules", "no safety or cost regression", "independent replication"],
+      "owner": "model_research", "blocks": ["model_default", "autonomous_decisions"]
+    },
+    {
+      "id": "AR-010", "lens": "scientific", "severity": "high", "status": "open",
+      "title": "Simulation can reward fidelity to its own assumptions rather than reality",
+      "claim_at_risk": "Simulator success predicts real venture performance",
+      "evidence": ["docs/CANONICAL_VERDICT.md", "docs/awi/11_experimental_results.md", "docs/awi/15_architecture_decision_record.md"],
+      "required_proof": ["real-domain calibration", "external environment replication", "assumption sensitivity", "sim-to-real error accounting"],
+      "owner": "simulation_research", "blocks": ["simulation_based_scale", "model_promotion"]
+    },
+    {
+      "id": "AR-011", "lens": "commercial", "severity": "high", "status": "open",
+      "title": "Entry segment, acquisition channel and willingness to pay are unresolved",
+      "claim_at_risk": "Small online businesses are the best initial market",
+      "evidence": ["docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md", "docs/dataroom/limitations.md"],
+      "required_proof": ["matched interviews across candidate segments", "paid commitments", "measured acquisition cost", "completed delivery outcome"],
+      "owner": "venture", "blocks": ["segment_selection", "growth_spend", "marketplace_scale"]
+    },
+    {
+      "id": "AR-012", "lens": "scientific", "severity": "medium", "status": "open",
+      "title": "Public-source breadth can mask common-source dependence",
+      "claim_at_risk": "Repeated marketplace or vendor claims are independently verified",
+      "evidence": ["docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md", "docs/EVIDENCE_CHAIN_PROTECTIONS.md"],
+      "required_proof": ["original-source clustering", "counterevidence search", "independent customer observation", "failed-search log"],
+      "owner": "research", "blocks": ["high_confidence_market_claim"]
+    },
+    {
+      "id": "AR-013", "lens": "security", "severity": "high", "status": "open",
+      "title": "Prototype security controls are not production security assurance",
+      "claim_at_risk": "AEAN can safely hold customer, vendor, identity and payment records",
+      "evidence": ["docs/dataroom/security-model.md", "docs/CAPABILITY_REGISTER.md", "docs/25_AEAN_MANDATE_AUDIT.md"],
+      "required_proof": ["secret vault", "threat-model validation", "dependency and code scanning", "penetration test", "incident drill"],
+      "owner": "security", "blocks": ["production_sensitive_data", "payments", "external_deployment"]
+    },
+    {
+      "id": "AR-014", "lens": "security", "severity": "high", "status": "mitigated",
+      "title": "Untrusted outside content can attempt prompt or tool injection",
+      "claim_at_risk": "Research content is safe because it was retrieved from a public source",
+      "evidence": ["docs/dataroom/security-model.md", "ops/controls.py", "docs/PUBLIC_RESEARCH.md"],
+      "required_proof": ["held-out injection suite", "tool-call isolation", "no downloaded-code execution", "continuous regression"],
+      "owner": "security_research", "blocks": ["unreviewed_external_execution"]
+    },
+    {
+      "id": "AR-015", "lens": "economic", "severity": "high", "status": "open",
+      "title": "Human review is treated as available but its capacity and cost are unmeasured",
+      "claim_at_risk": "Operator review makes the service scalable and safe",
+      "evidence": ["docs/27_SOFTWARE_SELECTION_PILOT.md", "docs/PAIRED_REVIEW_MEASUREMENTS.md", "docs/dataroom/limitations.md"],
+      "required_proof": ["review minutes per case", "queue latency", "error rate by workload", "costed escalation capacity"],
+      "owner": "operations", "blocks": ["service_margin_claim", "high_volume_operation"]
+    },
+    {
+      "id": "AR-016", "lens": "economic", "severity": "high", "status": "open",
+      "title": "Delayed cancellations, complaints and delivery costs can reverse an apparent win",
+      "claim_at_risk": "Initial acceptance or booking is customer benefit",
+      "evidence": ["docs/27_SOFTWARE_SELECTION_PILOT.md", "docs/ENTREPRENEUR_FIELD_TRIAL.md"],
+      "required_proof": ["14-day and 30-day follow-up", "cancellation and complaint ledger", "full delivery cost", "cohort retention"],
+      "owner": "venture_operations", "blocks": ["customer_benefit_claim", "repeatable_margin_claim"]
+    },
+    {
+      "id": "AR-017", "lens": "technical", "severity": "high", "status": "open",
+      "title": "Backups, restore, disaster recovery and migration are not production-qualified",
+      "claim_at_risk": "Enterprise OS records can survive operational failure",
+      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/MEGAPLAN.md"],
+      "required_proof": ["encrypted backup", "restore drill", "RPO and RTO", "schema migration rollback"],
+      "owner": "reliability", "blocks": ["production_system_of_record"]
+    },
+    {
+      "id": "AR-018", "lens": "commercial", "severity": "high", "status": "open",
+      "title": "Vendor agreements and resale rights are absent",
+      "claim_at_risk": "A catalog listing permits AEAN to sell or onboard the software",
+      "evidence": ["docs/26_SOFTWARE_SELECTION_V1.md", "docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md"],
+      "required_proof": ["executed vendor agreement", "product-specific rights", "support and refund allocation", "termination handling"],
+      "owner": "vendor_management", "blocks": ["resale", "vendor_onboarding", "guided_provisioning"]
+    },
+    {
+      "id": "AR-019", "lens": "security", "severity": "medium", "status": "open",
+      "title": "Receipt-derived reputation can be gamed or misread at low volume",
+      "claim_at_risk": "Connector or package counters establish trustworthiness",
+      "evidence": ["docs/31_PACKAGE_REPUTATION_V1.md", "ops/package_reputation.py"],
+      "required_proof": ["identity-resistant receipts", "source-dependence controls", "minimum volume", "fraud and collusion tests"],
+      "owner": "marketplace_trust", "blocks": ["reputation_based_autonomy"]
+    },
+    {
+      "id": "AR-020", "lens": "commercial", "severity": "medium", "status": "open",
+      "title": "Marketplace cold start has no validated supply or demand acquisition loop",
+      "claim_at_risk": "A universal catalog can grow into a defensible network",
+      "evidence": ["docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md", "docs/MEGAPLAN.md"],
+      "required_proof": ["one narrow supply source", "one repeatable buyer channel", "measured match rate", "vendor and buyer retention"],
+      "owner": "marketplace_strategy", "blocks": ["network_effect_claim", "catalog_expansion"]
+    }
+  ],
+  "deliverable_coverage": {
+    "D01": ["AR-002"],
+    "D02": ["AR-011", "AR-012", "AR-020"],
+    "D03": ["AR-001", "AR-011", "AR-020"],
+    "D04": ["AR-001", "AR-002", "AR-009", "AR-016"],
+    "D05": ["AR-005", "AR-010", "AR-012"],
+    "D06": ["AR-005", "AR-006", "AR-007", "AR-015", "AR-017"],
+    "D07": ["AR-003", "AR-005", "AR-006", "AR-008", "AR-018", "AR-019"],
+    "D08": ["AR-001", "AR-007", "AR-011", "AR-015", "AR-016"],
+    "D09": ["AR-002", "AR-009", "AR-010"],
+    "D10": ["AR-010", "AR-014", "AR-016"],
+    "D11": ["AR-003", "AR-004", "AR-006", "AR-007", "AR-013", "AR-014", "AR-019"],
+    "D12": ["AR-008", "AR-017", "AR-020"],
+    "D13": ["AR-001", "AR-003", "AR-006", "AR-008", "AR-013"],
+    "D14": ["AR-001", "AR-002", "AR-003", "AR-004", "AR-005", "AR-006", "AR-007", "AR-008", "AR-009", "AR-010", "AR-011", "AR-012", "AR-013", "AR-014", "AR-015", "AR-016", "AR-017", "AR-018", "AR-019", "AR-020"],
+    "D15": ["AR-001", "AR-002", "AR-003", "AR-004", "AR-009", "AR-011"]
+  },
+  "decision": {
+    "program_status": "continue_bounded_research",
+    "scale_gate": "fail",
+    "commercial_stage_ceiling": "research_pilot",
+    "autonomy_ceiling": "level_1_decision_advisor",
+    "external_independent_review_completed": false,
+    "reason": "Critical customer-outcome, transfer, payment-authority and qualified-compliance evidence is absent."
+  }
+}

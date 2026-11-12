@@ -14,21 +14,21 @@ experimental artifacts.
 
 | Deliverable | Current evidence | Status | Missing proof or artifact |
 |---|---|---|---|
-| D01 Vision and mission | `docs/21_UNIVERSAL_AEAN_DESIGN.md`, `docs/22_ONE_SPINE_FOUR_FACES.md` `[REPO]` | partial | one mandate-versioned statement explicitly defining the five independently governable systems and non-goals |
+| D01 Vision and mission | mandate-versioned five-system mission, authority boundaries, non-goals, objectives and success criteria in `docs/33_AEAN_VISION_MISSION_V1.md` `[REPO]` | specified | achievement of the vision remains conditional on real evidence; definition is not implementation |
 | D02 Market opportunity research | current first-party comparison of seven marketplace/procurement categories and five competing entry markets in `docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md` `[REPO]` | partial | consenting-customer pain, willingness-to-pay, acquisition and delivery-economics evidence |
 | D03 Business strategy | `MEGAPLAN`, venture positioning and fixed-fee service hypotheses `[REPO]` | partial | evidence-based entry-market selection, acquisition economics and real customer response |
-| D04 Entrepreneurial intelligence specification | `ENTREPRENEURIAL_CAPABILITIES.md`, capability register `[REPO]` | partial | mandate-aligned task taxonomy, transfer tests and external human baseline |
-| D05 Cognitive architecture | `EVIDENCE_DRIVEN_SYSTEM_DESIGN.md`, AWI docs and executable modules `[REPO]` | partial | unified as-built interface specification; real-domain world-model calibration |
-| D06 Enterprise OS | kernel, approvals, cockpit, tasks and provider guards `[MEASURED]` | partial | finance/legal/procurement/vendor workflows and multi-organization qualification |
+| D04 Entrepreneurial intelligence specification | `entrepreneurial-qualification-v1` defines all 20 mandate domains, decision units, functions, transfer axes, evidence tiers, mandated baselines, metrics and promotion/demotion rules; executable verifier prevents software/synthetic coverage becoming a real-ability claim `[MEASURED]` | specified; real ability unqualified | prospective real outcomes, completed human baselines and independent transfer replication; current count is zero for all three |
+| D05 Cognitive architecture | `cognitive-architecture-v1` reconciles nine as-built responsibilities, ten typed target interfaces, the evidence/decision/outcome flow, independent kernel boundary and seven explicit integration gaps; executable verifier checks paths and authority invariants `[MEASURED]` | specified; integration partial | universal adapters, canonical hypothesis bridge, atomic ownership across stores, external review and real-domain world-model/forecast calibration |
+| D06 Enterprise OS | `enterprise-os-v1` maps all 13 mandate business functions to existing modules, defines eight fail-closed tool classes, a shared lifecycle/failure projection and independent governance invariants; executable verifier checks real paths and rejects self-approval, unauthorized spending and unsafe retry `[MEASURED]` | specified; integration and production qualification incomplete | read-only lifecycle projection, production IAM/tenant isolation/backup/DR, qualified double-entry/provider reconciliation, legal/provider approvals, support capacity and a consenting-customer outcome |
 | D07 Marketplace architecture | package, quote, work-order, connector, settlement and outcome-order contracts `[MEASURED]` | partial | product/offer/vendor commerce model, requirements intake, comparison, entitlement and subscription boundaries |
-| D08 Economic and financial model | offer stress tests, budgets and simulated economics `[REPO]` | incomplete | reconciled real service costs, acquisition cost, contribution margin, cash conversion and scenarios |
+| D08 Economic and financial model | `economic-model-v1` separately models acquisition cash/time, service workload, refunds, fees, contribution, cash timing, capacity, cold start, bypass, disintermediation and competition across base/adverse/scale scenarios; receipt is replayable `[MEASURED]` | partial | all 32 material inputs remain assumptions with 0 evidentiary coverage; real service costs, paid behavior, provider facts, tax treatment and delayed outcomes |
 | D09 AI research and training strategy | canonical verdict, AWI experiments and eval track `[MEASURED]` | partial | prospective entrepreneurial dataset and baseline comparison across unfamiliar real tasks |
 | D10 Continuous improvement framework | frozen protocols, regression gates, rollback rules `[MEASURED]` | partial | deployed-candidate monitoring and independent replication on real outcomes |
-| D11 Security, governance and compliance | kernel permissions, evidence versions, consent/deletion, security-model docs `[MEASURED]` | partial | current authoritative Kenya/international legal assessment, threat model validation and production secrets/DR controls |
-| D12 Phased roadmap | `MEGAPLAN`, gate rules and status board `[REPO]` | partial | reconcile the founder-beta roadmap with the mandate's Phase 0–8 marketplace program, costs and exit criteria |
+| D11 Security, governance and compliance | kernel controls plus current Kenya business/tax/privacy/consumer/outreach/payment source map and `commercial-readiness-v1` staged documentation gates in `docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md` `[REPO]+[MEASURED]` | partial | qualified legal/tax opinions for AEAN's actual facts, provider approvals, threat-model validation and production secrets/DR controls |
+| D12 Phased roadmap | executable `mandate-roadmap-v1` reconciles Phases 0–8 with dependencies, deliverables, resources, unvalidated cost bands, milestones and entry/exit/stop rules `[MEASURED]` | specified; no phase qualified | replace planning cost bands with approved quotes/staffing facts and satisfy Phase 0 evidence before progression |
 | D13 Minimum viable implementation | modular monolith, cockpit and audited outcome-order workflow `[MEASURED]` | partial | first-business software-selection workflow and a consenting-customer outcome |
-| D14 Independent adversarial review | adversarial modules and limitations docs `[REPO]` | incomplete | one mandate-wide review covering scientific, technical, commercial, economic, legal and security failure modes |
-| D15 Final research decision record | architecture decision records exist for bounded experiments `[MEASURED]` | incomplete | program-wide supported/plausible/rejected/unresolved decision record after the missing research and pilot |
+| D14 Independent adversarial review | `docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md` + executable six-lens/D01–D15 gate in `audit/mandate_adversarial_findings_v1.json` and `scripts/mandate_adversarial_audit.py` `[MEASURED]` | partial | review is internal, not organizationally independent; all critical/high findings need required proof and external review |
+| D15 Final research decision record | program-wide supported/plausible/rejected/unresolved conclusions, experiments, priorities and stop rules in `docs/34_PROGRAM_DECISION_RECORD_V1.md` `[REPO]` | partial | must be revised after the real pilot, qualified compliance work and external adversarial review |
 
 ## Verified reusable foundations
 
@@ -46,23 +46,26 @@ experimental artifacts.
 
 1. Real consent and customer outcomes remain absent. No architecture document can
    substitute for that evidence.
-2. The stated first business—software selection and guided onboarding—lacks a
-   dedicated requirements-to-comparison workflow.
-3. Products, offers, vendors and payment recipients are not yet represented in
-   one minimal software-commerce contract.
+2. The preliminary economic model has zero observed, measured or contractual
+   coverage across its 32 material inputs; favorable base arithmetic is not
+   commercial evidence.
+3. Qualified legal/tax review, provider approvals, customer terms and payment
+   authority remain absent.
 4. Marketplace structure now has a current public-source comparison, but the
    legal research remains insufficient and the inferred market gap has no
    consenting-customer demand evidence.
-5. D01–D15 are not yet a coherent, versioned research package.
+5. The internal adversarial review is not independent and 16 critical/high
+   findings remain open.
 
-## Selected bounded implementation
+## Selected bounded implementation result
 
-Implement `software-selection-v1`: customer requirements and consent →
+`software-selection-v1` now implements customer requirements and consent →
 independently reviewed product and offer evidence → deterministic comparison →
 abstain or human-reviewed recommendation. It must execute no purchase,
 provisioning, payment or communication. This is the smallest slice that advances
 the stated first business while exercising evidence, marketplace and governance
-layers together.
+layers together. Its synthetic qualification does not satisfy the still-missing
+consenting-customer outcome.
 
 After synthetic qualification, the next evidence gate is one consenting customer
 using the workflow on a real software-selection problem, with manual purchasing

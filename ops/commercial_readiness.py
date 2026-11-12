@@ -1,0 +1,295 @@
+"""Evidence-bound commercial-readiness gates for AEAN.
+
+This contract checks whether required reviews and procedures are documented and
+current.  It never determines legal compliance, grants authority, or authorizes
+payments.  All evidence must already be committed through the independent
+kernel report-verification path.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import sqlite3
+import time
+import uuid
+from typing import Any, Mapping
+
+from .evidence_guard import report_snapshot
+from .kernel import PermissionDenied
+
+
+CONTRACT = "commercial-readiness-v1"
+DETERMINATIONS = {"present", "not_applicable", "unresolved", "rejected"}
+EVIDENCE_KINDS = {
+    "authoritative_source", "professional_review", "provider_approval",
+    "internal_procedure", "executed_agreement", "test_receipt",
+}
+
+RESEARCH_CONTROLS = (
+    ("consent_and_withdrawal", False),
+    ("data_role_and_odpc_assessment", False),
+    ("privacy_notice", False),
+    ("deletion_and_correction_procedure", False),
+    ("direct_marketing_assessment", True),
+    ("incident_and_complaint_route", False),
+    ("no_commerce_execution_boundary", False),
+)
+PAID_CONTROLS = RESEARCH_CONTROLS + (
+    ("business_registration_review", False),
+    ("tax_vat_etims_review", False),
+    ("customer_terms_and_cancellation", False),
+    ("invoice_and_financial_journal", False),
+    ("merchant_provider_approval", False),
+    ("provider_hosted_payment_data", False),
+    ("cross_border_eligibility_procedure", True),
+    ("contribution_margin_review", False),
+)
+MARKETPLACE_CONTROLS = PAID_CONTROLS + (
+    ("vendor_distribution_agreements", False),
+    ("marketplace_payment_provider_approval", False),
+    ("payment_legal_classification", False),
+    ("seller_kyb_sanctions_fraud", False),
+    ("double_entry_reconciliation_reserves", False),
+    ("entitlement_fulfillment_revocation", False),
+    ("marketplace_terms_and_liability", False),
+    ("settlement_refund_dispute_recovery", False),
+    ("cross_border_data_transfer_review", False),
+    ("independent_security_legal_review", False),
+)
+STAGES = {
+    "research_pilot": RESEARCH_CONTROLS,
+    "paid_advisory": PAID_CONTROLS,
+    "marketplace_commerce": MARKETPLACE_CONTROLS,
+}
+KNOWN_CONTROLS = {name for controls in STAGES.values() for name, _ in controls}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS commercial_readiness_records(
+  record_id TEXT PRIMARY KEY,
+  venture_id INTEGER NOT NULL,
+  control_name TEXT NOT NULL,
+  determination TEXT NOT NULL,
+  jurisdiction TEXT NOT NULL,
+  evidence_kind TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  report_id INTEGER NOT NULL,
+  report_snapshot_json TEXT NOT NULL,
+  reviewed_by TEXT NOT NULL,
+  reviewed_at REAL NOT NULL,
+  expires_at REAL,
+  notes TEXT NOT NULL,
+  supersedes TEXT,
+  lifecycle_status TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  UNIQUE(venture_id,idempotency_key));
+CREATE UNIQUE INDEX IF NOT EXISTS commercial_readiness_one_active
+  ON commercial_readiness_records(venture_id,control_name)
+  WHERE lifecycle_status='active';
+"""
+
+
+def _canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False, allow_nan=False)
+
+
+def _hash(value: Any) -> str:
+    return hashlib.sha256(_canonical(value).encode()).hexdigest()
+
+
+class CommercialReadinessService:
+    def __init__(self, operator):
+        self.op = operator
+        self.op.db.execute("PRAGMA busy_timeout=5000")
+        self.op.db.executescript(SCHEMA)
+        self.op.db.commit()
+
+    def _venture(self, venture_id: int) -> None:
+        row = self.op.db.execute(
+            "SELECT status FROM ventures WHERE id=?", (venture_id,)).fetchone()
+        if not row or row["status"] != "active":
+            raise PermissionDenied("venture is missing or inactive")
+
+    def _binding(self, venture_id: int, report_id: int, source_id: str) -> dict:
+        try:
+            snapshot = report_snapshot(self.op, report_id, venture_id)
+        except PermissionError as exc:
+            raise PermissionDenied(
+                "current independently reviewed report required") from exc
+        artifact_ids = snapshot["artifact_ids"]
+        if not artifact_ids:
+            raise PermissionDenied("readiness report has no source artifact")
+        placeholders = ",".join("?" for _ in artifact_ids)
+        row = self.op.db.execute(
+            "SELECT 1 FROM artifacts WHERE venture_id=? AND source_id=? "
+            f"AND id IN ({placeholders})",
+            [venture_id, source_id, *artifact_ids]).fetchone()
+        if not row:
+            raise PermissionDenied("source is absent from the reviewed report")
+        return snapshot
+
+    def record_control(self, venture_id: int, record: Mapping[str, Any], *,
+                       idempotency_key: str,
+                       actor: str = "operator") -> dict:
+        self._venture(venture_id)
+        self.op.require(venture_id, "compliance:record", 1, actor)
+        control = record.get("control_name")
+        determination = record.get("determination")
+        evidence_kind = record.get("evidence_kind")
+        if control not in KNOWN_CONTROLS:
+            raise ValueError("unknown commercial-readiness control")
+        if determination not in DETERMINATIONS:
+            raise ValueError("invalid determination")
+        if evidence_kind not in EVIDENCE_KINDS:
+            raise ValueError("invalid evidence kind")
+        for name in ("jurisdiction", "source_id", "reviewed_by", "notes"):
+            if not isinstance(record.get(name), str) or not record[name].strip():
+                raise ValueError(f"{name} is required")
+        reviewed_at = record.get("reviewed_at")
+        expires_at = record.get("expires_at")
+        for value, label in ((reviewed_at, "reviewed_at"),
+                             (expires_at, "expires_at")):
+            if value is not None and (isinstance(value, bool) or
+                    not isinstance(value, (int, float)) or
+                    not math.isfinite(value)):
+                raise ValueError(f"{label} must be a finite timestamp")
+        if reviewed_at is None:
+            raise ValueError("reviewed_at is required")
+        if reviewed_at > time.time() + 1:
+            raise ValueError("reviewed_at cannot be in the future")
+        if expires_at is not None and expires_at <= reviewed_at:
+            raise ValueError("expires_at must be later than reviewed_at")
+        report_id = record.get("report_id")
+        if isinstance(report_id, bool) or not isinstance(report_id, int):
+            raise ValueError("report_id must be an integer")
+        binding = self._binding(venture_id, report_id, record["source_id"])
+        supersedes = record.get("supersedes")
+        payload = {
+            "control_name": control, "determination": determination,
+            "jurisdiction": record["jurisdiction"],
+            "evidence_kind": evidence_kind, "source_id": record["source_id"],
+            "report_id": report_id, "reviewed_by": record["reviewed_by"],
+            "reviewed_at": float(reviewed_at), "expires_at": expires_at,
+            "notes": record["notes"], "supersedes": supersedes,
+        }
+        payload_hash = _hash(payload)
+        existing = self.op.db.execute(
+            "SELECT * FROM commercial_readiness_records WHERE venture_id=? "
+            "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
+        if existing:
+            if existing["payload_hash"] != payload_hash:
+                raise ValueError("readiness idempotency key reused")
+            return {"record_id": existing["record_id"],
+                    "control_name": existing["control_name"],
+                    "determination": existing["determination"],
+                    "replayed": True}
+        old = None
+        if supersedes:
+            old = self.op.db.execute(
+                "SELECT * FROM commercial_readiness_records WHERE record_id=? "
+                "AND venture_id=?", (supersedes, venture_id)).fetchone()
+            if not old or old["lifecycle_status"] != "active":
+                raise ValueError("superseded readiness record is missing or inactive")
+            if old["control_name"] != control:
+                raise PermissionDenied("correction changes readiness control")
+        elif self.op.db.execute(
+                "SELECT 1 FROM commercial_readiness_records WHERE venture_id=? "
+                "AND control_name=? AND lifecycle_status='active'",
+                (venture_id, control)).fetchone():
+            raise ValueError("active control exists; record an explicit correction")
+        record_id = "cr-" + uuid.uuid4().hex[:16]
+        try:
+            with self.op._tx("commercial_readiness_recorded",
+                             "commercial_readiness", None, actor,
+                             record_id=record_id, control_name=control,
+                             determination=determination):
+                if old:
+                    self.op.db.execute(
+                        "UPDATE commercial_readiness_records SET "
+                        "lifecycle_status='superseded' WHERE record_id=?",
+                        (supersedes,))
+                self.op.db.execute(
+                    "INSERT INTO commercial_readiness_records VALUES("
+                    "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (record_id, venture_id, control, determination,
+                     record["jurisdiction"], evidence_kind, record["source_id"],
+                     report_id, _canonical(binding), record["reviewed_by"],
+                     float(reviewed_at), expires_at, record["notes"], supersedes,
+                     "active", idempotency_key, payload_hash, time.time()))
+        except sqlite3.IntegrityError:
+            existing = self.op.db.execute(
+                "SELECT * FROM commercial_readiness_records WHERE venture_id=? "
+                "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
+            if existing and existing["payload_hash"] == payload_hash:
+                return {"record_id": existing["record_id"],
+                        "control_name": existing["control_name"],
+                        "determination": existing["determination"],
+                        "replayed": True}
+            raise
+        return {"record_id": record_id, "control_name": control,
+                "determination": determination, "replayed": False}
+
+    def assess(self, venture_id: int, stage: str, *,
+               actor: str = "operator", as_of: float | None = None) -> dict:
+        self._venture(venture_id)
+        self.op.require(venture_id, "compliance:assess", 1, actor)
+        if stage not in STAGES:
+            raise ValueError("unknown commercial stage")
+        now = time.time() if as_of is None else as_of
+        if isinstance(now, bool) or not isinstance(now, (int, float)) or \
+                not math.isfinite(now):
+            raise ValueError("as_of must be a finite timestamp")
+        checks = []
+        for control, allow_na in STAGES[stage]:
+            row = self.op.db.execute(
+                "SELECT * FROM commercial_readiness_records WHERE venture_id=? "
+                "AND control_name=? AND lifecycle_status='active'",
+                (venture_id, control)).fetchone()
+            failures = []
+            if row is None:
+                determination = "missing"
+                failures.append("missing_record")
+                record_id = None
+            else:
+                determination = row["determination"]
+                record_id = row["record_id"]
+                if row["expires_at"] is not None and row["expires_at"] <= now:
+                    failures.append("review_expired")
+                try:
+                    current = self._binding(
+                        venture_id, row["report_id"], row["source_id"])
+                    if _canonical(current) != row["report_snapshot_json"]:
+                        failures.append("evidence_snapshot_changed")
+                except PermissionDenied:
+                    failures.append("reviewed_evidence_unavailable")
+                if determination == "present":
+                    pass
+                elif determination == "not_applicable" and allow_na:
+                    pass
+                elif determination == "not_applicable":
+                    failures.append("not_applicable_not_allowed")
+                else:
+                    failures.append(f"determination_{determination}")
+            checks.append({
+                "control_name": control, "record_id": record_id,
+                "determination": determination,
+                "allow_not_applicable": allow_na,
+                "satisfied": not failures, "failures": sorted(failures),
+            })
+        blockers = [row for row in checks if not row["satisfied"]]
+        snapshot = [(row["control_name"], row["record_id"],
+                     row["determination"], row["failures"]) for row in checks]
+        return {
+            "contract": CONTRACT, "venture_id": venture_id, "stage": stage,
+            "status": ("ready_for_human_review" if not blockers else "blocked"),
+            "checks": checks, "blocker_count": len(blockers),
+            "control_snapshot_hash": _hash(snapshot),
+            "event_chain_valid": self.op.verify_event_chain()["ok"],
+            "readiness_only": True,
+            "authority_granted": False,
+            "payment_authorized": False,
+        }

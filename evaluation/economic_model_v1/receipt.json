@@ -1,0 +1,2492 @@
+{
+  "authority_granted": false,
+  "commercially_verified_offer_count": 0,
+  "input_sha256": "a6905fa776a2bbc74ea61eda0327249a639a2b0b43e73920b06ce4aa725ac0e8",
+  "new_spending": "0.00",
+  "offers": [
+    {
+      "all_scenarios_economically_positive": false,
+      "commercially_verified": false,
+      "name": "Free basic comparison",
+      "offer_decision": "not_commercially_verified",
+      "offer_id": "free-basic-comparison",
+      "scenarios": [
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "16.67",
+            "booked_revenue": "0.00",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "698.08",
+              "lag_months": 1,
+              "minimum_cash": "698.08",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "949.68",
+                  "month": 1,
+                  "outflows": "50.32"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "899.36",
+                  "month": 2,
+                  "outflows": "50.32"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "849.04",
+                  "month": 3,
+                  "outflows": "50.32"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "798.72",
+                  "month": 4,
+                  "outflows": "50.32"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "748.40",
+                  "month": 5,
+                  "outflows": "50.32"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "698.08",
+                  "month": 6,
+                  "outflows": "50.32"
+                }
+              ]
+            },
+            "chargeback_exposure": "0.00",
+            "contribution_after_fixed": "-50.32",
+            "contribution_before_fixed": "-50.32",
+            "contribution_margin": null,
+            "effective_orders_per_month": "6.156000",
+            "effective_price_per_order": "0.00",
+            "fixed_cost": "0.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": null,
+            "gross_profit": "-33.65",
+            "ltv_before_cac_and_fixed": "-16.35",
+            "ltv_cac_ratio": "-9.808863",
+            "operational_minutes_per_order": "50.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "1.85",
+            "recognized_revenue": "0.00",
+            "refund_exposure": "0.00",
+            "service_labor_cost": "25.65",
+            "service_labor_minutes": "307.800000",
+            "tax_reserve": "0.00",
+            "total_operator_minutes": "507.800000",
+            "variable_nonlabor_cost": "6.16"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "base",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "33.33",
+            "booked_revenue": "0.00",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "37.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "685.73",
+              "lag_months": 2,
+              "minimum_cash": "685.73",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "947.62",
+                  "month": 1,
+                  "outflows": "52.38"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "895.24",
+                  "month": 2,
+                  "outflows": "52.38"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "842.86",
+                  "month": 3,
+                  "outflows": "52.38"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "790.49",
+                  "month": 4,
+                  "outflows": "52.38"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "738.11",
+                  "month": 5,
+                  "outflows": "52.38"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "685.73",
+                  "month": 6,
+                  "outflows": "52.38"
+                }
+              ]
+            },
+            "chargeback_exposure": "0.00",
+            "contribution_after_fixed": "-52.38",
+            "contribution_before_fixed": "-52.38",
+            "contribution_margin": null,
+            "effective_orders_per_month": "2.390625",
+            "effective_price_per_order": "0.00",
+            "fixed_cost": "0.00",
+            "fully_loaded_cac_per_customer": "3.33",
+            "gross_margin": null,
+            "gross_profit": "-19.05",
+            "ltv_before_cac_and_fixed": "-43.82",
+            "ltv_cac_ratio": "-13.146013",
+            "operational_minutes_per_order": "80.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "0.72",
+            "recognized_revenue": "0.00",
+            "refund_exposure": "0.00",
+            "service_labor_cost": "15.94",
+            "service_labor_minutes": "191.250000",
+            "tax_reserve": "0.00",
+            "total_operator_minutes": "591.250000",
+            "variable_nonlabor_cost": "2.39"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "adverse",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "83.33",
+            "booked_revenue": "0.00",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": 3,
+              "ending_cash": "-1109.58",
+              "lag_months": 1,
+              "minimum_cash": "-1109.58",
+              "survives_horizon": false,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "648.40",
+                  "month": 1,
+                  "outflows": "351.60"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "296.81",
+                  "month": 2,
+                  "outflows": "351.60"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "-54.79",
+                  "month": 3,
+                  "outflows": "351.60"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "-406.39",
+                  "month": 4,
+                  "outflows": "351.60"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "-757.99",
+                  "month": 5,
+                  "outflows": "351.60"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "-1109.58",
+                  "month": 6,
+                  "outflows": "351.60"
+                }
+              ]
+            },
+            "chargeback_exposure": "0.00",
+            "contribution_after_fixed": "-351.60",
+            "contribution_before_fixed": "-251.60",
+            "contribution_margin": null,
+            "effective_orders_per_month": "30.780000",
+            "effective_price_per_order": "0.00",
+            "fixed_cost": "100.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": null,
+            "gross_profit": "-168.26",
+            "ltv_before_cac_and_fixed": "-16.35",
+            "ltv_cac_ratio": "-9.808863",
+            "operational_minutes_per_order": "50.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "9.23",
+            "recognized_revenue": "0.00",
+            "refund_exposure": "0.00",
+            "service_labor_cost": "128.25",
+            "service_labor_minutes": "1539.000000",
+            "tax_reserve": "0.00",
+            "total_operator_minutes": "2539.000000",
+            "variable_nonlabor_cost": "30.78"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "scale-50-orders",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "all_scenarios_economically_positive": false,
+      "commercially_verified": false,
+      "name": "$29 personalized software research test price",
+      "offer_decision": "not_commercially_verified",
+      "offer_id": "personalized-research-29",
+      "scenarios": [
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "sensitivity_positive_but_unverified",
+          "economically_positive": true,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "16.67",
+            "booked_revenue": "178.52",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "1066.06",
+              "lag_months": 1,
+              "minimum_cash": "878.60",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "878.60",
+                  "month": 1,
+                  "outflows": "121.40"
+                },
+                {
+                  "collections": "158.89",
+                  "ending_cash": "916.10",
+                  "month": 2,
+                  "outflows": "121.40"
+                },
+                {
+                  "collections": "158.89",
+                  "ending_cash": "953.59",
+                  "month": 3,
+                  "outflows": "121.40"
+                },
+                {
+                  "collections": "158.89",
+                  "ending_cash": "991.08",
+                  "month": 4,
+                  "outflows": "121.40"
+                },
+                {
+                  "collections": "158.89",
+                  "ending_cash": "1028.57",
+                  "month": 5,
+                  "outflows": "121.40"
+                },
+                {
+                  "collections": "158.89",
+                  "ending_cash": "1066.06",
+                  "month": 6,
+                  "outflows": "121.40"
+                }
+              ]
+            },
+            "chargeback_exposure": "1.79",
+            "contribution_after_fixed": "37.49",
+            "contribution_before_fixed": "37.49",
+            "contribution_margin": "0.235959",
+            "effective_orders_per_month": "6.156000",
+            "effective_price_per_order": "29.00",
+            "fixed_cost": "0.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": "0.490856",
+            "gross_profit": "77.99",
+            "ltv_before_cac_and_fixed": "12.18",
+            "ltv_cac_ratio": "7.308137",
+            "operational_minutes_per_order": "120.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "7.02",
+            "recognized_revenue": "158.89",
+            "refund_exposure": "17.85",
+            "service_labor_cost": "61.56",
+            "service_labor_minutes": "738.720000",
+            "tax_reserve": "23.83",
+            "total_operator_minutes": "938.720000",
+            "variable_nonlabor_cost": "12.31"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "base",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "33.33",
+            "booked_revenue": "58.93",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "37.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "658.36",
+              "lag_months": 2,
+              "minimum_cash": "658.36",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "912.81",
+                  "month": 1,
+                  "outflows": "87.19"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "825.62",
+                  "month": 2,
+                  "outflows": "87.19"
+                },
+                {
+                  "collections": "45.38",
+                  "ending_cash": "783.80",
+                  "month": 3,
+                  "outflows": "87.19"
+                },
+                {
+                  "collections": "45.38",
+                  "ending_cash": "741.99",
+                  "month": 4,
+                  "outflows": "87.19"
+                },
+                {
+                  "collections": "45.38",
+                  "ending_cash": "700.17",
+                  "month": 5,
+                  "outflows": "87.19"
+                },
+                {
+                  "collections": "45.38",
+                  "ending_cash": "658.36",
+                  "month": 6,
+                  "outflows": "87.19"
+                }
+              ]
+            },
+            "chargeback_exposure": "1.77",
+            "contribution_after_fixed": "-41.82",
+            "contribution_before_fixed": "-41.82",
+            "contribution_margin": "-0.921548",
+            "effective_orders_per_month": "2.390625",
+            "effective_price_per_order": "24.65",
+            "fixed_cost": "0.00",
+            "fully_loaded_cac_per_customer": "3.33",
+            "gross_margin": "-0.036934",
+            "gross_profit": "-1.68",
+            "ltv_before_cac_and_fixed": "-34.98",
+            "ltv_cac_ratio": "-10.494868",
+            "operational_minutes_per_order": "200.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "2.43",
+            "recognized_revenue": "45.38",
+            "refund_exposure": "11.79",
+            "service_labor_cost": "39.84",
+            "service_labor_minutes": "478.125000",
+            "tax_reserve": "6.81",
+            "total_operator_minutes": "878.125000",
+            "variable_nonlabor_cost": "4.78"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "adverse",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "sensitivity_positive_but_unverified",
+          "economically_positive": true,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "83.33",
+            "booked_revenue": "892.62",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "730.29",
+              "lag_months": 1,
+              "minimum_cash": "293.02",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "293.02",
+                  "month": 1,
+                  "outflows": "706.98"
+                },
+                {
+                  "collections": "794.43",
+                  "ending_cash": "380.48",
+                  "month": 2,
+                  "outflows": "706.98"
+                },
+                {
+                  "collections": "794.43",
+                  "ending_cash": "467.93",
+                  "month": 3,
+                  "outflows": "706.98"
+                },
+                {
+                  "collections": "794.43",
+                  "ending_cash": "555.38",
+                  "month": 4,
+                  "outflows": "706.98"
+                },
+                {
+                  "collections": "794.43",
+                  "ending_cash": "642.84",
+                  "month": 5,
+                  "outflows": "706.98"
+                },
+                {
+                  "collections": "794.43",
+                  "ending_cash": "730.29",
+                  "month": 6,
+                  "outflows": "706.98"
+                }
+              ]
+            },
+            "chargeback_exposure": "8.93",
+            "contribution_after_fixed": "87.45",
+            "contribution_before_fixed": "187.45",
+            "contribution_margin": "0.110083",
+            "effective_orders_per_month": "30.780000",
+            "effective_price_per_order": "29.00",
+            "fixed_cost": "100.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": "0.490856",
+            "gross_profit": "389.95",
+            "ltv_before_cac_and_fixed": "12.18",
+            "ltv_cac_ratio": "7.308137",
+            "operational_minutes_per_order": "120.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "35.12",
+            "recognized_revenue": "794.43",
+            "refund_exposure": "89.26",
+            "service_labor_cost": "307.80",
+            "service_labor_minutes": "3693.600000",
+            "tax_reserve": "119.16",
+            "total_operator_minutes": "4693.600000",
+            "variable_nonlabor_cost": "61.56"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "scale-50-orders",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-distribution-rights",
+              "status": "not_applicable"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "all_scenarios_economically_positive": false,
+      "commercially_verified": false,
+      "name": "$79 guided onboarding test price",
+      "offer_decision": "not_commercially_verified",
+      "offer_id": "guided-onboarding-79",
+      "scenarios": [
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "sensitivity_positive_but_unverified",
+          "economically_positive": true,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "16.67",
+            "booked_revenue": "486.32",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "1547.81",
+              "lag_months": 1,
+              "minimum_cash": "730.61",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "730.61",
+                  "month": 1,
+                  "outflows": "269.39"
+                },
+                {
+                  "collections": "432.83",
+                  "ending_cash": "894.05",
+                  "month": 2,
+                  "outflows": "269.39"
+                },
+                {
+                  "collections": "432.83",
+                  "ending_cash": "1057.49",
+                  "month": 3,
+                  "outflows": "269.39"
+                },
+                {
+                  "collections": "432.83",
+                  "ending_cash": "1220.93",
+                  "month": 4,
+                  "outflows": "269.39"
+                },
+                {
+                  "collections": "432.83",
+                  "ending_cash": "1384.37",
+                  "month": 5,
+                  "outflows": "269.39"
+                },
+                {
+                  "collections": "432.83",
+                  "ending_cash": "1547.81",
+                  "month": 6,
+                  "outflows": "269.39"
+                }
+              ]
+            },
+            "chargeback_exposure": "4.86",
+            "contribution_after_fixed": "163.44",
+            "contribution_before_fixed": "183.44",
+            "contribution_margin": "0.377608",
+            "effective_orders_per_month": "6.156000",
+            "effective_price_per_order": "79.00",
+            "fixed_cost": "20.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": "0.612322",
+            "gross_profit": "265.03",
+            "ltv_before_cac_and_fixed": "59.60",
+            "ltv_cac_ratio": "35.758137",
+            "operational_minutes_per_order": "260.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "15.95",
+            "recognized_revenue": "432.83",
+            "refund_exposure": "48.63",
+            "service_labor_cost": "133.38",
+            "service_labor_minutes": "1600.560000",
+            "tax_reserve": "64.92",
+            "total_operator_minutes": "1800.560000",
+            "variable_nonlabor_cost": "18.47"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "base",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval",
+            "software-vendor-onboarding-permission"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-onboarding-permission",
+              "status": "unresolved"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "33.33",
+            "booked_revenue": "160.53",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "37.000000",
+            "cash_projection": {
+              "death_month": null,
+              "ending_cash": "407.00",
+              "lag_months": 2,
+              "minimum_cash": "407.00",
+              "survives_horizon": true,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "818.76",
+                  "month": 1,
+                  "outflows": "181.24"
+                },
+                {
+                  "collections": "0.00",
+                  "ending_cash": "637.52",
+                  "month": 2,
+                  "outflows": "181.24"
+                },
+                {
+                  "collections": "123.61",
+                  "ending_cash": "579.89",
+                  "month": 3,
+                  "outflows": "181.24"
+                },
+                {
+                  "collections": "123.61",
+                  "ending_cash": "522.26",
+                  "month": 4,
+                  "outflows": "181.24"
+                },
+                {
+                  "collections": "123.61",
+                  "ending_cash": "464.63",
+                  "month": 5,
+                  "outflows": "181.24"
+                },
+                {
+                  "collections": "123.61",
+                  "ending_cash": "407.00",
+                  "month": 6,
+                  "outflows": "181.24"
+                }
+              ]
+            },
+            "chargeback_exposure": "4.82",
+            "contribution_after_fixed": "-57.63",
+            "contribution_before_fixed": "-37.63",
+            "contribution_margin": "-0.466238",
+            "effective_orders_per_month": "2.390625",
+            "effective_price_per_order": "67.15",
+            "fixed_cost": "20.00",
+            "fully_loaded_cac_per_customer": "3.33",
+            "gross_margin": "0.115232",
+            "gross_profit": "14.24",
+            "ltv_before_cac_and_fixed": "-31.48",
+            "ltv_cac_ratio": "-9.444618",
+            "operational_minutes_per_order": "450.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "5.37",
+            "recognized_revenue": "123.61",
+            "refund_exposure": "32.11",
+            "service_labor_cost": "89.65",
+            "service_labor_minutes": "1075.781250",
+            "tax_reserve": "18.54",
+            "total_operator_minutes": "1475.781250",
+            "variable_nonlabor_cost": "14.34"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "adverse",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval",
+            "software-vendor-onboarding-permission"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-onboarding-permission",
+              "status": "unresolved"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        },
+        {
+          "authority_granted": false,
+          "commercially_verified": false,
+          "contract": "economic-model-v1",
+          "currency": "USD",
+          "decision": "fails_preliminary_economic_gate",
+          "economically_positive": false,
+          "evidence": {
+            "all_material_inputs_evidentiary": false,
+            "evidentiary_coverage": "0.000000",
+            "evidentiary_input_count": 0,
+            "material_input_count": 32,
+            "provenance": {
+              "acquisition_minutes_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "bypass_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cash_acquisition_cost_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "chargeback_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "cold_start_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "collection_lag_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_price_pressure_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "competition_volume_loss_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "delivery_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "disintermediation_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "fixed_cost_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "forecast_orders_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "horizon_months": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "lifetime_orders_per_customer": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "new_customers_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "opening_cash": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_capacity_minutes_per_month": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "operator_hourly_cost": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_fixed": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "payment_fee_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "price_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "provider_settlement_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "refund_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "regulatory_reserve_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "review_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "rework_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "sales_cycle_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "support_minutes_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tax_reserve_rate": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "tool_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_cost_per_order": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              },
+              "vendor_payment_days": {
+                "as_of": "2026-11-12",
+                "basis": "assumed",
+                "source_id": "d08-planning-assumptions-v1"
+              }
+            },
+            "real_outcome_evidence": false
+          },
+          "metrics": {
+            "acquisition_labor_cost": "83.33",
+            "booked_revenue": "2431.62",
+            "cash_acquisition_cost": "0.00",
+            "cash_conversion_days": "2.000000",
+            "cash_projection": {
+              "death_month": 1,
+              "ending_cash": "3139.04",
+              "lag_months": 1,
+              "minimum_cash": "-446.95",
+              "survives_horizon": false,
+              "trace": [
+                {
+                  "collections": "0.00",
+                  "ending_cash": "-446.95",
+                  "month": 1,
+                  "outflows": "1446.95"
+                },
+                {
+                  "collections": "2164.14",
+                  "ending_cash": "270.25",
+                  "month": 2,
+                  "outflows": "1446.95"
+                },
+                {
+                  "collections": "2164.14",
+                  "ending_cash": "987.45",
+                  "month": 3,
+                  "outflows": "1446.95"
+                },
+                {
+                  "collections": "2164.14",
+                  "ending_cash": "1704.64",
+                  "month": 4,
+                  "outflows": "1446.95"
+                },
+                {
+                  "collections": "2164.14",
+                  "ending_cash": "2421.84",
+                  "month": 5,
+                  "outflows": "1446.95"
+                },
+                {
+                  "collections": "2164.14",
+                  "ending_cash": "3139.04",
+                  "month": 6,
+                  "outflows": "1446.95"
+                }
+              ]
+            },
+            "chargeback_exposure": "24.32",
+            "contribution_after_fixed": "717.20",
+            "contribution_before_fixed": "917.20",
+            "contribution_margin": "0.331400",
+            "effective_orders_per_month": "30.780000",
+            "effective_price_per_order": "79.00",
+            "fixed_cost": "200.00",
+            "fully_loaded_cac_per_customer": "1.67",
+            "gross_margin": "0.612322",
+            "gross_profit": "1325.15",
+            "ltv_before_cac_and_fixed": "59.60",
+            "ltv_cac_ratio": "35.758137",
+            "operational_minutes_per_order": "260.000000",
+            "operator_capacity_minutes": "9600.000000",
+            "operator_capacity_violation": false,
+            "payment_processing_cost": "79.75",
+            "recognized_revenue": "2164.14",
+            "refund_exposure": "243.16",
+            "service_labor_cost": "666.90",
+            "service_labor_minutes": "8002.800000",
+            "tax_reserve": "324.62",
+            "total_operator_minutes": "9002.800000",
+            "variable_nonlabor_cost": "92.34"
+          },
+          "missing_inputs": [],
+          "payment_authorized": false,
+          "regulatory_status": "unresolved",
+          "scenario_id": "scale-50-orders",
+          "status": "calculated",
+          "unresolved_vendor_obligations": [
+            "customer-service-terms",
+            "merchant-provider-approval",
+            "software-vendor-onboarding-permission"
+          ],
+          "vendor_obligations": [
+            {
+              "name": "software-vendor-onboarding-permission",
+              "status": "unresolved"
+            },
+            {
+              "name": "customer-service-terms",
+              "status": "unresolved"
+            },
+            {
+              "name": "merchant-provider-approval",
+              "status": "unresolved"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "payment_authorized": false,
+  "program_decision": "retain_research_pilot",
+  "protocol_id": "economic-model-v1"
+}

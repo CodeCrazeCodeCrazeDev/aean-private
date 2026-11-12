@@ -1,0 +1,141 @@
+"""commercial-readiness-v1 documentation gates and authority boundaries."""
+
+import time
+
+import pytest
+
+from ops.commercial_readiness import (RESEARCH_CONTROLS,
+                                      CommercialReadinessService)
+from ops.kernel import Operator, PermissionDenied
+
+
+def _setup():
+    op = Operator(":memory:")
+    venture_id = op.create_venture("commercial-readiness-fixture")
+    op.register_agent("compliance-researcher", "worker")
+    op.register_agent("compliance-verifier", "verifier")
+    op.grant(venture_id, "compliance:record", 1, "operator")
+    op.grant(venture_id, "compliance:assess", 1, "operator")
+    return op, CommercialReadinessService(op), venture_id
+
+
+def _report(op, venture_id, source_id="compliance-bundle"):
+    artifact = op.store_artifact(
+        venture_id, source_id, content="synthetic reviewed control evidence",
+        excerpt="synthetic reviewed control evidence",
+        observed_at=time.time() - 2, agent_id="compliance-researcher")
+    report = op.submit_report(
+        venture_id, "compliance-researcher",
+        "synthetic reviewed control evidence", "reported_by_source",
+        evidence=[artifact], known_at=time.time() - 1)
+    op.verify_report(report, "compliance-verifier", "supported")
+    op.commit_report(report)
+    return report, source_id
+
+
+def _record(service, venture_id, report_id, source_id, control, *,
+            determination="present", key=None, supersedes=None,
+            reviewed_at=None, expires_at=None):
+    reviewed_at = reviewed_at if reviewed_at is not None else time.time() - 1
+    expires_at = expires_at if expires_at is not None else time.time() + 3600
+    payload = {
+        "control_name": control, "determination": determination,
+        "jurisdiction": "KE", "evidence_kind": "internal_procedure",
+        "source_id": source_id, "report_id": report_id,
+        "reviewed_by": "operator", "reviewed_at": reviewed_at,
+        "expires_at": expires_at,
+        "notes": "synthetic control fixture; not legal advice",
+    }
+    if supersedes:
+        payload["supersedes"] = supersedes
+    return service.record_control(
+        venture_id, payload, idempotency_key=key or "control-" + control)
+
+
+def test_missing_records_block_and_never_grant_authority():
+    op, service, venture_id = _setup()
+    result = service.assess(venture_id, "research_pilot")
+    assert result["status"] == "blocked"
+    assert result["blocker_count"] == len(RESEARCH_CONTROLS)
+    assert result["readiness_only"] is True
+    assert result["authority_granted"] is False
+    assert result["payment_authorized"] is False
+    assert result["event_chain_valid"] is True
+    op.db.close()
+
+
+def test_complete_research_documents_reach_human_review_not_authority():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    for control, _ in RESEARCH_CONTROLS:
+        determination = ("not_applicable" if
+                         control == "direct_marketing_assessment" else "present")
+        _record(service, venture_id, report_id, source_id, control,
+                determination=determination)
+    result = service.assess(venture_id, "research_pilot")
+    assert result["status"] == "ready_for_human_review"
+    assert result["blocker_count"] == 0
+    assert result["authority_granted"] is False
+    assert result["payment_authorized"] is False
+    assert service.assess(venture_id, "paid_advisory")["status"] == "blocked"
+    op.db.close()
+
+
+def test_correction_to_unresolved_immediately_blocks_gate_and_retry_is_idempotent():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    records = {}
+    for control, _ in RESEARCH_CONTROLS:
+        records[control] = _record(
+            service, venture_id, report_id, source_id, control)
+    original = records["consent_and_withdrawal"]["record_id"]
+    reviewed_at = time.time() - 1
+    expires_at = time.time() + 3600
+    corrected = _record(
+        service, venture_id, report_id, source_id,
+        "consent_and_withdrawal", determination="unresolved",
+        key="consent-correction", supersedes=original,
+        reviewed_at=reviewed_at, expires_at=expires_at)
+    replayed = _record(
+        service, venture_id, report_id, source_id,
+        "consent_and_withdrawal", determination="unresolved",
+        key="consent-correction", supersedes=original,
+        reviewed_at=reviewed_at, expires_at=expires_at)
+    assert corrected["replayed"] is False and replayed["replayed"] is True
+    result = service.assess(venture_id, "research_pilot")
+    check = next(row for row in result["checks"]
+                 if row["control_name"] == "consent_and_withdrawal")
+    assert check["failures"] == ["determination_unresolved"]
+    assert result["status"] == "blocked"
+    op.db.close()
+
+
+def test_expiry_and_not_applicable_on_mandatory_control_block():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    for control, _ in RESEARCH_CONTROLS:
+        determination = ("not_applicable" if
+                         control == "consent_and_withdrawal" else "present")
+        _record(service, venture_id, report_id, source_id, control,
+                determination=determination)
+    result = service.assess(venture_id, "research_pilot",
+                            as_of=time.time() + 7200)
+    consent = next(row for row in result["checks"]
+                   if row["control_name"] == "consent_and_withdrawal")
+    assert "not_applicable_not_allowed" in consent["failures"]
+    assert "review_expired" in consent["failures"]
+    assert result["status"] == "blocked"
+    op.db.close()
+
+
+def test_foreign_venture_report_cannot_support_control():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    other = op.create_venture("other")
+    op.grant(other, "compliance:record", 1, "operator")
+    op.grant(other, "compliance:assess", 1, "operator")
+    with pytest.raises(PermissionDenied):
+        _record(service, other, report_id, source_id,
+                "consent_and_withdrawal")
+    assert service.assess(other, "research_pilot")["status"] == "blocked"
+    op.db.close()
