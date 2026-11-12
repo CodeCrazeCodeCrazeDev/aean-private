@@ -17,12 +17,34 @@ from ops.ledger_read import load_venture, workspace_for  # noqa: E402
 from ops.metrics import load_registry  # noqa: E402
 
 
+def marketplace_cards(mdir: str, customers: list[str]) -> list:
+    """Proposal cards from the marketplace catalog — listed packages
+    x customer aliases with no live quote. Read-only; absent catalogs
+    or corrupt files yield [] (or an error card), never a crash."""
+    import os
+    ppath = os.path.join(mdir, "packages.json")
+    qpath = os.path.join(mdir, "quotes.json")
+    if not (os.path.exists(ppath) and os.path.exists(qpath)):
+        return []
+    try:
+        from ops.marketplace_bridge import scan_for_proposals
+        from ops.package_registry import PackageRegistry
+        from ops.quotes import QuoteRegistry
+        pkgs = PackageRegistry.load(ppath)
+        quotes = QuoteRegistry.load(qpath)
+        return scan_for_proposals(pkgs, quotes, customers)
+    except Exception as e:  # noqa: BLE001
+        return [{"kind": "marketplace_error",
+                 "detail": str(e)[:200]}]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--venture", required=True)
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--db", default=None, help="kernel sqlite path")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--marketplace", default="data/marketplace")
     args = ap.parse_args(argv)
 
     view = load_venture(args.ventures_dir, args.venture)
@@ -44,17 +66,23 @@ def main(argv=None) -> int:
             ctx["pending"] = appr.pending(row["id"])
         op.db.close()
     contacts_db = os.path.join(args.private, "contacts.sqlite")
+    customers = []
     if os.path.exists(contacts_db):
         from ops.contacts import ContactBook
         book = ContactBook(contacts_db)
+        clist = book.list(args.venture)
         ctx["contacts"] = {"eligible": sum(
-            1 for c in book.list(args.venture)
-            if not c.get("suppressed"))}
+            1 for c in clist if not c.get("suppressed"))}
+        customers = [c.get("alias") for c in clist
+                     if not c.get("suppressed") and c.get("alias")]
         book.close()
     from ops.providers.send_guard import cap_status
     ctx["send_state"] = cap_status(args.private)
 
-    print(json.dumps(tick(ctx), indent=1, default=str))
+    out = tick(ctx)
+    out["marketplace_proposals"] = marketplace_cards(
+        args.marketplace, customers)
+    print(json.dumps(out, indent=1, default=str))
     return 0
 
 
