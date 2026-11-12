@@ -13,9 +13,19 @@ from eval.borrowed_methods import final_state_ok
 
 
 CHILD = r'''
-import os, sys, json
+import os, sys, json, types, importlib.util
 from pathlib import Path
-from ops.kernel import Operator
+# Load ops/kernel.py standalone: `from ops.kernel import ...` would run
+# ops/__init__.py's ~30 eager module imports (torch chain) and blow the
+# subprocess budget on a loaded machine. A stub package keeps kernel's
+# lazy relative imports resolvable without paying that cost.
+_pkg = types.ModuleType('ops'); _pkg.__path__ = ['ops']
+sys.modules.setdefault('ops', _pkg)
+_spec = importlib.util.spec_from_file_location('ops.kernel', 'ops/kernel.py')
+_km = importlib.util.module_from_spec(_spec)
+sys.modules['ops.kernel'] = _km
+_spec.loader.exec_module(_km)
+Operator = _km.Operator
 root=Path(sys.argv[1]); mode=sys.argv[2]
 op=Operator(str(root/'kernel.db'))
 vid=op.create_venture('fictional-restart')
