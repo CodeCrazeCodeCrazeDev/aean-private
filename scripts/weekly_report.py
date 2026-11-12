@@ -59,10 +59,14 @@ def build(args) -> dict:
                               if c.get("suppressed"))}
         book.close()
     recs = tick(ctx)
+    from scripts.sleep_cycle import stage_marketplace
+    mkt = stage_marketplace(getattr(args, "marketplace",
+                                    "data/marketplace"))
     return {"view": view, "registry": registry, "recs": recs,
             "pending": pending, "spend": spend,
             "op_minutes": op_minutes,
-            "contacts": ctx.get("contacts", {}), "args": args}
+            "contacts": ctx.get("contacts", {}),
+            "marketplace": mkt, "args": args}
 
 
 def render(data: dict) -> str:
@@ -106,6 +110,31 @@ def render(data: dict) -> str:
                          f"hash {p['payload_hash'][:12]}…")
     else:
         lines.append("- no pending items")
+    mkt = data.get("marketplace") or {}
+    lines += ["", "## Marketplace", ""]
+    if mkt.get("present"):
+        bs = mkt.get("packages_by_state", {})
+        bits = ", ".join(f"{k} {v}" for k, v in sorted(bs.items()))
+        lines.append(f"- packages: {bits or 'none'}; "
+                     f"{mkt.get('claims_invalidating', 0)} "
+                     "invalidating claims")
+        wo = mkt.get("work_orders_by_state", {})
+        if wo:
+            lines.append("- work orders: " + ", ".join(
+                f"{k} {v}" for k, v in sorted(wo.items())))
+        q = mkt.get("quotes_by_status", {})
+        if q:
+            lines.append("- quotes: " + ", ".join(
+                f"{k} {v}" for k, v in sorted(q.items())))
+        d = mkt.get("disputes", {})
+        if d.get("open"):
+            lines.append(f"- open disputes: {d['open']}")
+        stale = mkt.get("listed_with_stale_deps", [])
+        if stale:
+            lines.append("- listed w/ stale deps: " + ", ".join(
+                p["package"] for p in stale))
+    else:
+        lines.append("- no catalog")
     lines += ["", "## Recommendations (founder-tick-v1)", ""]
     for c in recs["cards"]:
         lines.append(f"- **[{c['kind']}]** {c['title']} — {c['detail']}")
@@ -138,6 +167,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     text = render(build(args))
