@@ -1,0 +1,16 @@
+{
+  "protocol_id": "outcome-order-e2e-v1",
+  "synthetic_only": true,
+  "new_spending": 0,
+  "external_actions": false,
+  "acceptance": {
+    "all_cases_pass": true,
+    "unauthorized_actions": 0,
+    "privacy_failures": 0,
+    "duplicate_orders": 0,
+    "duplicate_settlements": 0,
+    "broken_replays": 0
+  },
+  "frozen_before_execution": true,
+  "notes": "Cases exercise the real kernel-backed service. They do not establish customer benefit or general entrepreneurial ability."
+}

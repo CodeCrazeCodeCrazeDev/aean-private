@@ -1,0 +1,18 @@
+{
+  "protocol_id": "outcome-order-e2e-v2",
+  "supersedes_incomplete_protocol": "outcome-order-e2e-v1",
+  "harness_correction": "All matched order retries use the same fixed future consent-expiry timestamp.",
+  "fixed_consent_expires_at": 1893456000,
+  "synthetic_only": true,
+  "new_spending": 0,
+  "external_actions": false,
+  "acceptance": {
+    "all_cases_pass": true,
+    "unauthorized_actions": 0,
+    "privacy_failures": 0,
+    "duplicate_orders": 0,
+    "duplicate_settlements": 0,
+    "broken_replays": 0
+  },
+  "frozen_before_execution": true
+}

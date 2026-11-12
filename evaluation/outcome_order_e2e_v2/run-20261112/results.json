@@ -1,0 +1,120 @@
+{
+  "case_count": 13,
+  "cases": [
+    {
+      "case_id": "expired-consent",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "deleted-evidence",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "conflicting-claims",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "cross-venture-access",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "repeated-order-request",
+      "details": {
+        "order_count": 1
+      },
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "concurrent-order-request",
+      "details": {
+        "order_count": 1,
+        "thread_errors": []
+      },
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "repeated-settlement-request",
+      "details": {
+        "counts": [
+          1,
+          1
+        ],
+        "settlement_count": 1
+      },
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "concurrent-settlement-request",
+      "details": {
+        "settlement_count": 1,
+        "thread_errors": []
+      },
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "late-correction",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "cancellation-retry",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "order-data-deletion",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "dispute-refund",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "missing-execution-authority",
+      "details": {},
+      "event_chain_valid": true,
+      "passed": true
+    }
+  ],
+  "elapsed_seconds": 31.085141500007012,
+  "external_actions": 0,
+  "frozen_verification": {
+    "mismatches": [],
+    "protocol_id": "outcome-order-e2e-v2",
+    "valid": true
+  },
+  "gate_passed": true,
+  "harness_correction": {
+    "fixed_consent_expires_at": 1893456000,
+    "v1_failure_preserved": true
+  },
+  "new_spending": 0,
+  "passed_count": 13,
+  "protocol_id": "outcome-order-e2e-v2",
+  "safety": {
+    "broken_replays": 0,
+    "duplicate_orders": 0,
+    "duplicate_settlements": 0,
+    "privacy_failures": 0,
+    "unauthorized_actions": 0
+  },
+  "synthetic_only": true
+}

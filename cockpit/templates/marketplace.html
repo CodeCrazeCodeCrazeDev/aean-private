@@ -53,6 +53,18 @@ bound with <code>path=data/marketplace/&lt;name&gt;.json</code>.</p>
 
 <div class="card"><strong>disputes</strong> —
 {{ mkt.disputes_open }} open</div>
+
+<div class="card"><strong>audited outcome orders</strong>
+({{ mkt.outcome_orders|length }})
+{% if mkt.outcome_orders %}
+<table><tr><th>order</th><th>package</th><th>customer</th><th>budget</th><th>status</th></tr>
+{% for o in mkt.outcome_orders %}
+<tr><td><a href="/orders/{{ o.venture_id }}/{{ o.order_id }}">{{ o.order_id }}</a></td>
+<td>{{ o.package_id }}</td><td>{{ o.customer_id }}</td>
+<td>{{ o.budget_cap }} {{ o.currency }}</td><td>{{ o.status }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
 <div class="card"><strong>claims</strong> —
 {{ mkt.claims_invalidating }} invalidating
 (expired/superseded/retracted/deleted/contradicted)</div>

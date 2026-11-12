@@ -323,6 +323,30 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
                 breadcrumbs=[("/", "ventures"),
                              ("/marketplace", "marketplace")]))
 
+    @app.get("/orders/{venture_id}/{order_id}", response_class=HTMLResponse)
+    def outcome_order(request: Request, venture_id: int, order_id: str):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        if not os.path.exists(settings.kernel_db):
+            return HTMLResponse("kernel database not found", status_code=404)
+        from ops.kernel import Operator
+        from ops.outcome_order_screen import build_order_screen
+        from ops.outcome_orders import OutcomeOrderService
+        operator = Operator(settings.kernel_db)
+        try:
+            screen = build_order_screen(
+                OutcomeOrderService(operator), order_id, venture_id)
+        except Exception as exc:  # noqa: BLE001 - render denial, never leak a row
+            return HTMLResponse(f"order unavailable: {str(exc)[:160]}",
+                                status_code=404)
+        finally:
+            operator.db.close()
+        return templates.TemplateResponse(request, "outcome_order.html", ctx(
+            request, order=screen,
+            breadcrumbs=[("/", "ventures"), ("/marketplace", "marketplace"),
+                         (f"/orders/{venture_id}/{order_id}", order_id)]))
+
     return app
 
 
@@ -333,10 +357,9 @@ def _marketplace_snapshot(settings) -> dict:
     d = settings.marketplace_dir
     snap = {"dir": d, "exists": os.path.isdir(d), "errors": [],
             "packages": [], "quotes": [], "work_orders": [],
+            "outcome_orders": [],
             "disputes_open": 0, "claims_invalidating": 0,
             "connectors": [], "manual_by_kind": {}}
-    if not os.path.isdir(d):
-        return snap
     from ops.claim_graph import ClaimStore, INVALIDATING
     from ops.connectors import ConnectorRegistry
     from ops.disputes import DisputeRegistry
@@ -411,4 +434,21 @@ def _marketplace_snapshot(settings) -> dict:
             k = r["kind"]
             snap["manual_by_kind"][k] = \
                 snap["manual_by_kind"].get(k, 0) + 1
+    if os.path.exists(settings.kernel_db):
+        import sqlite3
+        try:
+            db = sqlite3.connect(settings.kernel_db)
+            db.row_factory = sqlite3.Row
+            exists = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' "
+                "AND name='outcome_orders'").fetchone()
+            if exists:
+                snap["outcome_orders"] = [dict(row) for row in db.execute(
+                    "SELECT order_id,venture_id,package_id,customer_id,status,"
+                    "budget_cap,currency,updated_at FROM outcome_orders "
+                    "ORDER BY updated_at DESC LIMIT 100")]
+            db.close()
+        except Exception as e:  # noqa: BLE001
+            snap["errors"].append({"file": settings.kernel_db,
+                                   "error": str(e)[:160]})
     return snap

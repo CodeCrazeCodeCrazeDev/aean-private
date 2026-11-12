@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ order.order_id }} — AEAN Cockpit{% endblock %}
+{% block body %}
+<h1>Outcome order {{ order.order_id }}</h1>
+<p>
+  <span class="badge state-{{ order.status }}">{{ order.status.replace('_', ' ') }}</span>
+  {% if order.event_chain_valid %}<span class="badge ok">audit chain valid</span>
+  {% else %}<span class="badge bad">AUDIT CHAIN BROKEN</span>{% endif %}
+</p>
+
+<div class="card"><strong>contract</strong>
+<p class="small">hash {{ order.contract_hash }}</p>
+<pre>{{ order.contract | tojson(indent=2) }}</pre>
+</div>
+
+<div class="card"><strong>consent, budget and task</strong>
+<dl>
+  <dt>consent</dt><dd>{{ order.consent.status }}{% if order.consent.expires_at %}, expires {{ order.consent.expires_at }}{% endif %}</dd>
+  <dt>budget</dt><dd>{{ order.budget.cap }} {{ order.budget.currency }}</dd>
+  <dt>task</dt><dd>{% if order.task %}{{ order.task.status }} · cost {{ order.task.cost_incurred }} · reserved {{ order.task.budget_reserved }}{% else %}not created{% endif %}</dd>
+</dl>
+</div>
+
+<div class="card"><strong>evidence and corrections</strong>
+{% if order.evidence %}
+<table><tr><th>decision</th><th>claim</th><th>subject</th><th>value</th><th>state</th><th>source</th></tr>
+{% for e in order.evidence %}
+<tr><td>{{ e.decision_kind }}</td><td>{{ e.claim_id }}</td><td>{{ e.subject }}</td>
+<td>{{ e.value | tojson }} {{ e.currency or '' }} {{ e.units or '' }} {{ e.period or '' }}</td>
+<td>{{ e.claim_status }} / {{ e.verification_status }}</td><td>{{ e.source_id }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">no retained order evidence</p>{% endif %}
+{% if order.corrections %}<ul>{% for c in order.corrections %}<li>{{ c.reason }} — {{ c.data | tojson }}</li>{% endfor %}</ul>{% endif %}
+</div>
+
+<div class="card"><strong>approvals and acceptance</strong>
+<p>reauthorization reviews: {{ order.approvals|length }}</p>
+<p>deliveries: {{ order.deliveries|length }} · outcomes: {{ order.outcomes|length }}</p>
+<p>acceptance: {% if order.acceptance %}{{ order.acceptance.decision }} by {{ order.acceptance.reviewer }} — {{ order.acceptance.notes }}{% else %}not decided{% endif %}</p>
+</div>
+
+<div class="card"><strong>resolution and settlement</strong>
+<p>disputes: {{ order.disputes|length }} · refunds: {{ order.refunds|length }} · settlement records: {{ order.settlements|length }} · finalizations: {{ order.finalizations|length }} · deletions: {{ order.deletions|length }}</p>
+</div>
+{% endblock %}

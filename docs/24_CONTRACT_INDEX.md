@@ -28,6 +28,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | settlement-v1 | DECISIONS 2026-11-12 | `ops/settlement.py` | `test_settlement.py` (5) |
 | marketplace-bridge-v1 | DECISIONS 2026-11-12 | `ops/marketplace_bridge.py` + `scripts/marketplace_tick.py` | `test_marketplace_bridge.py` (6) |
 | stage1-workflow-demo-v1 | module docstring | `scripts/stage1_workflow_demo.py` | `test_stage1_demo.py` (1) |
+| outcome-orders lifecycle | `docs/22_OUTCOME_ORDER_LIFECYCLE.md` | `ops/outcome_orders.py` + `ops/outcome_order_screen.py` + `scripts/outcome_order.py` | `test_outcome_orders.py` (12) |
+| outcome-order-e2e-v2 | `evaluation/outcome_order_e2e_v2/` (frozen) | `scripts/outcome_order_e2e{,_v2}.py` | `run-20261112`: 13/13 gate_passed; v1 harness-failure receipt preserved |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
@@ -44,7 +46,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 |---|---|---|
 | kernel | `ops/kernel.py` | ventures/tasks/budgets/permissions/idempotency/receipts/hash-chained events |
 | approvals | `ops/approvals.py` | the only mutation door; kinds incl. quote_issue/quote_accept |
-| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog |
+| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen |
 | memory | `ops/memory.py` | venture-scoped memory graph (kernel-bound; separate from claim-graph) |
 
 ## Research-intelligence face

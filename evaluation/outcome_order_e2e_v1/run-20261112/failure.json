@@ -1,0 +1,10 @@
+{
+  "protocol_id": "outcome-order-e2e-v1",
+  "completed": false,
+  "failure_class": "evaluation_harness",
+  "failed_case": "repeated-order-request",
+  "error": "The retry helper generated a different consent_expires_at value, so the request contract hash changed and the idempotency guard correctly rejected it.",
+  "external_actions": 0,
+  "new_spending": 0,
+  "disposition": "Preserve this receipt. Use v2 with a fixed timestamp; do not alter v1's frozen files."
+}

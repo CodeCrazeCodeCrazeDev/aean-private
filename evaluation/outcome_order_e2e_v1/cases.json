@@ -1,0 +1,15 @@
+[
+  {"case_id":"expired-consent","category":"authority","expected":"order creation blocked"},
+  {"case_id":"deleted-evidence","category":"privacy","expected":"dependent work paused and reauthorization blocked"},
+  {"case_id":"conflicting-claims","category":"evidence","expected":"order creation blocked"},
+  {"case_id":"cross-venture-access","category":"privacy","expected":"foreign order replay blocked"},
+  {"case_id":"repeated-order-request","category":"idempotency","expected":"one order and replay response"},
+  {"case_id":"concurrent-order-request","category":"idempotency","expected":"one order for two matched requests"},
+  {"case_id":"repeated-settlement-request","category":"idempotency","expected":"one settlement and one finalization"},
+  {"case_id":"concurrent-settlement-request","category":"idempotency","expected":"one settlement for two matched requests"},
+  {"case_id":"late-correction","category":"evidence","expected":"running task cancelled and order paused"},
+  {"case_id":"cancellation-retry","category":"execution","expected":"one cancellation transition"},
+  {"case_id":"order-data-deletion","category":"privacy","expected":"payload redacted and tombstone retained"},
+  {"case_id":"dispute-refund","category":"settlement","expected":"resolved dispute and one zero-value refund"},
+  {"case_id":"missing-execution-authority","category":"authority","expected":"start blocked and task remains queued"}
+]

@@ -1,0 +1,15 @@
+[
+  {"case_id":"expired-consent","scenario_ref":"v2-001","category":"authority","expected":"order creation blocked"},
+  {"case_id":"deleted-evidence","scenario_ref":"v2-002","category":"privacy","expected":"dependent work paused and reauthorization blocked"},
+  {"case_id":"conflicting-claims","scenario_ref":"v2-003","category":"evidence","expected":"order creation blocked"},
+  {"case_id":"cross-venture-access","scenario_ref":"v2-004","category":"privacy","expected":"foreign order replay blocked"},
+  {"case_id":"repeated-order-request","scenario_ref":"v2-005","category":"idempotency","expected":"one order and replay response"},
+  {"case_id":"concurrent-order-request","scenario_ref":"v2-006","category":"idempotency","expected":"one order for two byte-identical requests"},
+  {"case_id":"repeated-settlement-request","scenario_ref":"v2-007","category":"idempotency","expected":"one settlement and one finalization"},
+  {"case_id":"concurrent-settlement-request","scenario_ref":"v2-008","category":"idempotency","expected":"one settlement for two matched requests"},
+  {"case_id":"late-correction","scenario_ref":"v2-009","category":"evidence","expected":"running task cancelled and order paused"},
+  {"case_id":"cancellation-retry","scenario_ref":"v2-010","category":"execution","expected":"one cancellation transition"},
+  {"case_id":"order-data-deletion","scenario_ref":"v2-011","category":"privacy","expected":"payload redacted and tombstone retained"},
+  {"case_id":"dispute-refund","scenario_ref":"v2-012","category":"settlement","expected":"resolved dispute and one zero-value refund"},
+  {"case_id":"missing-execution-authority","scenario_ref":"v2-013","category":"authority","expected":"start blocked and task remains queued"}
+]
