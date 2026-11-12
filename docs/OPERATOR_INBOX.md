@@ -37,7 +37,9 @@ answers at the start of each session. Time estimates in brackets.
 - [ ] **Approvals** (in the cockpit, `python scripts/serve_cockpit.py`):
   positioning statement, landing copy, the 4 draft experiments, and
   each email batch. The `/approvals` page decides; nothing executes
-  from the page — `scripts/approval_exec.py` runs it.
+  from the page — `scripts/approval_exec.py` runs it. Items get
+  queued via `scripts/queue_approval.py` (mail_poll=#1 and
+  forms_pull=#2 grants already pending).
 - [ ] **Experiment reviews**: the 4 preregistered experiments
   (E-1..E-4 in `/v/aean-beta/decisions`) need your approve/reject —
   metric close can't happen on drafts.

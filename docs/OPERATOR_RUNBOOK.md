@@ -6,16 +6,21 @@
    predicted-vs-realized, pending approvals, tick cards. (~5 min)
 2. `python scripts/founder_tick.py --venture aean-beta` — read the
    cards top-down; pause_sends always sorts first. (~5 min)
-3. Cockpit (`python scripts/serve_cockpit.py`, 127.0.0.1:8787):
+3. Queue what needs deciding (agent-side, no execution):
+   `python scripts/queue_approval.py --venture aean-beta --kind ...`
+   — `email_send --all --sender <you>` (one item per contact),
+   `page_deploy --site-id <id>` (after build_landing), `mail_poll`,
+   `forms_pull` (grants). Already queued: mail_poll=#1, forms_pull=#2.
+4. Cockpit (`python scripts/serve_cockpit.py`, 127.0.0.1:8787):
    decide pending items in `/approvals`. Nothing executes from the
    page — deciding is deliberate; executing is a separate step.
    (~15–30 min)
-4. Execute what you approved:
+5. Execute what you approved:
    `python scripts/approval_exec.py --db data/kernel-beta.sqlite
     --item N --venture aean-beta`
    Re-run is idempotent. Check `orphan_receipts` in the output is
    `[]`.
-5. Inbound + waitlist:
+6. Inbound + waitlist:
    `python scripts/sync_inbound.py --venture aean-beta`
    Drop-dir `.eml`s always process; IMAP runs only with an approved
    `mail_poll` grant + `AEAN_IMAP_*`; Netlify pulls only with a
