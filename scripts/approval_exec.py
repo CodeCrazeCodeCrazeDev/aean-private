@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+from ops import envfile  # noqa: E402
 from ops.approvals import Approvals  # noqa: E402
 from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
@@ -56,8 +57,10 @@ def main(argv=None) -> int:
                     help="ledger venture id for send-evidence sync")
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--env", default=".env")
     args = ap.parse_args(argv)
 
+    envfile.load(args.env)   # AEAN_SMTP_*, NETLIFY_AUTH_TOKEN
     op = Operator(args.db)
     appr = Approvals(op)
     reg = registry()

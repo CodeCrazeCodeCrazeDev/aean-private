@@ -15,12 +15,12 @@
     --item N --venture aean-beta`
    Re-run is idempotent. Check `orphan_receipts` in the output is
    `[]`.
-5. Inbound: `python` drop `.eml`s into
-   `data/private/inbox/aean-beta/` or approve a `mail_poll` grant
-   for IMAP; replies land as alias-excerpt evidence.
-6. Waitlist: approve a `forms_pull` grant + pull, or export the
-   Netlify CSV and `python -m ops.waitlist` style import via the
-   weekly script path.
+5. Inbound + waitlist:
+   `python scripts/sync_inbound.py --venture aean-beta`
+   Drop-dir `.eml`s always process; IMAP runs only with an approved
+   `mail_poll` grant + `AEAN_IMAP_*`; Netlify pulls only with a
+   `forms_pull` grant + `NETLIFY_SITE_ID`. Ungranted channels report
+   "skipped", they don't fail. CSV fallback: add `--csv <export>`.
 
 ## Emergency stop — do all three, any order
 
@@ -38,10 +38,11 @@ you can replay exactly what happened.
 ## One-time setup checklist (Phase-B go-live)
 
 - [ ] private GitHub repo URL handed to agent → remote added
-- [ ] dedicated mailbox → `.env`: `AEAN_SMTP_HOST/PORT/USER/PASS`,
-      `AEAN_IMAP_HOST/USER/PASS` (never in chat)
-- [ ] Netlify PAT → `.env`: `NETLIFY_AUTH_TOKEN` + site name
-- [ ] `data/private/contacts.csv` (warm contacts, `basis` column)
+- [ ] dedicated mailbox → `.env` (template exists at repo root,
+      auto-loaded): `AEAN_SMTP_*`, `AEAN_IMAP_*` — never in chat
+- [ ] Netlify PAT → `.env`: `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID`
+- [ ] `data/private/contacts.csv` (warm contacts; header row is
+      already there — `email,name,basis,note,proof_ref`)
 - [ ] cockpit passphrase (first `/login` visit)
 - [ ] approve: positioning, landing copy, email template batch 1
 - [ ] review the 4 draft experiments in `/v/aean-beta/decisions`

@@ -14,6 +14,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+from ops import envfile  # noqa: E402
 from ops.brain import BrainClient  # noqa: E402
 from ops.brain_jobs import run_pending  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
@@ -26,7 +27,9 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--watch", action="store_true")
     ap.add_argument("--interval", type=float, default=10.0)
+    ap.add_argument("--env", default=".env")
     args = ap.parse_args(argv)
+    envfile.load(args.env)   # AEAN_REMOTE_LLM, AEAN_LLM_* if opted in
     op = Operator(args.db)
     brain = BrainClient(op)
     if args.once:

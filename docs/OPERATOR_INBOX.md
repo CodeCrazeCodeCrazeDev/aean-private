@@ -21,17 +21,19 @@ answers at the start of each session. Time estimates in brackets.
 ## Before Phase B goes live (~30 min total) — ALL code is built and
 ## tested; these four inputs are the only remaining blockers
 
-- [ ] **Dedicated mailbox**: provider + address + app password. Put
-  creds in `.env` at repo root (gitignored) as `AEAN_SMTP_HOST/PORT/
-  USER/PASS` and `AEAN_IMAP_HOST/USER/PASS`. Never paste them in chat.
+- [ ] **Dedicated mailbox**: provider + address + app password. A
+  ready-to-fill `.env` template is at the repo root (gitignored,
+  auto-loaded by `approval_exec`, `sync_inbound`, `brain_worker`) —
+  fill `AEAN_SMTP_*` and `AEAN_IMAP_*`. Never paste creds in chat.
 - [ ] **Netlify**: account + Personal Access Token → `.env` as
-  `NETLIFY_AUTH_TOKEN`; tell me the site name. Enable Netlify Forms
-  detection after first deploy.
-- [ ] **Warm contact list**: CSV `email,name?,basis,note` — `basis`
-  must be `warm` (you assert the relationship), `inbound_optin`, or
-  `public_invite` (with a URL). Place at `data/private/contacts.csv`
-  (gitignored) or hand me the rows. `basis` in the CSV maps to
-  `warm_operator`/`inbound_optin`/`public_invite` in the book.
+  `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (Site settings → Site
+  details). Enable Netlify Forms detection after first deploy.
+- [ ] **Warm contact list**: `data/private/contacts.csv` already has
+  the header row — add lines `email,name,basis,note` where `basis` is
+  `warm` (you assert the relationship), `inbound_optin`, or
+  `public_invite` (+ proof URL). Then I run
+  `python scripts/import_contacts.py --csv data/private/contacts.csv
+  --venture aean-beta --assert-warm`.
 - [ ] **Approvals** (in the cockpit, `python scripts/serve_cockpit.py`):
   positioning statement, landing copy, the 4 draft experiments, and
   each email batch. The `/approvals` page decides; nothing executes
