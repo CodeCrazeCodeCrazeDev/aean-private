@@ -206,3 +206,55 @@ def test_reconcile_failure_flags_review(tmp_path):
                 '"previous_hash":"x","id":"t1"}\n')
     with pytest.raises(ValueError):
         sleep_run(_args(tmp_path, jsonl=jsonl))
+
+
+def _mkt_package():
+    return {
+        "package_id": "callback-plan-v1", "expert_id": "e",
+        "venture_id": "o", "title": "t",
+        "promised_outcome": "p", "metric": "m", "baseline": "b",
+        "target": "t", "deadline": "d", "procedure": "p",
+        "stop_rule": "s", "refund_rule": "r", "data_policy": "d",
+        "price": 0, "authorized_budget": 0, "currency": "KES",
+        "required_permissions": [],
+        "required_evidence_subjects": ["authorized budget",
+                                       "delivery capacity"],
+        "consent_required": True, "version": 1,
+    }
+
+
+_EV = {"authorized budget": {"a": "The authorized budget is KES 0."},
+       "delivery capacity": {"a": "The delivery capacity is 2."}}
+
+
+def test_stage_marketplace_health(tmp_path):
+    from scripts.sleep_cycle import stage_marketplace
+    # absent catalog -> skipped, never fails the cycle
+    out = stage_marketplace(str(tmp_path / "absent"))
+    assert out["present"] is False and "skipped" in out
+
+    mdir = tmp_path / "mkt"
+    mdir.mkdir()
+    from ops.claim_graph import ClaimStore
+    from ops.package_registry import PackageRegistry
+    claims = ClaimStore(str(mdir / "claims.json"))
+    pkgs = PackageRegistry(str(mdir / "packages.json"),
+                           claims=claims)
+    pkgs.register(_mkt_package())
+    for st, kw in (("structurally_valid", {}),
+                   ("evidence_qualified",
+                    {"evidence_by_subject": _EV}),
+                   ("operator_review", {}), ("listed", {})):
+        pkgs.transition("callback-plan-v1", st, 1, **kw)
+
+    out = stage_marketplace(str(mdir))
+    assert out["packages_by_state"]["listed"] == 1
+    assert out["listed_with_stale_deps"] == []
+
+    # invalidate the evidence claim -> listed package goes stale
+    target = next(iter(claims._claims))
+    claims.transition_claim(target, "verified")
+    claims.transition_claim(target, "retracted")
+    out2 = stage_marketplace(str(mdir))
+    assert out2["listed_with_stale_deps"]
+    assert out2["claims_invalidating"] >= 1

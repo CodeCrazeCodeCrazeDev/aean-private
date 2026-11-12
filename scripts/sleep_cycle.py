@@ -121,6 +121,84 @@ def stage_beliefs(ws, today: date | None) -> dict:
             "stale": sorted(n for n, s in table.items() if s.stale)}
 
 
+def stage_marketplace(mdir: str) -> dict:
+    """marketplace-v1 catalog health for the consolidation pass:
+    package states, invalidating claims, listed packages whose
+    evidence deps went stale, open disputes, WO/quote counts.
+    Read-only; absent catalogs report skipped, never fail the cycle."""
+    import os
+    from ops.claim_graph import ClaimStore, INVALIDATING
+    from ops.disputes import DisputeRegistry
+    from ops.package_registry import PackageRegistry
+    from ops.quotes import QuoteRegistry
+    from ops.work_orders import WorkOrderRegistry
+
+    out = {"dir": mdir, "present": os.path.isdir(mdir), "errors": []}
+    if not out["present"]:
+        out["skipped"] = "no marketplace catalog"
+        return out
+    j = lambda n: os.path.join(mdir, n)  # noqa: E731
+
+    claims = None
+    if os.path.exists(j("claims.json")):
+        try:
+            claims = ClaimStore.load(j("claims.json"))
+            out["claims_invalidating"] = sum(
+                1 for c in claims._claims.values()
+                if c["status"] in INVALIDATING)
+        except Exception as e:  # noqa: BLE001 — report, don't crash
+            out["errors"].append({"file": "claims.json",
+                                  "error": str(e)[:160]})
+
+    if os.path.exists(j("packages.json")):
+        try:
+            pkgs = PackageRegistry.load(j("packages.json"),
+                                        claims=claims)
+            by_state, stale = {}, []
+            for e in pkgs.list():
+                by_state[e["state"]] = by_state.get(e["state"], 0) + 1
+                if e["state"] == "listed":
+                    s = pkgs.staleness(e["package_id"], e["version"])
+                    if s["stale"]:
+                        stale.append({
+                            "package": f"{e['package_id']}"
+                                       f"@v{e['version']}",
+                            "stale": [c["claim_id"]
+                                      for c in s["stale"]]})
+            out["packages_by_state"] = by_state
+            out["listed_with_stale_deps"] = stale
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append({"file": "packages.json",
+                                  "error": str(e)[:160]})
+
+    for name, cls, field, key in (
+            ("work_orders.json", WorkOrderRegistry, "state",
+             "work_orders_by_state"),
+            ("quotes.json", QuoteRegistry, "status",
+             "quotes_by_status")):
+        if not os.path.exists(j(name)):
+            continue
+        try:
+            reg = cls.load(j(name))
+            counts = {}
+            for r in reg.list():
+                v = r.get(field, "?")
+                counts[v] = counts.get(v, 0) + 1
+            out[key] = counts
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append({"file": name,
+                                  "error": str(e)[:160]})
+
+    if os.path.exists(j("disputes.json")):
+        try:
+            disp = DisputeRegistry.load(j("disputes.json"))
+            out["disputes"] = {"open": len(disp.list("open"))}
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append({"file": "disputes.json",
+                                  "error": str(e)[:160]})
+    return out
+
+
 def _auto_claim(cluster: list[dict], shared: set) -> str:
     """A mechanical, non-invented claim: it describes the grouping,
     nothing more."""
@@ -254,6 +332,8 @@ def run(args) -> dict:
             "attribute": stage_attribute(op, vid, ws_report),
             "outcome": stage_outcome(ws),
             "beliefs": stage_beliefs(ws, beliefs_today),
+            "marketplace": stage_marketplace(
+                getattr(args, "marketplace", "data/marketplace")),
             "consolidate": stage_consolidate(op, vid,
                                              args.max_clusters),
             "rebuild": stage_rebuild(op, vid, as_of,
@@ -279,6 +359,17 @@ def run(args) -> dict:
         reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
     if bel.get("stale"):
         reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
+    mkt = report["stages"]["marketplace"]
+    if mkt.get("claims_invalidating"):
+        reasons.append(f"marketplace: {mkt['claims_invalidating']} "
+                       "invalidating claims")
+    if mkt.get("listed_with_stale_deps"):
+        reasons.append("marketplace: listed packages with stale "
+                       "evidence deps: " + ", ".join(
+                           p["package"]
+                           for p in mkt["listed_with_stale_deps"]))
+    if mkt.get("errors"):
+        reasons.append("marketplace catalog errors")
     cons = report["stages"]["consolidate"]
     if not cons["fidelity_ok"]:
         reasons.append("consolidation fidelity failure")
@@ -314,6 +405,9 @@ def main(argv=None) -> int:
                     help="YYYY-MM-DD knowledge cutoff for the dataset "
                          "export (default: now)")
     ap.add_argument("--dataset-dir", default="data/datasets")
+    ap.add_argument("--marketplace", default="data/marketplace",
+                    help="catalog dir for the marketplace health "
+                         "stage (absent dir = skipped)")
     ap.add_argument("--max-clusters", type=int, default=4,
                     help="cap on new auto-consolidations per cycle")
     ap.add_argument("--candidate", default=None,
