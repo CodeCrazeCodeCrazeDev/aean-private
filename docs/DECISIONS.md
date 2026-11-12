@@ -8,3 +8,6 @@
 | 2026-11-11 | External actions limited to research / Netlify publish / approved emails, each a discrete approval | operator choice | [USER] |
 | 2026-11-11 | PII lives only in `data/private/` (gitignored); ledgers use aliases + sha256 | privacy design; `data/ventures/*.jsonl|*.md` are pushed to backup | [REPO] |
 | 2026-11-11 | `*.json` under `data/ventures/` stays untracked (send-kit/targets contain scraped business contacts) | existing .gitignore only un-ignores `*.jsonl`/`*.md` | [REPO] |
+| 2026-11-12 | Four product framings (marketplace / AI entrepreneur / enterprise OS / research intelligence) recorded as four faces over ONE hash-chained evidence spine, not four products | operator request; as-built map in `docs/22_ONE_SPINE_FOUR_FACES.md` complements target model `docs/21_UNIVERSAL_AEAN_DESIGN.md` | [REPO] |
+| 2026-11-12 | Marketplace kernel starts as `connector-contract-v1`: declaration + lifecycle + preflight + reputation-derived-from-receipts in `ops/connectors.py` | smallest slice of 21 §10–11; grants nothing — kernel `execute_tool`/approvals still authorize every call | [REPO] |
+| 2026-11-12 | Connector-registry work runs ahead of the `beta-a` WP-B real-world gate | operator directed "all in an order" after the deviation was flagged; catalog machinery takes no external action | [USER] |

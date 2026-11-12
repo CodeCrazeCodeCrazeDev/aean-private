@@ -50,3 +50,15 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 - Full suite baseline: **933 passed / 0 failed in 533 s** `[MEASURED]`.
 - Focused tier (release gate): **97 passed in 52 s** `[MEASURED]`.
 - Free disk: 9.07 GB `[MEASURED]` (was ~1.5 GB during earlier planning).
+
+## Addendum — four-faces unification (2026-11-12, outside MEGAPLAN WP order)
+
+Operator-directed parallel workstream; runs ahead of the `beta-a`
+WP-B real-world gate. Catalog/declaration machinery only — no
+external actions, no provider calls, nothing sent or spent.
+
+| Item | Status | Notes |
+|---|---|---|
+| `docs/22_ONE_SPINE_FOUR_FACES.md` | done | as-built map of the four framings onto existing modules; complements `docs/21_UNIVERSAL_AEAN_DESIGN.md` (target) — note 21 and `ops/outcome_package.py` are a separate in-flight workstream, left untracked |
+| `docs/23_CAPABILITY_GAP.md` | done | register rows re-sorted by face; missing proof named per stage of 21 §11 |
+| `docs/CONNECTOR_CONTRACT_V1.md` + `ops/connectors.py` + `tests/test_connectors.py` | done | `connector-contract-v1` registry: spec validation, lifecycle state machine, kernel-permission preflight, reputation derived from `tool_receipts` (never stored). **37 passed** `[MEASURED]` |
