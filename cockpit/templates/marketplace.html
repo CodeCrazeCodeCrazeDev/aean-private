@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Marketplace — AEAN Cockpit{% endblock %}
+{% block body %}
+<h1>Marketplace catalog</h1>
+<p class="muted">{{ mkt.dir }} — read-only view; mutations happen via
+operator-run tooling, never the browser.</p>
+
+{% if not mkt.exists %}
+<p>No marketplace catalog directory yet. Registries write here when
+bound with <code>path=data/marketplace/&lt;name&gt;.json</code>.</p>
+{% else %}
+
+{% if mkt.errors %}
+<div class="card"><strong>catalog errors</strong>
+  <ul>{% for e in mkt.errors %}<li><code>{{ e.file }}</code>:
+    {{ e.error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="card"><strong>packages</strong> ({{ mkt.packages|length }})
+{% if mkt.packages %}
+<table><tr><th>package</th><th>v</th><th>state</th><th>title</th></tr>
+{% for p in mkt.packages %}
+<tr><td>{{ p.package_id }}</td><td>{{ p.version }}</td>
+<td>{{ p.state }}</td><td>{{ p.title }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
+
+<div class="card"><strong>quotes</strong> ({{ mkt.quotes|length }})
+{% if mkt.quotes %}
+<table><tr><th>quote</th><th>package</th><th>customer</th>
+<th>amount</th><th>status</th></tr>
+{% for q in mkt.quotes %}
+<tr><td>{{ q.quote_id }}</td><td>{{ q.package_id }}</td>
+<td>{{ q.customer }}</td><td>{{ q.amount }} {{ q.currency }}</td>
+<td>{{ q.status }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
+
+<div class="card"><strong>work orders</strong>
+({{ mkt.work_orders|length }})
+{% if mkt.work_orders %}
+<table><tr><th>order</th><th>package</th><th>customer</th>
+<th>state</th></tr>
+{% for w in mkt.work_orders %}
+<tr><td>{{ w.work_order_id }}</td><td>{{ w.package_id }}</td>
+<td>{{ w.customer }}</td><td>{{ w.state }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
+
+<div class="card"><strong>disputes</strong> —
+{{ mkt.disputes_open }} open</div>
+<div class="card"><strong>claims</strong> —
+{{ mkt.claims_invalidating }} invalidating
+(expired/superseded/retracted/deleted/contradicted)</div>
+
+<div class="card"><strong>connectors</strong>
+({{ mkt.connectors|length }})
+{% if mkt.connectors %}
+<table><tr><th>connector</th><th>v</th><th>state</th></tr>
+{% for c in mkt.connectors %}
+<tr><td>{{ c.connector_id }}</td><td>{{ c.version }}</td>
+<td>{{ c.state }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="muted">none</p>{% endif %}
+</div>
+
+<div class="card"><strong>manual outcome records</strong> —
+{% for k, n in mkt.manual_by_kind.items() %}{{ k }}: {{ n }}
+{% else %}none{% endfor %}</div>
+
+{% endif %}
+{% endblock %}

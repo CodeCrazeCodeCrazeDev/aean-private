@@ -11,7 +11,7 @@
   <span class="brand">AEAN founder cockpit</span>
   <nav>
     {% for href,label in breadcrumbs %}<a href="{{ href }}">{{ label }}</a>{% if not loop.last %} / {% endif %}{% endfor %}
-    {% if session %} · <a href="/approvals">approvals</a>{% endif %}
+    {% if session %} · <a href="/approvals">approvals</a> · <a href="/marketplace">marketplace</a>{% endif %}
   </nav>
   {% if session %}<form method="post" action="/logout" class="inline"><button>log out</button></form>{% endif %}
 </header>

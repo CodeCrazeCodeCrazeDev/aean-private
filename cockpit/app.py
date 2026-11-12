@@ -42,6 +42,7 @@ class CockpitSettings:
     ventures_dir: str = "data/ventures"
     private_dir: str = "data/private"
     kernel_db: str = "data/kernel-beta.sqlite"
+    marketplace_dir: str = "data/marketplace"
     cookie_secure: bool = False          # 127.0.0.1 only -> no https
 
     @property
@@ -311,4 +312,103 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             request, vid=vid, view=view, report=latest,
             reports=[os.path.basename(r) for r in reports]))
 
+    # ---------- marketplace catalog (read-only) ----------
+    @app.get("/marketplace", response_class=HTMLResponse)
+    def marketplace(request: Request):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        return templates.TemplateResponse(request, "marketplace.html",
+            ctx(request, mkt=_marketplace_snapshot(settings),
+                breadcrumbs=[("/", "ventures"),
+                             ("/marketplace", "marketplace")]))
+
     return app
+
+
+def _marketplace_snapshot(settings) -> dict:
+    """Read-only view over the marketplace catalogs in
+    settings.marketplace_dir. Missing files are skipped; a corrupt
+    catalog renders as an error row, never a 500."""
+    d = settings.marketplace_dir
+    snap = {"dir": d, "exists": os.path.isdir(d), "errors": [],
+            "packages": [], "quotes": [], "work_orders": [],
+            "disputes_open": 0, "claims_invalidating": 0,
+            "connectors": [], "manual_by_kind": {}}
+    if not os.path.isdir(d):
+        return snap
+    from ops.claim_graph import ClaimStore, INVALIDATING
+    from ops.connectors import ConnectorRegistry
+    from ops.disputes import DisputeRegistry
+    from ops.manual_outcome import ManualOutcomeStore
+    from ops.package_registry import PackageRegistry
+    from ops.quotes import QuoteRegistry
+    from ops.work_orders import WorkOrderRegistry
+
+    claims = None
+    cpath = os.path.join(d, "claims.json")
+    if os.path.exists(cpath):
+        try:
+            claims = ClaimStore.load(cpath)
+            snap["claims_invalidating"] = sum(
+                1 for c in claims._claims.values()
+                if c["status"] in INVALIDATING)
+        except Exception as e:  # noqa: BLE001 — render, don't crash
+            snap["errors"].append({"file": "claims.json",
+                                   "error": str(e)[:160]})
+
+    def _load(name, loader, key):
+        path = os.path.join(d, name)
+        if not os.path.exists(path):
+            return None
+        try:
+            return loader(path)
+        except Exception as e:  # noqa: BLE001
+            snap["errors"].append({"file": name,
+                                   "error": str(e)[:160]})
+            return None
+
+    pkgs = _load("packages.json",
+                 lambda p: PackageRegistry.load(p, claims=claims),
+                 "packages")
+    if pkgs is not None:
+        snap["packages"] = [
+            {"package_id": e["package_id"], "version": e["version"],
+             "state": e["state"], "title": e.get("title", "")}
+            for e in pkgs.list()]
+    quotes = _load("quotes.json",
+                   lambda p: QuoteRegistry.load(p), "quotes")
+    if quotes is not None:
+        snap["quotes"] = [
+            {"quote_id": q["quote_id"],
+             "package_id": q["package_id"],
+             "customer": q["customer"], "amount": q["amount"],
+             "currency": q["currency"], "status": q["status"]}
+            for q in quotes.list()]
+    wos = _load("work_orders.json",
+                lambda p: WorkOrderRegistry.load(p), "work_orders")
+    if wos is not None:
+        snap["work_orders"] = [
+            {"work_order_id": w["work_order_id"],
+             "package_id": w["package_id"], "state": w["state"],
+             "customer": w["customer"]}
+            for w in wos.list()]
+    disp = _load("disputes.json",
+                 lambda p: DisputeRegistry.load(p), "disputes")
+    if disp is not None:
+        snap["disputes_open"] = len(disp.list("open"))
+    conn = _load("connectors.json",
+                 lambda p: ConnectorRegistry.load(p), "connectors")
+    if conn is not None:
+        snap["connectors"] = [
+            {"connector_id": e["connector_id"], "version": e["version"],
+             "state": e["state"]}
+            for e in conn.list()]
+    mo = _load("manual_outcomes.json",
+               lambda p: ManualOutcomeStore.load(p), "manual")
+    if mo is not None:
+        for r in mo._records.values():
+            k = r["kind"]
+            snap["manual_by_kind"][k] = \
+                snap["manual_by_kind"].get(k, 0) + 1
+    return snap

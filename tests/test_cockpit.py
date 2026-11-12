@@ -156,3 +156,34 @@ def test_approvals_route_decides_not_executes(client, env, tmp_path):
     assert row["status"] == "approved"     # approved, NOT executed
     assert row["receipt_id"] is None       # nothing reached a provider
     op.db.close()
+
+
+def test_marketplace_page(env, tmp_path):
+    mkt = tmp_path / "mkt"
+    mkt.mkdir()
+    from ops.package_registry import PackageRegistry
+    PackageRegistry(str(mkt / "packages.json")).register(
+        {"package_id": "demo-pkg", "version": 1})
+    app = create_app(CockpitSettings(
+        ventures_dir=env["ventures"], private_dir=env["private"],
+        marketplace_dir=str(mkt)))
+    c = TestClient(app)
+    # auth gate
+    assert c.get("/marketplace",
+                 follow_redirects=False).status_code == 303
+    c.post("/login", data={"passphrase": "correct horse",
+                           "passphrase2": "correct horse"})
+    r = c.get("/marketplace")
+    assert r.status_code == 200
+    assert "demo-pkg" in r.text and "draft" in r.text
+
+
+def test_marketplace_empty_state(env, tmp_path):
+    app = create_app(CockpitSettings(
+        ventures_dir=env["ventures"], private_dir=env["private"],
+        marketplace_dir=str(tmp_path / "absent")))
+    c = TestClient(app)
+    c.post("/login", data={"passphrase": "correct horse",
+                           "passphrase2": "correct horse"})
+    r = c.get("/marketplace")
+    assert r.status_code == 200 and "No marketplace catalog" in r.text
