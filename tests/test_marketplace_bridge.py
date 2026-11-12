@@ -170,3 +170,26 @@ def test_tick_marketplace_files_and_dedups(tmp_path):
                          ["payload_json"])
     assert payload["goal"] == "p"  # promised_outcome from package
     assert payload["idempotency_key"].startswith("mktq-")
+
+
+def test_marketplace_candidates_feed_agent_loop(tmp_path):
+    """agent_loop.choose() scores marketplace candidates; the winner
+    carries everything propose_quote needs via _quote_fields."""
+    from ops.agent_loop import AgentLoop
+    from ops.marketplace_bridge import (_quote_fields,
+                                        marketplace_candidates)
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    from ops.quotes import QuoteRegistry
+    quotes = QuoteRegistry(os.path.join(mdir, "quotes.json"),
+                           packages=pkgs)
+    loop = AgentLoop(op, vid)
+    cands = marketplace_candidates(pkgs, quotes, ["cust-1", "cust-2"])
+    assert len(cands) == 2
+    assert all(c["domain"] == "marketplace" for c in cands)
+    choice = loop.choose(cands)
+    assert choice["kind"] == "marketplace_proposal"
+    assert choice["value"] > 0
+    # chosen candidate converts to a fileable proposal
+    fields = _quote_fields(pkgs, choice)
+    item = propose_quote(appr, vid, fields, marketplace_dir=mdir)
+    assert pending_marketplace(appr, vid)[0]["id"] == item

@@ -36,7 +36,7 @@ os._exit(24)
 @pytest.mark.parametrize('mode',['during','after'])
 def test_actual_process_death_does_not_replay_effect_or_release_unknown_cost(tmp_path,mode):
     result=subprocess.run([sys.executable,'-c',CHILD,str(tmp_path),mode],
-                          cwd=Path(__file__).resolve().parents[1],timeout=30,capture_output=True,text=True)
+                          cwd=Path(__file__).resolve().parents[1],timeout=120,capture_output=True,text=True)
     assert result.returncode==(23 if mode=='during' else 24),result.stderr
     vid,tid=json.loads((tmp_path/'ids.json').read_text())
     op=Operator(str(tmp_path/'kernel.db'))

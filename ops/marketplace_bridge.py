@@ -174,6 +174,46 @@ def scan_for_proposals(packages: PackageRegistry,
     return cards
 
 
+def _quote_fields(pkgs, card: dict) -> dict:
+    """Map a proposal card to quote_issue payload fields — package
+    terms become goal/criteria/deadline; the idempotency key is
+    deterministic so retries collapse."""
+    pkg = pkgs.get(card["package_id"],
+                   card.get("package_version")) or {}
+    return {
+        "package_id": card["package_id"],
+        "version": card.get("package_version"),
+        "customer": card["customer"],
+        "goal": pkg.get("promised_outcome")
+                or f"deliver {card['package_id']}",
+        "acceptance_criteria": pkg.get("target")
+                               or pkg.get("promised_outcome")
+                               or "delivered per package terms",
+        "deadline": pkg.get("deadline") or "14 days",
+        "idempotency_key":
+            f"mktq-{card['package_id']}-v{card.get('package_version')}"
+            f"-{card['customer']}",
+    }
+
+
+def marketplace_candidates(packages: PackageRegistry,
+                           quotes: QuoteRegistry,
+                           customers: list[str],
+                           **score_overrides) -> list[dict]:
+    """agent_loop-ready candidates: each proposal card plus the
+    explicit [EST] score fields score_action() consumes. Proposing a
+    quote is cheap, reversible (approvals gate everything) and low
+    risk; domain='marketplace' lets the self-model's calibration
+    penalty apply once real marketplace predictions exist."""
+    defaults = {"goal_progress": 0.2, "info_gain": 0.1,
+                "option_value": 0.1, "learning_value": 0.1,
+                "cost": 0.0, "risk": 0.05, "irreversibility": 0.0}
+    defaults.update(score_overrides)
+    return [{**c, "domain": "marketplace",
+             "action": "file_quote_proposal", **defaults}
+            for c in scan_for_proposals(packages, quotes, customers)]
+
+
 def tick_marketplace(appr: Approvals, venture_id: int,
                      customers: list[str], *,
                      requested_by: str = "founder_tick",
@@ -190,21 +230,7 @@ def tick_marketplace(appr: Approvals, venture_id: int,
     cards = scan_for_proposals(pkgs, quotes, customers)
     filed, failed = [], []
     for c in cards[:max_new]:
-        pkg = pkgs.get(c["package_id"], c["package_version"]) or {}
-        fields = {
-            "package_id": c["package_id"],
-            "version": c["package_version"],
-            "customer": c["customer"],
-            "goal": pkg.get("promised_outcome")
-                    or f"deliver {c['package_id']}",
-            "acceptance_criteria": pkg.get("target")
-                                   or pkg.get("promised_outcome")
-                                   or "delivered per package terms",
-            "deadline": pkg.get("deadline") or "14 days",
-            "idempotency_key":
-                f"mktq-{c['package_id']}-v{c['package_version']}-"
-                f"{c['customer']}",
-        }
+        fields = _quote_fields(pkgs, c)
         try:
             item = propose_quote(appr, venture_id, fields,
                                  requested_by=requested_by,

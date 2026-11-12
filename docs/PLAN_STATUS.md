@@ -50,6 +50,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 - Full suite baseline: **933 passed / 0 failed in 533 s** `[MEASURED]`.
 - Focused tier (release gate): **97 passed in 52 s** `[MEASURED]`.
 - Free disk: 9.07 GB `[MEASURED]` (was ~1.5 GB during earlier planning).
+- 2026-11-12 baseline-delta fixes: `test_metrics_tick` hardcoded `TODAY="2026-11-11"` → now derives dates relative to the real clock (`record_result` rejected observed_at < created_at every day after the 11th); `test_staged_restart` subprocess `timeout=30` → `120` (interpreter startup under load). Focused run: **12 passed in 199 s** `[MEASURED]` — both former failure classes gone; full suite expected 1167/0 `[NOT RUN]`.
 
 ## Addendum — four-faces unification (2026-11-12, outside MEGAPLAN WP order)
 

@@ -65,9 +65,9 @@ lists the absent services. Gap analysis by stage:
 
 | Stage (21 §11) | Exists | Missing |
 |---|---|---|
-| 1 — Trusted private registry | `ops/outcome_package.py` contract+eligibility+settlement-candidate; `ops/connectors.py` connector-contract-v1 registry | persistent package registry, immutable version lifecycle, work-order/acceptance state machines, unified kernel authz interface |
-| 2 — One manually operated outcome | bounded providers + approvals + receipts | one accepted *observed* customer outcome (the `aean-beta` WP-B gate) |
-| 3 — Private enterprise marketplace | kernel per-venture scoping (partial) | org identity/roles, package search, quotes, chargeback, review queues, connector SDK, reputation service |
+| 1 — Trusted private registry | `ops/outcome_package.py` contract+eligibility; `ops/connectors.py`; `ops/package_registry.py` + `ops/work_orders.py` (registry + state machines); `ops/claim_graph.py` dependency invalidation; `ops/authorization.py` unified authz receipts; stage1-workflow-demo-v1 replay exit passed | stage exit met synthetically; multi-package load/untrusted-creator hardening unproven |
+| 2 — One manually operated outcome | bounded providers + approvals + receipts; `ops/manual_outcome.py` consent/delivery/outcome/reopen records; `ops/outcome_orders.py` audited order lifecycle (corrections pause+cancel, withdrawal, tombstones, dispute/refund) — e2e-v2 13/13 gate `[MEASURED]` | one accepted *observed* customer outcome — machinery done, needs a consenting owner (`docs/24_OWNER_CALLBACK_PILOT_RECRUITMENT.md`; the `aean-beta` WP-B gate) |
+| 3 — Private enterprise marketplace | kernel per-venture scoping (partial); `ops/quotes.py` + `ops/disputes.py` + `ops/settlement.py` (records only, `payment_executed:False`); `ops/marketplace_bridge.py` approval seam; cockpit `/marketplace` + `/orders` read views | org identity/roles, package search, chargeback, review queues, connector SDK, reputation service |
 | 4 — External marketplace | — | creator onboarding, purchase/dispute/refund/settlement rails, fraud/tax/jurisdiction controls, portability SDK |
 | 5 — Entrepreneurial discovery | entrepreneur engines propose packages | human-approved external goals; portfolio capital allocation; promotion solely on held-out + observed gates |
 

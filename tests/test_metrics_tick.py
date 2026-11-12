@@ -2,6 +2,7 @@
 Wilson, close guards, recommendation-only cards, and the end-to-end
 request -> decide -> execute -> ledger-sync flow proving no external
 action happens without an approved item."""
+import datetime
 import json
 import os
 
@@ -15,7 +16,12 @@ from ops.kernel import Operator
 from ops.ledger_read import load
 from ops.providers.email_smtp import send_email
 
-TODAY = "2026-11-11"
+# ledger stamps created_at with the real run date; dates must track it
+# or record_result rejects observed_at < created_at (date-rollover bug)
+_TODAY = datetime.date.today()
+TODAY = _TODAY.isoformat()
+STOP = (_TODAY + datetime.timedelta(days=30)).isoformat()
+AFTER_STOP = (_TODAY + datetime.timedelta(days=31)).isoformat()
 TPL = {"version": 1}
 
 
@@ -37,7 +43,7 @@ def _registry(prop_id):
              "denominator": {"field": "send_completed",
                              "value": "sent"},
              "support_above": 0.3, "weaken_below": 0.05,
-             "min_n": 2, "stop_after": "2026-12-01"}]
+             "min_n": 2, "stop_after": STOP}]
 
 
 def test_compute_selectors_and_wilson(tmp_path):
@@ -75,7 +81,7 @@ def test_denominator_missing_counts_only(tmp_path):
     assert comp["k"] == 1 and comp["n"] is None
     assert comp["value"] is None and comp["denominator_missing"]
     out = metrics.close_if_due(ws, spec, comp,
-                               "2026-12-02", "2026-12-02")
+                               AFTER_STOP, AFTER_STOP)
     assert out["status"] == "blocked"          # no rate, no close
 
 
