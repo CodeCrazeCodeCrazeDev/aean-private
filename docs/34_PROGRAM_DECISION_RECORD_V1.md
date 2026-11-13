@@ -87,6 +87,11 @@ machine-checked internal adversarial review in
     under one protocol before selection. Fixed-fee advisory is the lowest-
     coupling monetization hypothesis, but no segment, acquisition channel,
     price or offer is validated; all marketplace expansion stages remain gated.
+19. **The software-marketplace landscape is established; the opportunity is
+    not.** D02 confirms overlapping cloud marketplaces, ecosystem stores,
+    comparison/advisor surfaces and procurement operating systems, rejecting
+    the broad “no Amazon for software” premise. Provider documentation cannot
+    verify the five remaining gap hypotheses, customer demand or market size.
 
 ## Plausible but unverified hypotheses
 

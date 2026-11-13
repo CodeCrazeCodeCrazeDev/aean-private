@@ -1,8 +1,21 @@
 # D02 — software-marketplace opportunity evidence v1
 
-Date checked: 2026-11-12. Status: current public-source research; customer pain
+Date checked: 2026-11-13. Status: current public-source research; customer pain
 and willingness to pay remain unverified. This document is not a market-size or
 product-market-fit claim.
+
+The first-party capability claims were rechecked on 2026-11-13. AWS still
+documents private offers, consolidated account billing, purchasing controls and
+subscription management; Microsoft still documents public/private offers,
+RBAC and its enterprise-workflow integration limitation; Google still documents
+multi-type listings, private offers, consolidated billing and private-marketplace
+governance. Shopify still requires platform billing for ordinary App Store
+charges. Capterra and G2 still expose broad comparison/review/advisor surfaces,
+while Tropic and Vendr still document supplier, contract, procurement and
+renewal workflows. The Salesforce partner page was interactive/partially
+blocked during recheck; current official Salesforce installation guidance still
+states that publicly listed AppExchange applications receive periodic security
+review. This access limitation is retained rather than guessed around.
 
 ## Research question
 
@@ -100,3 +113,24 @@ procurement platform.”
 
 Unresolved: customer pain severity, willingness to pay, acquisition channel,
 delivery economics, preferred entry segment, legal obligations and repeat demand.
+
+## Executable evidence contract
+
+`audit/market_opportunity_v1.json` preserves the 13 source records, the blocked
+Salesforce retrieval, seven market-system comparisons, five rejected broad
+claims, five unverified gap hypotheses, five candidate segments and the matched
+customer-research gate. `scripts/market_opportunity.py` verifies this document's
+hash and refuses to convert provider documentation into independent customer or
+market evidence.
+
+```powershell
+$env:PYTHONPATH='.'
+python scripts/market_opportunity.py verify
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+python -m pytest tests/test_market_opportunity.py -q -p no:cacheprovider
+```
+
+The current machine result is zero verified gaps, zero selected segments, zero
+consenting interviews and zero real outcomes. Passing this verifier means the
+research boundary is represented faithfully; it does not mean an opportunity
+has been validated.

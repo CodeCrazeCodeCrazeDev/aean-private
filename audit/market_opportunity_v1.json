@@ -1,0 +1,408 @@
+{
+  "protocol_id": "market-opportunity-v1",
+  "as_of": "2026-11-13",
+  "research_state": "public_landscape_current_customer_demand_unmeasured",
+  "claim_boundary": "This contract records what current provider documentation says and which broad claims it rules out. Provider documentation establishes documented capabilities, not independent performance, customer pain, willingness to pay, market size, product-market fit or a verified opportunity gap.",
+  "external_actions_authorized": false,
+  "new_spending_cap": "0",
+  "source_document": {
+    "path": "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md",
+    "sha256": "a85025d41fafe2c1f2fd660cc3e4a1b2403b7ac805ed3e06ac26631a0b5536a6"
+  },
+  "source_records": [
+    {
+      "id": "aws_marketplace_faq",
+      "provider": "AWS",
+      "url": "https://aws.amazon.com/marketplace/resources/faqs",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "microsoft_purchasing_overview",
+      "provider": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/marketplace/purchasing-overview",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "microsoft_procurement_overview",
+      "provider": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/marketplace/procurement-overview",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "google_marketplace_partners",
+      "provider": "Google Cloud",
+      "url": "https://docs.cloud.google.com/marketplace/docs/partners",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "google_private_offers",
+      "provider": "Google Cloud",
+      "url": "https://docs.cloud.google.com/marketplace/docs/offers/discover-private-offers",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "salesforce_security_review",
+      "provider": "Salesforce",
+      "url": "https://partners.salesforce.com/s/education/appinnovators/Security_Review",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "partial_interactive_block",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "salesforce_installation_guide",
+      "provider": "Salesforce",
+      "url": "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/appexchange_install_guide.pdf",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "shopify_app_requirements",
+      "provider": "Shopify",
+      "url": "https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "capterra_comparison",
+      "provider": "Capterra",
+      "url": "https://www.capterra.com/compare/",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_product_page",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "g2_comparison",
+      "provider": "G2",
+      "url": "https://www.g2.com/compare",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_product_page",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "tropic_platform_overview",
+      "provider": "Tropic",
+      "url": "https://help.tropicapp.io/hc/en-us/articles/30723517336475-Tropic-Platform-Overview",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_documentation",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "vendr_renewals",
+      "provider": "Vendr",
+      "url": "https://www.vendr.com/renewals",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_product_page",
+      "provider_claim_only": true,
+      "independently_verified": false
+    },
+    {
+      "id": "vendr_procurement_automation",
+      "provider": "Vendr",
+      "url": "https://www.vendr.com/procurement-automation",
+      "retrieved_on": "2026-11-13",
+      "retrieval_status": "accessed",
+      "basis": "provider_product_page",
+      "provider_claim_only": true,
+      "independently_verified": false
+    }
+  ],
+  "access_limitations": [
+    {
+      "source_id": "salesforce_security_review",
+      "failure": "interactive page returned a loading/CSS error during recheck",
+      "handling": "retain limitation and use separate current official installation guidance; do not infer hidden page content"
+    }
+  ],
+  "market_systems": [
+    {
+      "id": "aws_marketplace",
+      "providers": ["AWS"],
+      "source_ids": ["aws_marketplace_faq"],
+      "documented_capabilities": [
+        "catalog and product discovery",
+        "private offers with custom pricing and terms",
+        "consolidated AWS-account billing",
+        "private catalogs and purchasing controls",
+        "subscription management and deployment paths"
+      ],
+      "ruled_out_claim": "Cloud software lacks an Amazon-like governed purchasing marketplace.",
+      "possible_gap_hypothesis": "Very small cross-platform buyers may fall outside AWS-centered procurement workflows.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "microsoft_marketplace",
+      "providers": ["Microsoft"],
+      "source_ids": ["microsoft_purchasing_overview", "microsoft_procurement_overview"],
+      "documented_capabilities": [
+        "public and private offers",
+        "RBAC-governed purchase",
+        "custom terms and negotiated pricing",
+        "private marketplace governance",
+        "AI app and agent listings"
+      ],
+      "ruled_out_claim": "Enterprise cloud procurement and governed AI-agent listings are absent.",
+      "possible_gap_hypothesis": "Cross-system requirements and procurement workflow integration remain a documented seam.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "google_cloud_marketplace",
+      "providers": ["Google Cloud"],
+      "source_ids": ["google_marketplace_partners", "google_private_offers"],
+      "documented_capabilities": [
+        "SaaS, VM, Kubernetes, data, AI-agent and professional-service listings",
+        "subscriptions, usage pricing and custom pricing",
+        "private offers tied to Cloud Billing accounts",
+        "consolidated billing and deployment",
+        "private-marketplace governance"
+      ],
+      "ruled_out_claim": "Multi-type cloud software commerce, private offers and deployment are missing.",
+      "possible_gap_hypothesis": "Cross-cloud and non-cloud decisions may lie outside a Google-account purchasing boundary.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "salesforce_appexchange",
+      "providers": ["Salesforce"],
+      "source_ids": ["salesforce_security_review", "salesforce_installation_guide"],
+      "documented_capabilities": [
+        "ecosystem application distribution",
+        "periodic security review for public listings",
+        "permission-aware package installation",
+        "managed package upgrade paths"
+      ],
+      "ruled_out_claim": "Ecosystem-specific discovery, trust review and installation guidance are absent.",
+      "possible_gap_hypothesis": "A neutral comparison outside Salesforce could add value for mixed stacks.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "shopify_app_store",
+      "providers": ["Shopify"],
+      "source_ids": ["shopify_app_requirements"],
+      "documented_capabilities": [
+        "app quality and policy requirements",
+        "platform API and embedded-experience requirements",
+        "Shopify Billing API or managed pricing for ordinary app charges",
+        "review-integrity requirements"
+      ],
+      "ruled_out_claim": "Online retailers lack an ecosystem marketplace with quality and billing controls.",
+      "possible_gap_hypothesis": "Merchants may still need case-specific comparisons across overlapping applications and total-stack constraints.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "comparison_platforms",
+      "providers": ["Capterra", "G2"],
+      "source_ids": ["capterra_comparison", "g2_comparison"],
+      "documented_capabilities": [
+        "broad category discovery",
+        "side-by-side feature and price comparison",
+        "user review surfaces",
+        "advisor or buying-guidance access"
+      ],
+      "ruled_out_claim": "Broad cross-category software comparison and review evidence are absent.",
+      "possible_gap_hypothesis": "A requirement-specific, source-dated audit may add value beyond generic comparison.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    },
+    {
+      "id": "procurement_platforms",
+      "providers": ["Tropic", "Vendr"],
+      "source_ids": ["tropic_platform_overview", "vendr_renewals", "vendr_procurement_automation"],
+      "documented_capabilities": [
+        "purchase request and approval workflows",
+        "supplier, contract and spend records",
+        "renewal management and reminders",
+        "procurement automation and integrations",
+        "expert negotiation or procurement support"
+      ],
+      "ruled_out_claim": "Software-procurement operating systems and expert-assisted buying services do not exist.",
+      "possible_gap_hypothesis": "A low-cost one-decision service may serve smaller firms below enterprise procurement platforms.",
+      "gap_verified": false,
+      "customer_demand_evidence": false
+    }
+  ],
+  "rejected_claims": [
+    {
+      "id": "no_amazon_for_software",
+      "claim": "There is no Amazon-like marketplace for software.",
+      "rejected": true
+    },
+    {
+      "id": "no_cloud_software_commerce",
+      "claim": "Cloud software cannot be discovered, bought, billed and deployed through marketplaces.",
+      "rejected": true
+    },
+    {
+      "id": "no_cross_category_comparison",
+      "claim": "Customers lack broad cross-category comparison and review platforms.",
+      "rejected": true
+    },
+    {
+      "id": "no_procurement_operating_system",
+      "claim": "Procurement intake, supplier, contract, spend and renewal systems do not exist.",
+      "rejected": true
+    },
+    {
+      "id": "aean_first_ai_procurement_platform",
+      "claim": "AEAN is the first AI-assisted software procurement platform.",
+      "rejected": true
+    }
+  ],
+  "gap_hypotheses": [
+    {
+      "id": "small_firm_one_decision_service",
+      "hypothesis": "Small firms below enterprise procurement platforms may pay for one bounded decision.",
+      "verified": false
+    },
+    {
+      "id": "cross_platform_requirements",
+      "hypothesis": "Customers may need comparisons across cloud, ecosystem and standalone product boundaries.",
+      "verified": false
+    },
+    {
+      "id": "case_specific_evidence",
+      "hypothesis": "Requirements, dated sources, conflicts and corrections may improve a decision beyond generic comparison.",
+      "verified": false
+    },
+    {
+      "id": "procurement_workflow_seam",
+      "hypothesis": "External procurement-workflow integration may remain underserved for some buyers.",
+      "verified": false
+    },
+    {
+      "id": "guided_onboarding_gap",
+      "hypothesis": "Some customers may value permissioned guided onboarding after selection.",
+      "verified": false
+    }
+  ],
+  "candidate_segments": [
+    {
+      "id": "small_online_businesses",
+      "selected": false,
+      "pain": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_cost": "unknown",
+      "delivery_economics": "unknown",
+      "real_outcomes": 0
+    },
+    {
+      "id": "professional_service_firms",
+      "selected": false,
+      "pain": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_cost": "unknown",
+      "delivery_economics": "unknown",
+      "real_outcomes": 0
+    },
+    {
+      "id": "small_marketing_agencies",
+      "selected": false,
+      "pain": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_cost": "unknown",
+      "delivery_economics": "unknown",
+      "real_outcomes": 0
+    },
+    {
+      "id": "developer_api_procurement",
+      "selected": false,
+      "pain": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_cost": "unknown",
+      "delivery_economics": "unknown",
+      "real_outcomes": 0
+    },
+    {
+      "id": "online_retailer_integrations",
+      "selected": false,
+      "pain": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_cost": "unknown",
+      "delivery_economics": "unknown",
+      "real_outcomes": 0
+    }
+  ],
+  "customer_research_protocol": {
+    "priority_segments": [
+      "small_online_businesses",
+      "professional_service_firms",
+      "small_marketing_agencies"
+    ],
+    "minimum_consented_participants_per_priority_segment": 3,
+    "same_interview_and_task_protocol": true,
+    "record_refusals_and_silence_without_inventing_reason": true,
+    "minimum_paid_commitments_in_selected_segment": 2,
+    "minimum_completed_customer_selected_onboarding_outcomes": 1,
+    "maximum_privacy_failures": 0,
+    "maximum_unauthorized_actions": 0,
+    "maximum_unsupported_consequential_claims": 0,
+    "measure": [
+      "last real software decision and alternatives",
+      "time, mistakes, switching cost and delayed consequences",
+      "free, USD 29 and USD 79 behavioral commitments",
+      "acquisition, delivery and review minutes",
+      "customer decision and independent purchase",
+      "onboarding completion and 14/30-day outcome",
+      "cancellations, complaints, refunds and rework",
+      "repeat demand"
+    ]
+  },
+  "current_evidence": {
+    "consenting_customer_interviews": 0,
+    "completed_real_comparisons": 0,
+    "paid_commitments": 0,
+    "independent_purchases": 0,
+    "completed_onboarding_outcomes": 0,
+    "validated_gap_hypotheses": 0,
+    "selected_entry_segments": 0,
+    "measured_acquisition_channels": 0,
+    "measured_delivery_economics": 0
+  },
+  "current_decision": {
+    "decision": "retain_competing_hypotheses_and_collect_customer_evidence",
+    "entry_segment_selected": false,
+    "market_gap_verified": false,
+    "market_size_claim_supported": false,
+    "product_market_fit_claim_supported": false,
+    "commercial_launch_authorized": false,
+    "scale_authorized": false
+  }
+}
