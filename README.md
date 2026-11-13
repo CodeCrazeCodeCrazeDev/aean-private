@@ -25,6 +25,7 @@ For the seven-control zero-spending pilot preflight and snapshot-bound operator 
 For the replayable synthetic test receipt covering correction/deletion and the no-commerce execution boundary, see [Gate-A technical evidence v1](docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md).
 For the fail-closed participant consent, privacy and incident draft, see [Gate-A participant pack v1](docs/57_GATE_A_PARTICIPANT_PACK_V1.md).
 For the unresolved data-role/ODPC and recruitment-method reviewer briefs, see [Gate-A external review inputs v1](docs/58_GATE_A_REVIEW_INPUTS_V1.md).
+For one read-only seven-control matrix and the exact remaining sequence, see [Gate-A status v1](docs/59_GATE_A_STATUS_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural

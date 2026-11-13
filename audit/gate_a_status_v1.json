@@ -1,0 +1,85 @@
+{
+  "protocol_id": "gate-a-status-v1",
+  "scope": "read_only_gate_a_status",
+  "source_contracts": {
+    "technical_evidence": {
+      "path": "audit/gate_a_technical_evidence_v1.json",
+      "protocol_id": "gate-a-technical-evidence-v1"
+    },
+    "participant_pack": {
+      "path": "templates/gate_a_participant_pack_v1.json",
+      "protocol_id": "gate-a-participant-pack-v1"
+    },
+    "review_inputs": {
+      "path": "templates/gate_a_review_inputs_v1.json",
+      "protocol_id": "gate-a-review-inputs-v1"
+    }
+  },
+  "controls": [
+    {
+      "control_name": "consent_and_withdrawal",
+      "source_contract": "participant_pack",
+      "source_section": "consent_procedure",
+      "evidence_kind": "internal_procedure"
+    },
+    {
+      "control_name": "data_role_and_odpc_assessment",
+      "source_contract": "review_inputs",
+      "source_section": "data_role_brief",
+      "evidence_kind": "professional_review"
+    },
+    {
+      "control_name": "privacy_notice",
+      "source_contract": "participant_pack",
+      "source_section": "privacy_notice",
+      "evidence_kind": "internal_procedure"
+    },
+    {
+      "control_name": "deletion_and_correction_procedure",
+      "source_contract": "technical_evidence",
+      "source_section": "controls",
+      "evidence_kind": "test_receipt"
+    },
+    {
+      "control_name": "direct_marketing_assessment",
+      "source_contract": "review_inputs",
+      "source_section": "recruitment_method_brief",
+      "evidence_kind": "professional_review"
+    },
+    {
+      "control_name": "incident_and_complaint_route",
+      "source_contract": "participant_pack",
+      "source_section": "incident_and_complaint_procedure",
+      "evidence_kind": "internal_procedure"
+    },
+    {
+      "control_name": "no_commerce_execution_boundary",
+      "source_contract": "technical_evidence",
+      "source_section": "controls",
+      "evidence_kind": "test_receipt"
+    }
+  ],
+  "next_actions": [
+    "complete the 20 participant-pack operator facts",
+    "complete the 14 data-role operator facts",
+    "complete the 14 recruitment-method operator facts and select a permitted channel",
+    "obtain independent human review of the technical receipt",
+    "obtain applicable qualified review of the participant procedures and external-review briefs",
+    "store reviewed artifacts and record all seven controls through the kernel",
+    "run the commercial-readiness assessment and snapshot-bound operator review",
+    "invite one owner only through the reviewed recruitment method",
+    "record separate owner-specific informed consent",
+    "freeze and run the zero-spending shadow pilot"
+  ],
+  "kernel_readiness_assessment_recorded": false,
+  "owner_consent_count": 0,
+  "professional_review_completed": false,
+  "legal_clearance": false,
+  "recruitment_authorized": false,
+  "pilot_execution_authorized": false,
+  "external_actions_authorized": false,
+  "payment_authorized": false,
+  "scale_authorized": false,
+  "gate_a_passed": false,
+  "new_spending": "0"
+}

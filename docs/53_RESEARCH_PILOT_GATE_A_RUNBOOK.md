@@ -13,6 +13,18 @@ missing evidence. A template, repository document or passing test must never be
 recorded as proof of a real professional determination, participant consent or
 external event.
 
+Get the unified read-only matrix at any time with:
+
+```powershell
+$env:PYTHONPATH='.'
+python -m scripts.gate_a_status status
+python -m scripts.gate_a_status render
+```
+
+The `status` command exits nonzero until Gate A actually passes. Its current
+five fact-blocked controls and two review candidates are a checklist, not an
+authorization or a substitute for kernel readiness records.
+
 ## 1. The seven controls
 
 | Control | Accepted `evidence_kind` | Minimum acceptable evidence | Current repository state |
