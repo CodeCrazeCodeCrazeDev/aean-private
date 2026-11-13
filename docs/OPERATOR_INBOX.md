@@ -13,9 +13,13 @@ answers at the start of each session. Time estimates in brackets.
   2026-11-12): `data/moonvit_v2.safetensors` (895 MB bf16) was
   converted in place to `data/moonvit_v2_int8.safetensors` (432 MB)
   and the original removed — ~450 MB freed. C: back to ~250 MB free.
-  Verify the int8 weights load before deleting the script:
-  `python scripts/moonvit_real_image_probe.py` is the parallel
-  session's probe.
+  **Verified 2026-11-14** `[MEASURED]`: int8 weights load and produce
+  real features — `scripts/moonvit_real_image_probe.py` measured
+  Fashion-MNIST linear probe 0.800 vs raw-pixel 0.722 vs chance
+  0.10 (see `docs/K3_CAPABILITY_GAPS.md`). Note the recurring
+  pagefile-growth disk thrash on this box (C: repeatedly hit 0 MB
+  under torch+RAM load, then released); feature extraction now runs
+  in retried subprocess chunks to survive it.
 - [ ] **Disk cleanup dispositions** (~5 min — emergency over, this is
   now routine): the bf16 moonvit file is already gone (converted to
   int8, 432 MB). Remaining asks: `.tmp/k3_index.json` (57 MB scratch,

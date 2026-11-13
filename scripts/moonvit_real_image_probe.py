@@ -10,6 +10,11 @@ tight, and reports measured numbers only -- a good score is evidence
 features transfer, not that AEAN has K3-level image understanding.
 Grayscale caveat: channels are replicated; colour is untested here.
 
+Feature extraction runs in per-chunk subprocesses checkpointed under
+.tmp/: torch on this RAM-bound box has twice hard-crashed after
+sustained forwards, so each chunk gets a fresh interpreter and a crash
+loses at most one chunk of work.
+
     PYTHONPATH=. python scripts/moonvit_real_image_probe.py
 """
 
@@ -17,10 +22,10 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import io
 import json
 import os
 import struct
+import subprocess
 import sys
 import time
 import urllib.request
@@ -33,6 +38,7 @@ BASE = ("https://raw.githubusercontent.com/zalandoresearch/"
 FILES = {"images": "t10k-images-idx3-ubyte.gz",
          "labels": "t10k-labels-idx1-ubyte.gz"}
 OUT = os.path.join("data", "vision_probe_real_image.json")
+CKPT_DIR = os.path.join(".tmp", "vision_probe_feats")
 
 
 def _fetch(name, dest_dir):
@@ -66,6 +72,43 @@ def _load_idx(path):
         raise ValueError(f"bad IDX magic {magic}")
 
 
+def _prepare(args):
+    """Deterministic subset -> upscaled image tensor + label array."""
+    import numpy as np
+    import torch
+    d = os.path.join(".tmp", "fashion-mnist")
+    x = _load_idx(_fetch(FILES["images"], d))
+    y_np = _load_idx(_fetch(FILES["labels"], d))
+    rng = np.random.default_rng(args.seed)
+    keep = np.concatenate([
+        rng.choice(np.flatnonzero(y_np == c), args.per_class,
+                   replace=False) for c in range(10)])
+    imgs = torch.from_numpy(
+        x[keep].astype(np.float32) / 255.0).repeat(1, 3, 1, 1)
+    imgs = torch.nn.functional.interpolate(
+        imgs, size=(args.size, args.size),
+        mode="bicubic", align_corners=False).clamp(0, 1)
+    return imgs, y_np[keep]
+
+
+def _load_model():
+    int8_path = "data/moonvit_v2_int8.safetensors"
+    bf16_path = "data/moonvit_v2.safetensors"
+    if os.path.exists(int8_path):
+        from aean.moonvit import load_moonvit_int8
+        return load_moonvit_int8(int8_path), "int8 weight-only"
+    if os.path.exists(bf16_path):
+        import torch
+        from aean.moonvit import load_moonvit
+        prev = torch.get_default_dtype()
+        torch.set_default_dtype(torch.bfloat16)
+        try:
+            return load_moonvit(bf16_path, out_dim=None), "bf16"
+        finally:
+            torch.set_default_dtype(prev)
+    raise SystemExit("no moonvit weights on disk")
+
+
 def _packed_features(moonvit, imgs, patch=14, pack=8, log=True):
     """Pack `pack` images into one MoonViT forward so the per-call int8
     dequant transient is amortized across the batch. Same mean-pool
@@ -85,14 +128,40 @@ def _packed_features(moonvit, imgs, patch=14, pack=8, log=True):
                 grids.append([1, gh, gw])
             out = moonvit(torch.cat(patches).to(dtype),
                           torch.tensor(grids))
-            for i, (t, h, w) in enumerate(grids):
-                n = h * w
-                feats.append(out[i * n:(i + 1) * n].mean(0).float())
+            pre = 0
+            for t, h, w in grids:
+                n = t * h * w // (
+                    moonvit.merge_kernel_size[0] *
+                    moonvit.merge_kernel_size[1])
+                feats.append(out[pre:pre + n].mean(0).float())
+                pre += n
             if log:
                 done = min(lo + pack, len(imgs))
                 print(f"  features {done}/{len(imgs)} "
                       f"({(time.time()-t0)/done:.1f}s/img)", flush=True)
     return torch.stack(feats)
+
+
+def _ckpt_path(args, lo, hi):
+    return os.path.join(
+        CKPT_DIR,
+        f"s{args.size}_pc{args.per_class}_sd{args.seed}_{lo}_{hi}.pt")
+
+
+def _child(args):
+    import torch
+    imgs, _ = _prepare(args)
+    ck = _ckpt_path(args, args.lo, args.hi)
+    if os.path.exists(ck):
+        return
+    moonvit, weights = _load_model()
+    moonvit.eval()
+    feats = _packed_features(moonvit, imgs[args.lo:args.hi],
+                             pack=args.pack)
+    os.makedirs(CKPT_DIR, exist_ok=True)
+    torch.save(feats, ck + ".part")
+    os.replace(ck + ".part", ck)
+    print(f"  chunk {args.lo}:{args.hi} done ({weights})", flush=True)
 
 
 def main():
@@ -101,10 +170,18 @@ def main():
     ap.add_argument("--size", type=int, default=56,
                     help="side length after upscaling (multiple of 14)")
     ap.add_argument("--pack", type=int, default=8)
+    ap.add_argument("--chunk", type=int, default=40,
+                    help="images per extraction subprocess")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--min-free-gb", type=float, default=0.55)
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--lo", type=int, default=None)
+    ap.add_argument("--hi", type=int, default=None)
     args = ap.parse_args()
+
+    if args.lo is not None:                      # extraction worker
+        _child(args)
+        return
 
     try:
         import psutil
@@ -122,22 +199,9 @@ def main():
     from eval.local_model_battery import _train_probe
 
     t0 = time.time()
-    d = os.path.join(".tmp", "fashion-mnist")
-    x = _load_idx(_fetch(FILES["images"], d))
-    y_np = _load_idx(_fetch(FILES["labels"], d))
-    rng = np.random.default_rng(args.seed)
-    keep = np.concatenate([
-        rng.choice(np.flatnonzero(y_np == c), args.per_class,
-                   replace=False) for c in range(10)])
-    x, y_np = x[keep], y_np[keep]
+    imgs, y_np = _prepare(args)
     n = len(y_np)
-    imgs = torch.from_numpy(
-        x.astype(np.float32) / 255.0).repeat(1, 3, 1, 1)
-    imgs = torch.nn.functional.interpolate(
-        imgs, size=(args.size, args.size),
-        mode="bicubic", align_corners=False).clamp(0, 1)
     y = torch.from_numpy(y_np.astype(np.int64))
-
     perm = torch.randperm(n, generator=torch.Generator().manual_seed(
         args.seed))
     n_tr = int(n * 0.7)
@@ -148,29 +212,32 @@ def main():
     net = _train_probe(pix[tr], y[tr], pix.shape[1], n_out=10,
                        seed=args.seed)
     pix_acc = (net(pix[te]).argmax(1) == y[te]).float().mean().item()
+    print(f"  pixel probe {pix_acc:.4f}", flush=True)
 
-    # arm 2: linear probe on MoonViT features
-    int8_path = "data/moonvit_v2_int8.safetensors"
-    bf16_path = "data/moonvit_v2.safetensors"
-    if os.path.exists(int8_path):
-        from aean.moonvit import load_moonvit_int8
-        moonvit = load_moonvit_int8(int8_path)
-        weights = "int8 weight-only"
-    elif os.path.exists(bf16_path):
-        from aean.moonvit import load_moonvit
-        prev = torch.get_default_dtype()
-        torch.set_default_dtype(torch.bfloat16)
-        try:
-            moonvit = load_moonvit(bf16_path, out_dim=None)
-        finally:
-            torch.set_default_dtype(prev)
-        weights = "bf16"
-    else:
-        print(json.dumps({"evidence": "not_run",
-                          "reason": "no moonvit weights on disk"}))
-        return
-    moonvit.eval()
-    feats = _packed_features(moonvit, imgs, pack=args.pack)
+    # arm 2: MoonViT features extracted in crash-isolated subprocesses
+    weights = ("int8 weight-only" if os.path.exists(
+        "data/moonvit_v2_int8.safetensors") else "bf16")
+    cks = []
+    for lo in range(0, n, args.chunk):
+        hi = min(lo + args.chunk, n)
+        ck = _ckpt_path(args, lo, hi)
+        tries = 0
+        while not os.path.exists(ck) and tries < 3:
+            tries += 1
+            rc = subprocess.call(
+                [sys.executable, os.path.abspath(__file__),
+                 "--lo", str(lo), "--hi", str(hi),
+                 "--per-class", str(args.per_class),
+                 "--size", str(args.size), "--pack", str(args.pack),
+                 "--seed", str(args.seed)])
+            if rc != 0 and tries < 3:
+                print(f"  chunk {lo}:{hi} rc={rc}, retrying", flush=True)
+        if not os.path.exists(ck):
+            print(json.dumps({"evidence": "crashed",
+                              "chunk": [lo, hi], "tries": tries}))
+            return
+        cks.append(ck)
+    feats = torch.cat([torch.load(ck) for ck in cks])
     net = _train_probe(feats[tr], y[tr], feats.shape[1], n_out=10,
                        seed=args.seed)
     mv_acc = (net(feats[te]).argmax(1) == y[te]).float().mean().item()

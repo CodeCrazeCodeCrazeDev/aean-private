@@ -89,12 +89,28 @@ post-2026-11-06 reader/adapter code):
   `data/vision_probe_result.json`): probe on real MoonViT features 1.0,
   through untrained adapter 0.933, through trained adapter 1.0 on a
   synthetic 4-class texture/channel task — pathway sanity confirmed,
-  adapter is trainable. **Not measured and unclaimed**: real image
-  understanding (caption/VQA on licensed data). The int8 path
-  (`scripts/moonvit_int8_convert.py` + `load_moonvit_int8`) is now
-  blocked on DISK, not RAM — conversion needs ~450 MB and the drive
-  has <60 MB free (2026-11-12); operator dispositions pending in
-  `docs/OPERATOR_INBOX.md`.
+  adapter is trainable. The int8 path
+  (`scripts/moonvit_int8_inplace.py` + `load_moonvit_int8`) is live
+  `[MEASURED]` 2026-11-13: the 895 MB bf16 file was converted in
+  place (offset-descending streaming, source truncated as output
+  grew — disk usage only decreased) to
+  `data/moonvit_v2_int8.safetensors` (432 MB; 110 tensors quantized
+  per-row `.int8`+`.scale`, 58 raw passthrough), source removed.
+  Loader materializes the meta skeleton via `to_empty` and casts
+  raw tensors to param dtype. Synthetic probe re-run on int8:
+  1.0 / 0.933 / 1.0 in 29.2 s.
+- **Real-image transfer** `[MEASURED]` 2026-11-14
+  (`scripts/moonvit_real_image_probe.py`,
+  `data/vision_probe_real_image.json`): Fashion-MNIST test-set
+  subset (MIT-licensed IDX; grayscale replicated to 3ch, 56 px,
+  30/class → 210 train / 90 test, linear probes, seed 0) — int8
+  MoonViT mean-pooled features **0.800** vs raw-pixel linear probe
+  **0.722** vs chance 0.10. Pretrained features carry real-photo
+  class signal above the pixel baseline. Caveats: tiny subset,
+  easy dataset, no colour, coarse 56 px; features extracted in
+  crash-isolated subprocess chunks under RAM/pagefile pressure.
+  **Not measured and unclaimed**: colour images, caption/VQA,
+  K3-level understanding, product readiness.
 - **Machine cost** `[MEASURED]` (stage-0 run): 2.24 M total params;
   65 tok/s forward; 3.05 s per 32-token greedy decode; 243 MB peak
   working set; 1 torch thread; 1455 s wall. A co-tenancy caveat
