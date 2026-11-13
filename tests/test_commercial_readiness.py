@@ -7,6 +7,7 @@ import pytest
 from ops.commercial_readiness import (RESEARCH_CONTROLS,
                                       CommercialReadinessService)
 from ops.kernel import Operator, PermissionDenied
+from scripts.commercial_readiness import build_parser
 
 
 def _setup():
@@ -16,6 +17,7 @@ def _setup():
     op.register_agent("compliance-verifier", "verifier")
     op.grant(venture_id, "compliance:record", 1, "operator")
     op.grant(venture_id, "compliance:assess", 1, "operator")
+    op.grant(venture_id, "compliance:review", 1, "operator")
     return op, CommercialReadinessService(op), venture_id
 
 
@@ -60,6 +62,9 @@ def test_missing_records_block_and_never_grant_authority():
     assert result["readiness_only"] is True
     assert result["authority_granted"] is False
     assert result["payment_authorized"] is False
+    assert result["legal_clearance"] is False
+    assert result["pilot_execution_authorized"] is False
+    assert result["human_review"] == {"status": "not_reviewed", "review_id": None}
     assert result["event_chain_valid"] is True
     op.db.close()
 
@@ -77,6 +82,9 @@ def test_complete_research_documents_reach_human_review_not_authority():
     assert result["blocker_count"] == 0
     assert result["authority_granted"] is False
     assert result["payment_authorized"] is False
+    assert result["legal_clearance"] is False
+    assert result["pilot_execution_authorized"] is False
+    assert result["human_review"]["status"] == "not_reviewed"
     assert service.assess(venture_id, "paid_advisory")["status"] == "blocked"
     op.db.close()
 
@@ -139,3 +147,98 @@ def test_foreign_venture_report_cannot_support_control():
                 "consent_and_withdrawal")
     assert service.assess(other, "research_pilot")["status"] == "blocked"
     op.db.close()
+
+
+def test_human_review_is_snapshot_bound_idempotent_and_grants_nothing():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    for control, _ in RESEARCH_CONTROLS:
+        _record(service, venture_id, report_id, source_id, control)
+    assessment = service.assess(venture_id, "research_pilot")
+    reviewed = service.review(
+        venture_id, "research_pilot", decision="approved",
+        expected_snapshot_hash=assessment["control_snapshot_hash"],
+        notes="Operator accepts the documentation for bounded pilot planning only.",
+        idempotency_key="gate-a-review")
+    replayed = service.review(
+        venture_id, "research_pilot", decision="approved",
+        expected_snapshot_hash=assessment["control_snapshot_hash"],
+        notes="Operator accepts the documentation for bounded pilot planning only.",
+        idempotency_key="gate-a-review")
+    assert reviewed["replayed"] is False
+    assert replayed["replayed"] is True
+    assert replayed["review_id"] == reviewed["review_id"]
+    for key in ("authority_granted", "payment_authorized", "legal_clearance",
+                "pilot_execution_authorized"):
+        assert reviewed[key] is False
+    current = service.assess(venture_id, "research_pilot")
+    assert current["human_review"]["status"] == "approved"
+    assert current["human_review"]["review_id"] == reviewed["review_id"]
+    op.db.close()
+
+
+def test_review_refuses_blocked_or_changed_snapshot_and_key_reuse():
+    op, service, venture_id = _setup()
+    blocked = service.assess(venture_id, "research_pilot")
+    with pytest.raises(PermissionDenied, match="blocked readiness"):
+        service.review(
+            venture_id, "research_pilot", decision="approved",
+            expected_snapshot_hash=blocked["control_snapshot_hash"],
+            notes="Cannot approve missing controls.",
+            idempotency_key="blocked-review")
+
+    report_id, source_id = _report(op, venture_id)
+    records = {}
+    for control, _ in RESEARCH_CONTROLS:
+        records[control] = _record(
+            service, venture_id, report_id, source_id, control)
+    ready = service.assess(venture_id, "research_pilot")
+    with pytest.raises(PermissionDenied, match="snapshot changed"):
+        service.review(
+            venture_id, "research_pilot", decision="approved",
+            expected_snapshot_hash="0" * 64, notes="Wrong snapshot.",
+            idempotency_key="wrong-snapshot")
+    reviewed = service.review(
+        venture_id, "research_pilot", decision="rejected",
+        expected_snapshot_hash=ready["control_snapshot_hash"],
+        notes="Operator requires a clearer procedure.",
+        idempotency_key="one-review")
+    with pytest.raises(ValueError, match="idempotency key reused"):
+        service.review(
+            venture_id, "research_pilot", decision="approved",
+            expected_snapshot_hash=ready["control_snapshot_hash"],
+            notes="A different decision cannot reuse the key.",
+            idempotency_key="one-review")
+    assert reviewed["decision"] == "rejected"
+
+    consent_id = records["consent_and_withdrawal"]["record_id"]
+    _record(
+        service, venture_id, report_id, source_id,
+        "consent_and_withdrawal", determination="unresolved",
+        key="consent-now-unresolved", supersedes=consent_id)
+    changed = service.assess(venture_id, "research_pilot")
+    assert changed["status"] == "blocked"
+    assert changed["human_review"]["status"] == "stale"
+    replayed_after_change = service.review(
+        venture_id, "research_pilot", decision="rejected",
+        expected_snapshot_hash=ready["control_snapshot_hash"],
+        notes="Operator requires a clearer procedure.",
+        idempotency_key="one-review")
+    assert replayed_after_change["replayed"] is True
+    assert replayed_after_change["review_id"] == reviewed["review_id"]
+    op.db.close()
+
+
+def test_cli_exposes_explicit_snapshot_bound_review_fields():
+    args = build_parser().parse_args([
+        "review", "--db", "fixture.sqlite", "--venture", "1",
+        "--stage", "research_pilot", "--decision", "approved",
+        "--expected-snapshot-hash", "a" * 64,
+        "--notes", "Documentation review only.",
+        "--reviewed-by", "operator", "--idempotency-key", "review-1",
+    ])
+    assert args.command == "review"
+    assert args.stage == "research_pilot"
+    assert args.decision == "approved"
+    assert args.expected_snapshot_hash == "a" * 64
+    assert args.idempotency_key == "review-1"

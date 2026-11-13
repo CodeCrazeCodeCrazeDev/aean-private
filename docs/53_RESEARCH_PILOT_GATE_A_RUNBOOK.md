@@ -1,0 +1,167 @@
+# Research-pilot Gate A runbook
+
+**Status:** review mechanism implemented; actual Gate A not passed.
+
+**Scope:** one zero-spending, manually delivered software-selection pilot.
+
+**Current facts:** zero consenting owners, zero real pilot outcomes, no legal
+clearance and no external-action authority.
+
+This runbook turns the seven research-pilot controls in
+`commercial-readiness-v1` into an operator procedure. It does not supply the
+missing evidence. A template, repository document or passing test must never be
+recorded as proof of a real professional determination, participant consent or
+external event.
+
+## 1. The seven controls
+
+| Control | Minimum acceptable evidence | Current repository state |
+|---|---|---|
+| Consent and withdrawal | reviewed procedure plus a separate active owner-specific consent before data collection | procedure/templates exist; no owner consent |
+| Data role and ODPC assessment | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
+| Privacy notice | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | draft requirements exist; not reviewed for an actual participant |
+| Deletion and correction procedure | tested deletion/correction behavior and honest residual-data limits | local workflow tests exist; real-pilot procedure not operator-accepted |
+| Direct-marketing assessment | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
+| Incident and complaint route | named operator, reachable route, triage/stop/escalation procedure and retention rules | procedure requirement exists; named route absent |
+| No-commerce execution boundary | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | structurally implemented and synthetically tested; must be rechecked for the actual pilot |
+
+`not_applicable` is allowed only for the controls encoded that way in
+`ops/commercial_readiness.py`, and it requires evidence and review. It is not a
+shortcut for a missing determination.
+
+## 2. Prepare real evidence
+
+For each control, the operator must:
+
+1. identify the actual pilot facts, jurisdiction and recruitment method;
+2. obtain the applicable source, procedure, qualified review or test receipt;
+3. store the source artifact inside the correct venture;
+4. have a separate registered verifier review the report;
+5. commit the reviewed report;
+6. record the control with a review/expiry time and source/report binding.
+
+The control record is JSON with this shape:
+
+```json
+{
+  "control_name": "consent_and_withdrawal",
+  "determination": "present",
+  "jurisdiction": "KE",
+  "evidence_kind": "internal_procedure",
+  "source_id": "replace-with-real-reviewed-source-id",
+  "report_id": 0,
+  "reviewed_by": "replace-with-reviewer-identity",
+  "reviewed_at": 0,
+  "expires_at": 0,
+  "notes": "State exactly what was reviewed, its limits and the actual pilot facts."
+}
+```
+
+Zeros and placeholders above are schema illustrations, not valid evidence.
+Never copy them into a readiness record.
+
+Record one independently supported control at a time:
+
+```powershell
+$env:PYTHONPATH='.'
+python -m scripts.commercial_readiness record `
+  --db <kernel-db> --venture <venture-id> `
+  --record <reviewed-control.json> `
+  --idempotency-key <stable-control-key>
+```
+
+Corrections must explicitly supersede the current control record. Missing,
+unresolved, rejected, expired, unavailable or changed evidence blocks the gate.
+
+## 3. Assess the exact snapshot
+
+```powershell
+python -m scripts.commercial_readiness assess `
+  --db <kernel-db> --venture <venture-id> --stage research_pilot
+```
+
+The result must have:
+
+```json
+{
+  "status": "ready_for_human_review",
+  "blocker_count": 0,
+  "human_review": {"status": "not_reviewed"},
+  "readiness_only": true,
+  "authority_granted": false,
+  "payment_authorized": false,
+  "legal_clearance": false,
+  "pilot_execution_authorized": false
+}
+```
+
+Copy the returned `control_snapshot_hash` into the review command. Do not review
+an assessment from memory, a screenshot or an earlier run.
+
+## 4. Bind the operator review
+
+The operator may approve or reject the current documentation snapshot:
+
+```powershell
+python -m scripts.commercial_readiness review `
+  --db <kernel-db> --venture <venture-id> --stage research_pilot `
+  --decision approved `
+  --expected-snapshot-hash <hash-from-current-assessment> `
+  --reviewed-by <operator-identity> `
+  --notes "Approved for consent discussion and bounded pilot planning only." `
+  --idempotency-key <stable-review-key>
+```
+
+The service refuses a blocked assessment or a changed hash. A repeated key with
+the same payload replays; a different payload is rejected. The event chain
+records the review. A later correction, expiry or evidence change makes the
+review `stale` automatically.
+
+An `approved` review still means only that the required documents were current
+enough for the operator's next decision. It does not grant legal clearance,
+contact permission, owner consent, payment authority or pilot-execution
+authority.
+
+## 5. Owner-specific consent remains separate
+
+Only after the documentation snapshot is approved may the operator invite a
+participant through the reviewed recruitment method. A willingness to discuss
+the pilot is not consent. Before any non-public business data enters AEAN,
+record the owner's identity/authority, scope, excluded data, viewers, purpose,
+expiry, retention/deletion choice, withdrawal route and operator confirmation.
+
+Immediately before each applicable action, recheck:
+
+- the Gate-A review is current rather than stale;
+- owner consent is active and covers the data/action;
+- the venture owns every record;
+- the zero-spending and no-commerce boundary still holds;
+- required evidence has not been corrected, deleted or expired.
+
+Stop on withdrawal, expiry, deletion request, complaint, ownership/privacy
+failure, changed readiness evidence or any attempted purchase, payment, vendor
+contact, installation or provisioning.
+
+## 6. Incident and complaint route
+
+Before recruitment, replace these blanks in the participant-facing notice:
+
+- named operator: __________
+- participant contact route: __________
+- expected acknowledgment time: __________
+- escalation/qualified-review route: __________
+- incident record location and retention period: __________
+
+On a complaint or suspected incident: stop new processing, preserve the minimum
+necessary audit evidence, restrict access, acknowledge through the agreed route,
+assess deletion/correction obligations, reopen affected conclusions and record
+the disposition. Do not promise deletion from backups, exports or systems AEAN
+does not control.
+
+## 7. Current decision
+
+The engineering mechanism is ready for real evidence records and an operator
+decision. Gate A itself remains blocked because the actual-pilot data-role/ODPC,
+privacy, recruitment and incident-route evidence has not been committed and no
+owner has consented. The next valid action is preparation/review of those
+records—not customer-data collection or pilot execution.

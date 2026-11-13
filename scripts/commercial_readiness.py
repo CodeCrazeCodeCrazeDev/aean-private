@@ -31,6 +31,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = _base(sub, "assess", "assess a staged documentation gate")
     p.add_argument("--stage", required=True, choices=tuple(STAGES))
     p.add_argument("--as-of", type=float)
+    p = _base(sub, "review", "bind a human decision to a current assessment")
+    p.add_argument("--stage", required=True, choices=tuple(STAGES))
+    p.add_argument("--decision", required=True, choices=("approved", "rejected"))
+    p.add_argument("--expected-snapshot-hash", required=True)
+    p.add_argument("--notes", required=True)
+    p.add_argument("--reviewed-by", default="operator")
+    p.add_argument("--idempotency-key", required=True)
     p = _base(sub, "list", "list current or historical control records")
     p.add_argument("--control")
     p.add_argument("--history", action="store_true")
@@ -49,6 +56,12 @@ def run(args):
         if args.command == "assess":
             return service.assess(
                 args.venture, args.stage, actor=args.actor, as_of=args.as_of)
+        if args.command == "review":
+            return service.review(
+                args.venture, args.stage, decision=args.decision,
+                expected_snapshot_hash=args.expected_snapshot_hash,
+                notes=args.notes, reviewed_by=args.reviewed_by,
+                idempotency_key=args.idempotency_key, actor=args.actor)
         where = ["venture_id=?"]
         values = [args.venture]
         if args.control:

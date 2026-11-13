@@ -150,7 +150,9 @@ present and current. Its outputs must always retain:
 {
   "readiness_only": true,
   "authority_granted": false,
-  "payment_authorized": false
+  "payment_authorized": false,
+  "legal_clearance": false,
+  "pilot_execution_authorized": false
 }
 ```
 
@@ -164,8 +166,16 @@ Operator usage:
 $env:PYTHONPATH='.'
 python -m scripts.commercial_readiness record --db data/kernel-beta.sqlite --venture 1 --record control.json --idempotency-key control-001
 python -m scripts.commercial_readiness assess --db data/kernel-beta.sqlite --venture 1 --stage research_pilot
+python -m scripts.commercial_readiness review --db data/kernel-beta.sqlite --venture 1 --stage research_pilot --decision approved --expected-snapshot-hash <current-hash> --reviewed-by operator --notes "Documentation review only" --idempotency-key gate-a-review-001
 python -m scripts.commercial_readiness list --db data/kernel-beta.sqlite --venture 1
 ```
+
+The review command is fail closed: every control must first be current and
+satisfied, and the operator must supply the exact current snapshot hash. The
+decision is append-only and idempotent. Any corrected, expired or unavailable
+evidence makes the latest review stale. Approval remains documentation review
+only and cannot establish participant consent or authorize execution. See
+`docs/53_RESEARCH_PILOT_GATE_A_RUNBOOK.md` for the operator procedure.
 
 ## Unresolved questions requiring professionals or providers
 

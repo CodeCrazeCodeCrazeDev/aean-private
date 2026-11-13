@@ -155,8 +155,11 @@ failure or a broken audit chain.
 2. **Selection service — implemented prototype.** Preserve the catalog,
    correction, requirement, comparison, review and replay path.
 3. **Synthetic qualification — complete.** Preserve the frozen 14-case receipt.
-4. **Gate-A readiness — incomplete.** Supply current privacy, consent,
-   deletion, recruitment and incident evidence for operator review.
+4. **Gate-A readiness — review mechanism implemented; evidence incomplete.**
+   The operator review is now bound to the exact seven-control snapshot and
+   becomes stale after correction or expiry. Actual privacy, consent-procedure,
+   data-role, recruitment and incident evidence still must be committed and
+   approved for the real pilot.
 5. **Owner recruitment — not run.** One owner must voluntarily consent to one
    bounded real decision; AEAN must not automate outreach without authority.
 6. **Matched real pilot — not run.** Human and AEAN use identical evidence;

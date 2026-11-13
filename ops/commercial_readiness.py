@@ -22,6 +22,7 @@ from .kernel import PermissionDenied
 
 CONTRACT = "commercial-readiness-v1"
 DETERMINATIONS = {"present", "not_applicable", "unresolved", "rejected"}
+REVIEW_DECISIONS = {"approved", "rejected"}
 EVIDENCE_KINDS = {
     "authoritative_source", "professional_review", "provider_approval",
     "internal_procedure", "executed_agreement", "test_receipt",
@@ -89,6 +90,22 @@ CREATE TABLE IF NOT EXISTS commercial_readiness_records(
 CREATE UNIQUE INDEX IF NOT EXISTS commercial_readiness_one_active
   ON commercial_readiness_records(venture_id,control_name)
   WHERE lifecycle_status='active';
+CREATE TABLE IF NOT EXISTS commercial_readiness_reviews(
+  review_id TEXT PRIMARY KEY,
+  venture_id INTEGER NOT NULL,
+  stage TEXT NOT NULL,
+  decision TEXT NOT NULL,
+  control_snapshot_hash TEXT NOT NULL,
+  assessment_json TEXT NOT NULL,
+  reviewed_by TEXT NOT NULL,
+  reviewed_at REAL NOT NULL,
+  notes TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  UNIQUE(venture_id,idempotency_key));
+CREATE INDEX IF NOT EXISTS commercial_readiness_review_stage
+  ON commercial_readiness_reviews(venture_id,stage,created_at);
 """
 
 
@@ -283,13 +300,132 @@ class CommercialReadinessService:
         blockers = [row for row in checks if not row["satisfied"]]
         snapshot = [(row["control_name"], row["record_id"],
                      row["determination"], row["failures"]) for row in checks]
+        control_snapshot_hash = _hash(snapshot)
+        latest_review = self.op.db.execute(
+            "SELECT review_id,decision,control_snapshot_hash,reviewed_by,"
+            "reviewed_at,notes FROM commercial_readiness_reviews "
+            "WHERE venture_id=? AND stage=? ORDER BY created_at DESC,review_id "
+            "DESC LIMIT 1", (venture_id, stage)).fetchone()
+        if latest_review is None:
+            human_review = {"status": "not_reviewed", "review_id": None}
+        elif latest_review["control_snapshot_hash"] != control_snapshot_hash:
+            human_review = {
+                "status": "stale", "review_id": latest_review["review_id"],
+                "decision": latest_review["decision"],
+                "reviewed_by": latest_review["reviewed_by"],
+                "reviewed_at": latest_review["reviewed_at"],
+                "notes": latest_review["notes"],
+            }
+        else:
+            human_review = {
+                "status": latest_review["decision"],
+                "review_id": latest_review["review_id"],
+                "decision": latest_review["decision"],
+                "reviewed_by": latest_review["reviewed_by"],
+                "reviewed_at": latest_review["reviewed_at"],
+                "notes": latest_review["notes"],
+            }
         return {
             "contract": CONTRACT, "venture_id": venture_id, "stage": stage,
             "status": ("ready_for_human_review" if not blockers else "blocked"),
             "checks": checks, "blocker_count": len(blockers),
-            "control_snapshot_hash": _hash(snapshot),
+            "control_snapshot_hash": control_snapshot_hash,
+            "human_review": human_review,
             "event_chain_valid": self.op.verify_event_chain()["ok"],
             "readiness_only": True,
             "authority_granted": False,
             "payment_authorized": False,
+            "legal_clearance": False,
+            "pilot_execution_authorized": False,
+        }
+
+    def review(self, venture_id: int, stage: str, *, decision: str,
+               expected_snapshot_hash: str, notes: str,
+               idempotency_key: str, reviewed_by: str = "operator",
+               actor: str = "operator") -> dict:
+        """Bind a human decision to the current readiness snapshot.
+
+        Review is evidence about an operator decision only. Even an approved
+        review grants no legal clearance, payment permission, customer consent
+        or authority to execute the pilot.
+        """
+        self._venture(venture_id)
+        self.op.require(venture_id, "compliance:review", 1, actor)
+        if stage not in STAGES:
+            raise ValueError("unknown commercial stage")
+        if decision not in REVIEW_DECISIONS:
+            raise ValueError("invalid readiness review decision")
+        for value, label in ((expected_snapshot_hash, "expected_snapshot_hash"),
+                             (notes, "notes"),
+                             (reviewed_by, "reviewed_by"),
+                             (idempotency_key, "idempotency_key")):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{label} is required")
+
+        payload = {
+            "stage": stage, "decision": decision,
+            "control_snapshot_hash": expected_snapshot_hash,
+            "reviewed_by": reviewed_by, "notes": notes,
+        }
+        payload_hash = _hash(payload)
+        existing = self.op.db.execute(
+            "SELECT * FROM commercial_readiness_reviews WHERE venture_id=? "
+            "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
+        if existing:
+            if existing["payload_hash"] != payload_hash:
+                raise ValueError("readiness review idempotency key reused")
+            return {
+                "review_id": existing["review_id"],
+                "stage": existing["stage"], "decision": existing["decision"],
+                "control_snapshot_hash": existing["control_snapshot_hash"],
+                "replayed": True, "readiness_only": True,
+                "authority_granted": False, "payment_authorized": False,
+                "legal_clearance": False, "pilot_execution_authorized": False,
+            }
+
+        assessment = self.assess(venture_id, stage, actor=actor)
+        if assessment["status"] != "ready_for_human_review":
+            raise PermissionDenied(
+                "blocked readiness assessment cannot be approved or rejected")
+        if assessment["control_snapshot_hash"] != expected_snapshot_hash:
+            raise PermissionDenied("readiness snapshot changed before review")
+        reviewed_at = time.time()
+
+        review_id = "crv-" + uuid.uuid4().hex[:16]
+        assessment_json = _canonical(assessment)
+        try:
+            with self.op._tx(
+                    "commercial_readiness_reviewed", "commercial_readiness",
+                    None, actor, review_id=review_id, stage=stage,
+                    decision=decision,
+                    control_snapshot_hash=expected_snapshot_hash):
+                self.op.db.execute(
+                    "INSERT INTO commercial_readiness_reviews VALUES("
+                    "?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (review_id, venture_id, stage, decision,
+                     expected_snapshot_hash, assessment_json, reviewed_by,
+                     reviewed_at, notes, idempotency_key, payload_hash,
+                     reviewed_at))
+        except sqlite3.IntegrityError:
+            existing = self.op.db.execute(
+                "SELECT * FROM commercial_readiness_reviews WHERE venture_id=? "
+                "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
+            if existing and existing["payload_hash"] == payload_hash:
+                return {
+                    "review_id": existing["review_id"],
+                    "stage": existing["stage"],
+                    "decision": existing["decision"],
+                    "control_snapshot_hash": existing["control_snapshot_hash"],
+                    "replayed": True, "readiness_only": True,
+                    "authority_granted": False, "payment_authorized": False,
+                    "legal_clearance": False,
+                    "pilot_execution_authorized": False,
+                }
+            raise
+        return {
+            "review_id": review_id, "stage": stage, "decision": decision,
+            "control_snapshot_hash": expected_snapshot_hash,
+            "replayed": False, "readiness_only": True,
+            "authority_granted": False, "payment_authorized": False,
+            "legal_clearance": False, "pilot_execution_authorized": False,
         }
