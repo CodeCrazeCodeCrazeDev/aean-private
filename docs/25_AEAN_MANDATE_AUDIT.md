@@ -30,6 +30,14 @@ experimental artifacts.
 | D14 Independent adversarial review | `docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md` + executable six-lens/D01–D15 gate in `audit/mandate_adversarial_findings_v1.json` and `scripts/mandate_adversarial_audit.py` `[MEASURED]` | partial | review is internal, not organizationally independent; all critical/high findings need required proof and external review |
 | D15 Final research decision record | program-wide supported/plausible/rejected/unresolved conclusions, experiments, priorities and stop rules in `docs/34_PROGRAM_DECISION_RECORD_V1.md` `[REPO]` | partial | must be revised after the real pilot, qualified compliance work and external adversarial review |
 
+The table is now enforced by `master-mandate-completion-v1`
+(`audit/master_mandate_completion_v1.json` and
+`scripts/master_mandate_completion.py`). The verifier requires ordered D01-D15
+coverage, existing artifacts, 12 passing source verifiers, exact D08 economic
+replay, explicit missing proof and zero unsupported real-world/scale claims.
+Its current result is 15 represented, 0 complete; representation is not
+completion.
+
 ## Verified reusable foundations
 
 - The kernel independently enforces venture ownership, permissions, budgets,

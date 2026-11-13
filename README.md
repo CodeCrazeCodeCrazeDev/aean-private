@@ -22,6 +22,7 @@ For the 18-step freeze/evaluate/replicate/release/monitor/rollback control loop,
 For the unified authority, finance, threat, privacy, trust-zone, resilience and legal-readiness boundary, see [Security, governance and compliance v1](docs/51_SECURITY_GOVERNANCE_COMPLIANCE_V1.md).
 For the smallest runnable service slice, exact operator commands, frozen synthetic receipt and consent-gated real-pilot path, see [Minimum viable implementation v1](docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md).
 For the seven-control zero-spending pilot preflight and snapshot-bound operator review, see [Research-pilot Gate A runbook](docs/53_RESEARCH_PILOT_GATE_A_RUNBOOK.md).
+For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a

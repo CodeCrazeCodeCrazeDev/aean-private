@@ -1,0 +1,48 @@
+{
+  "protocol_id": "master-mandate-completion-v1",
+  "as_of": "2026-11-13",
+  "purpose": "Bind every D01-D15 artifact to its current evidence level without equating documentation or synthetic qualification with mandate completion.",
+  "mandate_end_state_complete": false,
+  "zero_new_spending": true,
+  "external_actions_authorized": false,
+  "deliverables": [
+    {"id":"D01","title":"Vision and mission","artifact_status":"specified","validation_status":"unvalidated","complete":false,"artifacts":["docs/33_AEAN_VISION_MISSION_V1.md"],"verifier":null,"missing_proof":["real achievement of the defined customer, marketplace and autonomy outcomes"]},
+    {"id":"D02","title":"Market opportunity research","artifact_status":"specified","validation_status":"unvalidated","complete":false,"artifacts":["docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md","audit/market_opportunity_v1.json"],"verifier":"market-opportunity-v1","missing_proof":["consenting-customer pain and willingness-to-pay evidence","repeat demand and delayed outcomes"]},
+    {"id":"D03","title":"Business strategy","artifact_status":"specified","validation_status":"unvalidated","complete":false,"artifacts":["docs/54_BUSINESS_STRATEGY_V1.md","audit/business_strategy_v1.json"],"verifier":"business-strategy-v1","missing_proof":["selected entry segment","validated acquisition, delivery and monetization economics"]},
+    {"id":"D04","title":"Entrepreneurial intelligence specification","artifact_status":"specified","validation_status":"synthetic_only","complete":false,"artifacts":["docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md","audit/entrepreneurial_qualification_v1.json"],"verifier":"entrepreneurial-qualification-v1","missing_proof":["prospective real outcomes","completed human baselines","independent transfer replication"]},
+    {"id":"D05","title":"Cognitive architecture","artifact_status":"partial","validation_status":"synthetic_only","complete":false,"artifacts":["docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md","audit/cognitive_architecture_v1.json"],"verifier":"cognitive-architecture-v1","missing_proof":["closed integration gaps","real-domain calibration and external review"]},
+    {"id":"D06","title":"Enterprise operating system","artifact_status":"partial","validation_status":"synthetic_only","complete":false,"artifacts":["docs/41_ENTERPRISE_OS_V1.md","audit/enterprise_os_v1.json"],"verifier":"enterprise-os-v1","missing_proof":["production IAM, isolation, backup and recovery","qualified financial reconciliation and real customer outcome"]},
+    {"id":"D07","title":"Universal software marketplace architecture","artifact_status":"partial","validation_status":"synthetic_only","complete":false,"artifacts":["docs/42_MARKETPLACE_ARCHITECTURE_V1.md","audit/marketplace_architecture_v1.json"],"verifier":"marketplace-architecture-v1","missing_proof":["commercial agreements and resale rights","production fulfillment, entitlements, settlement and demand"]},
+    {"id":"D08","title":"Economic and financial model","artifact_status":"bounded_implemented","validation_status":"synthetic_only","complete":false,"artifacts":["docs/35_ECONOMIC_FINANCIAL_MODEL_V1.md","data/economics/software_selection_economic_model_v1.json","evaluation/economic_model_v1/receipt.json"],"verifier":null,"missing_proof":["evidence for all 32 material inputs","verified offers, paid behavior and delayed outcomes"]},
+    {"id":"D09","title":"AI research and training strategy","artifact_status":"specified","validation_status":"synthetic_only","complete":false,"artifacts":["docs/48_AI_RESEARCH_TRAINING_STRATEGY_V1.md","audit/ai_research_strategy_v1.json"],"verifier":"ai-research-strategy-v1","missing_proof":["learned candidate that improves load-bearing real decisions","independent replication on unfamiliar real tasks"]},
+    {"id":"D10","title":"Continuous improvement framework","artifact_status":"specified","validation_status":"synthetic_only","complete":false,"artifacts":["docs/49_CONTINUOUS_IMPROVEMENT_FRAMEWORK_V1.md","audit/continuous_improvement_v1.json"],"verifier":"continuous-improvement-v1","missing_proof":["production candidate with real-outcome monitoring","canary, rollback and independent replication evidence"]},
+    {"id":"D11","title":"Security, governance and compliance","artifact_status":"partial","validation_status":"synthetic_only","complete":false,"artifacts":["docs/51_SECURITY_GOVERNANCE_COMPLIANCE_V1.md","audit/security_governance_compliance_v1.json"],"verifier":"security-governance-compliance-v1","missing_proof":["production security and resilience qualification","qualified legal, tax, provider and data-role decisions"]},
+    {"id":"D12","title":"Phased roadmap","artifact_status":"specified","validation_status":"unvalidated","complete":false,"artifacts":["docs/36_MANDATE_ROADMAP_V1.md","audit/mandate_roadmap_v1.json"],"verifier":"mandate-roadmap-v1","missing_proof":["Phase 0 exit criteria","approved resource facts and qualified phase progression"]},
+    {"id":"D13","title":"Minimum viable implementation","artifact_status":"bounded_implemented","validation_status":"synthetic_only","complete":false,"artifacts":["docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md","audit/minimum_viable_implementation_v1.json"],"verifier":"minimum-viable-implementation-v1","missing_proof":["Gate-A readiness and one consenting owner","matched human comparison, real and delayed outcomes"]},
+    {"id":"D14","title":"Independent adversarial review","artifact_status":"partial","validation_status":"internally_reviewed_only","complete":false,"artifacts":["docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md","audit/mandate_adversarial_findings_v1.json"],"verifier":"mandate-adversarial-review-v1","missing_proof":["external organizationally independent review","closure of all critical and high findings"]},
+    {"id":"D15","title":"Final research decision record","artifact_status":"partial","validation_status":"unvalidated","complete":false,"artifacts":["docs/34_PROGRAM_DECISION_RECORD_V1.md"],"verifier":null,"missing_proof":["revision after real pilot, qualified compliance work and external review"]}
+  ],
+  "program_claims": {
+    "genuine_entrepreneurial_intelligence_proven": false,
+    "universal_marketplace_launched": false,
+    "enterprise_os_production_qualified": false,
+    "learning_engine_production_qualified": false,
+    "level_5_autonomy_qualified": false,
+    "entry_segment_selected": false,
+    "external_independent_review_completed": false,
+    "gate_a_actual_evidence_complete": false,
+    "paid_commerce_enabled": false,
+    "scale_authorized": false,
+    "paying_customer_count": 0,
+    "real_outcome_count": 0,
+    "verified_offer_count": 0,
+    "qualified_phase_count": 0,
+    "consenting_owner_count": 0
+  },
+  "decision": {
+    "program_status": "continue_bounded_research",
+    "commercial_stage_ceiling": "research_pilot",
+    "autonomy_ceiling": "level_1_decision_advisor",
+    "next_gate": "one_consenting_customer_shadow_pilot_after_gate_a"
+  }
+}
