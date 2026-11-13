@@ -100,6 +100,19 @@ This gate does not require a participant to purchase anything. It does not
 authorize outreach; each external message still needs its own applicable
 permission and recipient basis.
 
+`commercial-readiness-v1` enforces control-specific evidence types at Gate A:
+the data-role/ODPC record requires `professional_review`; deletion/correction
+requires `test_receipt` or `professional_review`; direct-marketing requires
+`authoritative_source` or `professional_review`; and the no-commerce boundary
+requires `test_receipt`. Consent, privacy-notice and incident-route procedures
+may use a reviewed `internal_procedure` or `professional_review`. These labels
+describe the evidence record; they do not establish legal clearance.
+The report snapshot binds the independent registered verifier identity, and a
+`professional_review` record must name that verifier. Registration as a local
+verifier is not evidence of legal, privacy or tax qualification; the reviewed
+source must separately establish the reviewer's applicable credentials and
+scope.
+
 ### Gate B — paid fixed-fee advisory service
 
 Gate A plus:

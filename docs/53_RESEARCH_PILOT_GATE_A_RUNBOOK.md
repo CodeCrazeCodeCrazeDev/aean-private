@@ -15,19 +15,29 @@ external event.
 
 ## 1. The seven controls
 
-| Control | Minimum acceptable evidence | Current repository state |
-|---|---|---|
-| Consent and withdrawal | reviewed procedure plus a separate active owner-specific consent before data collection | procedure/templates exist; no owner consent |
-| Data role and ODPC assessment | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
-| Privacy notice | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | draft requirements exist; not reviewed for an actual participant |
-| Deletion and correction procedure | tested deletion/correction behavior and honest residual-data limits | local workflow tests exist; real-pilot procedure not operator-accepted |
-| Direct-marketing assessment | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
-| Incident and complaint route | named operator, reachable route, triage/stop/escalation procedure and retention rules | procedure requirement exists; named route absent |
-| No-commerce execution boundary | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | structurally implemented and synthetically tested; must be rechecked for the actual pilot |
+| Control | Accepted `evidence_kind` | Minimum acceptable evidence | Current repository state |
+|---|---|---|---|
+| Consent and withdrawal | `internal_procedure` or `professional_review` | reviewed procedure plus a separate active owner-specific consent before data collection | procedure/templates exist; no owner consent |
+| Data role and ODPC assessment | `professional_review` only | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
+| Privacy notice | `internal_procedure` or `professional_review` | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | draft requirements exist; not reviewed for an actual participant |
+| Deletion and correction procedure | `test_receipt` or `professional_review` | tested deletion/correction behavior and honest residual-data limits | local workflow tests exist; real-pilot procedure not operator-accepted |
+| Direct-marketing assessment | `authoritative_source` or `professional_review` | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
+| Incident and complaint route | `internal_procedure` or `professional_review` | named operator, reachable route, triage/stop/escalation procedure and retention rules | procedure requirement exists; named route absent |
+| No-commerce execution boundary | `test_receipt` only | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | structurally implemented and synthetically tested; must be rechecked for the actual pilot |
 
 `not_applicable` is allowed only for the controls encoded that way in
 `ops/commercial_readiness.py`, and it requires evidence and review. It is not a
 shortcut for a missing determination.
+
+The service now rejects an evidence kind that is too weak for its control and
+rechecks older database rows during every assessment. A previously recorded
+internal procedure therefore cannot be silently reused as an ODPC assessment,
+deletion test receipt, direct-marketing basis or no-commerce test receipt.
+Every readiness report must also be independently reviewed by a registered
+`verifier`; a `professional_review` record must name that same bound verifier.
+The repository role and identity binding prevent self-attribution, but do not
+prove the person's professional qualification. The source artifact must carry
+the applicable credentials and scope for human inspection.
 
 ## 2. Prepare real evidence
 

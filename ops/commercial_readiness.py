@@ -28,6 +28,22 @@ EVIDENCE_KINDS = {
     "internal_procedure", "executed_agreement", "test_receipt",
 }
 
+# A globally valid evidence label is not automatically adequate for every
+# control.  These Gate-A rules prevent an internal checklist from standing in
+# for a professional data-role assessment, and prevent prose from standing in
+# for executable no-commerce/deletion evidence.  Existing records are checked
+# again during assessment so a database created under an older policy fails
+# closed rather than being grandfathered silently.
+RESEARCH_CONTROL_EVIDENCE_KINDS = {
+    "consent_and_withdrawal": {"internal_procedure", "professional_review"},
+    "data_role_and_odpc_assessment": {"professional_review"},
+    "privacy_notice": {"internal_procedure", "professional_review"},
+    "deletion_and_correction_procedure": {"test_receipt", "professional_review"},
+    "direct_marketing_assessment": {"authoritative_source", "professional_review"},
+    "incident_and_complaint_route": {"internal_procedure", "professional_review"},
+    "no_commerce_execution_boundary": {"test_receipt"},
+}
+
 RESEARCH_CONTROLS = (
     ("consent_and_withdrawal", False),
     ("data_role_and_odpc_assessment", False),
@@ -147,7 +163,15 @@ class CommercialReadinessService:
             [venture_id, source_id, *artifact_ids]).fetchone()
         if not row:
             raise PermissionDenied("source is absent from the reviewed report")
-        return snapshot
+        verification = self.op.db.execute(
+            "SELECT verifier_id FROM verifications WHERE report_id=? "
+            "ORDER BY id DESC LIMIT 1", (report_id,)).fetchone()
+        verifier_id = verification["verifier_id"] if verification else None
+        if not verifier_id or self.op.agent_role(verifier_id) != "verifier":
+            raise PermissionDenied(
+                "commercial-readiness evidence requires a registered verifier")
+        return {**snapshot, "verifier_id": verifier_id,
+                "verifier_role": "verifier"}
 
     def record_control(self, venture_id: int, record: Mapping[str, Any], *,
                        idempotency_key: str,
@@ -163,6 +187,11 @@ class CommercialReadinessService:
             raise ValueError("invalid determination")
         if evidence_kind not in EVIDENCE_KINDS:
             raise ValueError("invalid evidence kind")
+        allowed_evidence = RESEARCH_CONTROL_EVIDENCE_KINDS.get(control)
+        if allowed_evidence is not None and evidence_kind not in allowed_evidence:
+            raise ValueError(
+                f"{control} requires evidence kind in "
+                f"{sorted(allowed_evidence)}")
         for name in ("jurisdiction", "source_id", "reviewed_by", "notes"):
             if not isinstance(record.get(name), str) or not record[name].strip():
                 raise ValueError(f"{name} is required")
@@ -184,6 +213,10 @@ class CommercialReadinessService:
         if isinstance(report_id, bool) or not isinstance(report_id, int):
             raise ValueError("report_id must be an integer")
         binding = self._binding(venture_id, report_id, record["source_id"])
+        if evidence_kind == "professional_review" and \
+                record["reviewed_by"] != binding["verifier_id"]:
+            raise PermissionDenied(
+                "professional review must name the bound report verifier")
         supersedes = record.get("supersedes")
         payload = {
             "control_name": control, "determination": determination,
@@ -274,6 +307,10 @@ class CommercialReadinessService:
             else:
                 determination = row["determination"]
                 record_id = row["record_id"]
+                allowed_evidence = RESEARCH_CONTROL_EVIDENCE_KINDS.get(control)
+                if allowed_evidence is not None and \
+                        row["evidence_kind"] not in allowed_evidence:
+                    failures.append("evidence_kind_not_allowed")
                 if row["expires_at"] is not None and row["expires_at"] <= now:
                     failures.append("review_expired")
                 try:
@@ -294,12 +331,16 @@ class CommercialReadinessService:
             checks.append({
                 "control_name": control, "record_id": record_id,
                 "determination": determination,
+                "evidence_kind": (None if row is None else row["evidence_kind"]),
+                "allowed_evidence_kinds": sorted(
+                    RESEARCH_CONTROL_EVIDENCE_KINDS.get(control, EVIDENCE_KINDS)),
                 "allow_not_applicable": allow_na,
                 "satisfied": not failures, "failures": sorted(failures),
             })
         blockers = [row for row in checks if not row["satisfied"]]
         snapshot = [(row["control_name"], row["record_id"],
-                     row["determination"], row["failures"]) for row in checks]
+                     row["determination"], row["evidence_kind"],
+                     row["failures"]) for row in checks]
         control_snapshot_hash = _hash(snapshot)
         latest_review = self.op.db.execute(
             "SELECT review_id,decision,control_snapshot_hash,reviewed_by,"

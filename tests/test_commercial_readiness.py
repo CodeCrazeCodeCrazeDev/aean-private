@@ -5,6 +5,7 @@ import time
 import pytest
 
 from ops.commercial_readiness import (RESEARCH_CONTROLS,
+                                      RESEARCH_CONTROL_EVIDENCE_KINDS,
                                       CommercialReadinessService)
 from ops.kernel import Operator, PermissionDenied
 from scripts.commercial_readiness import build_parser
@@ -37,14 +38,24 @@ def _report(op, venture_id, source_id="compliance-bundle"):
 
 def _record(service, venture_id, report_id, source_id, control, *,
             determination="present", key=None, supersedes=None,
-            reviewed_at=None, expires_at=None):
+            reviewed_at=None, expires_at=None, evidence_kind=None,
+            reviewed_by=None):
     reviewed_at = reviewed_at if reviewed_at is not None else time.time() - 1
     expires_at = expires_at if expires_at is not None else time.time() + 3600
+    evidence_kind = evidence_kind or {
+        "data_role_and_odpc_assessment": "professional_review",
+        "deletion_and_correction_procedure": "test_receipt",
+        "direct_marketing_assessment": "authoritative_source",
+        "no_commerce_execution_boundary": "test_receipt",
+    }.get(control, "internal_procedure")
+    reviewed_by = reviewed_by or (
+        "compliance-verifier" if evidence_kind == "professional_review"
+        else "operator")
     payload = {
         "control_name": control, "determination": determination,
-        "jurisdiction": "KE", "evidence_kind": "internal_procedure",
+        "jurisdiction": "KE", "evidence_kind": evidence_kind,
         "source_id": source_id, "report_id": report_id,
-        "reviewed_by": "operator", "reviewed_at": reviewed_at,
+        "reviewed_by": reviewed_by, "reviewed_at": reviewed_at,
         "expires_at": expires_at,
         "notes": "synthetic control fixture; not legal advice",
     }
@@ -242,3 +253,73 @@ def test_cli_exposes_explicit_snapshot_bound_review_fields():
     assert args.decision == "approved"
     assert args.expected_snapshot_hash == "a" * 64
     assert args.idempotency_key == "review-1"
+
+
+def test_gate_a_controls_require_control_specific_evidence_kinds():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    assert set(RESEARCH_CONTROL_EVIDENCE_KINDS) == {
+        name for name, _ in RESEARCH_CONTROLS}
+    invalid = {
+        "data_role_and_odpc_assessment": "internal_procedure",
+        "deletion_and_correction_procedure": "internal_procedure",
+        "direct_marketing_assessment": "internal_procedure",
+        "no_commerce_execution_boundary": "internal_procedure",
+    }
+    for control, evidence_kind in invalid.items():
+        with pytest.raises(ValueError, match="requires evidence kind"):
+            _record(service, venture_id, report_id, source_id, control,
+                    evidence_kind=evidence_kind, key="bad-" + control)
+    assert service.assess(venture_id, "research_pilot")["status"] == "blocked"
+    op.db.close()
+
+
+def test_assessment_rechecks_legacy_or_tampered_evidence_kind():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    for control, _ in RESEARCH_CONTROLS:
+        _record(service, venture_id, report_id, source_id, control)
+    assert service.assess(venture_id, "research_pilot")["status"] == \
+        "ready_for_human_review"
+    op.db.execute(
+        "UPDATE commercial_readiness_records SET evidence_kind=? "
+        "WHERE venture_id=? AND control_name=? AND lifecycle_status='active'",
+        ("internal_procedure", venture_id,
+         "data_role_and_odpc_assessment"))
+    op.db.commit()
+    result = service.assess(venture_id, "research_pilot")
+    control = next(row for row in result["checks"]
+                   if row["control_name"] ==
+                   "data_role_and_odpc_assessment")
+    assert result["status"] == "blocked"
+    assert control["evidence_kind"] == "internal_procedure"
+    assert control["allowed_evidence_kinds"] == ["professional_review"]
+    assert control["failures"] == ["evidence_kind_not_allowed"]
+    op.db.close()
+
+
+def test_professional_review_binds_registered_verifier_identity():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    with pytest.raises(PermissionDenied, match="bound report verifier"):
+        _record(
+            service, venture_id, report_id, source_id,
+            "data_role_and_odpc_assessment", reviewed_by="operator",
+            key="wrong-professional")
+
+    op.register_agent("worker-reviewer", "worker")
+    artifact = op.store_artifact(
+        venture_id, "worker-reviewed", content="not professionally bound",
+        excerpt="not professionally bound", observed_at=time.time() - 2,
+        agent_id="compliance-researcher")
+    worker_report = op.submit_report(
+        venture_id, "compliance-researcher", "not professionally bound",
+        "reported_by_source", evidence=[artifact], known_at=time.time() - 1)
+    op.verify_report(worker_report, "worker-reviewer", "supported")
+    op.commit_report(worker_report)
+    with pytest.raises(PermissionDenied, match="registered verifier"):
+        _record(
+            service, venture_id, worker_report, "worker-reviewed",
+            "data_role_and_odpc_assessment", reviewed_by="worker-reviewer",
+            key="worker-role-review")
+    op.db.close()
