@@ -1,0 +1,113 @@
+{
+  "protocol_id": "gate-a-review-inputs-v1",
+  "status": "unresolved_review_inputs",
+  "official_sources": [
+    {"source_id":"kenya-data-protection-act","publisher":"Kenya Law","url":"https://new.kenyalaw.org/akn/ke/act/2019/24/eng@2019-11-15/source","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"definitions, principles, rights, lawful processing, registration and DPIA duties"},
+    {"source_id":"kenya-data-protection-general-regulations","publisher":"Kenya Law","url":"https://new.kenyalaw.org/akn/ke/act/ln/2021/263/eng@2022-12-31/source","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"direct-marketing definition, permitted use and opt-out requirements"},
+    {"source_id":"odpc-registration-guidance","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/wp-content/uploads/2024/02/ODPC-Guidance-Note-on-Registration-of-Data-Controllers-and-Data-Processors.pdf","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"controller and processor roles, registration and exemption analysis"},
+    {"source_id":"odpc-registration-faq","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/faqs/","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"registration thresholds, non-exempt purposes and operational questions"},
+    {"source_id":"odpc-dpia-guidance","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/wp-content/uploads/2024/02/ODPC-Guidance-Note-on-Data-Protection-Impact-Assessment-1.pdf","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"DPIA screening, controller/processor definitions and risk assessment"},
+    {"source_id":"odpc-research-guidance","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/wp-content/uploads/2025/11/ODPC-%E2%80%93-GUIDANCE-NOTES-Processing-for-Research-Purpose.pdf","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"research-purpose safeguards, consent, minimization and DPIA questions"},
+    {"source_id":"odpc-self-assessment","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/assessments/","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"processing-flow, lawful-basis, retention, consent, breach and transfer review prompts"},
+    {"source_id":"odpc-data-subject-rights","publisher":"Office of the Data Protection Commissioner","url":"https://www.odpc.go.ke/rights-of-a-data-subject/index.html","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"notice, access, objection, correction, deletion and transfer safeguards"},
+    {"source_id":"ca-sector-regulations-index","publisher":"Communications Authority of Kenya","url":"https://www.ca.go.ke/node/289","retrieved_at":"2026-11-13","provenance":"official_public_source","verification_status":"retrieved_not_professionally_interpreted","review_use":"identify channel-specific communications regulations and determine their scope"}
+  ],
+  "common_pilot_facts": {
+    "pilot_id": "software-selection-shadow-pilot-v1",
+    "jurisdiction": "KE",
+    "service_description": "Zero-fee manually delivered research comparison for one bounded business software decision",
+    "zero_new_spending": true,
+    "manual_delivery_only": true,
+    "non_public_collection_not_started": true,
+    "participant_pack_candidate_ready": false,
+    "external_actions_authorized": false,
+    "recruitment_authorized": false,
+    "payment_authorized": false
+  },
+  "data_role_brief": {
+    "operator_facts": {
+      "operator_entity_or_alias": null,
+      "purpose_and_means_decision_maker": null,
+      "data_subject_categories": null,
+      "personal_data_categories": null,
+      "sensitive_personal_data_collected": false,
+      "processing_operations": null,
+      "actual_processing_environment": null,
+      "storage_locations": null,
+      "processors_or_external_services": null,
+      "processors_confirmed_none": false,
+      "transfer_outside_kenya_authorized": false,
+      "employee_count": null,
+      "annual_turnover_kes": null,
+      "security_controls": null,
+      "incident_contact_route": null
+    },
+    "review_questions": [
+      "controller_processor_or_joint_role",
+      "lawful_basis_by_processing_purpose",
+      "odpc_registration_required_or_exempt",
+      "registration_category_if_required",
+      "dpia_required_or_not_and_why",
+      "research_guidance_applicability",
+      "processor_agreements_required",
+      "cross_border_safeguards_required",
+      "privacy_notice_changes_required",
+      "retention_and_deletion_changes_required",
+      "security_controls_required",
+      "conditions_before_non_public_collection"
+    ],
+    "role_determination": "unresolved",
+    "registration_determination": "unresolved",
+    "dpia_determination": "unresolved",
+    "professional_review_ref": null
+  },
+  "recruitment_method_brief": {
+    "operator_facts": {
+      "selected_channel": null,
+      "source_of_contact": null,
+      "prior_relationship": null,
+      "prior_invitation_consent": null,
+      "manual_one_to_one": null,
+      "automated": false,
+      "bulk_send": false,
+      "planned_recipient_count": null,
+      "research_invitation_purpose": "Invite one owner to discuss a zero-fee research pilot; positive reply is not pilot consent",
+      "personal_data_used": null,
+      "identity_disclosed": null,
+      "identity_disclosure_text": null,
+      "opt_out_route": null,
+      "no_charge_opt_out": null,
+      "suppression_record_location": null,
+      "contact_hours": null,
+      "recording_or_monitoring": false
+    },
+    "prohibited_channels": [
+      "automated_calling",
+      "bulk_email",
+      "purchased_contact_list",
+      "scraped_contact_list",
+      "ai_voice_call"
+    ],
+    "review_questions": [
+      "is_selected_method_direct_marketing",
+      "is_prior_consent_required",
+      "is_not_applicable_supportable",
+      "source_of_contact_permitted",
+      "identity_disclosure_required",
+      "opt_out_and_suppression_requirements",
+      "channel_specific_rules",
+      "time_or_frequency_limits",
+      "recording_or_monitoring_rules",
+      "conditions_before_first_invitation"
+    ],
+    "direct_marketing_determination": "unresolved",
+    "not_applicable_claimed": false,
+    "professional_review_ref": null
+  },
+  "professional_review_completed": false,
+  "commercial_readiness_records_created": false,
+  "gate_a_passed": false,
+  "recruitment_authorized": false,
+  "pilot_execution_authorized": false,
+  "legal_clearance": false
+}

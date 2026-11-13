@@ -12,7 +12,7 @@ state.
 
 - D01-D15 must appear exactly once and in order.
 - Every claimed artifact must exist inside the repository.
-- Fourteen source contracts must still pass their own executable verifiers.
+- Fifteen source contracts must still pass their own executable verifiers.
 - The D08 economic receipt must replay exactly from its frozen input.
 - Every deliverable must retain explicit missing proof.
 - Documentation, code coverage, internal review and synthetic success cannot be
@@ -26,7 +26,7 @@ state.
 | Measure | Result |
 |---|---:|
 | D01-D15 artifacts represented | 15/15 |
-| Source contracts replayed | 14/14 |
+| Source contracts replayed | 15/15 |
 | D08 economic receipt replayed | yes |
 | Deliverables fully complete | 0/15 |
 | Consenting owners | 0 |

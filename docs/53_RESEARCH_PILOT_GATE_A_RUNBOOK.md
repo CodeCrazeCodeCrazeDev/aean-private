@@ -18,10 +18,10 @@ external event.
 | Control | Accepted `evidence_kind` | Minimum acceptable evidence | Current repository state |
 |---|---|---|---|
 | Consent and withdrawal | `internal_procedure` or `professional_review` | reviewed procedure plus a separate active owner-specific consent before data collection | `gate-a-participant-pack-v1` draft exists with unresolved operator facts; no owner consent |
-| Data role and ODPC assessment | `professional_review` only | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
+| Data role and ODPC assessment | `professional_review` only | assessment for the actual pilot facts by an applicable qualified reviewer | `gate-a-review-inputs-v1` brief exists with 14 unresolved facts; no professional review |
 | Privacy notice | `internal_procedure` or `professional_review` | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | `gate-a-participant-pack-v1` draft exists with unresolved operator facts and no independent review |
 | Deletion and correction procedure | `test_receipt` or `professional_review` | tested deletion/correction behavior and honest residual-data limits | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
-| Direct-marketing assessment | `authoritative_source` or `professional_review` | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
+| Direct-marketing assessment | `authoritative_source` or `professional_review` | reviewed basis for the exact recruitment channel, or justified not-applicable finding | `gate-a-review-inputs-v1` brief exists with 14 unresolved facts; channel not selected/approved |
 | Incident and complaint route | `internal_procedure` or `professional_review` | named operator, reachable route, triage/stop/escalation procedure and retention rules | `gate-a-participant-pack-v1` enforces the procedure; named routes and retention remain absent |
 | No-commerce execution boundary | `test_receipt` only | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
 
@@ -62,6 +62,18 @@ python -m scripts.gate_a_participant_pack render --input <completed-pack.json>
 ```
 
 The current repository template has 20 blockers and is not participant-ready.
+
+Data-role and recruitment facts belong in
+`templates/gate_a_review_inputs_v1.json`. The check remains nonzero until both
+briefs are ready to send to an applicable qualified reviewer:
+
+```powershell
+python -m scripts.gate_a_review_inputs check --input <completed-brief.json>
+```
+
+The current template has 14 data-role blockers and 14 recruitment blockers.
+Zero blockers does not determine controller/processor role, ODPC registration,
+DPIA or direct-marketing applicability and does not authorize an invitation.
 
 ## 2. Prepare real evidence
 
