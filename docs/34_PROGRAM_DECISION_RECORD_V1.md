@@ -55,6 +55,11 @@ machine-checked internal adversarial review in
     kernel. Production IAM, tenant isolation, disaster recovery, financial
     reconciliation, qualified compliance and real customer benefit remain
     unproven.
+13. **The universal marketplace is an extensible target, not current commerce.**
+    D07 maps all 25 modules and 27 entities, but subscription, entitlement,
+    double-entry reconciliation and isolated fulfillment remain missing or
+    unqualified. Catalog listing, recommendation, quote, settlement candidate
+    and refund candidate states do not authorize or execute commerce.
 
 ## Plausible but unverified hypotheses
 

@@ -15,6 +15,7 @@ For the executable Phase 0–8 dependencies, costs and exit/stop gates, see [Man
 For the 20-domain definition and evidence required to claim entrepreneurial ability, see [Entrepreneurial intelligence specification v1](docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md).
 For the nine-component as-built cognitive map, typed target interfaces and independent-kernel boundary, see [Cognitive architecture v1](docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md).
 For the 13-function Enterprise OS, fail-closed tool contracts, shared lifecycle and governance boundary, see [Enterprise OS v1](docs/41_ENTERPRISE_OS_V1.md).
+For the 25-module Brain-independent marketplace, commerce data model, billing boundary and threat controls, see [Marketplace architecture v1](docs/42_MARKETPLACE_ARCHITECTURE_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a
