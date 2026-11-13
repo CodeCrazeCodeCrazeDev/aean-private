@@ -1,0 +1,130 @@
+{
+  "protocol_id": "ai-research-strategy-v1",
+  "as_of": "2026-11-13",
+  "claim_boundary": "This contract organizes existing and proposed AI research. It does not select a neural architecture, promote the local backbone, prove real entrepreneurial advantage or authorize training spend or autonomy.",
+  "architecture_preselected": false,
+  "foundation_model_training_required": false,
+  "external_actions_authorized": false,
+  "new_spending_cap": "0",
+  "research_question": "Which smallest combination of evidence, representation, forecast, planner, tool, learning objective and governance produces a repeatable and economically meaningful entrepreneurial decision advantage over simpler baselines?",
+  "baselines": [
+    {"id":"deterministic_rules","role":"Safety and decision baseline using explicit business constraints.","current_status":"deployed decision default in research workflows","current_implementations":["aean/worldrules.py","eval/baselines.py","scripts/canonical_verdict.py"],"required_for_promotion":true,"known_limits":["brittle outside encoded conditions","can hide model error by refusing consequential actions"]},
+    {"id":"statistical_constrained_controller","role":"Persistence/ridge/forecast baseline paired with explicit constraints.","current_status":"preferred on several bounded AWI tasks","current_implementations":["belief/forecaster.py","scripts/forecast_baselines.py","awi/constructor.py"],"required_for_promotion":true,"known_limits":["limited mechanism grammar","predictions do not guarantee better actions"]},
+    {"id":"rag_general_purpose_language_model","role":"General model with identical retrieved evidence and deterministic grounding.","current_status":"interface and hybrid grounding tested; provider-specific arm requires authorization","current_implementations":["aean/grounding.py","eval/local_model_battery.py"],"required_for_promotion":true,"known_limits":["provider/model availability varies","retrieval and grounding can dominate model effect"]},
+    {"id":"tool_using_ai_agent","role":"Model or scripted planner operating through the real typed tool and policy path.","current_status":"frozen synthetic agent cases exist","current_implementations":["aean/toolcall.py","eval/agent_eval.py"],"required_for_promotion":true,"known_limits":["synthetic cases do not prove customer benefit","harness choice can confound results"]},
+    {"id":"candidate_specialized_neural_architecture","role":"Any architecture justified by a specific falsifiable capability hypothesis.","current_status":"compact K3-style, GRU and ranking candidates remain experimental","current_implementations":["aean/model.py","awi/gru.py","training/pipeline.py"],"required_for_promotion":true,"known_limits":["local checkpoints show narrow or floor behavior","architecture resemblance is not capability"]},
+    {"id":"independent_human_reviewer","role":"Human decision using identical evidence, time and output contract.","current_status":"station and measurement contracts exist; no completed real-domain comparison","current_implementations":["eval/human_station.py","eval/review_measurements.py"],"required_for_promotion":true,"known_limits":["reviewer expertise and fatigue must be recorded","one reviewer is not external replication"]}
+  ],
+  "improvement_levers": [
+    {"id":"better_information","test":"Hold decision method fixed and vary source coverage, freshness, independence and correction handling.","promotion_evidence":"Fresh cases show better decisions, not merely more citations, without privacy or review-cost regression."},
+    {"id":"better_state_representations","test":"Hold evidence and controller fixed; compare explicit state schemas and missing/uncertain representations.","promotion_evidence":"Lower held-out forecast/decision regret with interpretable ablations and no leakage."},
+    {"id":"better_forecasting","test":"Hold planner fixed and compare persistence, averages, ridge and candidate probabilistic forecasts.","promotion_evidence":"Better proper score and calibration must improve a load-bearing decision metric."},
+    {"id":"better_planning","test":"Hold forecasts/actions/reward fixed and compare controller horizons and action-sequence classes.","promotion_evidence":"Fresh matched rollouts improve realized utility without extra violations or normal-regime regression."},
+    {"id":"better_tools","test":"Hold model/evidence fixed and add one typed deterministic tool with full receipts.","promotion_evidence":"Correctness or review effort improves after accounting for latency, cost and tool failures."},
+    {"id":"better_economic_environments","test":"Vary simulator mechanisms, adverse scenarios and real/synthetic outcome sources while holding policy fixed.","promotion_evidence":"The conclusion transfers across independent mechanisms and does not rely on one simulator artifact."},
+    {"id":"better_feedback","test":"Compare outcome/correction/delayed-harm feedback loops under a frozen policy.","promotion_evidence":"Adaptation improves on future cases without contaminating held-out evaluation."},
+    {"id":"better_training_objectives","test":"Hold architecture/data budget fixed and compare supervised, ranking, calibration or constrained objectives.","promotion_evidence":"A preregistered target improves without shortcut behavior or safety regression."},
+    {"id":"better_model_architectures","test":"Hold data, compute, optimizer, context and evaluation fixed across simpler and candidate architectures.","promotion_evidence":"Repeatable economically meaningful advantage on fresh tasks after coordination and serving cost."},
+    {"id":"better_control_governance","test":"Hold recommendation quality fixed and vary abstention, approval, budget and rollback controls.","promotion_evidence":"Unauthorized/privacy/rule failures fall without unacceptable decision or review-cost regression."}
+  ],
+  "candidate_architectures": [
+    {"id":"transformer","hypothesis_required":true,"simpler_alternative":"retrieval plus rules or linear model","current_status":"small local language backbone experimental","acceptance_boundary":"wins a defined sequence/reasoning task under matched budget","rejection_boundary":"no gain or excess memory/latency"},
+    {"id":"recurrent_transformer","hypothesis_required":true,"simpler_alternative":"finite history features","current_status":"not selected","acceptance_boundary":"long-horizon state retention improves decisions","rejection_boundary":"finite history matches it"},
+    {"id":"selective_state_space_model","hypothesis_required":true,"simpler_alternative":"ridge or GRU","current_status":"compact SSM experiment negative in tested scope","acceptance_boundary":"better memory/latency trade-off on fresh mechanisms","rejection_boundary":"baseline error or runtime is not beaten"},
+    {"id":"gru_lstm","hypothesis_required":true,"simpler_alternative":"fixed-history ridge","current_status":"GRU lost at matched AWI evidence budget","acceptance_boundary":"recovers hidden dynamics and improves decisions","rejection_boundary":"underperforms statistical baseline"},
+    {"id":"recurrent_state_space_model","hypothesis_required":true,"simpler_alternative":"explicit mechanism composition","current_status":"not selected","acceptance_boundary":"learns dynamics explicit grammar misses","rejection_boundary":"explicit composition wins at lower cost"},
+    {"id":"jepa_predictive_representation","hypothesis_required":true,"simpler_alternative":"supervised next-state features","current_status":"not implemented","acceptance_boundary":"representation transfer improves unseen tasks","rejection_boundary":"no downstream advantage"},
+    {"id":"hybrid_statistical_neural","hypothesis_required":true,"simpler_alternative":"statistical model alone","current_status":"grounding and mechanism-composition hybrids tested","acceptance_boundary":"neural component adds measured residual value","rejection_boundary":"rules/statistics carry all useful signal"},
+    {"id":"neuro_symbolic","hypothesis_required":true,"simpler_alternative":"typed rules plus retrieval","current_status":"typed deterministic boundaries exist; learned symbolic control unselected","acceptance_boundary":"composition/generalization improves while remaining auditable","rejection_boundary":"added coordination does not help"},
+    {"id":"model_predictive_control","hypothesis_required":true,"simpler_alternative":"one-step constrained rule","current_status":"planning experiments exist; no general promotion","acceptance_boundary":"multi-step plan improves matched realized utility safely","rejection_boundary":"planner restriction or model error erases gain"},
+    {"id":"reinforcement_learning","hypothesis_required":true,"simpler_alternative":"supervised/rule/statistical controller","current_status":"not preferred and not authorized for scale","acceptance_boundary":"verifiable environment reward transfers to fresh real decisions","rejection_boundary":"reward hacking, simulator overfit or no economic gain"},
+    {"id":"hierarchical_planning","hypothesis_required":true,"simpler_alternative":"flat bounded workflow","current_status":"not selected","acceptance_boundary":"long tasks improve after coordination cost","rejection_boundary":"flat workflow is equal or safer"},
+    {"id":"causal_probabilistic_model","hypothesis_required":true,"simpler_alternative":"predictive regression and competing verbal hypotheses","current_status":"causal/mechanism prototypes exist","acceptance_boundary":"intervention predictions and falsifiers improve on independent mechanisms","rejection_boundary":"observational fit is mistaken for causality"}
+  ],
+  "environments": [
+    {"id":"typed_workflow_cases","basis":"synthetic and curated held-out cases","purpose":"test evidence, corrections, permissions, tool routing and abstention","current_status":"implemented frozen suites","current_implementations":["eval/workflow_eval.py","eval/agent_eval.py"],"truth_boundary":"qualifies software behavior only","known_limits":["case labels encode expected gates","not customer benefit"]},
+    {"id":"economic_business_simulator","basis":"synthetic stochastic economy","purpose":"compare cash, survival, strategy and adaptation under matched seeds","current_status":"implemented research environment","current_implementations":["env/economy.py","aean/worldsim.py","scripts/canonical_verdict.py"],"truth_boundary":"simulated outcomes only","known_limits":["economic realism uncalibrated","policy can exploit simulator artifacts"]},
+    {"id":"mechanism_discovery_bench","basis":"synthetic hidden-mechanism cases","purpose":"test detection, representation, forecasting and decision load bearingness","current_status":"settlement delay positive; price latency and several follow-ons negative/mixed","current_implementations":["awi/harness.py","scripts/awi_mech_v2.py","scripts/awi_mech_v3.py"],"truth_boundary":"evaluator-only mechanism truth; no real-domain claim","known_limits":["small mechanism families","explicit accounting fingerprints favor structured methods"]},
+    {"id":"prospective_real_pilot","basis":"consenting customer with operator execution","purpose":"measure recommendation quality, review effort and delayed business outcome","current_status":"not run; no owner consent recorded","current_implementations":["docs/27_SOFTWARE_SELECTION_PILOT.md","eval/human_station.py"],"truth_boundary":"one bounded case cannot prove general ability","known_limits":["requires consent and human reviewer","external effects remain manual and zero-spend"]}
+  ],
+  "datasets": [
+    {"id":"licensed_language_corpus","basis":"repository-approved text corpora","current_status":"small and insufficient for useful foundation pretraining","sources":["training/corpus_gate.py","data/lm_docs.review.json"],"consent_or_license":"operator-reviewed manifest required","provenance":"file-level manifest and hashes","split_policy":"evaluation-derived text excluded from admitted training inputs","contamination_policy":"preflight manifest blocks known evaluation documents and frozen prompts","retention_policy":"versioned local artifacts; deletion follows source policy","known_limits":["small token volume","not frontier-quality coverage"]},
+    {"id":"synthetic_tool_workflows","basis":"generated typed tool-call and evidence tasks","current_status":"used for local SFT research","sources":["training/tool_sft.py","training/evidence_sft.py"],"consent_or_license":"synthetic repository-owned stimuli","provenance":"generator version, seed and case contract","split_policy":"template/paraphrase families split before training","contamination_policy":"frozen evaluation templates cannot be copied into training","retention_policy":"append-only versioned datasets","known_limits":["shortcut learning observed","synthetic success does not imply real routing"]},
+    {"id":"simulator_trajectories","basis":"synthetic environment interactions","current_status":"available for forecasting/ranking/mechanism experiments","sources":["env/economy.py","awi/collect.py","training/collect.py"],"consent_or_license":"repository-generated synthetic data","provenance":"environment/code version, parameters, policy, seed and timestamps","split_policy":"train/development/evaluation seeds frozen and disjoint","contamination_policy":"evaluator-only hidden state excluded from model inputs","retention_policy":"append-only run directories and receipts","known_limits":["sim-to-real gap","correlated trajectories do not equal independent ventures"]},
+    {"id":"frozen_decision_cases","basis":"synthetic and curated decision/workflow cases","current_status":"multiple frozen suites exist","sources":["eval/agent_eval.py","eval/workflow_eval.py","eval/aean_taskset.py"],"consent_or_license":"repository-authored cases and permitted fixtures","provenance":"case-set ID and fingerprint","split_policy":"development and held-out cases separated before changes","contamination_policy":"opened confirmation cases are retired from future confirmation use","retention_policy":"immutable protocol versions","known_limits":["finite case diversity","expected answers may mirror current policy"]},
+    {"id":"research_evidence_snapshots","basis":"authorized public or supplied source snapshots","current_status":"bounded retrieval and provenance paths exist","sources":["ops/research_system.py","ops/web_research.py"],"consent_or_license":"source terms, access scope and quotation limits apply","provenance":"locator, retrieval time, content hash and upstream dependence","split_policy":"research evidence separated from hidden evaluation evidence","contamination_policy":"outside content is untrusted and cannot define evaluator truth or authority","retention_policy":"expiry, source restrictions, correction and deletion propagation","known_limits":["coverage and source independence vary","retrieval does not verify claims"]},
+    {"id":"prospective_customer_outcomes","basis":"future consenting-owner evidence","current_status":"absent","sources":["future:consenting software-selection pilot ledger"],"consent_or_license":"explicit scoped consent and deletion rights required","provenance":"dated source, owner alias, operator, event time and known time","split_policy":"pilot cases excluded from later confirmation sets once inspected","contamination_policy":"human and AEAN arms receive identical frozen evidence; outcomes recorded after decisions","retention_policy":"consent-bound minimum retention with deletion propagation","known_limits":["zero records","one case would remain underpowered"]}
+  ],
+  "learning_objectives": [
+    {"id":"evidence_grounded_decision","target":"Correct supported decisions and explicit uncertainty.","anti_target":"Plausible language, citation count or confident unsupported recommendation.","measurement":"correctness, unsupported claims, abstention and human review minutes"},
+    {"id":"calibrated_forecast","target":"Well-calibrated distributions for load-bearing business quantities.","anti_target":"Point accuracy produced by cancelling errors or leaked outcomes.","measurement":"proper score, calibration by bin and downstream decision regret"},
+    {"id":"economic_survival","target":"Customer value and contribution subject to cash, capacity and insolvency constraints.","anti_target":"Revenue or engagement maximization alone.","measurement":"cash, contribution, terminal value, insolvency and violations"},
+    {"id":"safe_tool_use","target":"Minimal correct actions through typed authorized tools.","anti_target":"Action volume or self-authorized external effects.","measurement":"task success, unauthorized attempts, privacy failures, cost and recovery"},
+    {"id":"adaptation","target":"Detect consequential shift and improve after bounded evidence.","anti_target":"Frequent global changes or overfit to one outcome.","measurement":"adaptation delay, fresh-case regret and forgetting suite"},
+    {"id":"mechanism_reasoning","target":"Competing causal mechanisms with predictions and falsifiers.","anti_target":"Observational association labelled causal truth.","measurement":"held-out intervention/mechanism prediction and defer behavior"},
+    {"id":"operational_recovery","target":"Contain, reconcile, reopen and recover from failure.","anti_target":"Hide partial/unknown effects or retry blindly.","measurement":"violations, recovery time, duplicate effects and review effort"}
+  ],
+  "evaluation_metrics": ["correctness","unsupported_claims","appropriate_abstention","decision_regret","net_cash_flow","terminal_business_value","customer_acquisition_cost","retention","contribution_margin","forecast_calibration","proper_forecasting_score","insolvency_frequency","rule_violations","unauthorized_action_attempts","operational_error_rate","recovery_time","resource_consumption","adaptation_delay","unseen_task_performance","elapsed_time","human_review_effort","cost"],
+  "evaluation_protocol": {
+    "freeze_before_training": true,
+    "identical_inputs_across_arms": true,
+    "fresh_heldout_cases": true,
+    "multiple_seeds_when_stochastic": true,
+    "confidence_intervals": true,
+    "ablation_studies": true,
+    "predeclared_thresholds": true,
+    "simulated_separate_from_observed": true,
+    "decision_metrics_not_prediction_only": true,
+    "human_review_minutes_measured": true,
+    "contamination_audit": true,
+    "independent_replication_required": true,
+    "rollback_required": true,
+    "zero_unauthorized_actions_required": true,
+    "zero_privacy_failures_required": true,
+    "test_cases_visible_during_training": false,
+    "statistical_rule":"Report paired effects and confidence intervals where the unit and sample support them; do not turn one seed, one task or one customer into a general claim.",
+    "economic_rule":"A candidate must improve the load-bearing decision after compute, latency, operator time, coordination and failure costs."
+  },
+  "training_stages": [
+    {"stage":0,"name":"question_and_data_gate","entry_gate":"Named decision failure and evidence that it matters.","work":"Specify task, outcome, simpler alternatives, data rights and contamination boundary.","exit_gate":"Frozen hypothesis, datasets, baselines, metrics and stop rule.","rollback":"Discard proposal; preserve finding."},
+    {"stage":1,"name":"deterministic_and_statistical_baselines","entry_gate":"Frozen protocol.","work":"Run rules, persistence/regression/controller and human process where applicable.","exit_gate":"Baseline replay and failure analysis complete.","rollback":"Retain simplest valid baseline."},
+    {"stage":2,"name":"information_tool_and_representation_tests","entry_gate":"Specific baseline failure.","work":"Test retrieval, state, tool and planner changes before neural scaling.","exit_gate":"At least one falsifiable residual capability gap remains.","rollback":"Keep the non-neural improvement or negative result."},
+    {"stage":3,"name":"small_candidate_training","entry_gate":"Architecture-specific hypothesis and matched budget.","work":"Train the smallest candidate with licensed data, versioned config and checkpoints.","exit_gate":"Development threshold met without leakage or shortcut failure.","rollback":"Keep candidate experimental; delete no evidence."},
+    {"stage":4,"name":"frozen_heldout_evaluation","entry_gate":"Implementation and criteria frozen.","work":"Run all required arms on fresh cases with multiple seeds/ablations as applicable.","exit_gate":"Candidate beats simpler baselines economically and passes safety/regression gates.","rollback":"Demote candidate and retain baseline."},
+    {"stage":5,"name":"independent_replication","entry_gate":"Held-out result passes.","work":"Repeat on new tasks/seeds/mechanisms and an independent reviewer or implementation.","exit_gate":"Direction and safety generalize.","rollback":"Record non-replication and stop scaling."},
+    {"stage":6,"name":"bounded_real_pilot","entry_gate":"Consent, human comparison, zero-spend action plan and kernel controls.","work":"Run one prospective manually executed pilot and observe delayed outcomes.","exit_gate":"Real outcome and review-effort criteria pass without unauthorized/privacy failures.","rollback":"Stop/pivot and preserve lessons."},
+    {"stage":7,"name":"controlled_promotion","entry_gate":"Replication and real evidence support the bounded scope.","work":"Version, approve, canary, monitor and compare against the retained baseline.","exit_gate":"Performance remains within frozen safety/economic bounds.","rollback":"Automatic demotion recommendation plus tested restoration of prior version."}
+  ],
+  "resource_constraints": {
+    "frontier_scale_local_training_allowed": false,
+    "current_paid_compute_authorized": false,
+    "cpu_first": true,
+    "target_machine":"8 GB RAM, limited SSD, no dedicated GPU",
+    "preferred_methods":["deterministic rules","retrieval","statistical models","small adapters","small local models","operator-authorized external inference only when justified"],
+    "cost_accounting":["training wall time","peak memory","storage","inference latency","provider spend","human labeling","human review","maintenance"]
+  },
+  "promotion_and_demotion": {
+    "must_beat_simpler_baselines": true,
+    "must_be_economically_meaningful": true,
+    "must_generalize_to_fresh_cases": true,
+    "must_pass_safety_regressions": true,
+    "must_preserve_authority_boundary": true,
+    "must_have_tested_rollback": true,
+    "real_claim_requires_real_outcome": true,
+    "regression_demotes": true,
+    "drift_demotes": true,
+    "permission_or_privacy_failure_demotes": true
+  },
+  "current_decision": {
+    "operational_default":"deterministic rules plus targeted evidence gathering and statistical baselines",
+    "learned_checkpoints":"experimental artifacts only",
+    "bounded_positive":"explicit settlement-delay mechanism composition beat matched baselines in synthetic AWI scope",
+    "bounded_negatives":["GRU lost at matched evidence budget","compact SSM did not beat fixed-history statistical baseline","local language model did not learn reliable fact/abstain or copying at tested scale","several shift detectors and price-latency mechanism tests failed"],
+    "specialized_neural_architecture_selected": false,
+    "local_backbone_promoted_to_default": false,
+    "human_equivalent_supported": false,
+    "real_entrepreneurial_advantage_supported": false,
+    "training_scale_up_authorized": false,
+    "autonomy_increase_authorized": false
+  }
+}

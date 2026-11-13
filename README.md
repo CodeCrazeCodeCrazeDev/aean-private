@@ -16,6 +16,8 @@ For the 20-domain definition and evidence required to claim entrepreneurial abil
 For the nine-component as-built cognitive map, typed target interfaces and independent-kernel boundary, see [Cognitive architecture v1](docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md).
 For the 13-function Enterprise OS, fail-closed tool contracts, shared lifecycle and governance boundary, see [Enterprise OS v1](docs/41_ENTERPRISE_OS_V1.md).
 For the 25-module Brain-independent marketplace, commerce data model, billing boundary and threat controls, see [Marketplace architecture v1](docs/42_MARKETPLACE_ARCHITECTURE_V1.md).
+For the architecture-neutral model research, datasets, baselines, evaluation and promotion ladder, see [AI research and training strategy v1](docs/48_AI_RESEARCH_TRAINING_STRATEGY_V1.md).
+For the 18-step freeze/evaluate/replicate/release/monitor/rollback control loop, see [Continuous-improvement framework v1](docs/49_CONTINUOUS_IMPROVEMENT_FRAMEWORK_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a

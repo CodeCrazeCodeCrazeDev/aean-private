@@ -60,6 +60,16 @@ machine-checked internal adversarial review in
     double-entry reconciliation and isolated fulfillment remain missing or
     unqualified. Catalog listing, recommendation, quote, settlement candidate
     and refund candidate states do not authorize or execute commerce.
+14. **AI training is subordinate to a decision-level hypothesis.** D09 requires
+    six comparison arms, contamination-controlled data, fresh cases, economic
+    and safety metrics, replication, a real pilot and rollback. Existing compact
+    K3-style, GRU and SSM work does not justify a default-model, scale or autonomy
+    promotion; rules and statistical controls remain the operating baseline.
+15. **Improvement cannot authorize itself.** D10 requires an 18-step frozen,
+    replayable and rollback-capable cycle with independent evidence, replication,
+    regression and human/kernel gates. Existing offline machinery is useful, but
+    production monitoring, real independent replication and service rollback are
+    not demonstrated.
 
 ## Plausible but unverified hypotheses
 
