@@ -19,6 +19,7 @@ For the 25-module Brain-independent marketplace, commerce data model, billing bo
 For the architecture-neutral model research, datasets, baselines, evaluation and promotion ladder, see [AI research and training strategy v1](docs/48_AI_RESEARCH_TRAINING_STRATEGY_V1.md).
 For the 18-step freeze/evaluate/replicate/release/monitor/rollback control loop, see [Continuous-improvement framework v1](docs/49_CONTINUOUS_IMPROVEMENT_FRAMEWORK_V1.md).
 For the unified authority, finance, threat, privacy, trust-zone, resilience and legal-readiness boundary, see [Security, governance and compliance v1](docs/51_SECURITY_GOVERNANCE_COMPLIANCE_V1.md).
+For the smallest runnable service slice, exact operator commands, frozen synthetic receipt and consent-gated real-pilot path, see [Minimum viable implementation v1](docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a

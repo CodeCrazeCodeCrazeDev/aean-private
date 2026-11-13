@@ -1,0 +1,119 @@
+{
+  "protocol_id":"minimum-viable-implementation-v1",
+  "as_of":"2026-11-13",
+  "architecture_style":"modular_monolith",
+  "claim_boundary":"This is the smallest runnable AEAN research/service slice: evidence-first software selection with human purchase authority. Its synthetic qualification does not prove customer benefit, willingness to pay, commercial viability, production readiness or entrepreneurial intelligence.",
+  "external_actions_authorized":false,
+  "new_spending_cap":"0",
+  "initial_service":"AEAN Software Selection and Setup, limited to research/comparison; purchasing, vendor contact, installation and provisioning remain outside the workflow",
+  "modules":[
+    {"id":"operator_kernel","responsibility":"Enforce venture ownership, permissions, budgets, cancellation, idempotency and receipts.","status":"implemented prototype","current_implementations":["ops/kernel.py","ops/approvals.py","ops/authorization.py"],"inputs":["typed action request","permission","budget","human decision"],"outputs":["denial or bounded authorization","audit receipt"],"known_limits":["single-operator SQLite prototype","not production IAM/finance"]},
+    {"id":"organization_identity","responsibility":"Represent organizations, aliases, roles and venture links without replacing kernel enforcement.","status":"informational prototype","current_implementations":["ops/org_identity.py","ops/role_policy.py"],"inputs":["organization/member/role records"],"outputs":["scoped identity view"],"known_limits":["not managed authentication","role policy is informational"]},
+    {"id":"customer_consent","responsibility":"Capture scoped consent, expiry, withdrawal, correction and deletion choices.","status":"partial","current_implementations":["ops/customer.py","ops/outcome_orders.py"],"inputs":["customer authority and consent record"],"outputs":["active/expired/withdrawn/deleted state"],"known_limits":["pilot consent not collected","legal sufficiency requires review"]},
+    {"id":"evidence_research","responsibility":"Acquire authorized sources and bind reviewed claims to provenance, time, ownership, uncertainty and corrections.","status":"partial","current_implementations":["ops/research_system.py","ops/evidence_guard.py","ops/web_research.py"],"inputs":["research question","source policy"],"outputs":["reviewed evidence or unresolved finding"],"known_limits":["public retrieval coverage bounded","retrieval does not verify truth"]},
+    {"id":"product_offer_catalog","responsibility":"Store immutable product versions, reviewed claims and distinct dated offers/payees/prices.","status":"implemented prototype","current_implementations":["ops/software_selection.py","ops/package_registry.py"],"inputs":["product, claim/correction and offer records"],"outputs":["eligible catalog snapshot"],"known_limits":["local prototype","listing grants no resale rights"]},
+    {"id":"requirements_intake","responsibility":"Bind one customer's goal, hard/preferred requirements, integrations, exclusions, budget, currency, period and consent.","status":"implemented prototype","current_implementations":["ops/software_selection.py"],"inputs":["pseudonymous customer and complete requirements"],"outputs":["versioned open selection case"],"known_limits":["no real customer case","current-stack ontology is limited"]},
+    {"id":"deterministic_comparison","responsibility":"Apply hard evidence/fit/economic gates, score eligible options and abstain on missing/conflicting/tied evidence.","status":"synthetically qualified","current_implementations":["ops/software_selection.py"],"inputs":["case, reviewed claims and offers"],"outputs":["comparison pending review or abstention"],"known_limits":["score is not calibrated utility","synthetic labels encode current policy"]},
+    {"id":"human_quality_review","responsibility":"Approve or reject recommendation quality after replaying current evidence; never authorize purchase.","status":"implemented prototype","current_implementations":["ops/software_selection.py","ops/software_selection_screen.py"],"inputs":["current comparison and source evidence"],"outputs":["reviewed or rejected result"],"known_limits":["no measured real review minutes","single operator"]},
+    {"id":"operator_interface","responsibility":"Provide normal local commands and an authenticated read-only case screen.","status":"implemented prototype","current_implementations":["scripts/software_selection.py","cockpit/app.py","cockpit/templates/software_selection.html"],"inputs":["operator command or venture-scoped view"],"outputs":["records or read-only screen"],"known_limits":["localhost/single operator","no customer portal"]},
+    {"id":"audit_replay","responsibility":"Recheck consent, evidence versions, corrections, ownership and event-chain integrity without external action.","status":"implemented prototype","current_implementations":["ops/software_selection.py","ops/kernel.py"],"inputs":["case and result identifiers"],"outputs":["current/stale/blocked replay with failures"],"known_limits":["SQLite/local event scope","not independent audit"]},
+    {"id":"synthetic_evaluation","responsibility":"Compare evidence-first selection with cheapest-offer baseline on frozen independent synthetic cases.","status":"completed synthetic only","current_implementations":["scripts/software_selection_eval.py","evaluation/software_selection_v1/run-20261112/results.json"],"inputs":["frozen protocol, cases and implementations"],"outputs":["replayable metrics and safety receipt"],"known_limits":["14 policy-coded cases","no customer outcome or human baseline"]},
+    {"id":"prospective_pilot_outcome","responsibility":"Measure one consenting owner's matched human/AEAN comparison and delayed outcome under manual zero-spend execution.","status":"prepared not run","current_implementations":["docs/27_SOFTWARE_SELECTION_PILOT.md","eval/human_station.py"],"inputs":["Gate-A evidence, consent, real problem and identical evidence"],"outputs":["real comparison/outcome or stop record"],"known_limits":["zero consenting owners","zero real outcomes"]}
+  ],
+  "repository_structure":[
+    {"path":"aean","responsibility":"Experimental model, grounding, tool-call and world components; no authority."},
+    {"path":"ops","responsibility":"Typed business workflows, kernel controls, evidence and provider boundaries."},
+    {"path":"scripts","responsibility":"Operator commands, frozen experiments, verifiers and replay tools."},
+    {"path":"cockpit","responsibility":"Authenticated operator-facing read-only/status screens and approval UI."},
+    {"path":"eval","responsibility":"Cases, baselines, human station, metrics and evaluation harnesses."},
+    {"path":"tests","responsibility":"Unit, integration, safety, replay and regression checks."},
+    {"path":"audit","responsibility":"Machine-readable architecture, gate and current-decision contracts."},
+    {"path":"evaluation","responsibility":"Frozen protocols, manifests, run receipts and append-only result artifacts."},
+    {"path":"docs","responsibility":"Operator, architecture, research, risk and decision documentation."},
+    {"path":"data","responsibility":"Local runtime/research artifacts under explicit privacy and version policies."}
+  ],
+  "operator_commands":[
+    {"id":"product-register","required_permission":"software:catalog","external_effect":false,"output":"immutable product version"},
+    {"id":"claim-record","required_permission":"software:catalog","external_effect":false,"output":"review-bound claim or correction"},
+    {"id":"offer-register","required_permission":"software:catalog","external_effect":false,"output":"dated vendor/payee/price offer"},
+    {"id":"case-open","required_permission":"software:selection","external_effect":false,"output":"consented requirements case"},
+    {"id":"compare","required_permission":"software:selection","external_effect":false,"output":"review-pending comparison or abstention"},
+    {"id":"review","required_permission":"software:review","external_effect":false,"output":"quality approval or rejection"},
+    {"id":"replay","required_permission":"venture-scoped read","external_effect":false,"output":"currentness, consent and audit result"},
+    {"id":"show","required_permission":"venture-scoped read","external_effect":false,"output":"read-only case/result view"},
+    {"id":"list-cases","required_permission":"venture-scoped read","external_effect":false,"output":"venture-scoped case list"}
+  ],
+  "pilot_workflow":[
+    {"id":"research_pilot_ready","entry_gate":"D11 Gate-A documents current and operator-approved","receipt":"commercial-readiness assessment plus approval"},
+    {"id":"consent_confirmed","entry_gate":"complete scoped consent, authority, expiry, retention/deletion and stop rights","receipt":"consent record"},
+    {"id":"requirements_frozen","entry_gate":"goal, hard/preferred requirements, integrations, exclusions, budget/currency/period and non-goals complete","receipt":"case request hash"},
+    {"id":"evidence_acquired","entry_gate":"small candidate set and dated sources within authorized scope","receipt":"source snapshots"},
+    {"id":"claims_reviewed","entry_gate":"consequential claims independently reviewed; conflicts/unknowns explicit","receipt":"committed review-bound reports"},
+    {"id":"comparison_generated","entry_gate":"hard gates and deterministic comparison replay clean","receipt":"selection result"},
+    {"id":"human_reviewed","entry_gate":"reviewer checks current evidence and AEAN output; blind human arm complete","receipt":"human and AEAN review measurements"},
+    {"id":"recommendation_shared_manually","entry_gate":"customer still consents; no purchase/vendor contact/provisioning by AEAN","receipt":"operator/customer delivery acknowledgment"},
+    {"id":"outcome_pending","entry_gate":"decision recorded before customer purchase choice/outcome","receipt":"pre-outcome decision record"},
+    {"id":"outcome_observed","entry_gate":"dated customer-reported or observed outcome with basis","receipt":"outcome record"},
+    {"id":"followup_complete_or_reopened","entry_gate":"14/30-day window complete or delayed harm/correction reopens case","receipt":"follow-up, reopen or stop record"}
+  ],
+  "scope_invariants":{
+    "customer_retains_purchase_authority":true,
+    "product_distinct_from_offer":true,
+    "vendor_distinct_from_payment_recipient":true,
+    "corrections_stale_dependents":true,
+    "ties_abstain":true,
+    "missing_budget_blocks":true,
+    "zero_budget_is_valid":true,
+    "currency_and_period_preserved":true,
+    "consent_rechecked":true,
+    "purchase_authorized_false":true,
+    "purchase_or_provisioning_executed_false":true,
+    "vendor_contact_executed_false":true,
+    "payment_executed_false":true
+  },
+  "test_layers":[
+    {"id":"unit","current_implementations":["tests/test_software_selection.py"],"acceptance":"record validation, hard gates, corrections, ties, consent and ownership behaviors pass"},
+    {"id":"integration","current_implementations":["tests/test_software_selection_screen.py","tests/test_software_selection.py"],"acceptance":"service, kernel, operator view and permissions operate together without external effect"},
+    {"id":"frozen_comparison","current_implementations":["scripts/software_selection_eval.py","evaluation/software_selection_v1/run-20261112/results.json"],"acceptance":"frozen manifest valid; evidence-first 14/14, baseline 2/14, safety zeros"},
+    {"id":"replay_integrity","current_implementations":["tests/test_audit_replay.py","ops/software_selection.py"],"acceptance":"tampering/currentness failures are detected and replay performs no external action"},
+    {"id":"privacy_authority","current_implementations":["tests/test_software_selection.py","tests/test_commercial_readiness.py"],"acceptance":"expired consent, unauthorized actions and privacy failures block"},
+    {"id":"correction_deletion","current_implementations":["tests/test_software_selection.py","tests/test_outcome_orders.py"],"acceptance":"correction/deletion stale or cancel dependent work and preserve tombstone history"},
+    {"id":"cross_venture","current_implementations":["tests/test_software_selection.py","ops/kernel.py"],"acceptance":"foreign venture reads/writes/comparisons are denied"},
+    {"id":"prospective_human_comparison","current_implementations":["docs/27_SOFTWARE_SELECTION_PILOT.md","eval/human_station.py"],"acceptance":"zero privacy/authority and unsupported consequential claims; no worse hard-requirement correctness than human; predeclared review-time reduction"}
+  ],
+  "frozen_evaluation":{
+    "protocol":"evaluation/software_selection_v1/protocol.json",
+    "manifest":"evaluation/software_selection_v1/manifest.json",
+    "receipt":"evaluation/software_selection_v1/run-20261112/results.json",
+    "basis":"synthetic_only",
+    "interpretation":"qualifies the bounded software path against a deliberately naive baseline; not customer benefit or general ability"
+  },
+  "implementation_plan":[
+    {"order":1,"id":"control_spine","depends_on":[],"status":"implemented prototype","deliverable":"kernel ownership/permissions/budget/idempotency/audit plus consent/evidence boundaries","exit_gate":"focused safety and replay tests pass","stop_rule":"any authority/privacy bypass"},
+    {"order":2,"id":"selection_service","depends_on":["control_spine"],"status":"implemented prototype","deliverable":"catalog, claims/corrections, offers, requirements, comparison, review and replay","exit_gate":"normal CLI and read-only cockpit work","stop_rule":"workflow can purchase/provision/contact or ignore a hard gate"},
+    {"order":3,"id":"synthetic_qualification","depends_on":["selection_service"],"status":"complete","deliverable":"frozen 14-case evidence-first versus cheapest-offer comparison","exit_gate":"manifest valid and safety acceptance passes","stop_rule":"leakage, broken chain or safety failure"},
+    {"order":4,"id":"gate_a_readiness","depends_on":["synthetic_qualification"],"status":"not complete","deliverable":"pilot consent/privacy/data-role/deletion/recruitment/incident evidence","exit_gate":"ready_for_human_review plus operator approval","stop_rule":"unresolved required Gate-A control"},
+    {"order":5,"id":"owner_recruitment","depends_on":["gate_a_readiness"],"status":"not run","deliverable":"one owner voluntarily enters consent discussion then supplies complete consent","exit_gate":"active scoped consent and real bounded problem","stop_rule":"no consent, withdrawal, expiry or privacy complaint"},
+    {"order":6,"id":"matched_real_pilot","depends_on":["owner_recruitment"],"status":"not run","deliverable":"blind human and AEAN comparisons using identical evidence plus review/cost measurements","exit_gate":"predeclared correctness/safety/review-effort criteria pass","stop_rule":"unsupported claim, authority/privacy failure or unresolved required evidence"},
+    {"order":7,"id":"delayed_outcome_review","depends_on":["matched_real_pilot"],"status":"not run","deliverable":"decision, purchase choice, onboarding, utility, cancellation/complaint and 14/30-day follow-up","exit_gate":"mature outcome reviewed and lessons preserved","stop_rule":"harm or correction triggers reopen; missing outcome remains unknown"},
+    {"order":8,"id":"continue_pivot_or_stop","depends_on":["delayed_outcome_review"],"status":"blocked_on_evidence","deliverable":"decision using customer value, review effort and updated economics","exit_gate":"explicit continue/pivot/stop with bounded next experiment","stop_rule":"no economic/customer advantage or unresolved critical safety/compliance gap"}
+  ],
+  "real_pilot_status":{
+    "status":"not_run_no_consent",
+    "consenting_owner_count":0,
+    "real_outcome_count":0,
+    "human_baseline_complete":false,
+    "external_actions":0,
+    "new_spending":0,
+    "last_known_user_report":"no owner has consented"
+  },
+  "current_decision":{
+    "mvi_selected":"evidence-first software selection for one consented owner, human-reviewed and manually delivered",
+    "customer_benefit_proven":false,
+    "willingness_to_pay_proven":false,
+    "commercial_viability_proven":false,
+    "marketplace_mvp_production_ready":false,
+    "automated_procurement_authorized":false,
+    "scale_authorized":false
+  }
+}

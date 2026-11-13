@@ -76,6 +76,12 @@ machine-checked internal adversarial review in
     Production IAM/secrets/DR, double-entry reconciliation, independent threat
     validation and qualified/provider decisions remain absent; paid and
     marketplace commerce stay unauthorized.
+17. **The minimum viable implementation is one bounded research service, not a
+    marketplace launch.** D13 binds 12 existing modules and nine local operator
+    commands into a replayable software-selection path. Its frozen synthetic
+    cases qualify declared workflow gates only. With zero consenting owners and
+    zero real outcomes, customer benefit, willingness to pay, production
+    readiness, automated procurement and scale remain false.
 
 ## Plausible but unverified hypotheses
 
