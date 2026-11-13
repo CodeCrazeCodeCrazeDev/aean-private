@@ -70,6 +70,12 @@ machine-checked internal adversarial review in
     regression and human/kernel gates. Existing offline machinery is useful, but
     production monitoring, real independent replication and service rollback are
     not demonstrated.
+16. **Security readiness and legal authority are different records.** D11 maps
+    protected actions, financial controls, threats, privacy, trust zones,
+    resilience and legal domains, while retaining explicit missing states.
+    Production IAM/secrets/DR, double-entry reconciliation, independent threat
+    validation and qualified/provider decisions remain absent; paid and
+    marketplace commerce stay unauthorized.
 
 ## Plausible but unverified hypotheses
 
