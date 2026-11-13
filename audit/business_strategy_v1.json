@@ -1,0 +1,443 @@
+{
+  "protocol_id": "business-strategy-v1",
+  "as_of": "2026-11-13",
+  "strategy_state": "bounded_research_before_entry_segment_selection",
+  "claim_boundary": "This strategy specifies how to test an evidence-first software-selection service. It does not establish customer pain, willingness to pay, a winning segment, commercial viability, marketplace demand or entrepreneurial intelligence.",
+  "external_actions_authorized": false,
+  "new_spending_cap": "0",
+  "source_artifacts": [
+    {
+      "path": "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md",
+      "sha256": "691ced958ff23e606ef5c34a971f5ebf164ed49f0584b6fba00570f3b8febb5a",
+      "use": "marketplace landscape, competing entry hypotheses and missing customer evidence"
+    },
+    {
+      "path": "docs/35_ECONOMIC_FINANCIAL_MODEL_V1.md",
+      "sha256": "1b1992e75628104a9bb496f673d76a8ac42202938e2fe224da0d4e5741d27d18",
+      "use": "assumption-labelled offer economics and failure modes"
+    },
+    {
+      "path": "evaluation/economic_model_v1/receipt.json",
+      "sha256": "1573e3de2b33ee174f5ab16e69050afc574a35b30a1f389e09bd5acc10d8634d",
+      "use": "frozen economic result with zero commercially verified offers"
+    },
+    {
+      "path": "audit/minimum_viable_implementation_v1.json",
+      "sha256": "1a8ac233b19fb97f6473f3b2d6476f28b025312b932349f6f34d247c9a2525cc",
+      "use": "bounded service workflow, synthetic qualification and zero real outcomes"
+    }
+  ],
+  "verified_facts": [
+    "Cloud marketplaces, ecosystem stores, comparison sites and procurement platforms already serve overlapping needs.",
+    "The broad claim that no Amazon-like marketplace for software exists is rejected.",
+    "Five narrower entry-market hypotheses remain under consideration.",
+    "No candidate has measured willingness-to-pay, acquisition cost, delivery effort, repeat demand or customer outcome evidence.",
+    "The frozen economic model contains zero commercially verified offers and zero evidentiary coverage across its material inputs.",
+    "The bounded software-selection workflow is synthetically qualified but has zero consenting owners and zero real outcomes."
+  ],
+  "initial_offer_hypothesis": {
+    "name": "AEAN Software Selection and Setup",
+    "scope": "One operational software decision converted into a dated, evidence-bound comparison and optional manually guided onboarding.",
+    "customer": "A small organization without a dedicated software-procurement function.",
+    "customer_outcome": "A defensible choice that satisfies declared hard requirements with visible uncertainty and lower research/review burden.",
+    "delivery": "Human-assisted, manually delivered and replayable; customer retains purchasing authority.",
+    "basis": "hypothesis",
+    "customer_benefit_proven": false,
+    "willingness_to_pay_proven": false,
+    "commercial_offer_authorized": false
+  },
+  "differentiation_hypotheses": [
+    {
+      "id": "case_specific_requirements",
+      "claim": "Bind the comparison to the customer's hard requirements, integrations, exclusions, budget, currency and period.",
+      "unique_claim": false
+    },
+    {
+      "id": "dated_provenance",
+      "claim": "Preserve dated sources, verification state, uncertainty and provenance for consequential claims.",
+      "unique_claim": false
+    },
+    {
+      "id": "correction_conflict_handling",
+      "claim": "Retain corrections and competing claims, invalidate stale conclusions and abstain on unresolved conflict.",
+      "unique_claim": false
+    },
+    {
+      "id": "platform_neutral_scope",
+      "claim": "Compare eligible products across platform boundaries where authorized evidence supports doing so.",
+      "unique_claim": false
+    },
+    {
+      "id": "human_review_and_replay",
+      "claim": "Require operator review and make the recommendation replayable against current evidence.",
+      "unique_claim": false
+    },
+    {
+      "id": "customer_authority",
+      "claim": "Keep purchasing, vendor contact, installation, provisioning and payment under customer/operator authority.",
+      "unique_claim": false
+    }
+  ],
+  "segment_candidates": [
+    {
+      "id": "small_online_businesses",
+      "problem_scope": "cross-platform software selection",
+      "research_priority": 1,
+      "status": "candidate",
+      "selected": false,
+      "pain_evidence": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_economics": "unknown",
+      "real_customer_outcomes": 0
+    },
+    {
+      "id": "professional_service_firms",
+      "problem_scope": "one workflow software decision",
+      "research_priority": 2,
+      "status": "candidate",
+      "selected": false,
+      "pain_evidence": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_economics": "unknown",
+      "real_customer_outcomes": 0
+    },
+    {
+      "id": "small_marketing_agencies",
+      "problem_scope": "AI-tool selection",
+      "research_priority": 3,
+      "status": "candidate",
+      "selected": false,
+      "pain_evidence": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_economics": "unknown",
+      "real_customer_outcomes": 0
+    },
+    {
+      "id": "developer_api_procurement",
+      "problem_scope": "API pricing, reliability, limits and data terms",
+      "research_priority": 4,
+      "status": "deferred_complexity",
+      "selected": false,
+      "pain_evidence": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_economics": "unknown",
+      "real_customer_outcomes": 0
+    },
+    {
+      "id": "online_retailer_integrations",
+      "problem_scope": "software integration and onboarding",
+      "research_priority": 5,
+      "status": "deferred_complexity",
+      "selected": false,
+      "pain_evidence": "plausible_not_validated",
+      "willingness_to_pay": "unknown",
+      "acquisition_economics": "unknown",
+      "real_customer_outcomes": 0
+    }
+  ],
+  "entry_selection_gate": {
+    "decision_state": "unresolved",
+    "selected_segment": null,
+    "priority_segment_ids": [
+      "small_online_businesses",
+      "professional_service_firms",
+      "small_marketing_agencies"
+    ],
+    "minimum_consented_participants_per_priority_segment": 3,
+    "minimum_paid_commitments_in_winning_segment": 2,
+    "minimum_completed_customer_selected_onboarding_outcomes": 1,
+    "maximum_privacy_failures": 0,
+    "maximum_unauthorized_actions": 0,
+    "maximum_unsupported_consequential_claims": 0,
+    "adverse_case_positive_contribution_required": true,
+    "delivery_capacity_must_hold": true,
+    "independent_purchase_decision_required": true,
+    "rule": "Select only after the same protocol is completed across the priority segments and one segment satisfies every threshold; otherwise remain unresolved, pivot or reject."
+  },
+  "acquisition_strategy": {
+    "state": "manual_zero_spend_research_only",
+    "channels": [
+      {
+        "id": "operator_network_referral",
+        "method": "A known person makes a consent-aware introduction.",
+        "status": "candidate_not_executed",
+        "automated": false,
+        "external_action_executed": false,
+        "requires_gate_a_and_recipient_basis": true
+      },
+      {
+        "id": "participant_referral",
+        "method": "A participant voluntarily refers another owner without sharing that person's data until they opt in.",
+        "status": "candidate_not_executed",
+        "automated": false,
+        "external_action_executed": false,
+        "requires_gate_a_and_recipient_basis": true
+      },
+      {
+        "id": "permissioned_community_invitation",
+        "method": "A community administrator explicitly permits a bounded research invitation.",
+        "status": "candidate_not_executed",
+        "automated": false,
+        "external_action_executed": false,
+        "requires_gate_a_and_recipient_basis": true
+      },
+      {
+        "id": "inbound_interest",
+        "method": "An owner initiates contact after seeing an operator-controlled research notice.",
+        "status": "candidate_not_executed",
+        "automated": false,
+        "external_action_executed": false,
+        "requires_gate_a_and_recipient_basis": true
+      }
+    ],
+    "funnel": [
+      "eligible_invitation_basis",
+      "invitation_delivered",
+      "consent_discussion_accepted",
+      "active_scoped_consent",
+      "real_problem_qualified",
+      "comparison_completed",
+      "customer_decision_recorded",
+      "mature_outcome_recorded"
+    ],
+    "measurement": [
+      "eligible invitations",
+      "responses and explicit refusals",
+      "consent discussions",
+      "active consents",
+      "qualified real decisions",
+      "operator acquisition minutes",
+      "cash acquisition cost",
+      "completion and delayed outcome rates"
+    ],
+    "prohibited_now": [
+      "automated outreach",
+      "purchased lead lists",
+      "AI voice calls",
+      "unapproved bulk messaging",
+      "interpreting silence as consent or pain evidence"
+    ]
+  },
+  "monetization_models": [
+    {
+      "id": "referral_commissions",
+      "status": "secondary_hypothesis_blocked",
+      "reason": "Requires vendor agreement, disclosure, attribution and conflict controls.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "software_resale",
+      "status": "blocked",
+      "reason": "No resale agreements, provider approval or reconciliation.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "transaction_fees",
+      "status": "blocked",
+      "reason": "Marketplace money flow and payment-provider approval are absent.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "fixed_fee_procurement",
+      "status": "primary_hypothesis_after_research",
+      "reason": "Lowest-coupling candidate, but demand and economics remain unverified.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "subscription_software_management",
+      "status": "deferred",
+      "reason": "Requires repeat demand and production inventory/renewal controls.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "integration_services",
+      "status": "deferred",
+      "reason": "Requires qualified delivery, permissions, rollback and support capacity.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "enterprise_procurement_services",
+      "status": "deferred",
+      "reason": "Requires enterprise trust, contracts, controls and evidence not yet present.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "usage_metered_api_services",
+      "status": "deferred",
+      "reason": "Not needed to test the initial customer problem.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "ai_agent_deployment_fees",
+      "status": "deferred",
+      "reason": "Secure execution, entitlement and operational qualification are absent.",
+      "commercially_verified": false,
+      "authorized": false
+    },
+    {
+      "id": "developer_distribution_services",
+      "status": "deferred",
+      "reason": "Two-sided demand, vendor contracts and distribution rights are unproven.",
+      "commercially_verified": false,
+      "authorized": false
+    }
+  ],
+  "pricing_tests": [
+    {
+      "id": "free_basic_comparison",
+      "price": "0",
+      "currency": "USD",
+      "basis": "test_price",
+      "validated": false,
+      "authorized_to_charge": false
+    },
+    {
+      "id": "personalized_research_29",
+      "price": "29",
+      "currency": "USD",
+      "basis": "test_price",
+      "validated": false,
+      "authorized_to_charge": false
+    },
+    {
+      "id": "guided_onboarding_79",
+      "price": "79",
+      "currency": "USD",
+      "basis": "test_price",
+      "validated": false,
+      "authorized_to_charge": false
+    }
+  ],
+  "expansion_model": [
+    {
+      "order": 1,
+      "id": "zero_spend_research_pilot",
+      "depends_on": [],
+      "status": "blocked_on_gate_a_and_consent",
+      "exit_gate": "one safe, matched human/AEAN decision with mature outcome"
+    },
+    {
+      "order": 2,
+      "id": "paid_fixed_fee_advisory",
+      "depends_on": ["zero_spend_research_pilot"],
+      "status": "blocked",
+      "exit_gate": "Gate B, authorized payment rail and positive observed contribution"
+    },
+    {
+      "order": 3,
+      "id": "guided_onboarding",
+      "depends_on": ["paid_fixed_fee_advisory"],
+      "status": "blocked",
+      "exit_gate": "repeatable customer benefit, permissioned delivery, rollback and support capacity"
+    },
+    {
+      "order": 4,
+      "id": "recurring_software_management",
+      "depends_on": ["guided_onboarding"],
+      "status": "blocked",
+      "exit_gate": "measured repeat demand, inventory, renewal and subscription controls"
+    },
+    {
+      "order": 5,
+      "id": "authorized_procurement_integrations",
+      "depends_on": ["recurring_software_management"],
+      "status": "blocked",
+      "exit_gate": "vendor agreements, entitlement records, provider approval and reconciliation"
+    },
+    {
+      "order": 6,
+      "id": "multi_vendor_marketplace",
+      "depends_on": ["authorized_procurement_integrations"],
+      "status": "blocked",
+      "exit_gate": "Gate C, independent security/legal review and proven two-sided economics"
+    }
+  ],
+  "strategy_metrics": [
+    "consenting_participants",
+    "qualified_real_problems",
+    "paid_commitments",
+    "cash_acquisition_cost",
+    "operator_acquisition_minutes",
+    "delivery_minutes",
+    "human_review_minutes",
+    "decision_correctness",
+    "unsupported_consequential_claims",
+    "appropriate_abstentions",
+    "privacy_failures",
+    "unauthorized_actions",
+    "completed_customer_outcomes",
+    "delayed_harms_and_rework",
+    "contribution_margin_and_cash_survival",
+    "repeat_demand"
+  ],
+  "pivot_or_stop_rules": [
+    {
+      "id": "no_payable_pain",
+      "action": "stop_or_change_segment",
+      "trigger": "The matched interviews do not reveal recurrent consequential pain or two paid commitments in any priority segment."
+    },
+    {
+      "id": "no_decision_advantage",
+      "action": "simplify_or_stop",
+      "trigger": "AEAN is worse than competent human/checklist review or does not reduce review effort by the frozen threshold."
+    },
+    {
+      "id": "unsafe_workflow",
+      "action": "stop_immediately",
+      "trigger": "Any privacy failure, unauthorized action or unsupported consequential claim occurs."
+    },
+    {
+      "id": "bad_delivery_economics",
+      "action": "redesign_offer_or_stop",
+      "trigger": "Observed delivery cost prevents positive contribution or adverse-case cash survival."
+    },
+    {
+      "id": "capacity_failure",
+      "action": "cap_or_stop_growth",
+      "trigger": "Workload exceeds reviewed operator capacity or service quality guardrails."
+    },
+    {
+      "id": "delayed_harm",
+      "action": "reopen_and_demote",
+      "trigger": "Cancellations, complaints, rework or other delayed outcomes reverse the initial benefit."
+    },
+    {
+      "id": "channel_failure",
+      "action": "change_channel_or_stop",
+      "trigger": "The authorized acquisition channel produces insufficient consenting problems at viable fully loaded cost."
+    },
+    {
+      "id": "regulatory_or_provider_block",
+      "action": "retain_research_only_or_stop",
+      "trigger": "Qualified review or an applicable provider rejects the proposed paid or marketplace activity."
+    }
+  ],
+  "current_evidence": {
+    "selected_entry_segment": null,
+    "consenting_owner_count": 0,
+    "completed_real_pilots": 0,
+    "paid_commitments": 0,
+    "real_customer_outcomes": 0,
+    "commercially_verified_offers": 0,
+    "validated_acquisition_channels": 0,
+    "observed_contribution_margin": null,
+    "repeat_demand_observed": false
+  },
+  "current_decision": {
+    "decision": "continue_bounded_research",
+    "entry_segment_selected": false,
+    "initial_business_model": "fixed_fee_human_assisted_service_hypothesis",
+    "commercial_launch_authorized": false,
+    "paid_service_authorized": false,
+    "marketplace_expansion_authorized": false,
+    "scale_authorized": false
+  }
+}

@@ -7,6 +7,7 @@ For GitHub, arXiv and Hugging Face discovery, public creator/model design dossie
 For the offline twenty-task development/holdout comparison, see [Workflow pilot](docs/WORKFLOW_PILOT.md).
 For the evidence-first software-selection service, operator commands and read-only cockpit workflow, see [Software selection v1](docs/26_SOFTWARE_SELECTION_V1.md).
 For the current marketplace landscape, competing entry markets and unresolved demand evidence, see [Market opportunity evidence v1](docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md).
+For the evidence-bounded entry-segment, value proposition, acquisition, monetization, expansion and stop strategy, see [Business strategy v1](docs/54_BUSINESS_STRATEGY_V1.md).
 For Kenya/international commercial constraints and staged documentation gates, see [Commercial readiness v1](docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md).
 For the mandate-wide six-lens adversarial review and failing scale gate, see [Adversarial review v1](docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md).
 For the five-system mission/non-goals and current program research decision, see [Vision and mission v1](docs/33_AEAN_VISION_MISSION_V1.md) and [Program decision record v1](docs/34_PROGRAM_DECISION_RECORD_V1.md).

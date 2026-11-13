@@ -82,6 +82,11 @@ machine-checked internal adversarial review in
     cases qualify declared workflow gates only. With zero consenting owners and
     zero real outcomes, customer benefit, willingness to pay, production
     readiness, automated procurement and scale remain false.
+18. **The business strategy is a falsifiable research sequence, not an entry-
+    market declaration.** D03 retains five candidates and tests the first three
+    under one protocol before selection. Fixed-fee advisory is the lowest-
+    coupling monetization hypothesis, but no segment, acquisition channel,
+    price or offer is validated; all marketplace expansion stages remain gated.
 
 ## Plausible but unverified hypotheses
 
