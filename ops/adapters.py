@@ -16,42 +16,63 @@ import os
 import time
 
 
+def _pow(a, b):
+    """Bounded exponentiation — unbounded a**b is a memory/CPU bomb
+    (9**9**9 materialises a ~gigabyte bigint before any check can
+    run). Bounds are on the OPERANDS, not the result."""
+    if abs(a) > 1e6 or abs(b) > 1e3:
+        raise ValueError("pow operands out of safe_calc bounds")
+    r = a ** b
+    if isinstance(r, int) and r.bit_length() > 65536:
+        raise ValueError("pow result exceeds safe_calc bit bound")
+    return r
+
+
 _ALLOWED = {
     ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b,
     ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b,
-    ast.Pow: lambda a, b: a ** b, ast.Mod: lambda a, b: a % b,
+    ast.Pow: _pow, ast.Mod: lambda a, b: a % b,
     ast.USub: lambda a: -a,
 }
 _FUNCS = {"sqrt": math.sqrt, "log": math.log, "exp": math.exp,
           "abs": abs, "min": min, "max": max, "round": round}
+_MAX_NODES = 128
+_MAX_EXPR = 256
 
 
-def _eval(node):
+def _eval(node, budget):
+    budget[0] -= 1
+    if budget[0] < 0:
+        raise ValueError("expression too large for safe_calc")
     if isinstance(node, ast.Expression):
-        return _eval(node.body)
+        return _eval(node.body, budget)
     if isinstance(node, ast.Constant) and isinstance(node.value,
                                                    (int, float)):
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in _ALLOWED:
-        return _ALLOWED[type(node.op)](_eval(node.left),
-                                      _eval(node.right))
+        return _ALLOWED[type(node.op)](_eval(node.left, budget),
+                                      _eval(node.right, budget))
     if isinstance(node, ast.UnaryOp) and type(node.op) in _ALLOWED:
-        return _ALLOWED[type(node.op)](_eval(node.operand))
+        return _ALLOWED[type(node.op)](_eval(node.operand, budget))
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
             and node.func.id in _FUNCS:
-        return _FUNCS[node.func.id](*[_eval(a) for a in node.args])
-    if isinstance(node, ast.List) or isinstance(node, ast.Tuple):
-        return [_eval(e) for e in node.elts]
+        return _FUNCS[node.func.id](
+            *[_eval(a, budget) for a in node.args])
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [_eval(e, budget) for e in node.elts]
     raise ValueError(f"disallowed expression: {ast.dump(node)[:80]}")
 
 
 def safe_calc(args: dict) -> dict:
     """Bounded arithmetic for the experiment-runner layer — AST
-    whitelisted, no names/attributes/loops. 'It computed' is one
-    gate; 'the inputs are valid' and 'it applies to reality' are
-    separate gates the report must state."""
+    whitelisted, no names/attributes/loops, bounded size and
+    exponentiation. 'It computed' is one gate; 'the inputs are
+    valid' and 'it applies to reality' are separate gates the
+    report must state."""
     expr = args["expr"]
-    value = _eval(ast.parse(expr, mode="eval"))
+    if not isinstance(expr, str) or len(expr) > _MAX_EXPR:
+        raise ValueError("expr too long for safe_calc")
+    value = _eval(ast.parse(expr, mode="eval"), [_MAX_NODES])
     return {"expr": expr, "value": value, "cost": 0.0}
 
 
@@ -71,17 +92,26 @@ def _resolve(path: str, root: str) -> str:
     return _within(path, root)
 
 
+_FILE_READ_MAX = 512_000
+
+
 def make_file_read(root: str):
     """Approved-root file reader — feeds RetrieverAgent as `fetch`.
-    Excerpt = first ~400 chars so the verifier can ground claims."""
+    Excerpt = first ~400 chars so the verifier can ground claims.
+    Content is capped so a multi-GB file under the root can't blow
+    up the tool result or the agent's context."""
     def file_read(args: dict) -> dict:
         path = _resolve(args["path"], root)
         with open(path, encoding="utf-8", errors="replace") as f:
-            content = f.read()
+            content = f.read(_FILE_READ_MAX + 1)
+        truncated = len(content) > _FILE_READ_MAX
+        if truncated:
+            content = content[:_FILE_READ_MAX]
         return {
             "summary": args.get("summary", content[:200]),
             "source_id": os.path.basename(path),
             "content": content,
+            "truncated": truncated,
             "excerpt": content[:400],
             "locator": f"file://{path}",
             "observed_at": os.path.getmtime(path),
@@ -91,14 +121,34 @@ def make_file_read(root: str):
     return file_read
 
 
+_LEDGER_SUFFIXES = {".jsonl", ".db", ".sqlite", ".sqlite3",
+                    ".lock", ".wal", ".hash"}
+
+
 def make_draft_write(root: str):
     """Write a draft artifact under data/ventures/ (or another approved
-    root). Never sends anything; the file IS the draft."""
+    root). Never sends anything; the file IS the draft.
+
+    Two protections so a tool call can't damage recorded state:
+      - ledger/state-file suffixes (.jsonl, .db, .lock...) are refused —
+        a draft is never a hash-chained ledger or a database;
+      - existing files are never overwritten ('x' mode) — a draft can
+        create or be revised by the operator, not silently clobber
+        evidence."""
     def draft_write(args: dict) -> dict:
         path = _resolve(args["path"], root)
+        if os.path.splitext(path)[1].lower() in _LEDGER_SUFFIXES:
+            raise PermissionError(
+                f"{os.path.basename(path)} is a ledger/state suffix — "
+                "drafts never overwrite recorded state")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(args["text"])
+        try:
+            with open(path, "x", encoding="utf-8") as f:
+                f.write(args["text"])
+        except FileExistsError:
+            raise PermissionError(
+                f"{os.path.basename(path)} already exists — "
+                "draft_write creates, it does not clobber")
         return {"written": path,
                 "bytes": len(args["text"].encode()),
                 "sha": hashlib.sha256(

@@ -40,9 +40,15 @@ class CompetitorModel:
 
     def observe(self, obs: dict, action_idx: int):
         self.history.append((dict(obs), action_idx))
-        for s in STRATEGIES:
-            like = _action_likelihood(s, obs, action_idx)
-            self._logw[s] += math.log(max(like, 1e-6))
+        # Recompute evidence over the bounded window only -- old
+        # observations fall out of the deque, which is the forgetting
+        # the docstring promises: the posterior tracks strategy
+        # *changes* instead of freezing on whatever scored first.
+        self._logw = {s: 0.0 for s in STRATEGIES}
+        for o, a in self.history:
+            for s in STRATEGIES:
+                self._logw[s] += math.log(
+                    max(_action_likelihood(s, o, a), 1e-6))
         self._renormalize()
 
     def _renormalize(self):

@@ -126,13 +126,20 @@ def record_to_episode(rec: dict, prev_cash: float = None) -> dict:
 
 def hide_future(ep: dict, t: int, as_of: str | None = None) -> dict:
     """Time-indexed information hiding: only steps available by as_of
-    and at or before index t; outcomes are hidden."""
+    and at or before index t; outcomes are hidden. Steps lacking
+    `known_at` provenance are dropped -- the count is reported on
+    `dropped_no_provenance` so an episode silently reducing to an
+    empty history (e.g. non-EDGAR traces) is visible, not silent."""
     import copy
     e = copy.deepcopy(ep)
-    e["steps"] = [s for s in e["steps"][:t + 1]
+    before = e["steps"][:t + 1]
+    e["steps"] = [s for s in before
                   if as_of is None or (s.get("known_at") is not None
                                        and s["known_at"] <= as_of)]
+    dropped = len(before) - len(e["steps"])
     e["outcome"] = {"months": len(e["steps"]), "hidden": True}
+    if dropped:
+        e["outcome"]["dropped_no_provenance"] = dropped
     e["hidden"] = {}                                      # truths not knowable
     return e
 

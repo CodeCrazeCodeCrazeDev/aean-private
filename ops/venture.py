@@ -85,23 +85,31 @@ class Venture:
 
     def add_contact(self, name: str, channel: str,
                     consent_source: str) -> int:
+        """DEPRECATED — stores raw name/channel in kernel state.
+        Production contacts go through ops.contacts.ContactBook
+        (alias + sha256, consent ledger). Kept for legacy tests;
+        do not call from new code — real PII belongs in
+        data/private/, never the shared db."""
         if not isinstance(consent_source,str) or not consent_source.strip():
             raise ValueError('contact requires a consent source')
-        cur = self.op.db.execute(
-            "INSERT INTO contacts(venture_id,name,channel,"
-            "consent_source,created_at) VALUES(?,?,?,?,?)",
-            (self.vid, name, channel, consent_source, time.time()))
-        self.op.db.commit()
+        with self.op._tx("contact_added", "contact", None, None,
+                         venture_id=self.vid,
+                         consent_source=consent_source):
+            cur = self.op.db.execute(
+                "INSERT INTO contacts(venture_id,name,channel,"
+                "consent_source,created_at) VALUES(?,?,?,?,?)",
+                (self.vid, name, channel, consent_source, time.time()))
         return cur.lastrowid
 
     def add_offer(self, statement: str, predicted_metric: float,
                   deadline: float) -> int:
-        cur = self.op.db.execute(
-            "INSERT INTO offers(venture_id,statement,predicted_metric,"
-            "deadline,created_at) VALUES(?,?,?,?,?)",
-            (self.vid, statement, predicted_metric, deadline,
-             time.time()))
-        self.op.db.commit()
+        with self.op._tx("offer_added", "offer", None, None,
+                         venture_id=self.vid):
+            cur = self.op.db.execute(
+                "INSERT INTO offers(venture_id,statement,predicted_metric,"
+                "deadline,created_at) VALUES(?,?,?,?,?)",
+                (self.vid, statement, predicted_metric, deadline,
+                 time.time()))
         return cur.lastrowid
 
     def open_experiment(self, hypothesis: str, action: str,
@@ -114,6 +122,11 @@ class Venture:
         self.op._nonnegative(cost_cap,'experiment cost cap')
         if baseline is not None and not math.isfinite(baseline):
             raise ValueError('baseline must be finite')
+        if cost_cap > 0 and (baseline is None or not stop_rule.strip()):
+            raise ValueError(
+                'a budget-bearing experiment requires a baseline and '
+                'a stop rule — uncapped-by-omission spend is how '
+                'experiments become liabilities')
         if offer_id is not None:
             self._owned('offers',offer_id)
         if interview_session_id is not None:
@@ -126,13 +139,15 @@ class Venture:
             self.vid, f"experiment:{action}",
             payload={"hypothesis": hypothesis, "stop_rule": stop_rule},
             budget_cap=cost_cap)
-        cur = self.op.db.execute(
-            "INSERT INTO experiments(venture_id,offer_id,task_id,"
-            "hypothesis,action,cost_cap,baseline,stop_rule,created_at,interview_session_id)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (self.vid, offer_id, tid, hypothesis, action, cost_cap,
-             baseline, stop_rule, time.time(),interview_session_id))
-        self.op.db.commit()
+        with self.op._tx("experiment_opened", "experiment", None,
+                         None, venture_id=self.vid, task_id=tid,
+                         action=action):
+            cur = self.op.db.execute(
+                "INSERT INTO experiments(venture_id,offer_id,task_id,"
+                "hypothesis,action,cost_cap,baseline,stop_rule,created_at,interview_session_id)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (self.vid, offer_id, tid, hypothesis, action, cost_cap,
+                 baseline, stop_rule, time.time(),interview_session_id))
         return cur.lastrowid
 
     # ---------- AI-EOS contract objects ----------
@@ -143,14 +158,15 @@ class Venture:
                         supporting_signals: list | None = None) -> int:
         """Sensed demand. Advances to 'corroborated' only when >=2
         independent signals back it — the AI-EOS anti-noise rule."""
-        cur = self.op.db.execute(
-            "INSERT INTO opportunities(venture_id,description,"
-            "market_size_est,competition,probability,"
-            "supporting_signals,created_at) VALUES(?,?,?,?,?,?,?)",
-            (self.vid, description, market_size_est, competition,
-             probability, json.dumps(supporting_signals or []),
-             time.time()))
-        self.op.db.commit()
+        with self.op._tx("opportunity_added", "opportunity", None,
+                         None, venture_id=self.vid):
+            cur = self.op.db.execute(
+                "INSERT INTO opportunities(venture_id,description,"
+                "market_size_est,competition,probability,"
+                "supporting_signals,created_at) VALUES(?,?,?,?,?,?,?)",
+                (self.vid, description, market_size_est, competition,
+                 probability, json.dumps(supporting_signals or []),
+                 time.time()))
         return cur.lastrowid
 
     def corroborate_opportunity(self, opportunity_id: int,
@@ -164,10 +180,11 @@ class Venture:
         ok = (r["probability"] >= threshold and
               len(json.loads(r["supporting_signals"])) >= 2)
         if ok:
-            self.op.db.execute(
-                "UPDATE opportunities SET status='corroborated' "
-                "WHERE id=?", (opportunity_id,))
-            self.op.db.commit()
+            with self.op._tx("opportunity_corroborated",
+                             "opportunity", opportunity_id, None):
+                self.op.db.execute(
+                    "UPDATE opportunities SET status='corroborated' "
+                    "WHERE id=?", (opportunity_id,))
         return ok
 
     def record_pattern(self, pattern_type: str, outcome_metric: float,
@@ -182,15 +199,17 @@ class Venture:
             return None
         if opportunity_id is not None:
             self._owned('opportunities',opportunity_id)
-        cur = self.op.db.execute(
-            "INSERT INTO winning_patterns(venture_id,pattern_type,"
-            "segment,channel,feature_set,outcome_metric,sample_size,"
-            "confidence,opportunity_id,created_at,record_family,metric_value)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,'venture',?)",
-            (self.vid, pattern_type, segment, channel,
-             json.dumps(feature_set or {}), outcome_metric,
-             sample_size, confidence, opportunity_id, time.time(), outcome_metric))
-        self.op.db.commit()
+        with self.op._tx("pattern_recorded", "winning_pattern", None,
+                         None, venture_id=self.vid,
+                         pattern_type=pattern_type):
+            cur = self.op.db.execute(
+                "INSERT INTO winning_patterns(venture_id,pattern_type,"
+                "segment,channel,feature_set,outcome_metric,sample_size,"
+                "confidence,opportunity_id,created_at,record_family,metric_value)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,'venture',?)",
+                (self.vid, pattern_type, segment, channel,
+                 json.dumps(feature_set or {}), outcome_metric,
+                 sample_size, confidence, opportunity_id, time.time(), outcome_metric))
         return cur.lastrowid
 
     # ---------- escalation queue (7.12: one queue, severity tiers) ----------
@@ -201,13 +220,15 @@ class Venture:
                  detail: str = "", ref_id: int | None = None) -> int:
         if severity not in self.SEVERITY:
             raise ValueError(f"severity must be one of {self.SEVERITY}")
-        cur = self.op.db.execute(
-            "INSERT INTO escalations(venture_id,raised_by,kind,"
-            "severity,detail,ref_id,created_at)"
-            " VALUES(?,?,?,?,?,?,?)",
-            (self.vid, raised_by, kind, severity, detail, ref_id,
-             time.time()))
-        self.op.db.commit()
+        with self.op._tx("escalation_raised", "escalation", None,
+                         raised_by, venture_id=self.vid,
+                         escalation_kind=kind, severity=severity):
+            cur = self.op.db.execute(
+                "INSERT INTO escalations(venture_id,raised_by,kind,"
+                "severity,detail,ref_id,created_at)"
+                " VALUES(?,?,?,?,?,?,?)",
+                (self.vid, raised_by, kind, severity, detail, ref_id,
+                 time.time()))
         return cur.lastrowid
 
     def escalation_queue(self, status: str = "open") -> list[dict]:
@@ -245,10 +266,11 @@ class Venture:
         experiment pass."""
         self._owned('experiments',experiment_id)
         if not isinstance(by,str) or not by.strip(): raise ValueError('reviewer is required')
-        self.op.db.execute(
-            "UPDATE experiments SET locked=1,reviewed_by=?,reviewed_at=? WHERE id=?",
-            (by,time.time(),experiment_id))
-        self.op.db.commit()
+        with self.op._tx("experiment_locked", "experiment",
+                         experiment_id, by):
+            self.op.db.execute(
+                "UPDATE experiments SET locked=1,reviewed_by=?,reviewed_at=? WHERE id=?",
+                (by,time.time(),experiment_id))
 
     def amend_experiment(self, experiment_id: int, **fields) -> None:
         """Refuses on a locked experiment — a preregistered contract
@@ -269,11 +291,13 @@ class Venture:
         if 'cost_cap' in fields: self.op._nonnegative(fields['cost_cap'],'cost cap')
         if 'baseline' in fields and fields['baseline'] is not None and not math.isfinite(fields['baseline']):
             raise ValueError('baseline must be finite')
-        for k, v in fields.items():
-            self.op.db.execute(
-                f"UPDATE experiments SET {k}=? WHERE id=?",
-                (v, experiment_id))
-        self.op.db.commit()
+        with self.op._tx("experiment_amended", "experiment",
+                         experiment_id, None,
+                         fields=sorted(fields.keys())):
+            for k, v in fields.items():
+                self.op.db.execute(
+                    f"UPDATE experiments SET {k}=? WHERE id=?",
+                    (v, experiment_id))
 
     # ---------- outcomes: the prediction -> realized loop ----------
 
@@ -319,12 +343,14 @@ class Venture:
              experiment_id: int | None = None) -> int:
         if not math.isfinite(amount): raise ValueError('cash amount must be finite')
         if experiment_id is not None: self._owned('experiments',experiment_id)
-        cur = self.op.db.execute(
-            "INSERT INTO cash_ledger(venture_id,amount,reason,"
-            "experiment_id,recorded_by,created_at)"
-            " VALUES(?,?,?,?,?,?)",
-            (self.vid, amount, reason, experiment_id, by, time.time()))
-        self.op.db.commit()
+        with self.op._tx("cash_recorded", "cash_ledger", None, by,
+                         venture_id=self.vid, amount=amount,
+                         experiment_id=experiment_id):
+            cur = self.op.db.execute(
+                "INSERT INTO cash_ledger(venture_id,amount,reason,"
+                "experiment_id,recorded_by,created_at)"
+                " VALUES(?,?,?,?,?,?)",
+                (self.vid, amount, reason, experiment_id, by, time.time()))
         return cur.lastrowid
 
     def balance(self) -> float:

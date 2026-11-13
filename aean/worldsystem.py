@@ -89,6 +89,16 @@ class WorldSystem:
             new_obs = env.obs_tokens()
             if env.trace[-1]["action"] != action:
                 raise RuntimeError("executed action differed from predicted action")
+            # feed the rivals' REALIZED actions back into the bounded
+            # ToM models -- without this the posteriors never update
+            # and rival_forecast stays at the uniform prior forever
+            if self.agents is not None:
+                pairs = [(c.get("last_obs"), c.get("last_action"))
+                         for c in env.competitors]
+                if all(o is not None and a is not None
+                       for o, a in pairs):
+                    self.agents.observe_all([o for o, _ in pairs],
+                                            [a for _, a in pairs])
             # -- COMPARE: prediction vs reality, typed errors --
             realized_report = self.errors.observe_realized(pred_rec, new_obs)
             realized_report.update(basis="environment_realized",

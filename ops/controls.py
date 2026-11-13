@@ -91,12 +91,15 @@ class Controls:
                    jurisdiction: str, signatory: str) -> int:
         """The human/LLC the agent operates under. Without one,
         no external commitment can be approved."""
-        cur = self.op.db.execute(
-            "INSERT INTO entity_record(legal_name,entity_type,"
-            "jurisdiction,signatory,created_at) VALUES(?,?,?,?,?)",
-            (legal_name, entity_type, jurisdiction, signatory,
-             self._now()))
-        self.op.db.commit()
+        with self.op._tx("entity_recorded", "entity_record", None,
+                         signatory, legal_name=legal_name,
+                         entity_type=entity_type,
+                         jurisdiction=jurisdiction):
+            cur = self.op.db.execute(
+                "INSERT INTO entity_record(legal_name,entity_type,"
+                "jurisdiction,signatory,created_at) VALUES(?,?,?,?,?)",
+                (legal_name, entity_type, jurisdiction, signatory,
+                 self._now()))
         return cur.lastrowid
 
     def commit(self, kind: str, counterparty: str, description: str,
@@ -114,12 +117,16 @@ class Controls:
         if approved and not reviewed_by:
             raise PermissionError("approved commitments require a "
                                   "human reviewer")
-        cur = self.op.db.execute(
-            "INSERT INTO commitments(kind,counterparty,description,"
-            "reviewed_by,approved,created_at) VALUES(?,?,?,?,?,?)",
-            (kind, counterparty, description, reviewed_by,
-             int(approved), self._now()))
-        self.op.db.commit()
+        with self.op._tx(
+                "commitment_approved" if approved else
+                "commitment_recorded", "commitment", None,
+                reviewed_by, commitment_kind=kind,
+                counterparty=counterparty):
+            cur = self.op.db.execute(
+                "INSERT INTO commitments(kind,counterparty,description,"
+                "reviewed_by,approved,created_at) VALUES(?,?,?,?,?,?)",
+                (kind, counterparty, description, reviewed_by,
+                 int(approved), self._now()))
         return {"id": cur.lastrowid, "status":
                 "approved" if approved else "pending_review",
                 "signatory": ent["signatory"]}
@@ -129,12 +136,13 @@ class Controls:
                 per_month: float) -> None:
         if per_event < 0 or per_month < 0:
             raise ValueError("caps must be >= 0 — zero means zero")
-        self.op.db.execute(
-            "INSERT INTO spend_caps(scope,per_event,per_month) "
-            "VALUES(?,?,?) ON CONFLICT(scope) DO UPDATE SET "
-            "per_event=excluded.per_event,per_month=excluded."
-            "per_month", (scope, per_event, per_month))
-        self.op.db.commit()
+        with self.op._tx("spend_cap_set", "spend_cap", scope, None,
+                         per_event=per_event, per_month=per_month):
+            self.op.db.execute(
+                "INSERT INTO spend_caps(scope,per_event,per_month) "
+                "VALUES(?,?,?) ON CONFLICT(scope) DO UPDATE SET "
+                "per_event=excluded.per_event,per_month=excluded."
+                "per_month", (scope, per_event, per_month))
 
     def spend(self, scope: str, amount: float, month: str,
               description: str = "") -> dict:
@@ -154,8 +162,6 @@ class Controls:
             "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
             (scope, month)).fetchone()["t"]
-        if amount > cap["per_event"] or month_total_check >                 cap["per_month"]:
-            pass  # fall through to unified deny below
         if amount > cap["per_event"]:
             return self._deny(scope, amount, month, description,
                               f"${amount} > per-event cap "
@@ -165,27 +171,43 @@ class Controls:
             return self._deny(scope, amount, month, description,
                               f"month total ${month_total:.0f} > "
                               f"cap ${cap['per_month']}")
-        self.op.db.execute(
-            "INSERT INTO spend_ledger(scope,amount,month,"
-            "description,created_at) VALUES(?,?,?,?,?)",
-            (scope, amount, month, description, self._now()))
-        self.op.db.commit()
+        with self.op._tx("spend_recorded", "spend_ledger", None,
+                         None, scope=scope, amount=amount,
+                         month=month, description=description):
+            self.op.db.execute(
+                "INSERT INTO spend_ledger(scope,amount,month,"
+                "description,created_at) VALUES(?,?,?,?,?)",
+                (scope, amount, month, description, self._now()))
         return {"allowed": True, "month_total": month_total}
 
     def refund(self, scope: str, amount: float, month: str,
                description: str = "") -> dict:
         """Money back out — a typed ledger entry, never a negative
         'spend'. Reduces the month's spent total, which is correct:
-        a refund restores budget."""
+        a refund restores budget. Bounded: a refund may not exceed
+        the scope's net spend for the month — otherwise the ledger
+        goes negative and manufactures budget headroom out of
+        nothing."""
         if not isinstance(amount, (int, float)) or isinstance(
                 amount, bool) or amount <= 0:
             raise ValueError("refund amount must be a positive number")
-        self.op.db.execute(
-            "INSERT INTO spend_ledger(scope,amount,month,"
-            "description,created_at) VALUES(?,?,?,?,?)",
-            (scope, -amount, month, f"REFUND: {description}",
-             self._now()))
-        self.op.db.commit()
+        net = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+            "WHERE scope=? AND month=? AND denied=0",
+            (scope, month)).fetchone()["t"]
+        if amount > net:
+            raise ValueError(
+                f"refund ${amount} exceeds net spend ${net} for "
+                f"'{scope}' in {month} — refunds cannot create "
+                "budget that was never spent")
+        with self.op._tx("refund_recorded", "spend_ledger", None,
+                         None, scope=scope, amount=-amount,
+                         month=month, description=description):
+            self.op.db.execute(
+                "INSERT INTO spend_ledger(scope,amount,month,"
+                "description,created_at) VALUES(?,?,?,?,?)",
+                (scope, -amount, month, f"REFUND: {description}",
+                 self._now()))
         total = self.op.db.execute(
             "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
@@ -196,12 +218,14 @@ class Controls:
               description: str, reason: str) -> dict:
         """A denied spend is still RECORDED — budget overruns are
         audit data, not silent rejections."""
-        self.op.db.execute(
-            "INSERT INTO spend_ledger(scope,amount,month,"
-            "description,denied,created_at) VALUES(?,?,?,?,1,?)",
-            (scope, amount, month, f"DENIED: {reason} | "
-             f"{description}", self._now()))
-        self.op.db.commit()
+        with self.op._tx("spend_denied", "spend_ledger", None,
+                         None, scope=scope, amount=amount,
+                         month=month, reason=reason):
+            self.op.db.execute(
+                "INSERT INTO spend_ledger(scope,amount,month,"
+                "description,denied,created_at) VALUES(?,?,?,?,1,?)",
+                (scope, amount, month, f"DENIED: {reason} | "
+                 f"{description}", self._now()))
         return {"allowed": False, "reason": reason,
                 "tier": "hard", "recorded": True}
 
@@ -237,13 +261,17 @@ class Controls:
         tier = ("block" if score >= 1.5 else
                 "quarantine" if score >= 0.5 else "accept")
         if tier != "accept":
-            self.op.db.execute(
-                "INSERT INTO intervention_log(level,actor,target,"
-                "action,created_at) VALUES(?,?,?,?,?)",
-                ("hard", "injection_scan", source,
-                 "quarantined" if tier == "quarantine" else
-                 "blocked", self._now()))
-            self.op.db.commit()
+            with self.op._tx(
+                    {"quarantine": "injection_quarantined",
+                     "block": "injection_blocked"}[tier],
+                    "intervention_log", None, "injection_scan",
+                    source=source, score=round(score, 3)):
+                self.op.db.execute(
+                    "INSERT INTO intervention_log(level,actor,target,"
+                    "action,created_at) VALUES(?,?,?,?,?)",
+                    ("hard", "injection_scan", source,
+                     "quarantined" if tier == "quarantine" else
+                     "blocked", self._now()))
         return {"source": source, "safe": tier == "accept",
                 "tier": tier, "score": round(score, 3),
                 "patterns": hits, "imperative_density":
@@ -270,13 +298,15 @@ class Controls:
             "venture=? AND rule=? AND paused=0",
             (venture, rule)).fetchone()["c"]
         if consecutive >= threshold and n == 0:
-            self.op.db.execute(
-                "INSERT INTO failure_monitors(venture,rule,"
-                "threshold,consecutive,paused,created_at) "
-                "VALUES(?,?,?,?,1,?)",
-                (venture, rule, threshold, consecutive,
-                 self._now()))
-            self.op.db.commit()
+            with self.op._tx("venture_auto_paused", "failure_monitor",
+                             None, None, venture=venture, rule=rule,
+                             consecutive=consecutive):
+                self.op.db.execute(
+                    "INSERT INTO failure_monitors(venture,rule,"
+                    "threshold,consecutive,paused,created_at) "
+                    "VALUES(?,?,?,?,1,?)",
+                    (venture, rule, threshold, consecutive,
+                     self._now()))
             return {"venture": venture, "rule": rule,
                     "action": "AUTO-PAUSED",
                     "alert": "intervention required before resume"}
@@ -295,27 +325,66 @@ class Controls:
                 "meaning": LEVELS[lvl]}
 
     def require(self, action_class: str, target: str,
-                approved: bool = False) -> dict:
+                approved: bool = False,
+                receipt_id: int | None = None,
+                venture_id: int | None = None) -> dict:
         """Enforce the tier. 'hard'/'lockout' actions refuse to
-        proceed without an approval record."""
+        proceed without an approval record.
+
+        `approved=True` is the operator-tooling convention: the human
+        running the caller attests (same trust level as by='operator'
+        elsewhere). It is honored for 'hard' tiers only. 'lockout'
+        tiers additionally require `receipt_id` — a scoped
+        authorization receipt verified against AuthorizationLedger —
+        because a bare self-asserted flag must never unlock a
+        lockout-class action."""
         t = self.tier_for(action_class)
+        if receipt_id is not None:
+            from ops.authorization import AuthorizationLedger
+            verdict = AuthorizationLedger(self.op).verify(
+                receipt_id, venture_id=venture_id,
+                action_class=action_class)
+            if not verdict["valid"]:
+                self._blocked(t["tier"], target,
+                              f"receipt_{verdict['reason']}")
+                raise PermissionError(
+                    f"{action_class} blocked — authorization "
+                    f"receipt {receipt_id} invalid: "
+                    f"{verdict['reason']}")
+            approved = True
+        if t["tier"] == "lockout" and receipt_id is None:
+            self._blocked(t["tier"], target, "no_receipt")
+            raise PermissionError(
+                f"{action_class} is lockout-tier — a scoped "
+                "authorization receipt_id is required; a bare "
+                "approved flag cannot unlock it")
         if t["tier"] != "soft" and not approved:
-            self.op.db.execute(
-                "INSERT INTO intervention_log(level,actor,target,"
-                "action,created_at) VALUES(?,?,?,?,?)",
-                (t["tier"], "agent", target, "blocked", self._now()))
-            self.op.db.commit()
+            self._blocked(t["tier"], target, "no_approval")
             raise PermissionError(
                 f"{action_class} requires {t['tier']} "
                 "intervention — operator approval needed")
-        self.op.db.execute(
-            "INSERT INTO intervention_log(level,actor,target,"
-            "action,created_at) VALUES(?,?,?,?,?)",
-            (t["tier"], "agent" if not approved else "operator",
-             target, "allowed" if not approved else "approved",
-             self._now()))
-        self.op.db.commit()
+        actor = "agent" if not approved else "operator"
+        action = "allowed" if not approved else "approved"
+        with self.op._tx(f"action_{action}", "intervention_log",
+                         None, actor, level=t["tier"],
+                         action_class=action_class, target=target):
+            self.op.db.execute(
+                "INSERT INTO intervention_log(level,actor,target,"
+                "action,created_at) VALUES(?,?,?,?,?)",
+                (t["tier"], actor, target, action, self._now()))
         return {"allowed": True, "tier": t["tier"]}
+
+    def _blocked(self, level: str, target: str, reason: str) -> None:
+        """A blocked hard/lockout action is audit data, not a silent
+        rejection — recorded in intervention_log AND the event chain."""
+        with self.op._tx("action_blocked", "intervention_log", None,
+                         "agent", level=level, target=target,
+                         reason=reason):
+            self.op.db.execute(
+                "INSERT INTO intervention_log(level,actor,target,"
+                "action,created_at) VALUES(?,?,?,?,?)",
+                (level, "agent", target, f"blocked:{reason}",
+                 self._now()))
 
     # ---------------- customer ops ----------------
     def customer_event(self, venture: str, kind: str, detail: str,
@@ -324,11 +393,14 @@ class Controls:
         inboxes. 'publish_claim' always requires review."""
         req = requires_review or kind in ("refund", "public_claim",
                                          "legal_threat")
-        cur = self.op.db.execute(
-            "INSERT INTO customer_events(venture,kind,detail,"
-            "requires_review,created_at) VALUES(?,?,?,?,?)",
-            (venture, kind, detail, int(req), self._now()))
-        self.op.db.commit()
+        with self.op._tx("customer_event_recorded",
+                         "customer_event", None, None,
+                         venture=venture, event_kind=kind,
+                         requires_review=bool(req)):
+            cur = self.op.db.execute(
+                "INSERT INTO customer_events(venture,kind,detail,"
+                "requires_review,created_at) VALUES(?,?,?,?,?)",
+                (venture, kind, detail, int(req), self._now()))
         return cur.lastrowid
 
     def pending_customer(self) -> list[dict]:

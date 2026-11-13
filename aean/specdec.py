@@ -1,4 +1,8 @@
-"""Draft-verify speculative decoding: a cheap drafter proposes
+"""UNREFERENCED (2026-11-13 audit): no module imports this and no test
+covers it. Kept under the repo's no-deletion rule pending operator
+disposition -- if speculative decoding is revived it lives here.
+
+Draft-verify speculative decoding: a cheap drafter proposes
 k tokens; the model verifies them in ONE forward pass and keeps the
 longest accepted prefix. Speed comes from amortized model calls,
 not from changing the distribution — verified outputs are identical

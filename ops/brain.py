@@ -142,7 +142,13 @@ class BrainClient:
                             detail=f"unknown backend {backend!r}")
         r.latency_ms = (time.time() - started) * 1000
         r.purpose = purpose
-        self._log(r, venture_id, _sha(prompt or ""))
+        # log the sha of the SCRUBBED prompt, not the raw one: a sha256
+        # of unredacted text in the permanent llm_calls log is a
+        # guess-the-PII oracle (brute-forceable on templated prompts).
+        # The hash still dedups/audits the call; it just can't be
+        # verified against candidate private strings.
+        clean_for_log, _ = Redactor(self.book).scrub(prompt or "")
+        self._log(r, venture_id, _sha(clean_for_log))
         return r
 
     # ---------- backends ----------

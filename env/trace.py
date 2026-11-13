@@ -30,7 +30,7 @@ class TraceLogger:
                 "base_growth": env.spec.base_growth,
                 "raise_difficulty": env.spec.raise_difficulty,
             },
-            "steps": env.trace,
+            "steps": list(env.trace),   # copy: env.trace keeps growing
             "outcome": {
                 "months": env.state.month,
                 "final_cash": env.state.cash,
@@ -89,7 +89,13 @@ def counterfactual_replay(env, branch_snapshot: dict, action: int,
 
 def action_grid(env) -> list:
     """The candidate set a planner or replay harness searches over:
-    one representative parameterization per action type."""
+    one representative parameterization per action type.
+
+    Deliberate exclusions: BUY(2) and KILL(9) are not in the grid --
+    search and replay never consider acquisitions or shutdowns. That
+    is a coverage bound on every planner result produced over this
+    grid, not an oversight; widening it changes the frozen canonical
+    comparison and goes through a declared protocol change."""
     return [(a, p) for a, p in [
         (0, [1.0, 0, 0, 0]), (0, [0.6, 0, 0, 0]),
         (1, [0.1, 0, 0, 0]), (1, [0.25, 0, 0, 0]),

@@ -21,6 +21,9 @@ import re
 EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b")
 PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)")
 URLQ_RE = re.compile(r"https?://[^\s]+\?[^\s]+")
+# ISO-ish dates match the phone pattern shape but are not phone
+# numbers -- scrubbing them mangled every dated prompt
+_DATE_RE = re.compile(r"\d{4}-\d{1,2}-\d{1,2}")
 
 
 class Redactor:
@@ -54,8 +57,9 @@ class Redactor:
         out = EMAIL_RE.sub(
             lambda m: (m.group(0) if m.group(0).startswith("<")
                        else self._token("EMAIL", m.group(0))), out)
-        out = PHONE_RE.sub(lambda m: self._token("PHONE", m.group(0)),
-                           out)
+        out = PHONE_RE.sub(
+            lambda m: (m.group(0) if _DATE_RE.fullmatch(m.group(0))
+                       else self._token("PHONE", m.group(0))), out)
         return out, dict(self.map)
 
     @staticmethod

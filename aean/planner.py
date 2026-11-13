@@ -15,7 +15,8 @@ from dataclasses import dataclass, field
 
 import torch
 
-from env.economy import with_action, N_STATE_FIELDS, BINS_PER_FIELD
+from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD,
+                         valuation_formula)
 from env.trace import action_grid
 
 # belief dims 0-3 are trained to track these hidden unknowns (see training/loop.py)
@@ -142,15 +143,13 @@ def decode_state(tokens: torch.Tensor) -> dict:
 def imagined_valuation(tokens: torch.Tensor) -> float:
     """White-box imagined reward: the env's valuation formula applied to
     decoded predicted fields. Independent of value-head quality -- an
-    honest second opinion next to the learned V."""
+    honest second opinion next to the learned V. Shared arithmetic with
+    EconomyEnv._valuation via valuation_formula."""
     d = decode_state(tokens)
     cash, rev, burn = d[0], d[6], d[7]
-    growth = min(2.0, d[12])
-    margin = max(0.0, rev - burn)
-    runway_years = cash / max(burn, 1e-3) / 12
-    v = (rev * 4 * growth * d[1] * d[11] + margin * 2 + d[15]) \
-        * min(1.0, runway_years / 1.5 + 0.3)
-    return max(0.0, v)
+    return valuation_formula(
+        rev, min(2.0, d[12]), d[1], d[11],
+        max(0.0, rev - burn), d[15], cash / max(burn, 1e-3) / 12)
 
 
 def wm_rollout(model, obs: torch.Tensor, first_action: int,
@@ -346,11 +345,15 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
                                        params or [0.0] * 4))
     # dead = the LAST frame's cash field. Windowed obs (k*F positions)
     # put the current state at the tail -- reading position 0 would
-    # judge life/death from the oldest frame. Token obs: cash bin 0.
-    # Continuous obs: cash feature <= 0 (cash/5 scale, no bin slack).
+    # judge life/death from the oldest frame. One boundary for BOTH
+    # substrates: "below the smallest cash a token can represent as
+    # alive" (token bin 0 = cash/5 < 1/16). Token obs can't tell
+    # dead-from-tiny, so rollouts must not either -- otherwise the two
+    # obs substrates terminate firms at different cash and imagined
+    # trajectories become incomparable.
     last_cash = nxt[0, -N_STATE_FIELDS]
     dead = (last_cash == 0).item() if nxt.dtype == torch.long \
-        else (last_cash <= 1e-6).item()
+        else (last_cash < 1.0 / BINS_PER_FIELD).item()
     return nxt, out["value"], dead, out["reward_pred"]
 
 

@@ -409,7 +409,8 @@ def test_venture_domain_tables(op):
     oid = v.add_offer("reply in <15min or $10 off", 0.4, 999999.0)
     eid = v.open_experiment("slow replies lose 30% of enquiries",
                             "draft_outreach", cost_cap=5.0,
-                            baseline=0.30, offer_id=oid)
+                            baseline=0.30, offer_id=oid,
+                            stop_rule="stop after 5 replies")
     out = v.record_outcome(eid, "reply_rate", 0.55, 1700000000.0,
                            "reviews-page")
     assert out["delta"] == pytest.approx(0.25)

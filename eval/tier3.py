@@ -32,6 +32,16 @@ def _hash(obj: dict) -> str:
                           ).hexdigest()[:16]
 
 
+def _entry_hash(prev_hash: str | None, rec: dict) -> str:
+    """Full sha256 over the record content plus the previous link --
+    same chain construction as the kernel/venture ledgers. A 'signed'
+    forward test needs this or the 'append-only' claim is a convention,
+    not a property."""
+    return hashlib.sha256(json.dumps(
+        {"prev": prev_hash, "rec": rec},
+        sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
 def _horizon_date(ts: float, months: int) -> date:
     start = datetime.fromtimestamp(ts, timezone.utc).date()
     year, month = divmod(start.year * 12 + start.month - 1 + months, 12)
@@ -51,9 +61,34 @@ class DecisionLedger:
             self.records = []
 
     def _append(self, rec: dict):
+        body = dict(rec)
+        prev = (self.records[-1].get("entry_hash")
+                if self.records else None)
+        rec = {**body, "prev_hash": prev,
+               "entry_hash": _entry_hash(prev, body)}
         self.records.append(rec)
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
+
+    def verify_chain(self) -> dict:
+        """Re-walk the chain: each entry_hash must cover the record's
+        content plus the previous entry_hash. Records written before
+        chaining are reported as unchained, not failed."""
+        prev, unchained = None, 0
+        for i, r in enumerate(self.records):
+            if "entry_hash" not in r:
+                unchained += 1
+                prev = None
+                continue
+            body = {k: v for k, v in r.items()
+                    if k not in ("prev_hash", "entry_hash")}
+            if (r["prev_hash"] != prev
+                    or r["entry_hash"] != _entry_hash(prev, body)):
+                return {"ok": False, "broken_at": i,
+                        "unchained": unchained}
+            prev = r["entry_hash"]
+        return {"ok": True, "records": len(self.records),
+                "unchained": unchained}
 
     def log_decision(self, context: dict, decision: dict,
                      confidence: float, beliefs: dict,
@@ -177,14 +212,22 @@ class DecisionLedger:
                          and r.get("type") == "decision"), None)
         if decision is None:
             return False
-        rec = fetch_trajectory(ticker)
-        if rec is None:
-            return False
         today = datetime.fromtimestamp(time.time(), timezone.utc).date()
         recorded = False
+        # fetch per horizon with as_of=due: only facts FILED by the
+        # horizon may fill its slot — a post-horizon amendment
+        # correcting the same period is knowledge the dated decision
+        # could not have had
+        fetches = {}
         for h in HORIZONS_MONTHS:
             due = _horizon_date(decision["ts"], h)
             if today < due:
+                continue
+            if str(due) not in fetches:
+                fetches[str(due)] = fetch_trajectory(
+                    ticker, as_of=str(due))
+            rec = fetches[str(due)]
+            if rec is None:
                 continue
             eligible = [m for m in rec["months"]
                         if due - timedelta(days=OBS_STALE_DAYS)

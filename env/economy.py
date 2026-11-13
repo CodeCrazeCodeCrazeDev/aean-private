@@ -31,6 +31,19 @@ DEATH_MODES = ["bankrupt", "burn_bloat", "competitor_crush", "regulated_out",
 
 N_STATE_FIELDS = 19   # 16 base + 3 citizen observables (population mode)
 BINS_PER_FIELD = 16   # obs token id = field * BINS + bin
+
+
+def valuation_formula(revenue: float, growth: float, quality: float,
+                      equity: float, margin: float, share: float,
+                      runway_years: float) -> float:
+    """The ONE venture valuation. EconomyEnv._valuation applies it to
+    live state; aean.planner.imagined_valuation and
+    aean.worldsim._traj_value apply it to decoded model output -- all
+    three must share this arithmetic or imagined futures are scored by
+    different rules than realized ones."""
+    return max(0.0, (revenue * 4 * growth * quality * equity
+                     + margin * 2 + share)
+               * min(1.0, runway_years / 1.5 + 0.3))
 ACTION_TOKEN_BASE = N_STATE_FIELDS * BINS_PER_FIELD  # action tok = base + idx
 
 
@@ -332,6 +345,8 @@ class EconomyEnv:
                    "leader_price": leader_price, "cash": f.cash,
                    "regime": self.regime}
             act, params = agent.act(obs)
+            c["last_obs"] = obs          # conditioning obs at decision time
+            c["last_action"] = act       # realized rival action (for ToM)
             if act == C_PRICE:
                 f.price = min(50.0, max(0.2, f.price * (0.6 + params[0])))
             elif act == C_BUILD and f.cash > 0.5:
@@ -462,13 +477,11 @@ class EconomyEnv:
     # ================= valuation / death =================
     def _valuation(self) -> float:
         s = self.state
-        growth = min(2.0, sum(self.customers))
-        margin = max(0.0, s.revenue - s.burn)
-        runway_years = s.cash / max(s.burn, 1e-3) / 12
-        share_term = self._share()
-        v = (s.revenue * 4 * growth * s.product_quality * s.equity
-             + margin * 2 + share_term) * min(1.0, runway_years / 1.5 + 0.3)
-        return max(0.0, v)
+        return valuation_formula(
+            s.revenue, min(2.0, sum(self.customers)),
+            s.product_quality, s.equity,
+            max(0.0, s.revenue - s.burn), self._share(),
+            s.cash / max(s.burn, 1e-3) / 12)
 
     def _share(self) -> float:
         my = sum(self.customers)

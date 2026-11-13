@@ -19,7 +19,8 @@ must propagate these flags. Never report imagined outcomes as fact.
 
 import torch
 
-from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD)
+from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD,
+                         valuation_formula)
 from .planner import decode_state
 
 
@@ -145,12 +146,9 @@ def imagine_future(model, obs: torch.Tensor, first_action: int,
 
 
 def _traj_value(d: dict) -> float:
-    growth = min(2.0, d[12])
-    margin = max(0.0, d[6] - d[7])
-    runway_years = d[0] / max(d[7], 1e-3) / 12
-    v = (d[6] * 4 * growth * d[1] * d[11] + margin * 2 + d[15]) \
-        * min(1.0, runway_years / 1.5 + 0.3)
-    return max(0.0, v)
+    return valuation_formula(
+        d[6], min(2.0, d[12]), d[1], d[11],
+        max(0.0, d[6] - d[7]), d[15], d[0] / max(d[7], 1e-3) / 12)
 
 
 def simulate_futures(model, obs: torch.Tensor, action: int, params: list,
