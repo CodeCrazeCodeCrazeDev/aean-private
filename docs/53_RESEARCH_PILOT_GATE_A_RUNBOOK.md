@@ -20,10 +20,10 @@ external event.
 | Consent and withdrawal | `internal_procedure` or `professional_review` | reviewed procedure plus a separate active owner-specific consent before data collection | procedure/templates exist; no owner consent |
 | Data role and ODPC assessment | `professional_review` only | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
 | Privacy notice | `internal_procedure` or `professional_review` | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | draft requirements exist; not reviewed for an actual participant |
-| Deletion and correction procedure | `test_receipt` or `professional_review` | tested deletion/correction behavior and honest residual-data limits | local workflow tests exist; real-pilot procedure not operator-accepted |
+| Deletion and correction procedure | `test_receipt` or `professional_review` | tested deletion/correction behavior and honest residual-data limits | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
 | Direct-marketing assessment | `authoritative_source` or `professional_review` | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
 | Incident and complaint route | `internal_procedure` or `professional_review` | named operator, reachable route, triage/stop/escalation procedure and retention rules | procedure requirement exists; named route absent |
-| No-commerce execution boundary | `test_receipt` only | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | structurally implemented and synthetically tested; must be rechecked for the actual pilot |
+| No-commerce execution boundary | `test_receipt` only | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
 
 `not_applicable` is allowed only for the controls encoded that way in
 `ops/commercial_readiness.py`, and it requires evidence and review. It is not a
@@ -38,6 +38,19 @@ Every readiness report must also be independently reviewed by a registered
 The repository role and identity binding prevent self-attribution, but do not
 prove the person's professional qualification. The source artifact must carry
 the applicable credentials and scope for human inspection.
+
+The candidate technical receipt is in
+`audit/gate_a_technical_evidence_v1.json`. Verify and replay it before review:
+
+```powershell
+python -m scripts.gate_a_technical_evidence verify
+python -m scripts.gate_a_technical_evidence replay
+```
+
+Do not record either control in `commercial-readiness-v1` merely because this
+receipt verifies. The independent verifier must review what the tests cover,
+what they do not cover, and the residual-data limitations, then create and
+commit a separate report bound to this exact receipt version.
 
 ## 2. Prepare real evidence
 

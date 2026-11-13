@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import hashlib
+import json
 from types import SimpleNamespace
 
 from scripts import gate_a_technical_evidence as gate
@@ -22,6 +23,16 @@ def test_built_receipt_validates_but_grants_nothing():
     assert result["eligible_for_commercial_readiness_record"] is False
     assert result["legal_clearance"] is False
     assert result["pilot_execution_authorized"] is False
+
+
+def test_frozen_current_receipt_validates():
+    data = json.loads(gate.DEFAULT.read_text(encoding="utf-8"))
+    result = gate.validate_receipt(data)
+    assert result["valid"], result["errors"]
+    assert data["source_commit"] == \
+        "337f15d12e1e71f7253691405061d728625b6e71"
+    assert data["test_run"]["passed_count"] == 12
+    assert data["test_run"]["reserved_cases_opened"] is False
 
 
 def test_source_hash_change_fails_closed():

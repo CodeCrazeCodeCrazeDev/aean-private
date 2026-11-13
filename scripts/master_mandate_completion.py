@@ -14,6 +14,7 @@ from scripts.cognitive_architecture import validate_architecture
 from scripts.continuous_improvement import validate_improvement
 from scripts.enterprise_os import validate_enterprise_os
 from scripts.entrepreneurial_qualification import validate_contract
+from scripts.gate_a_technical_evidence import validate_receipt as validate_gate_a_technical
 from scripts.mandate_adversarial_audit import verify_review
 from scripts.mandate_roadmap import validate_roadmap
 from scripts.market_opportunity import validate_market_opportunity
@@ -43,6 +44,7 @@ VALIDATORS: dict[str, tuple[str, Validator]] = {
     "mandate-roadmap-v1": ("audit/mandate_roadmap_v1.json", validate_roadmap),
     "minimum-viable-implementation-v1": ("audit/minimum_viable_implementation_v1.json", validate_mvi),
     "mandate-adversarial-review-v1": ("audit/mandate_adversarial_findings_v1.json", verify_review),
+    "gate-a-technical-evidence-v1": ("audit/gate_a_technical_evidence_v1.json", validate_gate_a_technical),
 }
 
 
@@ -109,8 +111,20 @@ def validate_completion(data: Mapping[str, Any]) -> dict[str, Any]:
         if not isinstance(proof, list) or not proof or any(
                 not isinstance(item, str) or not item.strip() for item in proof):
             errors.append(f"{deliverable} must retain explicit missing proof")
+        declared_verifiers = []
         verifier = row.get("verifier")
         if verifier is not None:
+            declared_verifiers.append(verifier)
+        extra_verifiers = row.get("verifiers", [])
+        if not isinstance(extra_verifiers, list) or any(
+                not isinstance(item, str) or not item
+                for item in extra_verifiers):
+            errors.append(f"{deliverable} has invalid verifiers")
+            extra_verifiers = []
+        declared_verifiers.extend(extra_verifiers)
+        if len(declared_verifiers) != len(set(declared_verifiers)):
+            errors.append(f"{deliverable} has duplicate verifiers")
+        for verifier in declared_verifiers:
             if verifier not in VALIDATORS:
                 errors.append(f"{deliverable} has unknown verifier: {verifier}")
             elif verifier in validator_results:

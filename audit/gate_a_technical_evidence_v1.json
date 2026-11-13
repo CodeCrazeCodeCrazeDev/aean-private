@@ -1,0 +1,83 @@
+{
+  "protocol_id": "gate-a-technical-evidence-v1",
+  "as_of": "2026-11-13T22:31:28.1703211+03:00",
+  "source_commit": "337f15d12e1e71f7253691405061d728625b6e71",
+  "scope": "synthetic_engineering_evidence_only",
+  "controls": [
+    {
+      "control_name": "deletion_and_correction_procedure",
+      "evidence_kind": "test_receipt",
+      "observed_mechanics": [
+        "correction pauses dependent work and requires reauthorization",
+        "withdrawal and deletion stop active work",
+        "deletion redacts payloads while retaining a non-content tombstone",
+        "repeated lifecycle requests remain idempotent"
+      ],
+      "candidate_for_independent_human_review": true,
+      "commercial_readiness_record_created": false
+    },
+    {
+      "control_name": "no_commerce_execution_boundary",
+      "evidence_kind": "test_receipt",
+      "observed_mechanics": [
+        "software selection remains advisory",
+        "purchase and provisioning execution remain false",
+        "vendor contact, payment and external actions remain false",
+        "readiness review grants no execution authority"
+      ],
+      "candidate_for_independent_human_review": true,
+      "commercial_readiness_record_created": false
+    }
+  ],
+  "source_hashes": {
+    "ops/outcome_orders.py": "1701f9353cc2b9c002b74b0fdc5e804c33617728dfe4d1890fe4d2b092fde7ac",
+    "ops/software_selection.py": "4081f0f21d37ed6fb9d21c09ab191db54f671b479cf086572b6937465d9c95bd",
+    "ops/commercial_readiness.py": "bddfcb04e21e5330700b0b335b189ef7234a631c59a92d537c77976fd333ea1b",
+    "audit/minimum_viable_implementation_v1.json": "1a8ac233b19fb97f6473f3b2d6476f28b025312b932349f6f34d247c9a2525cc",
+    "tests/test_outcome_orders.py": "9e2c02cb49faedb200ecd86a06ba3389e13ea76bdd59d4d8e2b418f9dcf994f5",
+    "tests/test_software_selection.py": "2a0325e20ce8f96f29a996cff79b08459a5720ae8dddde6155350aa6b9e4e2be",
+    "tests/test_commercial_readiness.py": "3bfd7db44c36cf16b76277042f9fa8a04ffe9aceee478e3f23892f699f30736c",
+    "tests/test_minimum_viable_implementation.py": "a00f8a86776667606832bbe336515810c78848f938d4be3f5cddbcd053f8e740",
+    "evaluation/outcome_order_e2e_v2/manifest.json": "631199b57f424dc49d2c522d54b1d71fb9f47ab7024370b80cf7689b20d0edc3",
+    "evaluation/outcome_order_e2e_v2/run-20261112/results.json": "bb6bdf456c5df77e56e709f07a6adf06ced31abb1adc68835f9f98c7b66ee738",
+    "evaluation/software_selection_v1/manifest.json": "ce2d51fa8f523f513c849a82f44b15d8ddd6a1a0d880feb7738b6c8770edb3f8",
+    "evaluation/software_selection_v1/run-20261112/results.json": "946c3e20297843a2339f95e7818122279c78e9c46e7bd6fcc96a5b4029ddcbd3",
+    "scripts/gate_a_technical_evidence.py": "dc57cce9b3adf82c124bfb5203714c0bcebcda42d87c1824463708dec40b566b"
+  },
+  "frozen_suites": [
+    "evaluation/outcome_order_e2e_v2/manifest.json",
+    "evaluation/software_selection_v1/manifest.json"
+  ],
+  "test_run": {
+    "nodes": [
+      "tests/test_outcome_orders.py::test_late_correction_pauses_then_reauthorizes_and_replays",
+      "tests/test_outcome_orders.py::test_customer_consent_withdrawal_cancels_active_task",
+      "tests/test_outcome_orders.py::test_deleted_evidence_invalidates_active_order_and_blocks_reauthorization",
+      "tests/test_outcome_orders.py::test_order_data_deletion_redacts_payloads_but_keeps_hash_tombstone",
+      "tests/test_software_selection.py::test_evidence_bound_comparison_and_review_do_not_authorize_purchase",
+      "tests/test_software_selection.py::test_correction_invalidates_old_result_and_requires_fresh_comparison",
+      "tests/test_software_selection.py::test_deleted_review_source_makes_replay_stale",
+      "tests/test_software_selection.py::test_expired_consent_and_cross_venture_access_are_blocked",
+      "tests/test_commercial_readiness.py::test_missing_records_block_and_never_grant_authority",
+      "tests/test_commercial_readiness.py::test_complete_research_documents_reach_human_review_not_authority",
+      "tests/test_minimum_viable_implementation.py::test_commerce_consent_and_uncertainty_invariants_are_blocking",
+      "tests/test_minimum_viable_implementation.py::test_real_pilot_and_commercial_claims_cannot_be_invented"
+    ],
+    "expected_test_count": 12,
+    "passed_count": 12,
+    "exit_code": 0,
+    "duration_seconds": 54.9647557,
+    "stdout_sha256": "2fa175268cc1ea7f3afb608dec2c1bca8a870dd11bfbbfe1ee8f3223b4ad0cb5",
+    "synthetic_only": true,
+    "reserved_cases_opened": false
+  },
+  "review_status": "awaiting_independent_human_review",
+  "eligible_for_commercial_readiness_record": false,
+  "owner_consent_recorded": false,
+  "professional_review_completed": false,
+  "legal_clearance": false,
+  "pilot_execution_authorized": false,
+  "external_actions_authorized": false,
+  "payment_authorized": false,
+  "new_spending": "0"
+}
