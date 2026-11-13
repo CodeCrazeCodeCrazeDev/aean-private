@@ -15,6 +15,7 @@ from scripts.continuous_improvement import validate_improvement
 from scripts.enterprise_os import validate_enterprise_os
 from scripts.entrepreneurial_qualification import validate_contract
 from scripts.gate_a_participant_pack import validate_pack as validate_gate_a_pack
+from scripts.gate_a_operator_intake import validate_intake as validate_gate_a_intake
 from scripts.gate_a_review_inputs import validate_bundle as validate_gate_a_review_inputs
 from scripts.gate_a_status import validate_status as validate_gate_a_status
 from scripts.gate_a_technical_evidence import validate_receipt as validate_gate_a_technical
@@ -49,6 +50,7 @@ VALIDATORS: dict[str, tuple[str, Validator]] = {
     "mandate-adversarial-review-v1": ("audit/mandate_adversarial_findings_v1.json", verify_review),
     "gate-a-technical-evidence-v1": ("audit/gate_a_technical_evidence_v1.json", validate_gate_a_technical),
     "gate-a-participant-pack-v1": ("templates/gate_a_participant_pack_v1.json", validate_gate_a_pack),
+    "gate-a-operator-intake-v1": ("templates/gate_a_operator_intake_v1.json", validate_gate_a_intake),
     "gate-a-review-inputs-v1": ("templates/gate_a_review_inputs_v1.json", validate_gate_a_review_inputs),
     "gate-a-status-v1": ("audit/gate_a_status_v1.json", validate_gate_a_status),
 }

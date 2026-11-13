@@ -60,9 +60,9 @@
     }
   ],
   "next_actions": [
-    "complete the 20 participant-pack operator facts",
-    "complete the 14 data-role operator facts",
-    "complete the 14 recruitment-method operator facts and select a permitted channel",
+    "complete the 20 participant-pack facts through the private operator intake",
+    "complete the 13 operator-entered data-role facts; participant readiness is derived",
+    "complete the 13 operator-entered recruitment facts and select a permitted channel",
     "obtain independent human review of the technical receipt",
     "obtain applicable qualified review of the participant procedures and external-review briefs",
     "store reviewed artifacts and record all seven controls through the kernel",

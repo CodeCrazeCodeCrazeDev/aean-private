@@ -87,6 +87,19 @@ The current template has 14 data-role blockers and 14 recruitment blockers.
 Zero blockers does not determine controller/processor role, ODPC registration,
 DPIA or direct-marketing applicability and does not authorize an invitation.
 
+Rather than editing the protected source contracts directly, copy and complete
+`templates/gate_a_operator_intake_v1.json`. It allows exactly 46 operator facts
+and derives the shared participant-readiness fact after validating the pack:
+
+```powershell
+python -m scripts.gate_a_operator_intake questionnaire --input <private-intake.json>
+python -m scripts.gate_a_operator_intake check --input <private-intake.json>
+python -m scripts.gate_a_operator_intake assemble --input <private-intake.json> --out-dir <private-review-folder>
+```
+
+Keep the completed intake and assembled packet in an access-controlled private
+location because they contain real operator routes and processing facts.
+
 ## 2. Prepare real evidence
 
 For each control, the operator must:

@@ -20,7 +20,7 @@ def test_current_record_validates_every_deliverable_and_source_contract():
     assert result["valid"], result["errors"]
     assert result["deliverable_count"] == 15
     assert result["complete_deliverable_count"] == 0
-    assert result["source_verifier_count"] == 16
+    assert result["source_verifier_count"] == 17
     assert result["source_verifiers_valid"] is True
     assert result["economic_replay_valid"] is True
     assert result["mandate_end_state_complete"] is False
@@ -81,6 +81,7 @@ def test_source_verifier_failure_propagates(monkeypatch):
 def test_d11_cannot_drop_gate_a_source_verifiers():
     for verifier in ("gate-a-technical-evidence-v1",
                      "gate-a-participant-pack-v1",
+                     "gate-a-operator-intake-v1",
                      "gate-a-review-inputs-v1",
                      "gate-a-status-v1"):
         data = current()

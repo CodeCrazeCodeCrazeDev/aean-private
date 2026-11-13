@@ -94,7 +94,7 @@ machine-checked internal adversarial review in
     verify the five remaining gap hypotheses, customer demand or market size.
 20. **All mandate artifacts are traceable, but no mandate deliverable is fully
     evidenced.** `master-mandate-completion-v1` binds ordered D01-D15 coverage,
-    replays 16 source verifiers and the D08 economic receipt, and keeps explicit
+    replays 17 source verifiers and the D08 economic receipt, and keeps explicit
     missing proof for every row. Its current 15 represented / 0 complete result
     prevents repository breadth from becoming a customer-benefit, production,
     autonomy, commerce or scale claim.

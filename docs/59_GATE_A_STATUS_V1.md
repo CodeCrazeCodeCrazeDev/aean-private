@@ -48,3 +48,7 @@ their access restrictions.
 The source contract is `audit/gate_a_status_v1.json`; the implementation is
 `scripts/gate_a_status.py`; and executable checks are in
 `tests/test_gate_a_status.py`.
+
+Use `gate-a-operator-intake-v1` for the next step. It accepts the 46 actual
+operator-entered facts without allowing consent, review, readiness or authority
+fields to be set. See `docs/60_GATE_A_OPERATOR_INTAKE_V1.md`.
