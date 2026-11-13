@@ -80,6 +80,7 @@ class CitizenPopulation:
         len(citizens) * replicate -- the path toward city-scale sims."""
         self.rng = rng
         self.replicate = max(1, replicate)
+        self._last_spec = spec       # content-tracked for PIVOT detect
         self.citizens = []
         cid = 0
         for si, w in enumerate(spec.segment_weights):
@@ -99,17 +100,25 @@ class CitizenPopulation:
                 cid += 1
 
     def step(self, state, segments, competitor_offers: list,
-             marketing: float) -> dict:
+             marketing: float, spec=None) -> dict:
         """One month of citizen micro-decisions.
 
         state: founder CompanyState; competitor_offers: list of dicts with
-        {price, quality, spend}; marketing: founder channel spend.
+        {price, quality, spend}; marketing: founder channel spend;
+        spec: current EconomySpec so a PIVOT (which rebuilds it) is
+        detected by content, not object identity.
 
         Returns per-segment {subscribed, churned, new} counts plus an
         inspectable event sample (a few citizens' decisions + reasons).
         """
         s = state
         n_seg = len(segments)
+        if spec is not None:
+            last = getattr(self, "_last_spec", None)
+            if last is None:
+                self._last_spec = spec
+            elif spec != last:
+                self._respec(spec, n_seg)
         counts = [{"subscribed": 0, "churned": 0, "new": 0}
                   for _ in range(n_seg)]
         seg_weight = [0.0] * n_seg
@@ -156,7 +165,8 @@ class CitizenPopulation:
                 switch_pressure = best_comp - attract
                 churn_p = (max(0.0, 0.5 - sat) * (1 - c.loyalty)
                            + max(0.0, switch_pressure) * c.novelty * 0.5)
-                if self.rng.random() < churn_p * seg.churn_base * 12:
+                if self.rng.random() < min(
+                        1.0, churn_p * seg.churn_base * 12):
                     c.subscribed = False
                     c.goal = "switch" if switch_pressure > 0 else "evaluate"
                     c.remember("churned", -0.5)
@@ -175,9 +185,14 @@ class CitizenPopulation:
                     counts[c.segment]["subscribed"] += c.weight
             else:
                 # acquisition: drive * attractiveness vs threshold +
-                # competitor pull
+                # competitor pull. Per-citizen propensity must NOT scale
+                # with seg.size -- the citizen COUNT already grows with
+                # segment weight*market_size, so a size factor here made
+                # demand quadratic in market size (big segments hit
+                # instant mass adoption). Segment demand heat is the
+                # physical coupling.
                 buy_p = min(1.0, max(0.0, drive * (0.5 + attract))
-                            * seg.size * 0.05)
+                            * getattr(seg, "demand_shock", 1.0) * 0.05)
                 if c.goal == "evaluate" and self.rng.random() < buy_p:
                     c.subscribed = True
                     c.months_sub = 0
@@ -195,3 +210,20 @@ class CitizenPopulation:
                 "population": len(self.citizens) * self.replicate,
                 "represented": len(self.citizens),
                 "active": sum(cc["subscribed"] for cc in counts)}
+
+    def _respec(self, spec, n_seg: int):
+        """The market itself changed (PIVOT rebuilds segments and
+        replaces the spec): every citizen's segment index now points at
+        a DIFFERENT market, and spec-correlated traits are stale
+        (price_sens was drawn against the old price_sensitivity).
+        Re-deal citizens across the new segments by weight and re-draw
+        the spec-correlated trait. Memory and subscription state are
+        kept -- a pivot does not erase what people remember, it changes
+        what they compare it to."""
+        self._last_spec = spec
+        weights = (list(spec.segment_weights) + [0.0] * n_seg)[:n_seg]
+        for c in self.citizens:
+            c.segment = (self.rng.choices(range(n_seg), weights=weights)[0]
+                         if any(weights) else self.rng.randrange(n_seg))
+            c.price_sens = (self.rng.betavariate(1.2, 2.2)
+                            * spec.price_sensitivity)

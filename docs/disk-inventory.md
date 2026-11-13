@@ -10,7 +10,7 @@ Generated: 2026-11-11 22:33 — read-only; no deletions performed. Each proposed
 
 | MB | path | tracked | proposed action |
 |---:|---|---|---|
-| 894.7 | `data/moonvit_v2.safetensors` | no | delete — needs approval (re-downloadable: scripts/download_moonvit.py) |
+| 894.7 | `data/moonvit_v2.safetensors` | no | ~~delete~~ RESOLVED 2026-11-12 — converted in place to `data/moonvit_v2_int8.safetensors` (432 MB); original removed |
 | 59.8 | `.tmp/k3_index.json` | no | delete — needs approval (scratch index) |
 | 9.4 | `data/lm_sft_v6_factonly.pt` | no | review — needs approval (checkpoint; check docs/CHECKPOINT_INVENTORY.md first) |
 | 9.4 | `data/lm_sft_v5_bpe_ftw.pt` | no | review — needs approval (checkpoint; check docs/CHECKPOINT_INVENTORY.md first) |
@@ -43,6 +43,22 @@ Generated: 2026-11-11 22:33 — read-only; no deletions performed. Each proposed
 | 8.8 | `data/align_ckpt.pt` | no | review — needs approval (checkpoint; check docs/CHECKPOINT_INVENTORY.md first) |
 | 8.8 | `data/ckpt_19f.pt` | no | review — needs approval (checkpoint; check docs/CHECKPOINT_INVENTORY.md first) |
 | 8.7 | `data/bakeoff_ckpt.pt` | no | review — needs approval (checkpoint; check docs/CHECKPOINT_INVENTORY.md first) |
+
+## Small files & stale results (added 2026-11-13; all untracked)
+
+| size | path | proposed action |
+|---:|---|---|
+| ~1 KB | `nul` | delete — artifact of a bad shell redirect (needs `del "\\?\...\nul"`) |
+| 396 KB | `traces.jsonl` | review — stale trace log (Oct 8); delete if no run references it |
+| 484 KB | `datademo-research.db` | review — demo research db (Oct 26); delete if superseded |
+| 4 KB | `_battery2.log` | delete — ad-hoc run log |
+| 1 KB | `_vision_watch.log` | delete — ad-hoc run log |
+| 0 | `tmpydvmme_0/` | delete — empty temp dir |
+| 4.3 MB | `.tmp/fashion-mnist/` | delete — re-downloadable dataset cache |
+| 1.8 MB | `.tmp/k3_tech_report.pdf` | delete — reference doc, re-downloadable |
+| 100 KB | `.tmp/kernel-beliefs.sqlite` | review — scratch kernel db; delete if no open workstream references it |
+| ~300 KB | `.tmp/k3pkg`, `.tmp/modeling_kimi_*.py`, `.tmp/k3config.json`, `.tmp/k3_modelinfo.json`, `.tmp/configuration_kimi_k3.py`, `.tmp/mvtest`, `.tmp/pytest-software-selection-*` | delete — K3 experiment scratch |
+| varies | `data/*.partial` (10+ stale run fragments) | review — interrupted-run outputs; delete unless a workstream resumes them |
 
 ## Operator dispositions
 

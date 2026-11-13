@@ -161,6 +161,62 @@ def test_pivot_under_citizen_population():
                for c in env.population.citizens)
 
 
+def test_citizen_buy_p_independent_of_segment_size():
+    """Per-citizen buy probability must not scale with seg.size: the
+    citizen COUNT already grows with segment weight * market_size, so a
+    size factor in buy_p made demand quadratic (big segments hit instant
+    mass adoption). Segment size scales the pool via the customers
+    normalization, not individual propensity. Under the old physics,
+    seg.size=1e6 made buy_p==1 for every evaluate-goal citizen."""
+    from env.population import CitizenPopulation
+    import random as _r
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    pop = CitizenPopulation(env.spec, _r.Random(0), per_segment=20)
+    for seg in env.segments:
+        seg.demand_shock = 1.0
+        seg.size = 1e6                   # gigantic market
+    res = pop.step(env.state, env.segments, [], 0.0)
+    new = sum(cc["new"] for cc in res["counts"])
+    assert new / max(1, len(pop.citizens)) < 0.5, (
+        "per-citizen buy probability still scales with seg.size")
+
+
+def test_citizen_respec_on_spec_change():
+    """A rebuilt spec (PIVOT) invalidates every citizen's segment index
+    and the spec-correlated price_sens draw. step(spec=) must re-deal
+    citizens across the new segments and re-draw price_sens against the
+    new spec -- memory/subscription state is kept."""
+    from env.population import CitizenPopulation
+    from env.generation import EconomySpec
+    from env.agents import CustomerSegment
+    import random as _r
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    old = env.spec
+    pop = CitizenPopulation(old, _r.Random(0), per_segment=20)
+    new_spec = EconomySpec(
+        axes=old.axes, market_size=old.market_size,
+        price_sensitivity=0.05,          # far below any old-spec draw
+        competitor_count=old.competitor_count,
+        competitor_strength=old.competitor_strength,
+        base_growth=old.base_growth, fixed_cost=old.fixed_cost,
+        compliance_cost=old.compliance_cost,
+        reg_shock_prob=old.reg_shock_prob,
+        raise_difficulty=old.raise_difficulty,
+        network_gamma=old.network_gamma,
+        feedback_delay=old.feedback_delay,
+        segment_weights=[1.0])           # single segment market
+    segs = [CustomerSegment(size=1.0, price_sensitivity=0.05,
+                            whale_fraction=0.0, churn_base=0.03)]
+    segs[0].demand_shock = 1.0
+    pop.step(env.state, segs, [], 0.0, spec=new_spec)
+    assert pop._last_spec == new_spec
+    assert all(c.segment == 0 for c in pop.citizens)
+    assert all(c.price_sens <= 0.05 + 1e-9 for c in pop.citizens), (
+        "price_sens not re-drawn against the new spec")
+
+
 def test_worldsim_futures():
     """simulate_futures returns K inspectable futures, all tagged
     simulated / not-ground-truth, with a real outcome distribution."""

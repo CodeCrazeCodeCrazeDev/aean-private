@@ -91,7 +91,10 @@ class EconomyConfig:
     death_penalty: float = 1.0         # terminal shaping penalty on failure
     seed: int | None = None
     adversarial_sampler: object = None # optional AdversarialSampler
-    citizen_population: int = 0        # >0: demand emerges from citizens
+    citizen_population: int = 0        # >0: demand emerges from citizens;
+                                       # value is per-segment DENSITY
+                                       # (citizens per unit segment weight),
+                                       # not a population count
     tom_competitors: int = 0           # >0: this many rivals model the founder
                                        # (CitySim-style micro agents) instead
                                        # of the aggregate share function
@@ -386,7 +389,7 @@ class EconomyEnv:
             offers = [{"price": c["firm"].price, "quality": c["firm"].quality,
                        "spend": c["firm"].spend} for c in self.competitors]
             res = self.population.step(s, self.segments, offers,
-                                       self.marketing)
+                                       self.marketing, spec=self.spec)
             self._citizen_events = res["events"]
             # customers = subscribed citizens scaled by cohort size: if
             # every citizen in a segment subscribed, customers would equal
