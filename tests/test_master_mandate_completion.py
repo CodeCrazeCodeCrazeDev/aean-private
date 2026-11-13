@@ -20,7 +20,7 @@ def test_current_record_validates_every_deliverable_and_source_contract():
     assert result["valid"], result["errors"]
     assert result["deliverable_count"] == 15
     assert result["complete_deliverable_count"] == 0
-    assert result["source_verifier_count"] == 13
+    assert result["source_verifier_count"] == 14
     assert result["source_verifiers_valid"] is True
     assert result["economic_replay_valid"] is True
     assert result["mandate_end_state_complete"] is False
@@ -78,11 +78,13 @@ def test_source_verifier_failure_propagates(monkeypatch):
     assert any("missing source verifiers" in error for error in result["errors"])
 
 
-def test_d11_cannot_drop_gate_a_technical_verifier():
-    data = current()
-    d11 = next(row for row in data["deliverables"] if row["id"] == "D11")
-    d11["verifiers"].remove("gate-a-technical-evidence-v1")
-    result = validate_completion(data)
-    assert not result["valid"]
-    assert any("missing source verifiers: gate-a-technical-evidence-v1" == error
-               for error in result["errors"])
+def test_d11_cannot_drop_gate_a_source_verifiers():
+    for verifier in ("gate-a-technical-evidence-v1",
+                     "gate-a-participant-pack-v1"):
+        data = current()
+        d11 = next(row for row in data["deliverables"] if row["id"] == "D11")
+        d11["verifiers"].remove(verifier)
+        result = validate_completion(data)
+        assert not result["valid"]
+        assert any(f"missing source verifiers: {verifier}" == error
+                   for error in result["errors"])

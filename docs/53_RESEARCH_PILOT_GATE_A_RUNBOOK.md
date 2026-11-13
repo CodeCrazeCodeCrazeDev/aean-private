@@ -17,12 +17,12 @@ external event.
 
 | Control | Accepted `evidence_kind` | Minimum acceptable evidence | Current repository state |
 |---|---|---|---|
-| Consent and withdrawal | `internal_procedure` or `professional_review` | reviewed procedure plus a separate active owner-specific consent before data collection | procedure/templates exist; no owner consent |
+| Consent and withdrawal | `internal_procedure` or `professional_review` | reviewed procedure plus a separate active owner-specific consent before data collection | `gate-a-participant-pack-v1` draft exists with unresolved operator facts; no owner consent |
 | Data role and ODPC assessment | `professional_review` only | assessment for the actual pilot facts by an applicable qualified reviewer | unresolved |
-| Privacy notice | `internal_procedure` or `professional_review` | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | draft requirements exist; not reviewed for an actual participant |
+| Privacy notice | `internal_procedure` or `professional_review` | participant-facing purpose, data, access, retention, correction, deletion, transfer and complaint terms | `gate-a-participant-pack-v1` draft exists with unresolved operator facts and no independent review |
 | Deletion and correction procedure | `test_receipt` or `professional_review` | tested deletion/correction behavior and honest residual-data limits | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
 | Direct-marketing assessment | `authoritative_source` or `professional_review` | reviewed basis for the exact recruitment channel, or justified not-applicable finding | recruitment channel not selected/approved |
-| Incident and complaint route | `internal_procedure` or `professional_review` | named operator, reachable route, triage/stop/escalation procedure and retention rules | procedure requirement exists; named route absent |
+| Incident and complaint route | `internal_procedure` or `professional_review` | named operator, reachable route, triage/stop/escalation procedure and retention rules | `gate-a-participant-pack-v1` enforces the procedure; named routes and retention remain absent |
 | No-commerce execution boundary | `test_receipt` only | evidence that the pilot cannot purchase, contact vendors, provision, install or pay | `gate-a-technical-evidence-v1` is a replayable candidate receipt; independent human review not completed |
 
 `not_applicable` is allowed only for the controls encoded that way in
@@ -51,6 +51,17 @@ Do not record either control in `commercial-readiness-v1` merely because this
 receipt verifies. The independent verifier must review what the tests cover,
 what they do not cover, and the residual-data limitations, then create and
 commit a separate report bound to this exact receipt version.
+
+The participant-facing procedure draft is
+`templates/gate_a_participant_pack_v1.json`. Its check must report zero blockers
+before rendering, and the rendered result must then receive independent review:
+
+```powershell
+python -m scripts.gate_a_participant_pack check --input <completed-pack.json>
+python -m scripts.gate_a_participant_pack render --input <completed-pack.json>
+```
+
+The current repository template has 20 blockers and is not participant-ready.
 
 ## 2. Prepare real evidence
 

@@ -1,0 +1,115 @@
+{
+  "protocol_id": "gate-a-participant-pack-v1",
+  "status": "draft_not_for_use",
+  "pilot": {
+    "pilot_id": "software-selection-shadow-pilot-v1",
+    "service_description": "A zero-fee, manually delivered comparison of software for one bounded business problem",
+    "jurisdiction": "KE",
+    "zero_new_spending": true,
+    "manual_delivery_only": true,
+    "non_public_collection_not_started": true,
+    "external_actions_authorized": false,
+    "purchase_authorized": false,
+    "vendor_contact_authorized": false,
+    "provisioning_authorized": false,
+    "payment_authorized": false
+  },
+  "operator": {
+    "operator_alias": null,
+    "participant_contact_route": null,
+    "acknowledgement_hours": null,
+    "escalation_route": null,
+    "incident_record_location": null,
+    "incident_retention_days": null,
+    "details_confirmed_by_operator": false
+  },
+  "privacy_notice": {
+    "purposes": [
+      "understand one software-selection problem",
+      "compare a small product set using dated evidence",
+      "measure correctness, abstention and human review effort",
+      "record the participant's acceptance or rejection and delayed outcome"
+    ],
+    "data_categories": [
+      "business goal and non-goals",
+      "required and preferred software capabilities",
+      "existing-tool constraints and required integrations",
+      "excluded vendors",
+      "budget with currency and billing period",
+      "participant feedback, review minutes and outcome status"
+    ],
+    "prohibited_data": [
+      "passwords, API keys or account credentials",
+      "payment-card, bank-account or payment-authentication data",
+      "customer lists or unrelated personal information",
+      "health, biometric, government-ID or other sensitive personal data",
+      "source code, trade secrets or records not authorized by the owner"
+    ],
+    "access_roles": [
+      "the named operator",
+      "the named independent human reviewer"
+    ],
+    "processing_environment_description": null,
+    "actual_processing_environment_confirmed": false,
+    "external_transfer_authorized": false,
+    "retention_days_after_final_followup": null,
+    "correction_route": null,
+    "deletion_route": null,
+    "complaint_route": null,
+    "residual_data_limits": [
+      "a minimal non-content audit tombstone may remain after deletion",
+      "deletion cannot be promised for uncontrolled exports or terminal copies",
+      "backup deletion limits must be confirmed before participant use"
+    ]
+  },
+  "consent_procedure": {
+    "invitation_is_not_consent": true,
+    "owner_authority_required": true,
+    "active_consent_before_non_public_data": true,
+    "retention_deletion_choice_required": true,
+    "withdrawal_stops_processing": true,
+    "separate_owner_record_required": true,
+    "owner_record_fields": [
+      "owner_alias",
+      "authority_basis",
+      "allowed_information",
+      "excluded_information",
+      "viewers",
+      "purpose",
+      "consented_at",
+      "expires_at",
+      "retention_or_deletion_choice",
+      "withdrawal_route",
+      "operator_confirmation"
+    ],
+    "maximum_consent_days": null,
+    "withdrawal_route": null,
+    "operator_confirmation_method": null
+  },
+  "incident_and_complaint_procedure": {
+    "states": [
+      "detected",
+      "triaged",
+      "contained",
+      "participant_notified",
+      "corrected_or_deleted",
+      "closed",
+      "post_incident_reviewed"
+    ],
+    "stop_new_processing": true,
+    "preserve_minimum_audit_evidence": true,
+    "restrict_access": true,
+    "honest_deletion_limits": true,
+    "reopen_affected_conclusions": true,
+    "participant_route": null,
+    "operator_route": null,
+    "escalation_route": null,
+    "acknowledgement_hours": null
+  },
+  "owner_consent_recorded": false,
+  "professional_review_completed": false,
+  "commercial_readiness_records_created": false,
+  "gate_a_passed": false,
+  "pilot_execution_authorized": false,
+  "legal_clearance": false
+}

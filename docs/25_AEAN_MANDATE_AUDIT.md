@@ -33,7 +33,7 @@ experimental artifacts.
 The table is now enforced by `master-mandate-completion-v1`
 (`audit/master_mandate_completion_v1.json` and
 `scripts/master_mandate_completion.py`). The verifier requires ordered D01-D15
-coverage, existing artifacts, 13 passing source verifiers, exact D08 economic
+coverage, existing artifacts, 14 passing source verifiers, exact D08 economic
 replay, explicit missing proof and zero unsupported real-world/scale claims.
 Its current result is 15 represented, 0 complete; representation is not
 completion.

@@ -23,6 +23,7 @@ For the unified authority, finance, threat, privacy, trust-zone, resilience and 
 For the smallest runnable service slice, exact operator commands, frozen synthetic receipt and consent-gated real-pilot path, see [Minimum viable implementation v1](docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md).
 For the seven-control zero-spending pilot preflight and snapshot-bound operator review, see [Research-pilot Gate A runbook](docs/53_RESEARCH_PILOT_GATE_A_RUNBOOK.md).
 For the replayable synthetic test receipt covering correction/deletion and the no-commerce execution boundary, see [Gate-A technical evidence v1](docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md).
+For the fail-closed participant consent, privacy and incident draft, see [Gate-A participant pack v1](docs/57_GATE_A_PARTICIPANT_PACK_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
