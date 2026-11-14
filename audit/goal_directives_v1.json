@@ -1,0 +1,172 @@
+{
+  "audit_id": "goal-directives-v1",
+  "as_of": "2026-11-14",
+  "purpose": "Map the owner's 15 directives + execution order to repository artifacts with honest evidence labels. This is a coverage audit, not a capability claim: every row separates existing evidence, proposed design, unresolved assumptions and required validation.",
+  "evidence_labels": ["MEASURED", "REPO", "USER", "EST", "NOT RUN"],
+  "global_verdict": {
+    "all_directives_have_contract_or_spec_coverage": true,
+    "real_world_entrepreneurial_competence_demonstrated": false,
+    "real_customers": 0,
+    "real_transactions": 0,
+    "qualified_entrepreneurial_domains": "0/20",
+    "operating_policy": "arm_a_deterministic_rules_plus_statistical_beliefs",
+    "critical_path": "operator-gated: Gate-A intake facts, one consenting pilot customer, credentials, approvals"
+  },
+  "directives": [
+    {
+      "id": "D1",
+      "title": "Operational definition of entrepreneurial competence",
+      "status": "spec_covered",
+      "artifacts": ["docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md", "docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md", "docs/62_AEAN_EB_BENCHMARK_V1.md"],
+      "evidence": "Sixteen capability rows each bound to a measurable test in the EI spec; AEI contract binds the 20-domain qualification at 0/20 qualified [REPO].",
+      "unresolved": "No real-world competence measurement exists; all qualification is synthetic or absent.",
+      "required_validation": "Real customer outcomes across the 20 domains under the evidence tiers."
+    },
+    {
+      "id": "D2",
+      "title": "Economic world representation",
+      "status": "spec_covered_partial_measurement",
+      "artifacts": ["ops/kernel.py", "ops/venture_lifecycle.py", "ops/store_adapters.py", "ops/lifecycle_projection.py", "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md"],
+      "evidence": "Kernel SQLite + venture JSONL + marketplace JSON catalogs with provenance labels (observed/reported_by_source/inferred/simulated/counterfactual/proxy/missing) and known_at [REPO]. AWI mechanism-construction experiment (awi-mech-v2) measured composition on a small task [MEASURED, synthetic].",
+      "unresolved": "No head-to-head measured comparison of relational vs event-sourced vs temporal-graph vs state-space vs latent-WM representations on a decision task; representation choice is architectural, not experimentally selected.",
+      "required_validation": "Small controlled decision task comparing representations with unchanged baselines."
+    },
+    {
+      "id": "D3",
+      "title": "Decision science core",
+      "status": "implemented_measured_synthetic",
+      "artifacts": ["ops/business_gates.py", "ops/founder_tick.py", "ops/economic_model.py", "ops/software_selection.py", "aean/planner.py", "aean/sandbox.py"],
+      "evidence": "VoI-ranked founder tick, business gates, economic model, selection compare; canonical verdict shows rules+VoI is operating policy; learned rankers failed promotion criteria [MEASURED, synthetic].",
+      "unresolved": "Constrained optimization / receding-horizon coverage is partial; abstention exists in selection and defer paths but not unified across decision types.",
+      "required_validation": "Real decision records with actual results under the decision contract."
+    },
+    {
+      "id": "D4",
+      "title": "Entrepreneurial scientific engine",
+      "status": "implemented",
+      "artifacts": ["ops/field_trial.py", "ops/customer.py", "ops/metrics.py", "ops/manual_outcome.py", "docs/ENTREPRENEUR_FIELD_TRIAL.md", "docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md"],
+      "evidence": "Field-trial workflow with preregistered hypotheses, baselines, stop rules, independent review inputs; Gate-A evidence pack exists [REPO].",
+      "unresolved": "No experiment has run against a real customer; falsification conditions are defined but untriggered.",
+      "required_validation": "One authorized experiment with recorded real results."
+    },
+    {
+      "id": "D5",
+      "title": "AEAN-EB verified benchmark",
+      "status": "contract_bound",
+      "artifacts": ["audit/aean_eb_v1.json", "scripts/aean_eb.py", "docs/62_AEAN_EB_BENCHMARK_V1.md"],
+      "evidence": "Four preregistered arms over 5 simulated + 6 real-world-facing suites bound to frozen artifacts; +0.15/Holm promotion bar; all authority flags false; verifier valid [MEASURED].",
+      "unresolved": "Real-world suites are tier 1-2 only; no arm has real entrepreneurial competence; arm B/C/D real-world status not_run.",
+      "required_validation": "Held-out real tasks per suite with uncertainty intervals and economic significance thresholds."
+    },
+    {
+      "id": "D6",
+      "title": "Economic safety kernel",
+      "status": "implemented_tested",
+      "artifacts": ["ops/kernel.py", "ops/approvals.py", "ops/authorization.py", "ops/audit_emit.py", "tests/"],
+      "evidence": "PROPOSE-VALIDATE-AUTHORIZE-EXECUTE-VERIFY-RECONCILE-AUDIT chain, per-action-class autonomy, hash-chained events, consent rechecked at execution, budget reserved atomically; adversarial/stale/duplicate tests exist [MEASURED].",
+      "unresolved": "Kernel is qualified for the current single-operator venture scope only; no production multi-tenant qualification.",
+      "required_validation": "Independent security review + multi-tenant isolation evidence before any scale claim."
+    },
+    {
+      "id": "D7",
+      "title": "Outcome-based software commerce",
+      "status": "narrow_mvp_only",
+      "artifacts": ["ops/software_selection.py", "ops/software_selection_screen.py", "ops/commercial.py", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md"],
+      "evidence": "Verified software comparison + guided onboarding is implemented and frozen-eval qualified (14/14 vs 2/14 cheapest-only, synthetic) [MEASURED]. Outcome-based objective-to-proposal flow is specified, not built.",
+      "unresolved": "No autonomous purchasing, vendor payouts, or outcome-based commerce; payment_executed false everywhere.",
+      "required_validation": "Real customer acceptance + paid delivery before any commerce expansion."
+    },
+    {
+      "id": "D8",
+      "title": "Reusable enterprise operating system",
+      "status": "partial",
+      "artifacts": ["docs/41_ENTERPRISE_OS_V1.md", "ops/", "cockpit/"],
+      "evidence": "Typed contracts and scoped tools across business functions exist as modules; single authoritative state via kernel+ledgers [REPO].",
+      "unresolved": "Department-as-agent specialization untested; several functions (accounting integration, vendor management depth) are thin.",
+      "required_validation": "Controlled experiments showing specialization improves quality/cost before any multi-agent split."
+    },
+    {
+      "id": "D9",
+      "title": "Controlled learning system",
+      "status": "implemented_gated",
+      "artifacts": ["ops/self_improve.py", "scripts/continuous_improvement.py", "audit/continuous_improvement_v1.json"],
+      "evidence": "freeze -> dev/heldout eval -> operator review -> rollback rehearsal -> staged canary/promote; fresh observations never modify weights; immutable version refs [REPO].",
+      "unresolved": "No learning candidate has ever been promoted; the pipeline is exercised only in tests/simulation.",
+      "required_validation": "One candidate through the full gate with real held-out data."
+    },
+    {
+      "id": "D10",
+      "title": "Transfer beyond one business",
+      "status": "not_demonstrated",
+      "artifacts": ["docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md", "audit/entrepreneurial_qualification_v1.json", "scripts/entrepreneurial_qualification.py"],
+      "evidence": "EI-19 qualification protocol exists; venture-type-agnostic lifecycle contract exists; all 20 domains at 0 qualified [REPO].",
+      "unresolved": "Transfer is unmeasured by definition — no domain has real evidence yet.",
+      "required_validation": "Second-domain pilot after first-business evidence exists."
+    },
+    {
+      "id": "D11",
+      "title": "Commercially independent marketplace",
+      "status": "architecture_only",
+      "artifacts": ["docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/marketplace_bridge.py", "ops/order_projection.py", "ops/outcome_orders.py", "ops/work_orders.py", "ops/settlement.py", "site/"],
+      "evidence": "Independent identity/catalog/orders/entitlements/billing/audit specified; AI is optional intelligence behind stable interfaces; payment execution structurally disabled [REPO].",
+      "unresolved": "Marketplace has never processed a real transaction; independence is design, not demonstrated under AI failure.",
+      "required_validation": "AI-failure drill + first real transaction under operator approval."
+    },
+    {
+      "id": "D12",
+      "title": "Evidence-gated expansion model",
+      "status": "specified_enforced",
+      "artifacts": ["docs/36_MANDATE_ROADMAP_V1.md", "scripts/mandate_roadmap.py", "docs/MEGAPLAN.md"],
+      "evidence": "Stages 0-9 mapped to mandate phases 0-8 with dependency + evidence gates; verifier requires earlier-phase evidence and zero authorized cash per phase [REPO].",
+      "unresolved": "Stage 0 (customer problem validation) is unmet — no consenting customer yet.",
+      "required_validation": "Gate-by-gate evidence as stages are entered; no skipping."
+    },
+    {
+      "id": "D13",
+      "title": "Strict resource constraints",
+      "status": "adhered",
+      "artifacts": ["requirements.lock.txt", "README.md", "docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md"],
+      "evidence": "Python+SQLite modular monolith, no GPU training, statistical baselines preferred, deterministic policies operating [REPO].",
+      "unresolved": "Scale path documented but unexercised; 8GB constraint binds all model choices.",
+      "required_validation": "None beyond continued adherence; revisit at stage 4+."
+    },
+    {
+      "id": "D14",
+      "title": "First end-to-end entrepreneurial experiment",
+      "status": "fully_instrumented_blocked_on_customer",
+      "artifacts": ["docs/27_SOFTWARE_SELECTION_PILOT.md", "docs/24_OWNER_CALLBACK_PILOT_RECRUITMENT.md", "docs/26_SOFTWARE_SELECTION_V1.md", "ops/software_selection.py", "ops/selection_closeout.py", "evaluation/software_selection_v1/", "ops/commercial.py"],
+      "evidence": "Complete pipeline: consent-gated case -> verified evidence -> comparison -> human review -> sourced report -> customer outcome -> cost/revenue reconciliation -> continue/redesign/terminate recommendation [REPO]. Frozen eval 14/14 vs 2/14 synthetic [MEASURED].",
+      "unresolved": "Zero real customers; every measurement is synthetic or pending consent.",
+      "required_validation": "One consenting customer completing the pilot with recorded outcomes."
+    },
+    {
+      "id": "D15",
+      "title": "Implementable artifacts (18 deliverables)",
+      "status": "covered_by_contract_docs",
+      "artifacts": ["docs/", "docs/24_CONTRACT_INDEX.md", "docs/MEGAPLAN.md"],
+      "evidence": "Research thesis, competitive landscape, architectures, ADR, state schema, decision contract, policy spec, marketplace MVP, benchmark protocol, financial model, threat model, validation framework, repo structure, implementation plan, test strategy, validation plan, budget estimate, adversarial review, go/no-go record — all exist as contract-bound docs [REPO].",
+      "unresolved": "Several are spec-only; '90-day commercial validation plan' is covered by mandate roadmap phases rather than a standalone doc.",
+      "required_validation": "Each artifact's required-validation column satisfied by evidence, not prose."
+    }
+  ],
+  "execution_order_assessment": {
+    "feasibility_assessment": "done - docs/20-26 + Gate-A evidence",
+    "competing_architectures": "done - awi ADR + aean-eb-v1 arms",
+    "first_experiment_design": "done - docs/26/27 frozen protocol",
+    "freeze_initial_problem": "done - software-selection-eval-v1 frozen",
+    "deterministic_baseline": "done - arm_a operating policy",
+    "minimum_economic_state_model": "done - kernel + ledgers + provenance",
+    "authorization_kernel": "done - ops/kernel + approvals",
+    "evidence_grounded_decision_workflow": "done - software_selection + closeout",
+    "compare_vs_unchanged_baseline": "done_synthetic - 14/14 vs 2/14",
+    "first_controlled_commercial_experiment": "blocked - needs consenting customer",
+    "preserve_all_results": "done - append-only ledgers + frozen eval dirs",
+    "decide_next_investment": "pending - requires experiment outcome"
+  },
+  "authority": {
+    "external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "scale_authorized": false,
+    "audit_grants_capability": false
+  }
+}

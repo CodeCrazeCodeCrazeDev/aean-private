@@ -1,0 +1,73 @@
+"""Executable checks for goal-directives-v1."""
+import json
+from pathlib import Path
+
+from scripts.goal_directives import validate_audit
+
+
+ROOT = Path(__file__).resolve().parents[1]
+AUDIT = ROOT / "audit/goal_directives_v1.json"
+
+
+def current():
+    return json.loads(AUDIT.read_text(encoding="utf-8"))
+
+
+def test_current_audit_is_valid_and_honest():
+    result = validate_audit(current())
+    assert result["valid"], result["errors"]
+    assert result["directive_count"] == 15
+    assert result["real_world_entrepreneurial_competence_demonstrated"] \
+        is False
+    assert result["real_customers"] == 0
+    assert result["real_transactions"] == 0
+    assert result["external_actions_authorized"] is False
+    assert result["audit_grants_capability"] is False
+
+
+def test_directive_order_and_status_vocabulary_fail_closed():
+    data = current()
+    data["directives"] = list(reversed(data["directives"]))
+    result = validate_audit(data)
+    assert any("exactly D1..D15" in e for e in result["errors"])
+
+    data = current()
+    data["directives"][0]["status"] = "fully_proven"
+    result = validate_audit(data)
+    assert any("unknown status" in e for e in result["errors"])
+
+
+def test_missing_artifacts_and_honesty_flags_fail():
+    data = current()
+    data["directives"][0]["artifacts"] = ["ops/nope.py"]
+    result = validate_audit(data)
+    assert any("artifact missing" in e for e in result["errors"])
+
+    data = current()
+    data["global_verdict"]["real_customers"] = 3
+    data["global_verdict"]["real_world_entrepreneurial_competence_demonstrated"] \
+        = True
+    data["authority"]["audit_grants_capability"] = True
+    result = validate_audit(data)
+    for fragment in ("real_customers", "competence_demonstrated",
+                     "audit_grants_capability"):
+        assert any(fragment in e for e in result["errors"]), fragment
+
+
+def test_required_fields_and_execution_steps_enforced():
+    data = current()
+    data["directives"][4].pop("unresolved")
+    data["directives"][4].pop("required_validation")
+    result = validate_audit(data)
+    assert any("unresolved" in e for e in result["errors"])
+    assert any("required_validation" in e for e in result["errors"])
+
+    data = current()
+    data["execution_order_assessment"].pop("decide_next_investment")
+    result = validate_audit(data)
+    assert any("decide_next_investment" in e for e in result["errors"])
+
+    data = current()
+    data["evidence_labels"] = ["MEASURED", "PROVEN"]
+    result = validate_audit(data)
+    assert any("evidence_labels" in e for e in result["errors"])
