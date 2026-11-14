@@ -173,11 +173,15 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         for vid in list_ventures(settings.ventures_dir):
             view = load_venture(settings.ventures_dir, vid)
             s = view.summary()
+            lc = vl.project_venture(settings.ventures_dir, vid,
+                                    kernel_db=settings.kernel_db,
+                                    marketplace_dir=settings.marketplace_dir)
             rows.append({"id": vid,
                          "business_type": s["business_type"],
                          "events": s["events"], "evidence": s["evidence"],
                          "proposals": s["proposals"],
                          "results": s["results"],
+                         "position": lc["position"],
                          "chain_ok": s["chain_ok"]})
         return templates.TemplateResponse(request, "index.html", ctx(
             request, rows=rows, ventures_dir=settings.ventures_dir))
