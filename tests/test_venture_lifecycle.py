@@ -99,6 +99,28 @@ def test_kernel_counts_drive_operate_coverage(tmp_path):
     assert counts["kernel_venture_id"] == vid and counts["tasks"] == 1
 
 
+def test_outcome_order_tables_count_toward_operate(tmp_path):
+    ws, prop, art = _full_venture(tmp_path)
+    db = tmp_path / "k.sqlite"
+    import ops.kernel as kernel_mod
+    op = kernel_mod.Operator(str(db))
+    vid = op.create_venture("v1")
+    # minimal outcome_orders table — count path only needs venture_id
+    op.db.execute("CREATE TABLE outcome_orders("
+                  "order_id TEXT PRIMARY KEY, venture_id INTEGER)")
+    op.db.execute("INSERT INTO outcome_orders VALUES('oo-1', ?)", (vid,))
+    op.db.execute("CREATE TABLE outcome_disputes("
+                  "dispute_id TEXT PRIMARY KEY, venture_id INTEGER)")
+    op.db.commit()
+    doc = vl.project_venture(str(tmp_path), "v1", kernel_db=str(db))
+    op.db.close()
+    kernel = doc["stages"]["operate"]["signals"]["kernel"]
+    assert kernel["outcome_orders"]["outcome_orders"] == 1
+    assert kernel["outcome_orders"]["outcome_disputes"] == 0
+    assert kernel["outcome_orders"].get("outcome_packages", 0) == 0
+    assert doc["stages"]["operate"]["coverage"] == "kernel_records_present"
+
+
 def test_missing_kernel_venture_and_broken_chain(tmp_path):
     ws, prop, art = _full_venture(tmp_path)
     db = tmp_path / "k.sqlite"

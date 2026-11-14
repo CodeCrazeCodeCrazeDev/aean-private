@@ -53,6 +53,18 @@ SOURCED_BASES = {"observed", "reported_by_source"}
 HYPOTHESIS_BASES = {"inferred", "simulated", "counterfactual", "proxy",
                     "missing", "draft", "operator_input"}
 
+# Outcome-order kernel tables (ops/outcome_orders.py) — counted per
+# venture when present; each count is guarded so schema drift in one
+# table can never break the whole read.
+OUTCOME_TABLES = (
+    "outcome_packages", "outcome_claims", "outcome_orders",
+    "outcome_order_dependencies", "outcome_order_transitions",
+    "outcome_delivery_receipts", "outcome_order_reviews",
+    "outcome_records", "outcome_settlements", "outcome_disputes",
+    "outcome_refunds", "outcome_settlement_receipts",
+    "outcome_deletions",
+)
+
 
 def _load_contract(path: str | Path | None,
                    root: Path | None = None) -> tuple[dict, list]:
@@ -225,6 +237,18 @@ def kernel_operate_counts(db_path: str, venture_name: str) -> dict:
                 out[key] = db.execute(
                     f"SELECT COUNT(*) FROM {table} WHERE venture_id=?",
                     (vid,)).fetchone()[0]
+        oo = {}
+        for table in OUTCOME_TABLES:
+            if table not in tables:
+                continue
+            try:
+                oo[table] = db.execute(
+                    f"SELECT COUNT(*) FROM {table} WHERE venture_id=?",
+                    (vid,)).fetchone()[0]
+            except sqlite3.Error:
+                continue
+        if oo:
+            out["outcome_orders"] = oo
     except sqlite3.Error as exc:
         out["error"] = f"kernel read failed: {exc}"
     finally:
@@ -255,8 +279,10 @@ def _operate_coverage(counts: dict | None,
     totals = [counts.get(k) for k in
               ("tasks", "tool_receipts", "pending_items")]
     totals = [t for t in totals if isinstance(t, int)]
+    oo_hit = any(v > 0 for v in
+                 (counts.get("outcome_orders") or {}).values())
     signals["kernel"] = counts
-    if any(t > 0 for t in totals) or mkt_linked:
+    if any(t > 0 for t in totals) or oo_hit or mkt_linked:
         return "kernel_records_present", signals
     return "no_operate_records", signals
 
