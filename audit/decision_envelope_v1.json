@@ -1,0 +1,55 @@
+{
+  "protocol_id": "decision-envelope-v1",
+  "purpose": "Normalize existing AEAN decision vocabularies without granting authority",
+  "source_status_fields": {
+    "business_gate": "action",
+    "software_selection": "decision",
+    "economic_model": "decision",
+    "executive_core": "verdict"
+  },
+  "status_map": {
+    "business_gate": {
+      "stop": "stop",
+      "kill_or_pivot_proposal": "pivot",
+      "research_the_pain": "investigate",
+      "measure_unit_economics": "investigate",
+      "clarify": "clarify",
+      "review_small_experiment": "review"
+    },
+    "software_selection": {
+      "abstain_no_eligible_product": "abstain",
+      "abstain_tie": "abstain",
+      "recommend_for_human_purchase_decision": "review"
+    },
+    "economic_model": {
+      "gather_missing_evidence": "investigate",
+      "eligible_for_separate_commercial_authorization_review": "review",
+      "sensitivity_positive_but_unverified": "defer",
+      "fails_preliminary_economic_gate": "stop"
+    },
+    "executive_core": {
+      "blocked": "blocked",
+      "no_candidates": "abstain"
+    }
+  },
+  "dispositions": [
+    "investigate",
+    "clarify",
+    "review",
+    "defer",
+    "abstain",
+    "stop",
+    "pivot",
+    "blocked"
+  ],
+  "unknown_source_status": "abstain",
+  "self_authorizing_source_status": "blocked",
+  "preserves_full_source_result": true,
+  "kernel_authority_required": true,
+  "authority_granted": false,
+  "build_authorized": false,
+  "purchase_authorized": false,
+  "payment_authorized": false,
+  "external_actions_authorized": false,
+  "new_spending_authorized": false
+}
