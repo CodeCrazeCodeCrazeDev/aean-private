@@ -21,6 +21,7 @@ import json
 import os
 import secrets
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass, field
 
 from fastapi import FastAPI, Form, Request
@@ -71,6 +72,45 @@ def _hash_passphrase(passphrase: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac(
         "sha256", passphrase.encode(), bytes.fromhex(salt),
         _PBKDF2_ROUNDS).hex()
+
+
+def rotate_console_passphrase(
+        settings: CockpitSettings, new_passphrase: str) -> str | None:
+    """Replace the local operator passphrase and invalidate all sessions.
+
+    The prior console file is copied byte-for-byte to a non-overwriting backup
+    in the same private directory.  The plaintext passphrase is never stored.
+    Returns the backup path, or ``None`` when this is first-time setup.
+    """
+    if len(new_passphrase) < 8:
+        raise ValueError("passphrase must be at least 8 characters")
+
+    os.makedirs(settings.private_dir, exist_ok=True)
+    backup_path = None
+    if os.path.isfile(settings.console_file):
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        base = f"{settings.console_file}.backup-{stamp}"
+        candidate = base
+        suffix = 1
+        while True:
+            try:
+                with open(settings.console_file, "rb") as source, open(
+                        candidate, "xb") as backup:
+                    backup.write(source.read())
+                backup_path = candidate
+                break
+            except FileExistsError:
+                candidate = f"{base}-{suffix}"
+                suffix += 1
+
+    state = _console_state(settings)
+    salt = secrets.token_hex(16)
+    state["passphrase_pbkdf2"] = (
+        f"{salt}${_hash_passphrase(new_passphrase, salt)}")
+    # Rotation must revoke every already-issued signed browser session.
+    state["session_secret"] = secrets.token_hex(32)
+    _save_console_state(settings, state)
+    return backup_path
 
 
 def _serializer(settings: CockpitSettings) -> URLSafeTimedSerializer:

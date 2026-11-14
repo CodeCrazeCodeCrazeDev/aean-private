@@ -54,6 +54,22 @@ you can replay exactly what happened.
 - [ ] approve: positioning, landing copy, email template batch 1
 - [ ] review the 4 draft experiments in `/v/aean-beta/decisions`
 
+### Forgotten cockpit passphrase
+
+The original passphrase cannot be recovered because only its PBKDF2 hash is
+stored. Rotate it from a private terminal instead:
+
+```powershell
+$env:PYTHONPATH='.'
+python -m scripts.reset_cockpit_passphrase
+```
+
+The command prompts twice without echoing the value, requires at least eight
+characters, creates a timestamped backup beside `data/private/console.json`,
+and invalidates all existing browser sessions. It never accepts the
+passphrase as a command-line argument. Keep the backup private; it contains
+the previous password hash and session-signing secret.
+
 ## Rules that don't bend
 
 - Simulated/dry-run records never count as real outcomes — the
