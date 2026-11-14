@@ -62,11 +62,20 @@ def build(args) -> dict:
     from scripts.sleep_cycle import stage_marketplace
     mkt = stage_marketplace(getattr(args, "marketplace",
                                     "data/marketplace"))
+    from ops import venture_lifecycle as vl
+    lifecycle = vl.project_venture(
+        args.ventures_dir, args.venture,
+        kernel_db=(args.db if args.db and os.path.exists(args.db)
+                   else None),
+        marketplace_dir=(args.marketplace
+                         if getattr(args, "marketplace", None)
+                         and os.path.isdir(args.marketplace) else None))
     return {"view": view, "registry": registry, "recs": recs,
             "pending": pending, "spend": spend,
             "op_minutes": op_minutes,
             "contacts": ctx.get("contacts", {}),
-            "marketplace": mkt, "args": args}
+            "marketplace": mkt, "lifecycle": lifecycle,
+            "args": args}
 
 
 def render(data: dict) -> str:
@@ -135,6 +144,18 @@ def render(data: dict) -> str:
                 p["package"] for p in stale))
     else:
         lines.append("- no catalog")
+    lc = data.get("lifecycle")
+    lines += ["", "## Venture lifecycle", ""]
+    if lc:
+        lines.append(f"- position: **{lc['position']}** — "
+                     f"next: {lc['next_step']}")
+        for sid, st in lc["stages"].items():
+            lines.append(f"  - {sid}: {st['coverage']}")
+        if lc.get("contract_errors"):
+            lines.append("  - contract warnings: " +
+                         "; ".join(lc["contract_errors"]))
+    else:
+        lines.append("- projection unavailable")
     lines += ["", "## Recommendations (founder-tick-v1)", ""]
     for c in recs["cards"]:
         lines.append(f"- **[{c['kind']}]** {c['title']} — {c['detail']}")
