@@ -193,9 +193,11 @@ def _evidence_split(view: ledger_read.LedgerView) -> dict:
             "hypothesis_evidence": hypothesis}
 
 
-def _validate_signals(view: ledger_read.LedgerView) -> dict:
+def _validate_signals(view: ledger_read.LedgerView,
+                      registry_specs: list | None = None,
+                      today: str | None = None) -> dict:
     props = view.proposals()
-    return {
+    out = {
         "proposals": len(props),
         "approved_proposals": sum(
             1 for p in props if p.review and p.review.get("approved")),
@@ -204,6 +206,24 @@ def _validate_signals(view: ledger_read.LedgerView) -> dict:
         "outcomes_records": _count_kind(view.events, "outcomes"),
         "mean_abs_error": view.summary()["mean_abs_error"],
     }
+    if registry_specs is not None:
+        import time
+        from ops import metrics as _metrics
+        today = today or time.strftime("%Y-%m-%d", time.gmtime())
+        by_id = {p.event["id"]: p for p in props}
+        out["registry_specs"] = len(registry_specs)
+        overdue = []
+        for spec in registry_specs:
+            pv = by_id.get(spec.get("proposal_id"))
+            if pv is None or pv.result is not None:
+                continue
+            comp = _metrics.compute(view.events, spec)
+            if _metrics.due(spec, comp, today):
+                overdue.append(spec.get("id"))
+        # predictions past their declared horizon without a paired
+        # outcome — the honest flag for the validate exit gate
+        out["overdue_metrics"] = overdue
+    return out
 
 
 def _manage_signals(view: ledger_read.LedgerView) -> dict:
@@ -300,6 +320,7 @@ def _operate_coverage(counts: dict | None,
 def project(view: ledger_read.LedgerView, *,
             kernel_counts: dict | None = None,
             marketplace: dict | None = None,
+            registry_specs: list | None = None,
             contract: Mapping[str, Any] | None = None,
             contract_errors: list | None = None) -> dict:
     """Project one loaded ledger onto the five lifecycle stages."""
@@ -325,7 +346,7 @@ def project(view: ledger_read.LedgerView, *,
                         view.events, "artifact_review"),
                 }
             elif sid == "validate":
-                signals = _validate_signals(view)
+                signals = _validate_signals(view, registry_specs)
             else:
                 signals = _manage_signals(view)
                 if kernel_counts:
@@ -385,6 +406,12 @@ def project(view: ledger_read.LedgerView, *,
     }
 
 
+def _registry_specs(ventures_dir: str, venture_id: str) -> list | None:
+    from ops.metrics import load_registry
+    path = Path(ventures_dir) / f"{venture_id}-metrics.json"
+    return load_registry(str(path)) if path.exists() else None
+
+
 def project_venture(ventures_dir: str, venture_id: str, *,
                     kernel_db: str | None = None,
                     marketplace_dir: str | None = None,
@@ -395,7 +422,9 @@ def project_venture(ventures_dir: str, venture_id: str, *,
               if kernel_db else None)
     mkt = (marketplace_counts(marketplace_dir, venture_id)
            if marketplace_dir else None)
+    specs = _registry_specs(ventures_dir, venture_id)
     return project(view, kernel_counts=counts, marketplace=mkt,
+                   registry_specs=specs,
                    contract=meta, contract_errors=errors)
 
 
@@ -413,6 +442,7 @@ def summarize(ventures_dir: str, *,
         mkt = (marketplace_counts(marketplace_dir, vid)
                if marketplace_dir else None)
         doc = project(view, kernel_counts=counts, marketplace=mkt,
+                      registry_specs=_registry_specs(ventures_dir, vid),
                       contract=meta, contract_errors=errors)
         rows.append({
             "venture_id": vid,

@@ -121,6 +121,31 @@ def test_outcome_order_tables_count_toward_operate(tmp_path):
     assert doc["stages"]["operate"]["coverage"] == "kernel_records_present"
 
 
+def test_overdue_predictions_flagged_in_validate(tmp_path):
+    ws, prop, art = _full_venture(tmp_path)
+    # drafted but never reviewed/resulted proposal
+    ev2 = ws.add_evidence("second claim", "src-1", "2026-11-01",
+                          "2026-11-01", "observed")
+    prop2 = ws.draft_experiment(
+        "hyp2", "metric2", 0.3, 0.0, "stop2", ["alt2"], [ev2["id"]],
+        what_would_change="y", failure_modes=["f2"],
+        permissions_needed=["manual_operator_execution"])
+    (tmp_path / "v1-metrics.json").write_text(json.dumps([
+        {"id": "overdue_m", "proposal_id": prop2["id"],
+         "numerator": {"field": "x", "value": "y"},
+         "denominator": {"field": "a", "value": "b"},
+         "min_n": 5, "stop_after": "2000-01-01"},
+        {"id": "closed_m", "proposal_id": prop["id"],
+         "numerator": {"field": "x", "value": "y"},
+         "denominator": {"field": "a", "value": "b"},
+         "min_n": 5, "stop_after": "2000-01-01"},
+    ]), encoding="utf-8")
+    doc = vl.project_venture(str(tmp_path), "v1")
+    sig = doc["stages"]["validate"]["signals"]
+    assert sig["registry_specs"] == 2
+    assert sig["overdue_metrics"] == ["overdue_m"]  # closed one is paired
+
+
 def test_kernel_oversight_records_evidence_manage(tmp_path):
     ws, prop, art = _full_venture(tmp_path)
     db = tmp_path / "k.sqlite"
