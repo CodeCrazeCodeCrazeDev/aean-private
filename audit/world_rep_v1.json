@@ -1,0 +1,51 @@
+{
+  "protocol_id": "world-rep-v1",
+  "as_of": "2026-11-14",
+  "purpose": "Directive-2 selection experiment: prove whether a proposed economic world representation improves decisions on a small controlled task, and select the simplest sufficient complexity on experimental evidence — never on architecture preference.",
+  "task": {
+    "environment": "env/economy.py EconomyEnv — company-level synthetic economy (cash/product/team/reputation stocks; revenue/burn/churn flows; Markov macro regime 0/1/2; competitor share; valuation)",
+    "horizon_months": 24,
+    "decision_at_each_month": "one fixed action from {PRICE(0), RAISE(5), PIVOT(8), WAIT(10)} with canonical params",
+    "why_this_task": "regime shifts are the known hard case for AEAN's decision system; a representation that cannot retain or structure history cannot detect a shift — the task directly measures what representation adds to a FIXED policy"
+  },
+  "fixed_policy": {
+    "rule": "cash<3*burn -> RAISE[0.3,0.1]; shift-response per variant; else WAIT",
+    "shift_thresholds": {"weak": 0.34, "strong": 0.67},
+    "identical_across_representation_arms": true,
+    "policy_variants": {
+      "pivot": {"role": "primary preregistered", "response": "strong -> PIVOT(8); weak -> PRICE(0)[0.4]", "result_file": "data/world_rep_v1_result_pivot.json"},
+      "price": {"role": "predeclared ablation B — separates 'detection useless' from 'reaction costly' (PIVOT halves quality/reputation; PRICE is cheap/reversible)", "response": "strong -> PRICE(0)[0.4]; weak -> PRICE(0)[0.4]", "result_file": "data/world_rep_v1_result_price.json"}
+    }
+  },
+  "arms": [
+    {"id": "relational_snapshot", "kind": "representation", "retention": "current row only; no history", "detector": "none — shift unobservable by construction"},
+    {"id": "event_log", "kind": "representation", "retention": "last-12 sanitized records", "detector": "recent-3 vs prior-3 revenue mean ratio"},
+    {"id": "temporal_graph", "kind": "representation", "retention": "last-12 entity-relation edges (revenue/share/cash/reward/per-segment demand)", "detector": "max normalized edge-delta across relations"},
+    {"id": "statistical_state", "kind": "representation", "retention": "EWMA-filtered features", "detector": "one-step-ahead residual z on revenue+burn"},
+    {"id": "latent_wm", "kind": "representation", "status": "deferred_not_run", "reason": "model inference arm deferred; never fakes a score"},
+    {"id": "oracle", "kind": "reference", "note": "sees true regime change one month after occurrence — fastest possible honest response; upper reference, NOT a competitor"},
+    {"id": "always_wait", "kind": "baseline"},
+    {"id": "random", "kind": "baseline", "note": "seeded"}
+  ],
+  "metrics": ["mean_utility (cumulative env reward)", "median_utility", "death_rate", "true_shifts", "shifts_detected", "mean_detection_latency_months", "false_positive_detections", "mean_feature_cost_ms_per_episode"],
+  "seeds": [11, 23, 37, 41, 53, 67, 71, 89],
+  "episodes_per_seed": 3,
+  "predeclared_hypotheses": [
+    "H1: history-retaining representations (event_log/temporal_graph/statistical_state) detect regime shifts; relational_snapshot cannot (latency=None by construction)",
+    "H2: history-retaining arms outperform relational_snapshot on utility in shift-heavy episodes",
+    "H3: temporal_graph detects at least as early as event_log at >= cost",
+    "H4: statistical_state achieves near-best utility at lower feature cost than temporal_graph"
+  ],
+  "selection_rule": "simplest representation within 5% of best mean utility wins; order snapshot < statistical < event_log < temporal_graph",
+  "sanitization": "adapters receive only public state scalars + sanitized history {cash,revenue,burn,customers,share,reward,action}; privileged fields (true regime, spec axes, hidden params) used ONLY for oracle + scoring",
+  "result": "data/world_rep_v1_result_{pivot,price}.json (one file per policy variant)",
+  "implementation": "ops/world_representation.py + scripts/world_rep_task.py",
+  "authority": {
+    "external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "scale_authorized": false,
+    "simulation_counts_as_real_outcome": false,
+    "architecture_claim_from_sim_alone": false
+  },
+  "honesty_note": "all results are synthetic-simulated; the experiment selects representation complexity for AEAN's economic state model, nothing more. No claim of real-world decision quality."
+}
