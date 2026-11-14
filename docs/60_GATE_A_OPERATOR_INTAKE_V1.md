@@ -21,8 +21,8 @@ Start AEAN's authenticated localhost cockpit:
 python scripts/serve_cockpit.py
 ```
 
-After signing in, open `/gate-a/intake` or choose **Gate-A intake** in the
-navigation. The page:
+After signing in, open `http://127.0.0.1:8765/gate-a/intake` or choose
+**Gate-A intake** in the navigation. The page:
 
 - renders all 46 fields with suitable text, number, yes/no and list controls;
 - keeps answers in browser memory only;

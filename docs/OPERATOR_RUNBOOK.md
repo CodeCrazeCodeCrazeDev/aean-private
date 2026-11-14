@@ -11,7 +11,7 @@
    — `email_send --all --sender <you>` (one item per contact),
    `page_deploy --site-id <id>` (after build_landing), `mail_poll`,
    `forms_pull` (grants). Already queued: mail_poll=#1, forms_pull=#2.
-4. Cockpit (`python scripts/serve_cockpit.py`, 127.0.0.1:8787):
+4. Cockpit (`python scripts/serve_cockpit.py`, 127.0.0.1:8765):
    decide pending items in `/approvals`. Nothing executes from the
    page — deciding is deliberate; executing is a separate step.
    Use `/gate-a/intake` to complete and locally export the 46 Gate-A

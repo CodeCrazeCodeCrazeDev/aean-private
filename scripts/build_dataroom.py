@@ -292,7 +292,7 @@ def render(repo: str) -> dict[str, str]:
         "",
         "```",
         "python scripts/demo_rehearse.py --dir data/demo",
-        "python scripts/serve_cockpit.py   # then 127.0.0.1:8787",
+        "python scripts/serve_cockpit.py   # then 127.0.0.1:8765",
         "```",
         "",
         "Walkthrough: ledger chain verification → decision card "

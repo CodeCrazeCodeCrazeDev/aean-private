@@ -14,12 +14,15 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 8765
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--host", default="127.0.0.1",
+    ap.add_argument("--host", default=DEFAULT_HOST,
                     help="bind address — keep this 127.0.0.1")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--ventures", default="data/ventures")
     ap.add_argument("--private", default="data/private")
     a = ap.parse_args()

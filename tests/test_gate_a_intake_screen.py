@@ -91,3 +91,16 @@ def test_client_code_has_local_import_export_but_no_network_or_storage():
                      "processors_or_external_services",
                      "processorsConfirmedNone"):
         assert required in script
+
+
+def test_cockpit_default_port_is_documented_consistently():
+    from scripts.serve_cockpit import DEFAULT_HOST, DEFAULT_PORT
+    assert DEFAULT_HOST == "127.0.0.1"
+    assert DEFAULT_PORT == 8765
+    for relative in ("docs/OPERATOR_RUNBOOK.md",
+                     "docs/dataroom/demo-script.md",
+                     "docs/60_GATE_A_OPERATOR_INTAKE_V1.md",
+                     "scripts/build_dataroom.py"):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "8787" not in text
+        assert "8765" in text
