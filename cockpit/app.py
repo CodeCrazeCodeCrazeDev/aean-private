@@ -188,7 +188,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         if not isinstance(sess, dict):
             return sess
         doc = vl.summarize(settings.ventures_dir,
-                           kernel_db=settings.kernel_db)
+                           kernel_db=settings.kernel_db,
+                           marketplace_dir=settings.marketplace_dir)
         return templates.TemplateResponse(request, "lifecycle.html", ctx(
             request, doc=doc))
 
@@ -288,7 +289,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         if view is None or view.venture is None:
             return HTMLResponse("unknown venture", status_code=404)
         doc = vl.project_venture(settings.ventures_dir, vid,
-                                 kernel_db=settings.kernel_db)
+                                 kernel_db=settings.kernel_db,
+                                 marketplace_dir=settings.marketplace_dir)
         return templates.TemplateResponse(
             request, "venture_lifecycle.html", ctx(
                 request, vid=vid, doc=doc,

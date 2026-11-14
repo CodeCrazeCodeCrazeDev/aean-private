@@ -92,7 +92,7 @@ def test_kernel_counts_drive_operate_coverage(tmp_path):
     doc = vl.project_venture(str(tmp_path), "v1", kernel_db=str(db))
     op.db.close()
     assert doc["stages"]["operate"]["coverage"] == "kernel_records_present"
-    counts = doc["stages"]["operate"]["signals"]
+    counts = doc["stages"]["operate"]["signals"]["kernel"]
     assert counts["kernel_venture_id"] == vid and counts["tasks"] == 1
 
 
@@ -116,6 +116,49 @@ def test_missing_kernel_venture_and_broken_chain(tmp_path):
     doc = vl.project_venture(str(tmp_path), "v1")
     assert doc["chain_ok"] is False
     assert doc["position"]  # still projects
+
+
+def test_marketplace_counts_and_operate_coverage(tmp_path):
+    ws, prop, art = _full_venture(tmp_path)
+    mkt = tmp_path / "mkt"
+    mkt.mkdir()
+    (mkt / "work_orders.json").write_text(json.dumps({
+        "contract": "work-order-v1",
+        "orders": {"wo-1": {"state": "quoted", "venture_id": "v1"},
+                   "wo-2": {"state": "quoted", "venture_id": "other"}},
+        "idempotency": {}}), encoding="utf-8")
+    (mkt / "packages.json").write_text(json.dumps({
+        "contract": "package-registry-v1",
+        "catalog": {"pkg-1": {"versions": {}}}}), encoding="utf-8")
+    counts = vl.marketplace_counts(str(mkt), "v1")
+    assert counts["total_records"] == 3
+    assert counts["venture_linked"] == 1
+    assert counts["files"]["work_orders.json"]["matched_by"] == "contract"
+
+    doc = vl.project_venture(str(tmp_path), "v1",
+                             marketplace_dir=str(mkt))
+    op = doc["stages"]["operate"]
+    assert op["coverage"] == "marketplace_records_present"
+    assert op["signals"]["marketplace"]["venture_linked"] == 1
+    assert doc["position"] == "operate"
+
+    # no venture-linked records -> coverage stays honest
+    doc2 = vl.project_venture(str(tmp_path), "v2-missing",
+                              marketplace_dir=str(mkt))
+    # v2-missing has no ledger -> empty view, operate still mkt-linked? no:
+    # venture_id 'v2-missing' matches nothing
+    assert doc2["stages"]["operate"]["coverage"] in (
+        "no_kernel_view", "venture_not_in_kernel")
+
+
+def test_marketplace_unknown_contract_fails_closed(tmp_path):
+    mkt = tmp_path / "mkt"
+    mkt.mkdir()
+    (mkt / "mystery.json").write_text(json.dumps({
+        "contract": "unknown-v9", "stuff": {"a": 1}}), encoding="utf-8")
+    counts = vl.marketplace_counts(str(mkt), "v1")
+    assert counts["files"]["mystery.json"]["records"] is None
+    assert counts["files"]["mystery.json"]["matched_by"] is None
 
 
 def test_summarize_lists_all_ventures(tmp_path):

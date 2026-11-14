@@ -84,6 +84,80 @@ def _count_kind(events: list[dict], kind: str) -> int:
     return sum(1 for e in events if e.get("kind") == kind)
 
 
+# Marketplace JSON catalog envelopes -> record collection key.
+# contract id is authoritative; filename stem is the fallback, and the
+# match method is reported so a guess is never silent.
+MARKETPLACE_CONTRACTS = {
+    "work-order-v1": "orders",
+    "quote-v1": "quotes",
+    "dispute-v1": "disputes",
+    "settlement-v1": "records",
+    "package-registry-v1": "catalog",
+}
+MARKETPLACE_FILES = {
+    "work_orders": "orders", "work-orders": "orders",
+    "quotes": "quotes", "disputes": "disputes",
+    "settlement": "records", "settlements": "records",
+    "packages": "catalog",
+}
+
+
+def marketplace_counts(marketplace_dir: str,
+                       venture_id: str | None = None) -> dict:
+    """Read-only counts over marketplace JSON catalogs.
+
+    Returns per-file {contract, collection, records, venture_linked,
+    matched_by} plus totals. ``venture_linked`` counts records whose
+    ``venture_id`` field equals the venture slug — catalog-level facts,
+    never proof of execution or revenue.
+    """
+    out: dict[str, Any] = {"dir": marketplace_dir, "files": {},
+                           "total_records": 0, "venture_linked": 0}
+    root = Path(marketplace_dir)
+    if not root.is_dir():
+        out["error"] = "marketplace dir does not exist"
+        return out
+    for path in sorted(root.rglob("*.json")):
+        rel = str(path.relative_to(root))
+        entry: dict[str, Any] = {"records": None}
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            entry["error"] = f"unreadable: {exc}"
+            out["files"][rel] = entry
+            continue
+        if not isinstance(doc, dict):
+            entry["error"] = "top level is not an object"
+            out["files"][rel] = entry
+            continue
+        contract = doc.get("contract")
+        collection = MARKETPLACE_CONTRACTS.get(contract)
+        matched_by = "contract" if collection else None
+        if collection is None:
+            collection = MARKETPLACE_FILES.get(path.stem.lower())
+            matched_by = "filename" if collection else None
+        entry["contract"] = contract
+        entry["matched_by"] = matched_by
+        if collection is None or not isinstance(doc.get(collection), dict):
+            entry["note"] = "no mapped record collection"
+            out["files"][rel] = entry
+            continue
+        records = doc[collection]
+        entry["collection"] = collection
+        entry["records"] = len(records)
+        linked = 0
+        if venture_id:
+            for rec in records.values():
+                if isinstance(rec, dict) and \
+                        str(rec.get("venture_id")) == venture_id:
+                    linked += 1
+        entry["venture_linked"] = linked if venture_id else None
+        out["total_records"] += len(records)
+        out["venture_linked"] += linked
+        out["files"][rel] = entry
+    return out
+
+
 def _evidence_split(view: ledger_read.LedgerView) -> dict:
     sourced = hypothesis = 0
     for e in view.evidence():
@@ -158,23 +232,38 @@ def kernel_operate_counts(db_path: str, venture_name: str) -> dict:
     return out
 
 
-def _operate_coverage(counts: dict | None) -> tuple[str, dict]:
+def _operate_coverage(counts: dict | None,
+                      marketplace: dict | None = None) -> tuple[str, dict]:
+    signals: dict[str, Any] = {}
+    if marketplace is not None:
+        signals["marketplace"] = marketplace
+    mkt_linked = (marketplace or {}).get("venture_linked") or 0
     if counts is None:
-        return "no_kernel_view", {}
+        if mkt_linked:
+            return "marketplace_records_present", signals
+        return "no_kernel_view", signals
     if counts.get("error"):
-        return "no_kernel_view", {"error": counts["error"]}
+        signals["kernel"] = {"error": counts["error"]}
+        if mkt_linked:
+            return "marketplace_records_present", signals
+        return "no_kernel_view", signals
     if counts.get("kernel_venture_id") is None:
-        return "venture_not_in_kernel", counts
+        signals["kernel"] = counts
+        if mkt_linked:
+            return "marketplace_records_present", signals
+        return "venture_not_in_kernel", signals
     totals = [counts.get(k) for k in
               ("tasks", "tool_receipts", "pending_items")]
     totals = [t for t in totals if isinstance(t, int)]
-    if any(t > 0 for t in totals):
-        return "kernel_records_present", counts
-    return "no_operate_records", counts
+    signals["kernel"] = counts
+    if any(t > 0 for t in totals) or mkt_linked:
+        return "kernel_records_present", signals
+    return "no_operate_records", signals
 
 
 def project(view: ledger_read.LedgerView, *,
             kernel_counts: dict | None = None,
+            marketplace: dict | None = None,
             contract: Mapping[str, Any] | None = None,
             contract_errors: list | None = None) -> dict:
     """Project one loaded ledger onto the five lifecycle stages."""
@@ -184,7 +273,8 @@ def project(view: ledger_read.LedgerView, *,
     for sid in STAGES:
         meta = contract.get(sid) or {}
         if sid == "operate":
-            coverage, signals = _operate_coverage(kernel_counts)
+            coverage, signals = _operate_coverage(kernel_counts,
+                                                  marketplace)
         else:
             kinds = STAGE_KINDS[sid]
             records = [e for e in view.events
@@ -213,7 +303,8 @@ def project(view: ledger_read.LedgerView, *,
 
     present = {sid for sid in STAGES
                if stages[sid]["coverage"] in
-               ("records_present", "kernel_records_present")}
+               ("records_present", "kernel_records_present",
+                "marketplace_records_present")}
     position = (STAGES[max(i for i, s in enumerate(STAGES)
                           if s in present)] if present else None)
     skipped = [s for s in STAGES[:STAGES.index(position)]
@@ -240,17 +331,21 @@ def project(view: ledger_read.LedgerView, *,
 
 def project_venture(ventures_dir: str, venture_id: str, *,
                     kernel_db: str | None = None,
+                    marketplace_dir: str | None = None,
                     contract_path: str | Path | None = None) -> dict:
     view = ledger_read.load_venture(ventures_dir, venture_id)
     meta, errors = _load_contract(contract_path)
     counts = (kernel_operate_counts(kernel_db, venture_id)
               if kernel_db else None)
-    return project(view, kernel_counts=counts, contract=meta,
-                   contract_errors=errors)
+    mkt = (marketplace_counts(marketplace_dir, venture_id)
+           if marketplace_dir else None)
+    return project(view, kernel_counts=counts, marketplace=mkt,
+                   contract=meta, contract_errors=errors)
 
 
 def summarize(ventures_dir: str, *,
               kernel_db: str | None = None,
+              marketplace_dir: str | None = None,
               contract_path: str | Path | None = None) -> dict:
     """All ledgers in a ventures dir -> one row per venture."""
     meta, errors = _load_contract(contract_path)
@@ -259,8 +354,10 @@ def summarize(ventures_dir: str, *,
         view = ledger_read.load_venture(ventures_dir, vid)
         counts = (kernel_operate_counts(kernel_db, vid)
                   if kernel_db else None)
-        doc = project(view, kernel_counts=counts, contract=meta,
-                      contract_errors=errors)
+        mkt = (marketplace_counts(marketplace_dir, vid)
+               if marketplace_dir else None)
+        doc = project(view, kernel_counts=counts, marketplace=mkt,
+                      contract=meta, contract_errors=errors)
         rows.append({
             "venture_id": vid,
             "business_type": doc["business_type"],

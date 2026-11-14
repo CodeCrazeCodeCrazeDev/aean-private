@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     parser.add_argument("--venture", default=None)
     parser.add_argument("--ventures-dir", default=DEFAULT_VENTURES)
     parser.add_argument("--kernel-db", default=None)
+    parser.add_argument("--marketplace-dir", default=None)
     parser.add_argument("--contract", default=None)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -37,9 +38,11 @@ def main(argv=None) -> int:
             parser.error("show requires --venture")
         doc = vl.project_venture(args.ventures_dir, args.venture,
                                  kernel_db=args.kernel_db,
+                                 marketplace_dir=args.marketplace_dir,
                                  contract_path=args.contract)
     else:
         doc = vl.summarize(args.ventures_dir, kernel_db=args.kernel_db,
+                           marketplace_dir=args.marketplace_dir,
                            contract_path=args.contract)
 
     if args.json:
