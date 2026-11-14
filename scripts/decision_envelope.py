@@ -29,6 +29,10 @@ def validate_contract(data: Mapping[str, Any]) -> dict[str, Any]:
         errors.append("unknown source statuses must abstain")
     if data.get("self_authorizing_source_status") != "blocked":
         errors.append("self-authorizing source outputs must block")
+    if data.get("integrated_consumers") != ["ops/executive.py"]:
+        errors.append("Executive Core integration is missing")
+    if data.get("executive_output_field") != "decision_envelope":
+        errors.append("Executive Core output field changed")
     if data.get("preserves_full_source_result") is not True:
         errors.append("full source result must be preserved")
     if data.get("kernel_authority_required") is not True:

@@ -320,6 +320,16 @@ class ExecutiveCore:
                            "or its assumptions need review")}
 
     # ---------------- the master loop ----------------
+    @staticmethod
+    def _finalize_decision(out: dict) -> dict:
+        """Attach the common fail-closed envelope to every exit path."""
+        if "decision_envelope" not in out:
+            from .decision_envelope import normalize_decision
+            out["decision_envelope"] = normalize_decision(
+                "executive_core", out)
+        out["action_authorized"] = False
+        return out
+
     def tick(self, state: dict) -> dict:
         """One cognition cycle: perceive -> ground -> hypothesize ->
         search -> adversarial -> verify -> decide -> progressive
@@ -343,11 +353,33 @@ class ExecutiveCore:
         if not cc["allowed"]:
             out["verdict"] = "blocked"
             out["reason"] = "hard constraint violation"
-            return out
+            return self._finalize_decision(out)
 
         # 3. adversarial pass before decide — never after
         adv = self.adversarial_review(state.get("plan", {}))
         out["stages"].append({"stage": "adversarial", **adv})
+
+        # Existing domain engines retain their own logic and complete output.
+        # The Executive only normalizes that output for orchestration; it does
+        # not certify evidence or turn a recommendation into authority.
+        if "source_decision" in state:
+            source = state["source_decision"]
+            if not isinstance(source, dict):
+                raise ValueError("source_decision must be an object")
+            kind, result = source.get("kind"), source.get("result")
+            if not isinstance(result, dict):
+                raise ValueError("source_decision.result must be an object")
+            from .decision_envelope import normalize_decision
+            envelope = normalize_decision(
+                kind, result, evidence_refs=source.get("evidence_refs"))
+            out["stages"].append({
+                "stage": "decision_envelope",
+                "source_kind": kind,
+                "disposition": envelope["disposition"],
+            })
+            out["decision_envelope"] = envelope
+            out["verdict"] = envelope["disposition"]
+            return self._finalize_decision(out)
 
         # 4. compute budget by stakes
         if 'commercial_case_id' in state:
@@ -358,7 +390,7 @@ class ExecutiveCore:
             out['stages'].append({'stage':'commercial','report':report})
             out['verdict'] = report['next_decision']
             out['action_authorized'] = False
-            return out
+            return self._finalize_decision(out)
 
         cb = self.compute_budget(state.get("task", {}))
         out["stages"].append({"stage": "compute", **cb})
@@ -371,4 +403,4 @@ class ExecutiveCore:
             out["verdict"] = choice["action"]
         else:
             out["verdict"] = "no_candidates"
-        return out
+        return self._finalize_decision(out)

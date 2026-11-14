@@ -104,6 +104,12 @@ def test_contract_drift_and_authority_claim_fail():
     assert any("external_actions_authorized" in error
                for error in result["errors"])
 
+    data = current()
+    data["integrated_consumers"] = []
+    result = contract.validate_contract(data)
+    assert result["valid"] is False
+    assert any("integration is missing" in error for error in result["errors"])
+
 
 def test_invalid_source_kind_fails_explicitly():
     with pytest.raises(ValueError, match="unsupported"):

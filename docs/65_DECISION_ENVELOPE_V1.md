@@ -30,6 +30,15 @@ This is a vocabulary and integrity bridge. It does not decide whether source
 evidence is true, certify forecast quality, approve an experiment, or execute
 an action. The independent kernel remains required.
 
+## Executive Core integration
+
+Every normal `ExecutiveCore.tick()` exit now carries a `decision_envelope` and
+`action_authorized: false`. A `source_decision` input can route an existing
+business-gate, software-selection or economic-model result through the same
+normalizer. The full source output remains embedded and hashed. The route does
+not call a tool, create an approval, or bypass the kernel. Unknown domain
+statuses abstain, while attempted self-authorization returns `blocked`.
+
 ## Verify
 
 ```powershell

@@ -44,6 +44,10 @@
   ],
   "unknown_source_status": "abstain",
   "self_authorizing_source_status": "blocked",
+  "integrated_consumers": [
+    "ops/executive.py"
+  ],
+  "executive_output_field": "decision_envelope",
   "preserves_full_source_result": true,
   "kernel_authority_required": true,
   "authority_granted": false,
