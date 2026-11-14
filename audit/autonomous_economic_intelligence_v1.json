@@ -1,0 +1,397 @@
+{
+  "protocol_id": "autonomous-economic-intelligence-v1",
+  "as_of": "2026-11-14",
+  "system_name": "Autonomous Economic Intelligence",
+  "system_definition": "AEAN's target identity: a general-purpose, evidence-first entrepreneurial intelligence system that runs the full economic-venture lifecycle - discover, create, validate, operate and manage ventures - under operator-governed authority. 'Autonomous' describes bounded, reversible, receipted action classes inside a per-action-class autonomy ladder, never self-granted authority.",
+  "claim_boundary": "This contract specifies the target system and binds it to the code that exists today. It is not evidence that AEAN is a general-purpose entrepreneur, that any real venture has completed the lifecycle with measured outcomes, or that the universal software marketplace is operating. Every real-world qualification field remains unmeasured.",
+  "external_actions_authorized": false,
+  "new_spending_cap": "0",
+  "customer_facing_autonomy_ceiling": 1,
+  "venture_scope": "any_economic_venture",
+  "venture_lifecycle": [
+    {
+      "id": "discover",
+      "name": "Discover",
+      "responsibility": "Find and evidence economic opportunities: dated public sources, customer problems, competitor and market maps, opportunity scoring with explicit uncertainty and counterevidence.",
+      "required_functions": [
+        "bounded source acquisition with retrieval timestamps and verbatim-quote evidence",
+        "problem and pain recording that never converts reported pain into verified demand",
+        "competitor and market mapping with dated identifiable sources",
+        "opportunity scoring that keeps score and confidence separate",
+        "competing explanations and counterevidence before any proposal"
+      ],
+      "existing_implementations": [
+        "ops/discovery.py",
+        "ops/web_research.py",
+        "ops/public_web.py",
+        "scripts/research_web.py",
+        "ops/entrepreneur.py",
+        "aean/memory.py",
+        "scripts/market_opportunity.py",
+        "audit/market_opportunity_v1.json",
+        "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md"
+      ],
+      "system_of_record": [
+        "venture evidence records with basis, source_id, observed_at and known_at",
+        "dated research snapshots under the bounded retrieval store",
+        "market-opportunity audit artifact"
+      ],
+      "entry_gate": "an operator-approved venture workspace or bounded research question",
+      "exit_gate": "an evidence-backed opportunity brief whose every load-bearing claim carries a dated identifiable source and explicit unknowns, checked by a human",
+      "known_limits": [
+        "no real consenting customer interviews at scale",
+        "market-gap hypotheses remain unverified against customers",
+        "opportunity scores are uncalibrated against realized outcomes"
+      ],
+      "implementation_status": "qualified_for_bounded_mechanics",
+      "real_world_evidence": "unmeasured"
+    },
+    {
+      "id": "create",
+      "name": "Create",
+      "responsibility": "Convert a validated opportunity into a venture, offer or Outcome Package: hypotheses, business model, pricing, package contract and claim dependencies.",
+      "required_functions": [
+        "venture workspace with hash-chained proposals, reviews, artifacts and results",
+        "offer and business-model drafting with explicit assumptions",
+        "Outcome Package contract with eligibility gates and immutable versions",
+        "claim dependency graph that invalidates stale dependents",
+        "pricing and unit-economics stress evaluation"
+      ],
+      "existing_implementations": [
+        "aean/memory.py",
+        "ops/outcome_package.py",
+        "ops/package_registry.py",
+        "ops/claim_graph.py",
+        "ops/work_orders.py",
+        "ops/quotes.py",
+        "ops/commercial.py",
+        "ops/business_gates.py",
+        "ops/economic_model.py",
+        "scripts/venture_cycle.py",
+        "audit/business_strategy_v1.json",
+        "docs/54_BUSINESS_STRATEGY_V1.md"
+      ],
+      "system_of_record": [
+        "venture JSONL ledger (hash-chained)",
+        "kernel SQLite store for packages, quotes and work orders",
+        "marketplace JSON catalogs under data/marketplace"
+      ],
+      "entry_gate": "a discover-stage brief that survived operator review",
+      "exit_gate": "a versioned artifact - venture record, offer or package - carrying a preregistered success metric, budget cap, stop rule and operator sign-off",
+      "known_limits": [
+        "no real offer has received a customer response",
+        "all listed packages are synthetic fixtures",
+        "market-tested pricing does not exist"
+      ],
+      "implementation_status": "qualified_for_bounded_mechanics",
+      "real_world_evidence": "unmeasured"
+    },
+    {
+      "id": "validate",
+      "name": "Validate",
+      "responsibility": "Test the venture's core assumptions with preregistered, bounded, reversible experiments and pair every prediction with a matured observed outcome.",
+      "required_functions": [
+        "experiment design requiring baseline, metric, budget and stop rule",
+        "preregistered predictions recorded before outcomes",
+        "consent-gated customer research with no invented quotes or claimed conversations",
+        "metric close through guarded record_result paths",
+        "prediction-to-outcome pairing with reopen on miss or harm"
+      ],
+      "existing_implementations": [
+        "ops/field_trial.py",
+        "ops/customer.py",
+        "scripts/customer_interview.py",
+        "ops/metrics.py",
+        "scripts/venture_metric_close.py",
+        "scripts/outcome_loop.py",
+        "ops/software_selection.py",
+        "scripts/software_selection.py",
+        "eval/tier3.py",
+        "scripts/venture_cycle.py"
+      ],
+      "system_of_record": [
+        "venture result and outcomes events",
+        "Tier-3 DecisionLedger at exact forward horizons",
+        "software-selection frozen evaluation receipts"
+      ],
+      "entry_gate": "a create-stage artifact with preregistered prediction and stop rule",
+      "exit_gate": "at least one preregistered prediction paired with a real observed outcome at its declared horizon, or a documented falsification, stop or pivot",
+      "known_limits": [
+        "zero real venture outcomes at scale; one weak-tier loop exists (reply-time)",
+        "the Gate-A consented pilot has not run",
+        "no matured 6/12/24-month Tier-3 decisions"
+      ],
+      "implementation_status": "qualified_for_bounded_mechanics",
+      "real_world_evidence": "unmeasured"
+    },
+    {
+      "id": "operate",
+      "name": "Operate",
+      "responsibility": "Execute the venture's authorized workflows: tasks, budgets, approvals, bounded providers, delivery, support and finance records - every side effect receipted.",
+      "required_functions": [
+        "independent kernel enforcing ownership, permission, budget, idempotency and cancellation",
+        "operator approval queue binding each external action to a payload hash",
+        "scoped provider adapters that default to dry-run",
+        "metric monitoring, founder tick and sleep-cycle reporting",
+        "support, dispute, refund-candidate and settlement-candidate records"
+      ],
+      "existing_implementations": [
+        "ops/kernel.py",
+        "ops/approvals.py",
+        "ops/authorization.py",
+        "ops/providers/email_smtp.py",
+        "ops/providers/mailbox_imap.py",
+        "ops/providers/netlify_api.py",
+        "ops/inbound.py",
+        "ops/waitlist.py",
+        "ops/outcome_orders.py",
+        "ops/manual_outcome.py",
+        "ops/founder_tick.py",
+        "scripts/sleep_cycle.py",
+        "ops/metrics.py",
+        "cockpit/app.py"
+      ],
+      "system_of_record": [
+        "kernel SQLite store (hash-chained events, tasks, receipts)",
+        "provider receipts and approval records",
+        "venture metric registry outputs"
+      ],
+      "entry_gate": "a validate-stage result plus per-action-class operator authorization",
+      "exit_gate": "one approved real-world action class executed end-to-end with receipts reconciled to observed outcomes; today no external action class is authorized beyond dry-run",
+      "known_limits": [
+        "all external actions remain unauthorized; providers are dry-run by default",
+        "single-operator prototype; no production deployment or multi-tenancy",
+        "no live payment, refund or settlement rail"
+      ],
+      "implementation_status": "qualified_for_bounded_mechanics",
+      "real_world_evidence": "unmeasured"
+    },
+    {
+      "id": "manage",
+      "name": "Manage",
+      "responsibility": "Adapt strategy from measured outcomes: calibrated beliefs, prediction-error attribution, reopen/pivot/kill proposals, portfolio allocation and program-level governance review.",
+      "required_functions": [
+        "per-field belief summaries with shift hints and staleness flags",
+        "prediction-error typing and priority-weighted retraining",
+        "outcome reopen and falsifier-crossing detection",
+        "sleep-cycle consolidation that never promotes on its own",
+        "strategy, pivot, kill and program-decision review records"
+      ],
+      "existing_implementations": [
+        "belief/summary.py",
+        "belief/forecaster.py",
+        "aean/error_engine.py",
+        "scripts/sleep_cycle.py",
+        "scripts/outcome_loop.py",
+        "ops/entrepreneur.py",
+        "eval/tier3.py",
+        "scripts/eval_track.py",
+        "scripts/canonical_verdict.py",
+        "ops/self_coverage.py",
+        "audit/mandate_roadmap_v1.json",
+        "docs/34_PROGRAM_DECISION_RECORD_V1.md",
+        "docs/36_MANDATE_ROADMAP_V1.md"
+      ],
+      "system_of_record": [
+        "belief summary artifacts per venture",
+        "error-engine typed error log",
+        "program decision record and mandate roadmap audit"
+      ],
+      "entry_gate": "operate-stage receipts and matured outcome records",
+      "exit_gate": "a recorded continue/pivot/stop decision whose preregistered prediction was compared to a matured real outcome and whose revision is replayable",
+      "known_limits": [
+        "real_ability is unmeasured in all 20 qualification domains",
+        "the learned planner remains below the rules baseline on canonical survival",
+        "neural forecasting loses to persistence on 18 of 19 measured fields"
+      ],
+      "implementation_status": "qualified_for_bounded_mechanics",
+      "real_world_evidence": "unmeasured"
+    }
+  ],
+  "first_business": {
+    "name": "universal software marketplace",
+    "definition": "The first real business AEAN operates: a governed catalog of versioned Outcome Packages through which customers purchase specified, evidence-qualified outcomes assembled from software, AI, expert procedures and human delivery. It instantiates the discover->manage lifecycle for one venture type.",
+    "design_documents": [
+      "docs/21_UNIVERSAL_AEAN_DESIGN.md",
+      "docs/42_MARKETPLACE_ARCHITECTURE_V1.md"
+    ],
+    "machine_contracts": [
+      "audit/marketplace_architecture_v1.json"
+    ],
+    "implementation_paths": [
+      "ops/package_registry.py",
+      "ops/package_search.py",
+      "ops/package_reputation.py",
+      "ops/product_taxonomy.py",
+      "ops/claim_graph.py",
+      "ops/work_orders.py",
+      "ops/quotes.py",
+      "ops/disputes.py",
+      "ops/settlement.py",
+      "ops/connectors.py",
+      "ops/onboarding_records.py",
+      "ops/review_queue.py",
+      "ops/marketplace_bridge.py",
+      "ops/outcome_orders.py",
+      "ops/manual_outcome.py",
+      "cockpit/app.py"
+    ],
+    "current_stage": "stage_2_manual_pilot_pending_consent",
+    "stage_1_synthetic_exit_passed": true,
+    "consenting_customer_obtained": false,
+    "real_transactions_recorded": false,
+    "first_real_outcome_accepted": false,
+    "payment_execution_enabled": false,
+    "commerce_authority_granted": false,
+    "blocking_inputs": [
+      "one consenting owner or buyer with a real software-selection problem",
+      "qualified compliance, tax and data-role review",
+      "an operator-approved outreach channel and recruitment method"
+    ]
+  },
+  "authority_model": {
+    "kernel_independent": true,
+    "cognition_proposes_kernel_disposes": true,
+    "ai_cannot_approve_own_work": true,
+    "autonomy_is_per_action_class": true,
+    "external_actions_require_operator_approval": true,
+    "ownership_checked_at_read_and_write": true,
+    "consent_rechecked_at_execution": true,
+    "permission_rechecked_at_execution": true,
+    "budget_reserved_atomically_before_action": true,
+    "side_effects_idempotent_and_receipted": true,
+    "provenance_labels_never_upgraded_without_verification": true,
+    "simulated_results_never_recorded_as_observed": true,
+    "kernel_implementation": "ops/kernel.py",
+    "model_can_grant_permission": false,
+    "self_certified_reputation": false,
+    "learning_can_change_financial_controls": false,
+    "outside_content_can_change_authority": false,
+    "worker_vote_establishes_truth": false,
+    "global_autonomy_switch": false
+  },
+  "evidence_contract": {
+    "kernel_provenance_source": "ops/kernel.py",
+    "provenance_labels": [
+      "observed",
+      "reported_by_source",
+      "inferred",
+      "simulated",
+      "counterfactual",
+      "proxy",
+      "missing"
+    ],
+    "known_at_required": true,
+    "corrections_are_new_claims": true,
+    "history_append_only": true,
+    "evidence_tiers": [
+      {
+        "tier": 0,
+        "name": "implementation",
+        "max_claim": "the code path exists"
+      },
+      {
+        "tier": 1,
+        "name": "frozen_synthetic_qualification",
+        "max_claim": "the workflow follows the declared synthetic contract"
+      },
+      {
+        "tier": 2,
+        "name": "real_shadow_decision",
+        "max_claim": "descriptive accuracy on real evidence; no causal customer-benefit claim"
+      },
+      {
+        "tier": 3,
+        "name": "prospective_bounded_pilot",
+        "max_claim": "one task- and context-specific capability claim after matched human review and mature outcomes"
+      },
+      {
+        "tier": 4,
+        "name": "independent_transfer_replication",
+        "max_claim": "a bounded transfer claim across preregistered unfamiliar contexts; never general human equivalence"
+      }
+    ]
+  },
+  "capability_qualification": {
+    "spec_document": "docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md",
+    "machine_contract": "audit/entrepreneurial_qualification_v1.json",
+    "capability_catalog": "ops/entrepreneur_capabilities.py",
+    "domains_defined": 20,
+    "domains_qualified_for_real_ability": 0,
+    "real_outcomes_in_contract": 0,
+    "completed_human_baseline_domains": 0,
+    "general_entrepreneurial_intelligence_supported": false,
+    "human_equivalence_supported": false,
+    "autonomy_increase_supported": false
+  },
+  "existing_contract_bindings": [
+    {
+      "id": "enterprise-os-v1",
+      "audit": "audit/enterprise_os_v1.json",
+      "document": "docs/41_ENTERPRISE_OS_V1.md"
+    },
+    {
+      "id": "marketplace-architecture-v1",
+      "audit": "audit/marketplace_architecture_v1.json",
+      "document": "docs/42_MARKETPLACE_ARCHITECTURE_V1.md"
+    },
+    {
+      "id": "cognitive-architecture-v1",
+      "audit": "audit/cognitive_architecture_v1.json",
+      "document": "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md"
+    },
+    {
+      "id": "entrepreneurial-qualification-v1",
+      "audit": "audit/entrepreneurial_qualification_v1.json",
+      "document": "docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md"
+    },
+    {
+      "id": "mandate-roadmap-v1",
+      "audit": "audit/mandate_roadmap_v1.json",
+      "document": "docs/36_MANDATE_ROADMAP_V1.md"
+    },
+    {
+      "id": "minimum-viable-implementation-v1",
+      "audit": "audit/minimum_viable_implementation_v1.json",
+      "document": "docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md"
+    },
+    {
+      "id": "business-strategy-v1",
+      "audit": "audit/business_strategy_v1.json",
+      "document": "docs/54_BUSINESS_STRATEGY_V1.md"
+    },
+    {
+      "id": "market-opportunity-v1",
+      "audit": "audit/market_opportunity_v1.json",
+      "document": "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md"
+    },
+    {
+      "id": "ai-research-strategy-v1",
+      "audit": "audit/ai_research_strategy_v1.json",
+      "document": "docs/48_AI_RESEARCH_TRAINING_STRATEGY_V1.md"
+    },
+    {
+      "id": "security-governance-compliance-v1",
+      "audit": "audit/security_governance_compliance_v1.json",
+      "document": "docs/51_SECURITY_GOVERNANCE_COMPLIANCE_V1.md"
+    }
+  ],
+  "integration_gaps": [
+    "venture state is fragmented across kernel SQLite, venture JSONL ledgers and marketplace JSON catalogs; the lifecycle, order and store adapters are read-only joins, not one atomic venture object",
+    "no real venture has completed discover->manage with observed outcomes; lifecycle evidence is synthetic or a single weak-tier loop",
+    "venture types beyond the software-selection and marketplace scope are unexercised",
+    "learned planning remains below the rules baseline on canonical survival and neural forecasting loses to persistence on 18 of 19 measured fields",
+    "production identity, tenant isolation, disaster recovery and double-entry financial reconciliation are unqualified",
+    "real_ability is unmeasured in all 20 entrepreneurial-intelligence domains and no human baseline is complete"
+  ],
+  "current_decision": {
+    "general_purpose_entrepreneurial_intelligence_proven": false,
+    "real_venture_lifecycle_outcomes_proven": false,
+    "marketplace_operating_with_real_transactions": false,
+    "autonomous_external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "production_multitenant_qualified": false,
+    "scale_authorized": false,
+    "first_business_revenue_proven": false
+  }
+}
