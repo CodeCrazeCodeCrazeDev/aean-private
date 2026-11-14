@@ -1,6 +1,6 @@
 {
   "protocol_id": "master-mandate-completion-v1",
-  "as_of": "2026-11-13",
+  "as_of": "2026-11-14",
   "purpose": "Bind every D01-D15 artifact to its current evidence level without equating documentation or synthetic qualification with mandate completion.",
   "mandate_end_state_complete": false,
   "zero_new_spending": true,
@@ -20,7 +20,7 @@
     {"id":"D12","title":"Phased roadmap","artifact_status":"specified","validation_status":"unvalidated","complete":false,"artifacts":["docs/36_MANDATE_ROADMAP_V1.md","audit/mandate_roadmap_v1.json"],"verifier":"mandate-roadmap-v1","missing_proof":["Phase 0 exit criteria","approved resource facts and qualified phase progression"]},
     {"id":"D13","title":"Minimum viable implementation","artifact_status":"bounded_implemented","validation_status":"synthetic_only","complete":false,"artifacts":["docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md","audit/minimum_viable_implementation_v1.json"],"verifier":"minimum-viable-implementation-v1","missing_proof":["Gate-A readiness and one consenting owner","matched human comparison, real and delayed outcomes"]},
     {"id":"D14","title":"Independent adversarial review","artifact_status":"partial","validation_status":"internally_reviewed_only","complete":false,"artifacts":["docs/32_MANDATE_ADVERSARIAL_REVIEW_V1.md","audit/mandate_adversarial_findings_v1.json"],"verifier":"mandate-adversarial-review-v1","missing_proof":["external organizationally independent review","closure of all critical and high findings"]},
-    {"id":"D15","title":"Final research decision record","artifact_status":"partial","validation_status":"unvalidated","complete":false,"artifacts":["docs/34_PROGRAM_DECISION_RECORD_V1.md"],"verifier":null,"missing_proof":["revision after real pilot, qualified compliance work and external review"]}
+    {"id":"D15","title":"Final research decision record","artifact_status":"partial","validation_status":"unvalidated","complete":false,"artifacts":["docs/34_PROGRAM_DECISION_RECORD_V1.md","docs/67_GOAL_DIRECTIVE_COVERAGE_V1.md","audit/goal_directives_v1.json"],"verifier":"goal-directives-v1","missing_proof":["revision after real pilot, qualified compliance work and external review"]}
   ],
   "program_claims": {
     "genuine_entrepreneurial_intelligence_proven": false,

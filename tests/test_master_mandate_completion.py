@@ -20,7 +20,7 @@ def test_current_record_validates_every_deliverable_and_source_contract():
     assert result["valid"], result["errors"]
     assert result["deliverable_count"] == 15
     assert result["complete_deliverable_count"] == 0
-    assert result["source_verifier_count"] == 17
+    assert result["source_verifier_count"] == 18
     assert result["source_verifiers_valid"] is True
     assert result["economic_replay_valid"] is True
     assert result["mandate_end_state_complete"] is False
@@ -91,3 +91,14 @@ def test_d11_cannot_drop_gate_a_source_verifiers():
         assert not result["valid"]
         assert any(f"missing source verifiers: {verifier}" == error
                    for error in result["errors"])
+
+
+def test_d15_cannot_drop_current_goal_directive_verifier():
+    data = current()
+    d15 = next(row for row in data["deliverables"] if row["id"] == "D15")
+    d15["verifier"] = None
+
+    result = validate_completion(data)
+
+    assert not result["valid"]
+    assert "missing source verifiers: goal-directives-v1" in result["errors"]

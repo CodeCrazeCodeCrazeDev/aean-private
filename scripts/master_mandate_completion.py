@@ -19,6 +19,7 @@ from scripts.gate_a_operator_intake import validate_intake as validate_gate_a_in
 from scripts.gate_a_review_inputs import validate_bundle as validate_gate_a_review_inputs
 from scripts.gate_a_status import validate_status as validate_gate_a_status
 from scripts.gate_a_technical_evidence import validate_receipt as validate_gate_a_technical
+from scripts.goal_directives import validate_audit as validate_goal_directives
 from scripts.mandate_adversarial_audit import verify_review
 from scripts.mandate_roadmap import validate_roadmap
 from scripts.market_opportunity import validate_market_opportunity
@@ -53,6 +54,7 @@ VALIDATORS: dict[str, tuple[str, Validator]] = {
     "gate-a-operator-intake-v1": ("templates/gate_a_operator_intake_v1.json", validate_gate_a_intake),
     "gate-a-review-inputs-v1": ("templates/gate_a_review_inputs_v1.json", validate_gate_a_review_inputs),
     "gate-a-status-v1": ("audit/gate_a_status_v1.json", validate_gate_a_status),
+    "goal-directives-v1": ("audit/goal_directives_v1.json", validate_goal_directives),
 }
 
 

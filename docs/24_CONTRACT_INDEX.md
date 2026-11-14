@@ -46,7 +46,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | minimum-viable-implementation-v1 | `docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md` | `audit/minimum_viable_implementation_v1.json` + `scripts/minimum_viable_implementation.py` | `test_minimum_viable_implementation.py` (7); 12 modules, 9 commands, frozen 14-case receipt, real pilot not run |
 | business-strategy-v1 | `docs/54_BUSINESS_STRATEGY_V1.md` | `audit/business_strategy_v1.json` + `scripts/business_strategy.py` | `test_business_strategy.py` (7); 5 candidate segments, 10 monetization models, 0 selected/verified/authorized, zero-spend research only |
 | market-opportunity-v1 | `docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md` | `audit/market_opportunity_v1.json` + `scripts/market_opportunity.py` | `test_market_opportunity.py` (7); 13 current source records, 7 market systems, 5 rejected broad claims, 0 verified gaps/segments/outcomes |
-| master-mandate-completion-v1 | `docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md` | `audit/master_mandate_completion_v1.json` + `scripts/master_mandate_completion.py` | `test_master_mandate_completion.py` (7); D01-D15 exact, 17 source verifiers + D08 receipt replay, 0/15 complete, scale false |
+| master-mandate-completion-v1 | `docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md` | `audit/master_mandate_completion_v1.json` + `scripts/master_mandate_completion.py` | `test_master_mandate_completion.py` (8); D01-D15 exact, 18 source verifiers (including goal-directives-v1) + D08 receipt replay, 0/15 complete, scale false |
 | gate-a-technical-evidence-v1 | `docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md` | `audit/gate_a_technical_evidence_v1.json` + `scripts/gate_a_technical_evidence.py` | `test_gate_a_technical_evidence.py` (7); 12 focused synthetic tests, two frozen suites, two technical controls, human review still required |
 | gate-a-participant-pack-v1 | `docs/57_GATE_A_PARTICIPANT_PACK_V1.md` | `templates/gate_a_participant_pack_v1.json` + `scripts/gate_a_participant_pack.py` | `test_gate_a_participant_pack.py` (8); valid draft, 20 missing operator facts, render blocked, no consent/review/authority claims |
 | gate-a-review-inputs-v1 | `docs/58_GATE_A_REVIEW_INPUTS_V1.md` | `templates/gate_a_review_inputs_v1.json` + `scripts/gate_a_review_inputs.py` | `test_gate_a_review_inputs.py` (8); 9 official-source records, 14+14 blockers, legal/marketing determinations unresolved, prohibited outreach blocked |
@@ -97,7 +97,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | outcome_package | `ops/outcome_package.py` | package contract validation/eligibility/settlement candidate (untracked WIP dep) |
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
-| outcome_loop / reopen | `ops/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
+| outcome_loop / reopen | `aean/memory.py`, `ops/venture_lifecycle.py` | preregistered prediction↔outcome pairing (record_outcomes/reopen_on_outcome; overdue_metrics horizon check) |
 
 ## Invariants held everywhere
 
