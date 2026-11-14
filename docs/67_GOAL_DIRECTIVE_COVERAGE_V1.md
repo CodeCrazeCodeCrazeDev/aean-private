@@ -8,7 +8,7 @@ Executable checks: `tests/test_goal_directives.py`.
 ## Outcome
 
 `goal-directives-v1` maps the owner's 15 directives plus the final
-execution order onto repository artifacts — 71 path-checked references —
+execution order onto repository artifacts — 80 path-checked references —
 with an honest per-directive verdict: what exists, what is measured,
 what is unresolved, and what validation is still required.
 
@@ -24,16 +24,20 @@ policy, and the critical path is operator-gated.
   first-experiment pipeline exists (consent → verified evidence →
   comparison → review → report → outcome → reconciliation →
   recommendation); zero real customers.
-- **Implemented + tested**: D3 decision science, D6 safety kernel,
-  D9 controlled learning (gated, never promoted).
+- **Implemented + tested**: D3 decision science (including the fail-closed
+  four-source decision envelope), D6 safety kernel, D9 controlled learning
+  (gated, never promoted).
 - **Spec-covered only**: D1 competence definition, D10 transfer
-  (0/20 domains), D11 commercial independence (no real transaction).
+  (0/20 domains).
 - **Measured synthetic negative**: D2 world representation — four executable
   candidates were compared with fixed policies and paired seeds; richer state
   detected shifts, but detection did not improve utility, so the simplest
   relational snapshot remains selected. This is not real-world validation.
 - **Partial**: D8 enterprise OS, D12 expansion model (stage 0 unmet),
   D15 artifacts (spec-bound).
+- **Partial measured**: D11 marketplace independence — five local read
+  surfaces survived an injected Brain outage; six production surfaces and all
+  real transactions remain unqualified.
 - **Adhered**: D13 resource constraints.
 
 ## Execution-order assessment

@@ -82,3 +82,17 @@ def test_d2_records_world_rep_negative_without_capability_inflation():
     assert "did not show" in d2["unresolved"]
     assert data["global_verdict"][
         "real_world_entrepreneurial_competence_demonstrated"] is False
+
+
+def test_d3_and_d11_bind_bounded_results_without_overclaiming():
+    data = current()
+    rows = {row["id"]: row for row in data["directives"]}
+    d3, d11 = rows["D3"], rows["D11"]
+    assert "audit/decision_envelope_v1.json" in d3["artifacts"]
+    assert "four decision producers" in d3["evidence"]
+    assert "not every decision-producing module" in d3["unresolved"]
+    assert "audit/marketplace_brain_failure_drill_v1.json" in \
+        d11["artifacts"]
+    assert "five implemented local read surfaces" in d11["evidence"]
+    assert "six absent production surfaces" in d11["required_validation"]
+    assert data["global_verdict"]["real_transactions"] == 0

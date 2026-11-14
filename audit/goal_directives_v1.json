@@ -35,9 +35,9 @@
       "id": "D3",
       "title": "Decision science core",
       "status": "implemented_measured_synthetic",
-      "artifacts": ["ops/business_gates.py", "ops/founder_tick.py", "ops/economic_model.py", "ops/software_selection.py", "aean/planner.py", "aean/sandbox.py"],
-      "evidence": "VoI-ranked founder tick, business gates, economic model, selection compare; canonical verdict shows rules+VoI is operating policy; learned rankers failed promotion criteria [MEASURED, synthetic].",
-      "unresolved": "Constrained optimization / receding-horizon coverage is partial; abstention exists in selection and defer paths but not unified across decision types.",
+      "artifacts": ["ops/business_gates.py", "ops/founder_tick.py", "ops/economic_model.py", "ops/software_selection.py", "aean/planner.py", "aean/sandbox.py", "ops/decision_envelope.py", "audit/decision_envelope_v1.json", "docs/65_DECISION_ENVELOPE_V1.md", "tests/test_decision_envelope.py", "tests/test_executive_decision_envelope.py"],
+      "evidence": "VoI-ranked founder tick, business gates, economic model and selection compare exist; canonical verdict keeps rules+VoI as operating policy and learned rankers failed promotion [MEASURED, synthetic]. decision-envelope-v1 normalizes 15 statuses from four decision producers into eight fail-closed dispositions, preserves and hashes each source result, blocks self-authorization, and is present on every Executive Core tick exit [MEASURED].",
+      "unresolved": "Constrained optimization and receding-horizon coverage remain partial. The common envelope covers four named producers and Executive Core exits, not every decision-producing module; appropriate abstention and decision benefit remain unmeasured on real cases.",
       "required_validation": "Real decision records with actual results under the decision contract."
     },
     {
@@ -106,11 +106,11 @@
     {
       "id": "D11",
       "title": "Commercially independent marketplace",
-      "status": "architecture_only",
-      "artifacts": ["docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/marketplace_bridge.py", "ops/order_projection.py", "ops/outcome_orders.py", "ops/work_orders.py", "ops/settlement.py", "site/"],
-      "evidence": "Independent identity/catalog/orders/entitlements/billing/audit specified; AI is optional intelligence behind stable interfaces; payment execution structurally disabled [REPO].",
-      "unresolved": "Marketplace has never processed a real transaction; independence is design, not demonstrated under AI failure.",
-      "required_validation": "AI-failure drill + first real transaction under operator approval."
+      "status": "spec_covered_partial_measurement",
+      "artifacts": ["docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/marketplace_bridge.py", "ops/order_projection.py", "ops/outcome_orders.py", "ops/work_orders.py", "ops/settlement.py", "site/", "audit/marketplace_brain_failure_drill_v1.json", "scripts/marketplace_brain_failure_drill.py", "docs/64_MARKETPLACE_BRAIN_FAILURE_DRILL_V1.md", "tests/test_marketplace_brain_failure_drill.py"],
+      "evidence": "Independent identity/catalog/orders/entitlements/billing/audit are specified and payment execution is structurally disabled [REPO]. A hard injected Brain failure left five implemented local read surfaces available and byte-stable with zero external action or spending [MEASURED, synthetic].",
+      "unresolved": "The marketplace has never processed a real transaction. Authentication, subscriptions, payment records, entitlements, customer-data access and the production core remain unqualified; the bounded local drill does not establish commercial independence.",
+      "required_validation": "Qualify the six absent production surfaces, run an independent production failure exercise, and complete a first real transaction under operator approval."
     },
     {
       "id": "D12",
