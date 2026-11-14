@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ vid }} lifecycle — AEAN{% endblock %}
+{% block body %}
+<h1>{{ vid }} <span class="muted">lifecycle position: {{ doc.position }}</span></h1>
+<p class="muted">chain {{ "verified" if doc.chain_ok else "BROKEN" }} ·
+contract {{ "bound" if doc.contract_bound else "unbound" }} ·
+exit gates are never verified by this view.
+{% if doc.skipped_stages %}skipped stages: {{ doc.skipped_stages | join(", ") }}{% endif %}</p>
+{% for sid in ["discover","create","validate","operate","manage"] %}
+{% set st = doc.stages[sid] %}
+<div class="card">
+  <h3>{{ sid }} — <span class="badge {{ 'ok' if st.coverage in ('records_present','kernel_records_present') else '' }}">{{ st.coverage }}</span></h3>
+  <p class="small">signals: <code>{{ st.signals | tojson }}</code></p>
+  {% if st.exit_gate %}<p class="small muted">exit gate: {{ st.exit_gate }}</p>{% endif %}
+</div>
+{% endfor %}
+{% if doc.contract_errors %}
+<p class="muted">contract warnings: {{ doc.contract_errors | join("; ") }}</p>
+{% endif %}
+{% endblock %}

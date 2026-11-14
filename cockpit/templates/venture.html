@@ -6,7 +6,8 @@
   {% if summary.chain_ok %}<span class="badge ok">chain verified · {{ summary.chain_checked }} events</span>
   {% else %}<span class="badge bad">CHAIN BROKEN at row {{ view.chain.bad_index }}</span>{% endif %}
   <a href="/v/{{ vid }}/decisions">decision cards</a> ·
-  <a href="/v/{{ vid }}/audit">audit trail</a>
+  <a href="/v/{{ vid }}/audit">audit trail</a> ·
+  <a href="/v/{{ vid }}/lifecycle">lifecycle</a>
 </p>
 <p class="muted">states: {{ summary.states | tojson }} · mean abs prediction error: {{ summary.mean_abs_error if summary.mean_abs_error is not none else 'n/a' }}</p>
 

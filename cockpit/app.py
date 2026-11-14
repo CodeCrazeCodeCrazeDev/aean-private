@@ -29,6 +29,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
+from ops import venture_lifecycle as vl
 from ops.ledger_read import (load_venture, list_ventures,
                              workspace_for, VID_RE)
 
@@ -181,6 +182,16 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         return templates.TemplateResponse(request, "index.html", ctx(
             request, rows=rows, ventures_dir=settings.ventures_dir))
 
+    @app.get("/lifecycle", response_class=HTMLResponse)
+    def lifecycle_index(request: Request):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        doc = vl.summarize(settings.ventures_dir,
+                           kernel_db=settings.kernel_db)
+        return templates.TemplateResponse(request, "lifecycle.html", ctx(
+            request, doc=doc))
+
     @app.get("/gate-a/intake", response_class=HTMLResponse)
     def gate_a_intake(request: Request):
         """Authenticated, browser-local intake; no answer reaches the server."""
@@ -267,6 +278,23 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         return templates.TemplateResponse(request, "audit.html", ctx(
             request, vid=vid, view=view, chain=view.chain,
             timeline=timeline, trails=trails))
+
+    @app.get("/v/{vid}/lifecycle", response_class=HTMLResponse)
+    def venture_lifecycle(request: Request, vid: str):
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        view = _load_or_404(vid)
+        if view is None or view.venture is None:
+            return HTMLResponse("unknown venture", status_code=404)
+        doc = vl.project_venture(settings.ventures_dir, vid,
+                                 kernel_db=settings.kernel_db)
+        return templates.TemplateResponse(
+            request, "venture_lifecycle.html", ctx(
+                request, vid=vid, doc=doc,
+                breadcrumbs=[("/", "ventures"),
+                             (f"/v/{vid}", vid),
+                             (f"/v/{vid}/lifecycle", "lifecycle")]))
 
     # ---------- approvals (decide only — never execute) ----------
     def _approvals():
