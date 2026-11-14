@@ -1,0 +1,30 @@
+{
+  "protocol_id": "gate-a-technical-review-v1",
+  "scope": "independent_human_technical_review_request",
+  "source_evidence": {
+    "path": "audit/gate_a_technical_evidence_v1.json",
+    "sha256": "e9f1ec3a17aaf8ffd672fc95ad0d084eca8bb7bb4ab753e39afdd26092113752"
+  },
+  "controls": [
+    "deletion_and_correction_procedure",
+    "no_commerce_execution_boundary"
+  ],
+  "required_checks": [
+    "source_hashes_checked",
+    "receipt_verifier_run",
+    "focused_replay_run",
+    "synthetic_scope_understood",
+    "deletion_residuals_examined",
+    "no_commerce_boundary_examined",
+    "counterexamples_sought",
+    "residual_risks_recorded"
+  ],
+  "commercial_readiness_records_created": false,
+  "gate_a_passed": false,
+  "recruitment_authorized": false,
+  "pilot_execution_authorized": false,
+  "external_actions_authorized": false,
+  "payment_authorized": false,
+  "legal_clearance": false,
+  "new_spending": "0"
+}

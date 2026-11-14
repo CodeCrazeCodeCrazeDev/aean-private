@@ -1,0 +1,47 @@
+{
+  "protocol_id": "gate-a-technical-review-v1",
+  "scope": "independent_human_technical_review_response",
+  "request_sha256": "d616c7bf3ceedb322a9b4b0a783c539de14bf699a15c190a875be4a5c273fe38",
+  "reviewer": {
+    "reviewer_alias": null,
+    "relationship_to_aean": null,
+    "competence_basis": null,
+    "conflict_disclosure": null,
+    "reviewed_at": null,
+    "independence_attested": false
+  },
+  "checks": {
+    "source_hashes_checked": false,
+    "receipt_verifier_run": false,
+    "focused_replay_run": false,
+    "synthetic_scope_understood": false,
+    "deletion_residuals_examined": false,
+    "no_commerce_boundary_examined": false,
+    "counterexamples_sought": false,
+    "residual_risks_recorded": false
+  },
+  "controls": [
+    {
+      "control_name": "deletion_and_correction_procedure",
+      "verdict": null,
+      "findings": [],
+      "residual_limits": []
+    },
+    {
+      "control_name": "no_commerce_execution_boundary",
+      "verdict": null,
+      "findings": [],
+      "residual_limits": []
+    }
+  ],
+  "overall_verdict": null,
+  "notes": null,
+  "commercial_readiness_records_created": false,
+  "gate_a_passed": false,
+  "recruitment_authorized": false,
+  "pilot_execution_authorized": false,
+  "external_actions_authorized": false,
+  "payment_authorized": false,
+  "legal_clearance": false,
+  "new_spending": "0"
+}
