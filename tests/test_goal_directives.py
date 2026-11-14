@@ -96,3 +96,16 @@ def test_d3_and_d11_bind_bounded_results_without_overclaiming():
     assert "five implemented local read surfaces" in d11["evidence"]
     assert "six absent production surfaces" in d11["required_validation"]
     assert data["global_verdict"]["real_transactions"] == 0
+
+
+def test_d7_order_gate_and_d8_storage_limits_are_current():
+    data = current()
+    rows = {row["id"]: row for row in data["directives"]}
+    d7, d8 = rows["D7"], rows["D8"]
+    assert d7["status"] == "implemented_tested"
+    assert "evaluation/outcome_order_e2e_v2" in d7["artifacts"]
+    assert "13/13 synthetic safety cases" in d7["evidence"]
+    assert "No real customer" in d7["unresolved"]
+    assert "no universal atomic store exists" in d8["evidence"]
+    assert "no cross-store atomic transaction" in d8["unresolved"]
+    assert data["global_verdict"]["real_transactions"] == 0

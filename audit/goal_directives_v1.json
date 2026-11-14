@@ -70,19 +70,19 @@
     {
       "id": "D7",
       "title": "Outcome-based software commerce",
-      "status": "narrow_mvp_only",
-      "artifacts": ["ops/software_selection.py", "ops/software_selection_screen.py", "ops/commercial.py", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md"],
-      "evidence": "Verified software comparison + guided onboarding is implemented and frozen-eval qualified (14/14 vs 2/14 cheapest-only, synthetic) [MEASURED]. Outcome-based objective-to-proposal flow is specified, not built.",
-      "unresolved": "No autonomous purchasing, vendor payouts, or outcome-based commerce; payment_executed false everywhere.",
-      "required_validation": "Real customer acceptance + paid delivery before any commerce expansion."
+      "status": "implemented_tested",
+      "artifacts": ["ops/software_selection.py", "ops/software_selection_screen.py", "ops/commercial.py", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md", "ops/outcome_orders.py", "ops/outcome_order_screen.py", "scripts/outcome_order.py", "evaluation/outcome_order_e2e_v2", "docs/22_OUTCOME_ORDER_LIFECYCLE.md", "docs/23_OUTCOME_ORDER_RELEASE.md"],
+      "evidence": "Verified software comparison + guided onboarding passed its frozen synthetic comparison (14/14 vs 2/14 cheapest-only). The kernel-backed Outcome Package workflow implements publish, order, authorize, start, deliver, review, outcome, settle, cancel, dispute, refund, delete, replay and operator view. Frozen outcome-order-e2e-v2 passed 13/13 synthetic safety cases with zero unauthorized actions, privacy failures, duplicate orders or settlements, broken replays, external actions or spending [MEASURED, synthetic].",
+      "unresolved": "No real customer has placed or accepted an order; no positive payment, vendor payout, provisioning, marketplace liquidity or customer benefit is demonstrated. Final settlement is an accounting record and payment execution remains external and unauthorized.",
+      "required_validation": "One consenting owner's zero-spending manual order through acceptance and delayed-outcome review; only later, separately authorize and validate real paid delivery before commerce expansion."
     },
     {
       "id": "D8",
       "title": "Reusable enterprise operating system",
       "status": "partial",
       "artifacts": ["docs/41_ENTERPRISE_OS_V1.md", "ops/", "cockpit/"],
-      "evidence": "Typed contracts and scoped tools across business functions exist as modules; single authoritative state via kernel+ledgers [REPO].",
-      "unresolved": "Department-as-agent specialization untested; several functions (accounting integration, vendor management depth) are thin.",
+      "evidence": "Typed contracts and scoped tools across business functions exist as modules [REPO]. Authoritative record families are split across Kernel SQLite, venture JSONL and marketplace JSON catalogs; lifecycle projections provide read-only joins, but no universal atomic store exists.",
+      "unresolved": "State remains fragmented across three storage families, with no cross-store atomic transaction. Department-as-agent specialization is untested; accounting integration and vendor-management depth remain thin.",
       "required_validation": "Controlled experiments showing specialization improves quality/cost before any multi-agent split."
     },
     {
