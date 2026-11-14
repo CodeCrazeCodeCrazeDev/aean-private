@@ -109,3 +109,21 @@ def test_d7_order_gate_and_d8_storage_limits_are_current():
     assert "no universal atomic store exists" in d8["evidence"]
     assert "no cross-store atomic transaction" in d8["unresolved"]
     assert data["global_verdict"]["real_transactions"] == 0
+
+
+def test_current_evidence_bindings_fail_closed_on_stale_narrative():
+    data = current()
+    rows = {row["id"]: row for row in data["directives"]}
+    rows["D2"]["status"] = "spec_covered_partial_measurement"
+    rows["D7"]["artifacts"].remove("evaluation/outcome_order_e2e_v2")
+    rows["D8"]["evidence"] = \
+        "single authoritative state via kernel+ledgers [REPO]."
+    rows["D11"]["required_validation"] = "first transaction"
+
+    result = validate_audit(data)
+
+    for fragment in (
+            "D2 current status", "D7 current evidence artifact",
+            "D8 evidence must retain", "D8 evidence contains stale claim",
+            "D11 required_validation must retain"):
+        assert any(fragment in error for error in result["errors"]), fragment

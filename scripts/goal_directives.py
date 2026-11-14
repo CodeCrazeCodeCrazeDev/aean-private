@@ -39,6 +39,47 @@ AUTHORITY_FLAGS = (
     "external_actions_authorized", "new_spending_authorized",
     "scale_authorized", "audit_grants_capability",
 )
+CURRENT_BINDINGS = {
+    "D2": {
+        "status": "implemented_measured_synthetic",
+        "artifacts": ("audit/world_rep_v1.json",),
+        "contains": {
+            "evidence": ("synthetic negative",),
+            "unresolved": ("did not show",),
+        },
+    },
+    "D3": {
+        "artifacts": ("audit/decision_envelope_v1.json",),
+        "contains": {
+            "evidence": ("four decision producers",),
+            "unresolved": ("not every decision-producing module",),
+        },
+    },
+    "D7": {
+        "status": "implemented_tested",
+        "artifacts": ("evaluation/outcome_order_e2e_v2",),
+        "contains": {
+            "evidence": ("13/13 synthetic safety cases",),
+            "unresolved": ("No real customer",),
+        },
+    },
+    "D8": {
+        "contains": {
+            "evidence": ("no universal atomic store exists",),
+            "unresolved": ("no cross-store atomic transaction",),
+        },
+        "forbidden": {
+            "evidence": ("single authoritative state via kernel+ledgers",),
+        },
+    },
+    "D11": {
+        "artifacts": ("audit/marketplace_brain_failure_drill_v1.json",),
+        "contains": {
+            "evidence": ("five implemented local read surfaces",),
+            "required_validation": ("six absent production surfaces",),
+        },
+    },
+}
 
 
 def _repo_path(root: Path, rel: Any) -> bool:
@@ -89,6 +130,38 @@ def validate_audit(data: Mapping[str, Any], *,
                 if not _repo_path(root, rel):
                     errors.append(
                         f"directive {did} artifact missing: {rel}")
+
+    # These bindings prevent the machine verifier from accepting narrative
+    # regressions after later measured work lands. They bind bounded evidence
+    # and its limitations; they do not convert a repository result into a
+    # real-world capability claim.
+    by_id = {row.get("id"): row for row in directives
+             if isinstance(row, Mapping)}
+    for did, binding in CURRENT_BINDINGS.items():
+        row = by_id.get(did)
+        if row is None:
+            continue
+        expected_status = binding.get("status")
+        if expected_status and row.get("status") != expected_status:
+            errors.append(
+                f"directive {did} current status must be {expected_status}")
+        artifacts = row.get("artifacts", [])
+        for rel in binding.get("artifacts", ()):
+            if rel not in artifacts:
+                errors.append(
+                    f"directive {did} current evidence artifact missing: {rel}")
+        for field, phrases in binding.get("contains", {}).items():
+            value = row.get(field, "")
+            for phrase in phrases:
+                if phrase not in value:
+                    errors.append(
+                        f"directive {did} {field} must retain: {phrase}")
+        for field, phrases in binding.get("forbidden", {}).items():
+            value = row.get(field, "")
+            for phrase in phrases:
+                if phrase in value:
+                    errors.append(
+                        f"directive {did} {field} contains stale claim: {phrase}")
 
     verdict = data.get("global_verdict")
     if not isinstance(verdict, Mapping):
