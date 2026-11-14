@@ -64,6 +64,7 @@ def main(argv=None) -> int:
     print(f"venture: {doc['venture_id']}  type: {doc['business_type']}")
     print(f"chain: {'ok' if doc['chain_ok'] else 'BROKEN at checked=' + str(doc['chain_checked'])}")
     print(f"position: {doc['position']}  skipped: {doc['skipped_stages'] or '-'}")
+    print(f"next: {doc['next_step']}")
     for sid in vl.STAGES:
         st = doc["stages"][sid]
         gate = st["exit_gate"] or "(contract unbound)"
