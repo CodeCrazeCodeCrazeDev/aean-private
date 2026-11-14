@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Gate-A operator intake — AEAN{% endblock %}
+{% block body %}
+<section class="gate-hero">
+  <div>
+    <p class="eyebrow">Research-pilot readiness</p>
+    <h1>Gate-A operator facts</h1>
+    <p class="lede">Complete the real operating facts needed to prepare the participant pack and external-review briefs.</p>
+  </div>
+  <div class="progress-card" aria-live="polite">
+    <strong id="gate-progress">0 / 46</strong>
+    <span>facts answered</span>
+  </div>
+</section>
+
+<div class="notice-box">
+  <strong>Private and local:</strong> answers stay in this browser tab until you export them. AEAN does not send or save them. Do not enter customer or prospective-owner data. Completing this form does not grant consent, legal clearance, recruitment permission or pilot authority.
+</div>
+
+<div class="gate-toolbar" role="group" aria-label="Gate-A intake actions">
+  <label class="button-like" for="gate-import">Import saved intake</label>
+  <input id="gate-import" class="visually-hidden" type="file" accept="application/json,.json">
+  <button id="gate-export" type="button">Export intake file</button>
+  <button id="gate-clear" type="button" class="secondary">Clear answers</button>
+  <span id="gate-message" class="muted" role="status"></span>
+</div>
+
+<div id="gate-fields"></div>
+
+<section class="gate-boundary card">
+  <h2>What happens after export</h2>
+  <ol>
+    <li>Run the intake checker against the exported file.</li>
+    <li>Assemble the participant pack and review briefs only after all 46 facts validate.</li>
+    <li>Obtain applicable independent and qualified reviews.</li>
+    <li>Record reviewed evidence through the kernel before any owner invitation.</li>
+  </ol>
+  <p><strong>Current authority:</strong> none. <strong>New spending:</strong> zero.</p>
+</section>
+
+<script id="gate-a-config" type="application/json">{{ gate_config_json | safe }}</script>
+<script src="/static/gate_a_intake.js" defer></script>
+{% endblock %}

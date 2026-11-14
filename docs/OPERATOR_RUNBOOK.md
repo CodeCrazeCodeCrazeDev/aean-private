@@ -14,6 +14,8 @@
 4. Cockpit (`python scripts/serve_cockpit.py`, 127.0.0.1:8787):
    decide pending items in `/approvals`. Nothing executes from the
    page — deciding is deliberate; executing is a separate step.
+   Use `/gate-a/intake` to complete and locally export the 46 Gate-A
+   operator facts; the page does not submit or save answers server-side.
    (~15–30 min)
 5. Execute what you approved:
    `python scripts/approval_exec.py --db data/kernel-beta.sqlite

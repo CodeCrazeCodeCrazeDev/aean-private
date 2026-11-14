@@ -51,7 +51,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | gate-a-participant-pack-v1 | `docs/57_GATE_A_PARTICIPANT_PACK_V1.md` | `templates/gate_a_participant_pack_v1.json` + `scripts/gate_a_participant_pack.py` | `test_gate_a_participant_pack.py` (8); valid draft, 20 missing operator facts, render blocked, no consent/review/authority claims |
 | gate-a-review-inputs-v1 | `docs/58_GATE_A_REVIEW_INPUTS_V1.md` | `templates/gate_a_review_inputs_v1.json` + `scripts/gate_a_review_inputs.py` | `test_gate_a_review_inputs.py` (8); 9 official-source records, 14+14 blockers, legal/marketing determinations unresolved, prohibited outreach blocked |
 | gate-a-status-v1 | `docs/59_GATE_A_STATUS_V1.md` | `audit/gate_a_status_v1.json` + `scripts/gate_a_status.py` | `test_gate_a_status.py` (7); exact seven-control read-only matrix, 5 fact-blocked + 2 awaiting review, no authority or consent |
-| gate-a-operator-intake-v1 | `docs/60_GATE_A_OPERATOR_INTAKE_V1.md` | `templates/gate_a_operator_intake_v1.json` + `scripts/gate_a_operator_intake.py` | `test_gate_a_operator_intake.py` (9); exact 46 fact-only fields, upstream integrity, value-free questionnaire, exclusive review-candidate assembly, no authority |
+| gate-a-operator-intake-v1 | `docs/60_GATE_A_OPERATOR_INTAKE_V1.md` | `templates/gate_a_operator_intake_v1.json` + `scripts/gate_a_operator_intake.py` + cockpit `/gate-a/intake` | `test_gate_a_operator_intake.py` (9) + `test_gate_a_intake_screen.py` (4); exact 46 fact-only fields, upstream integrity, browser-local import/export, exclusive review-candidate assembly, no authority |
 | package-search-v1 | `docs/30_PACKAGE_SEARCH_V1.md` | `ops/package_search.py` + `scripts/package_search.py` | `test_package_search.py` (9); advisory ranking only, never quote/purchase |
 | package-reputation-v1 | `docs/31_PACKAGE_REPUTATION_V1.md` | `ops/package_reputation.py` + `scripts/package_reputation.py` | `test_package_reputation.py` (5); receipt counters only, `is_score:false` structural |
 | review-queue-v1 | `docs/32_REVIEW_QUEUE_V1.md` | `ops/review_queue.py` | `test_review_queue.py` (4); read-only aggregation, mutates/authorizes nothing |
@@ -77,7 +77,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 |---|---|---|
 | kernel | `ops/kernel.py` | ventures/tasks/budgets/permissions/idempotency/receipts/hash-chained events |
 | approvals | `ops/approvals.py` | the only mutation door; kinds incl. quote_issue/quote_accept |
-| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen |
+| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen, authenticated browser-local `/gate-a/intake` |
 | memory | `ops/memory.py` | venture-scoped memory graph (kernel-bound; separate from claim-graph) |
 
 ## Research-intelligence face

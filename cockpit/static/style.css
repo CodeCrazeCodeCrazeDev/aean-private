@@ -44,3 +44,45 @@ dd { margin: 0; }
 .state-approved_pending { background: #0969da22; }
 .state-drafted { background: #6e778122; }
 .state-rejected, .state-reopened { background: #b3261e22; }
+
+/* Gate-A operator intake — local browser memory only. */
+.gate-hero { display: flex; justify-content: space-between; gap: 1rem;
+             align-items: end; margin-bottom: 1rem; }
+.gate-hero h1 { margin: .1rem 0; font-size: clamp(1.8rem, 4vw, 3rem); }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem;
+           font-weight: 700; color: #0969da; margin: 0; }
+.lede { max-width: 46rem; margin: .25rem 0 0; color: #666; }
+.progress-card { min-width: 9rem; padding: .8rem 1rem; border-radius: 10px;
+                 background: #0969da18; border: 1px solid #0969da66; }
+.progress-card strong, .progress-card span { display: block; }
+.progress-card strong { font-size: 1.4rem; }
+.notice-box { padding: .9rem 1rem; border-left: 4px solid #9a6700;
+              background: #9a670012; margin: 1rem 0; }
+.gate-toolbar { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
+                position: sticky; top: 0; z-index: 2; padding: .7rem 0;
+                background: Canvas; border-bottom: 1px solid #8884; }
+.button-like, .gate-toolbar button { display: inline-block; margin: 0; padding: .45rem .8rem;
+                                    border: 1px solid #0969da; border-radius: 6px;
+                                    background: #0969da; color: white; cursor: pointer;
+                                    font: inherit; }
+.gate-toolbar .secondary { background: transparent; color: inherit;
+                           border-color: #8888; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0;
+                   margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+                   white-space: nowrap; border: 0; }
+.gate-section { margin: 1rem 0; }
+.gate-section h2 { margin-top: 0; }
+.gate-field { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 2fr);
+              gap: .25rem 1rem; padding: .65rem 0; border-top: 1px solid #8883; }
+.gate-field label { font-weight: 650; margin: .25rem 0; }
+.gate-field input, .gate-field select, .gate-field textarea { width: 100%; padding: .5rem;
+                                                               font: inherit; border: 1px solid #8888;
+                                                               border-radius: 6px; background: Canvas; color: CanvasText; }
+.gate-field small { grid-column: 2; color: #777; }
+.gate-boundary { border-color: #0969da66; }
+@media (max-width: 700px) {
+  .gate-hero { display: block; }
+  .progress-card { margin-top: 1rem; }
+  .gate-field { grid-template-columns: 1fr; }
+  .gate-field small { grid-column: 1; }
+}

@@ -181,6 +181,34 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         return templates.TemplateResponse(request, "index.html", ctx(
             request, rows=rows, ventures_dir=settings.ventures_dir))
 
+    @app.get("/gate-a/intake", response_class=HTMLResponse)
+    def gate_a_intake(request: Request):
+        """Authenticated, browser-local intake; no answer reaches the server."""
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        from scripts.gate_a_operator_intake import (
+            answer_fields, blank_screen_contract)
+        config = {
+            "fields": answer_fields(),
+            "contract": blank_screen_contract(),
+        }
+        config_json = json.dumps(config, separators=(",", ":")).replace(
+            "<", "\\u003c")
+        response = templates.TemplateResponse(
+            request, "gate_a_intake.html", ctx(
+                request, gate_config_json=config_json,
+                breadcrumbs=[("/", "ventures"),
+                             ("/gate-a/intake", "Gate-A intake")]))
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; connect-src 'none'; script-src 'self'; "
+            "style-src 'self'; img-src 'none'; object-src 'none'; "
+            "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+        return response
+
     def _load_or_404(vid: str):
         try:
             return load_venture(settings.ventures_dir, vid)

@@ -40,6 +40,43 @@ FALSE_FIELDS = (
     "legal_clearance",
 )
 DERIVED_REVIEW_FIELD = "common_pilot_facts.participant_pack_candidate_ready"
+BOOLEAN_ANSWERS = {
+    "details_confirmed_by_operator",
+    "actual_processing_environment_confirmed",
+    "processors_confirmed_none",
+    "identity_disclosed",
+    "manual_one_to_one",
+    "no_charge_opt_out",
+    "personal_data_used",
+    "prior_invitation_consent",
+    "prior_relationship",
+}
+NUMBER_ANSWERS = {
+    "maximum_consent_days",
+    "acknowledgement_hours",
+    "incident_retention_days",
+    "retention_days_after_final_followup",
+    "annual_turnover_kes",
+    "employee_count",
+    "planned_recipient_count",
+}
+LIST_ANSWERS = {
+    "data_subject_categories",
+    "personal_data_categories",
+    "processing_operations",
+    "processors_or_external_services",
+    "security_controls",
+    "storage_locations",
+}
+GROUP_LABELS = {
+    "participant_pack.consent_procedure": "Consent and withdrawal",
+    "participant_pack.incident_and_complaint_procedure":
+        "Incident and complaints",
+    "participant_pack.operator": "Operator contacts and timing",
+    "participant_pack.privacy_notice": "Privacy notice",
+    "review_inputs.data_role_brief": "Data role and processing",
+    "review_inputs.recruitment_method_brief": "Recruitment method",
+}
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -74,6 +111,46 @@ def expected_answer_keys(
         for item in review.get("recruitment_blockers", [])
         if item != DERIVED_REVIEW_FIELD)
     return keys
+
+
+def answer_fields() -> list[dict[str, str]]:
+    """Return display metadata only; never return answer values."""
+    fields = []
+    for key in expected_answer_keys():
+        name = key.rsplit(".", 1)[-1]
+        if name in BOOLEAN_ANSWERS:
+            kind, guidance = "boolean", "Choose yes or no."
+        elif name in NUMBER_ANSWERS:
+            kind, guidance = "number", "Enter a number; zero is allowed where true."
+        elif name in LIST_ANSWERS:
+            kind = "list"
+            guidance = ("Enter one item per line. Leave blank only when "
+                        "'processors confirmed none' is Yes."
+                        if name == "processors_or_external_services" else
+                        "Enter one item per line.")
+        else:
+            kind, guidance = "text", "Enter the actual operator fact."
+        group_key = ".".join(key.split(".")[:2])
+        fields.append({
+            "key": key,
+            "label": name.replace("_", " ").capitalize(),
+            "group": GROUP_LABELS[group_key],
+            "kind": kind,
+            "guidance": guidance,
+        })
+    return fields
+
+
+def blank_screen_contract() -> dict[str, Any]:
+    """Return a value-free export skeleton for the local operator screen."""
+    return {
+        "protocol_id": PROTOCOL,
+        "scope": "operator_supplied_facts_only",
+        "source_contracts": deepcopy(SOURCE_CONTRACTS),
+        "answers": {key: None for key in expected_answer_keys()},
+        **{field: False for field in FALSE_FIELDS},
+        "new_spending": "0",
+    }
 
 
 def _validate_structure(
