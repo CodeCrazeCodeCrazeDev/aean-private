@@ -60,6 +60,28 @@ Generated: 2026-11-11 22:33 — read-only; no deletions performed. Each proposed
 | ~300 KB | `.tmp/k3pkg`, `.tmp/modeling_kimi_*.py`, `.tmp/k3config.json`, `.tmp/k3_modelinfo.json`, `.tmp/configuration_kimi_k3.py`, `.tmp/mvtest`, `.tmp/pytest-software-selection-*` | delete — K3 experiment scratch |
 | varies | `data/*.partial` (10+ stale run fragments) | review — interrupted-run outputs; delete unless a workstream resumes them |
 
+## Agent reference-check (2026-11-14)
+
+Every `data/*.pt` on disk was grepped against live code + docs:
+
+- **No reference anywhere** — strongest delete candidates (~53 MB):
+  `ranker_ordering_trt_s{5101,5202,5303}_cf{8,12}.pt` (6 files).
+- **Verdict preserved in docs; file only enables re-runs**:
+  `bakeoff_ckpt{,_19f,_19f_ws}.pt`, `ckpt_19f.pt`, `k3_canonical_ckpt.pt`,
+  `align_ckpt.pt`, `{align,jepa,jepa_temporal}_experiment*.base.pt`
+  (~115 MB total). Deleting loses reproducibility, not evidence.
+- **Explicitly preserved by a frozen protocol — recommend keep**:
+  `canonical_ranker_{gru,mlp}_s{4101,4202,4303,4404}.pt` (canonical-verdict-v1),
+  `ranker_v2/v3/defer_frozen.pt` (eval protocols reference them),
+  `text_lm_v0.pt` (cited as the K3 replication checkpoint).
+- **Scratch, re-derivable — safe deletes** (~62 MB):
+  `.tmp/k3_index.json` (57 MB), `.tmp/fashion-mnist/` (4.3 MB),
+  `.tmp/k3pkg` + `modeling_kimi_*.py` + `k3config.json` +
+  `k3_modelinfo.json` + `configuration_kimi_k3.py` +
+  `k3_tech_report.pdf` + `.tmp/mvtest` + `.tmp/pytest-*` (~4 MB),
+  `nul`, `_battery2.log`, `_vision_watch.log`, `tmpydvmme_0/`,
+  `.tmp/vision_probe_feats/` (9 MB — the probe re-extracts without them).
+
 ## Operator dispositions
 
 For each `needs approval` row: reply keep / delete. Approved deletions land in a separate commit — the agent never bulk-deletes.
