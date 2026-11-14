@@ -30,6 +30,8 @@ For the private, fact-only path from blank fields to non-authorizing review cand
 For the hash-bound, non-authorizing handoff to an independent reviewer of the two synthetic engineering controls, see [Gate-A independent technical review handoff v1](docs/63_GATE_A_TECHNICAL_REVIEW_V1.md).
 For the general-purpose entrepreneurial intelligence target—ordered discover→create→validate→operate→manage venture lifecycle bound to as-built modules, the universal software marketplace as first business, and the authority/evidence model that keeps every real-ability claim unmeasured—see [Autonomous Economic Intelligence v1](docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md).
 For the unified entrepreneurial benchmark—four preregistered comparison arms over five simulated and six real-world-facing suites bound to frozen artifacts, with the +0.15/Holm promotion bar and arm A remaining the operating policy—see [AEAN Entrepreneurial Benchmark v1](docs/62_AEAN_EB_BENCHMARK_V1.md).
+For the pilot's customer-outcome recording and continue/redesign/terminate closeout evaluation—kernel events only, approved recommendations only, no payment or purchase path—see [Selection closeout v1](docs/64_SELECTION_CLOSEOUT_V1.md).
+For the machine-checked coverage map of the owner's 15 directives to 66 path-verified artifacts with honest per-directive verdicts—real customers and transactions pinned at zero—see [Goal directive coverage v1](docs/65_GOAL_DIRECTIVE_COVERAGE_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
