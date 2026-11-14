@@ -62,6 +62,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | proposal-scan-v1 | `docs/38_PROPOSAL_SCAN_V1.md` | `ops/proposal_scan.py` | `test_proposal_scan.py` (3); composes package-search gates, files_nothing:true |
 | onboarding-records-v1 | `docs/39_ONBOARDING_RECORDS_V1.md` | `ops/onboarding_records.py` | `test_onboarding_records.py` (3); intake lifecycle store, aliases only |
 | role-policy-v1 | `docs/40_ROLE_POLICY_V1.md` | `ops/role_policy.py` | `test_role_policy.py` (4); declared mapping, kernel_enforces:true |
+| venture-lifecycle-v1 | `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` | `ops/venture_lifecycle.py` + `scripts/venture_lifecycle.py` | `test_venture_lifecycle.py` (7); read-only discover→manage position per venture ledger + optional kernel operate counts; exit gates never verified by projection |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
