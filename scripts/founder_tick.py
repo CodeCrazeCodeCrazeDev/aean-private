@@ -78,6 +78,13 @@ def main(argv=None) -> int:
         book.close()
     from ops.providers.send_guard import cap_status
     ctx["send_state"] = cap_status(args.private)
+    from ops import venture_lifecycle as vl
+    ctx["lifecycle"] = vl.project_venture(
+        args.ventures_dir, args.venture,
+        kernel_db=(args.db if args.db and os.path.exists(args.db)
+                   else None),
+        marketplace_dir=(args.marketplace
+                         if os.path.isdir(args.marketplace) else None))
 
     out = tick(ctx)
     out["marketplace_proposals"] = marketplace_cards(
