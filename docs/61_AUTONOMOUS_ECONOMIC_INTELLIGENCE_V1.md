@@ -57,7 +57,7 @@ first business — the universal software marketplace — at
 | Measure | Result |
 |---|---:|
 | Lifecycle stages bound | 5/5 (discover, create, validate, operate, manage) |
-| Repository paths verified | 74 |
+| Repository paths verified | 84 |
 | Bound upstream contracts | 10/10 |
 | Integration gaps named | 6 |
 | External actions authorized | no |
@@ -79,6 +79,13 @@ tenant isolation, disaster recovery and double-entry reconciliation are
 unqualified; `real_ability` is unmeasured in all 20 domains with no
 completed human baseline.
 
+Position reporting is now built: `venture-lifecycle-v1`
+(`ops/venture_lifecycle.py`, `scripts/venture_lifecycle.py`, cockpit
+`/lifecycle`, the weekly-report section and the founder-tick
+`advance_lifecycle` card) projects each venture onto these five stages
+from its real ledger, kernel and marketplace records — coverage only;
+it never verifies an exit gate.
+
 ## Commands
 
 From the repository root:
@@ -87,6 +94,7 @@ From the repository root:
 $env:PYTHONPATH='.'
 python scripts/autonomous_economic_intelligence.py verify
 python scripts/autonomous_economic_intelligence.py show
+python scripts/venture_lifecycle.py list --marketplace-dir data/marketplace
 python -m pytest tests/test_autonomous_economic_intelligence.py -q
 ```
 

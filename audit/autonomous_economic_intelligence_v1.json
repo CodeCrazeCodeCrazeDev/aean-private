@@ -29,7 +29,9 @@
         "aean/memory.py",
         "scripts/market_opportunity.py",
         "audit/market_opportunity_v1.json",
-        "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md"
+        "docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md",
+        "ops/venture_lifecycle.py",
+        "scripts/venture_lifecycle.py"
       ],
       "system_of_record": [
         "venture evidence records with basis, source_id, observed_at and known_at",
@@ -69,7 +71,9 @@
         "ops/economic_model.py",
         "scripts/venture_cycle.py",
         "audit/business_strategy_v1.json",
-        "docs/54_BUSINESS_STRATEGY_V1.md"
+        "docs/54_BUSINESS_STRATEGY_V1.md",
+        "ops/venture_lifecycle.py",
+        "scripts/venture_lifecycle.py"
       ],
       "system_of_record": [
         "venture JSONL ledger (hash-chained)",
@@ -107,7 +111,9 @@
         "ops/software_selection.py",
         "scripts/software_selection.py",
         "eval/tier3.py",
-        "scripts/venture_cycle.py"
+        "scripts/venture_cycle.py",
+        "ops/venture_lifecycle.py",
+        "scripts/venture_lifecycle.py"
       ],
       "system_of_record": [
         "venture result and outcomes events",
@@ -149,7 +155,9 @@
         "ops/founder_tick.py",
         "scripts/sleep_cycle.py",
         "ops/metrics.py",
-        "cockpit/app.py"
+        "cockpit/app.py",
+        "ops/venture_lifecycle.py",
+        "scripts/venture_lifecycle.py"
       ],
       "system_of_record": [
         "kernel SQLite store (hash-chained events, tasks, receipts)",
@@ -190,7 +198,9 @@
         "ops/self_coverage.py",
         "audit/mandate_roadmap_v1.json",
         "docs/34_PROGRAM_DECISION_RECORD_V1.md",
-        "docs/36_MANDATE_ROADMAP_V1.md"
+        "docs/36_MANDATE_ROADMAP_V1.md",
+        "ops/venture_lifecycle.py",
+        "scripts/venture_lifecycle.py"
       ],
       "system_of_record": [
         "belief summary artifacts per venture",
