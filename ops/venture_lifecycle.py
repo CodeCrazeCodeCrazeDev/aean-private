@@ -311,6 +311,15 @@ def project(view: ledger_read.LedgerView, *,
                if stages[s]["coverage"] in
                ("no_records", "no_operate_records", "venture_not_in_kernel")
                ] if position else []
+    pos = position or "pre_lifecycle"
+    if pos == "pre_lifecycle":
+        next_step = ("record sourced evidence to enter the discover stage")
+    elif skipped:
+        next_step = ("fill skipped stage(s) before " + pos + ": " +
+                     ", ".join(skipped))
+    else:
+        gate = stages[pos].get("exit_gate") or "see contract"
+        next_step = f"{pos} exit gate (operator-verified): {gate}"
     return {
         "protocol": PROTOCOL,
         "venture_id": view.venture_id,
@@ -319,8 +328,9 @@ def project(view: ledger_read.LedgerView, *,
         "chain_checked": view.chain.get("checked"),
         "contract_bound": not contract_errors,
         "contract_errors": contract_errors,
-        "position": position or "pre_lifecycle",
+        "position": pos,
         "skipped_stages": skipped,
+        "next_step": next_step,
         "stages": stages,
         "exit_gates_verified": False,
         "mutates": False,
@@ -363,6 +373,7 @@ def summarize(ventures_dir: str, *,
             "business_type": doc["business_type"],
             "chain_ok": doc["chain_ok"],
             "position": doc["position"],
+            "next_step": doc["next_step"],
             "skipped_stages": doc["skipped_stages"],
             "coverage": {s: doc["stages"][s]["coverage"] for s in STAGES},
         })

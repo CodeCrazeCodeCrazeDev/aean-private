@@ -41,6 +41,7 @@ def test_empty_ledger_is_pre_lifecycle(tmp_path):
         chain=vl.ledger_read.verify_chain(view_events))
     doc = vl.project(view)
     assert doc["position"] == "create"  # genesis event only
+    assert "discover stage" in doc["next_step"] or "skipped" in doc["next_step"]
     assert doc["stages"]["discover"]["coverage"] == "no_records"
     assert doc["stages"]["create"]["coverage"] == "records_present"
     assert doc["stages"]["validate"]["coverage"] == "no_records"
@@ -65,6 +66,8 @@ def test_full_venture_covers_all_ledger_stages(tmp_path):
     assert doc["stages"]["discover"]["signals"]["sourced_evidence"] == 1
     assert doc["contract_bound"] is True
     assert doc["stages"]["validate"]["exit_gate"]
+    assert "validate exit gate" in doc["next_step"]
+    assert "operator-verified" in doc["next_step"]
 
 
 def test_reopen_and_correction_move_manage(tmp_path):
