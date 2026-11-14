@@ -8,7 +8,7 @@ Executable checks: `tests/test_goal_directives.py`.
 ## Outcome
 
 `goal-directives-v1` maps the owner's 15 directives plus the final
-execution order onto repository artifacts — 86 path-checked references —
+execution order onto repository artifacts — 90 path-checked references —
 with an honest per-directive verdict: what exists, what is measured,
 what is unresolved, and what validation is still required.
 
@@ -34,9 +34,10 @@ policy, and the critical path is operator-gated.
   candidates were compared with fixed policies and paired seeds; richer state
   detected shifts, but detection did not improve utility, so the simplest
   relational snapshot remains selected. This is not real-world validation.
-- **Partial**: D8 enterprise OS (three fragmented storage families and no
-  cross-store atomic transaction), D12 expansion model (stage 0 unmet), D15
-  artifacts (spec-bound).
+- **Partial**: D8 enterprise OS (three fragmented storage families; a read-only
+  structural audit exists, but no cross-store atomic transaction, semantic
+  reconciliation, crash recovery or migration qualification), D12 expansion
+  model (stage 0 unmet), D15 artifacts (spec-bound).
 - **Partial measured**: D11 marketplace independence — five local read
   surfaces survived an injected Brain outage; six production surfaces and all
   real transactions remain unqualified.

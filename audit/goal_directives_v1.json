@@ -80,10 +80,10 @@
       "id": "D8",
       "title": "Reusable enterprise operating system",
       "status": "partial",
-      "artifacts": ["docs/41_ENTERPRISE_OS_V1.md", "ops/", "cockpit/"],
-      "evidence": "Typed contracts and scoped tools across business functions exist as modules [REPO]. Authoritative record families are split across Kernel SQLite, venture JSONL and marketplace JSON catalogs; lifecycle projections provide read-only joins, but no universal atomic store exists.",
+      "artifacts": ["docs/41_ENTERPRISE_OS_V1.md", "ops/", "cockpit/", "ops/store_consistency.py", "scripts/store_consistency.py", "tests/test_store_consistency.py", "docs/68_STORE_CONSISTENCY_V1.md"],
+      "evidence": "Typed contracts and scoped tools across business functions exist as modules [REPO]. Authoritative record families are split across Kernel SQLite, venture JSONL and marketplace JSON catalogs; lifecycle projections provide read-only joins, but no universal atomic store exists. store-consistency-v1 declares ownership per record family and verifies file immutability, both event chains and catalog contracts without merging stores [MEASURED, structural only].",
       "unresolved": "State remains fragmented across three storage families, with no cross-store atomic transaction. Department-as-agent specialization is untested; accounting integration and vendor-management depth remain thin.",
-      "required_validation": "Controlled experiments showing specialization improves quality/cost before any multi-agent split."
+      "required_validation": "Cross-store semantic reconciliation, crash recovery and migration/rollback tests; controlled experiments showing specialization improves quality/cost before any multi-agent split."
     },
     {
       "id": "D9",

@@ -64,9 +64,12 @@ CURRENT_BINDINGS = {
         },
     },
     "D8": {
+        "artifacts": ("ops/store_consistency.py",),
         "contains": {
-            "evidence": ("no universal atomic store exists",),
+            "evidence": ("no universal atomic store exists",
+                         "structural only"),
             "unresolved": ("no cross-store atomic transaction",),
+            "required_validation": ("crash recovery", "migration/rollback"),
         },
         "forbidden": {
             "evidence": ("single authoritative state via kernel+ledgers",),

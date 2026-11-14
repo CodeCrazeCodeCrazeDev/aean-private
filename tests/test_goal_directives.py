@@ -111,6 +111,16 @@ def test_d7_order_gate_and_d8_storage_limits_are_current():
     assert data["global_verdict"]["real_transactions"] == 0
 
 
+def test_d8_binds_structural_store_audit_without_atomicity_claim():
+    data = current()
+    d8 = next(row for row in data["directives"] if row["id"] == "D8")
+    assert "ops/store_consistency.py" in d8["artifacts"]
+    assert "structural only" in d8["evidence"]
+    assert "no cross-store atomic transaction" in d8["unresolved"]
+    assert "crash recovery" in d8["required_validation"]
+    assert "migration/rollback" in d8["required_validation"]
+
+
 def test_current_evidence_bindings_fail_closed_on_stale_narrative():
     data = current()
     rows = {row["id"]: row for row in data["directives"]}
@@ -118,12 +128,14 @@ def test_current_evidence_bindings_fail_closed_on_stale_narrative():
     rows["D7"]["artifacts"].remove("evaluation/outcome_order_e2e_v2")
     rows["D8"]["evidence"] = \
         "single authoritative state via kernel+ledgers [REPO]."
+    rows["D8"]["artifacts"].remove("ops/store_consistency.py")
     rows["D11"]["required_validation"] = "first transaction"
 
     result = validate_audit(data)
 
     for fragment in (
             "D2 current status", "D7 current evidence artifact",
+            "D8 current evidence artifact",
             "D8 evidence must retain", "D8 evidence contains stale claim",
             "D11 required_validation must retain"):
         assert any(fragment in error for error in result["errors"]), fragment
