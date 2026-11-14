@@ -80,6 +80,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | agent_loop | `ops/agent_loop.py` | six-loop architecture; abstention first-class |
 | founder | `ops/founder.py` | observe→verify→synthesize→propose |
 | marketplace bridge | `ops/marketplace_bridge.py` | `scan_for_proposals` cards + `propose_*`/`tick_marketplace` → approval queue |
+| capability catalog | `ops/entrepreneur_capabilities.py` | 20-capability coverage map (`test_entrepreneur_capabilities.py` pins cited implementations resolve + coverage vocabulary) |
 
 ## Enterprise OS face
 
