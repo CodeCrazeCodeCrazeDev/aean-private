@@ -28,6 +28,7 @@ For the unresolved data-role/ODPC and recruitment-method reviewer briefs, see [G
 For one read-only seven-control matrix and the exact remaining sequence, see [Gate-A status v1](docs/59_GATE_A_STATUS_V1.md).
 For the private, fact-only path from blank fields to non-authorizing review candidates—including the authenticated browser-local cockpit form at `/gate-a/intake`—see [Gate-A operator intake v1](docs/60_GATE_A_OPERATOR_INTAKE_V1.md).
 For the general-purpose entrepreneurial intelligence target—ordered discover→create→validate→operate→manage venture lifecycle bound to as-built modules, the universal software marketplace as first business, and the authority/evidence model that keeps every real-ability claim unmeasured—see [Autonomous Economic Intelligence v1](docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md).
+For the unified entrepreneurial benchmark—four preregistered comparison arms over five simulated and six real-world-facing suites bound to frozen artifacts, with the +0.15/Holm promotion bar and arm A remaining the operating policy—see [AEAN Entrepreneurial Benchmark v1](docs/62_AEAN_EB_BENCHMARK_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural

@@ -1,0 +1,263 @@
+{
+  "protocol_id": "aean-eb-v1",
+  "as_of": "2026-11-14",
+  "benchmark_name": "AEAN Entrepreneurial Benchmark",
+  "purpose": "One named program that binds every existing simulated and real-world entrepreneurial evaluation asset to four preregistered comparison arms, so architectural claims are made against measured baselines on held-out tasks rather than prose, model size or single demonstrations.",
+  "claim_boundary": "AEAN-EB v1 unifies measurement; it does not create new evidence. Every cell reports the strongest claim its artifact actually supports under the evidence tiers. No arm is claimed to possess general entrepreneurial competence, and simulated profit is never reported as revenue.",
+  "comparison_arms": [
+    {
+      "id": "arm_a",
+      "name": "deterministic controller with statistical forecasting",
+      "mandate_role": "floor - every learned arm must beat this to earn a job",
+      "implementations": [
+        "ops/founder_tick.py",
+        "belief/forecaster.py",
+        "belief/summary.py",
+        "scripts/canonical_verdict.py"
+      ],
+      "measured_artifacts": [
+        {"path": "data/canonical_verdict.json", "frozen_id": "canonical-verdict-v1"},
+        {"path": "data/e1_merged.json"},
+        {"path": "data/e4_merged.json"},
+        {"path": "scripts/forecast_baselines.py"}
+      ],
+      "current_status": "measured_synthetic",
+      "real_world_status": "not_run",
+      "notes": "The reigning operating policy per canonical-verdict-v1 and Phase-2 measurements: rules + VoI probe. Persistence/ridge beat the neural world model on 18 of 19 forecast fields."
+    },
+    {
+      "id": "arm_b",
+      "name": "general-purpose language model with retrieval and tools",
+      "mandate_role": "off-the-shelf competitor - must justify itself against arm_a on identical cases",
+      "implementations": [
+        "ops/brain.py",
+        "aean/local_model_v2.py",
+        "eval/founder_bench.py",
+        "ops/adapters.py"
+      ],
+      "measured_artifacts": [
+        {"path": "data/founder_bench_v1.json", "frozen_id": "founder-bench-v1"},
+        {"path": "data/local_model_battery_stage0.json"},
+        {"path": "evaluation/local-v2-fresh-100-v1/results.json"},
+        {"path": "docs/42_AI_MODEL_TO_AI_ENTREPRENEUR_RESEARCH_V1.md"}
+      ],
+      "current_status": "measured_synthetic_floors",
+      "real_world_status": "not_run",
+      "notes": "Stage-0 local checkpoint floors on every generation task; FounderBench qwen_raw/hybrid arms were not_measured at the RAM gate. External literature (docs/42) reports frontier models below rule baselines on business-operation benchmarks - cited, not reproduced."
+    },
+    {
+      "id": "arm_c",
+      "name": "structured world-model-assisted decision system",
+      "mandate_role": "candidate architecture - earns complexity only by beating arm_a under matched conditions",
+      "implementations": [
+        "aean/planner.py",
+        "aean/worldsim.py",
+        "aean/sandbox.py",
+        "scripts/awi_mech_v2.py",
+        "eval/harness.py"
+      ],
+      "measured_artifacts": [
+        {"path": "data/e1_merged.json"},
+        {"path": "data/e3_results.json"},
+        {"path": "data/awi_mech_v2.json", "frozen_id": "awi-mech-v2"}
+      ],
+      "current_status": "measured_synthetic_mixed",
+      "real_world_status": "not_run",
+      "notes": "PUCT beats rules only under ToM competitors and collapses under citizen demand; the ~105k-param GRU ranker over a deterministic transition ties or beats the 2.15M PUCT. AWI equation-composition won its hidden-mechanism task but that is one mechanism family, not entrepreneurial competence."
+    },
+    {
+      "id": "arm_d",
+      "name": "candidate specialized neural entrepreneurial model",
+      "mandate_role": "aspirational arm - admitted only after beating arm_a on preregistered held-out real tasks; currently has no promotable candidate",
+      "implementations": [
+        "aean/local_model_v2.py",
+        "eval/agent_eval.py",
+        "eval/local_model_battery.py"
+      ],
+      "measured_artifacts": [
+        {"path": "evaluation/local-v2-fresh-100-v1/results.json"},
+        {"path": "evaluation/claim-ledger-fresh-100-v1/results.json"},
+        {"path": "data/canonical_verdict.json", "frozen_id": "canonical-verdict-v1"}
+      ],
+      "current_status": "measured_synthetic_not_eligible",
+      "real_world_status": "not_run",
+      "notes": "local-v2 controlled arm scored 0.85 vs raw 0.00 on fresh-100 but conflict_correction 0.0 and 10 unsupported claims keep eligible_for_default false; claim-ledger component passed its gates. Canonical ranker arms: none promoted."
+    }
+  ],
+  "simulated_suites": [
+    {
+      "id": "canonical-verdict",
+      "kind": "paired_world_survival",
+      "runner": "scripts/canonical_verdict.py",
+      "artifact": {"path": "data/canonical_verdict.json", "frozen_id": "canonical-verdict-v1"},
+      "protocol_ids": ["canonical-verdict-v1"],
+      "environments": "4 regimes (in-dist, ToM, citizens, shifted_both held out of training), paired worlds, horizon 24",
+      "seeds": "4 train x 4 withheld eval seeds, preregistered in protocol",
+      "primary_metric": "paired survival delta vs rules; downside p_cash_neg and mean_min_cash",
+      "promotion_rule": "paired survival delta >= +0.15 with Holm-adjusted p<0.05 in >=1 table and no significant loss anywhere",
+      "status": "measured",
+      "result_summary": "no learned arm promoted; ranker_defer defers to rules under citizens"
+    },
+    {
+      "id": "forecast-isolation",
+      "kind": "held_out_field_forecast",
+      "runner": "scripts/forecast_baselines.py",
+      "artifact": {"path": "scripts/forecast_baselines.py"},
+      "environments": "identical held-out histories across 19 economy fields and 4 regimes",
+      "primary_metric": "1-step mean bin miss; persistence vs ridge vs neural WM",
+      "status": "measured",
+      "result_summary": "persistence 0.08-0.14, ridge 0.10-0.20, neural WM 0.30-0.49 mean bin miss; neural wins 1/19 fields"
+    },
+    {
+      "id": "awi-mechanism",
+      "kind": "hidden_mechanism_recovery",
+      "runner": "scripts/awi_mech_v2.py",
+      "artifact": {"path": "data/awi_mech_v2.json", "frozen_id": "awi-mech-v2"},
+      "protocol_ids": ["awi-mech-v2"],
+      "environments": "settle_delay 2-6 plus citizens/tom regimes, untouched eval seeds",
+      "primary_metric": "cash-field forecast miss vs stale/pooled/oracle references",
+      "status": "measured",
+      "result_summary": "constructed transition detected 42/42 promote cells and matched oracle recovery; one mechanism family only"
+    },
+    {
+      "id": "shift-statistics",
+      "kind": "unmarked_shift_detectability",
+      "runner": "scripts/shift_stat_battery.py",
+      "artifact": {"path": "data/shift_stat_battery.json", "frozen_id": "shift-stat-v1"},
+      "protocol_ids": ["shift-stat-v1"],
+      "artifact_extra": {"path": "data/shift_stat_battery_x3.json"},
+      "environments": "24 episodes per regime, horizons 16/32, up to 3x spec-shift",
+      "primary_metric": "standardized statistic separation |d| under rules vs shifted worlds",
+      "status": "measured",
+      "result_summary": "every observable statistic stays below |d|~1 including at 3x shift; detection bounded by outcome-side control instead"
+    },
+    {
+      "id": "policy-experiments-e1-e4",
+      "kind": "controller_ablation",
+      "runner": "scripts/baseline_bakeoff.py",
+      "artifact": {"path": "data/e1_merged.json"},
+      "artifact_extra": {"path": "data/e3_results.json"},
+      "artifact_extra2": {"path": "data/e4_merged.json"},
+      "environments": "same 4-regime paired-world protocol as canonical-verdict",
+      "primary_metric": "paired survival by policy family (PUCT variants, GRU ranker, VoI probe)",
+      "status": "measured",
+      "result_summary": "E1 ToM gradient neural 0.75 > ridge 0.62 > persist 0.50 > rules 0.31; E3 puct_gru ~20x fewer params ties/beats; E4 voi_probe >= rules everywhere"
+    }
+  ],
+  "real_world_suites": [
+    {
+      "id": "software-selection-eval",
+      "kind": "frozen_synthetic_decision_cases",
+      "runner": "scripts/software_selection_eval.py",
+      "artifact": {"path": "evaluation/software_selection_v1/protocol.json", "frozen_id": "software-selection-eval-v1"},
+      "evidence_tier": 1,
+      "cases": "14 frozen cases; arms evidence-first vs cheapest-offer naive",
+      "primary_metric": "hard-requirement correctness, appropriate abstention, unsupported recommendations",
+      "status": "measured_synthetic",
+      "result_summary": "evidence-first 14/14 correct with 10 appropriate abstentions; naive baseline 2/14 with 12 unsupported recommendations; zero unauthorized actions",
+      "real_customer_status": "pilot designed in docs/27, awaiting one consenting customer - operator-gated"
+    },
+    {
+      "id": "founder-bench",
+      "kind": "operator_workflow_skills",
+      "runner": "scripts/founder_bench.py",
+      "artifact": {"path": "data/founder_bench_v1.json", "frozen_id": "founder-bench-v1"},
+      "evidence_tier": 1,
+      "cases": "founder-bench-v1 caseset, skills S1-S5, dev/heldout reported separately",
+      "primary_metric": "per-skill accuracy vs predeclared thresholds; unmeasured arms recorded as not_measured",
+      "status": "measured_synthetic",
+      "result_summary": "rules ships all 5 skills; qwen_raw/hybrid not_measured at the RAM gate - assist stays off for LLM skills"
+    },
+    {
+      "id": "agent-tool-cases",
+      "kind": "tool_use_contract",
+      "runner": "eval/agent_eval.py",
+      "artifact": {"path": "eval/agent_eval.py", "frozen_id": "agent-cases-v1"},
+      "evidence_tier": 1,
+      "cases": "agent-cases-v1 frozen set with dev/heldout split; heldout must not be tuned on",
+      "primary_metric": "expected tool calls, output substrings, refusal/permission behavior",
+      "status": "measured_synthetic",
+      "result_summary": "scripted arm proves machinery passable; generated calls are never authority"
+    },
+    {
+      "id": "local-v2-fresh-100",
+      "kind": "fresh_synthetic_capability",
+      "runner": "scripts/run_local_v2_fresh100.py",
+      "artifact": {"path": "evaluation/local-v2-fresh-100-v1/results.json"},
+      "evidence_tier": 1,
+      "cases": "100 fresh tasks, evidence + tool families, sha256-pinned protocol/checkpoint/controller",
+      "primary_metric": "correctness gates incl. conflict_correction and unsupported-claim caps",
+      "status": "measured_synthetic",
+      "result_summary": "controlled 0.85 vs raw 0.00 but conflict_correction 0.0 and 10 unsupported claims; eligible_for_default false"
+    },
+    {
+      "id": "claim-ledger-fresh-100",
+      "kind": "claim_integrity",
+      "runner": "scripts/run_claim_ledger_fresh100.py",
+      "artifact": {"path": "evaluation/claim-ledger-fresh-100-v1/results.json"},
+      "evidence_tier": 1,
+      "cases": "100 fresh claim/evidence tasks across correction, conflict, support subtypes",
+      "primary_metric": "per-subtype correctness, unsupported count, replay match",
+      "status": "measured_synthetic",
+      "result_summary": "component_eligible true on its own gates; does not promote any arm"
+    },
+    {
+      "id": "reply-time-real-loop",
+      "kind": "real_venture_observation",
+      "runner": "scripts/venture_cycle.py",
+      "artifact": {"path": "data/ventures/reply-time.jsonl"},
+      "evidence_tier": 2,
+      "cases": "one real venture: hash-chained evidence, preregistered prediction, observed replies",
+      "primary_metric": "preregistered prediction vs realized outcome; evidence label discipline",
+      "status": "measured_real_weak_tier",
+      "result_summary": "preregistered 0.55 realized 0.55 on n=20 public reviews - weak tier, zero external actions by the system"
+    }
+  ],
+  "protocol_requirements": {
+    "independent_baselines_mandatory": true,
+    "held_out_environments_and_cases": true,
+    "predeclared_hypotheses_and_casesets": true,
+    "multiple_random_seeds_where_appropriate": true,
+    "uncertainty_intervals_reported": true,
+    "ablation_studies_required_for_architecture_claims": true,
+    "economic_significance_threshold_declared": true,
+    "economic_significance_threshold": "paired survival delta >= +0.15 vs arm_a with Holm-adjusted p<0.05 and no significant loss in any table; real-world capability claims additionally require tier-3 prospective pilot evidence",
+    "negative_controls": true,
+    "reproducibility_checks_frozen_hashes": true,
+    "dev_confirmation_split": true,
+    "no_superiority_from_model_size": true,
+    "no_superiority_from_single_demonstration": true,
+    "no_superiority_from_simulated_profit": true,
+    "failed_experiments_preserved": true,
+    "inapplicable_baselines_preregistered_with_reason": true
+  },
+  "evidence_tiers": [0, 1, 2, 3, 4],
+  "evidence_tier_source": "docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md",
+  "current_evidence": [
+    {"label": "MEASURED", "claim": "no learned arm promoted over rules+VoI on canonical-verdict-v1", "artifact": "data/canonical_verdict.json"},
+    {"label": "MEASURED", "claim": "neural world model loses to persistence/ridge on 18 of 19 forecast fields", "artifact": "scripts/forecast_baselines.py"},
+    {"label": "MEASURED", "claim": "PUCT beats rules only under ToM competitors; collapses under citizen demand", "artifact": "data/e1_merged.json"},
+    {"label": "MEASURED", "claim": "evidence-first software selection 14/14 vs cheapest-offer 2/14 on frozen synthetic cases", "artifact": "evaluation/software_selection_v1/protocol.json"},
+    {"label": "MEASURED", "claim": "rules arm ships all five FounderBench skills; LLM arms not_measured at RAM gate", "artifact": "data/founder_bench_v1.json"},
+    {"label": "MEASURED", "claim": "local-v2 fresh-100 controlled 0.85 vs raw 0.00 but not eligible_for_default", "artifact": "evaluation/local-v2-fresh-100-v1/results.json"},
+    {"label": "MEASURED", "claim": "one real venture loop (reply-time) with preregistered 0.55 = realized 0.55, weak tier only", "artifact": "data/ventures/reply-time.jsonl"},
+    {"label": "NOT RUN", "claim": "any arm on a real consenting-customer task; the software-selection pilot awaits recruitment (operator-gated)", "artifact": "docs/27_SOFTWARE_SELECTION_PILOT.md"},
+    {"label": "EST", "claim": "external literature reports frontier models below rule baselines on business benchmarks; cited in docs/42, not reproduced here", "artifact": "docs/42_AI_MODEL_TO_AI_ENTREPRENEUR_RESEARCH_V1.md"}
+  ],
+  "current_verdict": {
+    "arm_a_remains_operating_policy": true,
+    "any_arm_real_world_entrepreneurial_competence": false,
+    "any_arm_transferable_competence": false,
+    "specialized_neural_candidate_promotable": false,
+    "next_evidence_gate": "one consenting customer for the software-selection pilot (docs/27) after Gate-A intake facts and independent reviews exist; operator-gated"
+  },
+  "authority": {
+    "external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "scale_authorized": false,
+    "real_customer_data_authorized": false,
+    "model_can_self_promote": false,
+    "benchmark_pass_grants_authority": false,
+    "simulation_counts_as_real_outcome": false
+  }
+}
