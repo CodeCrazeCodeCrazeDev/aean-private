@@ -195,6 +195,21 @@ def test_tick_cards(tmp_path):
     assert out["cards"][0]["kind"] == "pause_sends"
 
 
+def test_tick_lifecycle_card(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    view = load(str(tmp_path / "v.jsonl"))
+    ctx = {"ledger": view, "registry": [],
+           "lifecycle": {"position": "validate",
+                         "next_step": "validate exit gate: g",
+                         "skipped_stages": []}}
+    cards = founder_tick.tick(ctx)["cards"]
+    lc = [c for c in cards if c["kind"] == "advance_lifecycle"]
+    assert lc and lc[0]["position"] == "validate"
+    assert "validate exit gate" in lc[0]["detail"]
+    cards2 = founder_tick.tick({"ledger": view, "registry": []})["cards"]
+    assert not [c for c in cards2 if c["kind"] == "advance_lifecycle"]
+
+
 def test_tick_iterate_or_pivot_and_design_partner(tmp_path):
     ws, ev, prop = _ws(tmp_path)
     ws.review_experiment(prop["id"], "operator", approve=True,

@@ -15,6 +15,8 @@ Card kinds, in priority order:
   review_experiment  drafted proposal awaiting operator — p2
   continue_experiment approved metric still underpowered — p3
   begin_outreach     no sends yet, eligible contacts exist — p3
+  advance_lifecycle  venture position + next stage gate — p2
+                     (emitted only when ctx["lifecycle"] is supplied)
 """
 from __future__ import annotations
 
@@ -39,6 +41,8 @@ def tick(ctx: dict) -> dict:
                      not given)
       contacts     - {"eligible": n} summary (optional)
       send_state   - send_guard.cap_status() dict (optional)
+      lifecycle    - venture-lifecycle-v1 projection dict (optional);
+                     when present emits one advance_lifecycle card
     """
     import time
     ledger = ctx["ledger"]
@@ -169,6 +173,16 @@ def tick(ctx: dict) -> dict:
             "zero sends recorded. E-1 (reply rate) is the cheapest "
             "falsification on the board.",
             suggested_kind="email_send"))
+
+    # --- lifecycle position: the strategic frame for the cards ---
+    lc = ctx.get("lifecycle")
+    if lc:
+        cards.append(_card(
+            "advance_lifecycle", 2,
+            f"Lifecycle position: {lc.get('position')}",
+            str(lc.get("next_step") or "see lifecycle contract"),
+            position=lc.get("position"),
+            skipped_stages=lc.get("skipped_stages") or []))
 
     cards.sort(key=lambda c: (c["priority"], c["kind"]))
     return {"version": VERSION, "today": today, "cards": cards,
