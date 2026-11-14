@@ -239,6 +239,41 @@ def test_summarize_lists_all_ventures(tmp_path):
     assert out["exit_gates_verified"] is False
 
 
+def test_full_lifecycle_traversal_covers_all_stages(tmp_path):
+    """One venture exercising every stage: evidence (discover) ->
+    artifact + proposal (create) -> review + result (validate) ->
+    kernel task + marketplace order (operate) -> outcome + reopen +
+    correction (manage)."""
+    ws, prop, art = _full_venture(tmp_path)
+    out = ws.record_outcomes(prop["id"], {"complaints": 0}, "src-1",
+                             TODAY, TODAY)
+    ws.reopen_on_outcome(prop["id"], out["id"], "new_evidence")
+    ws.correct_evidence(ws.events[1]["id"], "typo", corrected_by="op")
+    # operate: kernel task + marketplace order
+    db = tmp_path / "k.sqlite"
+    import ops.kernel as kernel_mod
+    op = kernel_mod.Operator(str(db))
+    kid = op.create_venture("v1")
+    op.spawn_task(kid, "deliver", {"x": 1})
+    op.db.close()
+    mkt = tmp_path / "mkt"
+    mkt.mkdir()
+    (mkt / "work_orders.json").write_text(json.dumps({
+        "contract": "work-order-v1",
+        "orders": {"wo-1": {"state": "executing", "venture_id": "v1"}},
+        "idempotency": {}}), encoding="utf-8")
+    doc = vl.project_venture(str(tmp_path), "v1", kernel_db=str(db),
+                             marketplace_dir=str(mkt))
+    cov = {s: doc["stages"][s]["coverage"] for s in vl.STAGES}
+    assert cov == {
+        "discover": "records_present", "create": "records_present",
+        "validate": "records_present", "operate": "kernel_records_present",
+        "manage": "records_present"}
+    assert doc["position"] == "manage"
+    assert doc["skipped_stages"] == []
+    assert "manage exit gate" in doc["next_step"]
+
+
 def test_contract_drift_is_reported_not_fatal(tmp_path):
     ws = _ledger(tmp_path)
     doc = vl.project_venture(str(tmp_path), "v1",
