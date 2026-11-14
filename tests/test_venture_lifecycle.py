@@ -121,6 +121,24 @@ def test_outcome_order_tables_count_toward_operate(tmp_path):
     assert doc["stages"]["operate"]["coverage"] == "kernel_records_present"
 
 
+def test_kernel_oversight_records_evidence_manage(tmp_path):
+    ws, prop, art = _full_venture(tmp_path)
+    db = tmp_path / "k.sqlite"
+    import ops.kernel as kernel_mod
+    op = kernel_mod.Operator(str(db))
+    vid = op.create_venture("v1")
+    op.db.execute("CREATE TABLE outcome_disputes("
+                  "dispute_id TEXT PRIMARY KEY, venture_id INTEGER)")
+    op.db.execute("INSERT INTO outcome_disputes VALUES('d-1', ?)", (vid,))
+    op.db.commit()
+    doc = vl.project_venture(str(tmp_path), "v1", kernel_db=str(db))
+    op.db.close()
+    manage = doc["stages"]["manage"]
+    assert manage["coverage"] == "records_present"
+    assert manage["signals"]["kernel_management"]["outcome_disputes"] == 1
+    assert doc["position"] == "manage"
+
+
 def test_missing_kernel_venture_and_broken_chain(tmp_path):
     ws, prop, art = _full_venture(tmp_path)
     db = tmp_path / "k.sqlite"

@@ -49,6 +49,16 @@ STAGE_KINDS: dict[str, frozenset] = {
     "manage": frozenset({"reopen", "outcomes", "correction"}),
 }
 
+# Kernel outcome_* tables that evidence the manage stage: finance
+# (settlements/receipts), oversight (disputes/refunds/reviews) and
+# governance (deletions). Measurement tables (outcome_records) stay
+# validate-side; execution tables stay operate-side.
+MANAGE_KERNEL_TABLES = (
+    "outcome_settlements", "outcome_settlement_receipts",
+    "outcome_disputes", "outcome_refunds", "outcome_order_reviews",
+    "outcome_deletions",
+)
+
 SOURCED_BASES = {"observed", "reported_by_source"}
 HYPOTHESIS_BASES = {"inferred", "simulated", "counterfactual", "proxy",
                     "missing", "draft", "operator_input"}
@@ -318,8 +328,18 @@ def project(view: ledger_read.LedgerView, *,
                 signals = _validate_signals(view)
             else:
                 signals = _manage_signals(view)
+                if kernel_counts:
+                    oo = kernel_counts.get("outcome_orders") or {}
+                    km = {t: oo[t] for t in MANAGE_KERNEL_TABLES
+                          if t in oo}
+                    if km:
+                        signals["kernel_management"] = km
             signals["signal_records"] = len(records)
-            coverage = ("records_present" if records else "no_records")
+            manage_hit = sid == "manage" and any(
+                v > 0 for v in
+                (signals.get("kernel_management") or {}).values())
+            coverage = ("records_present"
+                        if records or manage_hit else "no_records")
         stages[sid] = {
             "coverage": coverage,
             "signals": signals,
