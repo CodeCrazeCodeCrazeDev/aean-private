@@ -56,6 +56,7 @@ def main(argv=None) -> int:
                            for s in vl.STAGES)
             print(f"{row['venture_id']:<24} {row['position']:<16} "
                   f"{'ok' if row['chain_ok'] else 'BROKEN':<6} {cov}")
+            print(f"    next: {row['next_step']}")
         if doc["contract_errors"]:
             print("contract warnings:", *doc["contract_errors"],
                   file=sys.stderr)
