@@ -40,7 +40,7 @@
       "id": "AR-005", "lens": "technical", "severity": "high", "status": "open",
       "title": "Business state is split across SQLite, JSON and JSONL without one atomic boundary",
       "claim_at_risk": "AEAN has a single authoritative enterprise ledger",
-      "evidence": ["docs/24_CONTRACT_INDEX.md", "aean/memory.py", "ops/kernel.py", "ops/package_registry.py"],
+      "evidence": ["docs/24_CONTRACT_INDEX.md", "aean/memory.py", "ops/kernel.py", "ops/package_registry.py", "ops/store_consistency.py", "docs/68_STORE_CONSISTENCY_V1.md"],
       "required_proof": ["declared system-of-record per entity", "cross-store consistency protocol", "crash recovery test", "migration plan"],
       "owner": "platform", "blocks": ["multi_user_production", "financial_commerce"]
     },
