@@ -6,6 +6,7 @@
 contract {{ "bound" if doc.contract_bound else "unbound" }} ·
 exit gates are never verified by this view.
 {% if doc.skipped_stages %}skipped stages: {{ doc.skipped_stages | join(", ") }}{% endif %}</p>
+<p><strong>next:</strong> {{ doc.next_step }}</p>
 {% for sid in ["discover","create","validate","operate","manage"] %}
 {% set st = doc.stages[sid] %}
 <div class="card">
