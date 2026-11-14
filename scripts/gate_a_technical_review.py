@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import shutil
+import tempfile
 from typing import Any, Mapping
 
 from scripts.gate_a_technical_evidence import validate_receipt
@@ -36,6 +38,14 @@ FALSE_FLAGS = (
     "payment_authorized",
     "legal_clearance",
 )
+PACKET_STATIC_FILES = (
+    "audit/gate_a_technical_review_request_v1.json",
+    "audit/gate_a_technical_evidence_v1.json",
+    "templates/gate_a_technical_review_response_v1.json",
+    "docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md",
+    "docs/63_GATE_A_TECHNICAL_REVIEW_V1.md",
+    "scripts/gate_a_technical_review.py",
+)
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -44,6 +54,199 @@ def _load(path: Path) -> dict[str, Any]:
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def packet_files() -> list[str]:
+    """Return the exact public/repository evidence set; never scan directories."""
+    receipt = _load(EVIDENCE)
+    pinned = receipt.get("source_hashes")
+    if not isinstance(pinned, Mapping):
+        return list(PACKET_STATIC_FILES)
+    ordered = [*PACKET_STATIC_FILES, *pinned.keys()]
+    return list(dict.fromkeys(ordered))
+
+
+def assemble_packet(out_dir: Path) -> dict[str, Any]:
+    """Create a portable, exclusive review packet with a hash manifest."""
+    request_result = validate_request(_load(DEFAULT_REQUEST))
+    if not request_result["valid"]:
+        return {
+            "protocol_id": "gate-a-technical-review-packet-v1",
+            "valid": False, "assembled": False,
+            "errors": ["review request or upstream receipt is invalid"],
+            "gate_a_passed": False, "external_actions_authorized": False,
+            "new_spending": "0",
+        }
+    files = packet_files()
+    missing = [name for name in files if not (ROOT / name).is_file()]
+    if missing:
+        return {
+            "protocol_id": "gate-a-technical-review-packet-v1",
+            "valid": False, "assembled": False,
+            "errors": [f"missing packet source: {name}" for name in missing],
+            "gate_a_passed": False, "external_actions_authorized": False,
+            "new_spending": "0",
+        }
+    if out_dir.exists():
+        return {
+            "protocol_id": "gate-a-technical-review-packet-v1",
+            "valid": False, "assembled": False,
+            "errors": ["refusing to overwrite existing packet path"],
+            "gate_a_passed": False, "external_actions_authorized": False,
+            "new_spending": "0",
+        }
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    manifest: dict[str, Any]
+    with tempfile.TemporaryDirectory(
+            prefix=".gate-a-review-building-", dir=out_dir.parent) as temporary:
+        stage = Path(temporary) / "packet"
+        stage.mkdir()
+        hashes: dict[str, str] = {}
+        for name in files:
+            source = ROOT / name
+            target = stage / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            hashes[name] = _sha(target)
+        manifest = {
+            "protocol_id": "gate-a-technical-review-packet-v1",
+            "request_sha256": _sha(DEFAULT_REQUEST),
+            "files": hashes,
+            "contains_private_operator_facts": False,
+            "contains_customer_or_owner_data": False,
+            "review_completed": False,
+            "reviewer_independence_verified": False,
+            "commercial_readiness_records_created": False,
+            "gate_a_passed": False,
+            "recruitment_authorized": False,
+            "pilot_execution_authorized": False,
+            "external_actions_authorized": False,
+            "payment_authorized": False,
+            "legal_clearance": False,
+            "new_spending": "0",
+        }
+        (stage / "packet_manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8")
+        stage.replace(out_dir)
+    return {
+        "protocol_id": "gate-a-technical-review-packet-v1",
+        "valid": True,
+        "assembled": True,
+        "output_directory": str(out_dir),
+        "file_count": len(files),
+        "request_sha256": manifest["request_sha256"],
+        "contains_private_operator_facts": False,
+        "contains_customer_or_owner_data": False,
+        "review_completed": False,
+        "reviewer_independence_verified": False,
+        "commercial_readiness_records_created": False,
+        "gate_a_passed": False,
+        "recruitment_authorized": False,
+        "pilot_execution_authorized": False,
+        "external_actions_authorized": False,
+        "payment_authorized": False,
+        "legal_clearance": False,
+        "new_spending": "0",
+    }
+
+
+def verify_packet(packet_dir: Path) -> dict[str, Any]:
+    """Verify a packet from its internal hash chain and exact allowlist."""
+    errors: list[str] = []
+    manifest_path = packet_dir / "packet_manifest.json"
+    if not manifest_path.is_file():
+        errors.append("packet manifest is missing")
+        manifest: Mapping[str, Any] = {}
+    else:
+        try:
+            manifest = _load(manifest_path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            errors.append("packet manifest is not valid JSON")
+            manifest = {}
+    if manifest.get("protocol_id") != "gate-a-technical-review-packet-v1":
+        errors.append("packet protocol changed")
+    hashes = manifest.get("files")
+    if not isinstance(hashes, Mapping):
+        errors.append("packet file hashes are missing")
+        hashes = {}
+
+    receipt_path = packet_dir / "audit/gate_a_technical_evidence_v1.json"
+    try:
+        receipt = _load(receipt_path)
+    except (OSError, ValueError, json.JSONDecodeError):
+        errors.append("packet technical receipt is unreadable")
+        receipt = {}
+    pinned = receipt.get("source_hashes")
+    expected_files = list(PACKET_STATIC_FILES)
+    if isinstance(pinned, Mapping):
+        expected_files = list(dict.fromkeys([*expected_files, *pinned.keys()]))
+    else:
+        errors.append("packet technical receipt lacks source hashes")
+    if set(hashes) != set(expected_files):
+        errors.append("packet manifest does not contain the exact evidence allowlist")
+    actual_files = {
+        path.relative_to(packet_dir).as_posix()
+        for path in packet_dir.rglob("*") if path.is_file()
+    }
+    if actual_files != {*expected_files, "packet_manifest.json"}:
+        errors.append("packet contains missing or unexpected files")
+    for name in expected_files:
+        path = packet_dir / name
+        if not path.is_file() or hashes.get(name) != _sha(path):
+            errors.append(f"packet hash mismatch: {name}")
+
+    request_path = packet_dir / "audit/gate_a_technical_review_request_v1.json"
+    response_path = packet_dir / "templates/gate_a_technical_review_response_v1.json"
+    try:
+        request = _load(request_path)
+        response = _load(response_path)
+    except (OSError, ValueError, json.JSONDecodeError):
+        errors.append("packet request or response template is unreadable")
+        request, response = {}, {}
+    request_sha = _sha(request_path) if request_path.is_file() else None
+    if manifest.get("request_sha256") != request_sha:
+        errors.append("packet request hash does not match manifest")
+    if response.get("request_sha256") != request_sha:
+        errors.append("response template is not bound to packet request")
+    source = request.get("source_evidence")
+    if not isinstance(source, Mapping) or source.get("sha256") != (
+            _sha(receipt_path) if receipt_path.is_file() else None):
+        errors.append("packet request is not bound to packet receipt")
+    if request.get("controls") != list(CONTROLS):
+        errors.append("packet request controls changed")
+    for field in FALSE_FLAGS:
+        if manifest.get(field) is not False:
+            errors.append(f"packet manifest cannot assert {field}")
+    if manifest.get("contains_private_operator_facts") is not False:
+        errors.append("packet privacy boundary changed")
+    if manifest.get("contains_customer_or_owner_data") is not False:
+        errors.append("packet customer-data boundary changed")
+    if manifest.get("review_completed") is not False:
+        errors.append("packet cannot assert completed review")
+    if manifest.get("reviewer_independence_verified") is not False:
+        errors.append("packet cannot verify reviewer independence")
+    if str(manifest.get("new_spending")) != "0":
+        errors.append("packet must preserve zero new spending")
+    return {
+        "protocol_id": "gate-a-technical-review-packet-v1",
+        "valid": not errors,
+        "errors": errors,
+        "file_count": len(expected_files),
+        "request_sha256": request_sha,
+        "contains_private_operator_facts": False,
+        "contains_customer_or_owner_data": False,
+        "review_completed": False,
+        "reviewer_independence_verified": False,
+        "commercial_readiness_records_created": False,
+        "gate_a_passed": False,
+        "recruitment_authorized": False,
+        "pilot_execution_authorized": False,
+        "external_actions_authorized": False,
+        "payment_authorized": False,
+        "legal_clearance": False,
+        "new_spending": "0",
+    }
 
 
 def validate_request(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -236,7 +439,19 @@ def main(argv=None) -> int:
     check = sub.add_parser("check-response")
     check.add_argument("--request", type=Path, default=DEFAULT_REQUEST)
     check.add_argument("--response", type=Path, default=DEFAULT_RESPONSE)
+    packet = sub.add_parser("pack")
+    packet.add_argument("--out-dir", type=Path, required=True)
+    packet_verify = sub.add_parser("verify-packet")
+    packet_verify.add_argument("--packet-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "pack":
+        result = assemble_packet(args.out_dir)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["assembled"] else 1
+    if args.command == "verify-packet":
+        result = verify_packet(args.packet_dir)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["valid"] else 1
     request = _load(args.request)
     if args.command == "render":
         print(render_request(request), end="")

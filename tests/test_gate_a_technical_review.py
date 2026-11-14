@@ -7,9 +7,13 @@ from pathlib import Path
 from scripts.gate_a_technical_review import (
     DEFAULT_REQUEST,
     DEFAULT_RESPONSE,
+    assemble_packet,
+    packet_files,
     validate_request,
     validate_response,
+    verify_packet,
 )
+from scripts import gate_a_technical_review as review_cli
 
 
 def load(path: Path):
@@ -123,3 +127,66 @@ def test_request_drift_and_authority_claims_fail_closed():
     result = validate_response(response)
     assert result["valid"] is False
     assert result["review_complete"] is False
+
+
+def test_packet_file_set_is_explicit_and_excludes_private_inputs():
+    files = packet_files()
+    assert "audit/gate_a_technical_review_request_v1.json" in files
+    assert "audit/gate_a_technical_evidence_v1.json" in files
+    assert "templates/gate_a_technical_review_response_v1.json" in files
+    assert len(files) == len(set(files))
+    assert not any("operator_intake_completed" in name for name in files)
+    assert not any("data/private" in name for name in files)
+    assert not any("ventures" in name for name in files)
+
+
+def test_packet_assembly_is_hash_manifested_and_exclusive(tmp_path):
+    out = tmp_path / "review-packet"
+    result = assemble_packet(out)
+    assert result["valid"] is True
+    assert result["assembled"] is True
+    assert result["contains_private_operator_facts"] is False
+    assert result["contains_customer_or_owner_data"] is False
+    assert result["gate_a_passed"] is False
+    manifest = json.loads(
+        (out / "packet_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["files"]
+    assert set(manifest["files"]) == set(packet_files())
+    for name, expected in manifest["files"].items():
+        import hashlib
+        assert hashlib.sha256((out / name).read_bytes()).hexdigest() == expected
+    assert verify_packet(out)["valid"] is True
+    second = assemble_packet(out)
+    assert second["assembled"] is False
+    assert any("overwrite" in error for error in second["errors"])
+
+
+def test_pack_cli_uses_only_out_dir_argument(tmp_path, capsys):
+    out = tmp_path / "cli-review-packet"
+    assert review_cli.main(["pack", "--out-dir", str(out)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["assembled"] is True
+    assert result["output_directory"] == str(out)
+    assert (out / "packet_manifest.json").is_file()
+    assert review_cli.main(
+        ["verify-packet", "--packet-dir", str(out)]) == 0
+    verified = json.loads(capsys.readouterr().out)
+    assert verified["valid"] is True
+
+
+def test_packet_verifier_rejects_drift_and_extra_files(tmp_path):
+    out = tmp_path / "review-packet"
+    assert assemble_packet(out)["assembled"] is True
+    target = out / "templates/gate_a_technical_review_response_v1.json"
+    target.write_text("{}", encoding="utf-8")
+    result = verify_packet(out)
+    assert result["valid"] is False
+    assert any("hash mismatch" in error for error in result["errors"])
+
+    out2 = tmp_path / "review-packet-extra"
+    assert assemble_packet(out2)["assembled"] is True
+    (out2 / "unexpected.txt").write_text("not allowed", encoding="utf-8")
+    result = verify_packet(out2)
+    assert result["valid"] is False
+    assert "packet contains missing or unexpected files" in result["errors"]
+
