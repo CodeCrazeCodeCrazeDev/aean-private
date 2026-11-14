@@ -8,7 +8,7 @@ Executable checks: `tests/test_goal_directives.py`.
 ## Outcome
 
 `goal-directives-v1` maps the owner's 15 directives plus the final
-execution order onto repository artifacts — 66 path-checked references —
+execution order onto repository artifacts — 71 path-checked references —
 with an honest per-directive verdict: what exists, what is measured,
 what is unresolved, and what validation is still required.
 
@@ -28,9 +28,12 @@ policy, and the critical path is operator-gated.
   D9 controlled learning (gated, never promoted).
 - **Spec-covered only**: D1 competence definition, D10 transfer
   (0/20 domains), D11 commercial independence (no real transaction).
-- **Partial**: D2 world representation (no measured
-  representation-selection experiment), D8 enterprise OS,
-  D12 expansion model (stage 0 unmet), D15 artifacts (spec-bound).
+- **Measured synthetic negative**: D2 world representation — four executable
+  candidates were compared with fixed policies and paired seeds; richer state
+  detected shifts, but detection did not improve utility, so the simplest
+  relational snapshot remains selected. This is not real-world validation.
+- **Partial**: D8 enterprise OS, D12 expansion model (stage 0 unmet),
+  D15 artifacts (spec-bound).
 - **Adhered**: D13 resource constraints.
 
 ## Execution-order assessment

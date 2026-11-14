@@ -25,11 +25,11 @@
     {
       "id": "D2",
       "title": "Economic world representation",
-      "status": "spec_covered_partial_measurement",
-      "artifacts": ["ops/kernel.py", "ops/venture_lifecycle.py", "ops/store_adapters.py", "ops/lifecycle_projection.py", "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md"],
-      "evidence": "Kernel SQLite + venture JSONL + marketplace JSON catalogs with provenance labels (observed/reported_by_source/inferred/simulated/counterfactual/proxy/missing) and known_at [REPO]. AWI mechanism-construction experiment (awi-mech-v2) measured composition on a small task [MEASURED, synthetic].",
-      "unresolved": "No head-to-head measured comparison of relational vs event-sourced vs temporal-graph vs state-space vs latent-WM representations on a decision task; representation choice is architectural, not experimentally selected.",
-      "required_validation": "Small controlled decision task comparing representations with unchanged baselines."
+      "status": "implemented_measured_synthetic",
+      "artifacts": ["ops/kernel.py", "ops/venture_lifecycle.py", "ops/store_adapters.py", "ops/lifecycle_projection.py", "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md", "docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/world_representation.py", "scripts/world_rep_task.py", "audit/world_rep_v1.json", "tests/test_world_representation.py", "docs/66_WORLD_REPRESENTATION_V1.md"],
+      "evidence": "Kernel SQLite + venture JSONL + marketplace JSON catalogs retain provenance and known_at [REPO]. world-rep-v1 compared relational snapshot, event log, temporal graph and statistical state under one fixed policy and paired seeds; latent_wm was explicitly deferred. History arms detected shifts, but even the oracle scored below always_wait under both response variants, so the preregistered rule retained relational_snapshot [MEASURED, synthetic negative].",
+      "unresolved": "The comparison is synthetic and mechanism-specific. It did not show that richer representations improve decisions; the tested reactive policy was the binding limitation. Latent-WM representation, real operational data, cross-mechanism generalization and customer benefit remain unmeasured.",
+      "required_validation": "Fresh independent replication on a different decision mechanism with a preregistered policy capable of benefiting from additional state; then real decision evidence before any production capability claim."
     },
     {
       "id": "D3",

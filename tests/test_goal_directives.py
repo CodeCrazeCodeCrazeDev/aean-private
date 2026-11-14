@@ -71,3 +71,14 @@ def test_required_fields_and_execution_steps_enforced():
     data["evidence_labels"] = ["MEASURED", "PROVEN"]
     result = validate_audit(data)
     assert any("evidence_labels" in e for e in result["errors"])
+
+
+def test_d2_records_world_rep_negative_without_capability_inflation():
+    data = current()
+    d2 = next(row for row in data["directives"] if row["id"] == "D2")
+    assert d2["status"] == "implemented_measured_synthetic"
+    assert "audit/world_rep_v1.json" in d2["artifacts"]
+    assert "synthetic negative" in d2["evidence"]
+    assert "did not show" in d2["unresolved"]
+    assert data["global_verdict"][
+        "real_world_entrepreneurial_competence_demonstrated"] is False
