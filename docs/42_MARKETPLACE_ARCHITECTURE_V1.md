@@ -73,9 +73,9 @@ The contract covers all 25 mandate modules.
 | Order management | `work_orders`, `outcome_orders` | partial; two state models need projection |
 | Payment orchestration | `settlement`, outcome-order candidates | candidate only; money movement structurally false |
 | Financial ledger | commercial evidence + settlement candidates | record only; not double entry |
-| Subscription management | none | missing |
-| Licensing/entitlements | none | missing |
-| Provisioning/fulfillment | connector/order records | record only; live execution disabled |
+| Subscription management | `entitlements` + operator CLI | local lifecycle prototype; no billing, proration, provider reconciliation or automatic renewal |
+| Licensing/entitlements | `entitlements` + Kernel tables | local lifecycle and effective-access prototype; no live vendor adapter or credentials |
+| Provisioning/fulfillment | connector/order/entitlement records | verified receipt recording only; live execution disabled |
 | Connector management | `connectors`, `connector_sdk` | local lifecycle/sandbox prototype |
 | Reviews/reputation | `review_intake`, `package_reputation` | evidence/counters only; no universal score |
 | Disputes | `disputes`, `work_orders` | internal prototype; refunds not executed |
@@ -84,8 +84,9 @@ The contract covers all 25 mandate modules.
 | Analytics/reporting | metrics + reputation projections | partial derived reporting |
 | Customer support | commercial support events, review queue, orders | partial; capacity/SLA unmeasured |
 
-Missing modules remain explicit. They are not simulated by renaming order or
-commercial evidence records.
+Commercial and production gaps remain explicit. The local entitlement tables
+do not establish a vendor relationship, payment, provider-side grant, customer
+benefit, tenant isolation or production readiness.
 
 ## 3. Commerce data model
 
@@ -245,8 +246,10 @@ required before production.
    operations. Do not add payments.
 5. Only after agreements and provider/legal/security evidence, implement a
    double-entry journal and read-only provider reconciliation in a test setting.
-6. Subscription, entitlement and provisioning work begins only when an actual
-   validated offer requires it.
+6. Retain the local subscription, entitlement and provisioning state machine as
+   a non-commercial prototype. Connect a provider only when an actual validated
+   offer requires it and commercial, identity, isolation and reconciliation
+   gates have independently passed.
 
 ## 10. Verification and verdict
 

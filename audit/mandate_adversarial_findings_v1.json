@@ -62,9 +62,9 @@
     },
     {
       "id": "AR-008", "lens": "technical", "severity": "high", "status": "open",
-      "title": "Subscription, entitlement, license and provisioning lifecycles are absent",
+      "title": "Local entitlement lifecycle lacks provider and production qualification",
       "claim_at_risk": "AEAN is a universal software marketplace",
-      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/24_CONTRACT_INDEX.md"],
+      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/24_CONTRACT_INDEX.md", "ops/entitlements.py", "tests/test_entitlements.py", "docs/70_ENTITLEMENT_LIFECYCLE_V1.md"],
       "required_proof": ["versioned contracts", "revocation and renewal states", "provider-specific entitlement tests", "authorized provisioning receipts"],
       "owner": "marketplace", "blocks": ["phase_4", "phase_5", "universal_marketplace_claim"]
     },

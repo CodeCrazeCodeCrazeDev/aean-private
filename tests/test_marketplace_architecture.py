@@ -38,6 +38,7 @@ def test_missing_module_or_false_implementation_claim_fails():
     data = current()
     subscription = next(row for row in data["modules"]
                         if row["id"] == "subscription_management")
+    subscription["implementation_status"] = "missing"
     subscription["current_implementations"] = ["ops/quotes.py"]
     result = validate_marketplace(data)
     assert any("cannot claim implementation" in error
