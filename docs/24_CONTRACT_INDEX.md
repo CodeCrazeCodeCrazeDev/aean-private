@@ -46,7 +46,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | minimum-viable-implementation-v1 | `docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md` | `audit/minimum_viable_implementation_v1.json` + `scripts/minimum_viable_implementation.py` | `test_minimum_viable_implementation.py` (7); 12 modules, 9 commands, frozen 14-case receipt, real pilot not run |
 | business-strategy-v1 | `docs/54_BUSINESS_STRATEGY_V1.md` | `audit/business_strategy_v1.json` + `scripts/business_strategy.py` | `test_business_strategy.py` (7); 5 candidate segments, 10 monetization models, 0 selected/verified/authorized, zero-spend research only |
 | market-opportunity-v1 | `docs/28_MARKET_OPPORTUNITY_EVIDENCE_V1.md` | `audit/market_opportunity_v1.json` + `scripts/market_opportunity.py` | `test_market_opportunity.py` (7); 13 current source records, 7 market systems, 5 rejected broad claims, 0 verified gaps/segments/outcomes |
-| master-mandate-completion-v1 | `docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md` | `audit/master_mandate_completion_v1.json` + `scripts/master_mandate_completion.py` | `test_master_mandate_completion.py` (8); D01-D15 exact, 18 source verifiers (including goal-directives-v1) + D08 receipt replay, 0/15 complete, scale false |
+| master-mandate-completion-v1 | `docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md` | `audit/master_mandate_completion_v1.json` + `scripts/master_mandate_completion.py` | `test_master_mandate_completion.py` (7); D01-D15 exact, 17 source verifiers + D08 receipt replay, 0/15 complete, scale false |
 | gate-a-technical-evidence-v1 | `docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md` | `audit/gate_a_technical_evidence_v1.json` + `scripts/gate_a_technical_evidence.py` | `test_gate_a_technical_evidence.py` (7); 12 focused synthetic tests, two frozen suites, two technical controls, human review still required |
 | gate-a-participant-pack-v1 | `docs/57_GATE_A_PARTICIPANT_PACK_V1.md` | `templates/gate_a_participant_pack_v1.json` + `scripts/gate_a_participant_pack.py` | `test_gate_a_participant_pack.py` (8); valid draft, 20 missing operator facts, render blocked, no consent/review/authority claims |
 | gate-a-review-inputs-v1 | `docs/58_GATE_A_REVIEW_INPUTS_V1.md` | `templates/gate_a_review_inputs_v1.json` + `scripts/gate_a_review_inputs.py` | `test_gate_a_review_inputs.py` (8); 9 official-source records, 14+14 blockers, legal/marketing determinations unresolved, prohibited outreach blocked |
@@ -58,9 +58,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | marketplace-brain-failure-drill-v1 | `docs/64_MARKETPLACE_BRAIN_FAILURE_DRILL_V1.md` | `audit/marketplace_brain_failure_drill_v1.json` + `scripts/marketplace_brain_failure_drill.py` | `test_marketplace_brain_failure_drill.py` (7); hard Brain failure, matched before/outage reads on 5 implemented surfaces, unchanged data files, 6 production surfaces explicitly unqualified, zero payment/action/spend |
 | decision-envelope-v1 | `docs/65_DECISION_ENVELOPE_V1.md` | `audit/decision_envelope_v1.json` + `ops/decision_envelope.py` + `scripts/decision_envelope.py` | `test_decision_envelope.py` (19) + `test_executive_decision_envelope.py` (5); 4 source vocabularies, 15 statuses → 8 dispositions, every Executive exit wrapped, domain-result route, unknowns abstain, self-authorization blocks, full source snapshot retained, no authority |
 | selection-closeout-v1 | `docs/64_SELECTION_CLOSEOUT_V1.md` | `ops/selection_closeout.py` | `test_selection_closeout.py` (4); pilot customer-outcome kernel events for approved results only + read-only continue/redesign/terminate report, payment/purchase/viability flags structural false |
-| goal-directives-v1 | `docs/67_GOAL_DIRECTIVE_COVERAGE_V1.md` | `audit/goal_directives_v1.json` + `scripts/goal_directives.py` | `test_goal_directives.py` (9); 15 owner directives mapped to 90 path-checked artifacts with honest coverage verdicts, real_customers=0, all authority flags false; executable current-state bindings retain D2/D3/D7/D8/D11 evidence and limitations, including D8's structural-only store audit and ban on the stale single-store claim |
-| store-consistency-v1 | `docs/68_STORE_CONSISTENCY_V1.md` | `ops/store_consistency.py` + `scripts/store_consistency.py` | `test_store_consistency.py` (6); read-only hashes + Kernel/JSONL chain checks and tamper injections + catalog contracts + explicit systems of record; cross-store atomicity, semantic reconciliation, crash recovery and migration remain false; AR-005 stays open |
-| world-rep-v1 | `docs/66_WORLD_REPRESENTATION_V1.md` | `audit/world_rep_v1.json` + `scripts/world_rep_task.py` + `ops/world_representation.py` | `test_world_representation.py` (7); D2 representation-selection experiment, 5 repr arms + oracle/wait/random on 24 paired episodes each, 2 policy variants, oracle<wait proves reaction-costly, snapshot selected, all sim-only flags false |
+| goal-directives-v1 | `docs/65_GOAL_DIRECTIVE_COVERAGE_V1.md` | `audit/goal_directives_v1.json` + `scripts/goal_directives.py` | `test_goal_directives.py` (4); 15 owner directives mapped to 66 path-checked artifacts with honest coverage verdicts, real_customers=0, all authority flags false |
 | package-search-v1 | `docs/30_PACKAGE_SEARCH_V1.md` | `ops/package_search.py` + `scripts/package_search.py` | `test_package_search.py` (9); advisory ranking only, never quote/purchase |
 | package-reputation-v1 | `docs/31_PACKAGE_REPUTATION_V1.md` | `ops/package_reputation.py` + `scripts/package_reputation.py` | `test_package_reputation.py` (5); receipt counters only, `is_score:false` structural |
 | review-queue-v1 | `docs/32_REVIEW_QUEUE_V1.md` | `ops/review_queue.py` | `test_review_queue.py` (4); read-only aggregation, mutates/authorizes nothing |
@@ -70,8 +68,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | proposal-scan-v1 | `docs/38_PROPOSAL_SCAN_V1.md` | `ops/proposal_scan.py` | `test_proposal_scan.py` (3); composes package-search gates, files_nothing:true |
 | onboarding-records-v1 | `docs/39_ONBOARDING_RECORDS_V1.md` | `ops/onboarding_records.py` | `test_onboarding_records.py` (3); intake lifecycle store, aliases only |
 | role-policy-v1 | `docs/40_ROLE_POLICY_V1.md` | `ops/role_policy.py` | `test_role_policy.py` (4); declared mapping, kernel_enforces:true |
-| venture-lifecycle-v1 | `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` | `ops/venture_lifecycle.py` + `scripts/venture_lifecycle.py` | `test_venture_lifecycle.py` (13); read-only discover→manage position per venture ledger + kernel/marketplace operate counts, overdue metrics, next gate; exit gates never verified by projection |
-| contract-coverage-v1 | `docs/24_CONTRACT_INDEX.md` (self) | `scripts/contract_coverage.py` | `test_contract_coverage.py` (4); every backticked path in this index must exist, every `audit/*.json` protocol_id must appear here; fails closed on drift |
+| venture-lifecycle-v1 | `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` | `ops/venture_lifecycle.py` + `scripts/venture_lifecycle.py` | `test_venture_lifecycle.py` (7); read-only discover→manage position per venture ledger + optional kernel operate counts; exit gates never verified by projection |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
@@ -81,7 +78,6 @@ Status `[REPO]` = verified by reading code + tests this session.
 | agent_loop | `ops/agent_loop.py` | six-loop architecture; abstention first-class |
 | founder | `ops/founder.py` | observe→verify→synthesize→propose |
 | marketplace bridge | `ops/marketplace_bridge.py` | `scan_for_proposals` cards + `propose_*`/`tick_marketplace` → approval queue |
-| capability catalog | `ops/entrepreneur_capabilities.py` | 20-capability coverage map (`test_entrepreneur_capabilities.py` pins cited implementations resolve + coverage vocabulary) |
 
 ## Enterprise OS face
 
@@ -89,7 +85,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 |---|---|---|
 | kernel | `ops/kernel.py` | ventures/tasks/budgets/permissions/idempotency/receipts/hash-chained events |
 | approvals | `ops/approvals.py` | the only mutation door; kinds incl. quote_issue/quote_accept |
-| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen, authenticated browser-local `/gate-a/intake` |
+| cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen, authenticated browser-local `/gate-a/intake`, read-only `/gate-a/status` readiness matrix |
 | memory | `ops/memory.py` | venture-scoped memory graph (kernel-bound; separate from claim-graph) |
 
 ## Research-intelligence face
@@ -100,7 +96,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | outcome_package | `ops/outcome_package.py` | package contract validation/eligibility/settlement candidate (untracked WIP dep) |
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
-| outcome_loop / reopen | `aean/memory.py`, `ops/venture_lifecycle.py` | preregistered prediction↔outcome pairing (record_outcomes/reopen_on_outcome; overdue_metrics horizon check) |
+| outcome_loop / reopen | `ops/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
 
 ## Invariants held everywhere
 

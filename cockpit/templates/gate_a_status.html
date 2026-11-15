@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Gate-A status — AEAN{% endblock %}
+{% block body %}
+<h1>Gate-A status</h1>
+<p class="muted">read-only readiness matrix for the research pilot —
+gate-a-status-v1. Passing Gate A requires operator facts and independent
+review; this view authorizes nothing.</p>
+<p>Overall: <span class="badge bad">{{ doc.overall_status }}</span>
+&nbsp;·&nbsp; gate_a_passed: <strong>{{ doc.gate_a_passed }}</strong>
+&nbsp;·&nbsp; consents: {{ doc.owner_consent_count }}
+&nbsp;·&nbsp; blocked: {{ doc.blocked_control_count }} / {{ doc.control_count }}
+&nbsp;·&nbsp; awaiting review: {{ doc.awaiting_review_control_count }}</p>
+<table>
+<thead><tr><th>control</th><th>evidence</th><th>status</th><th>blockers</th></tr></thead>
+<tbody>
+{% for r in doc.control_matrix %}
+<tr>
+  <td>{{ r.control_name }}</td>
+  <td class="small">{{ r.evidence_kind }}</td>
+  <td class="small">{% if r.status.startswith("blocked") %}<span class="badge bad">{{ r.status }}</span>{% else %}<span class="badge">{{ r.status }}</span>{% endif %}</td>
+  <td class="small">{{ r.blocker_fields | length }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>Next actions</h2>
+<ol>
+{% for a in doc.next_actions %}<li class="small">{{ a }}</li>{% endfor %}
+</ol>
+<p class="muted">Operator intake: <a href="/gate-a/intake">/gate-a/intake</a>
+(browser-local; no answer reaches the server).</p>
+{% endblock %}

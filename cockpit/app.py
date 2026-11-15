@@ -265,6 +265,21 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
         return response
 
+    @app.get("/gate-a/status", response_class=HTMLResponse)
+    def gate_a_status(request: Request):
+        """Read-only Gate-A readiness matrix — the binding constraint."""
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        from scripts import gate_a_status as gas
+        contract = json.loads(gas.DEFAULT.read_text(encoding="utf-8"))
+        doc = gas.derive_status(contract)
+        return templates.TemplateResponse(
+            request, "gate_a_status.html", ctx(
+                request, doc=doc,
+                breadcrumbs=[("/", "ventures"),
+                             ("/gate-a/status", "Gate-A status")]))
+
     def _load_or_404(vid: str):
         try:
             return load_venture(settings.ventures_dir, vid)
