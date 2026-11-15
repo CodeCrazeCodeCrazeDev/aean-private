@@ -107,3 +107,11 @@ def test_hf_checkpoint_state_dict_heads_only(tmp_path):
     sd = m.state_dict()
     assert sd and not any(k.startswith("backbone_net.") for k in sd)
     m.load_state_dict(sd)  # heads round-trip without the backbone
+
+
+def test_snapshot_status_command_reports_missing(capsys):
+    from scripts.nanbeige_snapshot import main
+    assert main(["status"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"] in ("missing", "present", "incomplete")
+    assert out["tokenizer_present"] is True
