@@ -44,6 +44,13 @@ targets; the local reference implementation does not load Moonshot's pretrained
 Kimi K3 weights. See [Compact K3 backbone](docs/KIMI_K3_BACKBONE.md) for the
 architecture, checkpoint compatibility and a zero-spending CPU smoke command.
 
+A second backbone route is registered: `backbone_architecture='nanbeige4_1'`
+(`aean/nanbeige.py`, `aean.config.nanbeige4_1()`) wraps the pretrained
+Nanbeige4.1-3B `LlamaForCausalLM` (pinned config constants, no remote code)
+with the same EFM decision heads; `aean.model.build_model` dispatches on the
+arch field. Weights are never auto-downloaded — `weights_status()` reports
+`missing` until a local `data/nanbeige4_1/` snapshot exists.
+
 **Thesis:** size buys knowledge; architecture + environment + objective buy
 judgment. Entrepreneurship is judgment-bound — sequential decisions under
 uncertainty with delayed, noisy, survivorship-biased feedback. AEAN learns it
