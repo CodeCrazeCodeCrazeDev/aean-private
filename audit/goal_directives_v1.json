@@ -107,7 +107,7 @@
       "id": "D11",
       "title": "Commercially independent marketplace",
       "status": "spec_covered_partial_measurement",
-      "artifacts": ["docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/marketplace_bridge.py", "ops/order_projection.py", "ops/outcome_orders.py", "ops/work_orders.py", "ops/settlement.py", "site/", "audit/marketplace_brain_failure_drill_v1.json", "scripts/marketplace_brain_failure_drill.py", "docs/64_MARKETPLACE_BRAIN_FAILURE_DRILL_V1.md", "tests/test_marketplace_brain_failure_drill.py"],
+      "artifacts": ["docs/42_MARKETPLACE_ARCHITECTURE_V1.md", "ops/marketplace_bridge.py", "ops/order_projection.py", "ops/outcome_orders.py", "ops/work_orders.py", "ops/settlement.py", "ops/entitlements.py", "site/", "audit/marketplace_brain_failure_drill_v1.json", "scripts/marketplace_brain_failure_drill.py", "docs/64_MARKETPLACE_BRAIN_FAILURE_DRILL_V1.md", "docs/70_ENTITLEMENT_LIFECYCLE_V1.md", "tests/test_marketplace_brain_failure_drill.py", "tests/test_entitlements.py"],
       "evidence": "Independent identity/catalog/orders/entitlements/billing/audit are specified and payment execution is structurally disabled [REPO]. A hard injected Brain failure left five implemented local read surfaces available and byte-stable with zero external action or spending [MEASURED, synthetic].",
       "unresolved": "The marketplace has never processed a real transaction. Authentication, subscriptions, payment records, entitlements, customer-data access and the production core remain unqualified; the bounded local drill does not establish commercial independence.",
       "required_validation": "Qualify the six absent production surfaces, run an independent production failure exercise, and complete a first real transaction under operator approval."
