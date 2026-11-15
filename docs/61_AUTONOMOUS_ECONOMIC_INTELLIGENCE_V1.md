@@ -69,10 +69,16 @@ first business — the universal software marketplace — at
 | Scale authorized | no |
 
 The six named integration gaps: venture state is fragmented across kernel
-SQLite, venture JSONL ledgers and marketplace JSON catalogs (adapters are
-read-only joins, not one atomic venture object); no real venture has
+SQLite, venture JSONL ledgers and marketplace JSON catalogs — adapters are
+read-only joins, not one atomic venture object, and `store-consistency-v1`
+now bounds this (one declared system of record per record family,
+hash/chain and catalog-contract checks) while `cross_store_atomicity`,
+`semantic_cross_store_reconciliation`, `crash_recovery_qualified` and
+`migration_authorized` remain structurally false; no real venture has
 completed discover→manage with observed outcomes; venture types beyond
-software-selection/marketplace are unexercised; learned planning stays
+software-selection/marketplace are unexercised by real ventures (the
+projection machinery itself is type-agnostic — the traversal test runs
+`service`/`b2b_software`/`marketplace` identically); learned planning stays
 below the rules baseline on canonical survival and neural forecasting
 loses to persistence on 18 of 19 measured fields; production identity,
 tenant isolation, disaster recovery and double-entry reconciliation are

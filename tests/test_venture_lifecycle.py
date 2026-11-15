@@ -13,13 +13,13 @@ from ops import venture_lifecycle as vl
 TODAY = date.today().isoformat()
 
 
-def _ledger(tmp_path, vid="v1"):
+def _ledger(tmp_path, vid="v1", btype="test-venture"):
     return VentureWorkspace(str(tmp_path / f"{vid}.jsonl"),
-                            venture_id=vid, business_type="test-venture")
+                            venture_id=vid, business_type=btype)
 
 
-def _full_venture(tmp_path):
-    ws = _ledger(tmp_path)
+def _full_venture(tmp_path, btype="test-venture"):
+    ws = _ledger(tmp_path, btype=btype)
     ev = ws.add_evidence("pain claim", "src-1", "2026-11-01",
                          "2026-11-01", "reported_by_source")
     prop = ws.draft_experiment(
@@ -239,12 +239,15 @@ def test_summarize_lists_all_ventures(tmp_path):
     assert out["exit_gates_verified"] is False
 
 
-def test_full_lifecycle_traversal_covers_all_stages(tmp_path):
+@pytest.mark.parametrize(
+    "btype", ["service", "b2b_software", "marketplace"])
+def test_full_lifecycle_traversal_covers_all_stages(tmp_path, btype):
     """One venture exercising every stage: evidence (discover) ->
     artifact + proposal (create) -> review + result (validate) ->
     kernel task + marketplace order (operate) -> outcome + reopen +
-    correction (manage)."""
-    ws, prop, art = _full_venture(tmp_path)
+    correction (manage). Parametrized over business_type — the
+    projection never branches on venture type."""
+    ws, prop, art = _full_venture(tmp_path, btype)
     out = ws.record_outcomes(prop["id"], {"complaints": 0}, "src-1",
                              TODAY, TODAY)
     ws.reopen_on_outcome(prop["id"], out["id"], "new_evidence")
@@ -270,6 +273,7 @@ def test_full_lifecycle_traversal_covers_all_stages(tmp_path):
         "validate": "records_present", "operate": "kernel_records_present",
         "manage": "records_present"}
     assert doc["position"] == "manage"
+    assert doc["business_type"] == btype
     assert doc["skipped_stages"] == []
     assert "manage exit gate" in doc["next_step"]
 
