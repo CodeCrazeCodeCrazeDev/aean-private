@@ -136,7 +136,7 @@
       "id": "AR-017", "lens": "technical", "severity": "high", "status": "open",
       "title": "Backups, restore, disaster recovery and migration are not production-qualified",
       "claim_at_risk": "Enterprise OS records can survive operational failure",
-      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/MEGAPLAN.md"],
+      "evidence": ["docs/25_AEAN_MANDATE_AUDIT.md", "docs/MEGAPLAN.md", "ops/recovery.py", "docs/69_BUSINESS_DATA_RECOVERY_DRILL_V1.md"],
       "required_proof": ["encrypted backup", "restore drill", "RPO and RTO", "schema migration rollback"],
       "owner": "reliability", "blocks": ["production_system_of_record"]
     },
