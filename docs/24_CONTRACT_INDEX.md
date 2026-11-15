@@ -98,6 +98,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
 | outcome_loop / reopen | `scripts/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
+| nanbeige4_1 backbone | `aean/nanbeige.py` | pretrained LlamaForCausalLM route via `build_model` dispatch; pinned config, no remote code, never auto-downloads (`test_nanbeige_backbone.py`) |
 
 ## Invariants held everywhere
 

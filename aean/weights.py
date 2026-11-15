@@ -50,8 +50,8 @@ def load_checkpoint(path: str, model=None, map_location: str = "cpu",
                           weights_only=False)
     if model is None:
         from .config import AEANConfig
-        from .model import AEANModel
-        model = AEANModel(AEANConfig(**ckpt["cfg"]))
+        from .model import build_model
+        model = build_model(AEANConfig(**ckpt["cfg"]))
     model.load_state_dict(ckpt["state"])
     return model, ckpt.get("meta", {})
 

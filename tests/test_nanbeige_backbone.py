@@ -1,0 +1,109 @@
+"""nanbeige4_1 pretrained backbone — registration + honesty gates.
+
+Weights are never auto-downloaded and are absent on this box; every
+test here runs without them.
+"""
+
+import json
+import os
+
+import pytest
+import torch
+
+from aean.config import AEANConfig, nanbeige4_1
+from aean.model import AEANModel, build_model
+from aean import nanbeige as nb
+
+
+def test_config_factory_pins_real_dims():
+    cfg = nanbeige4_1()
+    assert cfg.backbone_architecture == "nanbeige4_1"
+    assert cfg.d_model == 2560 and cfg.n_layers == 32
+    assert cfg.n_heads == 20 and cfg.n_kv_heads == 4
+    assert cfg.ffn_hidden == 10496 and cfg.vocab_size == 166144
+    assert cfg.hf_model_id == "Nanbeige/Nanbeige4.1-3B"
+    assert cfg.untied_lm_head is True
+    spec = nb.backbone_spec(cfg)
+    assert spec["architecture"] == "nanbeige4_1"
+
+
+def test_backbone_spec_rejects_wrong_arch_and_bad_dims():
+    with pytest.raises(ValueError):
+        nb.backbone_spec(AEANConfig())  # k3 cfg -> reject
+    cfg = nanbeige4_1()
+    cfg.n_kv_heads = 0
+    with pytest.raises(ValueError):
+        nb.backbone_spec(cfg)
+
+
+def test_verify_config_file_detects_drift(tmp_path):
+    good = dict(nb.EXPECTED_CONFIG)
+    p = tmp_path / "config.json"
+    p.write_text(json.dumps(good), encoding="utf-8")
+    assert nb.verify_config_file(str(p)) == []
+    bad = dict(good, hidden_size=1024)
+    p.write_text(json.dumps(bad), encoding="utf-8")
+    assert any("hidden_size" in e for e in nb.verify_config_file(str(p)))
+
+
+def test_weights_status_fail_closed(tmp_path):
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path / "absent")
+    assert nb.weights_status(cfg)["status"] == "missing"
+    d = tmp_path / "snap"
+    d.mkdir()
+    (d / "config.json").write_text(json.dumps(nb.EXPECTED_CONFIG))
+    (d / "model-00001-of-00002.safetensors").write_bytes(b"x" * 64)
+    cfg.hf_local_dir = str(d)
+    st = nb.weights_status(cfg)
+    assert st["status"] == "present" and st["weights_bytes"] == 64
+
+
+def test_load_and_tokenizer_fail_closed(tmp_path):
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)
+    model = nb.AEANHFModel(cfg)
+    with pytest.raises(FileNotFoundError):
+        model.load_pretrained()
+    with pytest.raises(FileNotFoundError):
+        nb.load_tokenizer(cfg)
+    with pytest.raises(RuntimeError):
+        model.forward(torch.zeros(1, 4, dtype=torch.long))
+
+
+def test_build_model_dispatch():
+    assert isinstance(build_model(AEANConfig(vocab_size=100, d_model=64,
+                                           n_layers=1, n_heads=1,
+                                           head_dim=8, mla_period=1,
+                                           kv_latent_dim=8,
+                                           attn_res_dim=4,
+                                           latent_moe_dim=8, n_experts=1,
+                                           top_k=1, expert_hidden=4,
+                                           dense_ffn_hidden=8)),
+                    AEANModel)
+    hf = build_model(nanbeige4_1())
+    assert isinstance(hf, nb.AEANHFModel)
+    bad = AEANConfig(backbone_architecture="nope")
+    with pytest.raises(ValueError):
+        build_model(bad)
+
+
+def test_hf_model_head_surface_matches_k3():
+    """Same head names/shapes as AEANModel — downstream consumers
+    keep working at d_model=2560."""
+    cfg = nanbeige4_1()
+    m = nb.AEANHFModel(cfg)
+    for name in ("belief_head", "action_head", "action_param_head",
+                 "value_head", "regret_head", "calibration_head",
+                 "death_head", "wm_head", "reward_head"):
+        assert getattr(m, name).in_features == 2560
+    assert len(m.wm_ensemble_heads) == cfg.n_wm_heads - 1
+
+
+def test_hf_checkpoint_state_dict_heads_only(tmp_path):
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)  # no backbone weights needed
+    m = nb.AEANHFModel(cfg)
+    sd = m.state_dict()
+    assert sd and not any(k.startswith("backbone_net.") for k in sd)
+    m.load_state_dict(sd)  # heads round-trip without the backbone

@@ -140,6 +140,14 @@ class AEANConfig:
     # separately (K3 §2.5 Per-Head Muon); consumed by MuonClip.
     per_head_muon: bool = False
 
+    # --- non-K3 backbone: pretrained HF model (backbone_architecture !=
+    # 'kimi_k3_compact'). These fields describe the external backbone;
+    # the K3-specific fields above are inert for it. ---
+    n_kv_heads: int = 0            # GQA key/value heads (0 = same as n_heads)
+    ffn_hidden: int = 0            # SwiGLU intermediate size
+    hf_model_id: str | None = None  # e.g. 'Nanbeige/Nanbeige4.1-3B'
+    hf_local_dir: str | None = None # local snapshot dir; weights are never auto-downloaded
+
 
 def aean_3b() -> AEANConfig:
     """AEAN-Growth: the ~3B-total / ~0.8B-active K3-mini configuration."""
@@ -210,6 +218,23 @@ def aean_tiny() -> AEANConfig:
         n_death_modes=10,
         max_seq_len=1024,
     )
+
+
+def nanbeige4_1() -> AEANConfig:
+    """Nanbeige4.1-3B pretrained backbone (LlamaForCausalLM).
+
+    Dims pinned from the published config.json (Nov 2025): GQA 20q/4kv,
+    32 layers, SwiGLU 10496, vocab 166144, untied head, rope_theta 7e7.
+    Weights live in a local HF snapshot dir (`data/nanbeige4_1/`); they
+    are never auto-downloaded. K3-specific fields are inert here."""
+    return AEANConfig(
+        vocab_size=166_144, d_model=2560,
+        n_layers=32, n_heads=20, n_kv_heads=4, head_dim=128,
+        ffn_hidden=10_496, rms_eps=1e-5, rope_theta=70_000_000.0,
+        max_seq_len=262_144, untied_lm_head=True,
+        backbone_architecture='nanbeige4_1',
+        hf_model_id='Nanbeige/Nanbeige4.1-3B',
+        hf_local_dir='data/nanbeige4_1')
 
 
 def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:

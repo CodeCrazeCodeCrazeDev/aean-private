@@ -141,3 +141,20 @@ def F_softplus(x: torch.Tensor) -> torch.Tensor:
 
 def param_count(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
+
+
+def build_model(cfg) -> nn.Module:
+    """Dispatch on cfg.backbone_architecture.
+
+    'kimi_k3_compact' -> AEANModel (local, trains on this box).
+    'nanbeige4_1'     -> AEANHFModel (pretrained HF backbone + same EFM
+                       heads); pretrained weights load lazily and only
+                       from a local snapshot dir — never auto-downloaded.
+    """
+    arch = getattr(cfg, "backbone_architecture", "kimi_k3_compact")
+    if arch == "kimi_k3_compact":
+        return AEANModel(cfg)
+    if arch == "nanbeige4_1":
+        from .nanbeige import AEANHFModel
+        return AEANHFModel(cfg)
+    raise ValueError(f"unsupported backbone_architecture: {arch}")
