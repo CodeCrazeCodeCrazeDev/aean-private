@@ -92,13 +92,16 @@ def _load_contract(path: str | Path | None,
         errors.append("contract protocol_id mismatch")
     stages = data.get("venture_lifecycle")
     meta: dict[str, dict] = {}
+    declared: tuple = ()
     if isinstance(stages, list):
+        declared = tuple(s.get("id") for s in stages
+                         if isinstance(s, Mapping))
         for stage in stages:
             if isinstance(stage, Mapping) and isinstance(
                     stage.get("id"), str):
                 meta[stage["id"]] = stage
-    if tuple(sorted(meta)) != tuple(sorted(STAGES)):
-        errors.append("contract stage ids do not match STAGES")
+    if declared != STAGES:
+        errors.append("contract stage ids/order do not match STAGES")
     return meta, errors
 
 

@@ -4,6 +4,7 @@ the five-stage AEI lifecycle."""
 import json
 import sqlite3
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -284,3 +285,28 @@ def test_contract_drift_is_reported_not_fatal(tmp_path):
                              contract_path=str(tmp_path / "nope.json"))
     assert doc["contract_bound"] is False
     assert doc["contract_errors"]
+
+
+_REPO = Path(__file__).resolve().parents[1]
+_CONTRACT_JSON = _REPO / vl.DEFAULT_CONTRACT
+
+
+def test_reordered_contract_stages_flagged(tmp_path):
+    """Same stage set, wrong order — must be flagged, not silently
+    used for exit gates."""
+    contract = json.loads(_CONTRACT_JSON.read_text(encoding="utf-8"))
+    contract["venture_lifecycle"] = list(
+        reversed(contract["venture_lifecycle"]))
+    bad = tmp_path / "reordered.json"
+    bad.write_text(json.dumps(contract), encoding="utf-8")
+    _ledger(tmp_path)
+    doc = vl.project_venture(str(tmp_path), "v1", contract_path=str(bad))
+    assert any("order" in e for e in doc["contract_errors"])
+
+
+def test_code_stages_match_contract_order():
+    """STAGES is the execution order — it must equal the contract's
+    declared stage order, not just the same set."""
+    contract = json.loads(_CONTRACT_JSON.read_text(encoding="utf-8"))
+    declared = tuple(s["id"] for s in contract["venture_lifecycle"])
+    assert vl.STAGES == declared
