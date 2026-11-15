@@ -59,6 +59,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | decision-envelope-v1 | `docs/65_DECISION_ENVELOPE_V1.md` | `audit/decision_envelope_v1.json` + `ops/decision_envelope.py` + `scripts/decision_envelope.py` | `test_decision_envelope.py` (19) + `test_executive_decision_envelope.py` (5); 4 source vocabularies, 15 statuses → 8 dispositions, every Executive exit wrapped, domain-result route, unknowns abstain, self-authorization blocks, full source snapshot retained, no authority |
 | selection-closeout-v1 | `docs/64_SELECTION_CLOSEOUT_V1.md` | `ops/selection_closeout.py` | `test_selection_closeout.py` (4); pilot customer-outcome kernel events for approved results only + read-only continue/redesign/terminate report, payment/purchase/viability flags structural false |
 | goal-directives-v1 | `docs/67_GOAL_DIRECTIVE_COVERAGE_V1.md` | `audit/goal_directives_v1.json` + `scripts/goal_directives.py` | `test_goal_directives.py` (4); 15 owner directives mapped to 66 path-checked artifacts with honest coverage verdicts, real_customers=0, all authority flags false |
+| world-rep-v1 | `docs/66_WORLD_REPRESENTATION_V1.md` | `audit/world_rep_v1.json` + `ops/world_representation.py` + `scripts/world_rep_task.py` | `test_world_representation.py` (7); 5 representations under one fixed policy on paired seeded episodes, pivot/price response ablations, oracle below always_wait under both variants — relational_snapshot selected, latent_wm deferred, synthetic negative result |
 | package-search-v1 | `docs/30_PACKAGE_SEARCH_V1.md` | `ops/package_search.py` + `scripts/package_search.py` | `test_package_search.py` (9); advisory ranking only, never quote/purchase |
 | package-reputation-v1 | `docs/31_PACKAGE_REPUTATION_V1.md` | `ops/package_reputation.py` + `scripts/package_reputation.py` | `test_package_reputation.py` (5); receipt counters only, `is_score:false` structural |
 | review-queue-v1 | `docs/32_REVIEW_QUEUE_V1.md` | `ops/review_queue.py` | `test_review_queue.py` (4); read-only aggregation, mutates/authorizes nothing |
@@ -96,7 +97,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | outcome_package | `ops/outcome_package.py` | package contract validation/eligibility/settlement candidate (untracked WIP dep) |
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
-| outcome_loop / reopen | `ops/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
+| outcome_loop / reopen | `scripts/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
 
 ## Invariants held everywhere
 
