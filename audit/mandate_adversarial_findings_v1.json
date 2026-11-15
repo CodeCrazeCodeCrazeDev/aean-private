@@ -54,9 +54,9 @@
     },
     {
       "id": "AR-007", "lens": "economic", "severity": "high", "status": "open",
-      "title": "No reconciled double-entry financial system or real unit economics exists",
+      "title": "Local double-entry controls lack live reconciliation and real unit economics",
       "claim_at_risk": "AEAN can optimize sustainable cash flow or contribution margin",
-      "evidence": ["docs/CAPABILITY_REGISTER.md", "docs/dataroom/limitations.md", "docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md"],
+      "evidence": ["docs/CAPABILITY_REGISTER.md", "docs/dataroom/limitations.md", "docs/29_KENYA_INTERNATIONAL_COMPLIANCE_V1.md", "ops/financial_journal.py", "tests/test_financial_journal.py", "docs/71_FINANCIAL_JOURNAL_V1.md"],
       "required_proof": ["double-entry journal", "provider-statement reconciliation", "real delivery minutes", "tax-refund-chargeback scenarios"],
       "owner": "finance", "blocks": ["paid_scale", "capital_allocation", "settlement"]
     },

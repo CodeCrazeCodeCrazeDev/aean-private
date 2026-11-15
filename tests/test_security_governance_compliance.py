@@ -63,6 +63,7 @@ def test_every_protected_action_must_default_deny_with_human_and_kernel():
 def test_missing_financial_controls_cannot_be_claimed_or_optional():
     data = current()
     double_entry = data["financial_controls"][0]
+    double_entry["status"] = "missing"
     double_entry["current_implementations"] = ["ops/commercial.py"]
     double_entry["required_before_live_commerce"] = False
     result = validate_security(data)

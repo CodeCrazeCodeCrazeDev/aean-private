@@ -59,17 +59,18 @@ All eleven mandate actions require both human approval and kernel authorization:
 10. sharing data with vendors;
 11. executing third-party software.
 
-Some local prototypes enforce parts of these controls. Paid subscriptions,
-financial postings and third-party execution remain missing or design-only.
-Nothing in this document changes that.
+Some local prototypes enforce parts of these controls. Financial postings now
+have a bounded local double-entry implementation, but paid subscriptions,
+provider execution and production financial qualification remain disabled.
+Nothing in this document authorizes an external transaction.
 
 ## 3. Financial integrity
 
 | Control | Current status | Live-commerce requirement |
 |---|---|---|
-| Double-entry accounting | missing | balanced journal and correction-by-reversal required |
-| Immutable financial journal | design only | accounting journal separate from kernel events/cognitive memory |
-| Provider transaction reconciliation | missing | statement import, three-way match and exception queue required |
+| Double-entry accounting | local prototype | balanced integer-minor-unit journal with posting periods and reversal |
+| Immutable financial journal | local prototype | SQLite immutability triggers plus Kernel audit chain; production separation absent |
+| Provider transaction reconciliation | synthetic prototype | operator-recorded statement input, three-way match and exception queue; no live connector |
 | Refund workflow | record/candidate only | payment-bound amount, approval, idempotency and provider receipt |
 | Idempotency keys | prototype implemented | scope + request hash + unknown-effect reconciliation |
 | Currency precision | partial | ISO currency, minor units/exact decimal, period, no implicit FX |
@@ -78,10 +79,11 @@ Nothing in this document changes that.
 | Human approval thresholds | single-operator prototype | separation thresholds required for production finance |
 | Financial event auditability | partial | source, actor, time, ownership, immutable receipt and replay |
 
-All ten are mandatory before live commerce. The kernel event chain is valuable
-audit evidence but is not double-entry accounting. `commercial.py` records
-evidence and `settlement.py` records instructions; neither is a bank/provider
-ledger.
+All ten are mandatory before live commerce. The Kernel event chain remains
+audit evidence rather than accounting by itself. `financial_journal.py` adds
+the separate double-entry semantics; `commercial.py` still records evidence
+and `settlement.py` still records instructions. None is a bank/provider ledger
+or proof of money movement.
 
 Required future money flow:
 
@@ -234,10 +236,11 @@ Simulator snapshot/restore tests are not business-data recovery evidence.
 
 ## 10. Current gaps and stop conditions
 
-Ten gaps remain, including five critical technical gaps: production IAM/tenant
-isolation, managed secrets, double-entry reconciliation, business-data
-backup/DR, and isolated connector/agent execution. Legal/tax/data-role/provider
-decisions and real-pilot privacy/support evidence are also absent.
+Ten gaps remain, including critical technical gaps in production IAM/tenant
+isolation, managed secrets, production-separated and live-provider financial
+reconciliation, disaster recovery, and isolated connector/agent execution.
+Legal/tax/data-role/provider decisions and real-pilot privacy/support evidence
+are also absent.
 
 Stop paid or marketplace progression if any required control is missing,
 expired, contradicted, legally unresolved, provider-rejected, unreconciled or

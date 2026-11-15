@@ -72,7 +72,7 @@ The contract covers all 25 mandate modules.
 | Evidence recommendation | selection + evidence review | partial; purchase remains separate |
 | Order management | `work_orders`, `outcome_orders` | partial; two state models need projection |
 | Payment orchestration | `settlement`, outcome-order candidates | candidate only; money movement structurally false |
-| Financial ledger | commercial evidence + settlement candidates | record only; not double entry |
+| Financial ledger | `financial_journal` + operator CLI | local balanced, immutable and reconcilable prototype; no live provider or payment execution |
 | Subscription management | `entitlements` + operator CLI | local lifecycle prototype; no billing, proration, provider reconciliation or automatic renewal |
 | Licensing/entitlements | `entitlements` + Kernel tables | local lifecycle and effective-access prototype; no live vendor adapter or credentials |
 | Provisioning/fulfillment | connector/order/entitlement records | verified receipt recording only; live execution disabled |
@@ -206,6 +206,13 @@ Current billing capabilities are deliberately **off**:
 - no subscription billing;
 - no qualified tax calculation.
 
+The local FinancialJournal now enforces integer minor units, balanced entries,
+open posting periods, scoped authorization, reserve floors, immutable postings,
+correction by reversal and synthetic provider-record matching. This closes the
+implementation absence, not the commercial gate: no provider is connected and
+no statement, payment, accounting policy or role separation has independent
+production qualification.
+
 Before enabling money movement, AEAN must have an executed commercial agreement,
 verified merchant/provider eligibility, currency-minor-unit precision,
 payload-bound approval, atomic reservation, idempotent provider request,
@@ -244,8 +251,9 @@ required before production.
    chosen-software outcome, onboarding effort and delayed problems.
 4. If the service creates value, qualify organization identity and catalog
    operations. Do not add payments.
-5. Only after agreements and provider/legal/security evidence, implement a
-   double-entry journal and read-only provider reconciliation in a test setting.
+5. Retain the local double-entry journal and read-only synthetic reconciliation
+   prototype. Only after agreements and provider/legal/security evidence,
+   qualify a provider adapter and independent accounting/reconciliation process.
 6. Retain the local subscription, entitlement and provisioning state machine as
    a non-commercial prototype. Connect a provider only when an actual validated
    offer requires it and commercial, identity, isolation and reconciliation
