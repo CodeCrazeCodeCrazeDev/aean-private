@@ -26,7 +26,7 @@ sim.
 
 - Rules + VoI remain the operating policy — standing, now confirmed
   on the fully-K3-enabled backbone.
-- Learned checkpoints stay experiment artifacts (docs/CHECKPOINT_INVENTORY).
+- Learned checkpoints stay experiment artifacts (docs/CHECKPOINT_INVENTORY.md).
 - The citizens wall is the identified weakness: every learned policy
   dies there (0.00-0.06 survival vs rules 0.38). A citizens fix is a
   measured next experiment, not an architecture assumption.
