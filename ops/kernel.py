@@ -704,6 +704,12 @@ class Operator:
                                          (venture_id, f'tool:{tool_name}')).fetchone()
             if not permission or permission['level'] < 1 or (permission['expires_at'] is not None and permission['expires_at'] <= time.time()):
                 raise PermissionDenied('tool permission missing, revoked or expired')
+            tenant = self.tenant_access_decision(
+                venture_id, agent_id, f'tool:{tool_name}', 1)
+            if not tenant['allowed']:
+                raise PermissionDenied(
+                    'tenant access changed before execution: ' +
+                    tenant['reason'])
             task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
             if task is None:
                 raise ValueError('unknown task')
@@ -809,7 +815,9 @@ class Operator:
         # the grant may have been revoked while the callable ran - the
         # side effect already happened, so the receipt is FLAGGED, not
         # hidden: 'completed_after_revocation' is audit truth.
-        revoked = not self.check(venture_id, f'tool:{tool_name}', 1)
+        revoked = (not self.check(venture_id, f'tool:{tool_name}', 1) or
+                   not self.tenant_access_decision(
+                       venture_id, agent_id, f'tool:{tool_name}', 1)['allowed'])
         cancelled = task['status'] == 'cancelled'
         status = ('budget_breached' if breach else 'completed_after_cancellation' if cancelled else
                   'completed_after_revocation' if revoked else 'completed')
@@ -927,6 +935,87 @@ class Operator:
             "action_class=?", (venture_id, action_class)).fetchone()
         return bool(r and r["level"] >= needed and (r['expires_at'] is None or r['expires_at'] > time.time()))
 
+    def tenant_access_decision(self, venture_id: int,
+                               principal_id: str | None,
+                               action_class: str, needed: int = 0) -> dict:
+        """Evaluate organization ownership from Kernel-resident records.
+
+        Legacy databases without this layer remain explicitly unenforced. Once
+        a venture has an ownership row, inactive ownership, a missing policy,
+        foreign/expired membership, or an insufficient role all deny. Strict
+        mode also denies unowned ventures.
+        """
+        exists = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name='tenant_venture_ownership'").fetchone()
+        base = {"venture_id": venture_id, "principal_id": principal_id,
+                "action_class": action_class, "needed": needed,
+                "enforced": bool(exists), "allowed": False,
+                "reason": None, "org_id": None, "role": None,
+                "required_level": None}
+        if not exists:
+            return {**base, "enforced": False, "allowed": True,
+                    "reason": "tenant_layer_not_initialized"}
+        mode_row = self.db.execute(
+            "SELECT enforcement_mode FROM tenant_settings WHERE singleton=1"
+        ).fetchone()
+        mode = mode_row["enforcement_mode"] if mode_row else "strict"
+        ownership = self.db.execute(
+            "SELECT * FROM tenant_venture_ownership WHERE venture_id=?",
+            (venture_id,)).fetchone()
+        if ownership is None:
+            if mode == "legacy_optional":
+                return {**base, "allowed": True,
+                        "reason": "legacy_unowned_venture"}
+            return {**base, "reason": "strict_mode_unowned_venture"}
+        base["org_id"] = ownership["org_id"]
+        if ownership["status"] != "active":
+            return {**base, "reason": "venture_ownership_released"}
+        org = self.db.execute(
+            "SELECT status FROM tenant_organizations WHERE org_id=?",
+            (ownership["org_id"],)).fetchone()
+        if org is None or org["status"] != "active":
+            return {**base, "reason": "organization_inactive"}
+        if not isinstance(principal_id, str) or not principal_id:
+            return {**base, "reason": "principal_required"}
+        membership = self.db.execute(
+            "SELECT * FROM tenant_memberships WHERE org_id=? AND principal_id=?",
+            (ownership["org_id"], principal_id)).fetchone()
+        if membership is None:
+            return {**base, "reason": "principal_not_member"}
+        base["role"] = membership["role"]
+        if membership["status"] != "active":
+            return {**base, "reason": "membership_revoked"}
+        if membership["expires_at"] is not None and \
+                membership["expires_at"] <= time.time():
+            return {**base, "reason": "membership_expired"}
+        policy = self.db.execute(
+            "SELECT * FROM tenant_action_policies WHERE org_id=? AND "
+            "action_class=?", (ownership["org_id"], action_class)).fetchone()
+        if policy is None:
+            return {**base, "reason": "action_policy_missing"}
+        required = max(needed, policy["required_level"])
+        base["required_level"] = required
+        levels = {"owner": 3, "admin": 2, "member": 1, "viewer": 0}
+        level = levels.get(membership["role"], -1)
+        if level < required:
+            return {**base, "reason": "role_below_required_level"}
+        return {**base, "allowed": True, "reason": "allowed"}
+
+    def require_tenant_access(self, venture_id: int,
+                              principal_id: str | None,
+                              action_class: str, needed: int = 0) -> None:
+        decision = self.tenant_access_decision(
+            venture_id, principal_id, action_class, needed)
+        if decision["allowed"]:
+            return
+        self._log_only("tenant_access_denied", "venture", venture_id,
+                       principal_id, action_class=action_class,
+                       reason=decision["reason"], org_id=decision["org_id"],
+                       needed=needed)
+        raise PermissionDenied(
+            f"tenant access denied: {decision['reason']}")
+
     def revoke(self, venture_id, action_class, by='operator'):
         if by != 'operator': raise PermissionDenied('only the operator can revoke authority')
         with self._tx('permission_revoked','venture',venture_id,by,action_class=action_class):
@@ -945,3 +1034,5 @@ class Operator:
                            needed=needed)
             raise PermissionDenied(
                 f"{action_class}: needs L{needed}, not granted")
+        self.require_tenant_access(
+            venture_id, agent_id, action_class, needed)

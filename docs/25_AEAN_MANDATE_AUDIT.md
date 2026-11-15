@@ -78,3 +78,18 @@ consenting-customer outcome.
 After synthetic qualification, the next evidence gate is one consenting customer
 using the workflow on a real software-selection problem, with manual purchasing
 and onboarding retained by the customer.
+
+## Tenant-boundary implementation update
+
+`ops/tenant_access.py` now makes organization ownership, active membership,
+role, expiry and exact action policy part of Kernel admission for protected
+owned-venture actions. The local implementation rejects foreign principals,
+revoked/expired membership, suspended organizations, missing policy,
+insufficient roles, released ownership and rebind attempts. This partially
+mitigates AR-006 and the D07/D11/D13 identity gap.
+
+The finding remains open. The implementation does not authenticate a real
+person or organization, does not provide secure sessions/account recovery, and
+does not yet cover every legacy read/search/export path or provide production
+RLS. No customer account, production isolation, commerce or autonomy claim is
+therefore added.

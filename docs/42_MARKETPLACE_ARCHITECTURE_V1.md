@@ -276,3 +276,19 @@ not prove market demand, production reliability or legal/commercial authority.
 **Decision:** retain the evidence-first discovery/selection service and the
 existing internal commerce state machines. Do not activate multi-vendor
 payments, subscriptions, entitlements, provisioning or agent execution.
+
+## 11. Local organization boundary added
+
+`tenant-access-v1` now provides the marketplace's canonical local organization,
+membership, role, membership-expiry, action-policy and venture-ownership
+records in the Kernel database. Protected actions on an owned venture require
+both ordinary Kernel permission and a current same-organization tenant
+decision. A released venture remains denied and cannot be rebound or fall back
+to legacy access. See `docs/72_TENANT_ACCESS_V1.md`.
+
+This advances the identity and buyer-organization modules from informational
+directories to an enforced local prototype. It does **not** qualify customer or
+vendor accounts: principal names are still unauthenticated aliases, legacy
+query paths are not all guarded, and managed sessions, account recovery,
+production row-level security and independent isolation testing are absent.
+Direct commerce and every production launch flag therefore remain false.

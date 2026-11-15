@@ -265,3 +265,21 @@ clearance or any current production/payment qualification becomes true.
 complete. Keep all paid and marketplace commerce disabled until the missing
 financial, provider, security, resilience and qualified compliance evidence is
 independently established.
+
+## 12. Tenant-access control result
+
+The Kernel now enforces a local organization boundary for protected actions on
+owned ventures. Active organization state, active and unexpired membership,
+exact action policy and minimum role level are checked after the normal Kernel
+permission check. Tool calls recheck that decision under the reservation lock
+and preserve a flagged receipt if access changes while an effect is running.
+Organization suspension, membership revocation and released ownership fail
+closed on the next check.
+
+The focused synthetic suite passes foreign-member, missing-policy,
+insufficient-role, expiry, revocation, suspension, last-owner, ownership-hijack,
+strict-mode and execution-race cases. This is application-layer evidence, not
+production IAM assurance. Local aliases are not authenticated identities;
+secure sessions, MFA/recovery, complete read/search/export coverage, production
+RLS and an independent isolation assessment are still missing. SGC-01 remains
+critical and `multi_tenant_isolation_qualified` remains false.

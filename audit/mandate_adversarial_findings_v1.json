@@ -46,10 +46,10 @@
     },
     {
       "id": "AR-006", "lens": "security", "severity": "high", "status": "open",
-      "title": "Single-operator cockpit is not organization IAM or production tenant isolation",
+      "title": "Local tenant guard lacks managed identity and complete query isolation",
       "claim_at_risk": "Marketplace buyer and vendor organizations are securely isolated",
-      "evidence": ["docs/dataroom/security-model.md", "cockpit/app.py", "docs/25_AEAN_MANDATE_AUDIT.md"],
-      "required_proof": ["organization-user-membership model", "role matrix", "tenant isolation tests", "account recovery and revocation"],
+      "evidence": ["docs/dataroom/security-model.md", "cockpit/app.py", "ops/tenant_access.py", "tests/test_tenant_access.py", "docs/72_TENANT_ACCESS_V1.md", "docs/25_AEAN_MANDATE_AUDIT.md"],
+      "required_proof": ["managed authentication and secure sessions", "complete row/object and legacy-query enforcement", "account recovery and revocation drill", "independent tenant-isolation assessment"],
       "owner": "security_platform", "blocks": ["customer_accounts", "vendor_accounts", "multi_tenant_production"]
     },
     {
