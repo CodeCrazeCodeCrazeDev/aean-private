@@ -164,6 +164,22 @@ def test_pipeline_ckpt_roundtrip_hf(tmp_path):
     assert tok.vocab_size == 166144  # model embedding size, not raw count
 
 
+def test_save_ckpt_adapter_writes_hf_tokenizer_id(tmp_path):
+    """run_stage threads the adapter through save_ckpt(tokenizer=...) —
+    it must land as the hf_tokenizer_id marker, not crash on to_dict()."""
+    from training.pipeline import save_ckpt, tokenizer_from_meta
+    cfg = nanbeige4_1()
+    model = nb.AEANHFModel(cfg)
+    adapter = nb.load_pipeline_tokenizer(cfg)
+    p = tmp_path / "s.pt"
+    save_ckpt(model, cfg, str(p), tokenizer=adapter)
+    import torch as _t
+    meta = _t.load(str(p), weights_only=True)["meta"]
+    assert meta.get("hf_tokenizer_id") == "nanbeige4_1"
+    assert "tokenizer" not in meta
+    assert isinstance(tokenizer_from_meta(meta), nb.HFTokenizerAdapter)
+
+
 def test_hf_tokenizer_adapter_bytebpe_surface():
     """The pipeline's tokenizer contract over the real HF tokenizer."""
     from aean.tokenizer import N_ACTION_TOKENS

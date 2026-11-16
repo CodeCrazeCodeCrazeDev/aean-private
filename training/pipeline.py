@@ -47,6 +47,9 @@ def save_ckpt(model, cfg, path: str, meta: dict | None = None,
     references the local snapshot's tokenizer rather than embedding it."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     meta = dict(meta or {})
+    from aean.nanbeige import HFTokenizerAdapter
+    if isinstance(tokenizer, HFTokenizerAdapter) and hf_tokenizer_id is None:
+        hf_tokenizer_id = tokenizer.fingerprint()
     if hf_tokenizer_id is not None:
         meta["hf_tokenizer_id"] = hf_tokenizer_id
     elif tokenizer is not None:
@@ -168,8 +171,12 @@ def stage0_language(model, corpus_path: str | None = None,
     model.to(device).train()
     tok = tokenizer
     if tok is None:
-        tok = ByteBPE()
-        tok.train(texts, target_vocab=min(model.cfg.vocab_size - 512, 400))
+        if getattr(model.cfg, "backbone_architecture", None) == "nanbeige4_1":
+            from aean.nanbeige import load_pipeline_tokenizer
+            tok = load_pipeline_tokenizer(model.cfg)
+        else:
+            tok = ByteBPE()
+            tok.train(texts, target_vocab=min(model.cfg.vocab_size - 512, 400))
     seqs = [torch.tensor([tok.encode(t)], dtype=torch.long) for t in texts]
     seqs = [s for s in seqs if s.shape[1] > 4]
     if not seqs:
@@ -244,8 +251,12 @@ def stage3_advisor(model, n_decisions: int = 16,
     model.to(device)
     tok = tokenizer
     if tok is None:
-        tok = ByteBPE()
-        tok.train([r for _, r in pairs], target_vocab=400)
+        if getattr(model.cfg, "backbone_architecture", None) == "nanbeige4_1":
+            from aean.nanbeige import load_pipeline_tokenizer
+            tok = load_pipeline_tokenizer(model.cfg)
+        else:
+            tok = ByteBPE()
+            tok.train([r for _, r in pairs], target_vocab=400)
     model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
     loss_h = 0.0
@@ -357,6 +368,9 @@ def run_stage(stage: int, ckpt_dir: str = "ckpts", cfg=None,
         model, prev_meta = load_ckpt(prev, model)
         if tokenizer is None:
             tokenizer = tokenizer_from_meta(prev_meta)
+    if tokenizer is None and getattr(cfg, "backbone_architecture", None) == "nanbeige4_1":
+        from aean.nanbeige import load_pipeline_tokenizer
+        tokenizer = load_pipeline_tokenizer(cfg)
     if stage == 4:
         m = stage4_refresh(model, kw.get("corpus_path", "traces.jsonl"),
                            kw.get("baseline_loss", 0.5), device=device,
