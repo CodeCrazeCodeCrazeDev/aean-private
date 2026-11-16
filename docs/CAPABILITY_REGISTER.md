@@ -131,3 +131,14 @@ n_cells=0) — not a completed run and not evidence.
 simulated ≠ observed; zero WTP is data not missing; losses stored equal
 weight; VERIFIED = supported only (all provenance classes); a score or
 certificate never grants external-action permission.
+
+## Addendum — landed 2026-11-06 → 2026-11-16 (not yet reconciled into rows above)
+
+| Capability | Status | Code + tests | Eval artifact | Scope | Missing proof |
+|---|---|---|---|---|---|
+| Tenant isolation (org ownership + guarded reads) | QUALIFIED-FOR-SCOPE | `ops/tenant_access.py`, `ops/tenant_surface.py`, kernel `tenant_readable_ventures`; `test_tenant_access.py`, `test_tenant_data_access.py` | — | structural scoping on local stores | production multi-tenant qualification; cross-principal adversarial evidence |
+| Immutable double-entry journal | QUALIFIED-FOR-SCOPE | `ops/financial_journal.py`, `scripts/financial_journal.py`; `test_financial_journal.py` | `docs/71_FINANCIAL_JOURNAL_V1.md` | local venture ledger, no real money | accounting-system integration; a real transaction |
+| Second backbone route (nanbeige4_1) | IMPLEMENTED-UNTESTED | `aean/nanbeige.py`, `aean.config.nanbeige4_1()`, `build_model` dispatch, `scripts/nanbeige_snapshot.py`; `test_nanbeige_backbone.py` | `weights_status: missing` | wrapper + plumbing only | `data/nanbeige4_1/` weights; one measured output |
+| Marketplace entitlement lifecycle | QUALIFIED-FOR-SCOPE | `ops/entitlements.py`; `test_entitlements.py` | `docs/70_ENTITLEMENT_LIFECYCLE_V1.md` | local entitlement records | a real purchase/entitlement |
+| Encrypted business-data recovery drill | QUALIFIED-FOR-SCOPE | `ops/recovery.py`, `scripts/recovery_drill.py`; `test_recovery.py` | `docs/69_BUSINESS_DATA_RECOVERY_DRILL_V1.md` | fixture roundtrip + tamper-fail | real-loss rehearsal; production-grade durability |
+| Environment-B transfer instrument (tanks) | IMPLEMENTED-UNTESTED | `env/tanks.py`; `test_tanks.py` | — | instrument pinned working | a transfer experiment run (D10) |
