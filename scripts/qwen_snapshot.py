@@ -149,17 +149,33 @@ def cmd_verify() -> int:
 
 
 def _avail_ram_bytes() -> int:
-    import ctypes
-    class MEM(ctypes.Structure):
-        _fields_ = [("l", ctypes.c_ulong),
-                    ("t", ctypes.c_ulonglong), ("a", ctypes.c_ulonglong),
-                    ("pt", ctypes.c_ulonglong), ("pa", ctypes.c_ulonglong),
-                    ("vt", ctypes.c_ulonglong), ("va", ctypes.c_ulonglong),
-                    ("ve", ctypes.c_ulonglong)]
-    m = MEM()
-    m.l = ctypes.sizeof(MEM)
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return m.a
+    """Available RAM: GlobalMemoryStatusEx on Windows, MemAvailable
+    from /proc/meminfo on Linux (e.g. Colab). Returns 0 if neither is
+    readable — the smoke gate then fails closed rather than guessing."""
+    try:
+        import ctypes
+        class MEM(ctypes.Structure):
+            _fields_ = [("l", ctypes.c_ulong),
+                        ("t", ctypes.c_ulonglong),
+                        ("a", ctypes.c_ulonglong),
+                        ("pt", ctypes.c_ulonglong),
+                        ("pa", ctypes.c_ulonglong),
+                        ("vt", ctypes.c_ulonglong),
+                        ("va", ctypes.c_ulonglong),
+                        ("ve", ctypes.c_ulonglong)]
+        m = MEM()
+        m.l = ctypes.sizeof(MEM)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        return m.a
+    except (AttributeError, OSError):
+        pass
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return 0
 
 
 # bf16 checkpoint: ~4.55GB resident for the weights alone; require
