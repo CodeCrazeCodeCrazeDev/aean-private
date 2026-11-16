@@ -341,7 +341,7 @@ class Controls:
         t = self.tier_for(action_class)
         if receipt_id is not None:
             from ops.authorization import AuthorizationLedger
-            verdict = AuthorizationLedger(self.op).verify(
+            verdict = AuthorizationLedger(self.op)._verify_for_enforcement(
                 receipt_id, venture_id=venture_id,
                 action_class=action_class)
             if not verdict["valid"]:

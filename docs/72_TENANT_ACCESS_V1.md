@@ -118,16 +118,19 @@ Production qualification remains **false** because:
 - principal identifiers are aliases, not managed authentication;
 - there is no secure session, MFA, account recovery or verified organization
   ownership process;
-- entitlement, financial, order and selection reads now call the canonical
-  guard, but the executable inventory still finds 160 candidate database
-  surfaces without a directly visible guard;
+- entitlement, financial, order, selection, approval, authorization and
+  marketplace-aggregate reads now call the canonical guard; approval and
+  authorization mutations are also tenant-gated, but the executable inventory
+  still finds 156 candidate database surfaces without a directly visible
+  guard;
 - SQLite has no production row-level-security boundary here;
 - backup, export, cache and derived-summary isolation need end-to-end tests;
 - administrative separation and independent security testing are absent.
 
-The inventory and first sensitive-read migration are recorded in
-`docs/73_TENANT_DATA_SURFACE_V1.md`. The next experiment must migrate the
-remaining externally reachable search, export, correction, deletion and backup
-paths and require zero disclosures or unauthorized mutations. Managed identity
-and production RLS can be selected only after application-layer coverage is
-explicit and tested.
+The inventory and two bounded migrations are recorded in
+`docs/73_TENANT_DATA_SURFACE_V1.md`. The next experiment must first bridge the
+separate customer/contact store to canonical Kernel venture ownership, then
+migrate remaining externally reachable search, export, correction, deletion
+and backup paths with zero disclosures or unauthorized mutations. Managed
+identity and production RLS can be selected only after application-layer
+coverage is explicit and tested.

@@ -380,7 +380,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             return templates.TemplateResponse(
                 request, "approvals.html", ctx(
                     request, no_db=True, pending=[], history=[]))
-        pending, history = appr.pending(), appr.history(limit=50)
+        pending = appr.pending(principal_id=sess["u"])
+        history = appr.history(limit=50, principal_id=sess["u"])
         appr.op.db.close()
         for row in pending:
             row["payload"] = json.loads(row["payload_json"])
@@ -404,7 +405,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             return HTMLResponse("no kernel db", status_code=404)
         try:
             appr.decide(item_id, approve == "approve",
-                        decided_by="operator",
+                        decided_by=sess["u"],
                         seconds=seconds or None)
         finally:
             appr.op.db.close()
@@ -436,7 +437,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         if not isinstance(sess, dict):
             return sess
         return templates.TemplateResponse(request, "marketplace.html",
-            ctx(request, mkt=_marketplace_snapshot(settings),
+            ctx(request, mkt=_marketplace_snapshot(
+                    settings, principal_id=sess["u"]),
                 breadcrumbs=[("/", "ventures"),
                              ("/marketplace", "marketplace")]))
 
@@ -498,7 +500,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
     return app
 
 
-def _marketplace_snapshot(settings) -> dict:
+def _marketplace_snapshot(settings, principal_id: str | None = None) -> dict:
     """Read-only view over the marketplace catalogs in
     settings.marketplace_dir. Missing files are skipped; a corrupt
     catalog renders as an error row, never a 500."""
@@ -516,6 +518,20 @@ def _marketplace_snapshot(settings) -> dict:
     from ops.quotes import QuoteRegistry
     from ops.work_orders import WorkOrderRegistry
 
+    visible_ventures = None
+    kernel_operator = None
+    if os.path.exists(settings.kernel_db):
+        from ops.kernel import Operator
+        kernel_operator = Operator(settings.kernel_db)
+        visible_ventures = kernel_operator.tenant_readable_ventures(
+            principal_id, "marketplace_aggregate")
+    visible_set = None if visible_ventures is None else set(visible_ventures)
+
+    def _visible(record):
+        if visible_set is None:
+            return True
+        return record.get("venture_id") in visible_set
+
     claims = None
     cpath = os.path.join(d, "claims.json")
     if os.path.exists(cpath):
@@ -523,7 +539,7 @@ def _marketplace_snapshot(settings) -> dict:
             claims = ClaimStore.load(cpath)
             snap["claims_invalidating"] = sum(
                 1 for c in claims._claims.values()
-                if c["status"] in INVALIDATING)
+                if c["status"] in INVALIDATING and _visible(c))
         except Exception as e:  # noqa: BLE001 — render, don't crash
             snap["errors"].append({"file": "claims.json",
                                    "error": str(e)[:160]})
@@ -555,7 +571,7 @@ def _marketplace_snapshot(settings) -> dict:
              "package_id": q["package_id"],
              "customer": q["customer"], "amount": q["amount"],
              "currency": q["currency"], "status": q["status"]}
-            for q in quotes.list()]
+            for q in quotes.list() if _visible(q)]
     wos = _load("work_orders.json",
                 lambda p: WorkOrderRegistry.load(p), "work_orders")
     if wos is not None:
@@ -563,11 +579,12 @@ def _marketplace_snapshot(settings) -> dict:
             {"work_order_id": w["work_order_id"],
              "package_id": w["package_id"], "state": w["state"],
              "customer": w["customer"]}
-            for w in wos.list()]
+            for w in wos.list() if _visible(w)]
     disp = _load("disputes.json",
                  lambda p: DisputeRegistry.load(p), "disputes")
     if disp is not None:
-        snap["disputes_open"] = len(disp.list("open"))
+        snap["disputes_open"] = len([
+            row for row in disp.list("open") if _visible(row)])
     conn = _load("connectors.json",
                  lambda p: ConnectorRegistry.load(p), "connectors")
     if conn is not None:
@@ -579,15 +596,23 @@ def _marketplace_snapshot(settings) -> dict:
                lambda p: ManualOutcomeStore.load(p), "manual")
     if mo is not None:
         for r in mo._records.values():
+            if not _visible(r):
+                continue
             k = r["kind"]
             snap["manual_by_kind"][k] = \
                 snap["manual_by_kind"].get(k, 0) + 1
-    if os.path.exists(settings.kernel_db):
-        import sqlite3
-        db = None
+    if kernel_operator is not None:
+        db = kernel_operator.db
         try:
-            db = sqlite3.connect(settings.kernel_db)
-            db.row_factory = sqlite3.Row
+            scope = ""
+            scope_args = ()
+            if visible_ventures is not None:
+                if visible_ventures:
+                    scope = "WHERE venture_id IN (" + ",".join(
+                        "?" for _ in visible_ventures) + ") "
+                    scope_args = tuple(visible_ventures)
+                else:
+                    scope = "WHERE 1=0 "
             exists = db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' "
                 "AND name='outcome_orders'").fetchone()
@@ -595,7 +620,8 @@ def _marketplace_snapshot(settings) -> dict:
                 snap["outcome_orders"] = [dict(row) for row in db.execute(
                     "SELECT order_id,venture_id,package_id,customer_id,status,"
                     "budget_cap,currency,updated_at FROM outcome_orders "
-                    "ORDER BY updated_at DESC LIMIT 100")]
+                    + scope + "ORDER BY updated_at DESC LIMIT 100",
+                    scope_args)]
             exists = db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' "
                 "AND name='software_selection_cases'").fetchone()
@@ -604,7 +630,8 @@ def _marketplace_snapshot(settings) -> dict:
                     "SELECT case_id,venture_id,customer_alias,status,"
                     "budget_minor,currency,billing_period,consent_status,"
                     "consent_expires_at,updated_at FROM software_selection_cases "
-                    "ORDER BY updated_at DESC LIMIT 100")]
+                    + scope + "ORDER BY updated_at DESC LIMIT 100",
+                    scope_args)]
                 for case in cases:
                     latest = db.execute(
                         "SELECT result_id,decision,status FROM "
@@ -617,6 +644,5 @@ def _marketplace_snapshot(settings) -> dict:
             snap["errors"].append({"file": settings.kernel_db,
                                    "error": str(e)[:160]})
         finally:
-            if db is not None:
-                db.close()
+            kernel_operator.db.close()
     return snap

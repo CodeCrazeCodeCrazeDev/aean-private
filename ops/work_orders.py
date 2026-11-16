@@ -222,7 +222,7 @@ class WorkOrderRegistry:
                     raise ValueError(
                         "authorization_id given but no "
                         "AuthorizationLedger bound")
-                res = self.auth.verify(authorization_id,
+                res = self.auth._verify_for_enforcement(authorization_id,
                                        venture_id=wo.get("venture_id"))
                 if not res["valid"]:
                     raise ValueError(

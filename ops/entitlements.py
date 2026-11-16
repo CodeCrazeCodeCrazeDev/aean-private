@@ -386,7 +386,7 @@ class EntitlementService:
 
     def _verify_authorization(self, row, receipt_id: int, action: str,
                               extra_scope: Mapping[str, Any] | None = None) -> dict:
-        result = self.auth.verify(
+        result = self.auth._verify_for_enforcement(
             receipt_id, venture_id=row["venture_id"], action_class=action)
         if not result["valid"]:
             raise PermissionDenied(
@@ -649,7 +649,7 @@ class EntitlementService:
         if row["authorization_id"] is None:
             reasons.append("authorization_missing")
         else:
-            check = self.auth.verify(
+            check = self.auth._verify_for_enforcement(
                 row["authorization_id"], venture_id=venture_id,
                 action_class=row["authorization_action"])
             if not check["valid"]:

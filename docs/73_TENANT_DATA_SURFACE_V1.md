@@ -1,7 +1,8 @@
 # Tenant data surface v1
 
-**Status:** first sensitive-read migration implemented and synthetically
-tested; complete application coverage and production isolation are false.
+**Status:** two bounded sensitive-surface migrations implemented and
+synthetically tested; complete application coverage and production isolation
+are false.
 
 **Protocol:** `tenant-data-surface-v1`
 
@@ -33,6 +34,9 @@ data:entitlement:read
 data:financial:read
 data:order:read
 data:selection:read
+data:approval:read
+data:authorization:read
+data:marketplace_aggregate:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -62,6 +66,22 @@ financial-account, order and software-selection records. Tests establish:
 These are synthetic application tests. They are not an independent
 penetration test, managed-IAM test or database-RLS test.
 
+The second migration adds approval-queue and authorization-receipt reads,
+approval request/decision/execution mutations, authorization issue/revoke
+mutations, and the cockpit marketplace aggregate. Aggregate reads derive an
+explicit list of ventures visible to the principal; after the tenant layer is
+initialized, a missing or unknown principal receives an empty aggregate rather
+than a global view. Direct foreign reads fail before returning a record.
+Customer-specific JSON catalog rows without a canonical numeric venture owner
+are hidden in tenant mode rather than guessed into an organization.
+
+Fresh two-organization tests establish that approval and authorization lists
+contain only same-organization records, foreign direct receipt verification is
+denied, revoked membership takes effect immediately, a local operator cannot
+decide or revoke another organization's records, and outcome-order/software-
+selection cockpit aggregates expose only visible ventures. Public package and
+connector metadata remains separate from those customer-specific rows.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -70,12 +90,13 @@ visible guard calls, and pins twelve direct high-impact read gates plus the
 order screen's guarded delegation. `scripts/tenant_surface.py verify` fails if
 one of those required guards or paths disappears.
 
-As measured on 2026-11-16:
+As measured on 2026-11-16 after the second migration:
 
-- 220 candidate venture-related database surfaces were found;
-- 60 contained some visible Kernel/tenant guard call;
-- 160 had no directly visible guard call;
-- all 12 required sensitive reads and the one delegated screen were present;
+- 228 candidate venture-related database surfaces were found;
+- 72 contained some visible Kernel/tenant guard call;
+- 156 had no directly visible guard call;
+- all 18 required direct sensitive reads, four guarded delegations and five
+  protected control-plane mutations were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
@@ -89,7 +110,8 @@ alarm, not a security proof.
 
 Migrate and test the remaining externally reachable surfaces in risk order:
 
-1. approval, authorization, customer/contact and cockpit aggregate reads;
+1. customer/contact records, whose separate string venture identifiers do not
+   yet have a canonical Kernel ownership adapter;
 2. research/evidence, reports, exports and derived summaries;
 3. correction, deletion, backup and restore paths;
 4. analytics, weekly reports and lifecycle projections; and

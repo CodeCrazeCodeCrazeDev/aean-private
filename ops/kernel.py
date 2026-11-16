@@ -1039,6 +1039,47 @@ class Operator:
                            role=decision["role"])
         return decision
 
+    def tenant_readable_ventures(self, principal_id: str | None,
+                                 data_class: str) -> list[int] | None:
+        """Return owned ventures readable by a principal.
+
+        ``None`` means the tenant layer is absent and the legacy caller may
+        retain its local single-operator behavior. Once tenant tables exist,
+        the result is always an explicit list; unowned ventures are never
+        included in an aggregate tenant read, even in migration mode.
+        """
+        if not isinstance(data_class, str) or not data_class or any(
+                char not in "abcdefghijklmnopqrstuvwxyz0123456789_-"
+                for char in data_class):
+            raise ValueError("data_class must be a lowercase opaque slug")
+        exists = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name='tenant_venture_ownership'").fetchone()
+        if not exists:
+            return None
+        if not isinstance(principal_id, str) or not principal_id:
+            return []
+        action = f"data:{data_class}:read"
+        now = time.time()
+        rows = self.db.execute(
+            "SELECT o.venture_id FROM tenant_venture_ownership o "
+            "JOIN tenant_organizations g ON g.org_id=o.org_id "
+            "JOIN tenant_memberships m ON m.org_id=o.org_id "
+            "AND m.principal_id=? "
+            "JOIN tenant_action_policies p ON p.org_id=o.org_id "
+            "AND p.action_class=? WHERE o.status='active' "
+            "AND g.status='active' AND m.status='active' "
+            "AND (m.expires_at IS NULL OR m.expires_at>?) "
+            "AND CASE m.role WHEN 'owner' THEN 3 WHEN 'admin' THEN 2 "
+            "WHEN 'member' THEN 1 WHEN 'viewer' THEN 0 ELSE -1 END "
+            ">=p.required_level ORDER BY o.venture_id",
+            (principal_id, action, now)).fetchall()
+        ventures = [row["venture_id"] for row in rows]
+        for venture_id in ventures:
+            self.require_tenant_read(
+                venture_id, principal_id, data_class)
+        return ventures
+
     def revoke(self, venture_id, action_class, by='operator'):
         if by != 'operator': raise PermissionDenied('only the operator can revoke authority')
         with self._tx('permission_revoked','venture',venture_id,by,action_class=action_class):

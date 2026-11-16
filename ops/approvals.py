@@ -69,6 +69,8 @@ class Approvals:
     def request(self, venture_id: int, kind: str, payload: dict,
                 requested_by: str, ttl_seconds: float | None = None,
                 note: str | None = None) -> int:
+        self.op.require_tenant_access(
+            venture_id, requested_by, "approval:request", 0)
         if kind not in KINDS:
             raise ValueError(f"unknown approval kind: {kind}")
         if not requested_by:
@@ -109,6 +111,8 @@ class Approvals:
             raise PermissionError(
                 "only the operator decides — a model can never approve")
         r = self._get(item_id)
+        self.op.require_tenant_access(
+            r["venture_id"], decided_by, "approval:decide", 2)
         if r["status"] != "pending":
             raise ValueError(f"item {item_id} is {r['status']}, "
                              "not pending")
@@ -134,32 +138,51 @@ class Approvals:
                 "UPDATE pending_items SET status='expired' WHERE id=?",
                 (item_id,))
 
-    def expire_old(self) -> int:
+    def _read_scope(self, venture_id: int | None,
+                    principal_id: str | None) -> list[int] | None:
+        if venture_id is not None:
+            self.op.require_tenant_read(
+                venture_id, principal_id, "approval")
+            return [venture_id]
+        return self.op.tenant_readable_ventures(principal_id, "approval")
+
+    @staticmethod
+    def _scope_sql(venture_ids: list[int] | None) -> tuple[str, tuple]:
+        if venture_ids is None:
+            return "", ()
+        if not venture_ids:
+            return " AND 1=0", ()
+        placeholders = ",".join("?" for _ in venture_ids)
+        return f" AND venture_id IN ({placeholders})", tuple(venture_ids)
+
+    def expire_old(self, venture_id: int | None = None, *,
+                   principal_id: str | None = None) -> int:
+        visible = self._read_scope(venture_id, principal_id)
+        scope_sql, scope_args = self._scope_sql(visible)
         rows = self.op.db.execute(
             "SELECT id FROM pending_items WHERE status='pending'"
-            " AND expires_at IS NOT NULL AND expires_at<=?",
-            (time.time(),)).fetchall()
+            " AND expires_at IS NOT NULL AND expires_at<=?" + scope_sql,
+            (time.time(), *scope_args)).fetchall()
         for r in rows:
             self._expire(r["id"])
         return len(rows)
 
-    def pending(self, venture_id: int | None = None) -> list[dict]:
-        self.expire_old()
+    def pending(self, venture_id: int | None = None, *,
+                principal_id: str | None = None) -> list[dict]:
+        self.expire_old(venture_id, principal_id=principal_id)
+        visible = self._read_scope(venture_id, principal_id)
         q = "SELECT * FROM pending_items WHERE status='pending'"
-        args: tuple = ()
-        if venture_id is not None:
-            q += " AND venture_id=?"
-            args = (venture_id,)
+        scope_sql, args = self._scope_sql(visible)
+        q += scope_sql
         return [dict(r) for r in self.op.db.execute(
             q + " ORDER BY created_at", args)]
 
     def history(self, venture_id: int | None = None,
-                limit: int = 100) -> list[dict]:
-        q = "SELECT * FROM pending_items"
-        args: tuple = ()
-        if venture_id is not None:
-            q += " WHERE venture_id=?"
-            args = (venture_id,)
+                limit: int = 100, *,
+                principal_id: str | None = None) -> list[dict]:
+        visible = self._read_scope(venture_id, principal_id)
+        scope_sql, args = self._scope_sql(visible)
+        q = "SELECT * FROM pending_items WHERE 1=1" + scope_sql
         return [dict(r) for r in self.op.db.execute(
             q + " ORDER BY id DESC LIMIT ?", (*args, limit))]
 
@@ -169,6 +192,8 @@ class Approvals:
         """registry: {kind: fn(payload, ctx) -> receipt-dict}. For
         grant kinds, approving IS the effect — nothing to execute."""
         r = self._get(item_id)
+        self.op.require_tenant_access(
+            r["venture_id"], agent_id, "approval:execute", 2)
         if r["status"] == "executed":
             return {"id": item_id, "status": "executed",
                     "receipt_id": r["receipt_id"], "idempotent": True}
@@ -230,13 +255,19 @@ class Approvals:
                 "result": result}
 
     # ---------- release audit ----------
-    def orphan_receipts(self) -> list[int]:
+    def orphan_receipts(self, *,
+                        principal_id: str | None = None) -> list[int]:
         """Every live-adapter receipt must join an executed approval —
         the release query that proves no unapproved external action."""
         kinds = tuple(EXECUTE_KINDS)
+        visible = self.op.tenant_readable_ventures(
+            principal_id, "approval")
+        scope_sql, scope_args = self._scope_sql(visible)
+        scope_sql = scope_sql.replace("venture_id", "tr.venture_id")
         rows = self.op.db.execute(
             "SELECT tr.id FROM tool_receipts tr WHERE tr.tool IN "
             f"({','.join('?' * len(kinds))}) AND NOT EXISTS ("
             "SELECT 1 FROM pending_items p WHERE p.receipt_id=tr.id "
-            "AND p.status='executed')", kinds).fetchall()
+            "AND p.status='executed')" + scope_sql,
+            (*kinds, *scope_args)).fetchall()
         return [r["id"] for r in rows]

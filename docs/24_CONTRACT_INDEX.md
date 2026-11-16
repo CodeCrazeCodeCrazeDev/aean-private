@@ -70,7 +70,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | onboarding-records-v1 | `docs/39_ONBOARDING_RECORDS_V1.md` | `ops/onboarding_records.py` | `test_onboarding_records.py` (3); intake lifecycle store, aliases only |
 | role-policy-v1 | `docs/40_ROLE_POLICY_V1.md` | `ops/role_policy.py` | `test_role_policy.py` (4); declared mapping, kernel_enforces:true |
 | tenant-access-v1 | `docs/72_TENANT_ACCESS_V1.md` | `ops/tenant_access.py` + `scripts/tenant_access.py` + Kernel integration | `test_tenant_access.py` (7); local owned-venture membership/policy enforcement, production isolation false |
-| tenant-data-surface-v1 | `docs/73_TENANT_DATA_SURFACE_V1.md` | `ops/tenant_surface.py` + `scripts/tenant_surface.py` + guarded sensitive services | `test_tenant_data_access.py` (6); 12 direct sensitive reads + one delegation pinned, 160 candidate surfaces remain visibly unguarded, production isolation false |
+| tenant-data-surface-v1 | `docs/73_TENANT_DATA_SURFACE_V1.md` | `ops/tenant_surface.py` + `scripts/tenant_surface.py` + guarded sensitive services | `test_tenant_data_access.py` (6) + `test_tenant_control_access.py` (6); 18 direct reads + 4 guarded delegations + 5 mutations pinned, 156 candidate surfaces remain visibly unguarded, production isolation false |
 | venture-lifecycle-v1 | `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` | `ops/venture_lifecycle.py` + `scripts/venture_lifecycle.py` | `test_venture_lifecycle.py` (7); read-only discover→manage position per venture ledger + optional kernel operate counts; exit gates never verified by projection |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)

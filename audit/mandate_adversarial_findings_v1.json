@@ -1,6 +1,6 @@
 {
   "protocol_id": "mandate-adversarial-review-v1",
-  "as_of": "2026-11-12",
+  "as_of": "2026-11-16",
   "review_independence": "internal_adversarial_review_not_external_replication",
   "lenses": ["technical", "scientific", "economic", "commercial", "security", "legal"],
   "findings": [
@@ -48,7 +48,7 @@
       "id": "AR-006", "lens": "security", "severity": "high", "status": "open",
       "title": "Local tenant guard lacks managed identity and complete query isolation",
       "claim_at_risk": "Marketplace buyer and vendor organizations are securely isolated",
-      "evidence": ["docs/dataroom/security-model.md", "cockpit/app.py", "ops/tenant_access.py", "ops/tenant_surface.py", "tests/test_tenant_access.py", "tests/test_tenant_data_access.py", "docs/72_TENANT_ACCESS_V1.md", "docs/73_TENANT_DATA_SURFACE_V1.md", "docs/25_AEAN_MANDATE_AUDIT.md"],
+      "evidence": ["docs/dataroom/security-model.md", "cockpit/app.py", "ops/tenant_access.py", "ops/tenant_surface.py", "ops/approvals.py", "ops/authorization.py", "tests/test_tenant_access.py", "tests/test_tenant_data_access.py", "tests/test_tenant_control_access.py", "docs/72_TENANT_ACCESS_V1.md", "docs/73_TENANT_DATA_SURFACE_V1.md", "docs/25_AEAN_MANDATE_AUDIT.md"],
       "required_proof": ["managed authentication and secure sessions", "complete row/object and legacy-query enforcement", "account recovery and revocation drill", "independent tenant-isolation assessment"],
       "owner": "security_platform", "blocks": ["customer_accounts", "vendor_accounts", "multi_tenant_production"]
     },

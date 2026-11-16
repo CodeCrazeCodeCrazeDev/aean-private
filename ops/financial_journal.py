@@ -230,7 +230,7 @@ class FinancialJournal:
 
     def _authorize(self, authorization_id: int, venture_id: int,
                    action: str, expected_scope: Mapping[str, Any]) -> dict:
-        verdict = self.auth.verify(
+        verdict = self.auth._verify_for_enforcement(
             authorization_id, venture_id=venture_id, action_class=action)
         if not verdict["valid"]:
             raise PermissionDenied(

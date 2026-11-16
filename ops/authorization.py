@@ -51,6 +51,8 @@ class AuthorizationLedger:
         permission table and approvals."""
         if by != "operator":
             raise PermissionError("only the operator can authorize")
+        self.op.require_tenant_access(
+            venture_id, by, "authorization:issue", 3)
         if not isinstance(action_class, str) or \
                 not action_class.strip():
             raise ValueError("action_class required")
@@ -75,9 +77,9 @@ class AuthorizationLedger:
                           action_class=action_class,
                           expires_at=expires_at)
         self.op.db.commit()
-        return self.get(rid)
+        return self._get_unchecked(rid)
 
-    def get(self, receipt_id: int) -> dict | None:
+    def _get_unchecked(self, receipt_id: int) -> dict | None:
         import json as _json
         r = self.op.db.execute(
             "SELECT * FROM authorization_receipts WHERE id=?",
@@ -88,13 +90,24 @@ class AuthorizationLedger:
         d["scope"] = _json.loads(d.pop("scope_json") or "{}")
         return d
 
+    def get(self, receipt_id: int, *,
+            principal_id: str | None = None) -> dict | None:
+        receipt = self._get_unchecked(receipt_id)
+        if receipt is None:
+            return None
+        self.op.require_tenant_read(
+            receipt["venture_id"], principal_id, "authorization")
+        return receipt
+
     def revoke(self, receipt_id: int, *, by: str = "operator",
                note: str = "") -> dict:
         if by != "operator":
             raise PermissionError("only the operator can revoke")
-        r = self.get(receipt_id)
+        r = self._get_unchecked(receipt_id)
         if r is None:
             raise KeyError(f"unknown authorization {receipt_id}")
+        self.op.require_tenant_access(
+            r["venture_id"], by, "authorization:revoke", 3)
         if r["status"] != "active":
             raise ValueError(f"authorization {receipt_id} already "
                              f"{r['status']}")
@@ -104,15 +117,37 @@ class AuthorizationLedger:
         self.op._log_only("authorization_revoked", "authorization",
                           receipt_id, by, note=note)
         self.op.db.commit()
-        return self.get(receipt_id)
+        return self._get_unchecked(receipt_id)
 
     def verify(self, receipt_id: int, venture_id: int | None = None,
-               action_class: str | None = None) -> dict:
+               action_class: str | None = None, *,
+               principal_id: str | None = None) -> dict:
         """Is this authorization currently valid? Checks existence,
         active status, expiry, and any venture/action binding the
         caller supplies. Returns a verdict dict — never raises on a
         bad receipt, so callers can record WHY it failed."""
-        r = self.get(receipt_id)
+        r = self._get_unchecked(receipt_id)
+        if r is not None:
+            self.op.require_tenant_read(
+                r["venture_id"], principal_id, "authorization")
+        return self._verdict(r, receipt_id, venture_id, action_class)
+
+    def _verify_for_enforcement(
+            self, receipt_id: int, venture_id: int | None = None,
+            action_class: str | None = None) -> dict:
+        """Internal policy check used after a protected action gate.
+
+        It does not emit receipt contents to an external view. Public callers
+        must use :meth:`verify`, which applies tenant-read authorization.
+        """
+        return self._verdict(
+            self._get_unchecked(receipt_id), receipt_id,
+            venture_id, action_class)
+
+    @staticmethod
+    def _verdict(r: dict | None, receipt_id: int,
+                 venture_id: int | None,
+                 action_class: str | None) -> dict:
         if r is None:
             return {"valid": False, "reason": "unknown_receipt",
                     "receipt_id": receipt_id}
@@ -133,12 +168,24 @@ class AuthorizationLedger:
         return {"valid": True, "receipt": r}
 
     def list(self, venture_id: int | None = None,
-             status: str | None = None) -> list[dict]:
-        q, args = "SELECT id FROM authorization_receipts WHERE 1=1", []
-        rows = [self.get(r["id"]) for r in
-                self.op.db.execute(q, args)]
+             status: str | None = None, *,
+             principal_id: str | None = None) -> list[dict]:
         if venture_id is not None:
-            rows = [r for r in rows if r["venture_id"] == venture_id]
+            self.op.require_tenant_read(
+                venture_id, principal_id, "authorization")
+            visible = [venture_id]
+        else:
+            visible = self.op.tenant_readable_ventures(
+                principal_id, "authorization")
+        q, args = "SELECT id FROM authorization_receipts WHERE 1=1", []
+        if visible is not None:
+            if not visible:
+                return []
+            q += " AND venture_id IN (" + ",".join(
+                "?" for _ in visible) + ")"
+            args.extend(visible)
+        rows = [self._get_unchecked(r["id"]) for r in
+                self.op.db.execute(q, args)]
         if status is not None:
             rows = [r for r in rows if r["status"] == status]
         return rows

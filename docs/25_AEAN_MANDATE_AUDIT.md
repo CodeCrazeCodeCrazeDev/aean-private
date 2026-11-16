@@ -94,10 +94,13 @@ does not yet cover every legacy read/search/export path or provide production
 RLS. No customer account, production isolation, commerce or autonomy claim is
 therefore added.
 
-`tenant-data-surface-v1` adds the next bounded mitigation: explicit principal
-checks and metadata-only access events on entitlement, financial, outcome-order
-and software-selection reads, backed by fresh cross-organization and revocation
-tests. The executable inventory pins twelve direct sensitive reads and one
-delegated screen but still exposes 160 candidate surfaces without a directly
-visible guard. AR-006 therefore remains open; this result is not complete
-tenant isolation or production IAM.
+`tenant-data-surface-v1` now contains two bounded migrations. Explicit
+principal checks and metadata-only access events cover entitlement, financial,
+outcome-order, software-selection, approval, authorization and marketplace-
+aggregate reads. Approval and authorization mutations also recheck exact
+tenant policy. Fresh cross-organization, revocation and cockpit-aggregate tests
+pass. The executable inventory pins 18 direct sensitive reads, four guarded
+delegations and five mutations, but still exposes 156 candidate surfaces
+without a directly visible guard. Customer/contact ownership remains
+unbridged. AR-006 therefore remains open; this is not complete tenant isolation
+or production IAM.

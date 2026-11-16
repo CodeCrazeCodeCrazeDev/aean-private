@@ -14,10 +14,21 @@ from typing import Any
 PROTOCOL = "tenant-data-surface-v1"
 SCAN_ROOTS = ("ops", "scripts", "cockpit")
 DB_CALLS = {"execute", "executemany", "executescript"}
-GUARDS = {"require", "require_tenant_access", "require_tenant_read"}
+GUARDS = {"require", "require_tenant_access", "require_tenant_read",
+          "tenant_readable_ventures"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
+    "cockpit/app.py:_marketplace_snapshot":
+        "data:marketplace_aggregate:read",
+    "ops/approvals.py:Approvals._read_scope": "data:approval:read",
+    "ops/approvals.py:Approvals.orphan_receipts": "data:approval:read",
+    "ops/authorization.py:AuthorizationLedger.get":
+        "data:authorization:read",
+    "ops/authorization.py:AuthorizationLedger.list":
+        "data:authorization:read",
+    "ops/authorization.py:AuthorizationLedger.verify":
+        "data:authorization:read",
     "ops/entitlements.py:EntitlementService.get": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.list": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.effective_access":
@@ -46,8 +57,24 @@ REQUIRED_GUARDED_READS = {
 # replay entry point. The declaration is verified against real source paths and
 # the target must remain in REQUIRED_GUARDED_READS.
 REQUIRED_DELEGATED_READS = {
+    "ops/approvals.py:Approvals.expire_old":
+        "ops/approvals.py:Approvals._read_scope",
+    "ops/approvals.py:Approvals.history":
+        "ops/approvals.py:Approvals._read_scope",
+    "ops/approvals.py:Approvals.pending":
+        "ops/approvals.py:Approvals._read_scope",
     "ops/outcome_order_screen.py:build_order_screen":
         "ops/outcome_orders.py:OutcomeOrderService.replay_order",
+}
+
+REQUIRED_GUARDED_MUTATIONS = {
+    "ops/approvals.py:Approvals.request": "approval:request",
+    "ops/approvals.py:Approvals.decide": "approval:decide",
+    "ops/approvals.py:Approvals.execute": "approval:execute",
+    "ops/authorization.py:AuthorizationLedger.issue":
+        "authorization:issue",
+    "ops/authorization.py:AuthorizationLedger.revoke":
+        "authorization:revoke",
 }
 
 
@@ -145,6 +172,31 @@ def inventory(root: str | Path) -> list[dict[str, Any]]:
         row["function"] or ""))
 
 
+def _surface_call_names(base: Path, surface: str) -> set[str]:
+    """Return call names in one declared function surface."""
+    relative, qualified = surface.split(":", 1)
+    class_name, separator, function_name = qualified.rpartition(".")
+    try:
+        tree = ast.parse((base / relative).read_text(encoding="utf-8"),
+                         filename=relative)
+    except (OSError, UnicodeError, SyntaxError):
+        return set()
+    body = tree.body
+    if separator:
+        classes = [node for node in body
+                   if isinstance(node, ast.ClassDef)
+                   and node.name == class_name]
+        if not classes:
+            return set()
+        body = classes[0].body
+    for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and \
+                node.name == function_name:
+            return {_call_name(call) for call in ast.walk(node)
+                    if isinstance(call, ast.Call) and _call_name(call)}
+    return set()
+
+
 def report(root: str | Path) -> dict[str, Any]:
     base = Path(root).resolve()
     rows = inventory(base)
@@ -153,7 +205,9 @@ def report(root: str | Path) -> dict[str, Any]:
     errors = []
     for surface, action in REQUIRED_GUARDED_READS.items():
         row = indexed.get(surface)
-        guarded = bool(row and "require_tenant_read" in row["direct_guards"])
+        guarded = bool(row and any(
+            guard in row["direct_guards"] for guard in
+            ("require_tenant_read", "tenant_readable_ventures")))
         required.append({"surface": surface, "action": action,
                          "present": row is not None,
                          "directly_guarded": guarded})
@@ -165,16 +219,33 @@ def report(root: str | Path) -> dict[str, Any]:
     for surface, target in REQUIRED_DELEGATED_READS.items():
         path_text = surface.split(":", 1)[0]
         present = (base / path_text).is_file()
+        target_call = target.rsplit(".", 1)[-1]
+        delegates = target_call in _surface_call_names(base, surface)
         target_guarded = any(
             row["surface"] == target and row["directly_guarded"]
             for row in required)
         delegated.append({"surface": surface, "target": target,
-                          "present": present,
+                          "present": present, "delegates": delegates,
                           "target_guarded": target_guarded})
         if not present:
             errors.append(f"delegating surface missing: {surface}")
+        if present and not delegates:
+            errors.append(
+                f"delegating surface no longer calls guard target: {surface}")
         if not target_guarded:
             errors.append(f"delegated guard target invalid: {target}")
+    mutations = []
+    for surface, action in REQUIRED_GUARDED_MUTATIONS.items():
+        row = indexed.get(surface)
+        guarded = bool(
+            row and "require_tenant_access" in row["direct_guards"])
+        mutations.append({"surface": surface, "action": action,
+                          "present": row is not None,
+                          "directly_guarded": guarded})
+        if row is None:
+            errors.append(f"required mutation surface missing: {surface}")
+        elif not guarded:
+            errors.append(f"required tenant guard missing: {surface}")
     directly_guarded = [row for row in rows if row["direct_guards"]]
     unguarded = [row for row in rows if not row["direct_guards"]]
     return {
@@ -187,6 +258,7 @@ def report(root: str | Path) -> dict[str, Any]:
         "unmigrated_surface_count": len(unguarded),
         "required_guarded_reads": required,
         "required_delegated_reads": delegated,
+        "required_guarded_mutations": mutations,
         "unmigrated_surfaces": unguarded,
         "static_inventory_is_security_proof": False,
         "complete_query_coverage": False,

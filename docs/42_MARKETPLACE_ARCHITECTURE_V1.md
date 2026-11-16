@@ -293,9 +293,12 @@ query paths are not all guarded, and managed sessions, account recovery,
 production row-level security and independent isolation testing are absent.
 Direct commerce and every production launch flag therefore remain false.
 
-The first query migration now guards entitlement, financial, outcome-order and
-software-selection reads with explicit principals and metadata-only access
-events. The executable inventory pins twelve direct sensitive reads plus one
-delegated screen, while reporting 160 candidate database surfaces without a
-directly visible guard. This partial result reduces exposure but does not change
-the production or commerce decision. See `docs/73_TENANT_DATA_SURFACE_V1.md`.
+Two query migrations now guard entitlement, financial, outcome-order,
+software-selection, approval, authorization and cockpit marketplace-aggregate
+reads with explicit principals and metadata-only access events. Approval and
+authorization mutations also enforce exact tenant policies. The executable
+inventory pins 18 direct sensitive reads, four guarded delegations and five
+mutations, while reporting 156 candidate database surfaces without a directly
+visible guard. Customer/contact ownership is still unbridged. This partial
+result reduces exposure but does not change the production or commerce
+decision. See `docs/73_TENANT_DATA_SURFACE_V1.md`.

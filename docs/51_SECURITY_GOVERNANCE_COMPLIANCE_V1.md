@@ -284,11 +284,14 @@ secure sessions, MFA/recovery, complete read/search/export coverage, production
 RLS and an independent isolation assessment are still missing. SGC-01 remains
 critical and `multi_tenant_isolation_qualified` remains false.
 
-The subsequent `tenant-data-surface-v1` pass now enforces and audits explicit
-reader principals for entitlement, finance, outcome-order and software-
-selection records. Fresh two-organization fixtures deny missing, unknown,
-foreign and revoked readers across all four families. Its static inventory
-finds 220 candidate venture-related database surfaces and 160 without a
-directly visible guard. Because that scanner over-approximates and does not
-prove control-flow dominance—and because the remaining count is nonzero—the
-production isolation decision remains false.
+The subsequent `tenant-data-surface-v1` migrations now enforce and audit
+explicit reader principals for entitlement, finance, outcome-order, software-
+selection, approval, authorization and marketplace-aggregate records. Approval
+and authorization control-plane mutations also require exact tenant policy.
+Fresh two-organization fixtures deny missing, unknown, foreign and revoked
+readers, filter cockpit aggregates and block foreign approval/revocation. The
+static inventory finds 228 candidate venture-related database surfaces and 156
+without a directly visible guard. Customer/contact ownership remains
+unbridged. Because the scanner over-approximates and does not prove control-flow
+dominance—and because the remaining count is nonzero—the production isolation
+decision remains false.
