@@ -130,6 +130,27 @@ def test_fetch_preflight_fails_closed_on_disk(tmp_path, capsys):
     assert "insufficient disk space" in out["error"]
 
 
+def test_pipeline_ckpt_roundtrip_hf(tmp_path):
+    """save_ckpt + load_any_checkpoint carry a nanbeige4_1 model:
+    heads-only state + arch dispatch + hf_tokenizer_id marker."""
+    from training.pipeline import save_ckpt, load_any_checkpoint, \
+        tokenizer_from_meta
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)  # weights absent — heads still save
+    model = nb.AEANHFModel(cfg)
+    p = tmp_path / "m.pt"
+    save_ckpt(model, cfg, str(p), hf_tokenizer_id="nanbeige4_1")
+    loaded, meta = load_any_checkpoint(str(p))
+    assert isinstance(loaded, nb.AEANHFModel)
+    assert loaded.cfg.backbone_architecture == "nanbeige4_1"
+    for k, v in model.state_dict().items():
+        assert torch.equal(loaded.state_dict()[k], v)
+    assert meta.get("hf_tokenizer_id") == "nanbeige4_1"
+    # tokenizer reference resolves to the real local snapshot
+    tok = tokenizer_from_meta(meta)
+    assert tok is not None and tok.vocab_size == 166100
+
+
 def test_backbone_info_nanbeige_arch(capsys):
     from scripts.backbone_info import main as bi_main
     import sys as _s

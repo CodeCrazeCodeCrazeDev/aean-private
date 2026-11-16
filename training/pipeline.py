@@ -36,16 +36,20 @@ class StageResult:
 
 
 def save_ckpt(model, cfg, path: str, meta: dict | None = None,
-              tokenizer=None):
+              tokenizer=None, hf_tokenizer_id: str | None = None):
     """Save weights + a PRIMITIVE config dict (vars(cfg)) so the file stays
     loadable under weights_only=True. The AEANConfig object itself is
     never pickled -- older checkpoints that embed it load through the
     allowlisted / allow_untrusted paths in load_ckpt(). A ByteBPE passed
     as `tokenizer` is serialized into meta so the checkpoint carries the
-    vocabulary its token ids mean."""
+    vocabulary its token ids mean. For HF-backbone checkpoints pass
+    `hf_tokenizer_id` (e.g. 'nanbeige4_1') instead -- the checkpoint then
+    references the local snapshot's tokenizer rather than embedding it."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     meta = dict(meta or {})
-    if tokenizer is not None:
+    if hf_tokenizer_id is not None:
+        meta["hf_tokenizer_id"] = hf_tokenizer_id
+    elif tokenizer is not None:
         meta["tokenizer"] = tokenizer.to_dict()
         meta["tokenizer_sha256"] = tokenizer.fingerprint()
     torch.save({"model": model.state_dict(),
@@ -56,12 +60,19 @@ def save_ckpt(model, cfg, path: str, meta: dict | None = None,
 
 
 def tokenizer_from_meta(meta: dict):
-    """Rebuild the ByteBPE bundled into a checkpoint, or None."""
+    """Rebuild the tokenizer a checkpoint references: an embedded ByteBPE,
+    an HF tokenizer loaded from the local snapshot (never downloaded),
+    or None."""
     from aean.tokenizer import ByteBPE
     d = (meta or {}).get("tokenizer")
-    if not d:
-        return None
-    return ByteBPE.from_dict(d)
+    if d:
+        return ByteBPE.from_dict(d)
+    hid = (meta or {}).get("hf_tokenizer_id")
+    if hid == "nanbeige4_1":
+        from aean.config import nanbeige4_1
+        from aean import nanbeige as nb
+        return nb.load_tokenizer(nanbeige4_1())
+    return None
 
 
 def load_ckpt(path: str, model=None, allow_untrusted: bool = False):
