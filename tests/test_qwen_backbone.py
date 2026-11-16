@@ -463,6 +463,21 @@ def test_pixel_passthrough_requires_mm_ids():
               image_grid_thw=torch.tensor([[1, 2, 2]]))
 
 
+def test_load_pretrained_casts_heads_to_backbone_dtype():
+    """Regression for the Colab-found bug: EFM heads are built fp32,
+    so a bf16 backbone produced 'mat1/mat2 dtype' errors on every head
+    in the first real forward. load_pretrained(dtype) must leave the
+    whole model in that dtype."""
+    model = qw.AEANHFModel(qwen3_5_2b())
+    seen = {}
+    model.backbone_net.load = (
+        lambda torch_dtype=torch.float32: seen.setdefault(
+            "dtype", torch_dtype))
+    model.load_pretrained(torch_dtype=torch.bfloat16)
+    assert seen["dtype"] == torch.bfloat16
+    assert {p.dtype for p in model.parameters()} == {torch.bfloat16}
+
+
 def test_verify_fails_closed_without_weights(capsys):
     """`verify` is the zero-RAM structural check; with no safetensors on
     disk it reports verified:false and exits nonzero."""

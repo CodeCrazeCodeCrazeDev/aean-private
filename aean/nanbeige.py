@@ -320,6 +320,9 @@ class AEANHFModel(nn.Module):
 
     def load_pretrained(self, torch_dtype=torch.float32):
         self.backbone_net.load(torch_dtype=torch_dtype)
+        # EFM heads are built fp32 — a bf16 backbone's hidden states
+        # would then hit "mat1/mat2 dtype" errors on every head.
+        self.to(dtype=torch_dtype)
         return self
 
     def forward(self, input_ids: torch.Tensor,

@@ -121,12 +121,43 @@ def main() -> int:
                 return 1
             z.write(p, rel)
     out = ROOT / "scripts" / "qwen_colab_smoke.py"
-    out.write_text(
-        RUNNER_TEMPLATE.replace("__BUNDLE_B64__",
-                                base64.b64encode(buf.getvalue()).decode()),
-        encoding="utf-8")
+    src = RUNNER_TEMPLATE.replace(
+        "__BUNDLE_B64__", base64.b64encode(buf.getvalue()).decode())
+    out.write_text(src, encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size} bytes, "
           f"{len(BUNDLE_FILES)} files embedded)")
+    # one-cell notebook wrapper — keep it generated so it cannot drift
+    # from the .py runner
+    import json
+    nb = {
+        "nbformat": 4, "nbformat_minor": 5,
+        "metadata": {
+            "colab": {"provenance": [], "toc_visible": True},
+            "kernelspec": {"name": "python3",
+                         "display_name": "Python 3"}},
+        "cells": [
+            {"cell_type": "markdown", "metadata": {}, "source": [
+                "# AEAN — Qwen3.5-2B real-weight smoke\n",
+                "\n",
+                "Runs the repo's real `verify` + `smoke` against the "
+                "official\n",
+                "`Qwen/Qwen3.5-2B` snapshot on Colab's ~12GB RAM (or "
+                "Kaggle).\n",
+                "The code bundle is embedded below — nothing else to "
+                "upload, no\n",
+                "tokens needed.\n",
+                "\n",
+                "**Runtime → Run all.** When it finishes, copy the "
+                "line starting\n",
+                "`AEAN_SMOKE_RECEIPT ` at the bottom and paste it "
+                "back to Devin.\n"]},
+            {"cell_type": "code", "metadata": {},
+             "source": src.splitlines(keepends=True),
+             "execution_count": None, "outputs": []},
+        ]}
+    nb_path = ROOT / "scripts" / "qwen_colab_smoke.ipynb"
+    nb_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
+    print(f"wrote {nb_path}")
     return 0
 
 
