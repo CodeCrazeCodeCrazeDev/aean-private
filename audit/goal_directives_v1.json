@@ -62,10 +62,10 @@
       "id": "D6",
       "title": "Economic safety kernel",
       "status": "implemented_tested",
-      "artifacts": ["ops/kernel.py", "ops/approvals.py", "ops/authorization.py", "ops/audit_emit.py", "tests/"],
-      "evidence": "PROPOSE-VALIDATE-AUTHORIZE-EXECUTE-VERIFY-RECONCILE-AUDIT chain, per-action-class autonomy, hash-chained events, consent rechecked at execution, budget reserved atomically; adversarial/stale/duplicate tests exist [MEASURED].",
-      "unresolved": "Kernel is qualified for the current single-operator venture scope only; no production multi-tenant qualification.",
-      "required_validation": "Independent security review + multi-tenant isolation evidence before any scale claim."
+      "artifacts": ["ops/kernel.py", "ops/approvals.py", "ops/authorization.py", "ops/audit_emit.py", "ops/tenant_access.py", "ops/tenant_surface.py", "scripts/tenant_access.py", "docs/72_TENANT_ACCESS_V1.md", "tests/"],
+      "evidence": "PROPOSE-VALIDATE-AUTHORIZE-EXECUTE-VERIFY-RECONCILE-AUDIT chain, per-action-class autonomy, hash-chained events, consent rechecked at execution, budget reserved atomically; adversarial/stale/duplicate tests exist [MEASURED]. Tenant isolation now has a first structural layer: organization ownership enforced on venture rows, sensitive read surfaces guarded through tenant_surface (entitlements/financial_journal/outcome_orders/software_selection), aggregate tenant reads exclude unowned ventures even in migration mode [MEASURED, structural tests].",
+      "unresolved": "Kernel is qualified for the current single-operator venture scope only; tenant enforcement is a new structural layer without production multi-tenant qualification, independent security review, or cross-tenant adversarial evidence.",
+      "required_validation": "Independent security review + multi-tenant isolation evidence (cross-principal adversarial tests on live surfaces) before any scale claim."
     },
     {
       "id": "D7",
