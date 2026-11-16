@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 import torch
 
 from aean import AEANModel
+from aean.model import build_model
 
 
 @dataclass
@@ -90,7 +91,7 @@ def load_ckpt(path: str, model=None, allow_untrusted: bool = False):
     if not isinstance(cfg, AEANConfig):
         cfg = AEANConfig(**cfg)
     if model is None:
-        model = AEANModel(cfg)
+        model = build_model(cfg)
     model.load_state_dict(d["model"])
     return model, d.get("meta", {})
 
@@ -340,7 +341,7 @@ def run_stage(stage: int, ckpt_dir: str = "ckpts", cfg=None,
     if isinstance(tokenizer, str):
         tokenizer = ByteBPE.load(tokenizer)
     prev = os.path.join(ckpt_dir, f"stage{stage - 1}.pt")
-    model = AEANModel(cfg)
+    model = build_model(cfg)
     if os.path.exists(prev):
         model, prev_meta = load_ckpt(prev, model)
         if tokenizer is None:
