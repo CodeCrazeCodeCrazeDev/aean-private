@@ -403,3 +403,25 @@ def test_forward_wiring_against_real_hf_class():
     assert "action" in a and "value" in a
     gen = model.generate(ids, max_new_tokens=3, temperature=0.0)
     assert ids.shape[1] <= gen.shape[1] <= ids.shape[1] + 3
+
+
+def test_verify_fails_closed_without_weights(capsys):
+    """`verify` is the zero-RAM structural check; with no safetensors on
+    disk it reports verified:false and exits nonzero."""
+    from scripts.qwen_snapshot import main
+    if qw.weights_status(qwen3_5_2b())["status"] == "present":
+        pytest.skip("weights present — real verify is an operator run")
+    assert main(["verify"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["verified"] is False
+
+
+def test_smoke_fails_closed_on_ram(capsys):
+    """smoke refuses before loading when free RAM can't hold a bf16
+    checkpoint — the same honesty contract as the disk gate."""
+    from scripts import qwen_snapshot as qs
+    if qs._avail_ram_bytes() >= qs.SMOKE_REQUIRED_RAM_BYTES:
+        pytest.skip("enough RAM to attempt a real load")
+    assert qs.main(["smoke"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert "insufficient free RAM" in out["reason"]
