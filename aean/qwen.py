@@ -90,7 +90,10 @@ def backbone_spec(cfg) -> dict:
         'n_kv_heads': cfg.n_kv_heads, 'head_dim': cfg.head_dim,
         'ffn_hidden': cfg.ffn_hidden, 'max_seq_len': cfg.max_seq_len,
         'transformers': 'Qwen3_5ForConditionalGeneration (native, no '
-                        'remote code; vision tower unused by AEAN)',
+                        'remote code; vision tower reachable via '
+                        'pixel_values/mm kwargs — AEAN heads are '
+                        'modality-agnostic, vision-conditioned '
+                        'decisions unmeasured)',
     }
 
 
@@ -211,13 +214,16 @@ class Qwen35Backbone(nn.Module):
 
     def forward(self, input_ids: torch.Tensor,
                 attention_mask: torch.Tensor | None = None,
-                **_) -> torch.Tensor:
+                **kw) -> torch.Tensor:
         if self.hf is None:
             raise RuntimeError('load() must be called first — weights '
                                'are never auto-downloaded')
+        # **kw passes vision inputs straight through to the VLM:
+        # pixel_values/image_grid_thw/mm_token_type_ids (and the video
+        # twins) reach Qwen3_5ForConditionalGeneration unchanged.
         out = self.hf(input_ids=input_ids,
                       attention_mask=attention_mask,
-                      output_hidden_states=True)
+                      output_hidden_states=True, **kw)
         return out.hidden_states[-1]
 
     def backbone_info(self) -> dict:

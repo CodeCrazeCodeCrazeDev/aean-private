@@ -324,8 +324,12 @@ class AEANHFModel(nn.Module):
 
     def forward(self, input_ids: torch.Tensor,
                 attention_mask: torch.Tensor | None = None,
-                **_) -> dict:
-        h = self.backbone_net(input_ids, attention_mask=attention_mask)
+                **kw) -> dict:
+        # **kw forwards to the backbone: ignored on text-only routes,
+        # consumed by the qwen VLM route (pixel_values/image_grid_thw/
+        # mm_token_type_ids ...).
+        h = self.backbone_net(input_ids, attention_mask=attention_mask,
+                              **kw)
         last = h[:, -1]
         n = self.cfg.n_beliefs
         beliefs_raw = self.belief_head(last)
@@ -374,7 +378,7 @@ class AEANHFModel(nn.Module):
         return hf.generate(
             input_ids, max_new_tokens=max_new_tokens,
             do_sample=temperature > 0, temperature=max(temperature, 1e-6),
-            eos_token_id=eos)
+            eos_token_id=eos, **_)
 
     def act(self, input_ids: torch.Tensor,
             temperature: float = 1.0) -> dict:

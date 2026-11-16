@@ -22,8 +22,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 FILES = ["config.json", "tokenizer_config.json", "vocab.json",
-         "merges.txt", "chat_template.jinja",
+         "merges.txt", "tokenizer.json", "preprocessor_config.json",
+         "chat_template.jinja",
          "video_preprocessor_config.json",
+         "model.safetensors.index.json",
          "model.safetensors-00001-of-00001.safetensors"]
 
 # 4,548,221,488 B (~4.24 GiB) of safetensors + small files. local_dir

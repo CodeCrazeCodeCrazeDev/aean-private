@@ -344,6 +344,11 @@ def test_eval_track_voi_arm_builds_from_pipeline_ckpt(tmp_path):
 
 def test_backbone_info_qwen_arch(capsys):
     from scripts.backbone_info import main as bi_main
+    from scripts import qwen_snapshot as qs
+    if (qw.weights_status(qwen3_5_2b())["status"] == "present"
+            and qs._avail_ram_bytes() < qs.SMOKE_REQUIRED_RAM_BYTES):
+        pytest.skip("weights present but free RAM is below the smoke "
+                    "gate — a real load would thrash/crash this box")
     import sys as _s
     old = _s.argv
     try:
@@ -358,13 +363,11 @@ def test_backbone_info_qwen_arch(capsys):
         assert doc["smoke_skipped"] == "weights not on disk"
 
 
-def test_forward_wiring_against_real_hf_class():
-    """Weight-free smoke: a shrunken REAL Qwen3_5ForConditionalGeneration
-    (config-only construction — no download) injected into the backbone
-    verifies the wrapper's forward/act/generate/hidden-state contract —
-    everything except the trained weights. Caught a real bug: VLM
-    configs nest eos_token_id inside text_config, not at top level."""
-    transformers = pytest.importorskip("transformers")
+def _tiny_vlm(transformers):
+    """Config-only shrunken Qwen3_5ForConditionalGeneration — real class,
+    random init, no download. Vision tower: patch 2x2, temporal 2,
+    in_channels 3 -> patch feature dim 24; merge 1 -> each image token
+    consumes prod(grid_thw) patches."""
     text_cfg = dict(hidden_size=64, intermediate_size=32,
                     num_hidden_layers=4, num_attention_heads=4,
                     num_key_value_heads=2, head_dim=16, vocab_size=1024,
@@ -384,12 +387,25 @@ def test_forward_wiring_against_real_hf_class():
         text_config=text_cfg, vision_config=vision_cfg,
         image_token_id=600, video_token_id=601,
         vision_start_token_id=602, vision_end_token_id=603)
-    tiny = transformers.Qwen3_5ForConditionalGeneration(hf_cfg).eval()
+    return transformers.Qwen3_5ForConditionalGeneration(hf_cfg).eval()
 
+
+def _model_with_hf(model, hf):
+    cfg = model.cfg
+    model.backbone_net.hf = hf  # the same assignment load() performs
+    return model
+
+
+def test_forward_wiring_against_real_hf_class():
+    """Weight-free smoke: a shrunken REAL Qwen3_5ForConditionalGeneration
+    (config-only construction — no download) injected into the backbone
+    verifies the wrapper's forward/act/generate/hidden-state contract —
+    everything except the trained weights. Caught a real bug: VLM
+    configs nest eos_token_id inside text_config, not at top level."""
+    transformers = pytest.importorskip("transformers")
     cfg = qwen3_5_2b()
     cfg.d_model = 64  # match the tiny backbone's hidden size
-    model = qw.AEANHFModel(cfg)
-    model.backbone_net.hf = tiny  # the same assignment load() performs
+    model = _model_with_hf(qw.AEANHFModel(cfg), _tiny_vlm(transformers))
     ids = torch.arange(6).unsqueeze(0) % 1024
     with torch.no_grad():
         out = model(ids)
@@ -403,6 +419,48 @@ def test_forward_wiring_against_real_hf_class():
     assert "action" in a and "value" in a
     gen = model.generate(ids, max_new_tokens=3, temperature=0.0)
     assert ids.shape[1] <= gen.shape[1] <= ids.shape[1] + 3
+
+
+def test_pixel_passthrough_reaches_vision_tower():
+    """Vision passthrough is wired, not decorative: pixel_values +
+    image_grid_thw + mm_token_type_ids flow through AEANHFModel.forward
+    to the real VLM's vision tower, whose features replace the image-
+    placeholder embeddings — so hidden states must differ from the
+    same ids without pixels. mm_token_type_ids is required by the VLM
+    (M-RoPE) whenever image grids are passed; 0=text, 1=image."""
+    transformers = pytest.importorskip("transformers")
+    cfg = qwen3_5_2b()
+    cfg.d_model = 64
+    model = _model_with_hf(qw.AEANHFModel(cfg), _tiny_vlm(transformers))
+
+    image_tok = 600  # hf_cfg.image_token_id
+    ids = torch.tensor([[10, image_tok, image_tok, image_tok,
+                         image_tok, 20]])
+    mm = torch.tensor([[0, 1, 1, 1, 1, 0]])
+    grid = torch.tensor([[1, 2, 2]])          # 4 patches, merge 1 -> 4 toks
+    pixels = torch.randn(4, 3 * 2 * 2 * 2)    # C*t*p*p
+    with torch.no_grad():
+        out_img = model(ids, pixel_values=pixels,
+                        image_grid_thw=grid, mm_token_type_ids=mm)
+        out_txt = model(ids)
+    assert out_img["logits"].shape == (1, 6, 1024)
+    assert out_img["last_hidden"].shape == (1, 64)
+    assert not torch.allclose(out_img["last_hidden"],
+                              out_txt["last_hidden"])
+
+
+def test_pixel_passthrough_requires_mm_ids():
+    """The VLM fails loud, not silent: image grids without
+    mm_token_type_ids raise (M-RoPE cannot be computed) — the wrapper
+    must not swallow that contract."""
+    transformers = pytest.importorskip("transformers")
+    cfg = qwen3_5_2b()
+    cfg.d_model = 64
+    model = _model_with_hf(qw.AEANHFModel(cfg), _tiny_vlm(transformers))
+    ids = torch.tensor([[10, 600, 600, 600, 600, 20]])
+    with pytest.raises(ValueError, match="mm_token_type_ids"):
+        model(ids, pixel_values=torch.randn(4, 24),
+              image_grid_thw=torch.tensor([[1, 2, 2]]))
 
 
 def test_verify_fails_closed_without_weights(capsys):

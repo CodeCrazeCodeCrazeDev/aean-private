@@ -32,7 +32,10 @@ def main():
             else:
                 import torch
                 torch.set_num_threads(1)
-                model=mod.AEANHFModel(cfg).load_pretrained().eval()
+                # these are bf16 checkpoints — loading fp32 doubles the
+                # resident footprint for no fidelity gain
+                model=mod.AEANHFModel(cfg).load_pretrained(
+                    torch_dtype=torch.bfloat16).eval()
                 ids=torch.arange(args.tokens,dtype=torch.long).unsqueeze(0)%cfg.vocab_size
                 start=time.perf_counter()
                 with torch.no_grad():outputs=model(ids)
