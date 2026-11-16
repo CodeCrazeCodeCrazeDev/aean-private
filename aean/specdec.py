@@ -52,10 +52,6 @@ def speculative_generate(model, input_ids: torch.Tensor,
         accepted += take
         ids = torch.cat(
             [ids, torch.tensor([keep])], dim=1)
-        if take == 0 and not draft:
-            produced.extend(greedy[:1])
-            ids = torch.cat(
-                [ids, torch.tensor([greedy[:1]])], dim=1)
     return {"tokens": produced, "model_calls": model_calls,
             "proposed": proposed, "accepted": accepted,
             "acceptance_rate": (accepted / proposed
