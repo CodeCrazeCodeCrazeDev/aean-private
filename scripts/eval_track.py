@@ -149,7 +149,8 @@ def cmd_candidate(args):
     else:
         if not args.ckpt:
             raise SystemExit("candidate needs --ckpt or --train")
-        kind = ("ranker_defer" if args.policy == "defer"
+        kind = ("voi" if args.policy == "voi"
+                else "ranker_defer" if args.policy == "defer"
                 else "puct_ranker")
         specs = {args.name: {"kind": kind, "ckpt": args.ckpt,
                              "transition": args.transition}}
@@ -244,7 +245,8 @@ def main():
     p.add_argument("--name", default="candidate")
     p.add_argument("--ckpt")
     p.add_argument("--kind", default="gru", choices=["gru", "mlp", "cont"])
-    p.add_argument("--policy", default="puct", choices=["puct", "defer"])
+    p.add_argument("--policy", default="puct",
+                   choices=["puct", "defer", "voi"])
     p.add_argument("--transition", default="persist",
                    choices=["persist", "ridge"])
     p.add_argument("--train", action="store_true",

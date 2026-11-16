@@ -287,6 +287,21 @@ def test_eval_track_loads_pipeline_layout_ckpt(tmp_path):
     assert model.cfg.backbone_architecture == "nanbeige4_1"
 
 
+def test_eval_track_voi_arm_builds_from_pipeline_ckpt(tmp_path):
+    """candidate --ckpt <nb.pt> --policy voi reaches build_arm: the arm
+    constructs (backbone lazy — the policy callable only needs weights
+    when it actually picks)."""
+    from eval.track import build_arm
+    from training.pipeline import save_ckpt
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)
+    p = tmp_path / "nb.pt"
+    save_ckpt(nb.AEANHFModel(cfg), cfg, str(p),
+              hf_tokenizer_id="nanbeige4_1")
+    pick, meta = build_arm("cand", {"kind": "voi", "ckpt": str(p)})
+    assert callable(pick)
+
+
 def test_backbone_info_nanbeige_arch(capsys):
     from scripts.backbone_info import main as bi_main
     import sys as _s
