@@ -160,9 +160,9 @@ def load_tokenizer(cfg):
 
 class HFTokenizerAdapter(_nb.HFTokenizerAdapter):
     """ByteBPE-compatible surface over the Qwen HF tokenizer — same
-    contract as the nanbeige adapter. Reserved ids are interface parity
-    only: ids >= vocab_size are out of range for the pretrained
-    embedding (structured-token translation is a Phase-3 design item)."""
+    contract as the nanbeige adapter. Raw ids >= vocab_size are out of
+    range for the pretrained embedding; structured ids go through the
+    base class's encode_structured/decode_structured marker path."""
 
     def fingerprint(self):
         """Checkpoint meta marker — the tokenizer lives in the snapshot."""

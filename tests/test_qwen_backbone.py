@@ -221,6 +221,30 @@ def test_hf_tokenizer_adapter_bytebpe_surface():
     assert tok.fingerprint() == "qwen3_5_2b"
 
 
+def test_structured_token_marker_translation():
+    """Reserved action/belief ids translate to marker TEXT, not raw ids
+    > max_input_id: encode_structured emits only valid input ids and
+    decode_structured inverts exactly."""
+    cfg = qwen3_5_2b()
+    tok = qw.load_pipeline_tokenizer(cfg)
+    head = tok.encode("price set")
+    tail = tok.encode(" done")
+    mixed = (head + [tok.action_token_start + 3] + tail
+             + [tok.belief_token_start + 5])
+    enc = tok.encode_structured(mixed)
+    assert enc and all(0 <= i <= tok.max_input_id for i in enc)
+    # the marker survives BPE as verbatim text, not a special id
+    assert tok.ACTION_MARKER.format(3) in tok.decode(enc)
+    assert tok.BELIEF_MARKER.format(5) in tok.decode(enc)
+    assert tok.decode_structured(enc) == mixed
+    # plain-text ids pass through untouched
+    assert tok.encode_structured(head) == head
+    # anything that is neither a valid input id nor a reserved
+    # structured id raises — never silently clipped
+    with pytest.raises(ValueError):
+        tok.encode_structured([head[0], -7])
+
+
 def test_adapter_encodes_real_venture_corpus(tmp_path):
     """Retokenization proof: the real venture ledger + docs tokenize
     inside the 248320 range — the pipeline's corpus path is arch-ready."""

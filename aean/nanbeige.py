@@ -124,7 +124,9 @@ def load_tokenizer(cfg):
 
 
 class HFTokenizerAdapter:
-    """ByteBPE-compatible surface over the Nanbeige HF tokenizer.
+    """ByteBPE-compatible surface over an HF backbone tokenizer — the
+    shared base for every HF route (subclasses only override
+    fingerprint()).
 
     The training pipeline calls tok.encode(text)->list[int],
     tok.decode(ids)->str, tok.vocab_size and the reserved-id properties
@@ -134,10 +136,21 @@ class HFTokenizerAdapter:
 
     IMPORTANT: the reserved-id properties exist for interface parity
     only — they are NOT valid input ids here. The pretrained embedding
-    has exactly vocab_size (166144) rows, so ids >= vocab_size are out
-    of range; structured-token translation is a Phase-3 design item
-    (text-marker mapping or embedding extension, not raw ids).
+    has exactly vocab_size rows, so raw ids >= vocab_size are out of
+    range (`max_input_id` is the honest bound). Structured ids that must
+    enter a sequence go through `encode_structured`/`decode_structured`,
+    which translate them to sentinel marker TEXT — ordinary BPE ids the
+    embedding accepts — instead of resizing the embedding.
     """
+
+    # Sentinel marker text for structured ids — tokenizes as ordinary
+    # text and decodes back verbatim (byte-level BPE is lossless on
+    # strings), so structured ids share the pretrained vocab unmodified.
+    # Corpus hygiene: a literal marker string in source text decodes to
+    # a reserved id — keep these sentinels out of real corpora.
+    ACTION_MARKER = '<' + '|aean_act_{:02d}|' + '>'
+    BELIEF_MARKER = '<' + '|aean_bel_{:03d}|' + '>'
+    MARKER_RE = '<' + r'\|aean_(act|bel)_(\d+)\|' + '>'
 
     def __init__(self, hf_tokenizer, vocab_size: int):
         from .tokenizer import N_ACTION_TOKENS
@@ -163,6 +176,52 @@ class HFTokenizerAdapter:
 
     def decode(self, ids: list) -> str:
         return self.tok.decode(list(ids))
+
+    def marker_for(self, token_id: int) -> str | None:
+        """Sentinel marker text for a reserved structured id, else None."""
+        if self.action_token_start <= token_id < self.belief_token_start:
+            return self.ACTION_MARKER.format(
+                token_id - self.action_token_start)
+        if token_id >= self.belief_token_start:
+            return self.BELIEF_MARKER.format(
+                token_id - self.belief_token_start)
+        return None
+
+    def encode_structured(self, ids) -> list:
+        """Mixed id list -> valid input ids. Each reserved structured id
+        (>= action_token_start) becomes its marker text encoded as
+        ordinary BPE ids; real ids pass through. Anything else out of
+        range raises — never silently clipped."""
+        out = []
+        for i in ids:
+            m = self.marker_for(i)
+            if m is None:
+                if not 0 <= i <= self.max_input_id:
+                    raise ValueError(
+                        f'id {i} out of range: not a valid input id and '
+                        'not a reserved structured id')
+                out.append(i)
+            else:
+                out.extend(self.encode(m))
+        return out
+
+    def decode_structured(self, ids) -> list:
+        """Inverse of encode_structured: decode to text, split on marker
+        sentinels, re-encode each text span -> the original mixed id
+        list. Exact round-trip for ids produced by encode()."""
+        import re
+        pat = re.compile(self.MARKER_RE)
+        text = self.decode(ids)
+        out, pos = [], 0
+        for mt in pat.finditer(text):
+            out.extend(self.encode(text[pos:mt.start()]))
+            k = int(mt.group(2))
+            out.append(self.action_token_start + k
+                       if mt.group(1) == 'act'
+                       else self.belief_token_start + k)
+            pos = mt.end()
+        out.extend(self.encode(text[pos:]))
+        return out
 
     def fingerprint(self):
         """Checkpoint meta marker — the tokenizer lives in the snapshot."""
