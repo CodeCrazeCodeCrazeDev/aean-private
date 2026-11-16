@@ -363,11 +363,18 @@ class AEANHFModel(nn.Module):
         hf = self.backbone_net.hf
         if hf is None:
             raise RuntimeError('load_pretrained() first')
+        eos = eos_id
+        if eos is None:
+            # text-only checkpoints keep eos at top level; VLM configs
+            # (qwen3_5_2b) nest it inside text_config
+            eos = getattr(hf.config, 'eos_token_id', None)
+            if eos is None:
+                eos = getattr(getattr(hf.config, 'text_config', None),
+                              'eos_token_id', None)
         return hf.generate(
             input_ids, max_new_tokens=max_new_tokens,
             do_sample=temperature > 0, temperature=max(temperature, 1e-6),
-            eos_token_id=(eos_id if eos_id is not None
-                          else hf.config.eos_token_id))
+            eos_token_id=eos)
 
     def act(self, input_ids: torch.Tensor,
             temperature: float = 1.0) -> dict:

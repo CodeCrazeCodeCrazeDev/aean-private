@@ -356,3 +356,50 @@ def test_backbone_info_qwen_arch(capsys):
     assert doc["d_model"] == 2048
     if doc["weights_status"]["status"] != "present":
         assert doc["smoke_skipped"] == "weights not on disk"
+
+
+def test_forward_wiring_against_real_hf_class():
+    """Weight-free smoke: a shrunken REAL Qwen3_5ForConditionalGeneration
+    (config-only construction — no download) injected into the backbone
+    verifies the wrapper's forward/act/generate/hidden-state contract —
+    everything except the trained weights. Caught a real bug: VLM
+    configs nest eos_token_id inside text_config, not at top level."""
+    transformers = pytest.importorskip("transformers")
+    text_cfg = dict(hidden_size=64, intermediate_size=32,
+                    num_hidden_layers=4, num_attention_heads=4,
+                    num_key_value_heads=2, head_dim=16, vocab_size=1024,
+                    max_position_embeddings=512,
+                    layer_types=["linear_attention"] * 3
+                                + ["full_attention"],
+                    full_attention_interval=4,
+                    linear_key_head_dim=16, linear_value_head_dim=16,
+                    linear_num_key_heads=4, linear_num_value_heads=4,
+                    linear_conv_kernel_dim=4, eos_token_id=5,
+                    tie_word_embeddings=True)
+    vision_cfg = dict(hidden_size=32, depth=1, intermediate_size=32,
+                      num_heads=2, num_position_embeddings=16,
+                      patch_size=2, temporal_patch_size=2,
+                      spatial_merge_size=1, out_hidden_size=64)
+    hf_cfg = transformers.Qwen3_5Config(
+        text_config=text_cfg, vision_config=vision_cfg,
+        image_token_id=600, video_token_id=601,
+        vision_start_token_id=602, vision_end_token_id=603)
+    tiny = transformers.Qwen3_5ForConditionalGeneration(hf_cfg).eval()
+
+    cfg = qwen3_5_2b()
+    cfg.d_model = 64  # match the tiny backbone's hidden size
+    model = qw.AEANHFModel(cfg)
+    model.backbone_net.hf = tiny  # the same assignment load() performs
+    ids = torch.arange(6).unsqueeze(0) % 1024
+    with torch.no_grad():
+        out = model(ids)
+    assert out["logits"].shape == (1, 6, 1024)
+    assert out["last_hidden"].shape == (1, 64)
+    for key in ("action_logits", "action_params", "value", "regret",
+                "uncertainty", "death_logits", "wm_logits",
+                "belief_mean", "reward_pred"):
+        assert key in out and out[key] is not None
+    a = model.act(ids)
+    assert "action" in a and "value" in a
+    gen = model.generate(ids, max_new_tokens=3, temperature=0.0)
+    assert ids.shape[1] <= gen.shape[1] <= ids.shape[1] + 3
