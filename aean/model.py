@@ -147,14 +147,16 @@ def build_model(cfg) -> nn.Module:
     """Dispatch on cfg.backbone_architecture.
 
     'kimi_k3_compact' -> AEANModel (local, trains on this box).
-    'nanbeige4_1'     -> AEANHFModel (pretrained HF backbone + same EFM
-                       heads); pretrained weights load lazily and only
-                       from a local snapshot dir — never auto-downloaded.
+    HF route names    -> that module's AEANHFModel (pretrained HF
+                       backbone + same EFM heads); pretrained weights
+                       load lazily and only from a local snapshot dir —
+                       never auto-downloaded. Registered in
+                       aean.hf_route.ROUTES.
     """
     arch = getattr(cfg, "backbone_architecture", "kimi_k3_compact")
     if arch == "kimi_k3_compact":
         return AEANModel(cfg)
-    if arch == "nanbeige4_1":
-        from .nanbeige import AEANHFModel
-        return AEANHFModel(cfg)
+    from .hf_route import ROUTES, module_for
+    if arch in ROUTES:
+        return module_for(arch).AEANHFModel(cfg)
     raise ValueError(f"unsupported backbone_architecture: {arch}")

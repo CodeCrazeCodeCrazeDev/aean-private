@@ -237,6 +237,28 @@ def nanbeige4_1() -> AEANConfig:
         hf_local_dir='data/nanbeige4_1')
 
 
+def qwen3_5_2b() -> AEANConfig:
+    """Qwen3.5-2B pretrained backbone — the designated HF backbone.
+
+    Dims pinned from the published config.json (Qwen/Qwen3.5-2B,
+    Qwen3_5ForConditionalGeneration): hybrid text stack with Gated
+    DeltaNet linear attention : full attention = 3:1
+    (full_attention_interval=4), 24 layers, hidden 2048, GQA 8q/2kv on
+    the full-attention layers (head_dim 256), SwiGLU 6144, vocab 248320,
+    tied head, rope_theta 1e7. The checkpoint also carries a vision
+    tower (~0.4B params) that AEAN does not exercise yet. Weights live
+    in a local HF snapshot dir (`data/qwen3_5_2b/`); they are never
+    auto-downloaded. K3-specific fields are inert here."""
+    return AEANConfig(
+        vocab_size=248_320, d_model=2048,
+        n_layers=24, n_heads=8, n_kv_heads=2, head_dim=256,
+        ffn_hidden=6_144, rms_eps=1e-6, rope_theta=10_000_000.0,
+        max_seq_len=262_144, untied_lm_head=False,
+        backbone_architecture='qwen3_5_2b',
+        hf_model_id='Qwen/Qwen3.5-2B',
+        hf_local_dir='data/qwen3_5_2b')
+
+
 def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
     """Select the local K3-style architecture. Tiny is the CPU-safe default.
 

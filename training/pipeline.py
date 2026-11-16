@@ -71,10 +71,10 @@ def tokenizer_from_meta(meta: dict):
     if d:
         return ByteBPE.from_dict(d)
     hid = (meta or {}).get("hf_tokenizer_id")
-    if hid == "nanbeige4_1":
-        from aean.config import nanbeige4_1
-        from aean import nanbeige as nb
-        return nb.load_pipeline_tokenizer(nanbeige4_1())
+    if hid is not None:
+        from aean.hf_route import ROUTES, load_pipeline_tokenizer_for
+        if hid in ROUTES:
+            return load_pipeline_tokenizer_for(hid)
     return None
 
 
@@ -171,9 +171,10 @@ def stage0_language(model, corpus_path: str | None = None,
     model.to(device).train()
     tok = tokenizer
     if tok is None:
-        if getattr(model.cfg, "backbone_architecture", None) == "nanbeige4_1":
-            from aean.nanbeige import load_pipeline_tokenizer
-            tok = load_pipeline_tokenizer(model.cfg)
+        from aean.hf_route import is_hf_backbone, \
+            load_pipeline_tokenizer_for
+        if is_hf_backbone(model.cfg):
+            tok = load_pipeline_tokenizer_for(model.cfg)
         else:
             tok = ByteBPE()
             tok.train(texts, target_vocab=min(model.cfg.vocab_size - 512, 400))
@@ -251,9 +252,10 @@ def stage3_advisor(model, n_decisions: int = 16,
     model.to(device)
     tok = tokenizer
     if tok is None:
-        if getattr(model.cfg, "backbone_architecture", None) == "nanbeige4_1":
-            from aean.nanbeige import load_pipeline_tokenizer
-            tok = load_pipeline_tokenizer(model.cfg)
+        from aean.hf_route import is_hf_backbone, \
+            load_pipeline_tokenizer_for
+        if is_hf_backbone(model.cfg):
+            tok = load_pipeline_tokenizer_for(model.cfg)
         else:
             tok = ByteBPE()
             tok.train([r for _, r in pairs], target_vocab=400)
@@ -261,13 +263,13 @@ def stage3_advisor(model, n_decisions: int = 16,
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
     loss_h = 0.0
     start = torch.zeros(1, 1, dtype=torch.long, device=device)
+    from aean.hf_route import is_hf_backbone
     for state, report in pairs * 2:                # 2 passes
         recheck_review(corpus_manifest,purpose='advisor',receipt=admission)
         ids = torch.tensor([tok.encode(report)], dtype=torch.long,
                            device=device)[:, :model.cfg.max_seq_len]
-        hf_route = getattr(model.cfg, "backbone_architecture",
-                           None) == "nanbeige4_1"
-        # the <5 floor is ByteBPE-calibrated; under the 166k BPE whole
+        hf_route = is_hf_backbone(model.cfg)
+        # the <5 floor is ByteBPE-calibrated; under a large HF BPE whole
         # words merge, and the state prefix supplies the missing context
         if ids.shape[1] < (1 if hf_route else 5):
             continue
@@ -391,9 +393,11 @@ def run_stage(stage: int, ckpt_dir: str = "ckpts", cfg=None,
         model, prev_meta = load_ckpt(prev, model)
         if tokenizer is None:
             tokenizer = tokenizer_from_meta(prev_meta)
-    if tokenizer is None and getattr(cfg, "backbone_architecture", None) == "nanbeige4_1":
-        from aean.nanbeige import load_pipeline_tokenizer
-        tokenizer = load_pipeline_tokenizer(cfg)
+    if tokenizer is None:
+        from aean.hf_route import is_hf_backbone, \
+            load_pipeline_tokenizer_for
+        if is_hf_backbone(cfg):
+            tokenizer = load_pipeline_tokenizer_for(cfg)
     if stage == 4:
         m = stage4_refresh(model, kw.get("corpus_path", "traces.jsonl"),
                            kw.get("baseline_loss", 0.5), device=device,

@@ -238,6 +238,12 @@ class AEANHFModel(nn.Module):
         backbone_spec(cfg)
         self.cfg = cfg
         self.backbone_net = NanbeigeBackbone(cfg)
+        self._init_efm_heads(cfg)
+
+    def _init_efm_heads(self, cfg):
+        """The EFM head surface every HF-backbone route shares —
+        subclasses (e.g. the qwen3_5_2b route) swap `backbone_net` and
+        call this to keep identical head names/shapes."""
         d = cfg.d_model
         self.belief_head = nn.Linear(d, 2 * cfg.n_beliefs)
         self.action_head = nn.Linear(d, cfg.n_action_types)
