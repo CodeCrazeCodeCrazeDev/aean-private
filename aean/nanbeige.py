@@ -130,8 +130,13 @@ class HFTokenizerAdapter:
     tok.decode(ids)->str, tok.vocab_size and the reserved-id properties
     action_token_start/belief_token_start. encode() uses
     add_special_tokens=False — corpus code supplies its own delimiters,
-    matching ByteBPE semantics; reserved ids sit above vocab_size
-    exactly as in ByteBPE.
+    matching ByteBPE semantics.
+
+    IMPORTANT: the reserved-id properties exist for interface parity
+    only — they are NOT valid input ids here. The pretrained embedding
+    has exactly vocab_size (166144) rows, so ids >= vocab_size are out
+    of range; structured-token translation is a Phase-3 design item
+    (text-marker mapping or embedding extension, not raw ids).
     """
 
     def __init__(self, hf_tokenizer, vocab_size: int):
@@ -147,6 +152,11 @@ class HFTokenizerAdapter:
     @property
     def belief_token_start(self) -> int:
         return self.vocab_size + self._n_action
+
+    @property
+    def max_input_id(self) -> int:
+        """Largest id the pretrained embedding accepts (vocab_size - 1)."""
+        return self.vocab_size - 1
 
     def encode(self, text: str) -> list:
         return self.tok.encode(text, add_special_tokens=False)

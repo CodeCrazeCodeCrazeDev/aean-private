@@ -174,6 +174,10 @@ def test_hf_tokenizer_adapter_bytebpe_surface():
     assert ids and all(0 <= i < 166144 for i in ids)
     assert tok.action_token_start == 166144
     assert tok.belief_token_start == 166144 + N_ACTION_TOKENS
+    # reserved ids are interface parity ONLY — out of range for the
+    # 166144-row pretrained embedding (max_input_id is the honest bound)
+    assert tok.max_input_id == 166143
+    assert tok.action_token_start > tok.max_input_id
     # decode is lossy under a different tokenizer — must be a string, no raise
     assert isinstance(tok.decode(ids), str)
     assert tok.fingerprint() == "nanbeige4_1"
