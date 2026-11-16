@@ -330,6 +330,13 @@ class AEANHFModel(nn.Module):
             raise RuntimeError('load_pretrained() first')
         return self.backbone_net.hf.lm_head
 
+    def backbone(self, input_ids: torch.Tensor,
+                 attention_mask: torch.Tensor | None = None
+                 ) -> torch.Tensor:
+        """Probe parity with AEANModel.backbone: (B,T,d) hidden states —
+        the eval track's hidden-state forecast probe calls this."""
+        return self.backbone_net(input_ids, attention_mask=attention_mask)
+
     def moe_aux_loss(self):
         return torch.zeros(())
 

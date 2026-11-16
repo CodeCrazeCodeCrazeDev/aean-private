@@ -140,6 +140,11 @@ def test_hf_act_and_generate_fail_closed(tmp_path):
         m.generate(ids)
     with pytest.raises(RuntimeError):
         m.act(ids)
+    # eval-track probe parity: the hidden-state forecast probe calls
+    # model.backbone(inp) — must exist and fail closed without weights
+    with pytest.raises(RuntimeError):
+        m.backbone(ids)
+    assert callable(getattr(m, "backbone", None))
 
 
 def test_pipeline_ckpt_roundtrip_hf(tmp_path):
