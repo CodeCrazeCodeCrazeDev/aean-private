@@ -128,3 +128,19 @@ def test_fetch_preflight_fails_closed_on_disk(tmp_path, capsys):
         ns.REQUIRED_FREE_BYTES = orig
     out = json.loads(capsys.readouterr().out)
     assert "insufficient disk space" in out["error"]
+
+
+def test_backbone_info_nanbeige_arch(capsys):
+    from scripts.backbone_info import main as bi_main
+    import sys as _s
+    old = _s.argv
+    try:
+        _s.argv = ["backbone_info.py", "--arch", "nanbeige4_1", "--smoke"]
+        bi_main()
+    finally:
+        _s.argv = old
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["architecture"] == "nanbeige4_1"
+    assert doc["d_model"] == 2560
+    if doc["weights_status"]["status"] != "present":
+        assert doc["smoke_skipped"] == "weights not on disk"
