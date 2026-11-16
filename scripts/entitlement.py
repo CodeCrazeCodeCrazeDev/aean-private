@@ -138,10 +138,13 @@ def run(args):
             args.entitlement, args.venture,
             idempotency_key=args.idempotency_key, **common)
     if args.command == "access":
-        return service.effective_access(args.entitlement, args.venture)
+        return service.effective_access(
+            args.entitlement, args.venture, principal_id=args.actor)
     if args.command == "replay":
-        return service.replay(args.entitlement, args.venture)
-    return service.get(args.entitlement, args.venture)
+        return service.replay(
+            args.entitlement, args.venture, principal_id=args.actor)
+    return service.get(
+        args.entitlement, args.venture, principal_id=args.actor)
 
 
 def main(argv=None) -> int:

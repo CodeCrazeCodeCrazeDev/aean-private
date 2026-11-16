@@ -192,8 +192,10 @@ def run(args) -> dict | str:
         return service.delete_order_data(
             args.order, args.venture, deletion_ref=args.deletion_ref, **common)
     if command == "replay":
-        return service.replay_order(args.order, args.venture)
-    screen = build_order_screen(service, args.order, args.venture)
+        return service.replay_order(
+            args.order, args.venture, principal_id=args.actor)
+    screen = build_order_screen(
+        service, args.order, args.venture, principal_id=args.actor)
     return screen if args.format == "json" else render_order_markdown(screen)
 
 

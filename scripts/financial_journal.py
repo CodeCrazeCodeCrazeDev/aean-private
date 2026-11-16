@@ -17,6 +17,7 @@ def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
         description="AEAN local double-entry journal; never moves money.")
     root.add_argument("--db", required=True)
+    root.add_argument("--actor", default="operator")
     sub = root.add_subparsers(dest="command", required=True)
 
     auth = sub.add_parser("auth-issue")
@@ -92,18 +93,19 @@ def main(argv=None) -> int:
     journal = FinancialJournal(op, auth)
     if args.command == "auth-issue":
         result = auth.issue(args.venture, args.action, args.scope_json,
-                            expires_at=args.expires_at)
+                            expires_at=args.expires_at, by=args.actor)
     elif args.command == "account-create":
         result = journal.create_account(
             args.venture, code=args.code, name=args.name,
             account_type=args.type, currency=args.currency,
             minimum_balance_minor=args.minimum_balance_minor,
-            authorization_id=args.authorization, idempotency_key=args.key)
+            authorization_id=args.authorization, idempotency_key=args.key,
+            actor=args.actor)
     elif args.command == "period":
         result = journal.set_period(
             args.venture, currency=args.currency, period=args.period,
             target=args.target, authorization_id=args.authorization,
-            idempotency_key=args.key)
+            idempotency_key=args.key, actor=args.actor)
     elif args.command == "post":
         result = journal.post_entry(
             args.venture, entry_type=args.entry_type,
@@ -111,26 +113,31 @@ def main(argv=None) -> int:
             currency=args.currency, occurred_at=args.occurred_at,
             lines=args.lines_json, source_evidence=args.source_json,
             reconciliation_required=args.reconciliation_required,
-            authorization_id=args.authorization, idempotency_key=args.key)
+            authorization_id=args.authorization, idempotency_key=args.key,
+            actor=args.actor)
     elif args.command == "reverse":
         result = journal.reverse_entry(
             args.entry, args.venture, occurred_at=args.occurred_at,
             reason=args.reason, authorization_id=args.authorization,
-            idempotency_key=args.key)
+            idempotency_key=args.key, actor=args.actor)
     elif args.command == "provider-record":
         result = journal.import_provider_record(
             args.venture, **args.payload_json,
-            authorization_id=args.authorization, idempotency_key=args.key)
+            authorization_id=args.authorization, idempotency_key=args.key,
+            actor=args.actor)
     elif args.command == "reconcile":
         result = journal.reconcile(
             args.provider_record, args.entry, args.venture,
-            authorization_id=args.authorization, idempotency_key=args.key)
+            authorization_id=args.authorization, idempotency_key=args.key,
+            reviewer=args.actor)
     elif args.command == "trial-balance":
-        result = journal.trial_balance(args.venture, args.currency)
+        result = journal.trial_balance(
+            args.venture, args.currency, principal_id=args.actor)
     elif args.command == "queue":
-        result = journal.reconciliation_queue(args.venture)
+        result = journal.reconciliation_queue(
+            args.venture, principal_id=args.actor)
     else:
-        result = journal.verify(args.venture)
+        result = journal.verify(args.venture, principal_id=args.actor)
     print(json.dumps(result, sort_keys=True, indent=2))
     return 0
 

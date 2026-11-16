@@ -454,7 +454,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         operator = Operator(settings.kernel_db)
         try:
             screen = build_selection_screen(
-                SoftwareSelectionService(operator), case_id, venture_id)
+                SoftwareSelectionService(operator), case_id, venture_id,
+                principal_id=sess["u"])
         except Exception as exc:  # noqa: BLE001 - fail closed; do not leak rows
             return HTMLResponse(
                 f"software-selection case unavailable: {str(exc)[:160]}",
@@ -482,7 +483,8 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         operator = Operator(settings.kernel_db)
         try:
             screen = build_order_screen(
-                OutcomeOrderService(operator), order_id, venture_id)
+                OutcomeOrderService(operator), order_id, venture_id,
+                principal_id=sess["u"])
         except Exception as exc:  # noqa: BLE001 - render denial, never leak a row
             return HTMLResponse(f"order unavailable: {str(exc)[:160]}",
                                 status_code=404)

@@ -1004,17 +1004,40 @@ class Operator:
 
     def require_tenant_access(self, venture_id: int,
                               principal_id: str | None,
-                              action_class: str, needed: int = 0) -> None:
+                              action_class: str, needed: int = 0) -> dict:
         decision = self.tenant_access_decision(
             venture_id, principal_id, action_class, needed)
         if decision["allowed"]:
-            return
+            return decision
         self._log_only("tenant_access_denied", "venture", venture_id,
                        principal_id, action_class=action_class,
                        reason=decision["reason"], org_id=decision["org_id"],
                        needed=needed)
         raise PermissionDenied(
             f"tenant access denied: {decision['reason']}")
+
+    def require_tenant_read(self, venture_id: int,
+                            principal_id: str | None,
+                            data_class: str) -> dict:
+        """Authorize and audit a tenant-bearing data read.
+
+        Legacy unowned ventures keep their explicit migration behavior. Reads
+        from an owned venture require an exact ``data:<class>:read`` policy and
+        produce an access event without exposing query results in that event.
+        """
+        if not isinstance(data_class, str) or not data_class or any(
+                char not in "abcdefghijklmnopqrstuvwxyz0123456789_-"
+                for char in data_class):
+            raise ValueError("data_class must be a lowercase opaque slug")
+        action = f"data:{data_class}:read"
+        decision = self.require_tenant_access(
+            venture_id, principal_id, action, 0)
+        if decision["enforced"] and decision["org_id"] is not None:
+            self._log_only("tenant_read_authorized", "venture", venture_id,
+                           principal_id, action_class=action,
+                           org_id=decision["org_id"],
+                           role=decision["role"])
+        return decision
 
     def revoke(self, venture_id, action_class, by='operator'):
         if by != 'operator': raise PermissionDenied('only the operator can revoke authority')

@@ -93,3 +93,11 @@ person or organization, does not provide secure sessions/account recovery, and
 does not yet cover every legacy read/search/export path or provide production
 RLS. No customer account, production isolation, commerce or autonomy claim is
 therefore added.
+
+`tenant-data-surface-v1` adds the next bounded mitigation: explicit principal
+checks and metadata-only access events on entitlement, financial, outcome-order
+and software-selection reads, backed by fresh cross-organization and revocation
+tests. The executable inventory pins twelve direct sensitive reads and one
+delegated screen but still exposes 160 candidate surfaces without a directly
+visible guard. AR-006 therefore remains open; this result is not complete
+tenant isolation or production IAM.

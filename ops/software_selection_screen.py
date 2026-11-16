@@ -13,8 +13,11 @@ from typing import Any
 
 
 def build_selection_screen(service, case_id: str, venture_id: int,
-                           result_id: str | None = None) -> dict[str, Any]:
+                           result_id: str | None = None, *,
+                           principal_id: str | None = None) -> dict[str, Any]:
     """Build a venture-scoped case view from authoritative database rows."""
+    service.op.require_tenant_read(
+        venture_id, principal_id, "selection")
     case = service._case(venture_id, case_id)  # ownership check
     requirements = json.loads(case["requirements_json"])
 
@@ -37,7 +40,9 @@ def build_selection_screen(service, case_id: str, venture_id: int,
     comparison = None
     candidate_keys: set[tuple[str, int]] = set()
     if result is not None:
-        replay = service.replay(result["result_id"], case_id, venture_id)
+        replay = service.replay(
+            result["result_id"], case_id, venture_id,
+            principal_id=principal_id)
         comparison = replay["comparison"]
         candidate_keys = {
             (row["product_id"], int(row["version"]))

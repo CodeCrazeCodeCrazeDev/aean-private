@@ -198,10 +198,19 @@ class EntitlementService:
         result["payment_executed_by_aean"] = False
         return result
 
-    def get(self, entitlement_id: str, venture_id: int) -> dict:
+    def _get_unchecked(self, entitlement_id: str, venture_id: int) -> dict:
         return self._parsed(self._row(entitlement_id, venture_id))
 
-    def list(self, venture_id: int) -> list[dict]:
+    def get(self, entitlement_id: str, venture_id: int, *,
+            principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(
+            venture_id, principal_id, "entitlement")
+        return self._get_unchecked(entitlement_id, venture_id)
+
+    def list(self, venture_id: int, *,
+             principal_id: str | None = None) -> list[dict]:
+        self.op.require_tenant_read(
+            venture_id, principal_id, "entitlement")
         rows = self.op.db.execute(
             "SELECT * FROM marketplace_entitlements WHERE venture_id=? "
             "ORDER BY created_at,entitlement_id", (venture_id,)).fetchall()
@@ -309,7 +318,7 @@ class EntitlementService:
             if existing and existing["request_hash"] == request_hash:
                 return {"entitlement": self._parsed(existing), "replayed": True}
             raise
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": False}
 
     def _insert_event(self, entitlement_id: str, venture_id: int,
@@ -430,7 +439,7 @@ class EntitlementService:
         prior = self._prior_event(
             entitlement_id, idempotency_key, request_hash, "authorized")
         if prior:
-            return {"entitlement": self.get(entitlement_id, venture_id),
+            return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                     "replayed": True}
         with self.op._tx("entitlement_authorized", "entitlement", None, actor,
                          entitlement_id=entitlement_id,
@@ -460,7 +469,7 @@ class EntitlementService:
                     "WHERE entitlement_id=?",
                     (period["starts_at"], period["ends_at"],
                      period["renewal_at"], self.clock(), entitlement_id))
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": outcome["replayed"],
                 "authorization_expires_at": receipt["expires_at"]}
 
@@ -483,7 +492,7 @@ class EntitlementService:
             result = self._transition(
                 row, "provisioning", "provider_action_awaiting_receipt", actor,
                 idempotency_key, request)
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": result["replayed"],
                 "provider_request_executed_by_aean": False}
 
@@ -515,7 +524,7 @@ class EntitlementService:
         if existing:
             if existing["request_hash"] != request_hash:
                 raise ValueError("provider receipt idempotency key reused")
-            return {"entitlement": self.get(entitlement_id, venture_id),
+            return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                     "receipt_id": existing["receipt_id"], "replayed": True}
         mapping = {
             "provisioning": {"granted": "active", "failed": "failed"},
@@ -545,7 +554,7 @@ class EntitlementService:
                     "issued_at=coalesce(issued_at,?),updated_at=? "
                     "WHERE entitlement_id=?",
                     (license_reference_hash, observed_at, self.clock(), entitlement_id))
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "receipt_id": receipt_id, "replayed": transition["replayed"],
                 "provider_action_executed_by_aean": False}
 
@@ -563,7 +572,7 @@ class EntitlementService:
             result = self._transition(
                 row, "suspension_pending", "suspension_authorized", actor,
                 idempotency_key, request)
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": result["replayed"],
                 "provider_action_executed_by_aean": False}
 
@@ -581,7 +590,7 @@ class EntitlementService:
             result = self._transition(
                 row, "revocation_pending", "revocation_authorized", actor,
                 idempotency_key, request)
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": result["replayed"],
                 "provider_action_executed_by_aean": False}
 
@@ -598,7 +607,7 @@ class EntitlementService:
             result = self._transition(
                 row, "renewal_due", "renewal_window_reached", actor,
                 idempotency_key, request)
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": result["replayed"],
                 "automatic_renewal_executed": False}
 
@@ -614,11 +623,14 @@ class EntitlementService:
             result = self._transition(
                 row, "expired", "contract_period_ended", actor,
                 idempotency_key, request)
-        return {"entitlement": self.get(entitlement_id, venture_id),
+        return {"entitlement": self._get_unchecked(entitlement_id, venture_id),
                 "replayed": result["replayed"]}
 
     def effective_access(self, entitlement_id: str, venture_id: int,
-                         *, at: float | None = None) -> dict:
+                         *, at: float | None = None,
+                         principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(
+            venture_id, principal_id, "entitlement")
         row = self._row(entitlement_id, venture_id)
         when = self.clock() if at is None else at
         reasons = []
@@ -658,8 +670,11 @@ class EntitlementService:
                 "brain_required": False,
                 "external_provider_state_inferred": False}
 
-    def replay(self, entitlement_id: str, venture_id: int) -> dict:
-        entitlement = self.get(entitlement_id, venture_id)
+    def replay(self, entitlement_id: str, venture_id: int, *,
+               principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(
+            venture_id, principal_id, "entitlement")
+        entitlement = self._get_unchecked(entitlement_id, venture_id)
         events = [dict(row) for row in self.op.db.execute(
             "SELECT * FROM marketplace_entitlement_events WHERE "
             "entitlement_id=? AND venture_id=? ORDER BY id",
@@ -673,7 +688,7 @@ class EntitlementService:
         return {"protocol_id": PROTOCOL, "entitlement": entitlement,
                 "events": events, "provider_receipts": receipts,
                 "effective_access": self.effective_access(
-                    entitlement_id, venture_id),
+                    entitlement_id, venture_id, principal_id=principal_id),
                 "kernel_event_chain_valid": self.op.verify_event_chain()["ok"],
                 "external_provisioning_executed_by_aean": False,
                 "payment_executed_by_aean": False,

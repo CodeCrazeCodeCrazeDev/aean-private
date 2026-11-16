@@ -99,14 +99,19 @@ def run(args) -> dict | list | str:
                 decision=args.decision, notes=args.notes,
                 reviewer=args.actor)
         if args.command == "replay":
-            return service.replay(args.result, args.case, args.venture)
+            return service.replay(
+                args.result, args.case, args.venture,
+                principal_id=args.actor)
         if args.command == "show":
             screen = build_selection_screen(
-                service, args.case, args.venture, args.result)
+                service, args.case, args.venture, args.result,
+                principal_id=args.actor)
             return (screen if args.format == "json"
                     else render_selection_markdown(screen))
         if args.limit < 1 or args.limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
+        operator.require_tenant_read(
+            args.venture, args.actor, "selection")
         return [dict(row) for row in operator.db.execute(
             "SELECT case_id,venture_id,customer_alias,status,budget_minor,"
             "currency,billing_period,consent_status,consent_expires_at,updated_at "

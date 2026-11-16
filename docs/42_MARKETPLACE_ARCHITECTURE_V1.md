@@ -292,3 +292,10 @@ vendor accounts: principal names are still unauthenticated aliases, legacy
 query paths are not all guarded, and managed sessions, account recovery,
 production row-level security and independent isolation testing are absent.
 Direct commerce and every production launch flag therefore remain false.
+
+The first query migration now guards entitlement, financial, outcome-order and
+software-selection reads with explicit principals and metadata-only access
+events. The executable inventory pins twelve direct sensitive reads plus one
+delegated screen, while reporting 160 candidate database surfaces without a
+directly visible guard. This partial result reduces exposure but does not change
+the production or commerce decision. See `docs/73_TENANT_DATA_SURFACE_V1.md`.

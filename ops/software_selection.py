@@ -617,7 +617,8 @@ class SoftwareSelectionService:
             raise ValueError("result is not awaiting review")
         if decision not in ("approve", "reject") or not notes.strip():
             raise ValueError("approve/reject and review notes are required")
-        current = self.replay(result_id, case_id, venture_id)
+        current = self.replay(
+            result_id, case_id, venture_id, principal_id=reviewer)
         if not current["current"]:
             raise PermissionDenied("stale recommendation cannot be reviewed")
         review_id = "selv-" + uuid.uuid4().hex[:16]
@@ -639,7 +640,9 @@ class SoftwareSelectionService:
                 "purchase_authorized": False,
                 "purchase_or_provisioning_executed": False}
 
-    def replay(self, result_id: str, case_id: str, venture_id: int) -> dict:
+    def replay(self, result_id: str, case_id: str, venture_id: int, *,
+               principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "selection")
         case = self._case(venture_id, case_id)
         result = self.op.db.execute(
             "SELECT * FROM software_selection_results WHERE result_id=? "

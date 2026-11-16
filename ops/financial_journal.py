@@ -307,16 +307,23 @@ class FinancialJournal:
             if row and row["request_hash"] == request_hash:
                 return {"account": dict(row), "replayed": True}
             raise ValueError("account code or idempotency key already used") from exc
-        return {"account": self.get_account(venture_id, code, currency),
+        return {"account": self._get_account_unchecked(
+                    venture_id, code, currency),
                 "replayed": False}
 
-    def get_account(self, venture_id: int, code: str, currency: str) -> dict:
+    def _get_account_unchecked(self, venture_id: int, code: str,
+                               currency: str) -> dict:
         row = self.op.db.execute(
             "SELECT * FROM financial_accounts WHERE venture_id=? AND code=? "
             "AND currency=?", (venture_id, code, currency)).fetchone()
         if row is None:
             raise PermissionDenied("account is missing or belongs to another venture")
         return dict(row)
+
+    def get_account(self, venture_id: int, code: str, currency: str, *,
+                    principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "financial")
+        return self._get_account_unchecked(venture_id, code, currency)
 
     def set_period(self, venture_id: int, *, currency: str, period: str,
                    target: str, authorization_id: int,
@@ -433,7 +440,7 @@ class FinancialJournal:
             credit = _minor(line.get("credit_minor"), "credit_minor")
             if (debit > 0) == (credit > 0):
                 raise ValueError("each line needs exactly one positive side")
-            account = self.get_account(venture_id, code, currency)
+            account = self._get_account_unchecked(venture_id, code, currency)
             memo = str(line.get("memo") or "").strip()
             clean.append({"line_no": index + 1,
                           "account_id": account["account_id"],
@@ -521,7 +528,8 @@ class FinancialJournal:
         if existing:
             if existing["request_hash"] != request_hash:
                 raise ValueError("journal idempotency key reused")
-            return {"entry": self.get_entry(existing["entry_id"], venture_id),
+            return {"entry": self._get_entry_unchecked(
+                        existing["entry_id"], venture_id),
                     "replayed": True, "payment_executed": False}
         scope = {"entry_type": entry_type,
                  "reference_type": reference_type,
@@ -531,7 +539,7 @@ class FinancialJournal:
                  "reversal_of": reversal_of}
         self._authorize(authorization_id, venture_id, action, scope)
         if reversal_of:
-            original = self.get_entry(reversal_of, venture_id)
+            original = self._get_entry_unchecked(reversal_of, venture_id)
             if self.op.db.execute(
                     "SELECT 1 FROM financial_journal_entries WHERE reversal_of=?",
                     (reversal_of,)).fetchone():
@@ -549,7 +557,8 @@ class FinancialJournal:
                 if existing["request_hash"] != request_hash:
                     raise ValueError("journal idempotency key reused")
                 self.op.db.rollback()
-                return {"entry": self.get_entry(existing["entry_id"], venture_id),
+                return {"entry": self._get_entry_unchecked(
+                            existing["entry_id"], venture_id),
                         "replayed": True, "payment_executed": False}
             self._reserve_check(clean_lines)
             with self.op._tx("financial_journal_posted", "financial_journal",
@@ -576,17 +585,18 @@ class FinancialJournal:
                 "SELECT * FROM financial_journal_entries WHERE venture_id=? "
                 "AND idempotency_key=?", (venture_id, key)).fetchone()
             if existing and existing["request_hash"] == request_hash:
-                return {"entry": self.get_entry(existing["entry_id"], venture_id),
+                return {"entry": self._get_entry_unchecked(
+                            existing["entry_id"], venture_id),
                         "replayed": True, "payment_executed": False}
             raise ValueError("journal entry conflicts with an existing record") from exc
-        return {"entry": self.get_entry(entry_id, venture_id),
+        return {"entry": self._get_entry_unchecked(entry_id, venture_id),
                 "replayed": False, "payment_executed": False}
 
     def reverse_entry(self, entry_id: str, venture_id: int, *,
                       occurred_at: float, reason: str,
                       authorization_id: int, idempotency_key: str,
                       actor: str = "operator") -> dict:
-        original = self.get_entry(entry_id, venture_id)
+        original = self._get_entry_unchecked(entry_id, venture_id)
         reason = _nonempty(reason, "reversal reason")
         lines = [{"account_code": line["account_code"],
                   "debit_minor": line["credit_minor"],
@@ -608,7 +618,7 @@ class FinancialJournal:
             idempotency_key=idempotency_key, actor=actor,
             reversal_of=entry_id)
 
-    def get_entry(self, entry_id: str, venture_id: int) -> dict:
+    def _get_entry_unchecked(self, entry_id: str, venture_id: int) -> dict:
         row = self.op.db.execute(
             "SELECT * FROM financial_journal_entries WHERE entry_id=? AND "
             "venture_id=?", (entry_id, venture_id)).fetchone()
@@ -631,6 +641,11 @@ class FinancialJournal:
             if reconciliation else None
         result["payment_executed_by_aean"] = False
         return result
+
+    def get_entry(self, entry_id: str, venture_id: int, *,
+                  principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "financial")
+        return self._get_entry_unchecked(entry_id, venture_id)
 
     def import_provider_record(self, venture_id: int, *, provider_id: str,
                                statement_id_hash: str,
@@ -658,7 +673,7 @@ class FinancialJournal:
         business_reference_id = _nonempty(
             business_reference_id, "business reference id")
         currency = _currency(currency)
-        self.get_account(venture_id, account_code, currency)
+        self._get_account_unchecked(venture_id, account_code, currency)
         if direction not in PROVIDER_DIRECTIONS:
             raise ValueError("provider direction must be inbound or outbound")
         amount = _minor(amount_minor, "provider amount", positive=True)
@@ -733,7 +748,7 @@ class FinancialJournal:
             "AND venture_id=?", (provider_record_id, venture_id)).fetchone()
         if provider is None:
             raise PermissionDenied("provider record is missing or foreign")
-        entry = self.get_entry(entry_id, venture_id)
+        entry = self._get_entry_unchecked(entry_id, venture_id)
         key = _nonempty(idempotency_key, "idempotency key")
         payload = {"provider_record_id": provider_record_id,
                    "entry_id": entry_id}
@@ -801,7 +816,9 @@ class FinancialJournal:
         return {"reconciliation": dict(row), "replayed": False,
                 "payment_executed": False}
 
-    def reconciliation_queue(self, venture_id: int) -> dict:
+    def reconciliation_queue(self, venture_id: int, *,
+                             principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "financial")
         self._venture(venture_id)
         pending = self.op.db.execute(
             "SELECT p.* FROM financial_provider_records p LEFT JOIN "
@@ -822,7 +839,9 @@ class FinancialJournal:
                 "pending_provider_records": [dict(row) for row in pending],
                 "exceptions": [dict(row) for row in exceptions]}
 
-    def trial_balance(self, venture_id: int, currency: str) -> dict:
+    def trial_balance(self, venture_id: int, currency: str, *,
+                      principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "financial")
         self._venture(venture_id)
         currency = _currency(currency)
         rows = self.op.db.execute(
@@ -847,14 +866,18 @@ class FinancialJournal:
                 "balanced": total_debits == total_credits,
                 "payment_execution_enabled": False}
 
-    def verify(self, venture_id: int) -> dict:
+    def verify(self, venture_id: int, *,
+               principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "financial")
         self._venture(venture_id)
         errors = []
         currencies = [row[0] for row in self.op.db.execute(
             "SELECT DISTINCT currency FROM financial_accounts WHERE venture_id=?",
             (venture_id,)).fetchall()]
         for currency in currencies:
-            if not self.trial_balance(venture_id, currency)["balanced"]:
+            if not self.trial_balance(
+                    venture_id, currency,
+                    principal_id=principal_id)["balanced"]:
                 errors.append(f"unbalanced trial balance for {currency}")
         entries = self.op.db.execute(
             "SELECT * FROM financial_journal_entries WHERE venture_id=?",
@@ -884,7 +907,8 @@ class FinancialJournal:
         chain = self.op.verify_event_chain()
         if not chain["ok"]:
             errors.append("kernel event chain invalid")
-        queue = self.reconciliation_queue(venture_id)
+        queue = self.reconciliation_queue(
+            venture_id, principal_id=principal_id)
         return {"protocol": PROTOCOL, "valid": not errors,
                 "errors": errors, "entry_count": len(entries),
                 "currency_count": len(currencies),

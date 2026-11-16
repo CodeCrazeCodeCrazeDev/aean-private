@@ -6,8 +6,10 @@ import json
 from typing import Any
 
 
-def build_order_screen(service, order_id: str, venture_id: int) -> dict[str, Any]:
-    replay = service.replay_order(order_id, venture_id)
+def build_order_screen(service, order_id: str, venture_id: int, *,
+                       principal_id: str | None = None) -> dict[str, Any]:
+    replay = service.replay_order(
+        order_id, venture_id, principal_id=principal_id)
     reviews = replay["operator_reviews"]
     acceptance = next(
         (row for row in reversed(reviews)

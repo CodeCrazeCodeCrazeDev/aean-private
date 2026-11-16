@@ -1086,7 +1086,9 @@ class OutcomeOrderService:
                              {"consent_ref": consent_ref})
         return {"order_id": order_id, "status": target, "replayed": False}
 
-    def replay_order(self, order_id: str, venture_id: int) -> dict:
+    def replay_order(self, order_id: str, venture_id: int, *,
+                     principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(venture_id, principal_id, "order")
         order = self._order(order_id, venture_id)
         transitions = [dict(row) for row in self.op.db.execute(
             "SELECT * FROM outcome_order_transitions WHERE order_id=? ORDER BY id",
