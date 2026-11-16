@@ -54,6 +54,7 @@ def main(argv=None) -> int:
                 if os.path.exists(registry_path) else [])
 
     ctx = {"ledger": view, "registry": registry}
+    op, vid = None, None
     if args.db and os.path.exists(args.db):
         from ops.kernel import Operator
         from ops.approvals import Approvals
@@ -62,20 +63,29 @@ def main(argv=None) -> int:
             "SELECT id FROM ventures WHERE name=?",
             (args.venture,)).fetchone()
         if row:
+            vid = row["id"]
             appr = Approvals(op)
-            ctx["pending"] = appr.pending(row["id"])
-        op.db.close()
+            ctx["pending"] = appr.pending(
+                vid, principal_id="operator")
     contacts_db = os.path.join(args.private, "contacts.sqlite")
     customers = []
     if os.path.exists(contacts_db):
         from ops.contacts import ContactBook
-        book = ContactBook(contacts_db)
+        raw_book = ContactBook(contacts_db)
+        book = raw_book
+        if op is not None:
+            from ops.tenant_contacts import TenantContactBridge
+            book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+                vid if vid is not None else -1, "operator",
+                expected_label=args.venture)
         clist = book.list(args.venture)
         ctx["contacts"] = {"eligible": sum(
             1 for c in clist if not c.get("suppressed"))}
         customers = [c.get("alias") for c in clist
                      if not c.get("suppressed") and c.get("alias")]
-        book.close()
+        raw_book.close()
+    if op is not None:
+        op.db.close()
     from ops.providers.send_guard import cap_status
     ctx["send_state"] = cap_status(args.private)
     from ops import venture_lifecycle as vl

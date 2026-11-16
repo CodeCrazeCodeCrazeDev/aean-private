@@ -28,6 +28,7 @@ from ops import envfile  # noqa: E402
 from ops.approvals import Approvals  # noqa: E402
 from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
+from ops.tenant_contacts import TenantContactBridge  # noqa: E402
 from ops.providers.email_smtp import smtp_config_from_env, send_email  # noqa: E402
 from ops.providers.netlify_api import deploy, rollback  # noqa: E402
 from ops.marketplace_bridge import (quote_issue_exec,  # noqa: E402
@@ -43,9 +44,7 @@ def registry() -> dict:
 
 
 def build_ctx(args) -> dict:
-    return {"contact_book": ContactBook(
-                os.path.join(args.private, "contacts.sqlite")),
-            "smtp": smtp_config_from_env(),
+    return {"smtp": smtp_config_from_env(),
             "private_dir": args.private,
             "outbox": os.path.join(args.private, "outbox"),
             "marketplace_dir": args.marketplace,
@@ -72,27 +71,38 @@ def main(argv=None) -> int:
     op = Operator(args.db)
     appr = Approvals(op)
     reg = registry()
-    ctx = build_ctx(args)
+    base_ctx = build_ctx(args)
+    raw_book = ContactBook(
+        os.path.join(args.private, "contacts.sqlite"))
+    contact_bridge = TenantContactBridge(op, raw_book)
 
     # ctx for providers is handed through execute's lambda — the
     # Approvals executor passes {op, item_id}; we wrap to add ours.
-    def wrap(fn):
+    def wrap(kind, fn):
         def inner(payload, _ctx):
+            ctx = dict(base_ctx)
+            if kind == "email_send":
+                item = appr._get(_ctx["item_id"])
+                ctx["contact_book"] = contact_bridge.scoped_or_legacy(
+                    item["venture_id"], "operator",
+                    expected_label=args.venture)
             return fn(payload, ctx)
         return inner
-    reg = {k: wrap(v) for k, v in reg.items()}
+    reg = {kind: wrap(kind, provider)
+           for kind, provider in reg.items()}
 
     targets = []
     if args.item is not None:
         targets.append(args.item)
     elif args.all_approved:
-        targets = [r["id"] for r in appr.history()
+        targets = [r["id"] for r in appr.history(principal_id="operator")
                    if r["status"] == "approved"]
     else:
         sys.exit("pass --item ID or --all-approved")
     results = []
     for item_id in targets:
-        results.append(appr.execute(item_id, reg))
+        results.append(appr.execute(
+            item_id, reg, agent_id="operator"))
 
     synced = 0
     if args.venture:
@@ -102,14 +112,15 @@ def main(argv=None) -> int:
             from ops.metrics import sync_send_evidence
             synced = sync_send_evidence(ws, op)
 
-    orphans = appr.orphan_receipts()
+    orphans = appr.orphan_receipts(principal_id="operator")
     print(json.dumps({"executed": results,
                       "send_evidence_synced": synced,
                       "orphan_receipts": orphans},
                      indent=1, default=str))
-    if orphans:
-        return 2     # a receipt with no executed approval — release gate
-    return 0
+    exit_code = 2 if orphans else 0
+    raw_book.close()
+    op.db.close()
+    return exit_code  # orphan receipt is a release-gate failure
 
 
 if __name__ == "__main__":

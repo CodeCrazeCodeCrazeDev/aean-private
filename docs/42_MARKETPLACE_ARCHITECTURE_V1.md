@@ -297,8 +297,10 @@ Two query migrations now guard entitlement, financial, outcome-order,
 software-selection, approval, authorization and cockpit marketplace-aggregate
 reads with explicit principals and metadata-only access events. Approval and
 authorization mutations also enforce exact tenant policies. The executable
-inventory pins 18 direct sensitive reads, four guarded delegations and five
-mutations, while reporting 156 candidate database surfaces without a directly
-visible guard. Customer/contact ownership is still unbridged. This partial
-result reduces exposure but does not change the production or commerce
-decision. See `docs/73_TENANT_DATA_SURFACE_V1.md`.
+inventory now pins 23 direct sensitive reads, four guarded delegations and 11
+actions, while reporting 163 expanded-inventory database surfaces without a
+directly visible guard. `tenant-contacts-v1` explicitly binds the separate PII
+store to a canonical venture without copying PII into the Kernel and wires the
+contact-facing commands. This partial result reduces exposure but does not
+change the production or commerce decision. See
+`docs/73_TENANT_DATA_SURFACE_V1.md` and `docs/74_TENANT_CONTACTS_V1.md`.

@@ -34,6 +34,7 @@ from ops.contacts import ContactBook  # noqa: E402
 from ops.controls import Controls  # noqa: E402
 from ops.inbound import poll_dropdir, poll_imap  # noqa: E402
 from ops.kernel import Operator, PermissionDenied  # noqa: E402
+from ops.tenant_contacts import TenantContactBridge  # noqa: E402
 from ops.waitlist import import_csv, poll_netlify  # noqa: E402
 from aean.memory import VentureWorkspace  # noqa: E402
 
@@ -52,6 +53,7 @@ def main(argv=None) -> int:
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--csv", help="Netlify submissions CSV fallback")
     ap.add_argument("--env", default=".env")
+    ap.add_argument("--actor", default="operator")
     args = ap.parse_args(argv)
 
     envfile.load(args.env)
@@ -59,10 +61,14 @@ def main(argv=None) -> int:
     ledger = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
     ws = VentureWorkspace(ledger, venture_id=args.venture) \
         if os.path.exists(ledger) else None
-    ctx = {"op": op, "vid": _vid(op, args.venture),
+    vid = _vid(op, args.venture)
+    raw_book = ContactBook(
+        os.path.join(args.private, "contacts.sqlite"))
+    book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+        vid, args.actor, expected_label=args.venture)
+    ctx = {"op": op, "vid": vid,
            "venture": args.venture,
-           "contact_book": ContactBook(
-               os.path.join(args.private, "contacts.sqlite")),
+           "contact_book": book,
            "ws": ws, "private_dir": args.private,
            "controls": Controls(op),
            "state_path": os.path.join(

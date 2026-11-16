@@ -36,6 +36,7 @@ from ops.approvals import Approvals, KINDS  # noqa: E402
 from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
 from ops.providers.send_guard import compose, TEMPLATES  # noqa: E402
+from ops.tenant_contacts import TenantContactBridge  # noqa: E402
 
 
 def _vid(op: Operator, name: str) -> int:
@@ -97,7 +98,7 @@ def main(argv=None) -> int:
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--env", default=".env")
-    ap.add_argument("--requested-by", default="operator-cli")
+    ap.add_argument("--requested-by", default="operator")
     # email_send
     ap.add_argument("--template", default="warm-research-v1",
                     choices=sorted(TEMPLATES))
@@ -122,7 +123,9 @@ def main(argv=None) -> int:
     op = Operator(args.db)
     appr = Approvals(op)
     vid = _vid(op, args.venture)
-    book = ContactBook(os.path.join(args.private, "contacts.sqlite"))
+    raw_book = ContactBook(os.path.join(args.private, "contacts.sqlite"))
+    book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+        vid, args.requested_by, expected_label=args.venture)
 
     if args.kind == "email_send":
         out = _queue_sends(args, appr, vid, book)

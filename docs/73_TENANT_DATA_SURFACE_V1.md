@@ -37,6 +37,7 @@ data:selection:read
 data:approval:read
 data:authorization:read
 data:marketplace_aggregate:read
+data:contact:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -86,17 +87,17 @@ connector metadata remains separate from those customer-specific rows.
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
 It inventories functions with venture-like database access, records locally
-visible guard calls, and pins twelve direct high-impact read gates plus the
-order screen's guarded delegation. `scripts/tenant_surface.py verify` fails if
-one of those required guards or paths disappears.
+visible guard calls, and pins the declared direct reads, guarded delegations
+and protected actions. `scripts/tenant_surface.py verify` fails if one of those
+required guards, delegation calls or paths disappears.
 
-As measured on 2026-11-16 after the second migration:
+As measured on 2026-11-16 after the contact migration and scanner expansion:
 
-- 228 candidate venture-related database surfaces were found;
-- 72 contained some visible Kernel/tenant guard call;
-- 156 had no directly visible guard call;
-- all 18 required direct sensitive reads, four guarded delegations and five
-  protected control-plane mutations were present;
+- 245 candidate venture-related database surfaces were found;
+- 82 contained some visible Kernel/tenant guard call;
+- 163 had no directly visible guard call;
+- all 23 required direct sensitive reads, four guarded delegations and 11
+  protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
@@ -110,13 +111,15 @@ alarm, not a security proof.
 
 Migrate and test the remaining externally reachable surfaces in risk order:
 
-1. customer/contact records, whose separate string venture identifiers do not
-   yet have a canonical Kernel ownership adapter;
-2. research/evidence, reports, exports and derived summaries;
-3. correction, deletion, backup and restore paths;
-4. analytics, weekly reports and lifecycle projections; and
-5. all tenant-bearing writes that do not already enter through
+1. research/evidence, reports, exports and derived summaries;
+2. correction, deletion, backup and restore paths;
+3. analytics and lifecycle projections; and
+4. all tenant-bearing writes that do not already enter through
    `Operator.require(...)`.
+
+The separate contact store now has an explicit Kernel ownership adapter and
+wired command paths; see `docs/74_TENANT_CONTACTS_V1.md`. Raw legacy primitives
+and production IAM/RLS remain unqualified.
 
 Before external accounts, replace local aliases with managed authentication,
 bind sessions to verified principals, enable strict mode, add production

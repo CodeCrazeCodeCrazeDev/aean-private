@@ -94,13 +94,15 @@ does not yet cover every legacy read/search/export path or provide production
 RLS. No customer account, production isolation, commerce or autonomy claim is
 therefore added.
 
-`tenant-data-surface-v1` now contains two bounded migrations. Explicit
+`tenant-data-surface-v1` now contains expanding bounded migrations. Explicit
 principal checks and metadata-only access events cover entitlement, financial,
 outcome-order, software-selection, approval, authorization and marketplace-
 aggregate reads. Approval and authorization mutations also recheck exact
 tenant policy. Fresh cross-organization, revocation and cockpit-aggregate tests
-pass. The executable inventory pins 18 direct sensitive reads, four guarded
-delegations and five mutations, but still exposes 156 candidate surfaces
-without a directly visible guard. Customer/contact ownership remains
-unbridged. AR-006 therefore remains open; this is not complete tenant isolation
-or production IAM.
+pass. `tenant-contacts-v1` adds an immutable no-PII binding between the
+private contact label and canonical Kernel venture, then gates contact reads,
+adds, suppression and address resolution across import, inbound, outreach and
+operator reports. The expanded inventory pins 23 direct sensitive reads, four
+delegations and 11 actions, but still exposes 163 candidate surfaces without a
+directly visible guard. AR-006 therefore remains open; this is not complete
+tenant isolation or production IAM.

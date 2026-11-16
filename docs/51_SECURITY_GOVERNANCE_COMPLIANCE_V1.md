@@ -289,9 +289,11 @@ explicit reader principals for entitlement, finance, outcome-order, software-
 selection, approval, authorization and marketplace-aggregate records. Approval
 and authorization control-plane mutations also require exact tenant policy.
 Fresh two-organization fixtures deny missing, unknown, foreign and revoked
-readers, filter cockpit aggregates and block foreign approval/revocation. The
-static inventory finds 228 candidate venture-related database surfaces and 156
-without a directly visible guard. Customer/contact ownership remains
-unbridged. Because the scanner over-approximates and does not prove control-flow
-dominance—and because the remaining count is nonzero—the production isolation
-decision remains false.
+readers, filter cockpit aggregates and block foreign approval/revocation.
+`tenant-contacts-v1` additionally binds private contact labels to canonical
+owned ventures without copying PII and gates import, inbound, outreach and
+operator-report contact paths. The expanded static inventory recognizes
+instance venture identifiers, finds 245 candidate surfaces and 163 without a
+directly visible guard. Because the scanner over-approximates and does not prove
+control-flow dominance—and because the remaining count is nonzero—the
+production isolation decision remains false.

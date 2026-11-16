@@ -26,6 +26,7 @@ def build(args) -> dict:
     registry = (load_registry(registry_path)
                 if os.path.exists(registry_path) else [])
     pending, spend, op_minutes = [], 0.0, 0.0
+    op, vid = None, None
     if args.db and os.path.exists(args.db):
         from ops.kernel import Operator
         from ops.approvals import Approvals
@@ -36,20 +37,25 @@ def build(args) -> dict:
         if row:
             vid = row["id"]
             appr = Approvals(op)
-            pending = appr.pending(vid)
-            hist = appr.history(vid)
+            pending = appr.pending(vid, principal_id="operator")
+            hist = appr.history(vid, principal_id="operator")
             op_minutes = round(sum(
                 (h["decision_seconds"] or 0) for h in hist) / 60, 1)
             r = op.db.execute(
                 "SELECT COALESCE(SUM(actual_cost),0) s FROM "
                 "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
             spend = r["s"] or 0.0
-        op.db.close()
     ctx = {"ledger": view, "registry": registry, "pending": pending}
     contacts_db = os.path.join(args.private, "contacts.sqlite")
     if os.path.exists(contacts_db):
         from ops.contacts import ContactBook
-        book = ContactBook(contacts_db)
+        raw_book = ContactBook(contacts_db)
+        book = raw_book
+        if op is not None:
+            from ops.tenant_contacts import TenantContactBridge
+            book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+                vid if vid is not None else -1, "operator",
+                expected_label=args.venture)
         contacts = book.list(args.venture)
         ctx["contacts"] = {
             "total": len(contacts),
@@ -57,7 +63,9 @@ def build(args) -> dict:
                             if not c.get("suppressed")),
             "suppressed": sum(1 for c in contacts
                               if c.get("suppressed"))}
-        book.close()
+        raw_book.close()
+    if op is not None:
+        op.db.close()
     from ops import venture_lifecycle as vl
     lifecycle = vl.project_venture(
         args.ventures_dir, args.venture,

@@ -29,6 +29,16 @@ REQUIRED_GUARDED_READS = {
         "data:authorization:read",
     "ops/authorization.py:AuthorizationLedger.verify":
         "data:authorization:read",
+    "ops/tenant_contacts.py:TenantContactBook._resolve":
+        "data:contact:read",
+    "ops/tenant_contacts.py:TenantContactBook.eligibility":
+        "data:contact:read",
+    "ops/tenant_contacts.py:TenantContactBook.is_suppressed":
+        "data:contact:read",
+    "ops/tenant_contacts.py:TenantContactBook.list":
+        "data:contact:read",
+    "ops/tenant_contacts.py:TenantContactBook.resolve_email":
+        "data:contact:read",
     "ops/entitlements.py:EntitlementService.get": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.list": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.effective_access":
@@ -75,6 +85,14 @@ REQUIRED_GUARDED_MUTATIONS = {
         "authorization:issue",
     "ops/authorization.py:AuthorizationLedger.revoke":
         "authorization:revoke",
+    "ops/tenant_contacts.py:TenantContactBridge.bind": "contact:bind",
+    "ops/tenant_contacts.py:TenantContactBridge.release": "contact:bind",
+    "ops/tenant_contacts.py:TenantContactBook.add": "contact:add",
+    "ops/tenant_contacts.py:TenantContactBook.import_csv": "contact:add",
+    "ops/tenant_contacts.py:TenantContactBook.resolve_email":
+        "contact:resolve",
+    "ops/tenant_contacts.py:TenantContactBook.suppress":
+        "contact:suppress",
 }
 
 
@@ -127,6 +145,8 @@ def _function_rows(tree: ast.AST, relative: str) -> list[dict[str, Any]]:
                 list(node.args.kwonlyargs))}
             venture_scoped = (
                 "venture_id" in text.lower() or
+                any(isinstance(child, ast.Attribute) and
+                    child.attr == "venture_id" for child in ast.walk(node)) or
                 bool(args & {"venture_id", "venture", "vid"}))
             if not venture_scoped:
                 continue

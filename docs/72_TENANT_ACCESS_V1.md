@@ -121,16 +121,16 @@ Production qualification remains **false** because:
 - entitlement, financial, order, selection, approval, authorization and
   marketplace-aggregate reads now call the canonical guard; approval and
   authorization mutations are also tenant-gated, but the executable inventory
-  still finds 156 candidate database surfaces without a directly visible
+  still finds 163 expanded-inventory database surfaces without a directly visible
   guard;
 - SQLite has no production row-level-security boundary here;
 - backup, export, cache and derived-summary isolation need end-to-end tests;
 - administrative separation and independent security testing are absent.
 
-The inventory and two bounded migrations are recorded in
-`docs/73_TENANT_DATA_SURFACE_V1.md`. The next experiment must first bridge the
-separate customer/contact store to canonical Kernel venture ownership, then
-migrate remaining externally reachable search, export, correction, deletion
-and backup paths with zero disclosures or unauthorized mutations. Managed
-identity and production RLS can be selected only after application-layer
-coverage is explicit and tested.
+The inventory and bounded migrations are recorded in
+`docs/73_TENANT_DATA_SURFACE_V1.md`. The contact bridge is now implemented and
+measured in `docs/74_TENANT_CONTACTS_V1.md`. The next experiment must migrate
+remaining research/evidence, report/export, correction/deletion and backup
+paths with zero disclosures or unauthorized mutations. Managed identity and
+production RLS can be selected only after application-layer coverage is
+explicit and tested.
