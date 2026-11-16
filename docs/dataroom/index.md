@@ -1,6 +1,6 @@
 # AEAN beta data room
 
-generated 2026-11-11 — regenerate, don't hand-edit. Evidence labels: [MEASURED] [REPO] [USER] [EST] [NOT RUN]
+generated 2026-11-16 — regenerate, don't hand-edit. Evidence labels: [MEASURED] [REPO] [USER] [EST] [NOT RUN]
 
 1. [measured-results](measured-results.md) — every number hash-pinned
 2. [architecture](architecture.md) — how the system works
