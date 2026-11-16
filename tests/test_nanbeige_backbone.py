@@ -130,6 +130,18 @@ def test_fetch_preflight_fails_closed_on_disk(tmp_path, capsys):
     assert "insufficient disk space" in out["error"]
 
 
+def test_hf_act_and_generate_fail_closed(tmp_path):
+    """act/generate share the backbone: unloaded -> clear error."""
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)
+    m = nb.AEANHFModel(cfg)
+    ids = torch.zeros(1, 4, dtype=torch.long)
+    with pytest.raises(RuntimeError):
+        m.generate(ids)
+    with pytest.raises(RuntimeError):
+        m.act(ids)
+
+
 def test_pipeline_ckpt_roundtrip_hf(tmp_path):
     """save_ckpt + load_any_checkpoint carry a nanbeige4_1 model:
     heads-only state + arch dispatch + hf_tokenizer_id marker."""

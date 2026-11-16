@@ -239,6 +239,39 @@ class AEANHFModel(nn.Module):
     def _ap_shape(self):
         return (self.cfg.n_action_types, self.cfg.n_action_params)
 
+    def generate(self, input_ids: torch.Tensor,
+                 max_new_tokens: int = 16, temperature: float = 1.0,
+                 eos_id: int | None = None, **_) -> torch.Tensor:
+        """Delegated to the HF model's KV-cached generate — the K3
+        BackboneCache path in aean.generate does not apply here."""
+        hf = self.backbone_net.hf
+        if hf is None:
+            raise RuntimeError('load_pretrained() first')
+        return hf.generate(
+            input_ids, max_new_tokens=max_new_tokens,
+            do_sample=temperature > 0, temperature=max(temperature, 1e-6),
+            eos_token_id=(eos_id if eos_id is not None
+                          else hf.config.eos_token_id))
+
+    def act(self, input_ids: torch.Tensor,
+            temperature: float = 1.0) -> dict:
+        """Sample a structured action + read out beliefs/aux heads —
+        same surface as AEANModel.act."""
+        from .actions import ACTION_NAMES
+        out = self.forward(input_ids)
+        logits = out["action_logits"] / max(temperature, 1e-6)
+        a = torch.distributions.Categorical(logits=logits).sample()
+        return {
+            "action": ACTION_NAMES[a.item()],
+            "action_idx": a.item(),
+            "params": out["action_params"][0, a.item()].tolist(),
+            "value": out["value"].item(),
+            "regret": out["regret"].item(),
+            "uncertainty": out["uncertainty"].item(),
+            "belief_mean": out["belief_mean"].tolist(),
+            "death_probs": torch.softmax(out["death_logits"], -1).tolist(),
+        }
+
     @property
     def lm_head(self):
         """The pretrained model's untied LM head (vocab 166144)."""
