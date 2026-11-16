@@ -265,22 +265,45 @@ def stage3_advisor(model, n_decisions: int = 16,
         recheck_review(corpus_manifest,purpose='advisor',receipt=admission)
         ids = torch.tensor([tok.encode(report)], dtype=torch.long,
                            device=device)[:, :model.cfg.max_seq_len]
-        if ids.shape[1] < 5:
+        hf_route = getattr(model.cfg, "backbone_architecture",
+                           None) == "nanbeige4_1"
+        # the <5 floor is ByteBPE-calibrated; under the 166k BPE whole
+        # words merge, and the state prefix supplies the missing context
+        if ids.shape[1] < (1 if hf_route else 5):
             continue
-        # generation layout is [prompt][state] -> continuation: state
-        # occupies the LAST prefill positions, so text fed alongside it
-        # (forward's state=) can never attend to it. Prefill
-        # [start][state] into the cache, then teacher-force the report
-        # as the continuation -- every report token is conditioned on
-        # the state it explains. Token 0 is byte-level: identical id
-        # under any ByteBPE vocabulary.
-        cache = model.new_cache(1, device)
-        model(start, state=state.to(device), cache=cache,
-              use_cache=True)
-        logits = model(ids[:, :-1], cache=cache,
-                       use_cache=True)["logits"]
-        loss = torch.nn.functional.cross_entropy(
-            logits.reshape(-1, logits.shape[-1]), ids[:, 1:].reshape(-1))
+        if hf_route:
+            # HF route: no BackboneCache/state= prefill — condition on a
+            # text-rendered state prefix instead; only report positions
+            # enter the loss. Same contract: every report token is
+            # conditioned on the state it explains.
+            prefix = ("[obs] " + " ".join(
+                f"{v:.4g}" for v in state.reshape(-1).tolist()) + "\n")
+            pre = torch.tensor([tok.encode(prefix)], dtype=torch.long,
+                               device=device)
+            full = torch.cat([pre, ids], dim=1)
+            full = full[:, :model.cfg.max_seq_len]
+            if full.shape[1] <= pre.shape[1] + 1:
+                continue
+            logits = model(full[:, :-1])["logits"]
+            k = pre.shape[1] - 1
+            loss = torch.nn.functional.cross_entropy(
+                logits[:, k:].reshape(-1, logits.shape[-1]),
+                full[:, 1:][:, k:].reshape(-1))
+        else:
+            # generation layout is [prompt][state] -> continuation: state
+            # occupies the LAST prefill positions, so text fed alongside it
+            # (forward's state=) can never attend to it. Prefill
+            # [start][state] into the cache, then teacher-force the report
+            # as the continuation -- every report token is conditioned on
+            # the state it explains. Token 0 is byte-level: identical id
+            # under any ByteBPE vocabulary.
+            cache = model.new_cache(1, device)
+            model(start, state=state.to(device), cache=cache,
+                  use_cache=True)
+            logits = model(ids[:, :-1], cache=cache,
+                           use_cache=True)["logits"]
+            loss = torch.nn.functional.cross_entropy(
+                logits.reshape(-1, logits.shape[-1]), ids[:, 1:].reshape(-1))
         opt.zero_grad(); loss.backward()
         recheck_review(corpus_manifest,purpose='advisor',receipt=admission)
         opt.step()

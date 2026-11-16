@@ -218,6 +218,60 @@ def test_adapter_encodes_real_venture_corpus(tmp_path):
         assert ids and max(ids) < 166144
 
 
+class _StubHFBackbone(torch.nn.Module):
+    """Minimal forward-only model exposing a nanbeige4_1 cfg — exercises
+    the arch-branched pipeline paths without HF weights."""
+
+    def __init__(self, cfg):
+        super().__init__()
+        self.cfg = cfg
+        self.embed = torch.nn.Embedding(cfg.vocab_size, 4)
+        self.head = torch.nn.Linear(4, cfg.vocab_size)
+
+    def forward(self, ids, **kw):
+        return {"logits": self.head(self.embed(ids))}
+
+
+def test_stage3_nanbeige_state_prefix_conditioning():
+    """The nanbeige stage3 branch must (a) never call the K3-only
+    new_cache/state= prefill and (b) feed each report its own state
+    as a text prefix — verified by decoding the actual model input."""
+    import tempfile
+    from pathlib import Path
+    from test_training_controls import reviewed_records, record
+    from training.pipeline import stage3_advisor
+    cfg = nanbeige4_1()
+    m = _StubHFBackbone(cfg)
+    tok = nb.load_pipeline_tokenizer(cfg)
+    examples = [dict(record('alpha'), state=[0.]*19, report='alpha report'),
+                dict(record('beta'), state=[1.]*19, report='beta report')]
+    manifest, _ = reviewed_records(Path(tempfile.mkdtemp()), examples,
+                                   'advisor')
+    s1 = torch.zeros(1, 1, 19)
+    s2 = torch.ones(1, 1, 19)
+    seen = []
+    orig = m.forward
+    def spy(ids, *a, **k):
+        seen.append(ids.clone())
+        return orig(ids, *a, **k)
+    m.forward = spy
+    try:
+        r = stage3_advisor(m, pairs=[(s1, "alpha report"),
+                                     (s2, "beta report")],
+                           tokenizer=tok, corpus_manifest=manifest)
+    finally:
+        m.forward = orig
+    assert r["decisions_distilled"] == 2
+    assert seen  # the model actually saw inputs
+    prefixes = [tok.decode(s[0][:4].tolist()) for s in seen]
+    assert all(p.startswith("[obs]") or p.lstrip().startswith("[obs]")
+               for p in prefixes)
+    # s1 (zeros) vs s2 (ones) produce different conditioning text
+    first, second = seen[0][0].tolist(), seen[1][0].tolist()
+    assert first != second
+    assert tok.decode(first) != tok.decode(second)
+
+
 def test_backbone_info_nanbeige_arch(capsys):
     from scripts.backbone_info import main as bi_main
     import sys as _s
