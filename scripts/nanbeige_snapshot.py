@@ -66,8 +66,11 @@ def cmd_fetch() -> int:
     for f in FILES:
         print(f"fetch {f} ...", flush=True)
         p = hf_hub_download(cfg.hf_model_id, f)
+        # move, not copy — the HF cache and target share the volume, so
+        # this is a rename: the 7.9GB snapshot must not occupy both
+        # cache and target on a disk with single-digit GB headroom
         import shutil
-        shutil.copy(p, target / f)
+        shutil.move(p, target / f)
     drift = nb.verify_config_file(str(target / "config.json"))
     st = nb.weights_status(cfg)
     print(json.dumps({"config_drift": drift,
