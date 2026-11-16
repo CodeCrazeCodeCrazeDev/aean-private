@@ -1323,9 +1323,11 @@ def run_battery(repo_root, model=None, tokenizer=None, out_dim=128,
         if tok_path:
             from aean.tokenizer import ByteBPE
             tokenizer = ByteBPE.load(tok_path)
-        elif ckpt_meta and ckpt_meta.get("tokenizer"):
-            # the checkpoint carries its own vocabulary -- using it is
-            # the only way its token ids mean what training meant
+        elif ckpt_meta and (ckpt_meta.get("tokenizer")
+                            or ckpt_meta.get("hf_tokenizer_id")):
+            # the checkpoint carries its own vocabulary (embedded ByteBPE
+            # or an hf_tokenizer_id reference) -- using it is the only way
+            # its token ids mean what training meant
             from training.pipeline import tokenizer_from_meta
             tokenizer = tokenizer_from_meta(ckpt_meta)
             tok_from_ckpt = True
