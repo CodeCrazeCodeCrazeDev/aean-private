@@ -115,3 +115,16 @@ def test_snapshot_status_command_reports_missing(capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["status"] in ("missing", "present", "incomplete")
     assert out["tokenizer_present"] is True
+    assert out["disk_required_bytes"] > out["weights_bytes"]
+
+
+def test_fetch_preflight_fails_closed_on_disk(tmp_path, capsys):
+    from scripts import nanbeige_snapshot as ns
+    orig = ns.REQUIRED_FREE_BYTES
+    try:
+        ns.REQUIRED_FREE_BYTES = 1 << 62  # impossible -> refuse
+        assert ns.main(["fetch"]) == 1
+    finally:
+        ns.REQUIRED_FREE_BYTES = orig
+    out = json.loads(capsys.readouterr().out)
+    assert "insufficient disk space" in out["error"]

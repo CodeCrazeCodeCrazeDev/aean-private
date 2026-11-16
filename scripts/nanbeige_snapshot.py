@@ -26,6 +26,10 @@ FILES = ["config.json", "generation_config.json",
          "tokenizer_config.json", "tokenizer.json",
          "special_tokens_map.json", "added_tokens.json"]
 
+# ~7.9GB of safetensors + HF cache duplication; require headroom so the
+# fetch cannot fill the disk mid-download.
+REQUIRED_FREE_BYTES = 10 * (1 << 30)
+
 
 def _cfg():
     from aean.config import nanbeige4_1
@@ -33,15 +37,30 @@ def _cfg():
 
 
 def cmd_status() -> int:
+    import shutil
     from aean import nanbeige as nb
-    print(json.dumps(nb.weights_status(_cfg()), indent=2, sort_keys=True))
+    st = nb.weights_status(_cfg())
+    st["disk_free_bytes"] = shutil.disk_usage(
+        Path(st.get("dir") or ".").anchor or ".").free
+    st["disk_required_bytes"] = REQUIRED_FREE_BYTES
+    print(json.dumps(st, indent=2, sort_keys=True))
     return 0
 
 
 def cmd_fetch() -> int:
+    import shutil
     from aean import nanbeige as nb
     cfg = _cfg()
     target = Path(cfg.hf_local_dir)
+    free = shutil.disk_usage(target.anchor or ".").free
+    if free < REQUIRED_FREE_BYTES:
+        print(json.dumps({
+            "error": "insufficient disk space for the ~7.9GB snapshot",
+            "free_bytes": free,
+            "required_free_bytes": REQUIRED_FREE_BYTES,
+            "hint": "free space, then rerun fetch — files already "
+                    "downloaded are kept (resumable)"}, indent=2))
+        return 1
     target.mkdir(parents=True, exist_ok=True)
     from huggingface_hub import hf_hub_download
     for f in FILES:
