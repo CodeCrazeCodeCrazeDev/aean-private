@@ -272,6 +272,21 @@ def test_stage3_nanbeige_state_prefix_conditioning():
     assert tok.decode(first) != tok.decode(second)
 
 
+def test_eval_track_loads_pipeline_layout_ckpt(tmp_path):
+    """eval_track._load_aen must dispatch pipeline-layout checkpoints —
+    that's the path a nanbeige heads-only arm takes as a voi candidate."""
+    from eval.track import _load_aen
+    from training.pipeline import save_ckpt
+    cfg = nanbeige4_1()
+    cfg.hf_local_dir = str(tmp_path)
+    p = tmp_path / "nb.pt"
+    save_ckpt(nb.AEANHFModel(cfg), cfg, str(p),
+              hf_tokenizer_id="nanbeige4_1")
+    model, meta = _load_aen(str(p))
+    assert isinstance(model, nb.AEANHFModel)
+    assert model.cfg.backbone_architecture == "nanbeige4_1"
+
+
 def test_backbone_info_nanbeige_arch(capsys):
     from scripts.backbone_info import main as bi_main
     import sys as _s

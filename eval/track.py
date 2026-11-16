@@ -839,9 +839,17 @@ def _hidden_for_probe(model, pairs, batch: int = 64) -> tuple:
 
 
 def _load_aen(ckpt_path: str):
+    ck = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+    if "state" not in ck:
+        # pipeline-layout checkpoint ({"cfg","model","meta"}) — dispatch
+        # through build_model so an hf-backbone candidate constructs the
+        # right class; returns (model, meta) for the same caller surface
+        from training.pipeline import load_any_checkpoint
+        model, meta = load_any_checkpoint(ckpt_path)
+        model.eval()
+        return model, meta
     from aean import AEANModel, aean_tiny
     model = AEANModel(aean_tiny())
-    ck = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     model.load_state_dict(ck["state"])
     model.eval()
     return model, ck
