@@ -71,7 +71,7 @@ def tokenizer_from_meta(meta: dict):
     if hid == "nanbeige4_1":
         from aean.config import nanbeige4_1
         from aean import nanbeige as nb
-        return nb.load_tokenizer(nanbeige4_1())
+        return nb.load_pipeline_tokenizer(nanbeige4_1())
     return None
 
 

@@ -158,9 +158,39 @@ def test_pipeline_ckpt_roundtrip_hf(tmp_path):
     for k, v in model.state_dict().items():
         assert torch.equal(loaded.state_dict()[k], v)
     assert meta.get("hf_tokenizer_id") == "nanbeige4_1"
-    # tokenizer reference resolves to the real local snapshot
+    # tokenizer reference resolves to the ByteBPE-compatible adapter
     tok = tokenizer_from_meta(meta)
-    assert tok is not None and tok.vocab_size == 166100
+    assert isinstance(tok, nb.HFTokenizerAdapter)
+    assert tok.vocab_size == 166144  # model embedding size, not raw count
+
+
+def test_hf_tokenizer_adapter_bytebpe_surface():
+    """The pipeline's tokenizer contract over the real HF tokenizer."""
+    from aean.tokenizer import N_ACTION_TOKENS
+    cfg = nanbeige4_1()
+    tok = nb.load_pipeline_tokenizer(cfg)
+    text = "AEAN prices a callback package at $29."
+    ids = tok.encode(text)
+    assert ids and all(0 <= i < 166144 for i in ids)
+    assert tok.action_token_start == 166144
+    assert tok.belief_token_start == 166144 + N_ACTION_TOKENS
+    # decode is lossy under a different tokenizer — must be a string, no raise
+    assert isinstance(tok.decode(ids), str)
+    assert tok.fingerprint() == "nanbeige4_1"
+
+
+def test_adapter_encodes_real_venture_corpus(tmp_path):
+    """Retokenization proof: the real venture ledger + docs tokenize
+    inside the 166144 range — the pipeline's corpus path is arch-ready."""
+    import glob
+    tok = nb.load_pipeline_tokenizer(nanbeige4_1())
+    files = (glob.glob("data/ventures/*.jsonl")[:2]
+             + glob.glob("docs/*.md")[:3])
+    assert files, "fixture expects repo corpus files"
+    for f in files:
+        head = open(f, encoding="utf-8", errors="replace").read(2000)
+        ids = tok.encode(head)
+        assert ids and max(ids) < 166144
 
 
 def test_backbone_info_nanbeige_arch(capsys):

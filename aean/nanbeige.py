@@ -123,6 +123,47 @@ def load_tokenizer(cfg):
                                          trust_remote_code=False)
 
 
+class HFTokenizerAdapter:
+    """ByteBPE-compatible surface over the Nanbeige HF tokenizer.
+
+    The training pipeline calls tok.encode(text)->list[int],
+    tok.decode(ids)->str, tok.vocab_size and the reserved-id properties
+    action_token_start/belief_token_start. encode() uses
+    add_special_tokens=False — corpus code supplies its own delimiters,
+    matching ByteBPE semantics; reserved ids sit above vocab_size
+    exactly as in ByteBPE.
+    """
+
+    def __init__(self, hf_tokenizer, vocab_size: int):
+        from .tokenizer import N_ACTION_TOKENS
+        self._n_action = N_ACTION_TOKENS
+        self.tok = hf_tokenizer
+        self.vocab_size = vocab_size
+
+    @property
+    def action_token_start(self) -> int:
+        return self.vocab_size
+
+    @property
+    def belief_token_start(self) -> int:
+        return self.vocab_size + self._n_action
+
+    def encode(self, text: str) -> list:
+        return self.tok.encode(text, add_special_tokens=False)
+
+    def decode(self, ids: list) -> str:
+        return self.tok.decode(list(ids))
+
+    def fingerprint(self):
+        """Checkpoint meta marker — the tokenizer lives in the snapshot."""
+        return ARCHITECTURE
+
+
+def load_pipeline_tokenizer(cfg) -> HFTokenizerAdapter:
+    """The tokenizer the training pipeline consumes (cfg.vocab_size-aware)."""
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+
+
 class NanbeigeBackbone(nn.Module):
     """HF LlamaForCausalLM as AEAN's hidden-state producer.
 
