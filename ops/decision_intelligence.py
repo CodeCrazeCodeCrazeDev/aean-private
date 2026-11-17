@@ -137,9 +137,14 @@ def decide(spec: Mapping[str, Any]) -> dict:
     if feasible:
         for p in spec.get("information_probes") or []:
             cost = _finite(p.get("cost", 0), "probe cost")
-            if budget is not None and cost > budget:
+            # The probe must leave budget for the actions it informs, and
+            # its value is measured against acting now on all feasible ones.
+            usable = feasible if budget is None else \
+                [a for a in feasible if a["cost"] + cost <= budget]
+            if not usable:
                 continue
-            v = evsi(feasible, probs, p["reveals"])
+            v = max(0.0, evsi(usable, probs, p["reveals"])
+                    + _best_eu(usable, probs) - _best_eu(feasible, probs))
             probes.append({"id": p["id"], "evsi": v, "cost": cost,
                            "net_value": v - cost})
         probes.sort(key=lambda p: (-p["net_value"], p["id"]))

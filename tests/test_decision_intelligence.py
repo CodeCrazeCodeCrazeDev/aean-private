@@ -78,3 +78,12 @@ def test_tie_abstains_and_partial_probe_partition_rejected():
     with pytest.raises(ValueError):
         decide(spec(information_probes=[
             {"id": "p", "cost": 0, "reveals": [["demand_high"]]}]))
+
+
+def test_probe_must_leave_budget_for_the_actions_it_informs():
+    s = spec(budget=12, information_probes=[
+        {"id": "pilot_survey", "cost": 3,
+         "reveals": [["demand_high"], ["demand_low"]]}])
+    r = decide(s)
+    assert r["disposition"] == "review"
+    assert r["information_probes"][0]["evsi"] == 0
