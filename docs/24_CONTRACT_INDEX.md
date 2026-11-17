@@ -83,6 +83,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | mass-001 | `docs/81_AEAN_MASS_V1.md` | `eval/mass.py` + `scripts/mass_experiment.py` | `test_mass.py` (11); multi-agent topology comparison on frozen rhi-procurement-v1, shared-backbone failure mode, deterministic-verifier isolation, verdict: retain single-pass engineered design |
 | learn-readiness-v1 | `docs/82_AEAN_LEARN_SPEC_V1.md` | `audit/learn_readiness_v1.json` + `scripts/learn_readiness.py` | `test_learn_readiness.py` (11) + `test_reward_probe.py` (10); 10/10 goal prerequisites bound to tested machinery incl. reward-probe-v1 heuristic, all authority flags false, comparison ladder gated |
 | e2e-procurement-v1 | `docs/83_AEAN_E2E_V1.md` | `eval/e2e.py` + `scripts/e2e_demo.py` | `test_e2e.py` (7); Phase-8 loop executable: promoted skill -> verified recommendation -> weakness classify -> bounded repair -> retain AND reject branches -> hash-chained decision record |
+| integration-check-v1 | `docs/79_SKILL_REGISTRY_V1.md` | `ops/integration_check.py` | `test_integration_check.py` (4); second procurement skill (check_integration_compat v1), verified/claim-only/missing verdicts, authorizes_purchase:false |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
