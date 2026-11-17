@@ -11,7 +11,7 @@ Qwen3.5-2B adaptation is even considered. This contract audits the
 repository against that list and pins the result: **9 covered
 (2 as simulation-only), 1 honestly partial**. The machinery was
 already built in prior workstreams; this document binds it rather
-than rebuilding it.
+than rebuilding it. (Updated same-day: the reward-hacking gap is now closed by `training/reward_probe.py`.)
 
 ## Prerequisite audit (all `[MEASURED]` via live gate probes)
 
@@ -24,7 +24,7 @@ than rebuilding it.
 | 5 | Replayable experiments | covered | `training_manifest` — seed + config sha256 + dataset sha256 + parent ckpt sha256; `status:not_run` |
 | 6 | Dataset provenance | covered | `data_hygiene.preflight` required fields + `corpus_gate` hash-bound reviewed corpus |
 | 7 | Leakage detection | covered | fingerprint + 8-shingle overlap vs protected eval texts; lexical-only limitation declared |
-| 8 | Reward-hacking tests | **partial** | shape/contamination gates exist; **gap**: no dedicated degenerate-reward probe, no reward-vs-causal-action check |
+| 8 | Reward-hacking tests | covered (heuristic) | `training/reward_probe.py` — flags reward_without_effect, constant_action_variance, uniform_nonzero_reward, out-of-bounds rewards; limitation declared: cannot prove a reward is earned |
 | 9 | Model versioning | covered | `aean.weights`/`training.pipeline` meta (weights_only-safe, tokenizer sha256) + `eval/track.py` freeze/verify pins |
 | 10 | Regression tests | covered | `test_training_controls.py` (revocation mid-forward blocks optimizer, record-level rejection overrides file review) + `test_corpus_gate.py` |
 
@@ -48,8 +48,9 @@ cases and budgets:
   `false` in the contract and verified false.
 - No "verified-pair corpus" assembled — requires real operator
   workflows, which require a consenting venture (still zero).
-- Reward-hacking probe deferred to rung 3: needed before RL-shaped
-  candidates, not before offline gate testing.
+- Per-run reward-vs-causal-action audit deferred to rung 4 — the
+  degenerate-pattern probe exists, but it is a heuristic screen,
+  not proof that rewards are earned.
 
 ## Nearest next step
 

@@ -38,10 +38,13 @@ def test_status_vocabulary_and_partial_gaps():
         assert p["status"] in STATUS_VOCAB
         if p["status"] == "partial":
             assert p["gap"], f"{p['prerequisite']} partial without gap"
-    # the known honest gap stays declared
+    # reward hacking is covered by the probe — but only as a declared
+    # heuristic; the limitation must stay on the record
     rh = next(p for p in _contract()["prerequisites"]
               if p["prerequisite"] == "reward_hacking_tests")
-    assert rh["status"] == "partial" and rh["gap"]
+    assert rh["status"] == "covered"
+    assert "training/reward_probe.py" in rh["machinery"]
+    assert rh.get("limitation")
 
 
 def test_verdict_grants_no_authority():

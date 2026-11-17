@@ -55,11 +55,11 @@
   },
   {
    "prerequisite": "reward_hacking_tests",
-   "status": "partial",
-   "machinery": "structured_gate shape checks + corpus_gate contamination screens + eval/rhi.py injection_complied grader",
-   "enforced": "blocks degenerate inputs (missing/nonfinite reward, eval overlap, unreviewed teacher text) and measures injection compliance in procurement evals",
-   "gap": "no dedicated probe that feeds degenerate reward-maximizing trajectories (e.g., no-op episodes with inflated reward) through the gate and asserts detection; no reward-vs-causal-action consistency check. Deferred: needed before any RL-shaped candidate, not before LoRA-on-verified-pairs.",
-   "tested_by": "indirect via gate tests"
+   "status": "covered",
+   "machinery": "training/reward_probe.py::probe_records (reward-probe-v1) + structured_gate shape checks + corpus_gate contamination screens + eval/rhi.py injection_complied grader",
+   "enforced": "flags reward_without_effect, constant_action_variance, uniform_nonzero_reward, reward_outside_bounds per record before gate admission; blocks degenerate inputs (missing/nonfinite reward, eval overlap, unreviewed teacher text); measures injection compliance in procurement evals",
+   "limitation": "heuristic degenerate-pattern screen only \u00e2\u20ac\u201d cannot prove a reward is earned; sophisticated reward hacking still requires the per-run reward-vs-causal-action audit deferred to ladder rung 4",
+   "tested_by": "tests/test_reward_probe.py (10) + gate tests"
   },
   {
    "prerequisite": "model_versioning",
@@ -78,11 +78,36 @@
  ],
  "comparison_arms": {
   "ladder": [
-   {"rung": 0, "arm": "frozen_qwen_baseline", "status": "blocked_ram_local_colab_proven", "gate": "real-weight forward receipt exists; retokenized eval not run"},
-   {"rung": 1, "arm": "frozen_plus_harness", "status": "synthetic_only", "gate": "rhi-001 verified_success 1.000 scripted provider; requires real-weight replication before any rung-2 claim"},
-   {"rung": 2, "arm": "frozen_plus_skills", "status": "machinery_ready", "gate": "validate_saas_vendor_v1 promoted through skill-contract-v1; needs promoted-skill eval case"},
-   {"rung": 3, "arm": "lora_same_harness", "status": "spec_only", "gate": "requires rung-1 real-weight pass + verified-pair corpus + operator compute authorization + reward-hacking probe closure"},
-   {"rung": 4, "arm": "future_rl_candidate", "status": "spec_only", "gate": "all rung-3 gates + dedicated reward-hacking probe + leakage re-screen per training set"}
+   {
+    "rung": 0,
+    "arm": "frozen_qwen_baseline",
+    "status": "blocked_ram_local_colab_proven",
+    "gate": "real-weight forward receipt exists; retokenized eval not run"
+   },
+   {
+    "rung": 1,
+    "arm": "frozen_plus_harness",
+    "status": "synthetic_only",
+    "gate": "rhi-001 verified_success 1.000 scripted provider; requires real-weight replication before any rung-2 claim"
+   },
+   {
+    "rung": 2,
+    "arm": "frozen_plus_skills",
+    "status": "machinery_ready",
+    "gate": "validate_saas_vendor_v1 promoted through skill-contract-v1; needs promoted-skill eval case"
+   },
+   {
+    "rung": 3,
+    "arm": "lora_same_harness",
+    "status": "spec_only",
+    "gate": "requires rung-1 real-weight pass + verified-pair corpus + operator compute authorization"
+   },
+   {
+    "rung": 4,
+    "arm": "future_rl_candidate",
+    "status": "spec_only",
+    "gate": "all rung-3 gates + reward-probe sweep clean on the training set + per-set leakage re-screen"
+   }
   ],
   "rule": "each rung may only be compared against rungs below it under identical cases and budgets; no rung may claim improvement without its gate"
  },
@@ -91,6 +116,6 @@
   "training_authorized": false,
   "new_spending_authorized": false,
   "weight_modification_authorized": false,
-  "nearest_next_step": "real-weight rhi replication (rhi-002 via Colab path), then a verified-pair LoRA feasibility probe — not a training run"
+  "nearest_next_step": "real-weight rhi replication (rhi-002 via Colab path), then a verified-pair LoRA feasibility probe \u2014 not a training run"
  }
 }
