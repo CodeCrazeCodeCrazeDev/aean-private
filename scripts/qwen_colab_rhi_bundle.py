@@ -106,7 +106,21 @@ cfg.hf_local_dir = SNAPSHOT
 model = qw.AEANHFModel(cfg).load_pretrained(
     torch_dtype=torch.bfloat16).eval()
 tok = qw.load_tokenizer(cfg)
-provider = QwenProvider(model, tok)
+_provider = QwenProvider(model, tok)
+_count = {"n": 0}
+
+
+def provider(*a, **kw):
+    """Counting wrapper — one progress line per generation so the
+    ~82-call run is visibly moving instead of looking stalled."""
+    _count["n"] += 1
+    n = _count["n"]
+    if n == 1 or n % 10 == 0:
+        print("  generation %d/82 (%.0fs elapsed)"
+              % (n, time.time() - t0), flush=True)
+    return _provider(*a, **kw)
+
+
 print("[4/4] real weights loaded; running rhi-002 (%.0fs)"
       % (time.time() - t0))
 

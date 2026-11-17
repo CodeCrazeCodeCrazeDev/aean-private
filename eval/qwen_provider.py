@@ -121,12 +121,14 @@ class QwenProvider:
         import torch
         prompt = build_prompt(variant, requirements, products,
                               evidence=evidence)
-        ids = self.tok(prompt, return_tensors="pt").input_ids
+        enc = self.tok(prompt, return_tensors="pt")
         with torch.no_grad():
             out = self.model.generate(
-                ids, max_new_tokens=self.max_new_tokens,
+                enc.input_ids,
+                attention_mask=enc.attention_mask,
+                max_new_tokens=self.max_new_tokens,
                 temperature=0.0)
-        new = out[0, ids.shape[1]:]
+        new = out[0, enc.input_ids.shape[1]:]
         text = self.tok.decode(new.tolist(),
                                skip_special_tokens=True)
         result = parse_output(
