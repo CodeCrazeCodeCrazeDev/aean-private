@@ -90,3 +90,10 @@ def test_chain_tamper_detected():
     op.db.execute("DROP TRIGGER sc_events_no_update")
     op.db.execute("UPDATE sc_events SET detail_json='{\"baseline\": 99}'")
     assert sc.verify_chain(eid)["ok"] is False
+
+
+def test_transition_rechecks_stage_under_lock():
+    op, vid, art, sc, eid, auth = setup()
+    with pytest.raises(PermissionError):
+        sc._append(eid, "provisioned", art, {}, allowed_prev=("approved",))
+    assert sc.stage(eid) == "listed" and sc.verify_chain(eid)["ok"]

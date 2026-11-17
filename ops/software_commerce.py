@@ -82,11 +82,20 @@ class SoftwareCommerce:
                                (eid,)).fetchone()
         return r["stage"]
 
-    def _append(self, eid, stage, artifact_id, detail):
-        prev = self.op.db.execute(
-            "SELECT hash FROM sc_events WHERE engagement_id=? ORDER BY id "
-            "DESC LIMIT 1", (eid,)).fetchone()
-        prev = prev["hash"] if prev else GENESIS
+    def _append(self, eid, stage, artifact_id, detail, allowed_prev=None):
+        # Read the chain head and stage under the write lock, so concurrent
+        # transitions cannot fork the chain or both pass the stage check.
+        if not self.op.db.in_transaction:
+            self.op.db.execute("BEGIN IMMEDIATE")
+        last = self.op.db.execute(
+            "SELECT stage,hash FROM sc_events WHERE engagement_id=? ORDER BY "
+            "id DESC LIMIT 1", (eid,)).fetchone()
+        if allowed_prev is not None and (last is None or
+                                         last["stage"] not in allowed_prev):
+            self.op.db.rollback()
+            raise PermissionError(f"cannot move "
+                                  f"{last and last['stage']} -> {stage}")
+        prev = last["hash"] if last else GENESIS
         at = time.time()
         h = _link(prev, eid, stage, artifact_id, detail, at)
         with self.op._tx("sc_stage", "engagement", eid, None, stage=stage):
@@ -147,7 +156,8 @@ class SoftwareCommerce:
             raise
         self._append(eid, "approved", artifact_id, {"by": by,
                                                     "authorization_id":
-                                                    authorization_id})
+                                                    authorization_id},
+                     allowed_prev=("listed",))
 
     def advance(self, eid: int, stage: str, *, artifact_id: int,
                 detail: dict | None = None) -> None:
@@ -160,7 +170,9 @@ class SoftwareCommerce:
             raise PermissionError(f"cannot move {cur} -> {stage}")
         self._require_auth(eng)
         self._artifact(artifact_id)
-        self._append(eid, stage, artifact_id, detail or {})
+        self._append(eid, stage, artifact_id, detail or {},
+                     allowed_prev=(expected, "managed") if stage == "managed"
+                     else (expected,))
 
     def record_outcome(self, eid: int, *, report_id: int,
                        value: float) -> dict:
@@ -184,7 +196,8 @@ class SoftwareCommerce:
         out = {"metric": eng["outcome_metric"], "baseline": eng["baseline"],
                "value": float(value), "improvement": delta,
                "improved": delta > 0, "report_id": report_id}
-        self._append(eid, "outcome_measured", None, out)
+        self._append(eid, "outcome_measured", None, out,
+                     allowed_prev=("managed",))
         return out
 
     def verify_chain(self, eid: int) -> dict:
