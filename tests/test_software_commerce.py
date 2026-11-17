@@ -97,3 +97,10 @@ def test_transition_rechecks_stage_under_lock():
     with pytest.raises(PermissionError):
         sc._append(eid, "provisioned", art, {}, allowed_prev=("approved",))
     assert sc.stage(eid) == "listed" and sc.verify_chain(eid)["ok"]
+
+
+def test_unserializable_detail_leaves_no_open_transaction():
+    op, vid, art, sc, eid, auth = setup()
+    with pytest.raises(TypeError):
+        sc._append(eid, "approved", art, {"x": object()})
+    assert not op.db.in_transaction and sc.verify_chain(eid)["ok"]

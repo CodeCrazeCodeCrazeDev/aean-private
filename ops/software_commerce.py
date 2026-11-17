@@ -85,6 +85,7 @@ class SoftwareCommerce:
     def _append(self, eid, stage, artifact_id, detail, allowed_prev=None):
         # Read the chain head and stage under the write lock, so concurrent
         # transitions cannot fork the chain or both pass the stage check.
+        detail_json = json.dumps(detail, sort_keys=True)
         if not self.op.db.in_transaction:
             self.op.db.execute("BEGIN IMMEDIATE")
         last = self.op.db.execute(
@@ -102,8 +103,7 @@ class SoftwareCommerce:
             self.op.db.execute(
                 "INSERT INTO sc_events(engagement_id,stage,artifact_id,"
                 "detail_json,prev_hash,hash,at) VALUES(?,?,?,?,?,?,?)",
-                (eid, stage, artifact_id, json.dumps(detail, sort_keys=True),
-                 prev, h, at))
+                (eid, stage, artifact_id, detail_json, prev, h, at))
 
     def list_software(self, customer_alias: str, software: str, *,
                       outcome_metric: str, baseline: float,
