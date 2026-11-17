@@ -67,7 +67,9 @@ BUNDLE_B64 = """
 __BUNDLE_B64__
 """
 
-WORKDIR = "/content/aean_rhi"
+# Colab exposes /content; Kaggle/Jupyter fallback to a local workdir
+WORKDIR = ("/content/aean_rhi" if os.path.isdir("/content")
+           else os.path.abspath("aean_rhi_work"))
 SNAPSHOT = "data/qwen3_5_2b"
 FILES = [
     "config.json", "tokenizer_config.json", "vocab.json",
