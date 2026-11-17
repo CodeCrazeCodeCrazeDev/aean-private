@@ -95,3 +95,17 @@ def test_run_records_are_append_only_and_validated():
                    value=.7, **RUN)
     with pytest.raises(sqlite3.DatabaseError):
         op.db.execute("UPDATE egl_runs SET value=.9")
+
+
+def test_promotion_without_guard_registration_recovers():
+    op, egl, cid = candidate()
+    for kind, runner, seeds, value in (
+            ("original", "researcher", [1, 2], .68),
+            ("reproduction", "researcher", [1, 2], .69),
+            ("confirmation", "auditor", [7, 8], .66)):
+        egl.record_run(cid, kind, runner=runner, seeds=seeds, value=value,
+                       **RUN)
+    egl.loop.promote(cid)  # promoted, then crashed before guard insert
+    out = egl.promote(cid, tolerance=.02, guard_metric="cap", floor=.55)
+    assert out["status"] == "monitored"
+    assert egl.monitor(cid, "cap", .4, 10)["status"] == "rolled_back"

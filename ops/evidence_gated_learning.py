@@ -121,7 +121,16 @@ class EvidenceGatedLearning:
         if isinstance(floor, bool) or not isinstance(floor, (int, float)) \
                 or not math.isfinite(floor):
             raise ValueError("guard floor must be finite")
-        self.loop.promote(candidate_id)
+        cand = self.op.db.execute(
+            "SELECT status FROM improvement_candidates WHERE id=?",
+            (candidate_id,)).fetchone()
+        dep = self.op.db.execute(
+            "SELECT 1 FROM egl_deployments WHERE candidate_id=?",
+            (candidate_id,)).fetchone()
+        # Recovery: a promotion that landed without its guard registration
+        # gets the guard now instead of staying unmonitored.
+        if not (cand and cand["status"] == "promoted" and dep is None):
+            self.loop.promote(candidate_id)
         self.op.db.execute(
             "INSERT OR REPLACE INTO egl_deployments VALUES(?,?,?,?,?)",
             (candidate_id, guard_metric, float(floor), "monitored",
