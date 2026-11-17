@@ -81,6 +81,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | skill-contract-v1 | `docs/79_SKILL_REGISTRY_V1.md` | `ops/skill_registry.py` + `scripts/skill_registry.py` | `test_skill_registry.py` (10); versioned lifecycle with mandatory gates, cheap terminal revocation, fail-closed load, audit-emit optional |
 | econ-wm-baseline-v1 | `docs/80_ECON_WM_BASELINE_V1.md` | `audit/econ_wm_baseline_v1.json` + `scripts/econ_wm_baseline.py` | `test_econ_wm_baseline.py` (6); goal forecast targets bound to measured existing machinery, structured_state_selected:true, neural_wm_justified:false |
 | mass-001 | `docs/81_AEAN_MASS_V1.md` | `eval/mass.py` + `scripts/mass_experiment.py` | `test_mass.py` (11); multi-agent topology comparison on frozen rhi-procurement-v1, shared-backbone failure mode, deterministic-verifier isolation, verdict: retain single-pass engineered design |
+| learn-readiness-v1 | `docs/82_AEAN_LEARN_SPEC_V1.md` | `audit/learn_readiness_v1.json` + `scripts/learn_readiness.py` | `test_learn_readiness.py` (11); 10 goal prerequisites bound to tested machinery, reward_hacking partial (declared gap), all authority flags false, comparison ladder gated |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 

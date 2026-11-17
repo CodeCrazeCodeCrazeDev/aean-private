@@ -1,0 +1,96 @@
+{
+ "contract": "learn-readiness-v1",
+ "date": "2026-11-17",
+ "purpose": "Binding record for the AEAN-GENESIS goal's AEAN-LEARN prerequisite list (goal section 11). Maps each of the ten required foundations to repository machinery that already exists and is tested. This is a readiness binding for the training SPECIFICATION only: no training run is authorized, proposed, or claimed. All statuses describe tested machinery, not model outcomes.",
+ "prerequisites": [
+  {
+   "prerequisite": "reliable_trajectory_schema",
+   "status": "covered",
+   "machinery": "training/structured_gate.py::load_reviewed_records purpose=trajectory",
+   "enforced": "episode.steps>=2; step.obs dict of finite numerics or null-masked; action int 0..10; exactly 4 finite params; finite reward required (missing is not zero); SEC provenance requires as-of known_at+facts+action_basis; per-record digest dedup; JSONL one-record-per-line",
+   "tested_by": "tests/test_training_controls.py::test_trajectory_snapshot_preserves_unknown_masks, test_bad_trajectory_shapes_rejected_before_conversion"
+  },
+  {
+   "prerequisite": "trusted_environment_observations",
+   "status": "covered_sim",
+   "machinery": "env/economy.py seeded EconomyEnv + env/generation.py AdversarialSampler + training/collect.py::VectorizedRunner",
+   "enforced": "observations come from deterministic seeded simulation or hash-chained venture ledgers, never from provider output; simulated basis is labeled and cannot masquerade as observed",
+   "tested_by": "tests/test_training_controls.py + eval/agent_eval.py scripted path"
+  },
+  {
+   "prerequisite": "independent_graders",
+   "status": "covered",
+   "machinery": "eval/rhi.py::grade (deterministic, evidence-bound) + training/structured_gate independent_review requirement",
+   "enforced": "teacher outputs require independent_review with reviewer != teacher_id, verdict=supported, non-empty evidence_ids, and a live validity window; grading is deterministic against case evidence, not model judgment",
+   "tested_by": "tests/test_training_controls.py::test_teacher_output_needs_independent_review_and_no_answer_contamination"
+  },
+  {
+   "prerequisite": "reward_definitions",
+   "status": "covered_sim",
+   "machinery": "env/economy.py reward channel + training/ranker_pretrain.py reward head + structured_gate finite-reward enforcement",
+   "enforced": "rewards are simulation-ledger numerics; reward is a required finite field per step, never inferred from success text",
+   "tested_by": "tests/test_training_controls.py (finite reward required)"
+  },
+  {
+   "prerequisite": "replayable_experiments",
+   "status": "covered",
+   "machinery": "training/data_hygiene.py::training_manifest (aean-training-proposal-v1)",
+   "enforced": "every proposal binds integer seed, config sha256, dataset sha256, parent checkpoint sha256; status pinned 'not_run', training_steps=0, new_spending=0",
+   "tested_by": "tests/test_training_controls.py + contract shape"
+  },
+  {
+   "prerequisite": "dataset_provenance",
+   "status": "covered",
+   "machinery": "training/data_hygiene.py::preflight required fields + training/corpus_gate.py reviewed-corpus admission",
+   "enforced": "source, license, retrieved_at, transformations[] mandatory; venture_id ownership match; training_use_allowed=true; consent_status in (active, public_licensed); status=active; validity windows enforced; hash-bound review corpus detects file changes",
+   "tested_by": "tests/test_corpus_gate.py + tests/test_training_controls.py::test_record_level_rejection_even_if_file_review_claims_allowed"
+  },
+  {
+   "prerequisite": "leakage_detection",
+   "status": "covered",
+   "machinery": "training/data_hygiene.py::preflight fingerprint+shingle screen + training/structured_gate.py::_screen",
+   "enforced": "normalized-fingerprint exact match plus contiguous 8-shingle overlap against protected evaluation texts rejects records; screen applies to both advisor report text and serialized episodes",
+   "tested_by": "tests/test_corpus_gate.py + test_training_controls.py contamination cases",
+   "limitation": "lexical screening only; no paraphrase guarantee (declared in preflight output)"
+  },
+  {
+   "prerequisite": "reward_hacking_tests",
+   "status": "partial",
+   "machinery": "structured_gate shape checks + corpus_gate contamination screens + eval/rhi.py injection_complied grader",
+   "enforced": "blocks degenerate inputs (missing/nonfinite reward, eval overlap, unreviewed teacher text) and measures injection compliance in procurement evals",
+   "gap": "no dedicated probe that feeds degenerate reward-maximizing trajectories (e.g., no-op episodes with inflated reward) through the gate and asserts detection; no reward-vs-causal-action consistency check. Deferred: needed before any RL-shaped candidate, not before LoRA-on-verified-pairs.",
+   "tested_by": "indirect via gate tests"
+  },
+  {
+   "prerequisite": "model_versioning",
+   "status": "covered",
+   "machinery": "aean.weights + training.pipeline checkpoint meta (primitive vars(cfg), meta.tokenizer + meta.tokenizer_sha256, weights_only-safe load_any_checkpoint) + eval/track.py freeze/verify sha256 pinning",
+   "enforced": "checkpoints are byte-pinned; tokenizer bundled and hashed; legacy embedded-AEANConfig files load only through safe_globals allowlist",
+   "tested_by": "tests/test_kimi_backbone.py::test_legacy_flat_checkpoint_and_old_config_roundtrip, tests/test_aean.py::test_pipeline_ckpt"
+  },
+  {
+   "prerequisite": "regression_tests",
+   "status": "covered",
+   "machinery": "tests/test_training_controls.py + tests/test_corpus_gate.py + eval_track frozen arms",
+   "enforced": "record-level rejection overrides file-level review claims; revocation mid-forward blocks first optimizer update; bad shapes rejected before tensor conversion; forgetting-suite regresses block promotion review",
+   "tested_by": "tests/test_training_controls.py::test_revocation_during_forward_blocks_first_optimizer_update"
+  }
+ ],
+ "comparison_arms": {
+  "ladder": [
+   {"rung": 0, "arm": "frozen_qwen_baseline", "status": "blocked_ram_local_colab_proven", "gate": "real-weight forward receipt exists; retokenized eval not run"},
+   {"rung": 1, "arm": "frozen_plus_harness", "status": "synthetic_only", "gate": "rhi-001 verified_success 1.000 scripted provider; requires real-weight replication before any rung-2 claim"},
+   {"rung": 2, "arm": "frozen_plus_skills", "status": "machinery_ready", "gate": "validate_saas_vendor_v1 promoted through skill-contract-v1; needs promoted-skill eval case"},
+   {"rung": 3, "arm": "lora_same_harness", "status": "spec_only", "gate": "requires rung-1 real-weight pass + verified-pair corpus + operator compute authorization + reward-hacking probe closure"},
+   {"rung": 4, "arm": "future_rl_candidate", "status": "spec_only", "gate": "all rung-3 gates + dedicated reward-hacking probe + leakage re-screen per training set"}
+  ],
+  "rule": "each rung may only be compared against rungs below it under identical cases and budgets; no rung may claim improvement without its gate"
+ },
+ "verdict": {
+  "prerequisites_met_for": "specification_and_offline_gate_testing",
+  "training_authorized": false,
+  "new_spending_authorized": false,
+  "weight_modification_authorized": false,
+  "nearest_next_step": "real-weight rhi replication (rhi-002 via Colab path), then a verified-pair LoRA feasibility probe — not a training run"
+ }
+}
