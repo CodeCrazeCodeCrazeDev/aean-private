@@ -21,9 +21,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from statistics import NormalDist
 from typing import Any, Mapping
-
-from .self_improve import SelfImproveLoop
 
 PROTOCOL = "scientific-discovery-v1"
 VERDICTS = ("supported", "rejected", "inconclusive", "invalid")
@@ -72,6 +71,18 @@ def generate_hypotheses(claim: Mapping[str, Any]) -> list[dict]:
     ]
 
 
+def _required_n(p0, effect, alpha, power) -> int:
+    """Two-proportion normal-approximation n per arm (same formula as
+    ``SelfImproveLoop.required_n``) with alpha and power honoured."""
+    z_a = NormalDist().inv_cdf(1 - alpha / 2)
+    z_b = NormalDist().inv_cdf(power)
+    p1 = min(1.0, p0 + effect)
+    pbar = (p0 + p1) / 2
+    num = (z_a * (2 * pbar * (1 - pbar)) ** 0.5
+           + z_b * (p0 * (1 - p0) + p1 * (1 - p1)) ** 0.5)
+    return math.ceil((num / effect) ** 2)
+
+
 def design_experiment(hypothesis: Mapping[str, Any], *, baseline_rate: float,
                       min_effect: float, max_units: int, locked_at: float,
                       alpha: float = 0.05, power: float = 0.8) -> dict:
@@ -79,8 +90,14 @@ def design_experiment(hypothesis: Mapping[str, Any], *, baseline_rate: float,
     eff = _rate(min_effect, "min_effect")
     if type(max_units) is not int or max_units <= 0:
         raise ValueError("max_units must be a positive integer")
-    n = SelfImproveLoop.required_n(p0, eff, alpha, power)
+    for v, name in ((alpha, "alpha"), (power, "power")):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or \
+                not 0 < v < 1:
+            raise ValueError(f"{name} must be in (0,1)")
+    n = _required_n(p0, eff, alpha, power)
     design = {"protocol": PROTOCOL, "hypothesis_id": hypothesis["id"],
+              "strategy": hypothesis["strategy"],
+              "claim": hypothesis["claim"],
               "metric": hypothesis["metric"], "baseline_rate": p0,
               "min_effect": eff, "alpha": alpha, "power": power,
               "required_n_per_arm": n, "allocation": 0.5,
@@ -137,7 +154,7 @@ def analyze(design: Mapping[str, Any], result: Mapping[str, Any]) -> dict:
         verdict = "inconclusive"
         out["inconclusive_reason"] = "below_preregistered_n"
     elif out["p_value"] < design["alpha"] and \
-            out["effect"] >= design["min_effect"]:
+            out["effect"] >= design["min_effect"] - 1e-12:
         verdict = "supported"
     else:
         verdict = "rejected"

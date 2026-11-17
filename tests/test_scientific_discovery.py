@@ -64,3 +64,23 @@ def test_invalid_results_detected(tamper):
     tamper(d, r)
     out = analyze(d, r)
     assert out["verdict"] == "invalid" and not out["strategy_admissible"]
+
+
+def test_design_binds_strategy_and_honours_alpha_power():
+    a = generate_hypotheses(CLAIM)[0]
+    b = generate_hypotheses({**CLAIM, "strategy": "other pricing"})[0]
+    kw = dict(baseline_rate=0.2, min_effect=0.1, max_units=10_000,
+              locked_at=100.0)
+    assert design_experiment(a, **kw)["design_hash"] != \
+        design_experiment(b, **kw)["design_hash"]
+    base = design_experiment(a, **kw)["required_n_per_arm"]
+    assert design_experiment(a, alpha=0.01, **kw)["required_n_per_arm"] > base
+    assert design_experiment(a, power=0.95, **kw)["required_n_per_arm"] > base
+    with pytest.raises(ValueError):
+        design_experiment(a, alpha=1.5, **kw)
+
+
+def test_effect_exactly_at_threshold_is_supported():
+    d = design()
+    assert analyze(d, result(d, c=(1000, 200), t=(1000, 300)))["verdict"] \
+        == "supported"
