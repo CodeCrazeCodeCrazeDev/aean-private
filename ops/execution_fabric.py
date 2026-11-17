@@ -111,11 +111,28 @@ class ExecutionFabric:
             return {**json.loads(s["result_json"]), "replayed": True}
         if s["status"] in ("failed", "cancelled"):
             raise PermissionError(f"step {step_id} is {s['status']}")
+        key = f"fabric:{wf}:{step_id}"
+        task = self.op.db.execute("SELECT status FROM tasks WHERE id=?",
+                                  (s["task_id"],)).fetchone()
+        if task["status"] == "resolved":
+            rec = self.op.db.execute(
+                "SELECT result_json FROM tool_receipts WHERE task_id=? AND "
+                "idempotency_key=? AND status='completed'",
+                (s["task_id"], key)).fetchone()
+            if rec is not None:
+                result = json.loads(rec["result_json"])
+                self._set(wf, step_id, "done", result=result)
+                return {**result, "replayed": True}
         if s["domain"] in AUTHORIZED_DOMAINS:
             verdict = self.auth._verify_for_enforcement(
                 authorization_id, self.vid, f"fabric:{s['tool']}") \
                 if type(authorization_id) is int else \
                 {"valid": False, "reason": "authorization_missing"}
+            if verdict["valid"]:
+                scope = verdict["receipt"]["scope"] or {}
+                if scope.get("workflow_id") != wf or \
+                        scope.get("step_id") != step_id:
+                    verdict = {"valid": False, "reason": "scope_mismatch"}
             if not verdict["valid"]:
                 self.op._log_only("fabric_step_denied", "task", s["task_id"],
                                   agent_id, reason=verdict["reason"])
@@ -126,7 +143,7 @@ class ExecutionFabric:
             result = self.op.execute_tool(
                 s["task_id"], self.vid, agent_id, s["tool"],
                 json.loads(s["args_json"]), fn, s["est_cost"],
-                idempotency_key=f"fabric:{wf}:{step_id}")
+                idempotency_key=key)
         except Exception as exc:
             task = self.op.db.execute("SELECT status FROM tasks WHERE id=?",
                                       (s["task_id"],)).fetchone()

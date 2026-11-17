@@ -50,7 +50,13 @@ def test_dependencies_permissions_and_financial_authorization():
     with pytest.raises(PermissionError):
         f.run_step(wf, "invoice", "worker", lambda a: {},
                    authorization_id=wrong["id"])
-    rec = auth.issue(vid, "fabric:draft_invoice")
+    other = auth.issue(vid, "fabric:draft_invoice",
+                       {"workflow_id": wf + 99, "step_id": "invoice"})
+    with pytest.raises(PermissionError, match="scope_mismatch"):
+        f.run_step(wf, "invoice", "worker", lambda a: {},
+                   authorization_id=other["id"])
+    rec = auth.issue(vid, "fabric:draft_invoice",
+                     {"workflow_id": wf, "step_id": "invoice"})
     calls = []
     f.run_step(wf, "invoice", "worker",
                lambda a: calls.append(a) or {"cost": 1},
@@ -91,3 +97,14 @@ def test_failure_cancels_only_dependents():
                   "onboard": "cancelled"}
     with pytest.raises(PermissionError):
         f.run_step(wf, "spec", "worker", lambda a: {})
+
+
+def test_resolved_task_recovers_stranded_step():
+    op, vid, f, wf = setup()
+    f._set = lambda *a, **k: None  # crash between resolve_task and _set
+    f.run_step(wf, "spec", "worker", lambda a: {"doc": "v1"})
+    del f._set
+    assert f.status(wf)["runnable"] == ["spec"]
+    out = f.run_step(wf, "spec", "worker", lambda a: 1 / 0)
+    assert out["replayed"] and out["doc"] == "v1"
+    assert f.status(wf)["runnable"] == ["invoice"]
