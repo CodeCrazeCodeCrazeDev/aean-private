@@ -88,6 +88,8 @@ def design_experiment(hypothesis: Mapping[str, Any], *, baseline_rate: float,
                       alpha: float = 0.05, power: float = 0.8) -> dict:
     p0 = _rate(baseline_rate, "baseline_rate")
     eff = _rate(min_effect, "min_effect")
+    if eff <= 0:
+        raise ValueError("min_effect must be positive")
     if type(max_units) is not int or max_units <= 0:
         raise ValueError("max_units must be a positive integer")
     for v, name in ((alpha, "alpha"), (power, "power")):

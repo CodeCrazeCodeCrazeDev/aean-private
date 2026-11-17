@@ -84,3 +84,9 @@ def test_effect_exactly_at_threshold_is_supported():
     d = design()
     assert analyze(d, result(d, c=(1000, 200), t=(1000, 300)))["verdict"] \
         == "supported"
+
+
+def test_zero_min_effect_rejected():
+    with pytest.raises(ValueError, match="positive"):
+        design_experiment(generate_hypotheses(CLAIM)[0], baseline_rate=0.2,
+                          min_effect=0, max_units=10_000, locked_at=100.0)
