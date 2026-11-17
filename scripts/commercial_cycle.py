@@ -14,6 +14,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', required=True)
     parser.add_argument('--venture', required=True)
+    parser.add_argument('--actor', default='operator',
+                        help='tenant principal operating the journal')
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('init', 'capabilities', 'create', 'quote', 'approve', 'record', 'review', 'report', 'close'):
         command = sub.add_parser(name)
@@ -37,7 +39,7 @@ def main(argv=None):
         if len(owners) > 1 or not owners and args.command != 'init':
             raise PermissionError('initialize one unambiguous venture first')
         vid = owners[0]['id'] if owners else op.create_venture(args.venture)
-        cycle = CommercialCycle(op, vid)
+        cycle = CommercialCycle(op, vid, principal_id=args.actor)
         data = json.loads(Path(args.data).read_text(encoding='utf-8-sig')) if hasattr(args, 'data') else {}
         if args.command in ('init', 'capabilities'):
             result = cycle.capability_report()

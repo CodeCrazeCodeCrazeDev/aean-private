@@ -35,6 +35,8 @@ import json
 import math
 import time
 
+from .kernel import PermissionDenied
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS memories(
   id INTEGER PRIMARY KEY, venture_id INTEGER, mclass TEXT NOT NULL,
@@ -48,15 +50,15 @@ CREATE TABLE IF NOT EXISTS memory_links(
   id INTEGER PRIMARY KEY, src INTEGER, dst INTEGER, rel TEXT,
   created_at REAL);
 CREATE TABLE IF NOT EXISTS procedures(
-  id INTEGER PRIMARY KEY, name TEXT, preconditions TEXT,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, name TEXT, preconditions TEXT,
   steps TEXT, validation TEXT, failure_conditions TEXT,
   rollback TEXT, success_rate REAL DEFAULT 0.5, uses INTEGER
   DEFAULT 0, created_at REAL);
 CREATE TABLE IF NOT EXISTS prospective(
-  id INTEGER PRIMARY KEY, trigger_desc TEXT, action TEXT,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, trigger_desc TEXT, action TEXT,
   due_at REAL, status TEXT DEFAULT 'pending', created_at REAL);
 CREATE TABLE IF NOT EXISTS consolidations(
-  id INTEGER PRIMARY KEY, episode_ids TEXT, semantic_id INTEGER,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, episode_ids TEXT, semantic_id INTEGER,
   note TEXT, created_at REAL);
 """
 
@@ -87,9 +89,11 @@ CONSOLIDATION_CEILING = "inferred"
 
 
 class MemorySystem:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.vid = venture_id
+        self.principal_id = principal_id
         self._last_ts = 0.0
         op.db.executescript(SCHEMA)
         cols = {r['name'] for r in op.db.execute(
@@ -100,11 +104,41 @@ class MemorySystem:
         if 'prev_epistemic' not in cols:
             op.db.execute("ALTER TABLE memories ADD COLUMN "
                           "prev_epistemic TEXT")
+        for table in ("procedures", "prospective", "consolidations"):
+            table_cols = {r['name'] for r in op.db.execute(
+                f'PRAGMA table_info({table})')}
+            if 'venture_id' not in table_cols:
+                op.db.execute(
+                    f'ALTER TABLE {table} ADD COLUMN venture_id INTEGER')
         op.db.commit()
         # NULL = unknown legacy ownership: stays quarantined — a
         # scoped system never sees it, only unscoped operator use
 
+    def _tenant_layer_initialized(self) -> bool:
+        return bool(self.op.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name='tenant_venture_ownership'").fetchone())
+
+    def _require_scoped(self) -> None:
+        if self.vid is None and self._tenant_layer_initialized():
+            raise PermissionDenied(
+                'tenant memory access requires an explicit venture')
+
+    def _authorize_read(self) -> None:
+        self._require_scoped()
+        if self.vid is not None:
+            self.op.require_tenant_read(
+                self.vid, self.principal_id, 'research')
+
+    def _authorize_write(self, action: str = 'research:write',
+                         needed: int = 1) -> None:
+        self._require_scoped()
+        if self.vid is not None:
+            self.op.require_tenant_access(
+                self.vid, self.principal_id, action, needed)
+
     def _scope(self) -> tuple[str, list]:
+        self._authorize_read()
         return (' AND venture_id=?', [self.vid])             if self.vid is not None else ('', [])
 
     def _now(self) -> float:
@@ -129,6 +163,7 @@ class MemorySystem:
         """Memory is earned. Score the event; store / compress /
         discard by value — 10,000 market ticks are not 10,000
         memories."""
+        self._authorize_write()
         if mclass not in MCLASSES:
             raise ValueError(f"mclass must be in {MCLASSES}")
         if epistemic not in EPISTEMIC:
@@ -163,11 +198,12 @@ class MemorySystem:
                         rollback: str = "") -> int:
         """Executable-structured procedure — not 'I remember how'
         but preconditions/steps/validation/failures/rollback."""
+        self._authorize_write()
         cur = self.op.db.execute(
-            "INSERT INTO procedures(name,preconditions,steps,"
+            "INSERT INTO procedures(venture_id,name,preconditions,steps,"
             "validation,failure_conditions,rollback,created_at)"
-            " VALUES(?,?,?,?,?,?,?)",
-            (name, json.dumps(preconditions), json.dumps(steps),
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (self.vid, name, json.dumps(preconditions), json.dumps(steps),
              validation, json.dumps(failure_conditions), rollback,
              time.time()))
         self.op.db.commit()
@@ -177,20 +213,25 @@ class MemorySystem:
                  due_at: float | None = None) -> int:
         """Prospective memory — 'remember to do X later' is a real
         object, not a hope."""
+        self._authorize_write()
         cur = self.op.db.execute(
-            "INSERT INTO prospective(trigger_desc,action,due_at,"
-            "status,created_at) VALUES(?,?,?,'pending',?)",
-            (trigger_desc, action, due_at, time.time()))
+            "INSERT INTO prospective(venture_id,trigger_desc,action,due_at,"
+            "status,created_at) VALUES(?,?,?,?,'pending',?)",
+            (self.vid, trigger_desc, action, due_at, time.time()))
         self.op.db.commit()
         return cur.lastrowid
 
     def due(self) -> list[dict]:
+        self._authorize_read()
+        scope, args = self._scope()
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM prospective WHERE status='pending' AND "
-            "(due_at IS NULL OR due_at<=?)", (time.time(),)).fetchall()]
+            "(due_at IS NULL OR due_at<=?)" + scope,
+            [time.time()] + args).fetchall()]
 
     # ---------------- graph ----------------
     def link(self, src: int, dst: int, rel: str) -> int:
+        self._authorize_write()
         if rel not in RELS:
             raise ValueError(f"rel must be in {RELS}")
         a, b = self._owned_memory(src), self._owned_memory(dst)
@@ -233,6 +274,7 @@ class MemorySystem:
 
     def invalidate(self, mid, reason='corrected or expired'):
         """Invalidate a premise and every registered dependent; retain history."""
+        self._authorize_write('research:correct', 1)
         ids = self._dependents(mid)
         with self.op._tx('memory_invalidated', 'memory', mid, reason=reason, affected=ids):
             now = self._now()
@@ -246,6 +288,7 @@ class MemorySystem:
         but artifacts the deleted rows cited (locators, snapshots,
         exports) are NOT physically removed — the operator must handle
         those. Reporting them is how 'deleted' stays honest."""
+        self._authorize_write('research:delete', 2)
         ids = set(self._dependents(mid))
         while True:
             replacements={r['dst'] for r in self.op.db.execute("SELECT src,dst FROM memory_links WHERE rel='resolved_by'") if r['src'] in ids}
@@ -284,6 +327,7 @@ class MemorySystem:
 
     def correct(self, mid, content, reason='source corrected'):
         """Replace a premise and invalidate old derivatives without rewriting history."""
+        self._authorize_write('research:correct', 1)
         old=self._owned_memory(mid)
         if not isinstance(content,str) or not content.strip(): raise ValueError('correction text required')
         ids=self._dependents(mid)
@@ -503,6 +547,7 @@ class MemorySystem:
                     semantic_claim: str) -> int:
         """Episodes -> semantic knowledge. The new memory carries
         'generalizes' links back to every episode it abstracts."""
+        self._authorize_write()
         if not episode_ids:
             raise ValueError('consolidation requires source memories')
         sources = [self._owned_memory(eid) for eid in episode_ids]
@@ -519,7 +564,8 @@ class MemorySystem:
         epistemic = next(e for e, s in EPISTEMIC_FLOOR.items()
                          if s == min(floor, ceiling))
         confidence = min(r['confidence'] for r in sources)
-        target = MemorySystem(self.op, sources[0]['venture_id'])
+        target = MemorySystem(
+            self.op, sources[0]['venture_id'], self.principal_id)
         mem = target.admit(semantic_claim, mclass="semantic", access_class=access,
                          valid_until=min(expiries) if expiries else None,
                          importance=0.8, epistemic=epistemic,
@@ -531,9 +577,9 @@ class MemorySystem:
         for eid in episode_ids:
             self.link(sid, eid, "generalizes")
         self.op.db.execute(
-            "INSERT INTO consolidations(episode_ids,semantic_id,"
-            "note,created_at) VALUES(?,?,?,?)",
-            (json.dumps(episode_ids), sid, "consolidation",
+            "INSERT INTO consolidations(venture_id,episode_ids,semantic_id,"
+            "note,created_at) VALUES(?,?,?,?,?)",
+            (self.vid, json.dumps(episode_ids), sid, "consolidation",
              time.time()))
         self.op.db.commit()
         return sid
@@ -559,9 +605,11 @@ class MemorySystem:
         sources stay, the semantic memory is flagged, never deleted
         here."""
         visible = {r['id'] for r in self._visible_rows(clearance)}
+        scope, args = self._scope()
         out = []
         for c in self.op.db.execute(
-                'SELECT id,episode_ids,semantic_id FROM consolidations'):
+                'SELECT id,episode_ids,semantic_id FROM consolidations '
+                'WHERE 1=1' + scope, args):
             if c['semantic_id'] not in visible:
                 continue
             sem = self._owned_memory(c['semantic_id'])
@@ -657,6 +705,7 @@ class MemorySystem:
         for r in rows:
             by_class[r["mclass"]] = by_class.get(r["mclass"], 0) + 1
         n = len(rows) or 1
+        scope, args = self._scope()
         return {"total": len(rows), "by_class": by_class,
                 "contradiction_rate": round(sum(
                     1 for r in rows if r["epistemic"] ==
@@ -664,5 +713,7 @@ class MemorySystem:
                 "provenance_rate": round(sum(
                     1 for r in rows if r["provenance"] and
                     r["provenance"] != "asserted") / n, 3),
-                "consolidations": sum(r['semantic_id'] in visible for r in self.op.db.execute(
-                    'SELECT semantic_id FROM consolidations'))}
+                "consolidations": sum(
+                    r['semantic_id'] in visible for r in self.op.db.execute(
+                        'SELECT semantic_id FROM consolidations WHERE 1=1' +
+                        scope, args))}

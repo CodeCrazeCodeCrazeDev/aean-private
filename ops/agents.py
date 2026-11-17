@@ -94,11 +94,14 @@ class VerifierAgent:
     def sweep(self, venture_id: int) -> dict:
         import json
         checked = {"verified": [], "rejected": []}
-        for r in self.op.read_pool(venture_id, status="draft"):
+        for r in self.op.read_pool(
+                venture_id, status="draft", principal_id=self.agent_id):
             row = dict(self.op.db.execute(
                 "SELECT evidence,provenance,known_at,confidence FROM "
                 "reports WHERE id=?", (r.id,)).fetchone())
-            artifacts = self.op.get_artifacts(json.loads(row["evidence"]))
+            artifacts = self.op.get_artifacts(
+                json.loads(row["evidence"]), venture_id=venture_id,
+                principal_id=self.agent_id)
             row["claim"] = r.claim
             outcome = (self.check_fn(row, artifacts) if self.check_fn
                        else self._default_check(row, artifacts))
@@ -122,7 +125,8 @@ class AnalystAgent:
     def run(self, task_id: int, venture_id: int) -> int:
         if not self.op.claim_task(task_id, self.agent_id):
             raise RuntimeError(f"task {task_id} not claimable")
-        bundle = self.op.evidence_bundle(venture_id)
+        bundle = self.op.evidence_bundle(
+            venture_id, principal_id=self.agent_id)
         text = (self.synth(bundle) if self.synth and bundle
                 else f"insufficient evidence ({len(bundle)} pool entries)")
         rid = self.op.submit_report(

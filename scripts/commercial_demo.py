@@ -31,7 +31,7 @@ def main(argv=None):
                           op=op,venture='synthetic-commerce',session_id='fictional-only',default_currency='KES',
                           contact_consent=True,review=True)
         vid=op.db.execute("SELECT id FROM ventures WHERE name='synthetic-commerce'").fetchone()[0]
-        cycle=CommercialCycle(op,vid)
+        cycle=CommercialCycle(op,vid,principal_id='operator')
         cid=cycle.create_case(session_id='fictional-only',currency='KES',consent_source='FICTIONAL consent fixture',
                               agreed_at=time.time(),scopes=list(SCOPES|{'followup'}),basis='synthetic',labor_rate_per_hour='600.00',
                               operating_constraints=dict(available_minutes=60,delivery_capacity=10,qualified_leads=True,

@@ -15,7 +15,8 @@ PROTOCOL = "tenant-data-surface-v1"
 SCAN_ROOTS = ("ops", "scripts", "cockpit")
 DB_CALLS = {"execute", "executemany", "executescript"}
 GUARDS = {"require", "require_tenant_access", "require_tenant_read",
-          "tenant_readable_ventures"}
+          "tenant_readable_ventures", "_authorize_read",
+          "_authorize_write", "_scope"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
@@ -57,10 +58,28 @@ REQUIRED_GUARDED_READS = {
         "data:financial:read",
     "ops/outcome_orders.py:OutcomeOrderService.replay_order":
         "data:order:read",
+    "ops/outcome_orders.py:OutcomeOrderService.resolve_subject":
+        "data:research:read",
     "ops/software_selection.py:SoftwareSelectionService.replay":
         "data:selection:read",
     "ops/software_selection_screen.py:build_selection_screen":
         "data:selection:read",
+    "ops/evidence_guard.py:memory_snapshot": "data:research:read",
+    "ops/evidence_guard.py:report_snapshot": "data:research:read",
+    "ops/evidence_guard.py:review_context": "data:research:read",
+    "ops/kernel.py:Operator.evidence_bundle": "data:research:read",
+    "ops/kernel.py:Operator.get_artifacts": "data:research:read",
+    "ops/kernel.py:Operator.read_pool": "data:research:read",
+    "ops/memory.py:MemorySystem._owned_memory": "data:research:read",
+    "ops/memory.py:MemorySystem._visible_rows": "data:research:read",
+    "ops/memory.py:MemorySystem.due": "data:research:read",
+    "ops/research.py:ResearchEngine._owned_contract":
+        "data:research:read",
+    "ops/research.py:ResearchEngine._owned_hypothesis":
+        "data:research:read",
+    "ops/research.py:ResearchEngine.evaluate_policy":
+        "data:research:read",
+    "ops/research.py:ResearchEngine.is_stale": "data:research:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -93,6 +112,31 @@ REQUIRED_GUARDED_MUTATIONS = {
         "contact:resolve",
     "ops/tenant_contacts.py:TenantContactBook.suppress":
         "contact:suppress",
+    "ops/evidence_guard.py:bind_task_evidence": "research:write",
+    "ops/kernel.py:Operator.commit_report": "research:write",
+    "ops/kernel.py:Operator.store_artifact": "research:write",
+    "ops/kernel.py:Operator.submit_report": "research:write",
+    "ops/kernel.py:Operator.verify_report": "research:write",
+    "ops/memory.py:MemorySystem.admit": "research:write",
+    "ops/memory.py:MemorySystem.consolidate": "research:write",
+    "ops/memory.py:MemorySystem.correct": "research:correct",
+    "ops/memory.py:MemorySystem.delete": "research:delete",
+    "ops/memory.py:MemorySystem.invalidate": "research:correct",
+    "ops/memory.py:MemorySystem.link": "research:write",
+    "ops/research.py:ResearchEngine.add_hypothesis": "research:write",
+    "ops/research.py:ResearchEngine.generate_attacks": "research:write",
+    "ops/research.py:ResearchEngine.invalidate": "research:correct",
+    "ops/research.py:ResearchEngine.link_evidence": "research:write",
+    "ops/research.py:ResearchEngine.next_investigations":
+        "research:write",
+    "ops/research.py:ResearchEngine.open_contract": "research:write",
+    "ops/research.py:ResearchEngine.record_decision_outcome":
+        "research:write",
+    "ops/research.py:ResearchEngine.record_replication":
+        "research:write",
+    "ops/research.py:ResearchEngine.resolve_attack": "research:write",
+    "ops/research.py:ResearchEngine.set_boundary": "research:write",
+    "ops/research.py:ResearchEngine.synthesize": "research:export",
 }
 
 
@@ -146,8 +190,10 @@ def _function_rows(tree: ast.AST, relative: str) -> list[dict[str, Any]]:
             venture_scoped = (
                 "venture_id" in text.lower() or
                 any(isinstance(child, ast.Attribute) and
-                    child.attr == "venture_id" for child in ast.walk(node)) or
-                bool(args & {"venture_id", "venture", "vid"}))
+                    child.attr in {"venture_id", "vid"}
+                    for child in ast.walk(node)) or
+                bool(args & {"venture_id", "venture", "vid"}) or
+                has_guard_call)
             if not venture_scoped:
                 continue
             guards = sorted({_call_name(call) for call in calls
@@ -227,7 +273,8 @@ def report(root: str | Path) -> dict[str, Any]:
         row = indexed.get(surface)
         guarded = bool(row and any(
             guard in row["direct_guards"] for guard in
-            ("require_tenant_read", "tenant_readable_ventures")))
+            ("require_tenant_read", "tenant_readable_ventures",
+             "_authorize_read", "_scope")))
         required.append({"surface": surface, "action": action,
                          "present": row is not None,
                          "directly_guarded": guarded})
@@ -257,8 +304,9 @@ def report(root: str | Path) -> dict[str, Any]:
     mutations = []
     for surface, action in REQUIRED_GUARDED_MUTATIONS.items():
         row = indexed.get(surface)
-        guarded = bool(
-            row and "require_tenant_access" in row["direct_guards"])
+        guarded = bool(row and any(
+            guard in row["direct_guards"] for guard in
+            ("require_tenant_access", "_authorize_write")))
         mutations.append({"surface": surface, "action": action,
                           "present": row is not None,
                           "directly_guarded": guarded})

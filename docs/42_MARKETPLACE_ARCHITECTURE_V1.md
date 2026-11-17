@@ -304,3 +304,22 @@ store to a canonical venture without copying PII into the Kernel and wires the
 contact-facing commands. This partial result reduces exposure but does not
 change the production or commerce decision. See
 `docs/73_TENANT_DATA_SURFACE_V1.md` and `docs/74_TENANT_CONTACTS_V1.md`.
+
+## 12. Research evidence and Brain fault boundary
+
+`tenant-research-evidence-v1` now carries the acting principal through the
+marketplace's evidence dependencies: artifact/report reads and writes, frozen
+evidence snapshots, corrections, deletions, memory, research hypotheses and
+derived exports. Missing, foreign and revoked principals fail closed in the
+fresh organization-A/organization-B cases. The `aean` package also loads its
+public components lazily, so importing deterministic outcome-package,
+outcome-order and marketplace modules does not require Torch or initialize the
+experimental Brain.
+
+This verifies a local import boundary and selected application-layer tenant
+checks; it does not prove process/host fault isolation, production uptime or
+complete query isolation. The current inventory still reports 151 of 308
+candidate surfaces without a directly visible guard, and managed identity,
+RLS, backups, payment authority and independent security qualification remain
+absent. All commerce and production launch flags remain false. See
+`docs/75_TENANT_RESEARCH_EVIDENCE_V1.md`.

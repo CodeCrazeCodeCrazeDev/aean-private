@@ -106,3 +106,21 @@ operator reports. The expanded inventory pins 23 direct sensitive reads, four
 delegations and 11 actions, but still exposes 163 candidate surfaces without a
 directly visible guard. AR-006 therefore remains open; this is not complete
 tenant isolation or production IAM.
+
+## Research/evidence isolation update (2026-11-16)
+
+`tenant-research-evidence-v1` extends the local organization boundary through
+Kernel artifact/report APIs, memory and correction/deletion graphs, research
+contracts, hypotheses, attacks, policy evaluations and derived exports. Exact
+read/write/correct/delete/export policies are rechecked for the acting
+principal, and fresh two-organization cases deny missing, foreign and revoked
+principals without copying sensitive claim data into access events. Lazy
+`aean` package exports also keep the deterministic commerce paths importable
+when the experimental neural runtime is unavailable.
+
+This is a bounded D05/D07/D11/D13 integration improvement only. The expanded
+inventory now finds 308 candidate surfaces, 157 visibly guarded and 151 still
+without a directly visible guard. Managed identity, secure sessions, complete
+backup/cache/analytics isolation, production RLS, independent testing and a
+real customer outcome remain absent. AR-006 and the production/commerce gates
+therefore remain open.

@@ -48,8 +48,9 @@ ACTIONS = ("act", "investigate", "ask", "wait", "delegate", "abstain")
 
 class AgentLoop:
     def __init__(self, op, venture_id: int, sensor=None,
-                 research=None, venture=None):
+                 research=None, venture=None, principal_id=None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         self.sensor, self.research, self.venture = (sensor, research,
                                                     venture)
         op.db.executescript(LOOP_SCHEMA)
@@ -198,7 +199,8 @@ class AgentLoop:
         episodic = self.op.event_log()[-20:]
         semantic = [{"claim": r.claim, "prov": r.provenance,
                      "status": r.status}
-                    for r in self.op.read_pool(self.vid)]
+                    for r in self.op.read_pool(
+                        self.vid, principal_id=self.principal_id)]
         procedural = []
         if self.venture:
             procedural = [dict(r) for r in self.op.db.execute(

@@ -31,8 +31,9 @@ def _text(value,name):
 
 
 class ResearchSystem:
-    def __init__(self,op,venture_id):
-        self.op=op;self.vid=venture_id
+    def __init__(self,op,venture_id,principal_id=None):
+        self.op=op;self.vid=venture_id;self.principal_id=principal_id
+        self._authorize_read()
         self._isolate()
         existing=op.db.execute("SELECT 1 FROM sqlite_master WHERE name='research_workspace'").fetchone()
         if not existing:
@@ -59,14 +60,22 @@ class ResearchSystem:
         from .self_improve import SelfImproveLoop
         from .hive import Hive
         from .research import ResearchEngine
-        self.perception=PerceptionFabric(op);self.memory=MemorySystem(op,venture_id=self.vid)
+        self.perception=PerceptionFabric(op);self.memory=MemorySystem(op,venture_id=self.vid,principal_id=principal_id)
         self.hypotheses=HypothesisEngine(op);self.discovery=DiscoveryEngine(op)
         self.entrepreneur=EntrepreneurEngine(op);self.simulation=SimulationEngine(op)
         self.goals=GoalEngine(op);self.self_model=SelfModel(op)
         self.executive=ExecutiveCore(op,venture_id);self.adversary=AdversarialFabric(op)
         self.improvement=SelfImproveLoop(op,venture_id);self.hive=Hive(op,venture_id)
-        self.research=ResearchEngine(op,venture_id)
+        self.research=ResearchEngine(op,venture_id,principal_id=principal_id)
         self.name=op.db.execute('SELECT name FROM ventures WHERE id=?',(venture_id,)).fetchone()['name']
+
+    def _authorize_read(self):
+        self.op.require_tenant_read(
+            self.vid, self.principal_id, 'research')
+
+    def _authorize_write(self,action='research:write',needed=1):
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, action, needed)
 
     def _isolate(self):
         ventures=self.op.db.execute('SELECT id FROM ventures').fetchall()
@@ -74,6 +83,7 @@ class ResearchSystem:
             raise PermissionError('ResearchSystem requires exactly one matching venture in a dedicated database')
 
     def _job(self,jid,editable=False):
+        self._authorize_read()
         self._isolate()
         row=self.op.db.execute('SELECT * FROM research_jobs WHERE id=? AND venture_id=?',(jid,self.vid)).fetchone()
         if row is None:raise PermissionError('unknown or foreign research job')
@@ -93,6 +103,7 @@ class ResearchSystem:
         self.hive.complete_task(tid,json.dumps(result),cost=0.)
 
     def open(self,question,decision,*,metric,unknowns,falsifiers,max_cycles=2,max_requests=20,max_seconds=120.):
+        self._authorize_write()
         self._isolate()
         for value,name in ((question,'question'),(decision,'decision'),(metric,'metric')):_text(value,name)
         for values,name in ((unknowns,'unknowns'),(falsifiers,'falsifiers')):
@@ -122,6 +133,7 @@ class ResearchSystem:
         return jid
 
     def propose(self,jid,claim,*,mechanism,predictions,falsifiers,alternatives,hclass='mechanistic'):
+        self._authorize_write()
         job=self._job(jid,True)
         for v,n in ((claim,'claim'),(mechanism,'mechanism')):_text(v,n)
         for seq in (predictions,falsifiers,alternatives):
@@ -136,6 +148,7 @@ class ResearchSystem:
         return hid
 
     def acquire(self,jid,*,queries=None,urls=(),providers=('github','arxiv','huggingface'),policy=None,client=None):
+        self._authorize_write()
         job=self._job(jid,True);s=job['spec']
         runs=self.op.db.execute('SELECT * FROM web_runs WHERE contract_id=?',(job['contract_id'],)).fetchall() if self.op.db.execute("SELECT 1 FROM sqlite_master WHERE name='web_runs'").fetchone() else []
         requests=sum(r['requests_used'] for r in runs)
@@ -145,7 +158,7 @@ class ResearchSystem:
         chosen=policy or WebPolicy(max_requests=s['max_requests']-requests,max_seconds=max(.1,s['max_seconds']-seconds))
         if chosen.max_requests>s['max_requests']-requests or chosen.max_seconds>s['max_seconds']-seconds:
             raise PermissionError('acquisition policy exceeds the remaining job limits')
-        self.op.require(self.vid,'tool:public_web',1,'research-system')
+        self.op.require(self.vid,'tool:public_web',1,self.principal_id)
         with self.op.db:self.op.db.execute("UPDATE research_jobs SET status='researching' WHERE id=?",(jid,))
         self._event(jid,'acquisition_started',dict(requests_remaining=s['max_requests']-requests))
         try:
@@ -186,6 +199,7 @@ class ResearchSystem:
         return dict(accepted=count,basis='retrieval integrity only')
 
     def link_report(self,jid,hid,report_id,direction):
+        self._authorize_write()
         job=self._job(jid,True)
         link=self.op.db.execute("SELECT detail FROM research_component_links WHERE job_id=? AND kind='hypothesis' AND ref_id=?",(jid,hid)).fetchone()
         report=self.op.db.execute('SELECT venture_id,task_id FROM reports WHERE id=?',(report_id,)).fetchone()
@@ -196,6 +210,7 @@ class ResearchSystem:
         self._event(jid,'evidence_linked',dict(hypothesis=hid,report=report_id,direction=direction,note='Draft links do not update belief or establish support.'))
 
     def audit(self,jid):
+        self._authorize_write()
         job=self._job(jid,True)
         findings=self.adversary.sweep()
         critique=self.executive.adversarial_review(dict(assumptions=job['spec']['unknowns'],predictions=job['spec']['falsifiers'],cost=0,budget=0))
@@ -204,6 +219,7 @@ class ResearchSystem:
         return dict(findings=findings,critique=critique,independent_review=False,scope='Deterministic local checks; independent review remains required')
 
     def simulate(self,jid,*,seed=7,runs=2,horizon=4):
+        self._authorize_write()
         job=self._job(jid,True)
         if any(isinstance(x,bool) or not isinstance(x,int) for x in (seed,runs,horizon)) or not 1<=runs<=4 or not 1<=horizon<=12:raise ValueError('simulation bounds: integer seed, runs 1..4, horizon 1..12')
         from eval.baselines import rules_policy
@@ -214,6 +230,7 @@ class ResearchSystem:
         return payload
 
     def assess_business(self,jid,*,session_id=None,economics=None):
+        self._authorize_write()
         self._job(jid,True)
         result=self.entrepreneur.assess_business(self.name,session_id=session_id,economics=economics)
         result['allocation']=self.entrepreneur.allocate([],0)
@@ -221,11 +238,13 @@ class ResearchSystem:
         return result
 
     def solution(self,jid,solution):
+        self._authorize_write()
         job=self._job(jid,True);sid=self.entrepreneur.propose_solution(job['spec']['question'],_text(solution,'solution'))
         self._link(jid,'solution',sid);self._event(jid,'solution_proposed',{'solution_id':sid,'status':'proposed'})
         return sid
 
     def kill_or_pivot(self,jid,sid,*,reason,new_solution=None):
+        self._authorize_write()
         job=self._job(jid,True);_text(reason,'reason')
         if not self.op.db.execute("SELECT 1 FROM research_component_links WHERE job_id=? AND kind='solution' AND ref_id=?",(jid,sid)).fetchone():raise PermissionError('solution is outside this job')
         if new_solution is not None:_text(new_solution,'new solution')
@@ -236,6 +255,7 @@ class ResearchSystem:
         return result
 
     def prepare_improvement(self,jid,*,capability,baseline,target,mechanism,falsifier):
+        self._authorize_write()
         job=self._job(jid,True)
         for v,n in ((capability,'capability'),(mechanism,'mechanism'),(falsifier,'falsifier')):_text(v,n)
         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<=v<=1 for v in (baseline,target)) or target<=baseline:raise ValueError('require 0 <= baseline < target <= 1')
@@ -249,6 +269,7 @@ class ResearchSystem:
         return result
 
     def brief(self,jid):
+        self._authorize_write('research:correct',1)
         job=self._job(jid);sources=[]
         for link in self.op.db.execute("SELECT * FROM research_component_links WHERE job_id=? AND kind='source_memory'",(jid,)):
             row=self.op.db.execute('SELECT s.*,r.status report_status FROM web_sources s LEFT JOIN reports r ON r.id=s.report_id WHERE s.id=?',(link['ref_id'],)).fetchone()
@@ -267,6 +288,7 @@ class ResearchSystem:
                 'Synthetic simulation cannot satisfy customer pain or measured economics gates.','Legacy standalone modules require this isolated workspace for safe composition.'])
 
     def close(self,jid,reason):
+        self._authorize_write()
         job=self._job(jid,True);_text(reason,'reason')
         with self.op.db:
             self.op.db.execute("UPDATE research_jobs SET status='closed' WHERE id=?",(jid,))
@@ -274,6 +296,7 @@ class ResearchSystem:
         self._event(jid,'closed',{'reason':reason})
 
     def reopen(self,jid,reason):
+        self._authorize_write()
         job=self._job(jid);_text(reason,'reason')
         if job['status']!='closed':raise ValueError('only a closed job can be reopened')
         with self.op.db:

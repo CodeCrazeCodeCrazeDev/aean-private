@@ -21,7 +21,7 @@ def main():
     op=Operator(str(db))
     try:
         vid=op.create_venture('FICTIONAL evidence-chain demo')
-        memory=MemorySystem(op,vid);goals=GoalEngine(op);research=ResearchEngine(op,vid);selfmodel=SelfModel(op)
+        memory=MemorySystem(op,vid,principal_id='operator');goals=GoalEngine(op);research=ResearchEngine(op,vid,principal_id='operator');selfmodel=SelfModel(op)
         op.register_agent('FICTIONAL-reviewer','verifier')
         cid=research.open_contract('FICTIONAL: is manual review feasible?','Review one local synthetic record')
         hid=research.add_hypothesis(cid,'FICTIONAL reported capacity permits one local test')

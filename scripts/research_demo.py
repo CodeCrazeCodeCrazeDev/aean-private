@@ -33,7 +33,7 @@ def main():
         op.register_agent(aid, role)
     op.grant(vid, "tool:file_read", 1, "operator")
     v = Venture(op, vid)
-    re = ResearchEngine(op, vid)
+    re = ResearchEngine(op, vid, principal_id="operator")
     sensor = Sensor(op, vid, WATCH)
 
     # 1. SENSE — drop the venture evidence file in the watch dir
@@ -101,7 +101,7 @@ def main():
     print(f"[verify] {len(res['verified'])} verified, "
           f"{len(res['rejected'])} rejected")
     for rid in res["verified"]:
-        op.commit_report(rid)
+        op.commit_report(rid, by="verifier-1")
 
     # 6. LINK — claim->hypothesis with direction
     rids = list(reports.values())

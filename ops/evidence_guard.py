@@ -9,12 +9,13 @@ import math
 import time
 
 
-def review_context(op, row):
+def review_context(op, row, *, principal_id=None):
     """Fingerprint the locally stored source versions and report metadata.
 
     This establishes what was reviewed, not that the source is authentic.
     No raw excerpts are duplicated into the verification log.
     """
+    op.require_tenant_read(row['venture_id'], principal_id, 'research')
     artifacts = []
     for aid in json.loads(row['evidence']):
         artifact = op.db.execute('SELECT * FROM artifacts WHERE id=? AND venture_id=?',
@@ -28,7 +29,9 @@ def review_context(op, row):
     return digest, artifacts
 
 
-def report_snapshot(op, report_id, venture_id, *, empirical_only=True):
+def report_snapshot(op, report_id, venture_id, *, empirical_only=True,
+                    principal_id=None):
+    op.require_tenant_read(venture_id, principal_id, 'research')
     row = op.db.execute('SELECT * FROM reports WHERE id=? AND venture_id=?',
                         (report_id, venture_id)).fetchone()
     if not row or row['status'] not in ('verified', 'committed'):
@@ -47,20 +50,23 @@ def report_snapshot(op, report_id, venture_id, *, empirical_only=True):
     if (not review or review['outcome'] != 'supported' or review['report_hash'] != row['content_hash']
             or review['verifier_id'] == row['agent_id'] or op.agent_role(review['verifier_id']) is None):
         raise PermissionError('current independent supported review required')
-    context_hash, artifacts = review_context(op, row)
+    context_hash, artifacts = review_context(
+        op, row, principal_id=principal_id)
     if review['context_hash'] != context_hash:
         raise PermissionError('source version or report metadata changed; a fresh review is required')
     return dict(id=report_id, content_hash=row['content_hash'], provenance=row['provenance'],
                 known_at=row['known_at'], artifact_ids=[a['id'] for a in artifacts], context_hash=context_hash)
 
 
-def memory_snapshot(op, venture_id, ids):
+def memory_snapshot(op, venture_id, ids, *, principal_id=None):
     """Freeze the full premise graph, excluding access counters and duplicate text."""
+    op.require_tenant_read(venture_id, principal_id, 'research')
     if not ids:
         return []
     from .memory import MemorySystem
     memory = object.__new__(MemorySystem)
     memory.op, memory.vid = op, venture_id
+    memory.principal_id = principal_id
     keys = ('id', 'venture_id', 'mclass', 'content', 'epistemic', 'confidence',
             'source', 'provenance', 'valid_from', 'valid_until', 'access_class')
     snapshots = []
@@ -75,24 +81,32 @@ def memory_snapshot(op, venture_id, ids):
     return snapshots
 
 
-def require_task_evidence(op, venture_id, binding):
+def require_task_evidence(op, venture_id, binding, *, principal_id=None):
+    op.require_tenant_read(venture_id, principal_id, 'research')
     expiry = binding.get('expires_at')
     if isinstance(expiry, bool) or not isinstance(expiry, (int,float)) or not math.isfinite(expiry) or expiry <= time.time():
         raise PermissionError('task evidence expired; refresh and review a new task')
     if binding.get('venture_id') != venture_id:
         raise PermissionError('evidence binding belongs to another venture')
-    if binding.get('memory_snapshot') != memory_snapshot(op, venture_id, binding['memory_ids']):
+    if binding.get('memory_snapshot') != memory_snapshot(
+            op, venture_id, binding['memory_ids'],
+            principal_id=principal_id):
         raise PermissionError('memory evidence or dependencies changed; review a new task')
     for frozen in binding['reports']:
         known = frozen.get('known_at')
         if isinstance(known,bool) or not isinstance(known,(int,float)) or not math.isfinite(known) or known > time.time():
             raise PermissionError('execution evidence requires an explicit nonfuture known-at time')
-        if report_snapshot(op, frozen['id'], venture_id) != frozen:
+        if report_snapshot(
+                op, frozen['id'], venture_id,
+                principal_id=principal_id) != frozen:
             raise PermissionError('task evidence changed; reevaluate before execution')
 
 
-def bind_task_evidence(op, task_id, venture_id, *, memory_ids=(), report_ids=(), expires_at):
+def bind_task_evidence(op, task_id, venture_id, *, memory_ids=(),
+                       report_ids=(), expires_at, principal_id=None):
     """Freeze dependencies without granting authority. Existing tasks are not migrated."""
+    op.require_tenant_access(
+        venture_id, principal_id, 'research:write', 1)
     for ids in (memory_ids, report_ids):
         if not isinstance(ids, (list,tuple)) or any(type(i) is not int or i <= 0 for i in ids):
             raise ValueError('evidence references must be positive integer IDs')
@@ -101,9 +115,15 @@ def bind_task_evidence(op, task_id, venture_id, *, memory_ids=(), report_ids=(),
     with op._tx('task_evidence_bound','task',task_id):
         op.db.execute('BEGIN IMMEDIATE')
         binding = dict(venture_id=venture_id, memory_ids=sorted(set(memory_ids)),
-                       memory_snapshot=memory_snapshot(op, venture_id, memory_ids),
-                       reports=[report_snapshot(op, i, venture_id) for i in sorted(set(report_ids))], expires_at=expires_at)
-        require_task_evidence(op, venture_id, binding)
+                       memory_snapshot=memory_snapshot(
+                           op, venture_id, memory_ids,
+                           principal_id=principal_id),
+                       reports=[report_snapshot(
+                           op, i, venture_id, principal_id=principal_id)
+                           for i in sorted(set(report_ids))],
+                       expires_at=expires_at)
+        require_task_evidence(
+            op, venture_id, binding, principal_id=principal_id)
         task = op.db.execute('SELECT * FROM tasks WHERE id=? AND venture_id=?', (task_id,venture_id)).fetchone()
         if not task or task['status'] not in ('queued','pending','running','claimed'):
             raise PermissionError('owned live task required')

@@ -211,13 +211,17 @@ class OutcomeOrderService:
             raise PermissionDenied("claim requires a committed kernel report")
         from .evidence_guard import report_snapshot
         try:
-            report_snapshot(self.op, claim["report_id"], venture_id)
+            report_snapshot(
+                self.op, claim["report_id"], venture_id,
+                principal_id=actor)
         except PermissionError as exc:
             raise PermissionDenied("claim report is no longer independently valid") from exc
         if report["provenance"] != claim["provenance"]:
             raise ValueError("claim provenance differs from committed report")
         artifact_ids = json.loads(report["evidence"] or "[]")
-        source_rows = self.op.get_artifacts(artifact_ids)
+        source_rows = self.op.get_artifacts(
+            artifact_ids, venture_id=venture_id,
+            principal_id=actor)
         if not any(row["venture_id"] == venture_id and
                    row["source_id"] == claim["source_id"] for row in source_rows):
             raise PermissionDenied("claim source is absent from the verified report")
@@ -310,7 +314,10 @@ class OutcomeOrderService:
                 "replayed": False}
 
     def resolve_subject(self, venture_id: int, subject: str,
-                        *, as_of: float | None = None) -> dict:
+                        *, as_of: float | None = None,
+                        principal_id: str | None = None) -> dict:
+        self.op.require_tenant_read(
+            venture_id, principal_id, "research")
         now = time.time() if as_of is None else as_of
         rows = self.op.db.execute(
             "SELECT * FROM outcome_claims WHERE venture_id=? AND subject=? "
@@ -326,7 +333,9 @@ class OutcomeOrderService:
         stale_report_ids = []
         for row in rows:
             try:
-                snapshot = report_snapshot(self.op, row["report_id"], venture_id)
+                snapshot = report_snapshot(
+                    self.op, row["report_id"], venture_id,
+                    principal_id=principal_id)
             except PermissionError:
                 stale_report_ids.append(row["report_id"])
                 continue
@@ -362,8 +371,10 @@ class OutcomeOrderService:
             raise PermissionDenied("listed package version is missing or foreign")
         return row, json.loads(row["contract_json"])
 
-    def _resolve_required(self, venture_id: int, package: Mapping[str, Any]) -> dict:
-        results = [self.resolve_subject(venture_id, subject)
+    def _resolve_required(self, venture_id: int, package: Mapping[str, Any],
+                          *, principal_id: str | None = None) -> dict:
+        results = [self.resolve_subject(
+            venture_id, subject, principal_id=principal_id)
                    for subject in package["required_evidence_subjects"]]
         bad = [r for r in results if r["status"] != "supported"]
         if bad:
@@ -413,7 +424,8 @@ class OutcomeOrderService:
                 raise ValueError("order idempotency key reused for different contract")
             return {"order_id": existing["order_id"], "status": existing["status"],
                     "replayed": True}
-        evidence = self._resolve_required(venture_id, package)
+        evidence = self._resolve_required(
+            venture_id, package, principal_id=actor)
         order_id = "ord-" + uuid.uuid4().hex[:16]
         now = time.time()
         try:
@@ -462,8 +474,10 @@ class OutcomeOrderService:
                 "INSERT INTO outcome_order_dependencies VALUES(?,?,?,?,?)",
                 (order_id, kind, claim_id, self._claim_snapshot_hash(claim_id), time.time()))
 
-    def _current_evidence(self, order, package) -> dict:
-        current = self._resolve_required(order["venture_id"], package)
+    def _current_evidence(self, order, package,
+                          *, principal_id: str | None = None) -> dict:
+        current = self._resolve_required(
+            order["venture_id"], package, principal_id=principal_id)
         return current
 
     def authorize_order(self, order_id: str, venture_id: int, *,
@@ -479,7 +493,8 @@ class OutcomeOrderService:
             raise ValueError("correction reauthorization requires review notes")
         _, package = self._package(venture_id, order["package_id"],
                                    order["package_version"])
-        evidence = self._current_evidence(order, package)
+        evidence = self._current_evidence(
+            order, package, principal_id=actor)
         now = time.time()
         with self.op._tx("outcome_order_authorized", "outcome_order", None, actor,
                          order_id=order_id, evidence_snapshot_hash=evidence["hash"]):
@@ -522,7 +537,8 @@ class OutcomeOrderService:
             raise PermissionDenied("customer consent is expired")
         _, package = self._package(venture_id, order["package_id"],
                                    order["package_version"])
-        evidence = self._current_evidence(order, package)
+        evidence = self._current_evidence(
+            order, package, principal_id=actor)
         if evidence["hash"] != order["evidence_snapshot_hash"]:
             raise PermissionDenied("order evidence changed after authorization")
         now = time.time()

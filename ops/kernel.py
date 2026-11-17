@@ -279,6 +279,8 @@ class Operator:
                        agent_id: str | None = None) -> int:
         """Store the underlying material a report cites. The verifier
         reaches THIS, not the claim text."""
+        self.require_tenant_access(
+            venture_id, agent_id, "research:write", 1)
         ch = self._hash(content) if content is not None else None
         with self._tx("artifact_stored", "artifact", None, agent_id,
                       source_id=source_id):
@@ -291,13 +293,27 @@ class Operator:
             aid = cur.lastrowid
         return aid
 
-    def get_artifacts(self, artifact_ids: list[int]) -> list[dict]:
+    def get_artifacts(self, artifact_ids: list[int], *,
+                      venture_id: int | None = None,
+                      principal_id: str | None = None) -> list[dict]:
         if not artifact_ids:
             return []
+        tenant_layer = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name='tenant_venture_ownership'").fetchone()
+        if tenant_layer and venture_id is None:
+            raise PermissionDenied(
+                "tenant artifact reads require an explicit venture")
+        if venture_id is not None:
+            self.require_tenant_read(
+                venture_id, principal_id, "research")
         marks = ",".join("?" * len(artifact_ids))
-        return [dict(r) for r in self.db.execute(
-            f"SELECT * FROM artifacts WHERE id IN ({marks})",
-            artifact_ids)]
+        query = f"SELECT * FROM artifacts WHERE id IN ({marks})"
+        args = list(artifact_ids)
+        if venture_id is not None:
+            query += " AND venture_id=?"
+            args.append(venture_id)
+        return [dict(r) for r in self.db.execute(query, args)]
 
     # ---------- ventures & tasks ----------
 
@@ -413,7 +429,7 @@ class Operator:
         for r in self.db.execute(
                 "SELECT id FROM reports WHERE task_id=? AND "
                 "status='verified'", (task_id,)).fetchall():
-            self.commit_report(r["id"], by="finalize_partial")
+            self.commit_report(r["id"], by=agent_id)
             committed.append(r["id"])
         with self._tx("task_partial", "task", task_id, agent_id,
                       committed=committed):
@@ -479,6 +495,8 @@ class Operator:
                       known_at: float | None = None,
                       task_id: int | None = None,
                       opportunity_id: int | None = None) -> int:
+        self.require_tenant_access(
+            venture_id, agent_id, "research:write", 1)
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
         with self._tx("report_submitted", "report", None, agent_id,
@@ -518,6 +536,8 @@ class Operator:
             "WHERE id=?", (report_id,)).fetchone()
         if r is None:
             raise VerificationError('unknown report')
+        self.require_tenant_access(
+            r["venture_id"], verifier_id, "research:write", 1)
         if self.agent_role(verifier_id) is None:
             self._log_only("unregistered_verifier_denied", "report",
                            report_id, verifier_id)
@@ -543,7 +563,8 @@ class Operator:
                 raise VerificationError('author cannot verify their own empirical report')
             from .evidence_guard import review_context
             # Revocation must remain possible even after a source was deleted.
-            context_hash = review_context(self, r)[0] if ok else None
+            context_hash = review_context(
+                self, r, principal_id=verifier_id)[0] if ok else None
             self.db.execute(
                 "INSERT INTO verifications(report_id,verifier_id,outcome,"
                 "report_hash,notes,created_at,context_hash) VALUES(?,?,?,?,?,?,?)",
@@ -560,8 +581,12 @@ class Operator:
         be verified first; other provenance classes commit directly —
         the provenance tag itself is the warning label."""
         r = self.db.execute(
-            "SELECT status,provenance FROM reports WHERE id=?",
+            "SELECT venture_id,status,provenance FROM reports WHERE id=?",
             (report_id,)).fetchone()
+        if r is None:
+            raise VerificationError('unknown report')
+        self.require_tenant_access(
+            r["venture_id"], by, "research:write", 1)
         if r["provenance"] in NEEDS_VERIFIER and r["status"] != "verified":
             raise VerificationError(
                 f"report {report_id} ({r['provenance']}) is "
@@ -570,7 +595,8 @@ class Operator:
             from .evidence_guard import report_snapshot
             owner = self.db.execute('SELECT venture_id FROM reports WHERE id=?', (report_id,)).fetchone()[0]
             try:
-                report_snapshot(self, report_id, owner)
+                report_snapshot(
+                    self, report_id, owner, principal_id=by)
             except PermissionError as exc:
                 raise VerificationError(str(exc)) from exc
         with self._tx("report_committed", "report", report_id, by):
@@ -580,11 +606,23 @@ class Operator:
 
     def read_pool(self, venture_id: int | None = None,
                   status: str | None = None,
-                  provenance: str | None = None) -> list[Report]:
+                  provenance: str | None = None,
+                  principal_id: str | None = None) -> list[Report]:
         """The pool the orchestrator reads — never raw agent context."""
         q, args = ("SELECT * FROM reports WHERE 1=1", [])
         if venture_id is not None:
+            self.require_tenant_read(
+                venture_id, principal_id, "research")
             q += " AND venture_id=?"; args.append(venture_id)
+        else:
+            readable = self.tenant_readable_ventures(
+                principal_id, "research")
+            if readable is not None:
+                if not readable:
+                    return []
+                marks = ",".join("?" for _ in readable)
+                q += f" AND venture_id IN ({marks})"
+                args.extend(readable)
         if status:
             q += " AND status=?"; args.append(status)
         if provenance:
@@ -594,10 +632,12 @@ class Operator:
                        r["confidence"], r["status"])
                 for r in self.db.execute(q, args)]
 
-    def evidence_bundle(self, venture_id: int) -> list[dict]:
+    def evidence_bundle(self, venture_id: int,
+                        principal_id: str | None = None) -> list[dict]:
         """Structured input for synthesis: every verified/committed
         report WITH its provenance, artifact refs, and the verification
         outcome it received. Never reduces evidence to bare strings."""
+        self.require_tenant_read(venture_id, principal_id, 'research')
         rows = self.db.execute(
             "SELECT r.*, v.outcome FROM reports r LEFT JOIN "
             "verifications v ON v.id=(SELECT MAX(v2.id) FROM verifications v2 WHERE v2.report_id=r.id AND v2.report_hash=r.content_hash) WHERE r.venture_id=? "
@@ -608,7 +648,9 @@ class Operator:
         for r in rows:
             if r['provenance'] in NEEDS_VERIFIER:
                 try:
-                    report_snapshot(self, r['id'], venture_id)
+                    report_snapshot(
+                        self, r['id'], venture_id,
+                        principal_id=principal_id)
                 except PermissionError:
                     continue
             result.append({"report_id": r['id'], "claim": r["claim"], "provenance": r["provenance"],
@@ -738,7 +780,9 @@ class Operator:
             payload = json.loads(task['payload'] or '{}')
             if 'evidence_binding' in payload:
                 from .evidence_guard import require_task_evidence
-                require_task_evidence(self, venture_id, payload['evidence_binding'])
+                require_task_evidence(
+                    self, venture_id, payload['evidence_binding'],
+                    principal_id=agent_id)
             if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='constraints'").fetchone():
                 from .executive import ExecutiveCore
                 executive = object.__new__(ExecutiveCore)
@@ -753,7 +797,10 @@ class Operator:
             if payload.get('memory_ids'):
                 from .memory import MemorySystem
                 # Initialization is forbidden here because executescript commits the reservation.
-                memory = object.__new__(MemorySystem); memory.op = self; memory.vid = venture_id
+                memory = object.__new__(MemorySystem)
+                memory.op = self
+                memory.vid = venture_id
+                memory.principal_id = agent_id
                 memory.require_current(payload['memory_ids'])
             if 'field_trial_id' in payload:
                 self.authorize_manual_trial(payload['field_trial_id'], venture_id)

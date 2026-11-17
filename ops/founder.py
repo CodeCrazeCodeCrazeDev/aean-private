@@ -52,7 +52,7 @@ class FounderLoop:
         out["verified"], out["rejected"] = (swept["verified"],
                                             swept["rejected"])
         for rid in out["verified"]:
-            self.op.commit_report(rid)
+            self.op.commit_report(rid, by=self.verifier.agent_id)
             out["committed"].append(rid)
 
         if out["committed"]:

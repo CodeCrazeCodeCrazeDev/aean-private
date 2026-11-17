@@ -297,3 +297,23 @@ instance venture identifiers, finds 245 candidate surfaces and 163 without a
 directly visible guard. Because the scanner over-approximates and does not prove
 control-flow dominance—and because the remaining count is nonzero—the
 production isolation decision remains false.
+
+## 13. Research/evidence tenant enforcement
+
+The research/evidence migration adds exact tenant policies for research read,
+write, correction, deletion and export. Kernel artifacts, reports, evidence
+bundles and snapshots; memory and dependency invalidation; and research
+contracts, hypotheses, attacks, policy outcomes and synthesis now reauthorize
+the acting principal. Fresh synthetic cases reject missing, foreign and
+revoked principals, prevent cross-venture correction/deletion and report
+linking, and retain only metadata in access events. Report verification and
+commit paths use the real reviewer/agent identity rather than a synthetic
+global actor.
+
+This reduces SGC-01 and SGC-07 exposure but closes neither finding. The static
+inventory reports 151 of 308 candidate surfaces without a directly visible
+guard; backup copies, cached exports, analytics and lifecycle projections are
+not completely qualified. Managed authentication, sessions/recovery,
+production RLS/object authorization, secret management and independent tenant
+testing remain absent. `multi_tenant_isolation_qualified` therefore remains
+false. See `docs/75_TENANT_RESEARCH_EVIDENCE_V1.md`.
