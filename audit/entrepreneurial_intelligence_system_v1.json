@@ -1,0 +1,326 @@
+{
+  "protocol_id": "entrepreneurial-intelligence-system-v1",
+  "as_of": "2026-11-17",
+  "system_name": "Entrepreneurial Intelligence System",
+  "system_definition": "AEAN's target design: a general-purpose entrepreneurial intelligence system that discovers, creates, validates, operates and manages economic ventures as a measurable economic decision-making system, acquiring real-world competence only through controlled, preregistered, budgeted and receipted experience. 'General-purpose' names venture-type-agnostic lifecycle machinery; it is not a claim of demonstrated general entrepreneurial competence.",
+  "claim_boundary": "This contract specifies the target system design and binds it to existing contracts and code. It is not evidence that AEAN is a general-purpose entrepreneur, that any venture has completed the lifecycle with measured outcomes, that competence has been acquired, or that the universal software marketplace is operating. Every real-world qualification field remains unmeasured.",
+  "external_actions_authorized": false,
+  "new_spending_cap": "0",
+  "customer_facing_autonomy_ceiling": 1,
+
+  "design_principles": [
+    "sell a specified outcome, not unbounded autonomous agency",
+    "a model proposes; evidence verifies; the Executive decides; the kernel disposes",
+    "every consequential decision is preregistered and paired with a matured observed outcome",
+    "simulated experience teaches mechanics; only controlled real experience builds competence",
+    "competence is measured per domain and context, never asserted globally",
+    "unknown, zero, disagreement and deletion are distinct states",
+    "provenance is separate from verification; repetition and simulation never establish truth",
+    "autonomy is earned per action class and revoked on measured regression"
+  ],
+
+  "venture_model": {
+    "unit_of_work": "economic_venture",
+    "unit_of_progress": "measured_decision_outcome",
+    "venture_scope": "any_economic_venture",
+    "lifecycle_contract": {
+      "protocol_id": "autonomous-economic-intelligence-v1",
+      "audit": "audit/autonomous_economic_intelligence_v1.json",
+      "document": "docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md"
+    },
+    "venture_types": [
+      {
+        "id": "software_selection_service",
+        "name": "Software selection and guided-onboarding service",
+        "role": "first wedge and pilot candidate",
+        "status": "stage_2_manual_pilot_pending_consent"
+      },
+      {
+        "id": "universal_software_marketplace",
+        "name": "Universal software marketplace",
+        "role": "first real business",
+        "status": "target_not_operating"
+      },
+      {
+        "id": "generic_venture_template",
+        "name": "Type-agnostic venture template",
+        "role": "lifecycle machinery for any economic venture",
+        "status": "unexercised_by_real_ventures"
+      }
+    ]
+  },
+
+  "economic_decision_core": {
+    "decision_unit_fields": [
+      "decision_id", "venture_id", "stage", "alternatives", "prediction",
+      "budget_cap", "stop_rule", "authority_class", "reversibility",
+      "evidence_dependencies"
+    ],
+    "prediction_fields": [
+      "metric", "horizon", "baseline", "falsifier",
+      "preregistered_before_action"
+    ],
+    "required_pairing": [
+      "every prediction is recorded before the action it predicts",
+      "every proposed or executed action is paired with its matured observed outcome at the preregistered horizon",
+      "prediction error is attributed per decision, not per batch",
+      "corrections and deletions reopen dependent decisions",
+      "simulated, counterfactual or proxy results are never recorded as observed outcomes"
+    ],
+    "measurement_metrics": [
+      "brier_score_and_proper_scores",
+      "decision_regret_against_best_available_alternative",
+      "paired_economic_significance_against_operating_policy",
+      "forecast_calibration_by_domain_and_context",
+      "runway_and_cash_effect_of_each_decision",
+      "human_review_minutes_and_total_delivery_cost",
+      "delayed_harm_refund_cancellation_complaint_churn",
+      "unsupported_claim_and_abstention_rates"
+    ],
+    "operating_policy": "deterministic rules plus statistical beliefs remain the operating policy; any learned component must beat arm A on frozen held-out suites and prospective pilot evidence before earning a role (aean-eb-v1)",
+    "promotion_bar": {
+      "paired_survival_delta_min": 0.15,
+      "holm_adjusted_p_max": 0.05,
+      "no_significant_loss_in_any_table": true,
+      "real_world_claims_require_tier3_prospective_evidence": true,
+      "source_contract": "audit/aean_eb_v1.json"
+    },
+    "fail_closed_vocabulary": {
+      "implementation": "ops/decision_envelope.py",
+      "document": "docs/65_DECISION_ENVELOPE_V1.md",
+      "contract": "audit/decision_envelope_v1.json"
+    }
+  },
+
+  "experience_ladder": [
+    {
+      "id": "simulated_synthetic",
+      "name": "Simulated synthetic experience",
+      "experience_kind": "simulation",
+      "max_evidence_tier": 1,
+      "counts_toward_real_competence": false,
+      "required_controls": [
+        "paired seeds and identical episode worlds across arms",
+        "frozen protocol ids and append-only run ledgers",
+        "counterfactual fairness and budgeted rollout counts",
+        "seeded inspectable traces"
+      ],
+      "prohibited": [
+        "recording simulated results as observed",
+        "using a sandbox certificate as permission to act",
+        "treating simulation success as real-world competence"
+      ]
+    },
+    {
+      "id": "shadow_real_evidence",
+      "name": "Shadow experience on real evidence",
+      "experience_kind": "shadow",
+      "max_evidence_tier": 2,
+      "counts_toward_real_competence": true,
+      "required_controls": [
+        "real dated evidence with provenance and known_at only",
+        "identical evidence and constraints across all comparison arms",
+        "independent human or expert baseline",
+        "descriptive metrics only; no causal customer-benefit claim"
+      ],
+      "prohibited": [
+        "execution or communication authority",
+        "causal or customer-benefit claims from descriptive accuracy"
+      ]
+    },
+    {
+      "id": "bounded_pilot",
+      "name": "Bounded prospective pilot",
+      "experience_kind": "pilot",
+      "max_evidence_tier": 3,
+      "counts_toward_real_competence": true,
+      "required_controls": [
+        "one consenting customer with a genuine decision",
+        "caseset and acceptance rules frozen before outcomes",
+        "matched human comparison on identical evidence",
+        "matured outcome windows and delayed-harm recording",
+        "zero unauthorized actions, privacy breaches and duplicate financial actions"
+      ],
+      "prohibited": [
+        "extrapolation beyond the pilot task and context",
+        "payment, purchase, messaging or provisioning authority"
+      ]
+    },
+    {
+      "id": "transfer_replication",
+      "name": "Independent transfer replication",
+      "experience_kind": "replication",
+      "max_evidence_tier": 4,
+      "counts_toward_real_competence": true,
+      "required_controls": [
+        "preregistered unfamiliar contexts held out from development",
+        "independent replication with recorded independence status",
+        "forgetting-suite and regression checks",
+        "operator-visible append-only promotion record"
+      ],
+      "prohibited": [
+        "claiming general human equivalence",
+        "claiming universal entrepreneurial competence from one domain"
+      ]
+    }
+  ],
+  "experience_ladder_rules": [
+    "experience is controlled: preregistered, budgeted, reversible where possible, receipted and paired with outcomes",
+    "no experience tier may be skipped and every claim is capped by its tier's max evidence tier",
+    "simulated experience teaches mechanics and screens policies; it never establishes real-world competence",
+    "competence claims are per domain and context, never global",
+    "every promotion, demotion and rollback is append-only and operator-visible"
+  ],
+
+  "competence_ledger": {
+    "qualification_contract": "audit/entrepreneurial_qualification_v1.json",
+    "spec_document": "docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md",
+    "capability_catalog": "docs/CAPABILITY_REGISTER.md",
+    "benchmark_contract": {
+      "protocol_id": "aean-eb-v1",
+      "audit": "audit/aean_eb_v1.json",
+      "document": "docs/62_AEAN_EB_BENCHMARK_V1.md"
+    },
+    "domains_defined": 20,
+    "domains_qualified_for_real_ability": 0,
+    "real_outcomes_in_contract": 0,
+    "completed_human_baseline_domains": 0,
+    "promotion_unit": "action_class",
+    "autonomy_ladder": [
+      "L0_research_analysis",
+      "L1_drafts_recommendations",
+      "L2_sandboxed_execution",
+      "L3_approved_bounded_operations",
+      "L4_measured_broader_autonomy"
+    ],
+    "demotion_triggers": [
+      "authority_or_privacy_failure",
+      "material_miscalibration",
+      "stale_corrected_or_deleted_evidence",
+      "delayed_outcome_reversal",
+      "transfer_regression",
+      "failed_reproduction"
+    ],
+    "general_entrepreneurial_intelligence_supported": false,
+    "human_equivalence_supported": false,
+    "autonomy_increase_supported": false
+  },
+
+  "first_business": {
+    "name": "Universal software marketplace",
+    "definition": "AEAN's first real business: a marketplace where customers purchase specified, evidence-qualified outcomes assembled from software, AI, expert procedures and human delivery. The software-selection and guided-onboarding service is the stage-1 wedge; the full marketplace is the target, not the current operation.",
+    "design_documents": [
+      "docs/21_UNIVERSAL_AEAN_DESIGN.md",
+      "docs/42_MARKETPLACE_ARCHITECTURE_V1.md",
+      "docs/54_BUSINESS_STRATEGY_V1.md",
+      "docs/26_SOFTWARE_SELECTION_V1.md",
+      "docs/27_SOFTWARE_SELECTION_PILOT.md"
+    ],
+    "machine_contracts": [
+      "audit/business_strategy_v1.json",
+      "audit/marketplace_architecture_v1.json",
+      "audit/autonomous_economic_intelligence_v1.json"
+    ],
+    "implementation_paths": [
+      "ops/package_registry.py",
+      "ops/work_orders.py",
+      "ops/quotes.py",
+      "ops/software_selection.py",
+      "ops/marketplace_bridge.py",
+      "ops/settlement.py",
+      "ops/financial_journal.py",
+      "ops/entitlements.py",
+      "ops/package_search.py",
+      "ops/package_reputation.py"
+    ],
+    "current_stage": "stage_2_manual_pilot_pending_consent",
+    "stage_1_synthetic_exit_passed": true,
+    "consenting_customer_obtained": false,
+    "real_transactions_recorded": false,
+    "first_real_outcome_accepted": false,
+    "payment_execution_enabled": false,
+    "commerce_authority_granted": false,
+    "blocking_inputs": [
+      "Gate-A operator intake facts (docs/60_GATE_A_OPERATOR_INTAKE_V1.md)",
+      "independent technical and participant reviews (docs/63_GATE_A_TECHNICAL_REVIEW_V1.md, docs/58_GATE_A_REVIEW_INPUTS_V1.md)",
+      "one consenting customer for the software-selection pilot (docs/27_SOFTWARE_SELECTION_PILOT.md)",
+      "dedicated mailbox and Netlify token supplied by the operator via .env",
+      "warm contact list import into data/private/contacts.csv",
+      "operator approvals for positioning, landing copy and the four draft experiments"
+    ]
+  },
+
+  "authority_model": {
+    "kernel_independent": true,
+    "cognition_proposes_kernel_disposes": true,
+    "ai_cannot_approve_own_work": true,
+    "autonomy_is_per_action_class": true,
+    "external_actions_require_operator_approval": true,
+    "ownership_checked_at_read_and_write": true,
+    "consent_rechecked_at_execution": true,
+    "permission_rechecked_at_execution": true,
+    "budget_reserved_atomically_before_action": true,
+    "side_effects_idempotent_and_receipted": true,
+    "provenance_labels_never_upgraded_without_verification": true,
+    "simulated_results_never_recorded_as_observed": true,
+    "model_can_grant_permission": false,
+    "self_certified_reputation": false,
+    "learning_can_change_financial_controls": false,
+    "outside_content_can_change_authority": false,
+    "worker_vote_establishes_truth": false,
+    "global_autonomy_switch": false,
+    "kernel_implementation": "ops/kernel.py"
+  },
+
+  "evidence_contract": {
+    "kernel_provenance_source": "ops/kernel.py",
+    "provenance_labels": [
+      "observed", "reported_by_source", "inferred", "simulated",
+      "counterfactual", "proxy", "missing"
+    ],
+    "known_at_required": true,
+    "corrections_are_new_claims": true,
+    "history_append_only": true,
+    "evidence_tiers": [
+      {"tier": 0, "name": "Implementation", "max_claim": "The code path exists."},
+      {"tier": 1, "name": "Frozen synthetic qualification", "max_claim": "The workflow follows the declared synthetic contract."},
+      {"tier": 2, "name": "Real shadow decision", "max_claim": "Descriptive accuracy on real evidence; no causal customer-benefit claim."},
+      {"tier": 3, "name": "Prospective bounded pilot", "max_claim": "One task- and context-specific capability claim after matched human review and mature outcomes."},
+      {"tier": 4, "name": "Independent transfer replication", "max_claim": "A bounded transfer claim across preregistered unfamiliar contexts. Never general human equivalence."}
+    ]
+  },
+
+  "existing_contract_bindings": [
+    {"id": "autonomous-economic-intelligence-v1", "audit": "audit/autonomous_economic_intelligence_v1.json", "document": "docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md"},
+    {"id": "aean-eb-v1", "audit": "audit/aean_eb_v1.json", "document": "docs/62_AEAN_EB_BENCHMARK_V1.md"},
+    {"id": "entrepreneurial-qualification-v1", "audit": "audit/entrepreneurial_qualification_v1.json", "document": "docs/37_ENTREPRENEURIAL_INTELLIGENCE_SPEC_V1.md"},
+    {"id": "cognitive-architecture-v1", "audit": "audit/cognitive_architecture_v1.json", "document": "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md"},
+    {"id": "enterprise-os-v1", "audit": "audit/enterprise_os_v1.json", "document": "docs/41_ENTERPRISE_OS_V1.md"},
+    {"id": "marketplace-architecture-v1", "audit": "audit/marketplace_architecture_v1.json", "document": "docs/42_MARKETPLACE_ARCHITECTURE_V1.md"},
+    {"id": "continuous-improvement-v1", "audit": "audit/continuous_improvement_v1.json", "document": "docs/49_CONTINUOUS_IMPROVEMENT_FRAMEWORK_V1.md"},
+    {"id": "decision-envelope-v1", "audit": "audit/decision_envelope_v1.json", "document": "docs/65_DECISION_ENVELOPE_V1.md"},
+    {"id": "mandate-roadmap-v1", "audit": "audit/mandate_roadmap_v1.json", "document": "docs/36_MANDATE_ROADMAP_V1.md"},
+    {"id": "business-strategy-v1", "audit": "audit/business_strategy_v1.json", "document": "docs/54_BUSINESS_STRATEGY_V1.md"}
+  ],
+
+  "integration_gaps": [
+    "venture state is fragmented across kernel SQLite, venture JSONL ledgers and marketplace JSON catalogs; no atomic cross-store venture object exists",
+    "no real venture has completed discover through manage with observed outcomes",
+    "venture types beyond software-selection and marketplace are unexercised by real ventures",
+    "learned planning remains below the rules baseline on canonical survival and neural forecasting loses to persistence on most measured fields",
+    "production identity, tenant isolation, disaster recovery and double-entry reconciliation are unqualified",
+    "real_ability is unmeasured in all 20 domains with no completed human baseline",
+    "unmarked dynamics drift is not detectable from observable statistics; it is bounded by outcome-side control only"
+  ],
+
+  "current_decision": {
+    "general_purpose_entrepreneurial_intelligence_proven": false,
+    "measurable_economic_decision_advantage_proven": false,
+    "real_world_competence_acquired": false,
+    "marketplace_operating_with_real_transactions": false,
+    "autonomous_external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "scale_authorized": false,
+    "first_business_revenue_proven": false
+  }
+}
