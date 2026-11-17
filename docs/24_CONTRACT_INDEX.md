@@ -71,8 +71,9 @@ Status `[REPO]` = verified by reading code + tests this session.
 | onboarding-records-v1 | `docs/39_ONBOARDING_RECORDS_V1.md` | `ops/onboarding_records.py` | `test_onboarding_records.py` (3); intake lifecycle store, aliases only |
 | role-policy-v1 | `docs/40_ROLE_POLICY_V1.md` | `ops/role_policy.py` | `test_role_policy.py` (4); declared mapping, kernel_enforces:true |
 | tenant-access-v1 | `docs/72_TENANT_ACCESS_V1.md` | `ops/tenant_access.py` + `scripts/tenant_access.py` + Kernel integration | `test_tenant_access.py` (7); local owned-venture membership/policy enforcement, production isolation false |
-| tenant-data-surface-v1 | `docs/73_TENANT_DATA_SURFACE_V1.md` | `ops/tenant_surface.py` + `scripts/tenant_surface.py` + guarded sensitive services | `test_tenant_data_access.py` (6) + `test_tenant_control_access.py` (6) + contact suites; 23 direct reads + 4 guarded delegations + 11 actions pinned, 163 candidates remain visibly unguarded, production isolation false |
+| tenant-data-surface-v1 | `docs/73_TENANT_DATA_SURFACE_V1.md` | `ops/tenant_surface.py` + `scripts/tenant_surface.py` + guarded sensitive services | tenant data/control/contact/research suites; 37 direct reads + 4 guarded delegations + 33 actions pinned, 151 of 308 candidates remain visibly unguarded, production isolation false |
 | tenant-contacts-v1 | `docs/74_TENANT_CONTACTS_V1.md` | `ops/tenant_contacts.py` + `scripts/tenant_contacts.py` + contact command wiring | `test_tenant_contacts.py` (5) + `test_tenant_contact_commands.py` (4); immutable label-to-Kernel binding, no PII copied, 69 affected regressions pass, production isolation false |
+| tenant-research-evidence-v1 | `docs/76_TENANT_RESEARCH_EVIDENCE_V1.md` | Kernel evidence APIs + `ops/{evidence_guard,memory,research,research_system}.py` + authorized service callers | `test_tenant_research.py` (5) + `test_brain_fault_isolation.py` (2); cross-org reads/writes/corrections/deletions/exports denied, derived staleness enforced, commerce imports survive absent Torch, production isolation false |
 | venture-lifecycle-v1 | `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` | `ops/venture_lifecycle.py` + `scripts/venture_lifecycle.py` | `test_venture_lifecycle.py` (7); read-only discover→manage position per venture ledger + optional kernel operate counts; exit gates never verified by projection |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
@@ -102,6 +103,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
 | outcome_loop / reopen | `scripts/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
+| qwen3_5_2b backbone | `aean/qwen.py` | designated pretrained HF route via `build_model` dispatch + `aean/hf_route.py` registry; Qwen3_5ForConditionalGeneration, pinned nested config, no remote code, never auto-downloads (`test_qwen_backbone.py`) |
 | nanbeige4_1 backbone | `aean/nanbeige.py` | pretrained LlamaForCausalLM route via `build_model` dispatch; pinned config, no remote code, never auto-downloads (`test_nanbeige_backbone.py`) |
 
 ## Invariants held everywhere

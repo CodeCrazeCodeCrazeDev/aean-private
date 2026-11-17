@@ -11,6 +11,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db',default='data/public-research.db')
     p.add_argument('--venture',default='reply-time')
+    p.add_argument('--actor',default='operator',
+                   help='tenant principal performing the observation')
     p.add_argument('--contract-id',type=int)
     p.add_argument('--question')
     p.add_argument('--kind',choices=['repository','paper','model','creator','frontier-model'])
@@ -46,7 +48,8 @@ def main():
     from ops.research_observer import markdown_dossier
     path.parent.mkdir(parents=True,exist_ok=True);op=Operator(str(path))
     try:
-        vid=venture_id(op,a.venture);r=ResearchEngine(op,vid);observer=r.observer()
+        vid=venture_id(op,a.venture);r=ResearchEngine(
+            op,vid,principal_id=a.actor);observer=r.observer()
         if a.target_id is None:
             policy=WebPolicy(max_sources=a.max_sources,max_requests=a.max_requests,max_seconds=a.max_seconds)
             cid=a.contract_id or r.open_contract(a.question or f'What public evidence explains {a.target}, and what limitations are testable?',

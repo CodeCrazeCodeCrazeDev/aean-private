@@ -47,17 +47,38 @@ def cmd_status() -> int:
     return 0
 
 
+def _already_fetched(cfg, target: Path) -> int:
+    """Bytes of THIS snapshot already on disk: moved target files plus
+    the model's HF cache blobs/.incomplete partials (they resume)."""
+    total = sum(p.stat().st_size for p in target.glob("*") if p.is_file())
+    try:
+        from huggingface_hub.constants import HF_HUB_CACHE
+        repo_dir = (Path(HF_HUB_CACHE)
+                    / ("models--" + cfg.hf_model_id.replace("/", "--")))
+        if repo_dir.is_dir():
+            total += sum(p.stat().st_size for p in repo_dir.rglob("*")
+                         if p.is_file())
+    except Exception:
+        pass
+    return total
+
+
 def cmd_fetch() -> int:
     import shutil
     from aean import nanbeige as nb
     cfg = _cfg()
     target = Path(cfg.hf_local_dir)
     free = shutil.disk_usage(target.anchor or ".").free
-    if free < REQUIRED_FREE_BYTES:
+    # bytes already fetched count toward the requirement — a resumed
+    # fetch only needs the remainder of the snapshot plus headroom
+    already = _already_fetched(cfg, target)
+    needed = max(0, REQUIRED_FREE_BYTES - already)
+    if free < needed:
         print(json.dumps({
             "error": "insufficient disk space for the ~7.9GB snapshot",
             "free_bytes": free,
-            "required_free_bytes": REQUIRED_FREE_BYTES,
+            "already_fetched_bytes": already,
+            "required_free_bytes": needed,
             "hint": "free space, then rerun fetch — files already "
                     "downloaded are kept (resumable)"}, indent=2))
         return 1

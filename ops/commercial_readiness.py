@@ -147,9 +147,12 @@ class CommercialReadinessService:
         if not row or row["status"] != "active":
             raise PermissionDenied("venture is missing or inactive")
 
-    def _binding(self, venture_id: int, report_id: int, source_id: str) -> dict:
+    def _binding(self, venture_id: int, report_id: int, source_id: str,
+                 *, principal_id: str | None = None) -> dict:
         try:
-            snapshot = report_snapshot(self.op, report_id, venture_id)
+            snapshot = report_snapshot(
+                self.op, report_id, venture_id,
+                principal_id=principal_id)
         except PermissionError as exc:
             raise PermissionDenied(
                 "current independently reviewed report required") from exc
@@ -212,7 +215,9 @@ class CommercialReadinessService:
         report_id = record.get("report_id")
         if isinstance(report_id, bool) or not isinstance(report_id, int):
             raise ValueError("report_id must be an integer")
-        binding = self._binding(venture_id, report_id, record["source_id"])
+        binding = self._binding(
+            venture_id, report_id, record["source_id"],
+            principal_id=actor)
         if evidence_kind == "professional_review" and \
                 record["reviewed_by"] != binding["verifier_id"]:
             raise PermissionDenied(
@@ -315,7 +320,8 @@ class CommercialReadinessService:
                     failures.append("review_expired")
                 try:
                     current = self._binding(
-                        venture_id, row["report_id"], row["source_id"])
+                        venture_id, row["report_id"], row["source_id"],
+                        principal_id=actor)
                     if _canonical(current) != row["report_snapshot_json"]:
                         failures.append("evidence_snapshot_changed")
                 except PermissionDenied:

@@ -12,6 +12,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db',default='data/public-research.db')
     parser.add_argument('--venture',default='reply-time')
+    parser.add_argument('--actor',default='operator',
+                        help='tenant principal performing the research')
     parser.add_argument('--question')
     parser.add_argument('--decision',default='Decide the next evidence-gathering step')
     parser.add_argument('--falsifiers',default='Look for limitations and evidence opposing the proposed explanation')
@@ -45,7 +47,7 @@ def main():
     op=Operator(str(path))
     try:
         vid=venture_id(op,args.venture)
-        engine=ResearchEngine(op,vid)
+        engine=ResearchEngine(op,vid,principal_id=args.actor)
         if args.inspect_source is not None:
             if not op.db.execute("SELECT 1 FROM sqlite_master WHERE name='web_sources'").fetchone():raise ValueError('no web snapshots in this database')
             row=op.db.execute('SELECT * FROM web_sources WHERE id=? AND venture_id=?',(args.inspect_source,vid)).fetchone()

@@ -166,8 +166,9 @@ def delete_session_commercial(op, session_id):
 
 
 class CommercialCycle:
-    def __init__(self, op, venture_id):
+    def __init__(self, op, venture_id, principal_id=None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         _isolate(op, venture_id)
         self.venture = Venture(op, venture_id)
         self.revenue = RevenueGraph(op)
@@ -380,7 +381,7 @@ class CommercialCycle:
         _text(notes, 'source review notes')
         self.op.verify_report(event['report_id'], reviewer, outcome, notes)
         if outcome == 'supported':
-            self.op.commit_report(event['report_id'])
+            self.op.commit_report(event['report_id'], by=reviewer)
         with self._audit('commercial_source_review_changed', cid, event_id=event_id):
             self.op.db.execute("UPDATE memories SET epistemic='deprecated',confidence=0,valid_until=? WHERE source=?",
                                (time.time(), f'commercial-case:{cid}'))
@@ -389,7 +390,9 @@ class CommercialCycle:
         report = self.op.db.execute('SELECT * FROM reports WHERE id=? AND venture_id=?', (event['report_id'], self.vid)).fetchone()
         from .evidence_guard import report_snapshot
         try:
-            report_snapshot(self.op, event['report_id'], self.vid, empirical_only=False)
+            report_snapshot(
+                self.op, event['report_id'], self.vid,
+                empirical_only=False, principal_id=self.principal_id)
         except PermissionError:
             return False
         review = self.op.db.execute('SELECT * FROM verifications WHERE report_id=? ORDER BY id DESC LIMIT 1', (event['report_id'],)).fetchone()
@@ -497,7 +500,8 @@ class CommercialCycle:
                     or report['pending_or_rejected'] or (outcome == 'delivered_free') != report['free_order']):
                 raise PermissionError('delivery outcome needs reviewed acceptance, settlement, delivery and no unresolved issues')
         from .memory import MemorySystem
-        MemorySystem(self.op)
+        MemorySystem(
+            self.op, self.vid, principal_id=self.principal_id)
         # Lessons stay reported, including synthetic results and abandoned ideas.
         summary = dict(case_id=cid, basis=case['basis'], outcome=outcome, lesson=lesson,
                        collected=report['collected'], refunded=report['refunded'], owner_minutes=report['owner_minutes'],

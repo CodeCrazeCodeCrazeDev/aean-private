@@ -129,8 +129,11 @@ Production qualification remains **false** because:
 
 The inventory and bounded migrations are recorded in
 `docs/73_TENANT_DATA_SURFACE_V1.md`. The contact bridge is now implemented and
-measured in `docs/74_TENANT_CONTACTS_V1.md`. The next experiment must migrate
-remaining research/evidence, report/export, correction/deletion and backup
-paths with zero disclosures or unauthorized mutations. Managed identity and
-production RLS can be selected only after application-layer coverage is
-explicit and tested.
+measured in `docs/74_TENANT_CONTACTS_V1.md`. Research/evidence, report/export
+and registered correction/deletion paths are now covered by the bounded
+`tenant-research-evidence-v1` migration in
+`docs/75_TENANT_RESEARCH_EVIDENCE_V1.md`. The next migration must cover
+backup/restore, cached exports, analytics and lifecycle projections, then
+continue through the remaining inventoried surfaces with zero disclosures or
+unauthorized mutations. Managed identity and production RLS can be selected
+only after application-layer coverage is explicit and tested.

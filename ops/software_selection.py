@@ -131,9 +131,12 @@ class SoftwareSelectionService:
             raise PermissionDenied("selection case is missing or foreign")
         return row
 
-    def _binding(self, venture_id: int, report_id: int, source_id: str) -> dict:
+    def _binding(self, venture_id: int, report_id: int, source_id: str,
+                 *, principal_id: str | None = None) -> dict:
         try:
-            snapshot = report_snapshot(self.op, report_id, venture_id)
+            snapshot = report_snapshot(
+                self.op, report_id, venture_id,
+                principal_id=principal_id)
         except PermissionError as exc:
             raise PermissionDenied("current independently reviewed report required") from exc
         placeholders = ",".join("?" for _ in snapshot["artifact_ids"])
@@ -203,7 +206,8 @@ class SoftwareSelectionService:
                 not math.isfinite(valid_until)):
             raise ValueError("valid_until must be a finite timestamp")
         binding = self._binding(
-            venture_id, int(claim.get("report_id")), claim.get("source_id"))
+            venture_id, int(claim.get("report_id")), claim.get("source_id"),
+            principal_id=actor)
         if binding["provenance"] != provenance:
             raise ValueError("claim provenance differs from reviewed report")
         supersedes = claim.get("supersedes")
@@ -304,7 +308,8 @@ class SoftwareSelectionService:
         if rights not in ("unknown", "not_required_direct_purchase", "verified"):
             raise ValueError("invalid resale rights status")
         binding = self._binding(
-            venture_id, int(offer.get("report_id")), offer.get("source_id"))
+            venture_id, int(offer.get("report_id")), offer.get("source_id"),
+            principal_id=actor)
         payload = {
             "offer_id": offer_id, "product_id": product_id,
             "product_version": version, "vendor_id": vendor_id,
@@ -405,21 +410,24 @@ class SoftwareSelectionService:
             raise
         return {"case_id": case_id, "status": "open", "replayed": False}
 
-    def _claim_state(self, row, now: float) -> tuple[str, Any, str]:
+    def _claim_state(self, row, now: float, *,
+                     principal_id: str | None = None) -> tuple[str, Any, str]:
         if row["status"] != "active":
             return "stale", None, "claim_not_active"
         if row["valid_until"] is not None and row["valid_until"] < now:
             return "stale", None, "claim_expired"
         try:
             current = self._binding(row["venture_id"], row["report_id"],
-                                    row["source_id"])
+                                    row["source_id"],
+                                    principal_id=principal_id)
         except PermissionDenied:
             return "stale", None, "reviewed_source_changed"
         if _canonical(current) != row["report_snapshot_json"]:
             return "stale", None, "report_snapshot_changed"
         return "current", json.loads(row["value_json"]), ""
 
-    def _offer_state(self, row, now: float) -> tuple[str, str]:
+    def _offer_state(self, row, now: float, *,
+                     principal_id: str | None = None) -> tuple[str, str]:
         if row["status"] != "active":
             return "stale", "offer_not_active"
         if row["effective_from"] > now:
@@ -428,7 +436,8 @@ class SoftwareSelectionService:
             return "stale", "offer_expired"
         try:
             current = self._binding(row["venture_id"], row["report_id"],
-                                    row["source_id"])
+                                    row["source_id"],
+                                    principal_id=principal_id)
         except PermissionDenied:
             return "stale", "offer_source_changed"
         if _canonical(current) != row["report_snapshot_json"]:
@@ -470,7 +479,8 @@ class SoftwareSelectionService:
                 (venture_id, product["product_id"], product["version"])).fetchall()
             by_subject = defaultdict(list)
             for claim in claims:
-                state, value, why = self._claim_state(claim, now)
+                state, value, why = self._claim_state(
+                    claim, now, principal_id=actor)
                 if state == "current":
                     by_subject[claim["subject"]].append((claim, value))
                 else:
@@ -512,7 +522,8 @@ class SoftwareSelectionService:
                 (venture_id, product["product_id"], product["version"])).fetchall()
             eligible_offers = []
             for offer in offers:
-                state, why = self._offer_state(offer, now)
+                state, why = self._offer_state(
+                    offer, now, principal_id=actor)
                 if state != "current":
                     reasons.append(f"{offer['offer_id']}:{why}")
                 elif offer["currency"] != case["currency"]:
@@ -664,7 +675,8 @@ class SoftwareSelectionService:
                 if not row:
                     failures.append(f"claim:{dep['dependency_id']}:missing")
                     continue
-                state, _, why = self._claim_state(row, now)
+                state, _, why = self._claim_state(
+                    row, now, principal_id=principal_id)
                 if state != "current":
                     failures.append(f"claim:{dep['dependency_id']}:{why}")
                 elif _hash(json.loads(row["report_snapshot_json"])) != dep["snapshot_hash"]:
@@ -676,7 +688,8 @@ class SoftwareSelectionService:
                 if not row:
                     failures.append(f"offer:{dep['dependency_id']}:missing")
                     continue
-                state, why = self._offer_state(row, now)
+                state, why = self._offer_state(
+                    row, now, principal_id=principal_id)
                 if state != "current":
                     failures.append(f"offer:{dep['dependency_id']}:{why}")
                 elif _hash(json.loads(row["report_snapshot_json"])) != dep["snapshot_hash"]:

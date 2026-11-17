@@ -238,7 +238,8 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
     if len(urls)>20:raise ValueError('at most 20 supplied URLs')
     if not queries and not urls:raise ValueError('provide a query or source URL')
     # Network authorization is required even when a previous snapshot is available.
-    op.require(engine.vid,'tool:public_web',1,'web-retriever')
+    op.require(
+        engine.vid, 'tool:public_web', 1, engine.principal_id)
     ensure_schema(op)
     client=client or PublicWebClient(policy)
     tid=op.spawn_task(engine.vid,'public_web_research',parent_id=c['task_id'])

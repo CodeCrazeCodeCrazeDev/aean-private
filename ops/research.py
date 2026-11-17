@@ -59,8 +59,10 @@ CREATE TABLE IF NOT EXISTS research_decisions(
 
 
 class ResearchEngine:
-    def __init__(self, op, venture_id: int):
+    def __init__(self, op, venture_id: int,
+                 principal_id: str | None = None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         op.db.executescript(RESEARCH_SCHEMA)
         from .composition_schema import ensure_attack_schema
         ensure_attack_schema(op)
@@ -79,6 +81,15 @@ class ResearchEngine:
                 op.db.execute(ddl)
         op.db.commit()
 
+    def _authorize_read(self) -> None:
+        self.op.require_tenant_read(
+            self.vid, self.principal_id, 'research')
+
+    def _authorize_write(self, action: str = 'research:write',
+                         needed: int = 1) -> None:
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, action, needed)
+
     # ---------- A. research contract ----------
 
     def research_web(self, contract_id: int, **options) -> dict:
@@ -87,10 +98,13 @@ class ResearchEngine:
         Requires tool:public_web permission; sources remain draft reports.
         See docs/PUBLIC_RESEARCH.md for limits and free search providers.
         """
+        self._authorize_write()
+        self._owned_contract(contract_id)
         from .web_research import run_research
         return run_research(self,contract_id,**options)
 
     def web_brief(self, contract_id: int, run_id: int | None = None):
+        self._owned_contract(contract_id)
         from .web_research import web_brief
         return web_brief(self,contract_id,run_id)
 
@@ -105,6 +119,7 @@ class ResearchEngine:
                       parent_id: int | None = None) -> int:
         """The contract comes first: what decision this informs, what
         would falsify the hypotheses, what may be spent, when to stop."""
+        self._authorize_write()
         tid = self.op.spawn_task(
             self.vid, "research",
             payload={"question": question, "stop_rule": stop_rule},
@@ -125,6 +140,7 @@ class ResearchEngine:
         return self._owned_contract(contract_id)['task_id']
 
     def _owned_contract(self, contract_id):
+        self._authorize_read()
         r = self.op.db.execute(
             'SELECT * FROM research_contracts WHERE id=? AND venture_id=?',
             (contract_id,self.vid)).fetchone()
@@ -135,6 +151,7 @@ class ResearchEngine:
     # ---------- C. hypothesis board + claim-evidence graph ----------
 
     def add_hypothesis(self, contract_id: int, statement: str) -> int:
+        self._authorize_write()
         self._owned_contract(contract_id)
         cur = self.op.db.execute(
             "INSERT INTO hypotheses(contract_id,statement,created_at)"
@@ -167,6 +184,7 @@ class ResearchEngine:
         """Adversary coverage: hypotheses that were never REALLY
         challenged — zero attacks at all, or every attack still
         'unresolved'. The untested ones are the dangerous ones."""
+        self._owned_contract(contract_id)
         out = []
         for h in self.op.db.execute(
                 "SELECT id FROM hypotheses WHERE contract_id=?",
@@ -184,6 +202,7 @@ class ResearchEngine:
         """A claim links to a hypothesis as SUPPORT or OPPOSITION.
         Counterevidence is first-class — hunting it is the job.
         Tier comes from provenance unless explicitly set."""
+        self._authorize_write()
         if direction not in ("supports", "opposes"):
             raise ValueError("direction must be supports|opposes")
         self._owned_hypothesis(hypothesis_id)
@@ -218,12 +237,35 @@ class ResearchEngine:
                       "ood", "real_world"}
 
     def _owned_hypothesis(self, hypothesis_id):
+        self._authorize_read()
         row = self.op.db.execute('SELECT c.venture_id FROM hypotheses h JOIN research_contracts c ON c.id=h.contract_id WHERE h.id=?',
                                  (hypothesis_id,)).fetchone()
         if not row or row['venture_id'] != self.vid:
             raise PermissionError('unknown or foreign research hypothesis')
 
+    def _owned_attack(self, attack_id: int):
+        self._authorize_read()
+        row = self.op.db.execute(
+            'SELECT a.* FROM attacks a JOIN hypotheses h ON '
+            'h.id=a.hypothesis_id JOIN research_contracts c ON '
+            'c.id=h.contract_id WHERE a.id=? AND c.venture_id=?',
+            (attack_id, self.vid)).fetchone()
+        if row is None:
+            raise PermissionError('unknown or foreign research attack')
+        return row
+
+    def _owned_decision(self, decision_id: int):
+        self._authorize_read()
+        row = self.op.db.execute(
+            'SELECT d.* FROM research_decisions d JOIN research_contracts c '
+            'ON c.id=d.contract_id WHERE d.id=? AND c.venture_id=?',
+            (decision_id, self.vid)).fetchone()
+        if row is None:
+            raise PermissionError('unknown or foreign research decision')
+        return row
+
     def record_source_origin(self, source_id, original_source, reviewer, notes):
+        self._authorize_write()
         from .web_research import record_source_origin
         return record_source_origin(self,source_id,original_source,reviewer,notes)
 
@@ -234,7 +276,9 @@ class ResearchEngine:
         from .evidence_guard import report_snapshot
         def current(link):
             try:
-                report_snapshot(self.op, link['id'], self.vid)
+                report_snapshot(
+                    self.op, link['id'], self.vid,
+                    principal_id=self.principal_id)
                 return True
             except PermissionError:
                 return False
@@ -268,6 +312,7 @@ class ResearchEngine:
     def generate_attacks(self, hypothesis_id: int) -> int:
         """Spawn the standard adversarial checklist — the engine must
         try to KILL the hypothesis, not confirm it. Returns attack ids."""
+        self._authorize_write()
         self._owned_hypothesis(hypothesis_id)
         ids = []
         for t in self.ATTACK_TYPES:
@@ -283,6 +328,8 @@ class ResearchEngine:
                        description: str = "") -> None:
         """survived | killed | unresolved — evidence decides, and a
         killed attack marks the hypothesis's weakness permanently."""
+        self._authorize_write()
+        self._owned_attack(attack_id)
         if status not in ("survived", "killed", "unresolved"):
             raise ValueError("status must be survived|killed|unresolved")
         self.op.db.execute(
@@ -305,6 +352,8 @@ class ResearchEngine:
         """Level 0-8 on the replication ladder; independent=1 means a
         DIFFERENT implementation/dataset — same-backbone reruns don't
         count as independent evidence."""
+        self._authorize_write()
+        self._owned_hypothesis(hypothesis_id)
         if not 0 <= level <= 8:
             raise ValueError("replication level must be 0-8")
         if outcome not in ("replicated", "failed", "partial"):
@@ -319,6 +368,7 @@ class ResearchEngine:
         return cur.lastrowid
 
     def replication_level(self, hypothesis_id: int) -> dict:
+        self._owned_hypothesis(hypothesis_id)
         rows = self.op.db.execute(
             "SELECT level,outcome,independent FROM replications "
             "WHERE hypothesis_id=?", (hypothesis_id,)).fetchall()
@@ -336,6 +386,8 @@ class ResearchEngine:
                      fails_under: str = "", limitations: str = "") -> int:
         """A validated claim should say WHERE it works, not just that
         it works — X under A,B,C; stops under D; harmful under E."""
+        self._authorize_write()
+        self._owned_hypothesis(hypothesis_id)
         cur = self.op.db.execute(
             "INSERT INTO boundary_conditions(hypothesis_id,works_when,"
             "fails_under,limitations,created_at) VALUES(?,?,?,?,?)",
@@ -357,7 +409,11 @@ class ResearchEngine:
         from .evidence_guard import report_snapshot
         verified=[]
         for link in links:
-            try: report_snapshot(self.op,link['id'],self.vid,empirical_only=False)
+            try:
+                report_snapshot(
+                    self.op, link['id'], self.vid,
+                    empirical_only=False,
+                    principal_id=self.principal_id)
             except PermissionError: continue
             item=dict(link)
             if item['provenance'] not in ('observed','reported_by_source'):
@@ -443,6 +499,7 @@ class ResearchEngine:
         """A premise report was rejected/superseded. Every hypothesis
         it fed must be re-evaluated — dependents go stale, they do
         NOT keep their old status. Returns affected hypothesis ids."""
+        self._authorize_write('research:correct', 1)
         if not self.op.db.execute('SELECT 1 FROM reports WHERE id=? AND venture_id=?', (report_id,self.vid)).fetchone():
             raise PermissionError('unknown or foreign report')
         rows = self.op.db.execute(
@@ -450,7 +507,8 @@ class ResearchEngine:
             "WHERE report_id=?", (report_id,)).fetchall()
         affected = [r["hypothesis_id"] for r in rows]
         for did, in self.op.db.execute(
-                "SELECT id FROM deliverables"):
+                "SELECT d.id FROM deliverables d JOIN research_contracts c "
+                "ON c.id=d.contract_id WHERE c.venture_id=?", (self.vid,)):
             snap = json.loads(self.op.db.execute(
                 "SELECT snapshot FROM deliverables WHERE id=?",
                 (did,)).fetchone()["snapshot"])
@@ -484,6 +542,8 @@ class ResearchEngine:
         missing values default to status-derived [EST] numbers.
         voi_fn(hypothesis_dict) -> score overrides the formula for
         callers that have a real VoI model (the E4 chooser's shape)."""
+        self._authorize_write()
+        self._owned_contract(contract_id)
         estimates = estimates or {}
         out = []
         for h in self.board(contract_id):
@@ -513,6 +573,8 @@ class ResearchEngine:
         """After an investigation completes, record what the
         prioritization actually yielded — the training data for
         evaluating the research policy itself."""
+        self._authorize_write()
+        self._owned_decision(decision_id)
         if outcome not in ("yielded_knowledge", "dead_end",
                            "inconclusive", "contradiction"):
             raise ValueError("outcome must be yielded_knowledge|"
@@ -527,10 +589,17 @@ class ResearchEngine:
         prioritized investigations that yielded knowledge, broken
         down by the priority tier that proposed them. Returns rates,
         not verdicts — tiny samples are honest as counts."""
-        q = ("SELECT est_priority,outcome FROM research_decisions"
-             + (" WHERE contract_id=?" if contract_id else ""))
-        rows = self.op.db.execute(
-            q, (contract_id,) if contract_id else ()).fetchall()
+        self._authorize_read()
+        if contract_id is not None:
+            self._owned_contract(contract_id)
+        q = ("SELECT d.est_priority,d.outcome FROM research_decisions d "
+             "JOIN research_contracts c ON c.id=d.contract_id "
+             "WHERE c.venture_id=?")
+        args = [self.vid]
+        if contract_id is not None:
+            q += " AND d.contract_id=?"
+            args.append(contract_id)
+        rows = self.op.db.execute(q, args).fetchall()
         done = [r for r in rows if r["outcome"]]
         buckets = {"high": [], "mid": [], "low": []}
         for r in done:
@@ -580,13 +649,20 @@ class ResearchEngine:
     def synthesize(self, contract_id: int) -> dict:
         """Build the deliverable from the pool + board — sections are
         mandatory even when empty. 'Cannot determine' is a success."""
+        self._authorize_write('research:export', 1)
         before = self._dependency_digest(contract_id)
         c = self._owned_contract(contract_id)
         board = self.board(contract_id)
         linked_ids = {r['report_id'] for r in self.op.db.execute(
             'SELECT DISTINCT c.report_id FROM claim_links c JOIN hypotheses h ON h.id=c.hypothesis_id WHERE h.contract_id=?',
             (contract_id,))}
-        findings = [f for f in self.op.evidence_bundle(self.vid) if f['report_id'] in linked_ids]
+        tenant_layer = self.op.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+            "name='tenant_venture_ownership'").fetchone()
+        bundle = (self.op.evidence_bundle(
+            self.vid, principal_id=self.principal_id)
+            if tenant_layer else self.op.evidence_bundle(self.vid))
+        findings = [f for f in bundle if f['report_id'] in linked_ids]
         cost = self.op.db.execute(
             "SELECT COALESCE(SUM(cost_incurred),0) AS c FROM tasks "
             "WHERE venture_id=?", (self.vid,)).fetchone()["c"]
@@ -642,10 +718,15 @@ class ResearchEngine:
 
         Legacy verdict-only snapshots cannot establish current evidence.
         """
+        self._authorize_read()
         row = self.op.db.execute(
-            "SELECT contract_id,snapshot FROM deliverables WHERE id=?",
-            (deliverable_id,)).fetchone()
+            "SELECT d.contract_id,d.snapshot,d.content FROM deliverables d "
+            "JOIN research_contracts c ON c.id=d.contract_id "
+            "WHERE d.id=? AND c.venture_id=?",
+            (deliverable_id, self.vid)).fetchone()
         if row is None: raise PermissionError('unknown deliverable')
         self._owned_contract(row['contract_id'])
+        if json.loads(row['content']).get('stale'):
+            return True
         snap = json.loads(row["snapshot"])
         return snap.get('dependency_digest') != self._dependency_digest(row['contract_id'])
