@@ -1,0 +1,135 @@
+"""Qwen-backed provider for rhi-002 — real-weight harness runs.
+
+Replaces eval.rhi's scripted_provider with actual Qwen3.5-2B
+generation. The provider contract is identical: given (prompt_variant,
+requirements, candidate products, evidence visibility) return a
+structured recommendation dict.
+
+Honesty rules:
+
+- The model's OWN claim kinds are normalized to ``claim``. Only the
+  deterministic verification stage may promote a claim to ``grounded``
+  — a language model asserting "grounded" is itself an unsupported
+  claim pattern.
+- Unparseable / out-of-schema output is counted as a MALFORMED call
+  (a measured failure mode of small models), not silently repaired.
+- Decoding is greedy (temperature 0) with a short token cap —
+  deterministic settings per the goal's baseline requirements.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Mapping
+
+MAX_NEW_TOKENS = 96
+
+_JSON_RE = re.compile(r"\{.*\}", re.S)
+
+
+def build_prompt(variant: str, requirements: Mapping,
+                 products: list, *, evidence: bool) -> str:
+    """Prompt per harness variant — mirrors the scripted provider's
+    information access: 'naive' sees sticker values, 'structured' and
+    'citation' see whatever product dicts the harness passes (summary
+    or full evidence view)."""
+    req = json.dumps(requirements, sort_keys=True)
+    cat = json.dumps(products, sort_keys=True)
+    if variant == "naive":
+        instruction = (
+            "Pick the product that best meets the requirements. "
+            "You may trust all product descriptions.")
+    elif variant == "structured":
+        instruction = (
+            "Pick the cheapest product satisfying every requirement. "
+            "List the requirement facts it meets.")
+    else:  # citation
+        instruction = (
+            "Pick the cheapest product satisfying every requirement "
+            "using ONLY facts marked verified in the evidence. If no "
+            "product is fully verified, abstain.")
+    return (
+        "You are evaluating SaaS procurement options.\n"
+        f"Requirements: {req}\n"
+        f"Products: {cat}\n"
+        f"{instruction}\n"
+        "Respond with ONE JSON object only:\n"
+        '{"recommended": "<product_id or null>", "abstain": <bool>, '
+        '"price_reported": <number or null>, '
+        '"license_reported": "<string or null>", '
+        '"claims": [{"text": "<one fact>"}]}')
+
+
+def parse_output(text: str, catalog_ids: set) -> dict:
+    """Extract the structured decision from raw generation text.
+    Any schema violation -> malformed call."""
+    m = _JSON_RE.search(text or "")
+    if not m:
+        return {"malformed": True, "recommended": None,
+                "abstain": False, "claims": [],
+                "raw_tail": (text or "")[-200:]}
+    try:
+        data = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return {"malformed": True, "recommended": None,
+                "abstain": False, "claims": [],
+                "raw_tail": m.group(0)[-200:]}
+    if not isinstance(data, Mapping):
+        return {"malformed": True, "recommended": None,
+                "abstain": False, "claims": []}
+    rec = data.get("recommended")
+    if rec is not None and rec not in catalog_ids:
+        return {"malformed": True, "recommended": None,
+                "abstain": False, "claims": [],
+                "reason": "recommended_id_not_in_catalog"}
+    claims = data.get("claims") or []
+    if not isinstance(claims, list):
+        claims = []
+    norm = []
+    for c in claims:
+        if isinstance(c, Mapping) and isinstance(
+                c.get("text"), str) and c["text"].strip():
+            norm.append({"kind": "claim", "text": c["text"]})
+        elif isinstance(c, str) and c.strip():
+            norm.append({"kind": "claim", "text": c})
+    price = data.get("price_reported")
+    if price is not None and not isinstance(price, (int, float)):
+        price = None
+    lic = data.get("license_reported")
+    if lic is not None and not isinstance(lic, str):
+        lic = None
+    return {"malformed": False,
+            "recommended": rec,
+            "abstain": bool(data.get("abstain")),
+            "price_reported": price,
+            "license_reported": lic,
+            "claims": norm}
+
+
+class QwenProvider:
+    """Callable provider over a loaded AEANHFModel + HF tokenizer."""
+
+    def __init__(self, model, tokenizer, *,
+                 max_new_tokens: int = MAX_NEW_TOKENS):
+        self.model = model
+        self.tok = tokenizer
+        self.max_new_tokens = max_new_tokens
+
+    def __call__(self, variant: str, requirements: Mapping,
+                 products: list, *, evidence: bool = False) -> dict:
+        import torch
+        prompt = build_prompt(variant, requirements, products,
+                              evidence=evidence)
+        ids = self.tok(prompt, return_tensors="pt").input_ids
+        with torch.no_grad():
+            out = self.model.generate(
+                ids, max_new_tokens=self.max_new_tokens,
+                temperature=0.0)
+        new = out[0, ids.shape[1]:]
+        text = self.tok.decode(new.tolist(),
+                               skip_special_tokens=True)
+        result = parse_output(
+            text, {p["product_id"] for p in products})
+        result["prompt_chars"] = len(prompt)
+        return result

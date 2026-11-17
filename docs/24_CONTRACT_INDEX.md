@@ -125,3 +125,4 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Stale/conflicting/deleted evidence invalidates dependents
   (claim-graph-v1) and blocks purchasability/quotes/execution.
 - Simulated/synthetic fixtures never mix with real venture records.
+| `rhi-002-real-weight-runner` | `eval/qwen_provider.py` real-weight provider (malformed counted, kinds normalized to claim), `eval/rhi.py` provider seam (rhi-001 default unchanged), `scripts/qwen_colab_rhi_bundle.py` → `scripts/qwen_colab_rhi.py` + `.ipynb`, `tests/test_qwen_provider.py`, `docs/84_RHI_002_V1.md` |

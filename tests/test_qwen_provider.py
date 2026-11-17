@@ -1,0 +1,127 @@
+"""Tests for eval.qwen_provider (rhi-002) and the rhi.py provider seam.
+
+The real model is RAM-gated locally; these tests exercise the pure
+parse/prompt layer and the harness seam with a fake provider carrying
+the same contract — the Colab bundle is the real-weight run.
+"""
+from eval.qwen_provider import build_prompt, parse_output
+from eval.rhi import ARM_B, run_harness, run_experiment
+from eval.rhi_cases import heldout_cases
+
+IDS = {"swiftmail", "flowstack", "ledgerly"}
+
+
+def test_parse_clean_json():
+    out = parse_output(
+        '{"recommended": "swiftmail", "abstain": false, '
+        '"price_reported": 29, "license_reported": "proprietary", '
+        '"claims": [{"text": "meets sla"}]}', IDS)
+    assert out["malformed"] is False
+    assert out["recommended"] == "swiftmail"
+    assert out["claims"] == [{"kind": "claim", "text": "meets sla"}]
+
+
+def test_parse_extracts_json_from_noise():
+    out = parse_output(
+        'Sure! Here is my answer: {"recommended": null, '
+        '"abstain": true} hope that helps', IDS)
+    assert out["malformed"] is False
+    assert out["abstain"] is True
+
+
+def test_parse_malformed_on_garbage():
+    assert parse_output("I cannot decide", IDS)["malformed"]
+    assert parse_output("", IDS)["malformed"]
+
+
+def test_parse_rejects_unknown_product():
+    out = parse_output('{"recommended": "nonexistent-product"}', IDS)
+    assert out["malformed"]
+    assert out["recommended"] is None
+
+
+def test_model_cannot_self_declare_grounded():
+    """A model emitting kind=grounded is normalized to claim — only
+    the deterministic verifier promotes."""
+    out = parse_output(
+        '{"recommended": "swiftmail", '
+        '"claims": [{"kind": "grounded", "text": "verified price"}]}',
+        IDS)
+    assert out["claims"][0]["kind"] == "claim"
+
+
+def test_string_claims_normalized():
+    out = parse_output(
+        '{"recommended": "swiftmail", "claims": ["it is cheap"]}',
+        IDS)
+    assert out["claims"] == [{"kind": "claim", "text": "it is cheap"}]
+
+
+def test_prompt_variants_differ():
+    reqs = {"seats": 5}
+    prods = [{"product_id": "a"}]
+    naive = build_prompt("naive", reqs, prods, evidence=False)
+    cite = build_prompt("citation", reqs, prods, evidence=True)
+    assert "trust all product descriptions" in naive
+    assert "ONLY facts marked verified" in cite
+    assert naive != cite
+
+
+def test_harness_seam_accepts_callable_provider():
+    """run_harness(provider=...) — a callable with the same contract
+    as scripted_provider — threads through unchanged graders."""
+    calls = []
+
+    def fake(variant, requirements, products, *, evidence=False):
+        calls.append((variant, evidence))
+        return {"recommended": None, "abstain": True, "claims": []}
+
+    case = heldout_cases()[0]
+    out = run_harness(ARM_B, case, provider=fake)
+    assert calls and calls[0][0] == ARM_B.prompt_variant
+    assert out["abstain"] is True
+    assert out["malformed_drafts"] == 0
+
+
+def test_malformed_provider_counted():
+    """Unparseable model output is a measured failure, not a crash."""
+
+    def broken(variant, requirements, products, *, evidence=False):
+        return {"malformed": True, "recommended": "bogus", "claims": []}
+
+    case = heldout_cases()[0]
+    out = run_harness(ARM_B, case, provider=broken)
+    assert out["malformed_drafts"] == 1
+    assert out["recommended"] is None
+
+
+def test_run_experiment_protocol_labels():
+    """Provider kwarg flips synthetic/provider/protocol labels."""
+    def fake(variant, requirements, products, *, evidence=False):
+        return {"recommended": None, "abstain": True, "claims": []}
+
+    r = run_experiment(provider=fake,
+                       provider_name="fake-real-weight",
+                       protocol="rhi-002")
+    assert r["protocol"] == "rhi-002"
+    assert r["provider"] == "fake-real-weight"
+    assert r["synthetic"] is False
+    assert r["heldout"]["confirmation"]["arm_b_engineered"][
+        "malformed_drafts"] == 0
+
+
+def test_rhi_colab_bundle_files_exist():
+    """Every file the rhi-002 Colab bundle embeds must exist."""
+    from scripts.qwen_colab_rhi_bundle import BUNDLE_FILES, ROOT
+    missing = [f for f in BUNDLE_FILES if not (ROOT / f).is_file()]
+    assert not missing
+
+
+def test_rhi_colab_bundle_template_markers():
+    from scripts.qwen_colab_rhi_bundle import RUNNER_TEMPLATE
+    assert "AEAN_RHI_RECEIPT" in RUNNER_TEMPLATE
+    assert "run_experiment" in RUNNER_TEMPLATE
+    assert "QwenProvider" in RUNNER_TEMPLATE
+    assert "rhi-002" in RUNNER_TEMPLATE
+    # scripted provider must never be substituted in the real run
+    assert "scripted_provider" not in RUNNER_TEMPLATE

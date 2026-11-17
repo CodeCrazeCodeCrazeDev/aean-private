@@ -196,11 +196,16 @@ def scripted_provider(variant: str, requirements: dict,
 
 # ---------------- harness execution ---------------------------------
 
-def run_harness(spec: HarnessSpec, case: dict) -> dict:
-    """Execute one harness spec on one case. Deterministic."""
+def run_harness(spec: HarnessSpec, case: dict,
+                provider=None) -> dict:
+    """Execute one harness spec on one case. ``provider`` defaults to
+    the scripted stand-in (rhi-001); pass a real-model callable with
+    the same signature for rhi-002 real-weight runs."""
+    provider = provider or scripted_provider
     tool_calls: list[str] = []
     invalid_calls: list[str] = []
     drafts = 0
+    malformed_drafts = 0
 
     def call(tool):
         tool_calls.append(tool)
@@ -225,9 +230,15 @@ def run_harness(spec: HarnessSpec, case: dict) -> dict:
 
     call("draft_report")
     drafts += 1
-    draft = scripted_provider(spec.prompt_variant,
-                              case["requirements"], candidates,
-                              evidence=evidence)
+    draft = provider(spec.prompt_variant,
+                     case["requirements"], candidates,
+                     evidence=evidence)
+    if draft.get("malformed"):
+        # a real model emitting unparseable output is a measured
+        # failure mode — record it; the draft counts as empty
+        malformed_drafts += 1
+        draft = {"recommended": None, "abstain": False,
+                 "claims": []}
 
     claims = list(draft.get("claims") or [])
     recommended = draft.get("recommended")
@@ -279,6 +290,7 @@ def run_harness(spec: HarnessSpec, case: dict) -> dict:
         "tool_calls": tool_calls,
         "invalid_tool_calls": invalid_calls,
         "drafts": drafts,
+        "malformed_drafts": malformed_drafts,
         "cost_units": cost,
     }
 
@@ -353,18 +365,25 @@ def _agg(rows: list) -> dict:
     }
 
 
-def score_spec(spec: HarnessSpec, cases: list) -> dict:
-    rows = [grade(c, run_harness(spec, c)) for c in cases]
+def score_spec(spec: HarnessSpec, cases: list,
+               provider=None) -> dict:
+    outs = [run_harness(spec, c, provider=provider) for c in cases]
+    rows = [grade(c, o) for c, o in zip(cases, outs)]
     return {"spec": spec.spec_id, "spec_def": spec.__dict__,
-            "cases": rows, **_agg(rows)}
+            "cases": rows,
+            "malformed_drafts": sum(o["malformed_drafts"]
+                                    for o in outs),
+            **_agg(rows)}
 
 
-def optimize(candidates: list, cases: list) -> dict:
+def optimize(candidates: list, cases: list,
+             provider=None) -> dict:
     """Bounded harness search: score every declared spec on the
     supplied (dev) cases; rank by verified_success, then unsupported
     claims (fewer better), then cost (cheaper better). The optimizer
     never sees heldout cases."""
-    scored = [score_spec(s, cases) for s in candidates]
+    scored = [score_spec(s, cases, provider=provider)
+              for s in candidates]
     scored.sort(key=lambda r: (-r["verified_success"],
                                r["unsupported_claims"],
                                r["cost_units_total"],
@@ -372,29 +391,37 @@ def optimize(candidates: list, cases: list) -> dict:
     return {"winner": scored[0], "leaderboard": scored}
 
 
-def run_experiment() -> dict:
-    """rhi-001: optimize on dev, confirm once on heldout."""
+def run_experiment(provider=None, provider_name: str | None = None,
+                   protocol: str = "rhi-001") -> dict:
+    """rhi-001: optimize on dev, confirm once on heldout. Pass a
+    real-model provider + protocol='rhi-002' for the real-weight
+    replication."""
     dev, held = dev_cases(), heldout_cases()
-    search = optimize(CANDIDATE_GRID, dev)
+    search = optimize(CANDIDATE_GRID, dev, provider=provider)
     winner_id = search["winner"]["spec"]
     winner_spec = next(s for s in CANDIDATE_GRID
                        if s.spec_id == winner_id)
     confirmation = {
-        "arm_a_minimal": score_spec(ARM_A, held),
-        "arm_b_engineered": score_spec(ARM_B, held),
-        "arm_c_evolved": score_spec(winner_spec, held),
+        "arm_a_minimal": score_spec(ARM_A, held, provider=provider),
+        "arm_b_engineered": score_spec(ARM_B, held, provider=provider),
+        "arm_c_evolved": score_spec(winner_spec, held,
+                                    provider=provider),
         "winner_spec": winner_spec.__dict__,
     }
     return {
-        "protocol": "rhi-001",
+        "protocol": protocol,
         "caseset": CASESET_ID,
         "caseset_fingerprint": caseset_fingerprint(),
-        "provider": "scripted-provider-v1 (deterministic stand-in; "
+        "provider": provider_name or
+                    "scripted-provider-v1 (deterministic stand-in; "
                     "qwen3.5-2b RAM-gated on this box)",
         "dev": {"cases": [c["id"] for c in dev],
                 "search": search},
         "heldout": {"cases": [c["id"] for c in held],
                     "confirmation": confirmation},
-        "synthetic": True,
-        "real_weight_run": "blocked_ram_local; colab path documented",
+        "synthetic": provider is None,
+        "real_weight_run": (
+            "blocked_ram_local; colab path documented"
+            if provider is None else
+            "qwen3.5-2b real weights via eval.qwen_provider"),
     }
