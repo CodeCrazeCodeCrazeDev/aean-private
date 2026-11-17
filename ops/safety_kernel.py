@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS esk_requests(
   amount_minor INTEGER NOT NULL, counterparty TEXT,
   authorization_id INTEGER, payload_hash TEXT NOT NULL,
   policy_id INTEGER, status TEXT NOT NULL, violations TEXT NOT NULL,
-  settled_minor INTEGER, created_at REAL NOT NULL, updated_at REAL NOT NULL,
+  settled_minor INTEGER, consumed_by TEXT, created_at REAL NOT NULL,
+  updated_at REAL NOT NULL,
   UNIQUE(venture_id, request_id));
 CREATE TRIGGER IF NOT EXISTS esk_policy_no_update BEFORE UPDATE ON esk_policy
   BEGIN SELECT RAISE(ABORT, 'esk policy is append-only'); END;
@@ -62,7 +63,8 @@ CREATE TRIGGER IF NOT EXISTS esk_requests_no_delete BEFORE DELETE ON
   esk_requests BEGIN SELECT RAISE(ABORT, 'esk requests are append-only'); END;
 """
 
-_OPEN = ("reserved", "settled")
+_OPEN = ("reserved", "consumed", "settled")
+_UNSETTLED = ("reserved", "consumed")
 
 
 class SafetyViolation(PermissionError):
@@ -236,7 +238,7 @@ class EconomicSafetyKernel:
         since = time.time() - policy["period_seconds"]
         r = self.op.db.execute(
             "SELECT COALESCE(SUM(COALESCE(settled_minor,amount_minor)),0) s"
-            " FROM esk_requests WHERE venture_id=? AND status IN (?,?) AND"
+            " FROM esk_requests WHERE venture_id=? AND status IN (?,?,?) AND"
             " kind IN ('spend','contract','transfer') AND created_at>=? AND"
             " request_id IS NOT ?", (self.vid, *_OPEN, since, exclude)
         ).fetchone()
@@ -250,12 +252,15 @@ class EconomicSafetyKernel:
         if cash is None:
             out.append("risk:no_operator_cash_position")
         else:
+            # Unsettled reservations are never reflected in a cash statement;
+            # settlements are, once the statement postdates them.
             committed = self.op.db.execute(
-                "SELECT COALESCE(SUM(COALESCE(settled_minor,amount_minor)),0)"
-                " s FROM esk_requests WHERE venture_id=? AND status IN (?,?)"
-                " AND kind IN ('spend','contract','transfer') AND"
-                " created_at>=? AND request_id IS NOT ?",
-                (self.vid, *_OPEN, cash["set_at"], exclude)).fetchone()["s"]
+                "SELECT COALESCE(SUM(CASE WHEN status='settled' THEN (CASE"
+                " WHEN updated_at>=? THEN settled_minor ELSE 0 END) ELSE"
+                " amount_minor END),0) s FROM esk_requests WHERE venture_id=?"
+                " AND status IN (?,?,?) AND kind IN ('spend','contract',"
+                "'transfer') AND request_id IS NOT ?",
+                (cash["set_at"], self.vid, *_OPEN, exclude)).fetchone()["s"]
             if cash["amount_minor"] - committed - amount < \
                     policy["cash_floor_minor"]:
                 out.append("risk:cash_floor_breached")
@@ -265,7 +270,7 @@ class EconomicSafetyKernel:
             since = time.time() - policy["period_seconds"]
             same = self.op.db.execute(
                 "SELECT COALESCE(SUM(COALESCE(settled_minor,amount_minor)),0)"
-                " s FROM esk_requests WHERE venture_id=? AND status IN (?,?)"
+                " s FROM esk_requests WHERE venture_id=? AND status IN (?,?,?)"
                 " AND counterparty=? AND created_at>=? AND request_id IS NOT ?",
                 (self.vid, *_OPEN, counterparty, since, exclude)
             ).fetchone()["s"]
@@ -286,7 +291,17 @@ class EconomicSafetyKernel:
     # ---------- ledger transitions ----------
     def reserve(self, request: dict) -> dict:
         """Evaluate and record. Allowed -> 'reserved'; denied -> 'denied'
-        (recorded, then raised). Same request replayed -> same decision."""
+        (recorded, then raised). Same request replayed -> same decision.
+        Evaluation and insert share one write lock, so concurrent requests
+        cannot both pass against the same headroom."""
+        self.op.db.execute("BEGIN IMMEDIATE")
+        try:
+            return self._reserve_locked(request)
+        finally:
+            if self.op.db.in_transaction:
+                self.op.db.rollback()
+
+    def _reserve_locked(self, request: dict) -> dict:
         prior = self._prior(request.get("request_id"))
         if prior is not None and prior["payload_hash"] == _hash(request):
             if prior["status"] == "denied":
@@ -329,7 +344,7 @@ class EconomicSafetyKernel:
             raise PermissionError("only the operator settles a reservation")
         _minor(actual_minor, "actual")
         r = self._prior(request_id)
-        if r is None or r["status"] != "reserved":
+        if r is None or r["status"] not in _UNSETTLED:
             raise SafetyViolation(["integrity:settle_requires_open_reservation"])
         if actual_minor > r["amount_minor"]:
             self.op._log_only("esk_integrity_violation", "venture", self.vid,
@@ -348,7 +363,7 @@ class EconomicSafetyKernel:
         if by != "operator":
             raise PermissionError("only the operator releases a reservation")
         r = self._prior(request_id)
-        if r is None or r["status"] != "reserved":
+        if r is None or r["status"] not in _UNSETTLED:
             raise SafetyViolation(["integrity:release_requires_open_reservation"])
         with self.op._tx("esk_request_released", "venture", self.vid, by,
                          request_id=request_id):
@@ -358,16 +373,23 @@ class EconomicSafetyKernel:
 
 
 def require_reserved(op, venture_id: int, request_id: str,
-                     est_cost: float) -> None:
+                     est_cost: float, *, task_id: int | None = None,
+                     idempotency_key: str | None = None) -> None:
     """Execution-time recheck used inside ``Operator.execute_tool``.
-    Runs within the caller's transaction: reads only, no DDL."""
+    Runs within the caller's transaction (no DDL). A reservation is
+    consumed by exactly one execution; only an idempotent replay of that
+    same execution may present it again."""
     if not op.db.execute("SELECT 1 FROM sqlite_master WHERE name="
                          "'esk_requests'").fetchone():
         raise PermissionError("economic safety kernel not initialised")
     r = op.db.execute("SELECT * FROM esk_requests WHERE venture_id=? AND "
                       "request_id=?", (venture_id, request_id)).fetchone()
-    if r is None or r["status"] != "reserved":
+    if r is None or r["status"] not in _UNSETTLED:
         raise PermissionError("economic request is not an open reservation")
+    consumer = f"{task_id}:{idempotency_key}"
+    if r["status"] == "consumed" and (idempotency_key is None or
+                                      r["consumed_by"] != consumer):
+        raise PermissionError("economic reservation already consumed")
     p = op.db.execute("SELECT policy_json,policy_hash FROM esk_policy WHERE"
                       " id=?", (r["policy_id"],)).fetchone()
     latest = op.db.execute("SELECT id FROM esk_policy WHERE venture_id=? "
@@ -386,3 +408,7 @@ def require_reserved(op, venture_id: int, request_id: str,
         if not auth._verify_for_enforcement(
                 r["authorization_id"], venture_id, "contract:commit")["valid"]:
             raise PermissionError("contract authorization no longer valid")
+    if r["status"] == "reserved":
+        op.db.execute("UPDATE esk_requests SET status='consumed',consumed_by=?,"
+                      "updated_at=? WHERE id=?", (consumer, time.time(),
+                                                  r["id"]))

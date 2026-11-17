@@ -155,3 +155,28 @@ def test_kernel_is_independent_of_cognition_modules():
     allowed = {(0, "__future__"), (0, "hashlib"), (0, "json"), (0, "time"),
                (1, "authorization")}
     assert mods <= allowed, mods
+
+
+def test_reservation_is_consumed_by_one_execution():
+    op, vid, k = kernel()
+    op.register_agent("worker")
+    op.grant(vid, "tool:pay_vendor", 1, "operator")
+    k.reserve(spend("p1", 2_000))
+    t1 = op.spawn_task(vid, "pay", payload={"economic_request_id": "p1"})
+    op.execute_tool(t1, vid, "worker", "pay_vendor", {},
+                    lambda a: {"cost": 20}, est_cost=20, idempotency_key="k")
+    assert op.execute_tool(t1, vid, "worker", "pay_vendor", {},
+                           lambda a: {"cost": 99}, est_cost=20,
+                           idempotency_key="k")["cost"] == 20
+    t2 = op.spawn_task(vid, "pay", payload={"economic_request_id": "p1"})
+    with pytest.raises(PermissionError, match="already consumed"):
+        op.execute_tool(t2, vid, "worker", "pay_vendor", {},
+                        lambda a: {"cost": 20}, est_cost=20)
+    assert k.settle("p1", 2_000)["status"] == "settled"
+
+
+def test_cash_refresh_keeps_open_reservations_committed():
+    op, vid, k = kernel()
+    k.reserve(spend("r1", 5_000))
+    k.record_cash(15_000, source="bank-statement-2026-12")
+    assert "risk:cash_floor_breached" in violations(k, spend("r2", 1_000))
