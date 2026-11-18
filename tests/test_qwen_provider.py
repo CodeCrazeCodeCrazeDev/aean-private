@@ -125,3 +125,18 @@ def test_rhi_colab_bundle_template_markers():
     assert "rhi-002" in RUNNER_TEMPLATE
     # scripted provider must never be substituted in the real run
     assert "scripted_provider" not in RUNNER_TEMPLATE
+
+
+def test_quick_variant_generated_and_labeled():
+    """The quick runner must exist, mark _QUICK=True, and label the
+    protocol rhi-002-quick while keeping the real provider."""
+    from pathlib import Path
+    src = Path("scripts/qwen_colab_rhi_quick.py").read_text(
+        encoding="utf-8")
+    assert "_QUICK = True" in src
+    assert "rhi-002-quick" in src
+    assert "QwenProvider" in src
+    assert "scripted_provider" not in src
+    full = Path("scripts/qwen_colab_rhi.py").read_text(
+        encoding="utf-8")
+    assert "_QUICK = False" in full

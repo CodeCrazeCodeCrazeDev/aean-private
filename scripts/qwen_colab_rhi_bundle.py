@@ -127,9 +127,36 @@ print("[4/4] real weights loaded; running rhi-002 (%.0fs)"
       % (time.time() - t0))
 
 t = time.time()
-result = rhi.run_experiment(provider=provider,
-                            provider_name="qwen3.5-2b-real-bf16-greedy",
-                            protocol="rhi-002")
+_QUICK = __QUICK__
+if _QUICK:
+    # heldout confirmation only (12 calls): rhi-001's dev winner was
+    # arm-b-engineered itself, so arm_a + arm_b fully cover the
+    # confirmation block without the 64-call dev re-search.
+    from eval.rhi_cases import heldout_cases
+    held = heldout_cases()
+    result = {
+        "protocol": "rhi-002-quick",
+        "caseset": rhi.CASESET_ID,
+        "caseset_fingerprint": rhi.caseset_fingerprint(),
+        "provider": "qwen3.5-2b-real-bf16-greedy",
+        "synthetic": False,
+        "dev_search": "skipped: rhi-001 winner was arm-b-engineered; "
+                      "heldout confirmation runs arm_a + arm_b",
+        "heldout": {
+            "cases": [c["id"] for c in held],
+            "confirmation": {
+                "arm_a_minimal": rhi.score_spec(rhi.ARM_A, held,
+                                              provider=provider),
+                "arm_b_engineered": rhi.score_spec(rhi.ARM_B, held,
+                                                   provider=provider),
+            },
+        },
+    }
+else:
+    result = rhi.run_experiment(
+        provider=provider,
+        provider_name="qwen3.5-2b-real-bf16-greedy",
+        protocol="rhi-002")
 receipt = {"result": result,
            "rhi_wall_seconds": round(time.time() - t, 1),
            "platform": sys.platform,
@@ -154,37 +181,45 @@ def main() -> int:
                 print(f"missing bundle file: {rel}", file=sys.stderr)
                 return 1
             z.write(p, rel)
-    out = ROOT / "scripts" / "qwen_colab_rhi.py"
-    src = RUNNER_TEMPLATE.replace(
-        "__BUNDLE_B64__", base64.b64encode(buf.getvalue()).decode())
-    out.write_text(src, encoding="utf-8")
-    print(f"wrote {out} ({out.stat().st_size} bytes, "
-          f"{len(BUNDLE_FILES)} files embedded)")
     import json
-    nb = {
-        "nbformat": 4, "nbformat_minor": 5,
-        "metadata": {
-            "colab": {"provenance": [], "toc_visible": True},
-            "kernelspec": {"name": "python3",
-                         "display_name": "Python 3"}},
-        "cells": [
-            {"cell_type": "markdown", "metadata": {}, "source": [
-                "# AEAN — rhi-002: real-weight harness experiment\n",
-                "\n",
-                "Replicates `rhi-001` unchanged on real "
-                "Qwen/Qwen3.5-2B\n",
-                "weights (frozen `rhi-procurement-v1` caseset, same "
-                "graders).\n",
-                "**Runtime → Run all** (~15-30 min), then copy the "
-                "line starting\n",
-                "`AEAN_RHI_RECEIPT ` and paste it back to Devin.\n"]},
-            {"cell_type": "code", "metadata": {},
-             "source": src.splitlines(keepends=True),
-             "execution_count": None, "outputs": []},
-        ]}
-    nb_path = ROOT / "scripts" / "qwen_colab_rhi.ipynb"
-    nb_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
-    print(f"wrote {nb_path}")
+    for label, quick in (("rhi", "False"), ("rhi_quick", "True")):
+        out = ROOT / "scripts" / f"qwen_colab_{label}.py"
+        src = (RUNNER_TEMPLATE
+               .replace("__BUNDLE_B64__",
+                        base64.b64encode(buf.getvalue()).decode())
+               .replace("__QUICK__", quick))
+        out.write_text(src, encoding="utf-8")
+        print(f"wrote {out} ({out.stat().st_size} bytes, "
+              f"{len(BUNDLE_FILES)} files embedded, quick={quick})")
+        nb = {
+            "nbformat": 4, "nbformat_minor": 5,
+            "metadata": {
+                "colab": {"provenance": [], "toc_visible": True},
+                "kernelspec": {"name": "python3",
+                             "display_name": "Python 3"}},
+            "cells": [
+                {"cell_type": "markdown", "metadata": {}, "source": [
+                    f"# AEAN — rhi-002 {'quick heldout' if quick == 'True' else 'full'} "
+                    "real-weight run\n",
+                    "\n",
+                    "Replicates `rhi-001` on real Qwen/Qwen3.5-2B "
+                    "weights\n",
+                    "(frozen `rhi-procurement-v1` caseset, same "
+                    "graders).\n",
+                    ("Heldout confirmation only (~12 calls, minutes "
+                     "even on CPU).\n" if quick == "True" else
+                     "Full dev search + heldout (~82 calls; use a T4 "
+                     "GPU runtime).\n"),
+                    "**Run all**, then copy the line starting "
+                    "`AEAN_RHI_RECEIPT `\n",
+                    "and paste it back to Devin.\n"]},
+                {"cell_type": "code", "metadata": {},
+                 "source": src.splitlines(keepends=True),
+                 "execution_count": None, "outputs": []},
+            ]}
+        nb_path = ROOT / "scripts" / f"qwen_colab_{label}.ipynb"
+        nb_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
+        print(f"wrote {nb_path}")
     return 0
 
 

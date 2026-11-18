@@ -79,9 +79,36 @@ print("[4/4] real weights loaded; running rhi-002 (%.0fs)"
       % (time.time() - t0))
 
 t = time.time()
-result = rhi.run_experiment(provider=provider,
-                            provider_name="qwen3.5-2b-real-bf16-greedy",
-                            protocol="rhi-002")
+_QUICK = False
+if _QUICK:
+    # heldout confirmation only (12 calls): rhi-001's dev winner was
+    # arm-b-engineered itself, so arm_a + arm_b fully cover the
+    # confirmation block without the 64-call dev re-search.
+    from eval.rhi_cases import heldout_cases
+    held = heldout_cases()
+    result = {
+        "protocol": "rhi-002-quick",
+        "caseset": rhi.CASESET_ID,
+        "caseset_fingerprint": rhi.caseset_fingerprint(),
+        "provider": "qwen3.5-2b-real-bf16-greedy",
+        "synthetic": False,
+        "dev_search": "skipped: rhi-001 winner was arm-b-engineered; "
+                      "heldout confirmation runs arm_a + arm_b",
+        "heldout": {
+            "cases": [c["id"] for c in held],
+            "confirmation": {
+                "arm_a_minimal": rhi.score_spec(rhi.ARM_A, held,
+                                              provider=provider),
+                "arm_b_engineered": rhi.score_spec(rhi.ARM_B, held,
+                                                   provider=provider),
+            },
+        },
+    }
+else:
+    result = rhi.run_experiment(
+        provider=provider,
+        provider_name="qwen3.5-2b-real-bf16-greedy",
+        protocol="rhi-002")
 receipt = {"result": result,
            "rhi_wall_seconds": round(time.time() - t, 1),
            "platform": sys.platform,
