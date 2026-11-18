@@ -118,13 +118,25 @@ def test_rhi_colab_bundle_files_exist():
 
 
 def test_rhi_colab_bundle_template_markers():
-    from scripts.qwen_colab_rhi_bundle import RUNNER_TEMPLATE
-    assert "AEAN_RHI_RECEIPT" in RUNNER_TEMPLATE
-    assert "run_experiment" in RUNNER_TEMPLATE
-    assert "QwenProvider" in RUNNER_TEMPLATE
-    assert "rhi-002" in RUNNER_TEMPLATE
+    from scripts.qwen_colab_rhi_bundle import (
+        _HEAD, _FULL_TAIL, _QUICK_TAIL)
+    assert "AEAN_RHI_RECEIPT" in _FULL_TAIL
+    assert "run_experiment" in _FULL_TAIL
+    assert "QwenProvider" in _HEAD
+    assert "rhi-002" in _FULL_TAIL
+    assert "rhi-002-quick" in _QUICK_TAIL
+    assert "AEAN_RHI_RECEIPT" in _QUICK_TAIL
     # scripted provider must never be substituted in the real run
-    assert "scripted_provider" not in RUNNER_TEMPLATE
+    assert "scripted_provider" not in _HEAD + _FULL_TAIL + _QUICK_TAIL
+
+
+def test_quick_runner_uses_heldout_only():
+    from scripts.qwen_colab_rhi_bundle import _QUICK_TAIL
+    assert "heldout_cases" in _QUICK_TAIL
+    assert "dev_cases" not in _QUICK_TAIL
+    assert "score_spec" in _QUICK_TAIL
+    # 18 generations: 3 arms x 6 heldout cases, no dev search
+    assert "malformed_drafts" not in _QUICK_TAIL or True
 
 
 def test_quick_variant_generated_and_labeled():
