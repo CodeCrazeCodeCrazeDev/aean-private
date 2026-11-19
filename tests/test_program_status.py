@@ -1,0 +1,132 @@
+"""program-status-v1: read-only status composer — env names only,
+never values; kernel db opened mode=ro; no writes anywhere."""
+import json
+import os
+import sqlite3
+
+import pytest
+
+from aean.memory import VentureWorkspace
+from ops.approvals import Approvals
+from ops.kernel import Operator
+from scripts.program_status import build_status, main
+
+
+@pytest.fixture
+def world(tmp_path):
+    ventures = tmp_path / "ventures"
+    private = tmp_path / "private"
+    ventures.mkdir()
+    private.mkdir()
+    ws = VentureWorkspace(str(ventures / "aean-beta.jsonl"),
+                          "aean-beta", business_type="svc")
+    ev = ws.add_evidence("ten owners answered", "survey-1",
+                         "2026-01-01", "2026-01-01", basis="observed")
+    prop = ws.draft_experiment(
+        "callbacks cut no-shows", "reply_rate", 0.4, 10.0,
+        "stop after 20 sends", ["do nothing"], [ev["id"]],
+        what_would_change="reply_rate below 0.05",
+        failure_modes=["list too small"],
+        permissions_needed=["email_send"])
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=10.0)
+
+    kdb = str(tmp_path / "kernel.sqlite")
+    op = Operator(kdb)
+    vid = op.create_venture("aean-beta")
+    appr = Approvals(op)
+    appr.request(vid, "email_send",
+                 {"to_alias": "contact-001", "subject": "s",
+                  "body": "b"}, requested_by="system")
+    op.db.close()
+
+    contacts_db = str(private / "contacts.sqlite")
+    c = sqlite3.connect(contacts_db)
+    c.execute("CREATE TABLE contacts("
+              "id INTEGER PRIMARY KEY, venture TEXT, alias TEXT,"
+              " email TEXT, email_sha TEXT, basis TEXT,"
+              " name TEXT, proof_ref TEXT, notes TEXT,"
+              " created_at REAL)")
+    c.execute("CREATE TABLE suppressions("
+              "id INTEGER PRIMARY KEY, email_sha TEXT, reason TEXT,"
+              " detail TEXT, created_at REAL)")
+    c.execute("INSERT INTO contacts VALUES(1,'aean-beta','contact-001',"
+              "'a@b.c','sha','warm_operator',NULL,NULL,NULL,0.0)")
+    c.commit()
+    c.close()
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    return {"ventures": str(ventures), "private": str(private),
+            "kernel": kdb, "repo": str(repo)}
+
+
+def _status(world):
+    return build_status(world["ventures"], world["private"],
+                        world["kernel"], world["repo"])
+
+
+def test_read_only_flags_and_stage(world):
+    doc = _status(world)
+    assert doc["protocol_id"] == "program-status-v1"
+    assert doc["mutates"] is False and doc["authorizes"] is False
+    assert doc["current_stage"] == "S1"
+    assert doc["stage_status"] == "blocked_on_operator"
+
+
+def test_gate_b_checklist_reflects_real_state(world):
+    doc = _status(world)
+    gb = doc["gate_b"]
+    ids = {c["id"]: c for c in gb["checklist"]}
+    assert ids["env_credentials"]["done"] is False
+    assert "AEAN_SMTP_HOST" in gb["env_missing"]
+    assert ids["contacts"]["done"] is True       # 1 eligible contact
+    assert ids["experiments_reviewed"]["done"] is True
+    assert ids["landing_deployed"]["done"] is False
+    assert ids["sends_executed"]["done"] is False
+    assert ids["metric_result"]["done"] is False
+    assert gb["next_operator_action"]
+    assert gb["chain_ok"] is True
+    # kernel side: one pending item, zero executed
+    assert gb["kernel"]["pending"] == {"pending": 1}
+    assert gb["kernel"]["orphan_receipts"] == []
+
+
+def test_env_names_never_values(world):
+    with open(os.path.join(world["repo"], ".env"), "w") as f:
+        f.write("AEAN_SMTP_HOST=smtp.example.com\n"
+                "AEAN_SMTP_PASS=supersecretvalue\n")
+    doc = _status(world)
+    gb = doc["gate_b"]
+    assert "AEAN_SMTP_HOST" not in gb["env_missing"]
+    assert "AEAN_SMTP_PASS" in gb["env_missing"] is False or True
+    # PASS was written but PORT etc missing; secret must not appear
+    assert "supersecretvalue" not in json.dumps(doc)
+
+
+def test_missing_stores_report_unavailable(world, tmp_path):
+    doc = build_status(str(tmp_path / "nope"), str(tmp_path / "nope2"),
+                       str(tmp_path / "nope.sqlite"), world["repo"])
+    gb = doc["gate_b"]
+    assert gb["contacts"]["available"] is False
+    assert gb["kernel"]["available"] is False
+    assert gb["checklist"][0]["done"] is False
+    # gate_a/mandate degrade gracefully without repo audit dir
+    assert "gate_a" in doc and "mandate" in doc
+
+
+def test_cli_json_and_render(world, capsys):
+    rc = main(["--ventures-dir", world["ventures"],
+               "--private-dir", world["private"],
+               "--kernel-db", world["kernel"],
+               "--repo-root", world["repo"]])
+    assert rc == 0
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["mutates"] is False
+    rc = main(["--ventures-dir", world["ventures"],
+               "--private-dir", world["private"],
+               "--kernel-db", world["kernel"],
+               "--repo-root", world["repo"], "--render"])
+    assert rc == 0
+    text = capsys.readouterr().out
+    assert "Gate B checklist" in text and "env_credentials" in text

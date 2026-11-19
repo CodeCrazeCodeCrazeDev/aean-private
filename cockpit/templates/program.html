@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Program status — AEAN{% endblock %}
+{% block body %}
+<h1>Program status</h1>
+<p class="muted">program-status-v1 — read-only. This page reports state;
+it authorizes nothing.</p>
+<p>Stage: <strong>{{ doc.current_stage }}</strong>
+&nbsp;·&nbsp; status:
+{% if doc.stage_status == "ready_for_beta_a_release" %}<span class="badge">{{ doc.stage_status }}</span>{% else %}<span class="badge bad">{{ doc.stage_status }}</span>{% endif %}
+&nbsp;·&nbsp; generated {{ doc.generated_at }}</p>
+{% if doc.gate_b.next_operator_action %}
+<p><strong>Next operator action:</strong> {{ doc.gate_b.next_operator_action }}</p>
+{% endif %}
+
+<h2>Gate B checklist — {{ doc.gate_b.venture }}</h2>
+<table>
+<thead><tr><th></th><th>item</th><th>detail</th><th>action</th></tr></thead>
+<tbody>
+{% for c in doc.gate_b.checklist %}
+<tr>
+  <td>{% if c.done %}&#10003;{% else %}&#10007;{% endif %}</td>
+  <td>{{ c.id }}</td>
+  <td class="small">{{ c.detail }}</td>
+  <td class="small">{% if not c.done %}{{ c.action }}{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="muted">ledger chain: {% if doc.gate_b.chain_ok %}verified ({{ doc.gate_b.events }} events){% else %}<span class="badge bad">BROKEN</span>{% endif %}
+&nbsp;·&nbsp; kernel: {{ doc.gate_b.kernel.get("pending", {}) }} pending
+&nbsp;·&nbsp; orphan receipts: {{ doc.gate_b.kernel.get("orphan_receipts", []) | length }}</p>
+
+<h2>Gate A</h2>
+{% if doc.gate_a.control_count %}
+<p>{{ doc.gate_a.satisfied }}/{{ doc.gate_a.control_count }} satisfied
+&nbsp;·&nbsp; {{ doc.gate_a.blocked }} blocked
+&nbsp;·&nbsp; {{ doc.gate_a.awaiting_review }} awaiting review
+&nbsp;·&nbsp; <span class="badge bad">{{ doc.gate_a.overall_status }}</span></p>
+{% else %}
+<p class="muted">gate-a status unavailable</p>
+{% endif %}
+
+<h2>Mandate</h2>
+{% if doc.mandate.mandate.valid is defined %}
+<p class="small">end_state_complete: {{ doc.mandate.mandate.end_state_complete }}
+&nbsp;·&nbsp; next gate: {{ doc.mandate.mandate.next_gate }}
+&nbsp;·&nbsp; adversarial open critical/high:
+{{ doc.mandate.adversarial.open_critical_or_high }}</p>
+{% else %}
+<p class="muted">mandate audit unavailable</p>
+{% endif %}
+{% endblock %}

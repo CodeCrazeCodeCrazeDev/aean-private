@@ -265,6 +265,27 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
         return response
 
+    @app.get("/program", response_class=HTMLResponse)
+    def program(request: Request):
+        """Read-only program status — current stage + next operator
+        action (program-status-v1)."""
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        from scripts.program_status import build_status
+        doc = build_status(
+            ventures_dir=settings.ventures_dir,
+            private_dir=settings.private_dir,
+            kernel_db=settings.kernel_db,
+            repo_root=os.path.abspath(
+                os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "..")))
+        return templates.TemplateResponse(
+            request, "program.html", ctx(
+                request, doc=doc,
+                breadcrumbs=[("/", "ventures"),
+                             ("/program", "program status")]))
+
     @app.get("/gate-a/status", response_class=HTMLResponse)
     def gate_a_status(request: Request):
         """Read-only Gate-A readiness matrix — the binding constraint."""

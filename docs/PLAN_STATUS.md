@@ -1,7 +1,17 @@
 # Megaplan status board
 
-Tracks execution of `docs/MEGAPLAN.md`. Updated after every work
+Tracks execution of `docs/MEGAPLAN_V2.md` (Stages S0–S8; S1 keeps
+`docs/MEGAPLAN.md` Gate B as its spec). Updated after every work
 package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
+
+## Megaplan v2 — stage board
+
+| Stage | Status | Gate |
+|---|---|---|
+| S0 Re-baseline | in progress | merge done `2a270f7`; disk disposition = keep all (0.22 GB free, blocker logged); baseline suite running |
+| S1 Gate B `aean-beta` real loop → `beta-a` | blocked on operator inputs | §9 steps 2–5 of MEGAPLAN_V2 |
+| S2 Gate A + selection pilot | prepared-not-started | Gate-A facts + reviewers + consenting owner |
+| S3–S8 gated roadmap | specified, not opened | each needs prior stage's real evidence + operator decision |
 
 ## Phase 0 — Safety baseline
 

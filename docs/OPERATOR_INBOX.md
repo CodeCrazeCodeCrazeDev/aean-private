@@ -2,62 +2,73 @@
 
 Newest first. Reply in chat or edit this file; the agent picks up
 answers at the start of each session. Time estimates in brackets.
+Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
+(or cockpit `/program`) shows live status of each item.
 
-## Done
+## Now — S1 go-live inputs (~60 min total, unblocks the real loop)
 
-- [x] **Private backup repo** — `origin` = github.com/CodeCrazeCodeCrazeDev/
-  aean-private; master + tags pushed 2026-11-12. (WP-0.3)
-
-## Now (unblocks Phase 0)
-- [x] **DISK EMERGENCY — resolved ~23:30** (was 0 bytes at ~23:05 on
-  2026-11-12): `data/moonvit_v2.safetensors` (895 MB bf16) was
-  converted in place to `data/moonvit_v2_int8.safetensors` (432 MB)
-  and the original removed — ~450 MB freed. C: back to ~250 MB free.
-  **Verified 2026-11-14** `[MEASURED]`: int8 weights load and produce
-  real features — `scripts/moonvit_real_image_probe.py` measured
-  Fashion-MNIST linear probe 0.800 vs raw-pixel 0.722 vs chance
-  0.10 (see `docs/K3_CAPABILITY_GAPS.md`). Note the recurring
-  pagefile-growth disk thrash on this box (C: repeatedly hit 0 MB
-  under torch+RAM load, then released); feature extraction now runs
-  in retried subprocess chunks to survive it.
-- [ ] **Disk cleanup dispositions** (~5 min — emergency over, this is
-  now routine): the bf16 moonvit file is already gone (converted to
-  int8, 432 MB). Remaining asks: `.tmp/k3_index.json` (57 MB scratch,
-  re-derivable) — keep/delete; `nul` (28 B) below; ~30 nine-MB
-  checkpoints — keep/delete after glancing at
-  `docs/CHECKPOINT_INVENTORY.md`. See `docs/disk-inventory.md`.
-- [ ] **`nul` file** — a 28-byte artifact at the repo root from a bad
-  shell redirect. Approve deleting it (needs `del "\\?\...\nul"`).
-
-## Before Phase B goes live (~30 min total) — ALL code is built and
-## tested; these four inputs are the only remaining blockers
-
-- [ ] **Dedicated mailbox**: provider + address + app password. A
-  ready-to-fill `.env` template is at the repo root (gitignored,
-  auto-loaded by `approval_exec`, `sync_inbound`, `brain_worker`) —
-  fill `AEAN_SMTP_*` and `AEAN_IMAP_*`. Never paste creds in chat.
-- [ ] **Netlify**: account + Personal Access Token → `.env` as
-  `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (Site settings → Site
-  details). Enable Netlify Forms detection after first deploy.
-- [ ] **Warm contact list**: `data/private/contacts.csv` already has
-  the header row — add lines `email,name,basis,note` where `basis` is
-  `warm` (you assert the relationship), `inbound_optin`, or
-  `public_invite` (+ proof URL). Then I run
+- [ ] **Dedicated mailbox** (~15 min): provider + address + app
+  password. Fill the `.env` template at repo root (gitignored,
+  auto-loaded by `approval_exec`, `sync_inbound`, `brain_worker`):
+  `AEAN_SMTP_HOST/PORT/USER/PASS`, `AEAN_FROM`,
+  `AEAN_IMAP_HOST/PORT/USER/PASS`, `AEAN_IMAP_MAILBOX`. Never paste
+  creds in chat.
+- [ ] **Netlify** (~15 min): account + Personal Access Token →
+  `.env` as `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (Site
+  settings → Site details). Enable Netlify Forms detection after
+  first deploy.
+- [ ] **Warm contact list** (~15 min): `data/private/contacts.csv`
+  already has the header row — add lines
+  `email,name,basis,note,proof_ref` where `basis` is `warm` (you
+  assert the relationship), `inbound_optin`, or `public_invite`
+  (+ proof URL). Then I run
   `python scripts/import_contacts.py --csv data/private/contacts.csv
-  --venture aean-beta --assert-warm`.
-- [ ] **Approvals** (in the cockpit, `python scripts/serve_cockpit.py`):
-  positioning statement, landing copy, the 4 draft experiments, and
-  each email batch. The `/approvals` page decides; nothing executes
-  from the page — `scripts/approval_exec.py` runs it. Items get
-  queued via `scripts/queue_approval.py` (mail_poll=#1 and
-  forms_pull=#2 grants already pending).
-- [ ] **Experiment reviews**: the 4 preregistered experiments
-  (E-1..E-4 in `/v/aean-beta/decisions`) need your approve/reject —
-  metric close can't happen on drafts.
+  --venture aean-beta --assert-warm`. Target 10–20 people.
+- [ ] **Cockpit approvals** (~30 min): `python
+  scripts/serve_cockpit.py` → 127.0.0.1:8765 → `/approvals` decides;
+  `scripts/approval_exec.py` executes. Review: positioning
+  statement, landing copy, the 4 draft experiments (E-1..E-4 in
+  `/v/aean-beta/decisions`), and each email batch. `mail_poll` and
+  `forms_pull` grants already pending as items #1/#2.
+
+## Gate A + pilot prep (parallel; ~2 h spread over weeks)
+
+- [ ] **Gate-A intake** (~45 min): cockpit `/gate-a/intake` — 46
+  operator facts, exported to `data/private/gate-a/intake.json`.
+  I run check + assemble once you export.
+- [ ] **Name two reviewers**: (a) one independent person not
+  involved in building AEAN for the consent/privacy/test-receipt
+  controls; (b) one qualified Kenyan data-protection professional
+  for the data-role/ODPC control — that control accepts
+  `professional_review` only, a friend cannot substitute. Any review
+  fee is a separate one-off approval (~KES/$ TBD by them).
+- [ ] **Consenting owner**: one real business owner with a real
+  software-selection problem willing to do a zero-cost advisory
+  pilot + 14/30-day follow-up (`docs/27_SOFTWARE_SELECTION_PILOT.md`
+  has the invitation text). Needed only after Gate-A snapshot is
+  approved.
 
 ## Optional
 
+- [ ] **Colab eval cells** (~20 min each, free tier): rhi-004
+  few-shot runner and FounderBench real-model arms — receipts get
+  pasted back; eval-only, no weights change.
 - [ ] **Remote LLM** (only if you want the remote assist path):
   `.env` `AEAN_REMOTE_LLM=1`, `AEAN_LLM_ENDPOINT`, `AEAN_LLM_KEY`,
   `AEAN_LLM_MODEL` (must be priced in `data/llm_prices.yaml`),
   `AEAN_LLM_BUDGET_USD` (default 25). Off = local/scripted only.
+
+## Done
+
+- [x] **Private backup repo** — `origin` =
+  github.com/CodeCrazeCodeCrazeDev/aean-private; master + tags
+  pushed 2026-11-12. (WP-0.3)
+- [x] **Megaplan v2 adopted + merged** — `devin/aean-genesis-rhi-skills`
+  merged to master (`2a270f7`) 2026-11-19; sequencing now
+  `docs/MEGAPLAN_V2.md`.
+- [x] **Disk cleanup dispositions** — 2026-11-19: **delete nothing**
+  (operator decision). Note: free space measured 0.22 GB; the
+  4.55 GB `data/qwen3_5_2b/model.safetensors` is the first reclaim
+  candidate if disk-full errors appear — locally unusable (RAM <
+  bf16 requirement), re-downloadable, sha256 recorded.
+- [x] **`nul` file** — kept per the same disposition.

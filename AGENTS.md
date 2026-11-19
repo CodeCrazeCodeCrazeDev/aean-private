@@ -1,6 +1,6 @@
 # Verification
 
-- **Active program:** `docs/MEGAPLAN.md` (founder-OS → controlled beta → investor evidence). Execution rules: `.devin/rules/megaplan-guardrails.md`. Status board: `docs/PLAN_STATUS.md`; operator asks: `docs/OPERATOR_INBOX.md`.
+- **Active program:** `docs/MEGAPLAN_V2.md` (Stages S0–S8 → mandate Phases 0–8; S1 = MEGAPLAN Gate B `beta-a`). `docs/MEGAPLAN.md` remains the S1 spec. Execution rules: `.devin/rules/megaplan-guardrails.md`. Status board: `docs/PLAN_STATUS.md`; operator asks: `docs/OPERATOR_INBOX.md`.
 - Use `python -m pytest tests`, not only `python tests/test_aean.py`: the direct runner occurs before some test definitions, and does not run the other test modules. `pytest.ini` registers `slow`/`neural`/`network`/`live` markers; `live` tests are operator-run only and deselected by default.
 - Set `PYTHONPATH=.` when running scripts from the repository root. On this low-memory CPU workstation, use `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, and `OPENBLAS_NUM_THREADS=1`.
 - The shared Python environment has unrelated pytest plugins. For an isolated run, set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and explicitly load needed plugins with `-p pytest_cov -p pytest_timeout`. Coverage targets are `aean`, `belief`, `env`, `eval`, `ops`, and `training`.

@@ -1,5 +1,11 @@
 # AEAN Megaplan — Founder OS to Controlled Beta + Investor Evidence
 
+> **Superseded for sequencing by `docs/MEGAPLAN_V2.md` (2026-11-19).**
+> This document remains the Stage-1 specification: its Gate B exit
+> criteria (§9.2), cut lines (§10), file map (§13) and evidence-label
+> contract (§14) are still authoritative for `beta-a`. Read v2 first
+> for stage order and the S3–S8 gated roadmap.
+
 One-sentence summary: turn the existing evidence-first founder-operating-system code in `C:\Users\peterson\aean` into a localhost "founder cockpit" that runs one real venture (`aean-beta` — AEAN validating itself for solo online founders) through exactly three approval-gated external actions (research, Netlify landing+form, warm emails) in ~1 month on <$50/mo and <3 h/week operator time, then freeze it into an honest, evidence-labeled investor package.
 
 ---

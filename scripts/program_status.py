@@ -1,0 +1,339 @@
+"""program-status-v1: one read-only page answering "where is AEAN and
+what does the operator do next?"
+
+Composes existing read-only surfaces — never mutates anything:
+
+- Gate-B checklist from the real venture ledger
+  (`ops/ledger_read.py`), the contacts store, the kernel db
+  (`pending_items`/`tool_receipts`, opened `mode=ro`) and `.env`
+  key *presence* (names only, never values).
+- Gate-A summary from `scripts/gate_a_status.derive_status`.
+- Mandate counters from the frozen audit JSONs.
+
+`current_stage` / `next_operator_action` are derived mechanically as
+the earliest unmet checklist item — this script reports state, it
+does not authorize anything (`mutates:false`, `authorizes:false`).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sqlite3
+import sys
+import time
+
+PROTOCOL_ID = "program-status-v1"
+DEFAULT_VENTURE = "aean-beta"
+
+# names only — values are never read into the report
+REQUIRED_ENV = [
+    "AEAN_SMTP_HOST", "AEAN_SMTP_PORT", "AEAN_SMTP_USER",
+    "AEAN_SMTP_PASS", "AEAN_FROM",
+    "AEAN_IMAP_HOST", "AEAN_IMAP_PORT", "AEAN_IMAP_USER",
+    "AEAN_IMAP_PASS", "AEAN_IMAP_MAILBOX",
+    "NETLIFY_AUTH_TOKEN", "NETLIFY_SITE_ID",
+]
+
+EXECUTE_KINDS = ("email_send", "page_deploy", "page_rollback",
+                 "quote_issue", "quote_accept")
+SENDS_TARGET = 10  # Gate B: >=10 approved sends, or fewer if the
+                   # warm list is smaller (recorded either way)
+
+
+def _env_names(path: str) -> set[str]:
+    names = set()
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    if v.strip():
+                        names.add(k.strip())
+    except OSError:
+        pass
+    return names
+
+
+def _ro(path: str) -> sqlite3.Connection | None:
+    if not os.path.isfile(path):
+        return None
+    uri = "file:" + path.replace("\\", "/") + "?mode=ro"
+    try:
+        return sqlite3.connect(uri, uri=True)
+    except sqlite3.Error:
+        return None
+
+
+def _contacts(private_dir: str, venture: str) -> dict:
+    db = _ro(os.path.join(private_dir, "contacts.sqlite"))
+    if db is None:
+        return {"available": False, "total": 0, "eligible": 0,
+                "suppressed": 0}
+    try:
+        rows = db.execute(
+            "SELECT c.alias, c.basis,"
+            " (SELECT 1 FROM suppressions s WHERE s.email_sha=c.email_sha)"
+            " AS sup FROM contacts c WHERE c.venture=?",
+            (venture,)).fetchall()
+    except sqlite3.Error:
+        db.close()
+        return {"available": False, "total": 0, "eligible": 0,
+                "suppressed": 0}
+    db.close()
+    total = len(rows)
+    suppressed = sum(1 for r in rows if r[2])
+    return {"available": True, "total": total,
+            "eligible": total - suppressed, "suppressed": suppressed}
+
+
+def _kernel(kernel_db: str, venture: str) -> dict:
+    db = _ro(kernel_db)
+    if db is None:
+        return {"available": False}
+    out = {"available": True}
+    try:
+        vrow = db.execute(
+            "SELECT id FROM ventures WHERE name=?", (venture,)
+        ).fetchone()
+        if vrow is None:
+            out.update({"venture_known": False})
+            return out
+        vid = vrow[0]
+        out["venture_known"] = True
+        out["pending"] = {
+            r[0]: r[1] for r in db.execute(
+                "SELECT status, COUNT(*) FROM pending_items"
+                " WHERE venture_id=? GROUP BY status", (vid,))}
+        out["executed_by_kind"] = {
+            r[0]: r[1] for r in db.execute(
+                "SELECT kind, COUNT(*) FROM pending_items"
+                " WHERE venture_id=? AND status='executed'"
+                " GROUP BY kind", (vid,))}
+        out["receipts_by_tool"] = {
+            r[0]: r[1] for r in db.execute(
+                "SELECT tool, COUNT(*) FROM tool_receipts"
+                " WHERE venture_id=? GROUP BY tool", (vid,))}
+        marks = ",".join("?" * len(EXECUTE_KINDS))
+        out["orphan_receipts"] = [
+            r[0] for r in db.execute(
+                "SELECT tr.id FROM tool_receipts tr WHERE tr.venture_id=?"
+                f" AND tr.tool IN ({marks}) AND NOT EXISTS ("
+                "SELECT 1 FROM pending_items p WHERE p.receipt_id=tr.id"
+                " AND p.status='executed')", (vid, *EXECUTE_KINDS))]
+        out["sent_receipts"] = db.execute(
+            "SELECT COUNT(*) FROM tool_receipts WHERE venture_id=?"
+            " AND tool='email_send' AND status='completed'",
+            (vid,)).fetchone()[0]
+    except sqlite3.Error as exc:
+        out["available"] = False
+        out["error"] = type(exc).__name__
+    finally:
+        db.close()
+    return out
+
+
+def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
+            repo_root: str, venture: str) -> dict:
+    from ops.ledger_read import load_venture
+
+    env = _env_names(os.path.join(repo_root, ".env"))
+    env_missing = [k for k in REQUIRED_ENV if k not in env]
+    contacts = _contacts(private_dir, venture)
+    kernel = _kernel(kernel_db, venture)
+
+    view = load_venture(ventures_dir, venture)
+    proposals = view.proposals() if view.venture is not None else []
+    states = {}
+    for p in proposals:
+        states[p.state] = states.get(p.state, 0) + 1
+    reviewed = all(
+        any(r.get("approved") for r in view.by_kind("review")
+            if r.get("proposal_id") == p.event["id"])
+        for p in proposals) if proposals else False
+    results = len(view.by_kind("result"))
+
+    executed = (kernel.get("executed_by_kind") or {})
+    sends = kernel.get("sent_receipts", 0)
+    deploys = executed.get("page_deploy", 0)
+
+    checklist = [
+        {"id": "env_credentials", "done": not env_missing,
+         "action": "fill .env (mailbox + Netlify)",
+         "detail": f"missing: {', '.join(env_missing)}" if env_missing
+         else "all required keys present"},
+        {"id": "contacts", "done": contacts.get("eligible", 0) >= 1,
+         "action": "add warm contacts to data/private/contacts.csv",
+         "detail": f"{contacts.get('eligible', 0)} eligible / "
+                   f"{contacts.get('total', 0)} total"},
+        {"id": "experiments_reviewed", "done": reviewed and bool(proposals),
+         "action": "approve experiments E-1..E-4 in cockpit /approvals",
+         "detail": f"proposal states: {states or 'none'}"},
+        {"id": "landing_deployed", "done": deploys >= 1,
+         "action": "approve + execute page_deploy",
+         "detail": f"{deploys} executed page_deploy item(s)"},
+        {"id": "sends_executed", "done": sends >= 1,
+         "action": "approve + execute email_send items",
+         "detail": f"{sends} sent receipts (Gate B target >=10 or "
+                   "smaller warm list, recorded)"},
+        {"id": "metric_result", "done": results >= 1,
+         "action": "close a preregistered metric "
+                   "(venture_metric_close.py)",
+         "detail": f"{results} result event(s) in ledger"},
+    ]
+    next_action = next((c["action"] for c in checklist if not c["done"]),
+                       None)
+    return {
+        "venture": venture,
+        "chain_ok": view.ok if view.venture is not None else None,
+        "events": len(view.events),
+        "proposals": len(proposals),
+        "proposal_states": states,
+        "env_missing": env_missing,
+        "contacts": contacts,
+        "kernel": kernel,
+        "checklist": checklist,
+        "next_operator_action": next_action,
+    }
+
+
+def _gate_a(repo_root: str) -> dict:
+    try:
+        sys.path.insert(0, repo_root)
+        from scripts import gate_a_status as gas
+        contract = json.loads(gas.DEFAULT.read_text(encoding="utf-8"))
+        doc = gas.derive_status(contract)
+        return {
+            "overall_status": doc.get("overall_status"),
+            "satisfied": doc.get("satisfied_control_count"),
+            "blocked": doc.get("blocked_control_count"),
+            "awaiting_review": doc.get("awaiting_review_control_count"),
+            "control_count": doc.get("control_count"),
+            "gate_a_passed": doc.get("gate_a_passed"),
+            "next_actions": doc.get("next_actions", [])[:3],
+        }
+    except Exception as exc:  # status surface must never 500
+        return {"available": False, "error": type(exc).__name__}
+
+
+def _mandate(repo_root: str) -> dict:
+    audit_dir = os.path.join(repo_root, "audit")
+    out = {}
+    try:
+        with open(os.path.join(
+                audit_dir, "master_mandate_completion_v1.json"),
+                encoding="utf-8") as f:
+            m = json.load(f)
+        out["mandate"] = {
+            "valid": m.get("valid"),
+            "end_state_complete": m.get("mandate_end_state_complete"),
+            "next_gate": m.get("next_gate"),
+            "scale_authorized": m.get("scale_authorized"),
+        }
+    except (OSError, json.JSONDecodeError):
+        out["mandate"] = {"available": False}
+    try:
+        with open(os.path.join(
+                audit_dir, "mandate_adversarial_findings_v1.json"),
+                encoding="utf-8") as f:
+            a = json.load(f)
+        findings = a.get("findings", [])
+        open_ch = [f for f in findings
+                   if f.get("status") == "open"]
+        out["adversarial"] = {
+            "valid": a.get("valid"),
+            "findings": len(findings),
+            "open": len(open_ch),
+            "open_critical_or_high": sum(
+                1 for f in open_ch
+                if f.get("severity") in ("critical", "high")),
+        }
+    except (OSError, json.JSONDecodeError, AttributeError):
+        out["adversarial"] = {"available": False}
+    return out
+
+
+def build_status(ventures_dir: str = "data/ventures",
+                 private_dir: str = "data/private",
+                 kernel_db: str = "data/kernel-beta.sqlite",
+                 repo_root: str = ".",
+                 venture: str = DEFAULT_VENTURE) -> dict:
+    """Read-only program status. Never writes, never authorizes."""
+    gate_b = _gate_b(ventures_dir, private_dir, kernel_db, repo_root,
+                     venture)
+    gate_a = _gate_a(repo_root)
+    mandate = _mandate(repo_root)
+    done = all(c["done"] for c in gate_b["checklist"])
+    return {
+        "protocol_id": PROTOCOL_ID,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                      time.gmtime()),
+        "mutates": False,
+        "authorizes": False,
+        "current_stage": "S1",
+        "stage_status": ("ready_for_beta_a_release" if done
+                         else "blocked_on_operator"),
+        "gate_b": gate_b,
+        "gate_a": gate_a,
+        "mandate": mandate,
+    }
+
+
+def render(doc: dict) -> str:
+    gb = doc["gate_b"]
+    lines = [
+        f"AEAN program status — {doc['generated_at']}",
+        f"stage: {doc['current_stage']} ({doc['stage_status']})",
+        "",
+        "Gate B checklist (aean-beta):",
+    ]
+    for c in gb["checklist"]:
+        mark = "x" if c["done"] else " "
+        lines.append(f"  [{mark}] {c['id']}: {c['detail']}"
+                     + ("" if c["done"] else f"  -> {c['action']}"))
+    if gb.get("next_operator_action"):
+        lines.append(f"next operator action: {gb['next_operator_action']}")
+    ga = doc.get("gate_a") or {}
+    if ga.get("control_count"):
+        lines.append("")
+        lines.append(
+            f"Gate A: {ga.get('satisfied')}/{ga.get('control_count')} "
+            f"satisfied, {ga.get('blocked')} blocked, "
+            f"{ga.get('awaiting_review')} awaiting review — "
+            f"{ga.get('overall_status')}")
+    m = doc.get("mandate") or {}
+    if m.get("mandate", {}).get("valid"):
+        mm = m["mandate"]
+        lines.append(
+            f"mandate: end_state_complete={mm['end_state_complete']}, "
+            f"next={mm.get('next_gate')}")
+    adv = m.get("adversarial") or {}
+    if adv.get("valid"):
+        lines.append(
+            f"adversarial: {adv['open_critical_or_high']} open "
+            f"critical/high of {adv['open']} open findings")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ventures-dir", default="data/ventures")
+    ap.add_argument("--private-dir", default="data/private")
+    ap.add_argument("--kernel-db", default="data/kernel-beta.sqlite")
+    ap.add_argument("--repo-root", default=".")
+    ap.add_argument("--venture", default=DEFAULT_VENTURE)
+    ap.add_argument("--render", action="store_true",
+                    help="human-readable text instead of JSON")
+    args = ap.parse_args(argv)
+    doc = build_status(args.ventures_dir, args.private_dir,
+                       args.kernel_db, args.repo_root, args.venture)
+    if args.render:
+        print(render(doc))
+    else:
+        print(json.dumps(doc, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
