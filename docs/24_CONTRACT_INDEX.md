@@ -127,3 +127,4 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Simulated/synthetic fixtures never mix with real venture records.
 | `rhi-002-real-weight-runner` | `eval/qwen_provider.py` real-weight provider (malformed counted, kinds normalized to claim), `eval/rhi.py` provider seam (rhi-001 default unchanged), `scripts/qwen_colab_rhi_bundle.py` → `scripts/qwen_colab_rhi.py` + `.ipynb`, `tests/test_qwen_provider.py`, `docs/84_RHI_002_V1.md` |
 | `evidence-freshness-v1` | `ops/evidence_freshness.py` (per-field verified/stale/undated/unverified audit, `authorizes_purchase:false` structural), `assess_evidence_freshness` skill v1 through registry lifecycle, `tests/test_evidence_freshness.py` |
+| `rhi-002-real-weight-result` | `evaluation/rhi002/results-498173df…0657ab.json` (full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted); findings + rhi-003 repair proposals in `docs/84_RHI_002_V1.md` |
