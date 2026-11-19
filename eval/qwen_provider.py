@@ -108,20 +108,39 @@ def parse_output(text: str, catalog_ids: set) -> dict:
 
 
 class QwenProvider:
-    """Callable provider over a loaded AEANHFModel + HF tokenizer."""
+    """Callable provider over a loaded AEANHFModel + HF tokenizer.
+
+    ``use_chat_template`` (rhi-003 repair candidate): render the task
+    prompt through the snapshot's chat_template.jinja — the format the
+    instruction-tuned weights were aligned on — instead of raw text.
+    """
 
     def __init__(self, model, tokenizer, *,
-                 max_new_tokens: int = MAX_NEW_TOKENS):
+                 max_new_tokens: int = MAX_NEW_TOKENS,
+                 use_chat_template: bool = False):
         self.model = model
         self.tok = tokenizer
         self.max_new_tokens = max_new_tokens
+        self.use_chat_template = use_chat_template
+
+    def _render(self, prompt: str) -> str:
+        if not self.use_chat_template:
+            return prompt
+        if not hasattr(self.tok, "apply_chat_template"):
+            raise RuntimeError(
+                "use_chat_template=True but the tokenizer has no "
+                "apply_chat_template — snapshot missing "
+                "chat_template.jinja?")
+        return self.tok.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            tokenize=False, add_generation_prompt=True)
 
     def __call__(self, variant: str, requirements: Mapping,
                  products: list, *, evidence: bool = False) -> dict:
         import torch
         prompt = build_prompt(variant, requirements, products,
                               evidence=evidence)
-        enc = self.tok(prompt, return_tensors="pt")
+        enc = self.tok(self._render(prompt), return_tensors="pt")
         with torch.no_grad():
             out = self.model.generate(
                 enc.input_ids,
@@ -133,5 +152,7 @@ class QwenProvider:
                                skip_special_tokens=True)
         result = parse_output(
             text, {p["product_id"] for p in products})
-        result["prompt_chars"] = len(prompt)
+        result["prompt_chars"] = len(
+            self._render(prompt))
+        result["chat_template"] = self.use_chat_template
         return result

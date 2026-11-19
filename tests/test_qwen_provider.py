@@ -123,8 +123,10 @@ def test_rhi_colab_bundle_template_markers():
     assert "AEAN_RHI_RECEIPT" in _FULL_TAIL
     assert "run_experiment" in _FULL_TAIL
     assert "QwenProvider" in _HEAD
-    assert "rhi-002" in _FULL_TAIL
-    assert "rhi-002-quick" in _QUICK_TAIL
+    assert "__PROTOCOL__" in _FULL_TAIL
+    assert "__PROTOCOL__-quick" in _QUICK_TAIL
+    assert "__PROVIDER_KW__" in _HEAD
+    assert "__PROVIDER_NAME__" in _QUICK_TAIL
     assert "AEAN_RHI_RECEIPT" in _QUICK_TAIL
     # scripted provider must never be substituted in the real run
     assert "scripted_provider" not in _HEAD + _FULL_TAIL + _QUICK_TAIL
@@ -152,3 +154,46 @@ def test_quick_variant_generated_and_labeled():
     full = Path("scripts/qwen_colab_rhi.py").read_text(
         encoding="utf-8")
     assert "_QUICK = False" in full
+
+
+def test_chat_template_render(rhi3=False):
+    """use_chat_template renders through apply_chat_template."""
+    from eval.qwen_provider import QwenProvider
+
+    class Tok:
+        def apply_chat_template(self, msgs, tokenize=False,
+                                add_generation_prompt=False):
+            assert msgs[0]["role"] == "user"
+            assert add_generation_prompt
+            return "<|user|>" + msgs[0]["content"]
+
+    p = QwenProvider(model=None, tokenizer=Tok(),
+                     use_chat_template=True)
+    assert p._render("hello") == "<|user|>hello"
+    p2 = QwenProvider(model=None, tokenizer=Tok())
+    assert p2._render("hello") == "hello"
+
+
+def test_chat_template_requires_support():
+    """Honest failure when the snapshot lacks a chat template."""
+    from eval.qwen_provider import QwenProvider
+    import pytest
+    p = QwenProvider(model=None, tokenizer=object(),
+                     use_chat_template=True)
+    with pytest.raises(RuntimeError, match="apply_chat_template"):
+        p._render("x")
+
+
+def test_rhi3_runners_generated_with_chat_flag():
+    from pathlib import Path
+    s3 = Path("scripts/qwen_colab_rhi3.py").read_text(encoding="utf-8")
+    assert "use_chat_template=True" in s3
+    assert '"rhi-003"' in s3
+    assert "greedy-chattmpl" in s3
+    s3q = Path("scripts/qwen_colab_rhi3_quick.py").read_text(
+        encoding="utf-8")
+    assert "use_chat_template=True" in s3q
+    assert "rhi-003-quick" in s3q
+    # rhi-002 runners unchanged: still raw prompts
+    s2 = Path("scripts/qwen_colab_rhi.py").read_text(encoding="utf-8")
+    assert "use_chat_template" not in s2

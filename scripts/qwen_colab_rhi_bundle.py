@@ -113,7 +113,7 @@ cfg.hf_local_dir = SNAPSHOT
 model = qw.AEANHFModel(cfg).load_pretrained(
     torch_dtype=torch.bfloat16).eval()
 tok = qw.load_tokenizer(cfg)
-_provider = QwenProvider(model, tok)
+_provider = QwenProvider(model, tok__PROVIDER_KW__)
 _count = {"n": 0, "total": __TOTAL_GENS__}
 
 
@@ -136,8 +136,8 @@ _FULL_TAIL = '''
 import eval.rhi as rhi
 
 result = rhi.run_experiment(provider=provider,
-                            provider_name="qwen3.5-2b-real-bf16-greedy",
-                            protocol="rhi-002")
+                            provider_name="__PROVIDER_NAME__",
+                            protocol="__PROTOCOL__")
 receipt = {"result": result,
            "rhi_wall_seconds": round(time.time() - t, 1),
            "platform": sys.platform,
@@ -166,10 +166,10 @@ conf = {
     "arm_c_evolved": score_spec(ARM_B, held, provider=provider),
 }
 receipt = {"result": {
-               "protocol": "rhi-002-quick",
+               "protocol": "__PROTOCOL__-quick",
                "caseset": "rhi-procurement-v1",
                "caseset_fingerprint": caseset_fingerprint(),
-               "provider": "qwen3.5-2b-real-bf16-greedy",
+               "provider": "__PROVIDER_NAME__",
                "synthetic": False,
                "heldout": {"cases": [c["id"] for c in held],
                            "confirmation": conf},
@@ -198,7 +198,10 @@ arm_c is the rhi-001 winner (the engineered spec)."""
 
 
 def _emit(out_name: str, nb_name: str, nb_title: list,
-          doc: str, total: int, tail: str, quick: bool) -> None:
+          doc: str, total: int, tail: str, quick: bool, *,
+          provider_kw: str = "",
+          provider_name: str = "qwen3.5-2b-real-bf16-greedy",
+          protocol: str = "rhi-002") -> None:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in BUNDLE_FILES:
@@ -212,7 +215,9 @@ def _emit(out_name: str, nb_name: str, nb_title: list,
                 .replace("__VARIANT_DOC__", doc)
                 .replace("__TOTAL_GENS__", str(total))
                 .replace("__QUICK_FLAG__", str(quick))
-           + tail)
+                .replace("__PROVIDER_KW__", provider_kw)
+           + tail.replace("__PROVIDER_NAME__", provider_name)
+                 .replace("__PROTOCOL__", protocol))
     out = ROOT / "scripts" / out_name
     out.write_text(src, encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size} bytes)")
@@ -249,6 +254,39 @@ def main() -> int:
            "few minutes). **Runtime → Run all**, then copy the\n",
            "`AEAN_RHI_RECEIPT ` line and paste it back to Devin.\n"],
           _QUICK_DOC, 18, _QUICK_TAIL, quick=True)
+    # rhi-003: same protocol, chat-template prompting (repair candidate
+    # 1 from docs/84 — the measured rhi-002 bottleneck was prompt→parse)
+    _emit("qwen_colab_rhi3.py", "qwen_colab_rhi3.ipynb",
+          ["# AEAN — rhi-003: chat-template repair on real weights\n",
+           "\n",
+           "FULL rhi-002 protocol, but prompts rendered through the\n",
+           "snapshot's chat_template.jinja (the format the weights\n",
+           "were aligned on). Targets the measured rhi-002 failure\n",
+           "mode: ~70% malformed JSON on raw-text prompts. Same\n",
+           "caseset, same graders — comparable to rhi-002 baseline.\n",
+           "**Runtime → Run all**, paste back `AEAN_RHI_RECEIPT `.\n"],
+          "FULL rhi-003: rhi-002 protocol with chat-template prompting "
+          "(use_chat_template=True). ~82 generations — the repair "
+          "candidate for rhi-002's measured prompt->parse bottleneck.",
+          82, _FULL_TAIL, quick=False,
+          provider_kw=", use_chat_template=True",
+          provider_name="qwen3.5-2b-real-bf16-greedy-chattmpl",
+          protocol="rhi-003")
+    _emit("qwen_colab_rhi3_quick.py", "qwen_colab_rhi3_quick.ipynb",
+          ["# AEAN — rhi-003 quick: chat-template repair, heldout\n",
+           "\n",
+           "3 confirmation arms x 6 frozen heldout cases (~18\n",
+           "generations) with chat-template prompting — the fast\n",
+           "read on whether format adherence recovers vs the\n",
+           "rhi-002 baseline (all arms 6/6 malformed). **Runtime →\n",
+           "Run all**, paste back `AEAN_RHI_RECEIPT `.\n"],
+          "QUICK rhi-003: heldout arms only with chat-template "
+          "prompting. ~18 generations. Direct comparison to rhi-002 "
+          "heldout (malformed 6/6 on all arms).",
+          18, _QUICK_TAIL, quick=True,
+          provider_kw=", use_chat_template=True",
+          provider_name="qwen3.5-2b-real-bf16-greedy-chattmpl",
+          protocol="rhi-003")
     return 0
 
 
