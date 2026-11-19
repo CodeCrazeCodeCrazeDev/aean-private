@@ -1,0 +1,86 @@
+{
+  "contract": "econ-wm-baseline-v1",
+  "date": "2026-11-17",
+  "purpose": "Binding record for the AEAN-GENESIS goal's AEAN-ECON-WM layer: which forecast targets it names and which repository machinery already covers them with measured baselines. This is a coverage binding, not a new capability claim — the structured-state + statistical baseline is the measured winner over the neural world model in this repository.",
+  "forecast_targets": [
+    {
+      "target": "service_demand",
+      "machinery": "env/economy.py segment demand + belief/summary.py persist/EWMA/ridge per-field beliefs",
+      "status": "covered_sim",
+      "measured": "forecast-isolation: persistence 1-step mean bin miss 0.08-0.14, ridge 0.10-0.20, neural WM 0.30-0.49 (scripts/forecast_baselines.py)"
+    },
+    {
+      "target": "customer_conversions",
+      "machinery": "env/population.py citizen acquisition/churn + ops/metrics.py funnel counters (Wilson intervals)",
+      "status": "covered_sim_and_recorded",
+      "measured": "acquisition->activation->retention tracked as separate observed metrics in venture ledgers"
+    },
+    {
+      "target": "implementation_costs",
+      "machinery": "ops/economic_model.py numeric inputs (delivery/review/support/rework minutes, tool/vendor cost per order)",
+      "status": "covered_contract",
+      "measured": "exact-decimal scenario evaluation; all 32 material inputs marked assumed"
+    },
+    {
+      "target": "delivery_times",
+      "machinery": "ops/economic_model.py service-effort inputs + operator capacity gate",
+      "status": "covered_contract",
+      "measured": "capacity constraint evaluated per scenario"
+    },
+    {
+      "target": "cash_flow",
+      "machinery": "ops/economic_model.py _cash_projection (collections lag, settlement days, opening cash) + ops/financial_journal.py double-entry",
+      "status": "covered_contract",
+      "measured": "frozen evaluation/economic_model_v1/receipt.json replay passes"
+    },
+    {
+      "target": "customer_retention",
+      "machinery": "env/population.py churn draws + belief EWMA on observed churn metrics",
+      "status": "covered_sim",
+      "measured": "churn is the one field where the neural WM beat baselines (emergent, citizens regime)"
+    },
+    {
+      "target": "operational_failures",
+      "machinery": "ops/kernel.py denials/errors + tool_receipts status counters + review_queue",
+      "status": "covered_recorded",
+      "measured": "failures recorded as receipts, not forecast"
+    },
+    {
+      "target": "financial_downside",
+      "machinery": "ops/economic_model.py adverse scenario + refund/chargeback/tax-reserve rates",
+      "status": "covered_contract",
+      "measured": "adverse cases evaluated; both paid offers fail adverse (recorded)"
+    }
+  ],
+  "baseline_approaches": {
+    "required": ["historical_averages", "persistence", "linear_regression", "deterministic_financial_simulation", "bayesian_or_state_space_optional"],
+    "implemented": {
+      "persistence": "belief/summary.py persist + forecast_baselines.py baseline",
+      "ewma": "belief/summary.py per-observation exponentially weighted mean",
+      "linear_regression": "belief/summary.py ridge/OLS delta_per_day + forecast_baselines.py ridge arm",
+      "deterministic_financial_simulation": "ops/economic_model.py Decimal scenario evaluation + env/economy.py",
+      "shift_detection": "belief/summary.py peak residual-CUSUM + stale flags"
+    },
+    "verdict": "required baseline set is met by existing measured machinery"
+  },
+  "evaluation_metrics": {
+    "required": ["forecast_error", "bias", "calibration", "prediction_interval_coverage", "proper_scores", "adaptation_lag", "decision_regret", "economic_usefulness"],
+    "measured": {
+      "forecast_error": "1-step mean bin miss per field (forecast-isolation)",
+      "adaptation_lag": "regime-aware uncertainty head lagging ~5 steps (measured)",
+      "decision_regret": "paired survival + counterfactual deltas (canonical-verdict, decision-audit)"
+    },
+    "not_measured": ["bias", "calibration_interval_coverage", "proper_scores", "economic_usefulness_of_forecasts"]
+  },
+  "verdict": {
+    "structured_state_selected": true,
+    "neural_wm_justified": false,
+    "basis": "forecast-isolation measured the neural world model losing to persistence/ridge on 18 of 19 fields; the one win (churn under citizens) does not justify replacement. Repo decision rule: better forecast error must also improve economic outcomes before promotion."
+  },
+  "authority": {
+    "external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "neural_wm_promoted": false,
+    "simulation_counts_as_real_outcome": false
+  }
+}

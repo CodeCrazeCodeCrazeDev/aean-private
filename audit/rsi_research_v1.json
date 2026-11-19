@@ -1,0 +1,204 @@
+{
+  "contract": "rsi-research-v1",
+  "date": "2026-11-17",
+  "purpose": "Verification record for the six research directions named in the AEAN-GENESIS goal directive. Every claimed source was checked against primary web sources on 2026-11-17. Paper-reported results are labeled paper_reported; nothing here is independently reproduced.",
+  "papers": [
+    {
+      "directive": "A",
+      "claimed_title": "RSI-Anything: Unlocking Recursive Self-Improvement with World Models",
+      "verification": "verified_exact",
+      "actual_title": "RSI-Anything: Unlocking Recursive Self-Improvement with World Models",
+      "authors": ["Taoyong Cui", "Pinxian Zeng", "Wanghan Xu", "Hao Xiao", "Shuhan Xue", "Qiang Gao", "Wanli Ouyang", "Pheng Ann Heng", "Zhenfei Yin", "Yingcheng Wu", "Ling Yang"],
+      "publication_date": "2026-10-09",
+      "paper_url": "https://arxiv.org/abs/2610.13912",
+      "code_url": "https://github.com/Gen-Verse/RSI-Anything",
+      "core_algorithm": "Domain-general RSI loop on JEPA-Anything predictive world models: Propose -> Predict -> Select -> Evaluate -> Learn -> Retain. Policy/workflow proposes candidate actions; the world model predicts consequences for action and learning-data selection; selected actions receive external feedback; component and compatibility checks govern retention of updated policy-model pairs.",
+      "training_requirements": "World-model training per domain plus policy/workflow adaptation; scale not disclosed for all domains; substantially above local budget for the demonstrated domains.",
+      "inference_requirements": "World-model rollouts per candidate action; compatible with small-budget use only in shallow-rollout form.",
+      "reported_results": [
+        "Code repair, coder fixed: 26.3% static-verifier -> 29.2% predictive selection -> 31.2% after world-model adaptation (paper_reported)",
+        "GUI: higher task completion, average actions -39.4% (paper_reported)",
+        "Laboratory planning: 21.80% -> 46.01% over five policy versions (paper_reported)",
+        "Reaction optimization: 96.15% mean best yield vs 82.16% Bayesian optimization at equal 40-experiment budget (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "Code release announced; per-domain training recipes and compute not fully enumerated in the abstract",
+        "No entrepreneurial/economic domain evaluated",
+        "Gains partly attributed to world-model adaptation; independence of components not fully ablated in abstract"
+      ],
+      "applicability_qwen35_2b": "Indirect. The loop structure (propose-predict-select-evaluate-retain) maps onto AEAN's existing decision envelope; a JEPA world model is not required — repo measurements already favor structured state + statistical forecasting at this scale.",
+      "applicability_entrepreneurship": "Conceptual: economic planning benefits from predicted-consequence selection and retained verified updates. No transfer evidence to business tasks.",
+      "integration_complexity": "medium — adopt the loop contract, not the neural stack",
+      "security_implications": ["predicted selection can amplify model error without independent verification", "retained-update step needs AEAN's existing promotion gates to prevent unverified self-modification"],
+      "expected_resource_cost": "low for the loop contract; high for neural world-model instantiation",
+      "recommended_priority": "adopt-loop-shape-now; neural-wm-deferred-behind-evidence-gate",
+      "results_status": "paper_reported"
+    },
+    {
+      "directive": "B",
+      "claimed_title": "Recursive Harness Self-Improvement",
+      "verification": "verified_exact",
+      "actual_title": "Recursive Harness Self-Improvement",
+      "authors": ["Hyunin Lee", "Jinglue Xu", "Jeffrey Seely", "Donghyun Lee", "Matei Zaharia", "Yujin Tang"],
+      "publication_date": "2026-06-28",
+      "paper_url": "https://arxiv.org/abs/2607.15524",
+      "code_url": "none_announced",
+      "core_algorithm": "Harness represented as a prompt-level textual specification of the agent loop; iteratively refined using pairwise feedback over its own revision history. Harness-in-the-loop learning: optimize for task performance and for the quality of execution traces usable for future model training.",
+      "training_requirements": "None — model weights frozen; a few update iterations of text-level harness revision.",
+      "inference_requirements": "Comparable-or-lower than fixed harness; paper reports up to 60% inference-cost reduction on low-reasoning-effort agents.",
+      "reported_results": [
+        "30 synthetic ML-research tasks (quant finance, robotics, pharmacy): low-reasoning agents with a few RHI iterations exceed the max-reasoning-effort setting at up to 60% lower inference cost (paper_reported)",
+        "Gains attributed primarily to improved task-specific context management / inter-agent information flow, not longer traces (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "Official code not yet released as of verification date",
+        "Synthetic task suite; pairwise feedback depends on a competent judge",
+        "Trace-quality objective can conflict with immediate task performance"
+      ],
+      "applicability_qwen35_2b": "Direct. Weights stay frozen; the harness-as-declared-spec + evaluation-guided selection maps onto rhi-001. At 2B scale the optimizer proposal step should be a bounded search, not free-form self-rewriting.",
+      "applicability_entrepreneurship": "Direct — first self-improvement mechanism implemented in AEAN-GENESIS (AEAN-RHI-001).",
+      "integration_complexity": "low-medium",
+      "security_implications": ["free-form harness rewriting could alter security controls — AEAN constrains changes to a declared spec space with the kernel independent", "revision history needs provenance records"],
+      "expected_resource_cost": "low — text edits + benchmark runs",
+      "recommended_priority": "first",
+      "results_status": "paper_reported"
+    },
+    {
+      "directive": "C",
+      "claimed_title": "MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement",
+      "verification": "verified_exact",
+      "actual_title": "MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement",
+      "authors": ["Xiaomi MiMo Core Team (140+ authors listed)"],
+      "publication_date": "2026-10-08",
+      "paper_url": "https://arxiv.org/abs/2610.11959",
+      "code_url": "open_sourced_per_release_page",
+      "core_algorithm": "Frontier-scale agentic RL: mid-training on multimodal corpus, then RL scaled along batch size/throughput (asynchronous, 1568 samples/step, up to 1M context), environment diversity (code/general/visual/cyber across mixed harnesses), and grader compute (groupwise agentic grading). Frozen MoE router and multi-layer reward-hacking defenses for stability.",
+      "training_requirements": "Frontier cluster-scale: ~750k trajectories over ~30 RL steps; reported cost ~$0.85M (Flash) / ~$2.62M (Pro). Not reproducible on the target box.",
+      "inference_requirements": "Not directly applicable — the deliverable is the training recipe and infrastructure.",
+      "reported_results": [
+        "Live-streamed run: +25% / +12% relative pass-rate gain on training tasks (paper_reported)",
+        "DeepSWE v1.1 held-out long-horizon: +17 points (48.8->65.68 Flash) and +14 points (58.4->72.57 Pro) (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "Requires frontier-scale compute; single public production run, no replication",
+        "Reward-hacking defenses are multi-layer but not formally bounded",
+        "Not applicable to small-model local training budgets"
+      ],
+      "applicability_qwen35_2b": "Principle-level only: verifiable rewards, trajectory schema, independent graders, reward-hacking defenses, and mixed environments are adoptable; the scale is not.",
+      "applicability_entrepreneurship": "Principles for AEAN-LEARN: unified trajectory schema, graded long-horizon tasks, defense-in-depth against reward hacking on economic metrics.",
+      "integration_complexity": "low (principles) / infeasible (reproduction)",
+      "security_implications": ["reward hacking is the primary demonstrated failure mode — economic metrics need the same multi-layer defense", "agentic grading can launder errors through a correlated grader"],
+      "expected_resource_cost": "none locally (no RL on this box); document-level adoption only",
+      "recommended_priority": "principles-into-AEAN-LEARN-spec; no training",
+      "results_status": "paper_reported"
+    },
+    {
+      "directive": "D",
+      "claimed_title": "Recursive Self-Improvement through Multi-Agent Self-Supervision",
+      "verification": "verified_exact",
+      "actual_title": "Recursive Self-Improvement through Multi-Agent Self-Supervision",
+      "authors": ["Hyunin Lee", "Jinglue Xu", "Jeffrey Seely", "Donghyun Lee", "Somayeh Sojoudi", "Matei Zaharia", "Yujin Tang"],
+      "publication_date": "2026-10-08",
+      "paper_url": "https://arxiv.org/abs/2610.12176",
+      "code_url": "https://github.com/SakanaAI/mass",
+      "core_algorithm": "MASS alternates evolutionary multi-agent workflow optimization with SFT on self-generated multi-agent trajectories. One shared model acts as executor, optimizer and evaluator; structural guardrails constrain the workflow search; successful workflows' traces are distilled back into the model, enabling recursive bootstrapping.",
+      "training_requirements": "SFT cycles on a 27B model (Qwen3.6-27B in the paper); two cycles demonstrated. Far above local budget for weight-level use; the workflow-search half is weight-free.",
+      "inference_requirements": "Multi-agent executions cost multiple model calls per task; paper reports 1.2-1.6x score-per-token gains, i.e., cost must be counted per outcome not per call.",
+      "reported_results": [
+        "Two MASS cycles on Qwen3.6-27B: 1.2-1.6x higher performance per output token on four open-ended benchmarks (paper_reported)",
+        "Multi-agent traces more training-efficient than single-agent: student on MASS traces beats student trained on 1.4x more single-agent tokens (paper_reported)",
+        "Optimizer capacity, not evaluator capacity, can bottleneck improvement speed (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "Self-evaluation on non-verifiable tasks risks reinforcing model blind spots — authors acknowledge",
+        "Two cycles demonstrated; long-run stability unproven",
+        "Open-ended benchmark scoring uses model judgment, not ground truth"
+      ],
+      "applicability_qwen35_2b": "Partial: evolutionary workflow search (weight-free) is adoptable now behind rhi-001's bounded optimizer; SFT-on-traces is deferred behind the dataset/provenance gates of AEAN-LEARN.",
+      "applicability_entrepreneurship": "Role-based workflows (researcher/analyst/verifier) only where they beat the simpler arm on measured accuracy per unit cost — AEAN-MASS arm comparison, not assumed benefit.",
+      "integration_complexity": "medium",
+      "security_implications": ["self-evaluator = self-optimizer loop needs an external verifier — the kernel and frozen evals provide it", "workflow search must not widen tool permissions"],
+      "expected_resource_cost": "low for workflow comparison; high for SFT cycles",
+      "recommended_priority": "workflow-search-after-rhi-001; distillation-deferred",
+      "results_status": "paper_reported"
+    },
+    {
+      "directive": "E",
+      "claimed_title": "Qwen4: Model-Skill Co-Evolution for Recursive Self-Improvement",
+      "verification": "misattributed_title",
+      "actual_title": "SkillDuet: Co-Evolving Models and Skills through Response Feedback",
+      "authors": ["Xingguang Ji", "Ziqiang Dong", "Yubo Zhang", "Xi Leng", "Ninghua Yang", "Yang Yang", "Guanjun Jiang"],
+      "publication_date": "2026-11-09",
+      "paper_url": "https://arxiv.org/abs/2611.12109",
+      "code_url": "none_found",
+      "core_algorithm": "Model-skill co-evolution: agent acts with a persistent Global skill set; an external analyzer extracts Local skills from trajectories; Local skills provide privileged context for on-policy distillation (OPD) every step; a response-shift score (Strength) ranks Local skills for periodic consolidation into Global; updated model and Global jointly shape subsequent experience.",
+      "training_requirements": "RL + on-policy distillation loop; experiments on Qwen3-4B (not 'Qwen4'). Above local budget for weight-level use; external skill lifecycle is weight-free.",
+      "inference_requirements": "Skill-conditioned prompting adds context; analyzer + OPD steps add training-side cost.",
+      "reported_results": [
+        "Qwen3-4B: ALFWorld 98.57%, WebShop 92.97% — +2.86 / +5.47 pp over matched SEED-API baseline (paper_reported)",
+        "Ablations: response-based Local selection and Global consolidation both contribute (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "Title in the directive is a video title, not an official paper — no 'Qwen4: Model-Skill Co-Evolution' paper exists; nearest authentic source is SkillDuet arXiv:2611.12109 (same topic, different name, different model)",
+        "Two embodied/shopping benchmarks only; no entrepreneurial domain",
+        "Skills can become redundant or detrimental as the model improves — stale-skill harm is documented, so revocation semantics are load-bearing"
+      ],
+      "applicability_qwen35_2b": "External skill lifecycle (extract-normalize-verify-register-promote-monitor-revoke) is directly adoptable with frozen weights; OPD co-evolution is deferred behind AEAN-LEARN compute and reward-validation gates.",
+      "applicability_entrepreneurship": "Direct: skill registry + first entrepreneurial skill (validate_saas_vendor_v1) in AEAN-GENESIS Phase 4.",
+      "integration_complexity": "low-medium for the skill registry; high for OPD",
+      "security_implications": ["extracted skills are model-influencing artifacts — promotion must require verification and regression tests, not just trajectory success", "stale Global skills can degrade the model — revocation must be cheap"],
+      "expected_resource_cost": "low for registry; high for co-evolution",
+      "recommended_priority": "registry-now; co-evolution-deferred",
+      "results_status": "paper_reported"
+    },
+    {
+      "directive": "F",
+      "claimed_title": "SkillDuet: Co-Evolving Models and Skills",
+      "verification": "verified_exact",
+      "actual_title": "SkillDuet: Co-Evolving Models and Skills through Response Feedback",
+      "authors": ["Xingguang Ji", "Ziqiang Dong", "Yubo Zhang", "Xi Leng", "Ninghua Yang", "Yang Yang", "Guanjun Jiang"],
+      "publication_date": "2026-11-09",
+      "paper_url": "https://arxiv.org/abs/2611.12109",
+      "code_url": "none_found",
+      "core_algorithm": "Same work as directive E's nearest authentic source. Local skills from on-policy trajectories feed OPD every step; Strength (response-shift magnitude) selects skills for periodic Global consolidation; model and skills co-evolve.",
+      "training_requirements": "RL + OPD on Qwen3-4B; weight-level use deferred locally.",
+      "inference_requirements": "Global skills in context; analyzer pass per trajectory.",
+      "reported_results": [
+        "ALFWorld 98.57% / WebShop 92.97%, +2.86 / +5.47 pp over SEED-API (paper_reported)"
+      ],
+      "reproducibility_limitations": [
+        "No official code repository found as of verification date",
+        "Strength score needs a measurable response-shift proxy — non-trivial at 2B scale",
+        "Skill harm documented: retained skills can hurt once obsolete"
+      ],
+      "applicability_qwen35_2b": "Registry + lifecycle now; Strength-style selection can be approximated weight-free (does injecting the skill change the draft output) but co-evolution training stays deferred.",
+      "applicability_entrepreneurship": "Direct — same as directive E.",
+      "integration_complexity": "low-medium",
+      "security_implications": ["skill extraction from trajectories can crystallize unverified procedures — verification gate before promotion", "consolidation must not bypass review"],
+      "expected_resource_cost": "low",
+      "recommended_priority": "registry-now",
+      "results_status": "paper_reported"
+    }
+  ],
+  "discrepancies": [
+    {
+      "directive": "E",
+      "claimed_title": "Qwen4: Model-Skill Co-Evolution for Recursive Self-Improvement",
+      "finding": "no_official_paper_under_this_title",
+      "detail": "The title belongs to a November-2026 'Discover AI' YouTube video covering the SkillDuet paper. The authentic primary source is SkillDuet: Co-Evolving Models and Skills through Response Feedback (arXiv:2611.12109, Qwen Business Unit, Alibaba), whose experiments use Qwen3-4B — no 'Qwen4' model appears in the paper.",
+      "nearest_authentic_source": "arXiv:2611.12109"
+    }
+  ],
+  "synthesis": {
+    "adopt_now": ["RHI harness-as-spec with bounded search (directive B)", "propose-predict-select-evaluate-retain loop shape (directive A)", "external skill lifecycle with revocation (directives E/F)", "verifiable rewards + trajectory schema + reward-hacking defenses as AEAN-LEARN spec (directive C)", "evolutionary workflow comparison behind an accuracy-per-cost gate (directive D)"],
+    "deferred": ["neural world models (JEPA-class)", "weight-level co-evolution / OPD", "multi-agent distillation", "any RL training run"],
+    "verdict": "All six directives resolve to real primary sources; one title (E) is a media misattribution and is documented as such. Nothing in the verified set requires or justifies frontier-scale training for the first value-producing system."
+  },
+  "authority": {
+    "external_actions_authorized": false,
+    "new_spending_authorized": false,
+    "paper_results_treated_as_reproduced": false,
+    "training_authorized": false,
+    "any_paper_claims_entrepreneurial_competence": false
+  }
+}
