@@ -123,15 +123,17 @@ def _simulate(env: ServiceEnv, action: int, param: float,
         t += 1
         settle(t)
         # organic learning in the model
-        bvar = max(0.05, bvar * 0.98)
+        if cfg.organic_learning:
+            bvar = max(0.05, bvar * 0.98)
         lam = math.exp(bmean) * math.exp(bvar / 2)
         # poisson sample
         l = math.exp(-lam); k, p = 0, 1.0
         while p > l:
             k += 1; p *= rng.random()
         leads = k - 1
-        obs_log = math.log(max(leads, 0.5))
-        bmean += 0.15 * (obs_log - bmean)
+        if cfg.organic_learning:
+            obs_log = math.log(max(leads, 0.5))
+            bmean += 0.15 * (obs_log - bmean)
         new_subs = sum(1 for _ in range(leads)
                        if rng.random() < MODEL_CONV)
         churn = MODEL_CHURN
@@ -348,15 +350,17 @@ def oracle(world: ServiceWorld, cfg: ServiceConfig, seed: int) -> float:
 
 
 def run(n_worlds: int = 6, months: int = 24, seed: int = 7,
-        smoke: bool = False, lam: float = LAM, beta: float = BETA) -> dict:
-    cfg = ServiceConfig(months=months)
+        smoke: bool = False, lam: float = LAM, beta: float = BETA,
+        organic: bool = True) -> dict:
+    cfg = ServiceConfig(months=months, organic_learning=organic)
     if smoke:
         cfg.months = min(months, 8)
     worlds = [sample_world(random.Random(seed * 1000 + i))
               for i in range(n_worlds)]
-    out = {"protocol": "aecs-abc-v4", "simulated": True,
+    out = {"protocol": "aecs-abc-v5", "simulated": True,
            "n_worlds": n_worlds, "months": cfg.months,
            "params": {"rollouts": ROLLOUTS, "lam": lam, "beta": beta,
+                      "organic_learning": organic,
                       "model_priors": [MODEL_CONV, MODEL_CAC_EFF,
                                        MODEL_CHURN]},
            "arms": {}}
@@ -393,10 +397,13 @@ def main():
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--lam", type=float, default=LAM)
     ap.add_argument("--beta", type=float, default=BETA)
+    ap.add_argument("--no-organic", action="store_true",
+                    help="disable free lead-based belief updates; "
+                         "INVESTIGATE becomes the only info channel")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     res = run(args.worlds, args.months, args.seed, args.smoke,
-              args.lam, args.beta)
+              args.lam, args.beta, organic=not args.no_organic)
     txt = json.dumps(res, indent=2)
     if args.out:
         with open(args.out, "w") as f:

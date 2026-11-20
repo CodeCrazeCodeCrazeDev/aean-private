@@ -40,6 +40,7 @@ class ServiceConfig:
     retain_churn_relief: float = 0.5     # fraction of churn removed
     payment_delay: int = 1               # receipts land next month
     lead_noise: float = 0.35             # demand observation noise
+    organic_learning: bool = True        # leads update belief for free
 
 
 @dataclass
@@ -80,9 +81,9 @@ class ServiceEnv:
         self.cfg = cfg
         self.rng = rng
         self.state = ServiceState(cash=cfg.start_cash)
-        # demand belief: Normal approx on log lead-rate; INVESTIGATE adds
-        # pseudo-observations that shrink variance without biasing mean.
-        self.belief_mean = math.log(max(world.demand_rate, 1e-3))
+        # demand belief: fixed population prior -- the agent does NOT
+        # start knowing the true rate; uncertainty is real
+        self.belief_mean = math.log(12.0)
         self.belief_var = 0.8
         self.obs_leads = 0
         self.obs_conv = 0.0
@@ -160,9 +161,10 @@ class ServiceEnv:
         self.demand_months += 1
         # organic learning: weak update toward observed lead count so the
         # forecaster improves even without INVESTIGATE probes
-        obs_log = math.log(max(leads, 0.5))
-        self.belief_mean += 0.15 * (obs_log - self.belief_mean)
-        self.belief_var = max(0.05, self.belief_var * 0.98)
+        if self.cfg.organic_learning:
+            obs_log = math.log(max(leads, 0.5))
+            self.belief_mean += 0.15 * (obs_log - self.belief_mean)
+            self.belief_var = max(0.05, self.belief_var * 0.98)
         conv_rate = min(max(w.conv * (1 + self.rng.gauss(0, 0.15)), 0.01), 0.6)
         new_subs = sum(1 for _ in range(leads)
                        if self.rng.random() < conv_rate)

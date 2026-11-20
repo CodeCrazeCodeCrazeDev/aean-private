@@ -97,27 +97,56 @@ single-param action space.
   subscriber-heavy strategies.
 - No real money, no real customers: [SIMULATED] throughout.
 
-## Verdict (aecs-abc-v4, two seed sets)
+## v5 — honest prior + information-scarcity ablation
 
-**The additional cognitive system (VoI + CVaR) did not demonstrate
-meaningful improvement over world-model MPC in this environment** —
-the spec's explicit keep-it-simple condition. What DID matter was
-action-space adequacy (ACQUIRE intensity as a choice) and per-sub
-delivery costs making growth risky. The machinery is validated
-(paired deterministic bench, safe-set enforcement, auditable ranking
-receipts); the hypothesis needs an environment where information is
-genuinely scarce before it can be credited.
+Two corrections tested whether the v4 tie was an artifact:
+
+1. **Fixed population prior** (`belief_mean = log(12)` for every world —
+   agents no longer start at the true demand rate; v3/v4 initialized
+   belief AT the truth, flattering all arms).
+2. **`--no-organic`**: lead observations stop updating the belief, so
+   INVESTIGATE becomes the *only* information channel — the scarce-info
+   regime where VoI should matter.
+
+Results (λ=1, β=1, 24-month episodes):
+
+| config | seed/worlds | A_rules | B_mpc | C_aecs | verdict |
+|---|---|---:|---:|---:|---|
+| v5 organic | 7 / 6 | 41.6k | **381.4k** | 310.9k | B wins |
+| v5 no-organic | 7 / 6 | 41.1k | 351.0k | **382.7k** | C wins (+9%) |
+| v5 no-organic held-out | 21 / 12 | 43.0k | **381.7k** | 336.9k | B wins |
+
+The no-organic C>B edge on seed 7 **did not replicate** on held-out
+worlds. Across four configurations the VoI+CVaR layer shows no
+reliable improvement over plain MPC — sometimes better, sometimes
+worse, within noise. C's insolvency rate is also consistently higher
+(33–67% vs B's 17–50%).
+
+## Verdict (aecs-abc-v5, four runs)
+
+**The additional cognitive system (VoI + CVaR) does not demonstrate
+reliable improvement over world-model MPC in this environment family**
+— the spec's explicit keep-it-simple condition is met. What matters
+here is action-space adequacy (ACQUIRE intensity) and delivery costs;
+demand uncertainty is cheap to absorb because acquisition dominates
+economics. The machinery is validated (paired deterministic bench,
+safe-set enforcement, auditable ranking receipts, honest-prior fix);
+the hypothesis needs an environment where information is genuinely
+expensive *and* decision-relevant — e.g., a one-shot irreversible
+launch or uncertain CAC with no monthly signal — before it can be
+credited.
 
 ## Next
 
-- v4 held-out seed run in flight; if B≈C replicates, the honest
-  conclusion is that THIS environment doesn't reward information
-  planning — the next environment variant needs a decision where
-  information is genuinely scarce/expensive (e.g., uncertain CAC with
-  no monthly organic signal, or a one-shot irreversible launch).
-- λ/β sensitivity grid + more worlds/seeds (CPU-cheap, ~4 min/run).
-- Per-sub cost made acquisition risky; next environment variant:
-  uncertain CAC (already stochastic) + competitive response.
-- Wire `aean.aecs.choose` behind the kernel approval layer for the
-  real `aean-beta` venture as a *recommendation* surface (Level 1,
-  operator decides) — never autonomous execution.
+- If the AECS hypothesis is still to be tested, the next environment
+  needs a decision where information is expensive AND changes the
+  optimal action — candidate: one-shot LAUNCH with irreversible
+  per-sub delivery commitment and CAC unknown until spend begins
+  (probe-then-commit), or a two-sided market where the wrong segment
+  choice is fatal. Design it so B (no VoI) is provably unable to
+  price the probe.
+- λ/β sensitivity was only spot-checked (λ=3 improved C's survival);
+  a proper grid is cheap but low-value until the env discriminates.
+- Wire `aean.aecs.choose` behind the kernel approval layer as a
+  Level-1 *recommendation* surface for `aean-beta` — the decision
+  math is sound even though the sim doesn't yet justify its edge.
