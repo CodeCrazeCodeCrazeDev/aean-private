@@ -54,6 +54,7 @@ class ActionCandidate:
                      ``irreversible_penalty`` in the score.
     authorized     : governance flag -- only True actions may be chosen.
     feasible       : financial feasibility flag (cost fits budget).
+    param          : action parameter (e.g. spend fraction for ACQUIRE).
     """
     action: str
     expected_value: float = 0.0
@@ -64,6 +65,7 @@ class ActionCandidate:
     authorized: bool = True
     feasible: bool = True
     irreversible_penalty: float = 0.0
+    param: float = 0.0
 
     def safe(self) -> bool:
         return self.authorized and self.feasible
@@ -90,6 +92,6 @@ def choose(candidates: list[ActionCandidate],
                             for s, _, c in scored]}
     best_s, _, best = scored[0]
     return {"action": best.action, "score": best_s, "lam": lam,
-            "beta": beta,
+            "beta": beta, "param": best.param,
             "ranking": [{"action": c.action, "score": round(s, 6)}
                         for s, _, c in scored]}

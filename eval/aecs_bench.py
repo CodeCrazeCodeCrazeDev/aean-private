@@ -115,6 +115,10 @@ def _simulate(env: ServiceEnv, action: int, param: float,
         cash -= cfg.retain_cost
 
     horizon = cfg.months
+    if action == SHUTDOWN:
+        settle(horizon)  # liquidate pending receipts at face value
+        terminal = cash + sum(a for _, a in pending) + subs * cfg.fee
+        return {"terminal": terminal, "loss": 0.0, "insolvent": 0}
     while t < horizon and cash >= 0:
         t += 1
         settle(t)
@@ -210,25 +214,32 @@ def _voi_investigate(env: ServiceEnv, rng: random.Random,
     return max(0.0, total / SAMPLES - prior_best_ev)
 
 
-def arm_b(env: ServiceEnv, rng: random.Random) -> int:
+ACQUIRE_PARAMS = (0.25, 0.5, 1.0)
+
+
+def _action_param(a: int, param: float) -> float:
+    return param if a == ACQUIRE else 0.0
+
+
+def arm_b(env: ServiceEnv, rng: random.Random):
     """Candidate B: EWM + MPC, argmax E[V] only (lam=beta=0)."""
     cands = []
     for a in (WAIT, INVESTIGATE, ACQUIRE, RETAIN, SHUTDOWN):
-        param = 0.5 if a == ACQUIRE else 0.0
         if a == SHUTDOWN and env.state.subscribers > 0:
             continue
-        sc = _score_action(env, a, param, rng)
-        cands.append(ActionCandidate(
-            action=ACTIONS[a], expected_value=sc["expected_value"],
-            losses=sc["losses"], voi=0.0,
-            cost=env.cfg.investigate_cost if a == INVESTIGATE
-            else (0.5 * env.cfg.max_marketing if a == ACQUIRE
-                  else env.cfg.retain_cost if a == RETAIN else 0.0),
-            feasible=env.state.cash > 0,
-            reversible=(a != SHUTDOWN)))
+        params = ACQUIRE_PARAMS if a == ACQUIRE else (0.0,)
+        for p in params:
+            sc = _score_action(env, a, p, rng)
+            cost = (env.cfg.investigate_cost if a == INVESTIGATE
+                    else (p * env.cfg.max_marketing if a == ACQUIRE
+                          else env.cfg.retain_cost if a == RETAIN else 0.0))
+            cands.append(ActionCandidate(
+                action=ACTIONS[a], expected_value=sc["expected_value"],
+                losses=sc["losses"], voi=0.0, cost=cost, param=p,
+                feasible=env.state.cash > 0, reversible=(a != SHUTDOWN)))
     # pure expected value: no risk, no voi
     best = max(cands, key=lambda c: c.expected_value - c.cost)
-    return ACTIONS.index(best.action)
+    return ACTIONS.index(best.action), best.param
 
 
 def arm_c(env: ServiceEnv, rng: random.Random,
@@ -236,30 +247,32 @@ def arm_c(env: ServiceEnv, rng: random.Random,
     """Candidate C: AECS chooser -- E[V] - lam*CVaR95 + beta*VOI."""
     acts = [a for a in (WAIT, INVESTIGATE, ACQUIRE, RETAIN, SHUTDOWN)
             if not (a == SHUTDOWN and env.state.subscribers > 0)]
-    scores = {a: _score_action(env, a, 0.5 if a == ACQUIRE else 0.0, rng)
-              for a in acts}
-    # VoI is priced against the best NON-information action's value --
-    # information is only worth buying if it can change a decision that
-    # was already available.
-    prior_best = max(sc["expected_value"] for a, sc in scores.items()
-                     if a != INVESTIGATE) if len(acts) > 1 else 0.0
     cands = []
+    scored = []   # (candidate-action-name, param, score-dict)
     for a in acts:
-        sc = scores[a]
+        params = ACQUIRE_PARAMS if a == ACQUIRE else (0.0,)
+        for p in params:
+            sc = _score_action(env, a, p, rng)
+            scored.append((a, p, sc))
+    prior_best = max(sc["expected_value"] for a, _, sc in scored
+                     if a != INVESTIGATE) if len(scored) > 1 else 0.0
+    for a, p, sc in scored:
         cost = (env.cfg.investigate_cost if a == INVESTIGATE
-                else (0.5 * env.cfg.max_marketing if a == ACQUIRE
+                else (p * env.cfg.max_marketing if a == ACQUIRE
                       else env.cfg.retain_cost if a == RETAIN else 0.0))
         cands.append(ActionCandidate(
             action=ACTIONS[a], expected_value=sc["expected_value"],
             losses=sc["losses"],
             voi=_voi_investigate(env, rng, prior_best)
             if a == INVESTIGATE else 0.0,
-            cost=cost, reversible=(a != SHUTDOWN),
+            cost=cost, reversible=(a != SHUTDOWN), param=p,
             irreversible_penalty=env.cfg.start_cash * 0.5))
     for c in cands:
         c.feasible = env.state.cash >= c.cost
     rec = choose(cands, lam=lam, beta=beta)
-    return ACTIONS.index(rec["action"]) if rec["action"] else WAIT
+    if not rec["action"]:
+        return WAIT, 0.0
+    return ACTIONS.index(rec["action"]), rec["param"]
 
 
 ARMS = {"A_rules": arm_a, "B_mpc": arm_b, "C_aecs": arm_c}
@@ -274,8 +287,12 @@ def run_episode(arm: str, world: ServiceWorld, cfg: ServiceConfig,
         policy = ARMS[arm]
     prng = random.Random(seed + 999)
     while env.state.alive:
-        a = policy(env, prng) if arm != "A_rules" else policy(env)
-        env.step(a, 0.5 if a == ACQUIRE else 0.0)
+        if arm == "A_rules":
+            a = policy(env)
+            p = 0.5 if a == ACQUIRE else 0.0
+        else:
+            a, p = policy(env, prng)
+        env.step(a, p)
     # calibration: mean predicted demand vs realized lead rate, over
     # months where demand was actually sampled (INVESTIGATE months
     # return early and generate no leads)
@@ -337,7 +354,7 @@ def run(n_worlds: int = 6, months: int = 24, seed: int = 7,
         cfg.months = min(months, 8)
     worlds = [sample_world(random.Random(seed * 1000 + i))
               for i in range(n_worlds)]
-    out = {"protocol": "aecs-abc-v2", "simulated": True,
+    out = {"protocol": "aecs-abc-v4", "simulated": True,
            "n_worlds": n_worlds, "months": cfg.months,
            "params": {"rollouts": ROLLOUTS, "lam": lam, "beta": beta,
                       "model_priors": [MODEL_CONV, MODEL_CAC_EFF,
