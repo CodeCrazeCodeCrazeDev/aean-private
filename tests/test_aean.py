@@ -1114,6 +1114,99 @@ def test_edgar_quarterly_asof_and_unknown_outcome():
     assert rec["months"][0]["facts"]["cash"]["accn"] is None
 
 
+def test_edgar_instant_kind_excludes_duration_facts():
+    """Balance-sheet (instant) facts must not mix with duration facts —
+    a 'start'-bearing fact is a flow, not a stock."""
+    from unittest.mock import patch
+    from env.edgar import _quarterly
+    q = {"units": {"USD": [
+        {"end": "2024-03-31", "val": 100, "filed": "2024-05-01",
+         "form": "10-Q"},                                        # instant
+        {"start": "2024-01-01", "end": "2024-03-31", "val": 55,
+         "filed": "2024-05-01", "form": "10-Q"},                  # duration
+    ]}}
+    with patch("env.edgar._get", return_value=q):
+        facts = _quarterly("0000000001", "Cash", kind="instant")
+    assert len(facts) == 1 and facts[0]["val"] == 100
+    assert "start" not in facts[0]
+
+
+def test_edgar_annual_kind_filters_quarterly_windows():
+    """kind='annual' selects only ~1-year duration facts (340-380d) —
+    a quarterly-duration fact must not feed annual derivation."""
+    from unittest.mock import patch
+    from env.edgar import _quarterly
+    q = {"units": {"USD": [
+        {"start": "2023-01-01", "end": "2023-12-31", "val": 120,
+         "filed": "2024-02-01", "form": "10-K"},                  # 365d annual
+        {"start": "2023-10-01", "end": "2023-12-31", "val": 30,
+         "filed": "2024-02-01", "form": "10-K"},                  # 92d quarter
+    ]}}
+    with patch("env.edgar._get", return_value=q):
+        facts = _quarterly("0000000001", "Revenues", kind="annual")
+    assert len(facts) == 1 and facts[0]["val"] == 120
+
+
+def test_edgar_q4_derivation_marked_not_fabricated():
+    """Missing Q4 duration is derived as annual - Q1..Q3 and must carry
+    derived=True + basis — never silently enters as an observed fact."""
+    from env.edgar import fetch_trajectory
+    from unittest.mock import patch
+
+    q_ends = ["2023-03-31", "2023-06-30", "2023-09-30", "2023-12-31",
+              "2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31"]
+
+    def q_for(field):
+        if field == "cash":
+            return {"units": {"USD": [
+                {"end": e, "val": 1000 + i * 10,
+                 "filed": f"{e[:4]}-{int(e[5:7]) + 1:02d}-15"
+                 if e[5:7] != "12" else f"{int(e[:4]) + 1}-02-15",
+                 "form": "10-Q"}
+                for i, e in enumerate(q_ends)]}}
+        return {"units": {"USD": [
+            # three explicit quarters of FY2023
+            {"start": "2023-01-01", "end": "2023-03-31", "val": 100,
+             "filed": "2023-05-01", "form": "10-Q"},
+            {"start": "2023-04-01", "end": "2023-06-30", "val": 110,
+             "filed": "2023-08-01", "form": "10-Q"},
+            {"start": "2023-07-01", "end": "2023-09-30", "val": 120,
+             "filed": "2023-11-01", "form": "10-Q"},
+            # FY2023 annual (no explicit Q4)
+            {"start": "2023-01-01", "end": "2023-12-31", "val": 480,
+             "filed": "2024-02-01", "form": "10-K"},
+            # four explicit quarters of FY2024
+            {"start": "2024-01-01", "end": "2024-03-31", "val": 130,
+             "filed": "2024-05-01", "form": "10-Q"},
+            {"start": "2024-04-01", "end": "2024-06-30", "val": 140,
+             "filed": "2024-08-01", "form": "10-Q"},
+            {"start": "2024-07-01", "end": "2024-09-30", "val": 150,
+             "filed": "2024-11-01", "form": "10-Q"},
+            {"start": "2024-10-01", "end": "2024-12-31", "val": 160,
+             "filed": "2025-02-01", "form": "10-Q"},
+        ]}}
+
+    def fake_get(url):
+        if "CashAndCashEquivalentsAtCarryingValue" in url:
+            return q_for("cash")
+        if "RevenueFromContractWithCustomer" in url:
+            return q_for("rev")
+        return {"units": {}}
+
+    with patch("env.edgar.ticker_to_cik", return_value="0000000001"), \
+         patch("env.edgar._get", side_effect=fake_get):
+        rec = fetch_trajectory("EXAMPLE", sleep=0)
+    rev = {m["date"]: m["facts"]["revenue"] for m in rec["months"]
+           if "revenue" in m["facts"]}
+    q4 = rev["2023-12-31"]
+    assert q4["derived"] is True
+    assert q4["basis"] == "annual_minus_q1_q3"
+    assert q4["value"] == 480 - (100 + 110 + 120)   # 150
+    # explicit quarters are NOT marked derived
+    assert "derived" not in rev["2023-09-30"]
+    assert "derived" not in rev["2024-12-31"]
+
+
 def test_trajectory_loader_rejects_legacy_edgar_records():
     import os, json, tempfile
     from env.trajectories import load_trajectories
