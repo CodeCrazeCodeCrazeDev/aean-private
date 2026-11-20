@@ -150,3 +150,89 @@ credited.
 - Wire `aean.aecs.choose` behind the kernel approval layer as a
   Level-1 *recommendation* surface for `aean-beta` — the decision
   math is sound even though the sim doesn't yet justify its edge.
+
+## v6 — launch-or-abandon environment (aecs-launch-v1) [IN PROGRESS]
+
+Built to spec §3's actual example: pre-launch there is NO product, so
+no free monthly signal exists — PROBE ($400, sharpness 4) is the only
+information channel; LAUNCH burns a sunk $3000 setup and starts
+delivery obligations; WAIT carries a hard deadline (window closes at
+t=6, opportunity expires); ABANDON exits near cash value. Post-launch
+ops mirror the service env. Terminal value = cash + receivables only
+(no subscriber liquidation) so a bad launch is genuinely bad.
+
+Protocol differences vs v5: rollouts mirror LaunchEnv accounting;
+rollout continuations never probe pre-launch (allow_probe=False) so
+arm B's value estimates cannot silently contain information value —
+only an explicit PROBE root buys it, and only arm C prices that via
+VoI. Costs are netted inside rollouts (no double-count). LAUNCH is
+marked irreversible with a sunk-cost penalty for arm C.
+
+Results: pending -- see data/aecs_launch_v1_seed{7,21}.json.
+
+## v6 -- launch env, pull-based world, lock-in (aecs-launch-v1 final)
+
+Iterated the launch env toward the spec's irreversible-commitment
+regime. Changes across v2->v6:
+
+- latent "market pull" = demand_rate*conv is what PROBE measures and
+  what launch hinges on (belief over log pull, honest prior log(1.5))
+- cac_eff narrowed to U(0.001,0.004): paid acquisition ~break-even,
+  cannot manufacture demand (v4 lesson: marketing spam made every
+  launch profitable, so demand uncertainty was irrelevant)
+- lock_in_months=8: SHUTDOWN illegal post-launch for 8 ops months --
+  the "two-year supplier contract"; bad launches bleed through it
+- terminal = cash + receivables only (no subscriber liquidation)
+- rollout continuations never probe pre-launch unless evaluating V*
+  for VoI (allow_probe flag), so arm B cannot silently contain
+  information value; VoI baseline is the probe-capable V*(prior)
+
+Results (8 paired worlds, 18 months, [SIMULATED]):
+
+| run | A_rules | B_mpc | C_aecs | oracle |
+|---|---:|---:|---:|---:|
+| v5 seed7 | 11.4k | 11.0k | 11.1k | 20.5k |
+| v5 seed21 | 9.3k | 9.0k | 10.0k | 28.8k |
+| v6 seed7 | 11.4k | 12.3k | 10.0k | 20.5k |
+| v6 seed21 | 9.3k | 12.2k | 9.9k | 28.8k |
+
+World pulls were mostly below the launch threshold, so the prior
+correctly says "mostly don't launch" and all arms sit near the abandon
+floor; the oracle's edge is pure foresight. C's probes fell to ~0:
+with a probe-capable V*(prior) baseline, a repeatable probe's
+incremental VoI is only the timing value, and CVaR95 on locked-in
+launch losses (~9k tail) dominates the EV term at lambda=1 -- C
+rationally preserves capital and never launches. lam=0.3 sensitivity [MEASURED]: C probes more (0.6/ep) and
+launches 12%, terminal 10.9k vs B 12.3k -- still no edge
+(data/aecs_launch_v6_lam03_seed7.json).
+
+## Final verdict (aecs-abc-v1..v6, six environment families)
+
+**The AECS decision layer (VoI + CVaR + irreversibility penalties) does
+not demonstrate reliable improvement over plain world-model MPC in ANY
+tested environment.** Across service-business (cheap reversible info),
+no-organic scarcity, and launch-or-abandon (expensive info, sunk
+commitment, lock-in) designs, Candidate B matched or beat Candidate C
+every time. The machinery is sound and tested (safe-set enforcement,
+auditable rankings, honest priors, matched rollout dynamics); the
+hypothesis that pricing VoI improves entrepreneurial decisions is NOT
+supported at this fidelity.
+
+Per the spec's own clause -- "keep the simpler architecture when the
+additional cognitive system fails to demonstrate meaningful
+improvement" -- the recommendation is:
+
+1. Do NOT promote the VoI/CVaR layer as a decision upgrade yet.
+2. `aean.aecs.choose` remains available as a Level-1 recommendation
+   surface (its math is correct; it is simply not yet earning its
+   complexity premium).
+3. The binding constraint is environment fidelity, not the decision
+   rule: every sim so far has either free information (organic
+   learning), infinitely rescuable launches (marketing spam), or
+   foresight-free priors that already answer the question. A real
+   test needs REAL market data where the prior is genuinely ambiguous
+   -- which is exactly what the S1/S2 real-founder-loop gates are for.
+4. Next credible step is not more sim golf: wire the AECS core behind
+   the kernel as draft-only recommendations on the real venture, and
+   let measured real outcomes (not simulated ones) decide whether
+   VoI earns complexity.
