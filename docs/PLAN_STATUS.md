@@ -10,7 +10,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 |---|---|---|
 | S0 Re-baseline | mostly done | merge `2a270f7`→master pushed; branch `devin/megaplan-v2`; disk disposition = keep all (0.22 GB free, blocker in OPERATOR_INBOX); verifiers green (contract_coverage 99 rows, mandate_completion, adversarial, goal_directives, eval_track all `valid:true`); ledger chains OK (4 ventures 58 events + kernel-beta 411 events); `program-status-v1` + cockpit `/program` shipped (`6fb6cb8`, 8 tests); full suite running |
 | S1 Gate B `aean-beta` real loop → `beta-a` | S1.1+S1.2 done; blocked on operator inputs | `go-live-preflight-v1` shipped (`c3ea01d`, 5 tests); **S1.2 dry-run rehearsal `[MEASURED]` 2026-11-21** on isolated kernel-db copy (`data/private/rehearsal-s1/`): fixture contacts → landing build → queue → operator approve → `approval_exec` all dry-run (2 `.eml` + deploy zip, 0 orphans, real db/ledger untouched); §9 steps 2–5 of MEGAPLAN_V2 remain operator-side |
-| S2 Gate A + selection pilot | prepared-not-started | Gate-A facts + reviewers + consenting owner |
+| S2 Gate A + selection pilot | prepared-not-started; WP-S2.6 done | Gate-A facts + reviewers + consenting owner; **`followup_due` shipped**: `selection_closeout.followups_due()` (anchor=review_approved_at, per-checkpoint outcome matching) + founder_tick p1 card + wired into `scripts/founder_tick.py`/`weekly_report.py`; 6 closeout + 9 tick tests green `[MEASURED]` |
 | S3–S8 gated roadmap | specified, not opened | each needs prior stage's real evidence + operator decision |
 
 ## Phase 0 — Safety baseline

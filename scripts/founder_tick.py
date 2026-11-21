@@ -85,6 +85,9 @@ def main(argv=None) -> int:
                      if not c.get("suppressed") and c.get("alias")]
         raw_book.close()
     if op is not None:
+        if vid is not None:
+            from ops.selection_closeout import followups_due
+            ctx["selection_followups"] = followups_due(op, vid)
         op.db.close()
     from ops.providers.send_guard import cap_status
     ctx["send_state"] = cap_status(args.private)

@@ -10,6 +10,8 @@ Card kinds, in priority order:
   pause_sends        harm signal (≥2 opt-outs or a complaint) — p0
   operator_decision  pending approvals are waiting — p1
   close_metric       metric has power or passed stop_after — p1
+  followup_due       pilot 14/30-day follow-up checkpoint passed with
+                     no recorded outcome — p1
   iterate_or_pivot   closed result below weaken_below — p1
   design_partner     problem-confirm + pilot-opt-in ≥ support — p2
   review_experiment  drafted proposal awaiting operator — p2
@@ -43,6 +45,9 @@ def tick(ctx: dict) -> dict:
       send_state   - send_guard.cap_status() dict (optional)
       lifecycle    - venture-lifecycle-v1 projection dict (optional);
                      when present emits one advance_lifecycle card
+      selection_followups - ops.selection_closeout.followups_due()
+                     output (optional); non-empty emits one
+                     followup_due card
     """
     import time
     ledger = ctx["ledger"]
@@ -80,6 +85,24 @@ def tick(ctx: dict) -> dict:
             "Every external action needs your explicit approve or "
             "reject — decide or let them expire.",
             items=[p.get("id") for p in pending]))
+
+    # --- pilot follow-up obligations (selection-closeout-v1) ---
+    followups = ctx.get("selection_followups") or []
+    if followups:
+        cards.append(_card(
+            "followup_due", 1,
+            f"Pilot follow-up due: {len(followups)} case(s)",
+            "; ".join(
+                f"{f['case_id']} (day-{c['day']} checkpoint)"
+                for f in followups
+                for c in f.get("due_checkpoints", []))
+            + ". The frozen pilot protocol measures onboarding, "
+            "cancellation, complaint and utility at days 14 and 30 "
+            "after delivery. Record each window with "
+            "ops.selection_closeout.record_outcome, then run "
+            "closeout_report.",
+            cases=[f["case_id"] for f in followups],
+            anchor="review_approved_at"))
 
     # --- experiment state machine ---
     rates = {}

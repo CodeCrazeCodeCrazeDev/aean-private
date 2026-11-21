@@ -65,6 +65,9 @@ def build(args) -> dict:
                               if c.get("suppressed"))}
         raw_book.close()
     if op is not None:
+        if vid is not None:
+            from ops.selection_closeout import followups_due
+            ctx["selection_followups"] = followups_due(op, vid)
         op.db.close()
     from ops import venture_lifecycle as vl
     lifecycle = vl.project_venture(
