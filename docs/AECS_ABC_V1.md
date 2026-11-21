@@ -223,16 +223,21 @@ additional cognitive system fails to demonstrate meaningful
 improvement" -- the recommendation is:
 
 1. Do NOT promote the VoI/CVaR layer as a decision upgrade yet.
-2. `aean.aecs.choose` remains available as a Level-1 recommendation
-   surface (its math is correct; it is simply not yet earning its
-   complexity premium).
+2. `aean.aecs.choose` is wired as a Level-1 draft-only advisory:
+   `aean.aecs.advisory()` wraps a `choose()` receipt as contract
+   `aecs-advisory-v1` — full scored ranking + sha256, envelope-style
+   `review`/`abstain` disposition, every authority field false. It
+   deliberately does not register a `decision-envelope-v1` source kind
+   (that contract and audit are frozen). Its math is correct; it is
+   simply not yet earning its complexity premium.
 3. The binding constraint is environment fidelity, not the decision
    rule: every sim so far has either free information (organic
    learning), infinitely rescuable launches (marketing spam), or
    foresight-free priors that already answer the question. A real
    test needs REAL market data where the prior is genuinely ambiguous
    -- which is exactly what the S1/S2 real-founder-loop gates are for.
-4. Next credible step is not more sim golf: wire the AECS core behind
-   the kernel as draft-only recommendations on the real venture, and
-   let measured real outcomes (not simulated ones) decide whether
+4. Next credible step is not more sim golf: the advisory surface
+   (`aecs-advisory-v1`) can now emit draft-only recommendations for
+   the real venture once S1/S2 produce real action candidates, and
+   measured real outcomes — not simulated ones — will decide whether
    VoI earns complexity.

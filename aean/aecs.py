@@ -20,6 +20,8 @@ unit-testable and lets the same chooser sit behind the kernel's approval
 layer for real ventures.
 """
 
+import hashlib
+import json
 import math
 from dataclasses import dataclass, field
 
@@ -95,3 +97,55 @@ def choose(candidates: list[ActionCandidate],
             "beta": beta, "param": best.param,
             "ranking": [{"action": c.action, "score": round(s, 6)}
                         for s, _, c in scored]}
+
+
+def advisory(result: dict, *, evidence_refs=None,
+             context: dict | None = None) -> dict:
+    """Wrap a ``choose()`` receipt as a Level-1 draft-only advisory.
+
+    The AECS layer measured no reliable edge over plain MPC in the
+    synthetic A/B/C and launch benchmarks, so this surface exists for
+    operator review only: it carries the full scored ranking and its
+    hash, maps to the decision-envelope disposition vocabulary
+    (``review`` / ``abstain``), and grants no authority of any kind.
+    It deliberately does NOT register a new ``decision-envelope-v1``
+    source kind -- that contract and its audit are frozen.
+    """
+    if not isinstance(result, dict):
+        raise TypeError("choose() result must be a dict")
+    action = result.get("action")
+
+    def _finite(v):
+        return v if not isinstance(v, float) or math.isfinite(v) else None
+
+    clean = json.loads(json.dumps(result, default=str))
+    for row in clean.get("ranking", []):
+        if isinstance(row, dict):
+            row["score"] = _finite(row.get("score"))
+    if isinstance(clean.get("score"), float) and not math.isfinite(
+            clean["score"]):
+        clean["score"] = None
+    receipt = json.dumps(clean, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False)
+    return {
+        "contract": "aecs-advisory-v1",
+        "autonomy_level": "L1_draft_only",
+        "disposition": "abstain" if action is None else "review",
+        "recommended_action": action,
+        "param": result.get("param"),
+        "score": result.get("score"),
+        "lam": result.get("lam"),
+        "beta": result.get("beta"),
+        "reason": result.get("reason") or (
+            "no_safe_action" if action is None else "argmax_score"),
+        "ranking": result.get("ranking", []),
+        "context": dict(context or {}),
+        "evidence_refs": sorted(set(evidence_refs or [])),
+        "choose_receipt_sha256": hashlib.sha256(
+            receipt.encode("utf-8")).hexdigest(),
+        "authority_granted": False,
+        "action_authorized": False,
+        "external_actions_authorized": False,
+        "new_spending_authorized": False,
+        "payment_authorized": False,
+    }

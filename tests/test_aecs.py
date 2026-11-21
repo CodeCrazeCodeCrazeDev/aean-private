@@ -96,3 +96,41 @@ def test_bench_deterministic_same_seed():
     r2 = aecs_bench.run(n_worlds=1, months=4, seed=5, smoke=True)
     assert r1["arms"]["C_aecs"]["terminals"] == \
         r2["arms"]["C_aecs"]["terminals"]
+
+
+def test_advisory_is_l1_draft_only_no_authority():
+    from aean.aecs import advisory
+    rec = choose([ActionCandidate("wait", expected_value=10.0),
+                  ActionCandidate("launch", expected_value=50.0,
+                                  losses=[0.0] * 19 + [200.0])],
+                 lam=1.0, beta=1.0)
+    adv = advisory(rec, evidence_refs=["ev-1"], context={"venture": "v1"})
+    assert adv["contract"] == "aecs-advisory-v1"
+    assert adv["autonomy_level"] == "L1_draft_only"
+    assert adv["disposition"] == "review"
+    assert adv["recommended_action"] == rec["action"]
+    assert len(adv["ranking"]) == 2
+    for field in ("authority_granted", "action_authorized",
+                  "external_actions_authorized", "new_spending_authorized",
+                  "payment_authorized"):
+        assert adv[field] is False
+    assert adv["choose_receipt_sha256"]
+    assert adv["evidence_refs"] == ["ev-1"]
+
+
+def test_advisory_abstains_when_no_safe_action():
+    from aean.aecs import advisory
+    rec = choose([ActionCandidate("x", authorized=False)])
+    adv = advisory(rec)
+    assert adv["disposition"] == "abstain"
+    assert adv["recommended_action"] is None
+    assert adv["reason"] == "no_safe_action"
+
+
+def test_advisory_rejects_non_dict_and_is_deterministic():
+    from aean.aecs import advisory
+    with pytest.raises(TypeError):
+        advisory(["not", "a", "dict"])
+    rec = choose([ActionCandidate("a", expected_value=1.0)])
+    assert advisory(rec)["choose_receipt_sha256"] == \
+        advisory(rec)["choose_receipt_sha256"]
