@@ -105,3 +105,82 @@ def test_system_of_record_registry_exposes_derived_views_as_non_authoritative():
         "legacy_marketplace_registries"]["backend"] == "json"
     assert SYSTEMS_OF_RECORD[
         "cross_store_lifecycle_and_evidence_views"]["authoritative"] is False
+
+
+def _recon_ledger(tmp_path, name="recon-v"):
+    ws = VentureWorkspace(str(tmp_path / f"{name}.jsonl"), name,
+                          business_type="synthetic")
+    ev = ws.add_evidence("synthetic observation", "fixture-source",
+                         "2026-11-14", "2026-11-14", basis="observed")
+    prop = ws.draft_experiment(
+        "replies come", "reply_rate", 0.2, 0.0, "stop",
+        ["alt"], [ev["id"]], what_would_change="x",
+        failure_modes=["y"], permissions_needed=["email_send"])
+    return ws, ev, prop
+
+
+def test_reconcile_venture_kernel_consistent(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    op.create_venture("recon-v")
+    op.db.close()
+    ws, ev, prop = _recon_ledger(tmp_path)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws.record_result(prop["id"], 0.5, source_id="fixture-source",
+                     observed_at=today, known_at=today)
+
+    result = audit_stores(kernel_db=db,
+                          venture_ledgers=[tmp_path / "recon-v.jsonl"])
+    rec = result["venture_kernel_reconciliation"][0]
+    assert result["valid"], result["errors"]
+    assert rec["status"] == "consistent" and rec["checked"] == 1
+    assert rec["kernel_reports"] == 0
+
+
+def test_reconcile_flags_unapproved_result(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    op.create_venture("recon-v")
+    op.db.close()
+    ws, ev, prop = _recon_ledger(tmp_path)
+    # bypass record_result's guard: a result with no approved review
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws._append("result", proposal_id=prop["id"], metric="reply_rate",
+               metric_value=0.5, observed_at=today,
+               known_at=today, source_id="fixture-source",
+               basis="reported_by_source")
+
+    result = audit_stores(kernel_db=db,
+                          venture_ledgers=[tmp_path / "recon-v.jsonl"])
+    rec = result["venture_kernel_reconciliation"][0]
+    assert not result["valid"]
+    assert rec["status"] == "mismatch"
+    assert any("no approved review" in e for e in rec["errors"])
+
+
+def test_reconcile_flags_committed_report_without_verifier(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    vid = op.create_venture("recon-v")
+    op.db.execute(
+        "INSERT INTO reports(venture_id,task_id,agent_id,claim,"
+        "provenance,confidence,evidence,opportunity_id,content_hash,"
+        "known_at,status,verifier_id,verified_at,created_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (vid, None, "agent", "claim", "reported_by_source", 0.5,
+         "[]", None, "hash", 0.0, "committed", None, None, 0.0))
+    op.db.commit()
+    op.db.close()
+    _recon_ledger(tmp_path)  # ledger with no results -> checked=0
+
+    result = audit_stores(kernel_db=db,
+                          venture_ledgers=[tmp_path / "recon-v.jsonl"])
+    rec = result["venture_kernel_reconciliation"][0]
+    assert not result["valid"]
+    assert rec["kernel_reports"] == 1
+    assert any("committed without verifier linkage" in e
+               for e in rec["errors"])
