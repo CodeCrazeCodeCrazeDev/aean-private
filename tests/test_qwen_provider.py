@@ -197,3 +197,121 @@ def test_rhi3_runners_generated_with_chat_flag():
     # rhi-002 runners unchanged: still raw prompts
     s2 = Path("scripts/qwen_colab_rhi.py").read_text(encoding="utf-8")
     assert "use_chat_template" not in s2
+
+
+def test_few_shot_prepends_worked_example():
+    """rhi-004: few_shot adds one worked schema example before the
+    task; demo vendor ids are NOT frozen-case ids."""
+    reqs = {"seats": 5}
+    prods = [{"product_id": "a"}]
+    base = build_prompt("structured", reqs, prods, evidence=True)
+    shot = build_prompt("structured", reqs, prods, evidence=True,
+                        few_shot=True)
+    assert shot.startswith("Example task:")
+    assert shot.endswith(base)
+    assert "demo-a" in shot
+    assert '"recommended": "demo-a"' in shot
+    # the example must not leak a frozen heldout product id
+    assert "swiftmail" not in shot.split("You are evaluating")[0]
+    assert base == build_prompt("structured", reqs, prods,
+                                evidence=True)
+
+
+def test_few_shot_flag_threads_provider(tmp_path=None):
+    """QwenProvider(use_few_shot=True) routes the flag and reports it
+    in the result dict alongside chat_template."""
+    from eval.qwen_provider import QwenProvider
+
+    p = QwenProvider(model=None, tokenizer=None, use_few_shot=True)
+    assert p.use_few_shot is True
+    p2 = QwenProvider(model=None, tokenizer=None)
+    assert p2.use_few_shot is False
+
+
+def test_rhi4_runners_generated_with_fewshot_flag():
+    from pathlib import Path
+    s4 = Path("scripts/qwen_colab_rhi4.py").read_text(encoding="utf-8")
+    assert "use_few_shot=True" in s4
+    assert '"rhi-004"' in s4
+    assert "greedy-fewshot" in s4
+    # raw-text ablation vs rhi-002: chat template stays OFF
+    assert "use_chat_template" not in s4
+    s4q = Path("scripts/qwen_colab_rhi4_quick.py").read_text(
+        encoding="utf-8")
+    assert "use_few_shot=True" in s4q
+    assert "rhi-004-quick" in s4q
+
+
+def test_rhi5_runners_generic_checkpoint_head():
+    from pathlib import Path
+    s5 = Path("scripts/qwen_colab_rhi5.py").read_text(encoding="utf-8")
+    assert 'MODEL_ID = "Qwen/Qwen3.5-4B"' in s5
+    assert "use_chat_template=True" in s5
+    assert '"rhi-005"' in s5
+    assert "AutoTokenizer" in s5
+    # bypasses the aean.qwen wrapper — fail-closed to the 2B pin
+    assert "AEANHFModel" not in s5
+    assert "qwen3_5_2b()" not in s5
+    s5q = Path("scripts/qwen_colab_rhi5_quick.py").read_text(
+        encoding="utf-8")
+    assert 'MODEL_ID = "Qwen/Qwen3.5-4B"' in s5q
+    assert "rhi-005-quick" in s5q
+
+
+def test_bench_bundle_files_exist():
+    """Every file the FounderBench Colab bundle embeds must exist —
+    missing docs silently shrink the S4 retrieval corpus."""
+    from scripts.qwen_colab_bench_bundle import BUNDLE_FILES, ROOT
+    missing = [f for f in BUNDLE_FILES if not (ROOT / f).is_file()]
+    assert not missing
+
+
+def test_bench_runner_markers():
+    from pathlib import Path
+    src = Path("scripts/qwen_colab_founderbench.py").read_text(
+        encoding="utf-8")
+    assert "AEAN_BENCH_RECEIPT" in src
+    assert "BrainClient" in src
+    assert "THRESHOLDS" in src
+    assert "brain._local" in src
+    assert '"qwen_raw"' in src and '"hybrid"' in src
+    # predeclared thresholds are imported from the bundled script,
+    # never re-declared in the runner
+    assert "0.60" not in src
+    assert "scripted" not in src or "scripted_backend" not in src
+
+
+def test_bench_bundle_extract_runs_rules_arm(tmp_path):
+    """Extract the generated bench bundle and run the offline rules
+    arm against the BUNDLED files — proves the import closure is
+    complete with no repo fallback."""
+    import base64
+    import io
+    import json
+    import re
+    import subprocess
+    import sys
+    import zipfile
+    from pathlib import Path
+
+    src = Path("scripts/qwen_colab_founderbench.py").read_text(
+        encoding="utf-8")
+    b64 = re.search(r'BUNDLE_B64 = """\s*(.*?)\s*"""', src, re.S
+                    ).group(1)
+    zipfile.ZipFile(io.BytesIO(base64.b64decode(b64))).extractall(
+        tmp_path)
+    code = (
+        "import json, sys; sys.path.insert(0, '.');"
+        "import eval.founder_bench as fb;"
+        "import ops.brain;"                       # httpx closure
+        "r = fb.run(['rules'], '.');"
+        "print(json.dumps({'caseset': r['caseset'],"
+        "                 's1_n': r['arms']['rules']['S1']['n'],"
+        "                 's4_n': r['arms']['rules']['S4']['n']}))")
+    out = subprocess.run(
+        [sys.executable, "-c", code], cwd=tmp_path,
+        capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0, out.stderr
+    got = json.loads(out.stdout.strip().splitlines()[-1])
+    assert got["caseset"] == "founder-bench-v1"
+    assert got["s1_n"] == 24 and got["s4_n"] > 0

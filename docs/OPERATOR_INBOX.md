@@ -50,9 +50,15 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 ## Optional
 
-- [ ] **Colab eval cells** (~20 min each, free tier): rhi-004
-  few-shot runner and FounderBench real-model arms — receipts get
-  pasted back; eval-only, no weights change.
+- [ ] **Colab eval cells** (free tier; paste the `AEAN_*_RECEIPT`
+  line back; eval-only, no weights change):
+  - `scripts/qwen_colab_rhi4_quick.py` — rhi-004 few-shot heldout
+    (~18 gens); full: `qwen_colab_rhi4.py`
+  - `scripts/qwen_colab_founderbench.py` — fills the
+    `not_measured` qwen_raw/hybrid FounderBench arms
+  - `scripts/qwen_colab_rhi5_quick.py` — rhi-005 on the checkpoint
+    you choose (default `Qwen/Qwen3.5-4B` instruct; edit `MODEL_ID`
+    to change); full: `qwen_colab_rhi5.py`
 - [ ] **Remote LLM** (only if you want the remote assist path):
   `.env` `AEAN_REMOTE_LLM=1`, `AEAN_LLM_ENDPOINT`, `AEAN_LLM_KEY`,
   `AEAN_LLM_MODEL` (must be priced in `data/llm_prices.yaml`),

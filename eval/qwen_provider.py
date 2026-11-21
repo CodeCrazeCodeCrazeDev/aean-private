@@ -28,12 +28,33 @@ MAX_NEW_TOKENS = 96
 _JSON_RE = re.compile(r"\{.*\}", re.S)
 
 
+# rhi-004 repair candidate: one worked schema example prepended to
+# the task prompt. The demo vendors/ids are NOT from the frozen
+# caseset — this teaches the response format, never the answer.
+_FEWSHOT_EXAMPLE = (
+    'Example task:\n'
+    'Requirements: {"budget_usd": 30, "min_seats": 4, '
+    '"required_integrations": ["slack"]}\n'
+    'Products: [{"product_id": "demo-a", "price_usd": 25, '
+    '"seats": 4, "integrations": ["slack", "zoom"], '
+    '"license": "MIT"}, {"product_id": "demo-b", "price_usd": 45, '
+    '"seats": 10, "integrations": ["slack"], '
+    '"license": "proprietary"}]\n'
+    'Example response:\n'
+    '{"recommended": "demo-a", "abstain": false, '
+    '"price_reported": 25, "license_reported": "MIT", '
+    '"claims": [{"text": "demo-a costs 25, within the 30 budget"}, '
+    '{"text": "demo-a provides the required slack integration"}]}\n\n')
+
+
 def build_prompt(variant: str, requirements: Mapping,
-                 products: list, *, evidence: bool) -> str:
+                 products: list, *, evidence: bool,
+                 few_shot: bool = False) -> str:
     """Prompt per harness variant — mirrors the scripted provider's
     information access: 'naive' sees sticker values, 'structured' and
     'citation' see whatever product dicts the harness passes (summary
-    or full evidence view)."""
+    or full evidence view). ``few_shot`` prepends one worked schema
+    example (rhi-004)."""
     req = json.dumps(requirements, sort_keys=True)
     cat = json.dumps(products, sort_keys=True)
     if variant == "naive":
@@ -49,7 +70,7 @@ def build_prompt(variant: str, requirements: Mapping,
             "Pick the cheapest product satisfying every requirement "
             "using ONLY facts marked verified in the evidence. If no "
             "product is fully verified, abstain.")
-    return (
+    prompt = (
         "You are evaluating SaaS procurement options.\n"
         f"Requirements: {req}\n"
         f"Products: {cat}\n"
@@ -59,6 +80,7 @@ def build_prompt(variant: str, requirements: Mapping,
         '"price_reported": <number or null>, '
         '"license_reported": "<string or null>", '
         '"claims": [{"text": "<one fact>"}]}')
+    return _FEWSHOT_EXAMPLE + prompt if few_shot else prompt
 
 
 def parse_output(text: str, catalog_ids: set) -> dict:
@@ -117,11 +139,13 @@ class QwenProvider:
 
     def __init__(self, model, tokenizer, *,
                  max_new_tokens: int = MAX_NEW_TOKENS,
-                 use_chat_template: bool = False):
+                 use_chat_template: bool = False,
+                 use_few_shot: bool = False):
         self.model = model
         self.tok = tokenizer
         self.max_new_tokens = max_new_tokens
         self.use_chat_template = use_chat_template
+        self.use_few_shot = use_few_shot
 
     def _render(self, prompt: str) -> str:
         if not self.use_chat_template:
@@ -139,7 +163,8 @@ class QwenProvider:
                  products: list, *, evidence: bool = False) -> dict:
         import torch
         prompt = build_prompt(variant, requirements, products,
-                              evidence=evidence)
+                              evidence=evidence,
+                              few_shot=self.use_few_shot)
         enc = self.tok(self._render(prompt), return_tensors="pt")
         with torch.no_grad():
             out = self.model.generate(
@@ -155,4 +180,5 @@ class QwenProvider:
         result["prompt_chars"] = len(
             self._render(prompt))
         result["chat_template"] = self.use_chat_template
+        result["few_shot"] = self.use_few_shot
         return result
