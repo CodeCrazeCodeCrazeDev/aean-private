@@ -265,6 +265,11 @@ def build_status(ventures_dir: str = "data/ventures",
     gate_a = _gate_a(repo_root)
     mandate = _mandate(repo_root)
     done = all(c["done"] for c in gate_b["checklist"])
+    try:
+        from ops.decision_corpus import collect as _corpus
+        corpus = _corpus(ventures_dir)
+    except Exception:  # read-only status must never crash on corpus
+        corpus = {"available": False}
     return {
         "protocol_id": PROTOCOL_ID,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
@@ -277,6 +282,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "gate_b": gate_b,
         "gate_a": gate_a,
         "mandate": mandate,
+        "decision_corpus": corpus,
     }
 
 
@@ -313,6 +319,15 @@ def render(doc: dict) -> str:
         lines.append(
             f"adversarial: {adv['open_critical_or_high']} open "
             f"critical/high of {adv['open']} open findings")
+    dc = doc.get("decision_corpus") or {}
+    if dc.get("protocol_id"):
+        g = dc.get("gate", {})
+        lines.append(
+            f"decision corpus: {dc.get('decisions_with_outcomes')}/"
+            f"{g.get('required_decisions_with_outcomes')} decisions "
+            f"with outcomes across {dc.get('ventures')}/"
+            f"{g.get('required_ventures')} ventures "
+            f"(S6 gate {'MET' if g.get('met') else 'not met'})")
     return "\n".join(lines)
 
 

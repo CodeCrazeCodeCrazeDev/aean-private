@@ -82,11 +82,14 @@ def build(args) -> dict:
     from scripts.sleep_cycle import stage_marketplace
     mkt = stage_marketplace(getattr(args, "marketplace",
                                     "data/marketplace"))
+    from ops.decision_corpus import collect as _corpus
+    corpus = _corpus(args.ventures_dir)
     return {"view": view, "registry": registry, "recs": recs,
             "pending": pending, "spend": spend,
             "op_minutes": op_minutes,
             "contacts": ctx.get("contacts", {}),
             "marketplace": mkt, "lifecycle": lifecycle,
+            "corpus": corpus,
             "args": args}
 
 
@@ -173,6 +176,16 @@ def render(data: dict) -> str:
         lines.append(f"- **[{c['kind']}]** {c['title']} — {c['detail']}")
     if not recs["cards"]:
         lines.append("- no cards — nothing new to recommend")
+    corpus = data.get("corpus") or {}
+    if corpus:
+        g = corpus.get("gate", {})
+        lines += ["", "## Decision corpus (S6 gate)", "",
+                  f"- {corpus.get('decisions_with_outcomes', 0)} "
+                  f"decisions with outcomes across "
+                  f"{corpus.get('ventures', 0)} ventures "
+                  f"(gate: {g.get('required_decisions_with_outcomes')} "
+                  f"/ {g.get('required_ventures')}; "
+                  f"met: {g.get('met')})", ""]
     lines += ["", "## Operator load & spend", "",
               f"- operator decision time: {data['op_minutes']} min "
               "(decide() calls)",
