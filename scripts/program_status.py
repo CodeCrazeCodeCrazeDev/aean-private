@@ -351,6 +351,16 @@ def render(doc: dict) -> str:
             f"(revenue {sf.get('revenue_minor', 0)} vs cost "
             f"${sf.get('cost_usd', 0):.2f}) — "
             f"{'CANDIDATE' if sf.get('self_funding_candidate') else 'not self-funding'}")
+    try:
+        from ops.venture_viability import evaluate as _viab
+        vb = _viab("data/ventures", "aean-beta",
+                   kernel_db="data/kernel-beta.sqlite")
+        lines.append(
+            f"venture viability: **{vb['stage']}** "
+            f"(next: {vb.get('next_stage') or 'complete'} — "
+            f"{vb.get('blocking_gap') or 'none'})")
+    except Exception:
+        pass
     grants = k.get("autonomy_grants") or []
     if grants:
         lines.append("autonomy grants: " + ", ".join(
