@@ -61,10 +61,16 @@ def _month() -> str:
 
 
 class AutonomyPolicy:
+    """Read paths never write schema; ``grant`` creates it lazily so a
+    read-only caller (e.g. program_status's mode=ro connection) can use
+    ``self_funding_status``/``promotion_review`` safely."""
+
     def __init__(self, op):
         self.op = op
-        op.db.executescript(SCHEMA)
-        op.db.commit()
+
+    def _ensure_schema(self):
+        self.op.db.executescript(SCHEMA)
+        self.op.db.commit()
 
     # ---------------- grants (operator-only) ----------------
     def grant(self, venture_id: int, action_class: str, level: str,
@@ -87,6 +93,7 @@ class AutonomyPolicy:
             raise ValueError(
                 "L3/L4 external-action grants require a positive "
                 "budget_minor cap — uncapped autonomy is not grantable")
+        self._ensure_schema()
         now = time.time()
         with self.op._tx("autonomy_granted", "venture", venture_id,
                          actor, action_class=action_class, level=level,
@@ -122,6 +129,10 @@ class AutonomyPolicy:
         return {"grant_id": grant_id, "status": "revoked"}
 
     def _active(self, venture_id: int, action_class: str):
+        tables = {r[0] for r in self.op.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        if "autonomy_grants" not in tables:
+            return None
         return self.op.db.execute(
             "SELECT * FROM autonomy_grants WHERE venture_id=? "
             "AND action_class=? AND revoked_at IS NULL "
@@ -198,43 +209,48 @@ class AutonomyPolicy:
         Cost = tool_receipts.actual_cost + llm_calls.cost_usd.
         Absence of tables/records reports zeros, never estimates.
         """
-        tables = {r[0] for r in self.op.db.execute(
-            "SELECT name FROM sqlite_master WHERE type='table'")}
-        revenue_minor = 0
-        if "commercial_events" in tables:
-            for row in self.op.db.execute(
-                    "SELECT payload FROM commercial_events "
-                    "WHERE kind IN ('payment','refund')"):
-                try:
-                    p = json.loads(row["payload"])
-                except (TypeError, json.JSONDecodeError):
-                    continue
-                amt = p.get("amount_minor", 0)
-                sign = -1 if row["kind"] == "refund" else 1
-                if isinstance(amt, (int, float)):
-                    revenue_minor += sign * int(amt)
-        cost_usd = 0.0
-        if "tool_receipts" in tables:
-            r = self.op.db.execute(
-                "SELECT COALESCE(SUM(actual_cost),0) s "
-                "FROM tool_receipts WHERE venture_id=?",
-                (venture_id,)).fetchone()
-            cost_usd += float(r["s"] or 0.0)
-        if "llm_calls" in tables:
-            r = self.op.db.execute(
-                "SELECT COALESCE(SUM(cost_usd),0) s "
-                "FROM llm_calls WHERE venture_id=?",
-                (venture_id,)).fetchone()
-            cost_usd += float(r["s"] or 0.0)
-        net_minor = revenue_minor - int(round(cost_usd * 100))
-        return {
-            "protocol_id": PROTOCOL,
-            "venture_id": venture_id,
-            "revenue_minor": revenue_minor,
-            "cost_usd": round(cost_usd, 4),
-            "net_minor": net_minor,
-            "self_funding_candidate": net_minor > 0,
-            "basis": "recorded kernel receipts only — no estimates",
-            "mutates": False,
-        }
+        return self_funding_snapshot(self.op.db, venture_id)
 
+
+def self_funding_snapshot(db, venture_id: int) -> dict:
+    """Connection-level variant for read-only callers (e.g. the
+    mode=ro audit path in program_status). Same math, no Operator."""
+    tables = {r[0] for r in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    revenue_minor = 0
+    if "commercial_events" in tables:
+        for row in db.execute(
+                "SELECT kind,payload FROM commercial_events "
+                "WHERE kind IN ('payment','refund')"):
+            try:
+                payload = json.loads(row[1])
+            except (TypeError, json.JSONDecodeError, IndexError):
+                continue
+            amt = payload.get("amount_minor", 0)
+            sign = -1 if row[0] == "refund" else 1
+            if isinstance(amt, (int, float)):
+                revenue_minor += sign * int(amt)
+    cost_usd = 0.0
+    if "tool_receipts" in tables:
+        r = db.execute(
+            "SELECT COALESCE(SUM(actual_cost),0) s "
+            "FROM tool_receipts WHERE venture_id=?",
+            (venture_id,)).fetchone()
+        cost_usd += float(r[0] or 0.0)
+    if "llm_calls" in tables:
+        r = db.execute(
+            "SELECT COALESCE(SUM(cost_usd),0) s "
+            "FROM llm_calls WHERE venture_id=?",
+            (venture_id,)).fetchone()
+        cost_usd += float(r[0] or 0.0)
+    net_minor = revenue_minor - int(round(cost_usd * 100))
+    return {
+        "protocol_id": PROTOCOL,
+        "venture_id": venture_id,
+        "revenue_minor": revenue_minor,
+        "cost_usd": round(cost_usd, 4),
+        "net_minor": net_minor,
+        "self_funding_candidate": net_minor > 0,
+        "basis": "recorded kernel receipts only — no estimates",
+        "mutates": False,
+    }

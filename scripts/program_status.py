@@ -126,6 +126,21 @@ def _kernel(kernel_db: str, venture: str) -> dict:
             "SELECT COUNT(*) FROM tool_receipts WHERE venture_id=?"
             " AND tool='email_send' AND status='completed'",
             (vid,)).fetchone()[0]
+        try:
+            from ops.autonomy import self_funding_snapshot
+            out["self_funding"] = self_funding_snapshot(db, vid)
+        except Exception:
+            out["self_funding"] = {"available": False}
+        tables = {r[0] for r in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        if "autonomy_grants" in tables:
+            out["autonomy_grants"] = [
+                {"action_class": r[0], "level": r[1],
+                 "budget_minor": r[2]}
+                for r in db.execute(
+                    "SELECT action_class,level,budget_minor "
+                    "FROM autonomy_grants WHERE venture_id=? "
+                    "AND revoked_at IS NULL", (vid,))]
     except sqlite3.Error as exc:
         out["available"] = False
         out["error"] = type(exc).__name__
@@ -328,6 +343,19 @@ def render(doc: dict) -> str:
             f"with outcomes across {dc.get('ventures')}/"
             f"{g.get('required_ventures')} ventures "
             f"(S6 gate {'MET' if g.get('met') else 'not met'})")
+    k = doc.get("gate_b", {}).get("kernel") or {}
+    sf = k.get("self_funding") or {}
+    if sf.get("protocol_id"):
+        lines.append(
+            f"self-funding: net {sf.get('net_minor', 0)} minor "
+            f"(revenue {sf.get('revenue_minor', 0)} vs cost "
+            f"${sf.get('cost_usd', 0):.2f}) — "
+            f"{'CANDIDATE' if sf.get('self_funding_candidate') else 'not self-funding'}")
+    grants = k.get("autonomy_grants") or []
+    if grants:
+        lines.append("autonomy grants: " + ", ".join(
+            f"{g['action_class']}@{g['level']}"
+            for g in grants))
     return "\n".join(lines)
 
 
