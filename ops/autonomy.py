@@ -1,0 +1,240 @@
+"""autonomy-policy-v1 — bounded per-action-class autonomy envelopes.
+
+The self-sustainability scaffold: autonomy is granted per
+(venture, action_class) by the operator only, carries a hard budget
+cap, and is revocable. The system may *recommend* promotion or
+demotion from measured evidence but can never grant itself a level —
+``grant``/``revoke`` require ``actor='operator'`` exactly like
+``Approvals.decide``.
+
+Levels (matching .devin/rules/ai-entrepreneur-direction.md):
+  L0 research/analysis     — read-only, always allowed
+  L1 drafts/recommendations— produce artifacts, never execute
+  L2 sandboxed execution   — simulated runs only
+  L3 bounded operations    — execute within budget_minor, receipted
+  L4 broader autonomy      — larger caps, still capped + audited
+
+``evaluate`` is the single door an executor calls before acting:
+returns allow / approval_required / deny. Absent a grant, external
+action classes resolve to approval_required (Level-1 behavior).
+``self_funding_status`` is the read-only telemetry that will detect
+when a venture covers its own costs — the precondition for any
+self-sustaining claim.
+"""
+from __future__ import annotations
+
+import json
+import time
+
+PROTOCOL = "autonomy-policy-v1"
+
+LEVELS = {
+    "L0": "research_analysis",
+    "L1": "drafts_recommendations",
+    "L2": "sandboxed_execution",
+    "L3": "bounded_operations",
+    "L4": "broader_autonomy",
+}
+# canonical action classes an autonomy grant can cover
+ACTION_CLASSES = {
+    "research", "draft", "sandbox_exec", "email_send", "page_deploy",
+    "spend", "customer_message", "contract", "data_export",
+}
+# classes that touch the outside world or money — never L0/L1-executable
+EXTERNAL_CLASSES = {"email_send", "page_deploy", "spend",
+                    "customer_message", "contract", "data_export"}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS autonomy_grants(
+  id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,
+  action_class TEXT NOT NULL, level TEXT NOT NULL,
+  budget_minor INTEGER NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  evidence_ref TEXT, granted_by TEXT NOT NULL,
+  granted_at REAL NOT NULL, revoked_at REAL,
+  revoke_reason TEXT);
+"""
+
+
+def _month() -> str:
+    return time.strftime("%Y-%m", time.gmtime())
+
+
+class AutonomyPolicy:
+    def __init__(self, op):
+        self.op = op
+        op.db.executescript(SCHEMA)
+        op.db.commit()
+
+    # ---------------- grants (operator-only) ----------------
+    def grant(self, venture_id: int, action_class: str, level: str,
+              budget_minor: int = 0, *, currency: str = "USD",
+              evidence_ref: str | None = None,
+              actor: str = "operator") -> dict:
+        if actor != "operator":
+            raise PermissionError(
+                "only the operator grants autonomy — the system "
+                "cannot promote itself")
+        if action_class not in ACTION_CLASSES:
+            raise ValueError(f"unknown action_class {action_class!r}")
+        if level not in LEVELS:
+            raise ValueError(f"level must be one of {sorted(LEVELS)}")
+        if isinstance(budget_minor, bool) or \
+                not isinstance(budget_minor, int) or budget_minor < 0:
+            raise ValueError("budget_minor must be an int >= 0")
+        if level in ("L3", "L4") and action_class in EXTERNAL_CLASSES \
+                and budget_minor <= 0:
+            raise ValueError(
+                "L3/L4 external-action grants require a positive "
+                "budget_minor cap — uncapped autonomy is not grantable")
+        now = time.time()
+        with self.op._tx("autonomy_granted", "venture", venture_id,
+                         actor, action_class=action_class, level=level,
+                         budget_minor=budget_minor,
+                         evidence_ref=evidence_ref):
+            cur = self.op.db.execute(
+                "INSERT INTO autonomy_grants(venture_id,action_class,"
+                "level,budget_minor,currency,evidence_ref,granted_by,"
+                "granted_at) VALUES(?,?,?,?,?,?,?,?)",
+                (venture_id, action_class, level, budget_minor,
+                 currency, evidence_ref, actor, now))
+        return {"grant_id": cur.lastrowid, "level": level,
+                "action_class": action_class, "budget_minor": budget_minor}
+
+    def revoke(self, grant_id: int, *, reason: str,
+               actor: str = "operator") -> dict:
+        if actor != "operator":
+            raise PermissionError("only the operator revokes autonomy")
+        row = self.op.db.execute(
+            "SELECT * FROM autonomy_grants WHERE id=?",
+            (grant_id,)).fetchone()
+        if row is None:
+            raise ValueError(f"no grant {grant_id}")
+        if row["revoked_at"] is not None:
+            return {"grant_id": grant_id, "status": "already_revoked"}
+        with self.op._tx("autonomy_revoked", "venture",
+                         row["venture_id"], actor, grant_id=grant_id,
+                         reason=reason):
+            self.op.db.execute(
+                "UPDATE autonomy_grants SET revoked_at=?,"
+                "revoke_reason=? WHERE id=?",
+                (time.time(), reason, grant_id))
+        return {"grant_id": grant_id, "status": "revoked"}
+
+    def _active(self, venture_id: int, action_class: str):
+        return self.op.db.execute(
+            "SELECT * FROM autonomy_grants WHERE venture_id=? "
+            "AND action_class=? AND revoked_at IS NULL "
+            "ORDER BY granted_at DESC LIMIT 1",
+            (venture_id, action_class)).fetchone()
+
+    # ---------------- evaluation door ----------------
+    def evaluate(self, venture_id: int, action_class: str,
+                 amount_minor: int = 0) -> dict:
+        """The only question an executor asks: may this action run
+        without a fresh per-action approval?"""
+        if action_class not in ACTION_CLASSES:
+            return {"decision": "deny", "reason": "unknown_action_class"}
+        grant = self._active(venture_id, action_class)
+        level = grant["level"] if grant else "L1"
+        if level in ("L0", "L1", "L2"):
+            return {"decision": "approval_required",
+                    "level": level,
+                    "reason": "below L3 bounded-operations threshold"}
+        if amount_minor > grant["budget_minor"]:
+            return {"decision": "approval_required", "level": level,
+                    "reason": "amount exceeds grant budget_minor"}
+        spent = self._spent_minor(venture_id, action_class)
+        if spent + amount_minor > grant["budget_minor"]:
+            return {"decision": "approval_required", "level": level,
+                    "reason": "grant budget exhausted this period"}
+        return {"decision": "allow", "level": level,
+                "budget_minor": grant["budget_minor"],
+                "spent_minor": spent}
+
+    def _spent_minor(self, venture_id: int, action_class: str) -> int:
+        """Executed spend under this grant, from kernel receipts —
+        autonomy spend is only what tool_receipts actually recorded."""
+        tool_map = {"spend": None}
+        if action_class != "spend":
+            return 0  # non-monetary classes track count, not minor units
+        row = self.op.db.execute(
+            "SELECT COALESCE(SUM(actual_cost),0) s FROM tool_receipts "
+            "WHERE venture_id=?", (venture_id,)).fetchone()
+        return int(round((row["s"] or 0.0) * 100))
+
+    # ---------------- evidence-gated promotion (advisory only) ------
+    def promotion_review(self, venture_id: int) -> dict:
+        """Recommend level changes from measured receipts. The system
+        never applies these — every change is an operator grant/revoke.
+        """
+        receipts = self.op.db.execute(
+            "SELECT COUNT(*) c FROM tool_receipts WHERE venture_id=? "
+            "AND status='completed'", (venture_id,)).fetchone()["c"]
+        recs = []
+        for cls in sorted(ACTION_CLASSES):
+            grant = self._active(venture_id, cls)
+            current = grant["level"] if grant else "L1"
+            if current in ("L0", "L1") and receipts >= 10:
+                recs.append({"action_class": cls,
+                             "current": current,
+                             "recommend": "L2",
+                             "basis": f"{receipts} completed receipts"})
+            elif current == "L2" and receipts >= 50:
+                recs.append({"action_class": cls,
+                             "current": current,
+                             "recommend": "L3_review",
+                             "basis": f"{receipts} completed receipts; "
+                                      "operator must set budget_minor"})
+        return {"venture_id": venture_id, "receipts": receipts,
+                "recommendations": recs,
+                "self_promotion": False,
+                "note": "recommendations only — operator grants apply"}
+
+    # ---------------- self-funding telemetry ----------------
+    def self_funding_status(self, venture_id: int) -> dict:
+        """Read-only: does recorded revenue cover recorded cost?
+        Revenue = commercial_events payment minus refund (minor units).
+        Cost = tool_receipts.actual_cost + llm_calls.cost_usd.
+        Absence of tables/records reports zeros, never estimates.
+        """
+        tables = {r[0] for r in self.op.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        revenue_minor = 0
+        if "commercial_events" in tables:
+            for row in self.op.db.execute(
+                    "SELECT payload FROM commercial_events "
+                    "WHERE kind IN ('payment','refund')"):
+                try:
+                    p = json.loads(row["payload"])
+                except (TypeError, json.JSONDecodeError):
+                    continue
+                amt = p.get("amount_minor", 0)
+                sign = -1 if row["kind"] == "refund" else 1
+                if isinstance(amt, (int, float)):
+                    revenue_minor += sign * int(amt)
+        cost_usd = 0.0
+        if "tool_receipts" in tables:
+            r = self.op.db.execute(
+                "SELECT COALESCE(SUM(actual_cost),0) s "
+                "FROM tool_receipts WHERE venture_id=?",
+                (venture_id,)).fetchone()
+            cost_usd += float(r["s"] or 0.0)
+        if "llm_calls" in tables:
+            r = self.op.db.execute(
+                "SELECT COALESCE(SUM(cost_usd),0) s "
+                "FROM llm_calls WHERE venture_id=?",
+                (venture_id,)).fetchone()
+            cost_usd += float(r["s"] or 0.0)
+        net_minor = revenue_minor - int(round(cost_usd * 100))
+        return {
+            "protocol_id": PROTOCOL,
+            "venture_id": venture_id,
+            "revenue_minor": revenue_minor,
+            "cost_usd": round(cost_usd, 4),
+            "net_minor": net_minor,
+            "self_funding_candidate": net_minor > 0,
+            "basis": "recorded kernel receipts only — no estimates",
+            "mutates": False,
+        }
+
