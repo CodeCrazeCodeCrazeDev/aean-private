@@ -59,10 +59,18 @@ def test_validate_demotes_forbidden_epistemic_and_filters_tools():
 
 
 def test_deterministic_fake_provider_malformed_and_refused():
-    prov = DeterministicFakeProvider({"bad": "not json at all"})
+    prov = DeterministicFakeProvider({
+        "bad": "not json at all",
+        "arr": '[{"action": "approve"}]',
+    })
     r_bad = prov.complete(ModelRequest(task_id="bad", prompt="p"))
     assert r_bad.status == "malformed"
     assert r_bad.parsed_json is None
+
+    r_arr = prov.complete(ModelRequest(task_id="arr", prompt="p"))
+    assert r_arr.status == "malformed"
+    assert r_arr.error == "top_level_not_object"
+    assert r_arr.parsed_json is None
 
     r_miss = prov.complete(ModelRequest(task_id="missing", prompt="p"))
     assert r_miss.status == "refused"

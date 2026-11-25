@@ -75,6 +75,7 @@ ALLOWED_MODEL_EPISTEMIC = frozenset({
 })
 
 _JSON_BLOCK_RE = re.compile(r"\{.*\}", re.S)
+_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.S)
 
 
 @dataclass(frozen=True)
@@ -154,13 +155,26 @@ def validate_structured_response(
 
     Returns ``(parsed, accepted_tools, rejected_tools, demoted_count, error)``.
     """
-    m = _JSON_BLOCK_RE.search(raw_text or "")
-    if not m:
-        return None, [], [], 0, "no_json_object_found"
+    text = (raw_text or "").strip()
+    fence = _FENCE_RE.search(text)
+    candidate = fence.group(1).strip() if fence else text
+
+    data: Any = None
     try:
-        data = json.loads(m.group(0))
-    except json.JSONDecodeError as exc:
-        return None, [], [], 0, f"json_decode_error: {exc.msg}"
+        data = json.loads(candidate)
+    except json.JSONDecodeError:
+        first_brace = candidate.find("{")
+        first_bracket = candidate.find("[")
+        if first_bracket != -1 and (first_brace == -1 or first_bracket < first_brace):
+            return None, [], [], 0, "top_level_not_object"
+        m = _JSON_BLOCK_RE.search(candidate)
+        if not m:
+            return None, [], [], 0, "no_json_object_found"
+        try:
+            data = json.loads(m.group(0))
+        except json.JSONDecodeError as exc:
+            return None, [], [], 0, f"json_decode_error: {exc.msg}"
+
     if not isinstance(data, dict):
         return None, [], [], 0, "top_level_not_object"
 
