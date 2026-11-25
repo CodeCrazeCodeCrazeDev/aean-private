@@ -218,3 +218,22 @@ def test_synthetic_receipt_is_not_real_world_evidence():
     _cap(data, "C11")["real_world_evidence"] = (
         "evaluation/software_selection_v1/run-20261112/results.json")
     assert "real_world_evidence" in _errs(data)
+
+
+def test_changed_files_ignores_upstream_only_changes(tmp_path):
+    def git(*a):
+        return subprocess.run(["git", "-c", "user.email=t@t", "-c",
+                               "user.name=t", *a], cwd=tmp_path, check=True,
+                              capture_output=True, text=True).stdout.strip()
+    git("init", "-q", "-b", "main")
+    git("commit", "-q", "--allow-empty", "-m", "base")
+    git("checkout", "-q", "-b", "feature")
+    (tmp_path / "ops").mkdir()
+    (tmp_path / "ops" / "x.py").write_text("x = 1\n")
+    git("add", "."); git("commit", "-q", "-m", "src")
+    git("checkout", "-q", "main")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_y.py").write_text("def test_y(): pass\n")
+    git("add", "."); git("commit", "-q", "-m", "upstream test")
+    git("checkout", "-q", "feature")
+    assert changed_files("main", tmp_path) == ["ops/x.py"]

@@ -299,15 +299,20 @@ def _git(root: Path, *args) -> str:
                           capture_output=True, text=True).stdout
 
 
+def merge_base(base_ref: str, root: Path = ROOT) -> str:
+    return _git(root, "merge-base", base_ref, "HEAD").strip()
+
+
 def changed_files(base_ref: str, root: Path = ROOT) -> list:
-    out = _git(root, "diff", "--name-only", base_ref)
+    out = _git(root, "diff", "--name-only", merge_base(base_ref, root))
     out += _git(root, "ls-files", "--others", "--exclude-standard")
     return [l for l in out.splitlines() if l.strip()]
 
 
 def base_contract(base_ref: str, root: Path = ROOT) -> dict | None:
     try:
-        return json.loads(_git(root, "show", f"{base_ref}:{CONTRACT_REL}"))
+        mb = merge_base(base_ref, root)
+        return json.loads(_git(root, "show", f"{mb}:{CONTRACT_REL}"))
     except (subprocess.CalledProcessError, json.JSONDecodeError):
         return None
 
