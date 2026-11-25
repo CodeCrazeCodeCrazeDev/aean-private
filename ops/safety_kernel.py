@@ -87,6 +87,9 @@ class EconomicSafetyKernel:
     def __init__(self, op, venture_id: int):
         self.op, self.vid = op, venture_id
         op.db.executescript(SCHEMA)
+        cols = {r[1] for r in op.db.execute("PRAGMA table_info(esk_requests)")}
+        if "consumed_by" not in cols:
+            op.db.execute("ALTER TABLE esk_requests ADD COLUMN consumed_by TEXT")
         op.db.commit()
         self.auth = AuthorizationLedger(op)
 

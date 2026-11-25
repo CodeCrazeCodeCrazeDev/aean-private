@@ -180,3 +180,18 @@ def test_cash_refresh_keeps_open_reservations_committed():
     k.reserve(spend("r1", 5_000))
     k.record_cash(15_000, source="bank-statement-2026-12")
     assert "risk:cash_floor_breached" in violations(k, spend("r2", 1_000))
+
+
+def test_legacy_request_table_gains_consumed_by():
+    op = Operator()
+    op.db.execute("CREATE TABLE esk_requests(id INTEGER PRIMARY KEY, "
+                  "venture_id INTEGER NOT NULL, request_id TEXT NOT NULL, "
+                  "kind TEXT NOT NULL, principal TEXT NOT NULL, amount_minor "
+                  "INTEGER NOT NULL, counterparty TEXT, authorization_id "
+                  "INTEGER, payload_hash TEXT NOT NULL, policy_id INTEGER, "
+                  "status TEXT NOT NULL, violations TEXT NOT NULL, "
+                  "settled_minor INTEGER, created_at REAL NOT NULL, "
+                  "updated_at REAL NOT NULL, UNIQUE(venture_id, request_id))")
+    EconomicSafetyKernel(op, op.create_venture("legacy"))
+    cols = {r[1] for r in op.db.execute("PRAGMA table_info(esk_requests)")}
+    assert "consumed_by" in cols
