@@ -206,3 +206,57 @@ def test_array_after_citation_and_truncated_array_rejected():
     )
     assert parsed2 is None
     assert err2 == "top_level_not_object"
+
+    parsed3, _, _, _, err3 = validate_structured_response(
+        '["note", {"action": "approve"}'
+    )
+    assert parsed3 is None
+    assert err3 == "top_level_not_object"
+
+
+def test_fenced_approval_with_truncated_correction_rejected():
+    raw = (
+        '```json\n{"action": "approve", "claims": []}\n```\n'
+        'Correction: {"action": "reject"'
+    )
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert parsed is None
+    assert err == "malformed_json_unbalanced"
+
+
+def test_fenced_approval_with_complete_or_array_correction_rejected():
+    fenced = '```json\n{"action": "approve", "claims": []}\n```\n'
+
+    parsed_multi, _, _, _, err_multi = validate_structured_response(
+        fenced + 'Correction: {"action": "reject"}'
+    )
+    assert parsed_multi is None
+    assert err_multi == "multiple_json_objects"
+
+    parsed_array, _, _, _, err_array = validate_structured_response(
+        fenced + 'Options: [{"action": "reject"}]'
+    )
+    assert parsed_array is None
+    assert err_array == "top_level_not_object"
+
+
+def test_quoted_unbalanced_brace_inside_json_claim_parses_cleanly():
+    raw = json.dumps(
+        {
+            "action": "approve",
+            "claims": [
+                {
+                    "text": "Curly brace inside a string: {",
+                    "epistemic_type": "model_prediction",
+                }
+            ],
+        }
+    )
+    embedded = f"Decision: {raw}"
+    fenced = f"```json\n{raw}\n```"
+
+    for candidate in (embedded, fenced):
+        parsed, _, _, _, err = validate_structured_response(candidate)
+        assert err == ""
+        assert parsed is not None
+        assert parsed["action"] == "approve"

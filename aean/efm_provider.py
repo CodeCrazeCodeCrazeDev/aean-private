@@ -143,6 +143,75 @@ class ModelProvider(Protocol):
     def complete(self, request: ModelRequest) -> ModelResponse: ...
 
 
+def _contains_json_object(value: Any) -> bool:
+    if isinstance(value, dict):
+        return True
+    if isinstance(value, list):
+        return any(_contains_json_object(item) for item in value)
+    return False
+
+
+def _looks_like_json_object_start(text: str, pos: int) -> bool:
+    idx = pos + 1
+    while idx < len(text) and text[idx].isspace():
+        idx += 1
+    return idx < len(text) and text[idx] in {'"', '}'}
+
+
+def _array_segment_may_contain_object(text: str, pos: int) -> bool:
+    close = text.find("]", pos + 1)
+    segment = text[pos + 1 :] if close == -1 else text[pos + 1 : close]
+    idx = 0
+    while True:
+        brace = segment.find("{", idx)
+        if brace == -1:
+            return False
+        if _looks_like_json_object_start(segment, brace):
+            return True
+        idx = brace + 1
+
+
+def _scan_json_objects(
+    text: str,
+) -> tuple[list[dict[str, Any]], bool, bool]:
+    """Scan prose for top-level JSON objects.
+
+    Returns ``(objects, saw_object_array, saw_truncated_object)``. Complete
+    JSON values are consumed whole so braces inside their strings do not
+    affect the scan; bracketed scalar citations are ignored.
+    """
+    decoder = json.JSONDecoder()
+    objects: list[dict[str, Any]] = []
+    saw_object_array = False
+    saw_truncated_object = False
+    idx = 0
+    n = len(text)
+    while idx < n:
+        next_brace = text.find("{", idx)
+        next_bracket = text.find("[", idx)
+        candidates = [p for p in (next_brace, next_bracket) if p != -1]
+        if not candidates:
+            break
+        pos = min(candidates)
+        try:
+            value, end = decoder.raw_decode(text, pos)
+        except json.JSONDecodeError:
+            if text[pos] == "[":
+                if _array_segment_may_contain_object(text, pos):
+                    saw_object_array = True
+            elif _looks_like_json_object_start(text, pos):
+                saw_truncated_object = True
+            idx = pos + 1
+            continue
+        if text[pos] == "[":
+            if isinstance(value, list) and _contains_json_object(value):
+                saw_object_array = True
+        elif isinstance(value, dict):
+            objects.append(value)
+        idx = end
+    return objects, saw_object_array, saw_truncated_object
+
+
 def validate_structured_response(
     raw_text: str,
     *,
@@ -167,77 +236,50 @@ def validate_structured_response(
     except json.JSONDecodeError:
         pass
 
-    # 2. If raw text is not standalone JSON, try a fenced markdown block.
+    # 2. If raw text is not standalone JSON, try a fenced markdown block. A
+    #    valid fence is accepted only when the whole response contains no other
+    #    top-level JSON object, object array, or truncated JSON object.
     if not parsed_top_level:
         fence = _FENCE_RE.search(text)
         if fence:
             candidate = fence.group(1).strip()
             try:
                 data = json.loads(candidate)
-                parsed_top_level = True
             except json.JSONDecodeError:
                 text = candidate
-
-    # 3. Fallback: scan surrounding prose left-to-right with raw_decode.
-    #    - Reject JSON arrays containing objects (or truncated arrays starting
-    #      with "[{") as top_level_not_object.
-    #    - Skip non-object bracketed citations like "[1]" or "[Note: ...]".
-    #    - Reject responses with multiple top-level JSON objects fail-closed
-    #      so a preliminary approval can never override a later rejection.
-    if not parsed_top_level:
-        decoder = json.JSONDecoder()
-        found_objects: list[dict[str, Any]] = []
-        idx = 0
-        n = len(text)
-        while idx < n:
-            next_brace = text.find("{", idx)
-            next_bracket = text.find("[", idx)
-            candidates = [p for p in (next_brace, next_bracket) if p != -1]
-            if not candidates:
-                break
-            pos = min(candidates)
-            if text[pos] == "[":
-                try:
-                    val, end = decoder.raw_decode(text, pos)
-                except json.JSONDecodeError:
-                    after = text[pos + 1 :].lstrip()
-                    if after.startswith("{"):
-                        return None, [], [], 0, "top_level_not_object"
-                    idx = pos + 1
-                    continue
-                if isinstance(val, list) and any(isinstance(x, dict) for x in val):
-                    return None, [], [], 0, "top_level_not_object"
-                idx = end
             else:
-                try:
-                    val, end = decoder.raw_decode(text, pos)
-                except json.JSONDecodeError:
-                    idx = pos + 1
-                    continue
-                if isinstance(val, dict):
-                    found_objects.append(val)
-                idx = end
+                if isinstance(data, dict):
+                    objects, saw_object_array, saw_truncated = _scan_json_objects(text)
+                    if saw_object_array:
+                        return None, [], [], 0, "top_level_not_object"
+                    if len(objects) > 1:
+                        return None, [], [], 0, "multiple_json_objects"
+                    if saw_truncated:
+                        return None, [], [], 0, "malformed_json_unbalanced"
+                    if len(objects) != 1:
+                        return None, [], [], 0, "no_json_object_found"
+                parsed_top_level = True
 
-        if not found_objects:
-            return None, [], [], 0, "no_json_object_found"
-        if len(found_objects) > 1:
+    # 3. Fallback: scan surrounding prose left-to-right. Complete JSON values
+    #    are consumed whole, so quoted braces inside valid JSON strings do not
+    #    count as structure. Reject multiple objects, object arrays, and
+    #    truncated JSON objects fail-closed.
+    if not parsed_top_level:
+        objects, saw_object_array, saw_truncated = _scan_json_objects(text)
+        if saw_object_array:
+            return None, [], [], 0, "top_level_not_object"
+        if len(objects) > 1:
             return None, [], [], 0, "multiple_json_objects"
-        data = found_objects[0]
+        if not objects:
+            if saw_truncated:
+                return None, [], [], 0, "malformed_json_unbalanced"
+            return None, [], [], 0, "no_json_object_found"
+        if saw_truncated:
+            return None, [], [], 0, "malformed_json_unbalanced"
+        data = objects[0]
 
     if not isinstance(data, dict):
         return None, [], [], 0, "top_level_not_object"
-
-    # When extracting embedded JSON from surrounding prose, ensure the braces
-    # surrounding the extracted object are balanced so a truncated outer wrapper
-    # (e.g. `{"draft": {"action": "approve"}`) cannot slip through. Raw JSON or
-    # fenced JSON already passed json.loads, so quoted braces inside strings
-    # are preserved.
-    if not parsed_top_level:
-        extracted_raw = json.dumps(data, separators=(",", ":"))
-        if text.count("{") != text.count("}"):
-            return None, [], [], 0, "malformed_json_unbalanced"
-        if extracted_raw not in text and text.count("{") != text.count("}"):
-            return None, [], [], 0, "malformed_json_unbalanced"
 
     missing = [k for k in required_keys if k not in data]
     if missing:
