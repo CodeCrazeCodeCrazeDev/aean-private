@@ -18,7 +18,9 @@ from typing import Any
 from env.supply_network import (
     DEV_SCENARIO_FAMILIES,
     HELDOUT_SCENARIO_FAMILIES,
+    INTERVENTION_BOUNDS,
     SIMULATED_PROVENANCE,
+    Intervention,
 )
 from eval.eco_supply import (
     ACCEPTANCE_THRESHOLDS,
@@ -88,6 +90,16 @@ def verify_results(data: dict[str, Any]) -> dict[str, Any]:
         calls = a.get("simulator_calls")
         if not isinstance(calls, int) or calls < 0 or (isinstance(budget, int) and calls > budget):
             errors.append(f"{name}: simulator_calls {calls!r} exceeds budget {budget!r}")
+        iv_dict = a.get("intervention")
+        if not isinstance(iv_dict, dict) or set(iv_dict.keys()) != set(INTERVENTION_BOUNDS.keys()):
+            errors.append(f"{name}: intervention keys must match {sorted(INTERVENTION_BOUNDS.keys())}")
+        else:
+            try:
+                iv_errs = Intervention(**iv_dict).constraint_violations()
+            except TypeError as exc:
+                iv_errs = [str(exc)]
+            if iv_errs:
+                errors.append(f"{name}: out-of-bounds intervention {iv_errs}")
         h = a.get("heldout") or {}
         ci = h.get("relative_unmet_demand_reduction_ci95")
         hp = h.get("holm_p_value")

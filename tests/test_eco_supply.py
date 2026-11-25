@@ -212,3 +212,13 @@ def test_surrogate_snaps_payment_terms_to_simulated_integer_values(monkeypatch):
     assert seen_payment_u
     for u_val in seen_payment_u:
         assert abs(u_val * 4.0 - round(u_val * 4.0)) < 1e-9
+
+
+def test_verify_rejects_out_of_bounds_or_extra_lever_intervention():
+    d1 = deepcopy(_load_results())
+    d1["arms"]["conventional_optimization"]["intervention"]["supplier_capacity_reservation"] = 1.0
+    assert not verify_results(d1)["valid"]
+
+    d2 = deepcopy(_load_results())
+    d2["arms"]["conventional_optimization"]["intervention"]["safety_stock_weeks"] = 0.5
+    assert not verify_results(d2)["valid"]
