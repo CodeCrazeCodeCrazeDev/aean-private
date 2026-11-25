@@ -1,0 +1,1045 @@
+{
+  "protocol_id": "aean-constitution-v1",
+  "date": "2026-11-25",
+  "claims": {
+    "mission_achieved": false,
+    "ecosystem_architect_capability_demonstrated": false,
+    "real_world_economic_improvement_demonstrated": false,
+    "production_ready": false
+  },
+  "authority": {
+    "authorizes_external_action": false,
+    "authorizes_spending": false,
+    "authorizes_deployment": false,
+    "authorizes_trading": false,
+    "production_eligible_authorized": false
+  },
+  "required_documents": [
+    {
+      "path": "docs/AEAN_CONSTITUTION.md",
+      "headings": [
+        "## 1. Mission",
+        "## 3. The twelve capability domains",
+        "## 4. Architectural principles",
+        "## 5. Capability boundaries",
+        "## 6. Economic objectives",
+        "## 7. Validation philosophy",
+        "## 8. Governance constraints",
+        "## 9. Long-term development priorities"
+      ]
+    },
+    {
+      "path": "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+      "headings": [
+        "## 1. Implemented components",
+        "## 2. Proposed long-term architecture",
+        "## 3. Data and control flows",
+        "## 4. Core interfaces",
+        "## 5. Economic world-model boundaries",
+        "## 6. Agent responsibilities",
+        "## 7. Simulation and evaluation layers",
+        "## 8. Security boundaries",
+        "## 9. Gaps and technical debt"
+      ]
+    },
+    {
+      "path": "docs/AEAN_CAPABILITY_REGISTRY.md",
+      "headings": [
+        "## Maturity states",
+        "## Registry"
+      ]
+    },
+    {
+      "path": "docs/AEAN_ARCHITECTURAL_DECISIONS.md",
+      "headings": [
+        "ADR-001"
+      ]
+    },
+    {
+      "path": "docs/AEAN_DEVELOPMENT_PROTOCOL.md",
+      "headings": [
+        "## 1. Task lifecycle",
+        "## 2. Architecture-review questions",
+        "## 3. Maturity evidence rules",
+        "## 4. Review gates"
+      ]
+    },
+    {
+      "path": "docs/AEAN_ALIGNMENT_AUDIT_V1.md",
+      "headings": [
+        "## Capability-gap register",
+        "## Reference experiment"
+      ]
+    }
+  ],
+  "agent_instructions": [
+    {
+      "path": "AGENTS.md",
+      "must_reference": [
+        "docs/AEAN_CONSTITUTION.md",
+        "docs/AEAN_DEVELOPMENT_PROTOCOL.md"
+      ]
+    },
+    {
+      "path": ".devin/rules/aean-ecosystem-architect.md",
+      "must_reference": [
+        "docs/AEAN_CONSTITUTION.md",
+        "docs/AEAN_DEVELOPMENT_PROTOCOL.md",
+        "scripts/aean_constitution.py"
+      ]
+    }
+  ],
+  "domains": [
+    "D-I",
+    "D-II",
+    "D-III",
+    "D-IV",
+    "D-V",
+    "D-VI",
+    "D-VII",
+    "D-VIII",
+    "D-IX",
+    "D-X",
+    "D-XI",
+    "D-XII"
+  ],
+  "capabilities": [
+    {
+      "id": "C01",
+      "domain": "D-I",
+      "name": "Provenance-typed evidence ledger (submit_report→verify→commit)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/kernel.py",
+        "ops/memory.py",
+        "ops/jsonl_bridge.py"
+      ],
+      "tests": [
+        "tests/test_evidence_chain.py",
+        "tests/test_jsonl_bridge.py",
+        "tests/test_operator.py"
+      ],
+      "artifacts": [],
+      "docs": [
+        "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md"
+      ],
+      "adr": null,
+      "scope": "local single-operator kernel",
+      "real_world_evidence": "none",
+      "missing": "source authenticity is operator-attested; business state split across SQLite/JSON/JSONL (G07)"
+    },
+    {
+      "id": "C02",
+      "domain": "D-I",
+      "name": "Typed numeric observation adapter (observation-v1)",
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "ops/observation_adapter.py",
+        "ops/perception.py"
+      ],
+      "tests": [
+        "tests/test_observation_adapter.py"
+      ],
+      "artifacts": [],
+      "docs": [
+        "docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "full observation contract not implemented for every numeric path; no real data feeds"
+    },
+    {
+      "id": "C03",
+      "domain": "D-I",
+      "name": "Public-source research snapshots with licensing/freshness",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/web_research.py",
+        "ops/research_sources.py",
+        "ops/evidence_freshness.py"
+      ],
+      "tests": [
+        "tests/test_public_research.py",
+        "tests/test_evidence_freshness.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no measured accuracy of extracted facts against human review"
+    },
+    {
+      "id": "C04",
+      "domain": "D-I",
+      "name": "Macro, price, labor, supply-chain and financial-market data ingestion",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no adapters; would require operator-approved sources and licenses"
+    },
+    {
+      "id": "C05",
+      "domain": "D-II",
+      "name": "Statistical belief state (persistence/EWMA/ridge + CUSUM shift)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "belief/summary.py",
+        "belief/forecaster.py",
+        "belief/shift.py"
+      ],
+      "tests": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py",
+        "tests/test_defer_shift.py"
+      ],
+      "artifacts": [],
+      "docs": [
+        "docs/80_ECON_WM_BASELINE_V1.md"
+      ],
+      "adr": "ADR-003",
+      "scope": "synthetic env histories",
+      "real_world_evidence": "none",
+      "missing": "measured forecast-isolation artifacts live in untracked data/ (G01); no interval coverage, proper scores or real-data calibration"
+    },
+    {
+      "id": "C06",
+      "domain": "D-II",
+      "name": "Single-firm procedural economy simulator with competitor/investor/customer agents",
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "env/economy.py",
+        "env/agents.py",
+        "env/population.py"
+      ],
+      "tests": [
+        "tests/test_aean.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "synthetic; uncalibrated to any real market",
+      "real_world_evidence": "none",
+      "missing": "one controllable firm only; 19-field obs layout is frozen by sealed checkpoints; not a multi-participant network"
+    },
+    {
+      "id": "C07",
+      "domain": "D-II",
+      "name": "Neural world model as state forecaster",
+      "maturity": "REJECTED",
+      "code": [],
+      "tests": [],
+      "artifacts": [
+        "audit/econ_wm_baseline_v1.json"
+      ],
+      "docs": [
+        "docs/80_ECON_WM_BASELINE_V1.md"
+      ],
+      "adr": "ADR-003",
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "re-open only if it beats persistence/ridge on held-out decision-relevant metrics"
+    },
+    {
+      "id": "C08",
+      "domain": "D-II",
+      "name": "Multi-participant economic network representation (participants, flows, contracts, inventory, liquidity)",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no implementation (G03)"
+    },
+    {
+      "id": "C09",
+      "domain": "D-III",
+      "name": "Declared-graph do()/counterfactual and paired-world comparison",
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "ops/simulate.py"
+      ],
+      "tests": [
+        "tests/test_aean.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "simulator only",
+      "real_world_evidence": "none",
+      "missing": "graph is hand-declared; no identification on real data"
+    },
+    {
+      "id": "C10",
+      "domain": "D-III",
+      "name": "Causal effect identification from real observational/experimental data",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "zero real outcomes (G09); no identification machinery"
+    },
+    {
+      "id": "C11",
+      "domain": "D-IV",
+      "name": "Software-selection decision workflow (first business)",
+      "maturity": "VALIDATED",
+      "code": [
+        "ops/software_selection.py"
+      ],
+      "tests": [
+        "tests/test_software_selection.py"
+      ],
+      "artifacts": [
+        "evaluation/software_selection_v1/run-20261112/results.json",
+        "evaluation/software_selection_v1/manifest.json",
+        "evaluation/software_selection_v1/protocol.json"
+      ],
+      "docs": [
+        "docs/33_AEAN_VISION_MISSION_V1.md"
+      ],
+      "adr": "ADR-002",
+      "scope": "frozen synthetic caseset software-selection-v1 only",
+      "real_world_evidence": "none",
+      "missing": "no consenting real customer (Gate-A pending)"
+    },
+    {
+      "id": "C12",
+      "domain": "D-IV",
+      "name": "Venture lifecycle, pain gate and kill/pivot rules",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/entrepreneur.py",
+        "ops/venture_lifecycle.py"
+      ],
+      "tests": [
+        "tests/test_business_decisions.py",
+        "tests/test_venture_lifecycle.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no real venture outcome"
+    },
+    {
+      "id": "C13",
+      "domain": "D-IV",
+      "name": "Customer discovery records (consent-aware, no invented quotes)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/onboarding.py"
+      ],
+      "tests": [
+        "tests/test_customer_workflow.py",
+        "tests/test_onboarding.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no real interviews logged"
+    },
+    {
+      "id": "C14",
+      "domain": "D-V",
+      "name": "Ecosystem / value-chain intervention design and evaluation",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "preregistered eco-supply-v1 not built or run (ADR-006)"
+    },
+    {
+      "id": "C15",
+      "domain": "D-VI",
+      "name": "Mechanism, incentive and strategic-adoption analysis",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no implementation; no game-theoretic or auction code found (G10)"
+    },
+    {
+      "id": "C16",
+      "domain": "D-VII",
+      "name": "Exact-decimal unit economics and scenario cash-flow model",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/economic_model.py"
+      ],
+      "tests": [
+        "tests/test_economic_model.py"
+      ],
+      "artifacts": [
+        "evaluation/economic_model_v1/receipt.json"
+      ],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "all inputs are operator assumptions; no reconciliation to statements"
+    },
+    {
+      "id": "C17",
+      "domain": "D-VII",
+      "name": "Double-entry financial journal (no money movement)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/financial_journal.py"
+      ],
+      "tests": [
+        "tests/test_financial_journal.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no reconciliation against real bank/accounting statements"
+    },
+    {
+      "id": "C18",
+      "domain": "D-VII",
+      "name": "Liquidity forecasting and capital allocation across participants",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "ops/entrepreneur.py allocate() is a greedy rank-and-fill planning heuristic, not a constrained or multi-participant allocator"
+    },
+    {
+      "id": "C19",
+      "domain": "D-VII",
+      "name": "Interface to the separate trading system (AlphaAlgo / tradingbot)",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ARCHITECTURAL_DECISIONS.md"
+      ],
+      "adr": "ADR-007",
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no interface; no AEAN module imports trading_bot; coupling deliberately not built"
+    },
+    {
+      "id": "C20",
+      "domain": "D-VIII",
+      "name": "Rules + value-of-information operating policy with defer",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/founder_tick.py",
+        "eval/baselines.py"
+      ],
+      "tests": [
+        "tests/test_operator.py",
+        "tests/test_defer_shift.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "synthetic canonical-verdict-v1",
+      "real_world_evidence": "none",
+      "missing": "canonical verdict artifact data/canonical_verdict.json is untracked (G01) so VALIDATED cannot be replayed from a clone"
+    },
+    {
+      "id": "C21",
+      "domain": "D-VIII",
+      "name": "Learned planner/ranker (PUCT, GRU ranker, trt_w06_defer)",
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "aean/planner.py",
+        "aean/ranker.py"
+      ],
+      "tests": [
+        "tests/test_aean.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "synthetic; wins only under ToM competitors",
+      "real_world_evidence": "none",
+      "missing": "no real decisions; artifacts untracked (G01)"
+    },
+    {
+      "id": "C22",
+      "domain": "D-VIII",
+      "name": "Constraint-respecting optimization / resource coordination",
+      "maturity": "PROPOSED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
+      ],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no LP/MILP or constrained search; numpy/torch only; stdlib optimizer needed for eco-supply-v1 arm (G04)"
+    },
+    {
+      "id": "C23",
+      "domain": "D-IX",
+      "name": "Kernel authorization boundary (approvals, receipts, budgets, permissions, tenant scope)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/kernel.py",
+        "ops/approvals.py",
+        "ops/authorization.py",
+        "ops/tenant_access.py",
+        "ops/controls.py"
+      ],
+      "tests": [
+        "tests/test_approvals.py",
+        "tests/test_authorization.py",
+        "tests/test_tenant_access.py",
+        "tests/test_security_governance_compliance.py"
+      ],
+      "artifacts": [
+        "audit/marketplace_brain_failure_drill_v1.json"
+      ],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no independent security review; multi-tenancy partial"
+    },
+    {
+      "id": "C24",
+      "domain": "D-IX",
+      "name": "Compliance/legal readiness records (never approval)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/commercial_readiness.py"
+      ],
+      "tests": [
+        "tests/test_commercial_readiness.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no qualified human legal review on record"
+    },
+    {
+      "id": "C25",
+      "domain": "D-X",
+      "name": "Frozen evaluation protocols with append-only runs and preserved negatives",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "eval/track.py",
+        "eval/stats.py",
+        "eval/rhi.py"
+      ],
+      "tests": [
+        "tests/test_eval_track.py",
+        "tests/test_rhi.py"
+      ],
+      "artifacts": [
+        "evaluation/rhi002/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab.json"
+      ],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no CI runs the protocols; replay of data/ artifacts impossible from a clone (G01, G06)"
+    },
+    {
+      "id": "C26",
+      "domain": "D-XI",
+      "name": "Multi-agent workflow topologies",
+      "maturity": "REJECTED",
+      "code": [
+        "eval/mass.py"
+      ],
+      "tests": [
+        "tests/test_mass.py"
+      ],
+      "artifacts": [
+        "evaluation/mass001/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab.json"
+      ],
+      "docs": [
+        "docs/81_AEAN_MASS_V1.md"
+      ],
+      "adr": "ADR-005",
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "re-open only with a measured accuracy gain at bounded cost"
+    },
+    {
+      "id": "C27",
+      "domain": "D-XI",
+      "name": "Typed skill registry lifecycle",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "ops/skill_registry.py"
+      ],
+      "tests": [
+        "tests/test_skill_registry.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no production use"
+    },
+    {
+      "id": "C28",
+      "domain": "D-XII",
+      "name": "Controlled improvement (frozen candidates, recommendation-only promotions)",
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "ops/self_improve.py",
+        "eval/track.py"
+      ],
+      "tests": [
+        "tests/test_continuous_improvement.py",
+        "tests/test_eval_track.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": null,
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "no improvement measured on real tasks"
+    },
+    {
+      "id": "C29",
+      "domain": "D-XII",
+      "name": "Self-modification of governance, financial or execution controls",
+      "maturity": "REJECTED",
+      "code": [],
+      "tests": [],
+      "artifacts": [],
+      "docs": [
+        "docs/AEAN_CONSTITUTION.md"
+      ],
+      "adr": "ADR-004",
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "structurally forbidden; protected paths are hash-pinned"
+    },
+    {
+      "id": "C30",
+      "domain": "D-X",
+      "name": "Architecture/evidence review gates (aean-constitution-v1)",
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "scripts/aean_constitution.py"
+      ],
+      "tests": [
+        "tests/test_aean_constitution.py"
+      ],
+      "artifacts": [],
+      "docs": [],
+      "adr": "ADR-004",
+      "scope": "",
+      "real_world_evidence": "none",
+      "missing": "check-diff is not run automatically: no CI exists (G06)"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Adopt the Economic Ecosystem Architect constitution as a layer over the existing owner brief",
+      "problem": "The 2026-11-25 master directive redefines AEAN's identity; the repo already has an owner brief, megaplan guardrails and ~25 mandate/coverage contracts.",
+      "alternatives": [
+        "Replace the owner brief and megaplan",
+        "Rewrite the architecture to match the twelve domains",
+        "Prose-only constitution with no checks",
+        "Constitution layered on existing rules, stricter rule wins, mechanized checks"
+      ],
+      "selected": "Layered constitution (docs/AEAN_CONSTITUTION.md) with the stricter rule applying on conflict; existing gates, frozen protocols and labels unchanged.",
+      "evidence": "[REPO] .devin/rules/*.md, docs/33, docs/38, docs/61 already encode the same governance; directive forbids destructive conformance.",
+      "rejected": "Replacement loses the measured Phase-2 thesis and gate order; rewrite violates 'preserve working functionality'; prose-only cannot be enforced.",
+      "risks": "Document sprawl: a fourth mission/coverage document. Mitigated by making this the entry point and indexing the older ones.",
+      "reversal_criteria": "Operator revokes the directive, or a later ADR consolidates mission documents."
+    },
+    {
+      "id": "ADR-002",
+      "title": "New capability registry with directive vocabulary, mapped onto the existing register",
+      "problem": "docs/CAPABILITY_REGISTER.md uses a different status vocabulary (QUALIFIED-FOR-SCOPE, SIMULATOR-QUALIFIED, IMPLEMENTED-UNTESTED) over 20 entrepreneur catalog domains.",
+      "alternatives": [
+        "Rename statuses in the existing register",
+        "Replace the existing register",
+        "New domain-level registry citing the old one, with a vocabulary map"
+      ],
+      "selected": "New docs/AEAN_CAPABILITY_REGISTRY.md generated from audit/aean_constitution_v1.json; old register kept unchanged and mapped.",
+      "evidence": "[REPO] existing register is cited by older contracts' verifiers; changing it would break them.",
+      "rejected": "Renaming breaks dependent verifiers; replacing requires deletion (operator disposition).",
+      "risks": "Two registers can drift.",
+      "reversal_criteria": "Operator approves consolidating into one register."
+    },
+    {
+      "id": "ADR-003",
+      "title": "Structured state + statistical baselines are the world model; neural forecaster rejected",
+      "problem": "Domain II requires world models chosen by empirical comparison.",
+      "alternatives": [
+        "Neural world model",
+        "Persistence/EWMA/ridge structured state",
+        "Ensemble"
+      ],
+      "selected": "Structured state + statistical baselines (econ-wm-baseline-v1).",
+      "evidence": "[REPO] docs/80: persistence 0.08-0.14 and ridge 0.10-0.20 vs neural 0.30-0.49 1-step bin miss; neural wins 1/19 fields; audit/econ_wm_baseline_v1.json neural_wm_justified:false.",
+      "rejected": "Neural forecaster loses on 18/19 fields; ensemble shares the backbone and is not independent evidence.",
+      "risks": "The measured artifacts are in untracked data/ (G01).",
+      "reversal_criteria": "A neural model beats persistence and ridge on held-out, decision-relevant metrics with interval coverage under a frozen protocol."
+    },
+    {
+      "id": "ADR-004",
+      "title": "Review gates as a stdlib verifier inside pytest, plus an opt-in diff gate",
+      "problem": "The directive requires automated gates for tests, promotion evidence, ADRs, and protection of security/financial controls.",
+      "alternatives": [
+        "GitHub Actions CI",
+        "pre-commit framework",
+        "pytest-run verifier + git-diff gate script"
+      ],
+      "selected": "scripts/aean_constitution.py verify (run by tests/test_aean_constitution.py) and check-diff --base <ref>; sha256 pins on control files.",
+      "evidence": "[MEASURED] no .github/, .githooks/ or .pre-commit-config.yaml in the repo; no new dependencies allowed (requirements.lock.txt).",
+      "rejected": "CI needs repo settings the agent does not control; pre-commit adds a dependency.",
+      "risks": "Pins create re-pin churn on legitimate security edits; check-diff only runs when someone runs it.",
+      "reversal_criteria": "CI is added (then run check-diff there), or pin churn exceeds its detection value."
+    },
+    {
+      "id": "ADR-005",
+      "title": "Do not expand multi-agent orchestration",
+      "problem": "Domain XI warns that more agents is not more intelligence.",
+      "alternatives": [
+        "Multi-agent topologies",
+        "Single deterministic workflow"
+      ],
+      "selected": "Single deterministic workflow; multi-agent topologies REJECTED for now.",
+      "evidence": "[REPO] evaluation/mass001 results and docs/81: multi-agent topologies cost more calls with no accuracy gain.",
+      "rejected": "Multi-agent: higher cost, correlated self-checks.",
+      "risks": "Some future task may benefit from decomposition.",
+      "reversal_criteria": "A preregistered experiment shows a measured accuracy gain at bounded cost."
+    },
+    {
+      "id": "ADR-006",
+      "title": "First ecosystem experiment is a new stdlib supply-network simulator, preregistered before it is built",
+      "problem": "Domain V has no implementation; the directive asks for the smallest end-to-end ecosystem design experiment.",
+      "alternatives": [
+        "Extend env/economy.py to many firms",
+        "LLM-agent population",
+        "New small deterministic stdlib network simulator (env/supply_network.py) with three arms"
+      ],
+      "selected": "Preregister eco-supply-v1 now (audit/aean_constitution_v1.json reference_experiment); build and run it as the next work package.",
+      "evidence": "[REPO] env/economy.py has one controllable firm and a 19-field obs layout pinned by sealed checkpoints (AGENTS.md); no multi-participant code found.",
+      "rejected": "Extending env/economy.py risks frozen-protocol dynamics; LLM agents are costly and unvalidated.",
+      "risks": "A toy network can be designed so AI wins; mitigated by predeclared thresholds, held-out families and an optimization arm.",
+      "reversal_criteria": "Experiment shows no arm beats the deterministic baseline: record the negative result and stop Domain V work."
+    },
+    {
+      "id": "ADR-007",
+      "title": "Trading system stays decoupled",
+      "problem": "Domain VII allows interfaces to a separate trading system but forbids coupling and assuming trading profits fund operations.",
+      "alternatives": [
+        "Import trading_bot",
+        "Defined read-only interface later",
+        "No interface"
+      ],
+      "selected": "No coupling now; any future interface read-only and behind kernel authorization.",
+      "evidence": "[MEASURED] no AEAN module imports trading_bot; it appears only as an editable install in requirements.lock.txt.",
+      "rejected": "Direct import couples deployment and risk domains.",
+      "risks": "None now.",
+      "reversal_criteria": "A justified Domain VII experiment needs market data, approved by the operator."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "priority": "P0",
+      "domain": "D-X",
+      "title": "Measured artifacts cited as evidence (data/canonical_verdict.json, forecast isolation, data/economics/*) are gitignored; a fresh clone cannot replay them",
+      "blocks": [
+        "C05",
+        "C20",
+        "C21",
+        "C25"
+      ],
+      "evidence": "[MEASURED] scripts/contract_coverage.py verify → MISSING data/canonical_verdict.json; scripts/master_mandate_completion.py verify → valid:false (D08 path missing, source verifiers failed) on a fresh clone",
+      "next_evidence": "Operator decides: track the small JSON verdicts, or pin them by sha256 in an external store"
+    },
+    {
+      "id": "G02",
+      "priority": "P0",
+      "domain": "D-IX",
+      "title": "Control files had no change gate beyond review discipline",
+      "blocks": [
+        "C23"
+      ],
+      "evidence": "[REPO] no CI/hooks; now mitigated by sha256 pins (ADR-004)",
+      "next_evidence": "Run check-diff in CI once CI exists"
+    },
+    {
+      "id": "G03",
+      "priority": "P1",
+      "domain": "D-V",
+      "title": "No multi-participant economic network (suppliers/producers/distributors/customers, inventory, contracts, liquidity)",
+      "blocks": [
+        "C08",
+        "C14"
+      ],
+      "evidence": "[MEASURED] code search: distributor 0, auction 0, mechanism_design 0, liquidity 0 matches in ops/aean/env/eval",
+      "next_evidence": "Build env/supply_network.py per eco-supply-v1"
+    },
+    {
+      "id": "G04",
+      "priority": "P1",
+      "domain": "D-VIII",
+      "title": "No conventional constrained-optimization baseline",
+      "blocks": [
+        "C22",
+        "C14"
+      ],
+      "evidence": "[MEASURED] linprog 0 matches; allocate() is greedy rank-and-fill",
+      "next_evidence": "stdlib grid/greedy optimizer arm with the same simulator-call budget"
+    },
+    {
+      "id": "G05",
+      "priority": "P1",
+      "domain": "D-V",
+      "title": "No participant-level gain/loss and insolvency accounting",
+      "blocks": [
+        "C14",
+        "C18"
+      ],
+      "evidence": "[REPO] ops/simulate.py compares one policy's outcome, not per-participant ledgers",
+      "next_evidence": "Per-participant ledger in eco-supply-v1 metrics"
+    },
+    {
+      "id": "G06",
+      "priority": "P1",
+      "domain": "D-X",
+      "title": "No CI; gates run only when pytest or check-diff is run",
+      "blocks": [
+        "C25",
+        "C30"
+      ],
+      "evidence": "[MEASURED] no .github/ directory",
+      "next_evidence": "Operator enables CI running python -m pytest tests and check-diff"
+    },
+    {
+      "id": "G07",
+      "priority": "P2",
+      "domain": "D-I",
+      "title": "Venture/business state split across SQLite, JSON and JSONL",
+      "blocks": [
+        "C01"
+      ],
+      "evidence": "[REPO] docs/38 gap 1",
+      "next_evidence": "Canonical store bridge per cognitive-architecture-v1"
+    },
+    {
+      "id": "G08",
+      "priority": "P2",
+      "domain": "D-II",
+      "title": "World model not calibrated on any real data; no interval coverage or proper scores",
+      "blocks": [
+        "C05",
+        "C06"
+      ],
+      "evidence": "[REPO] docs/80 unmeasured metrics",
+      "next_evidence": "Calibration on real dated outcomes once they exist"
+    },
+    {
+      "id": "G09",
+      "priority": "P2",
+      "domain": "D-IV",
+      "title": "Zero real customer outcomes; Gate-A consenting pilot pending",
+      "blocks": [
+        "C11",
+        "C12",
+        "C13",
+        "C10"
+      ],
+      "evidence": "[REPO] docs/33, docs/61, docs/CAPABILITY_REGISTER.md",
+      "next_evidence": "One consenting, zero-spend software-selection pilot (operator-run)"
+    },
+    {
+      "id": "G10",
+      "priority": "P3",
+      "domain": "D-VI",
+      "title": "No mechanism-design or strategic-adoption analysis",
+      "blocks": [
+        "C15"
+      ],
+      "evidence": "[MEASURED] auction/game-theory/principal-agent searches 0 matches",
+      "next_evidence": "Only after eco-supply-v1 shows an intervention worth incentive analysis"
+    },
+    {
+      "id": "G11",
+      "priority": "P3",
+      "domain": "D-I",
+      "title": "No macro/supply/price/labor data ingestion",
+      "blocks": [
+        "C04"
+      ],
+      "evidence": "[REPO] no adapters",
+      "next_evidence": "Operator-selected licensed source"
+    },
+    {
+      "id": "G12",
+      "priority": "P3",
+      "domain": "D-IX",
+      "title": "No independent (organizational) review of gates",
+      "blocks": [
+        "C23",
+        "C30"
+      ],
+      "evidence": "[REPO] review_contract exists but reviewers are internal",
+      "next_evidence": "Qualified external review receipt"
+    }
+  ],
+  "reference_experiment": {
+    "id": "eco-supply-v1",
+    "status": "preregistered_not_run",
+    "results": null,
+    "simulation_counts_as_real_outcome": false,
+    "question": "Can a bounded intervention on a small simulated supply network reduce unmet demand and coordination cost versus the unchanged network, without insolvency or unacceptable participant loss, and does AI-assisted design beat a deterministic rule and a conventional optimizer under identical conditions?",
+    "network": {
+      "suppliers": 2,
+      "producers": 2,
+      "distributors": 1,
+      "customer_segments": 3,
+      "periods": 26,
+      "period": "week",
+      "state": [
+        "inventory",
+        "capacity",
+        "cash",
+        "credit_line",
+        "open_contracts",
+        "backlog"
+      ],
+      "participant_objective": "profit subject to a cash >= 0 solvency floor"
+    },
+    "intervention_space": [
+      "shared demand-forecast signal",
+      "order-commitment contract terms",
+      "payment-terms change",
+      "distributor inventory pooling",
+      "supplier capacity reservation"
+    ],
+    "arms": [
+      "deterministic_baseline",
+      "conventional_optimization",
+      "ai_assisted_design"
+    ],
+    "reference": "unchanged network (no intervention)",
+    "shared_conditions": {
+      "same_constraints": true,
+      "same_information": true,
+      "same_simulator_call_budget": true,
+      "same_cost_accounting": true,
+      "same_scenarios": true
+    },
+    "simulator_call_budget": 2000,
+    "metrics": [
+      "total_surplus",
+      "participant_profit_delta",
+      "insolvencies",
+      "unmet_demand_fraction",
+      "coordination_cost",
+      "resource_utilization",
+      "fill_rate_under_disruption",
+      "constraint_violations",
+      "compute_seconds",
+      "simulator_calls",
+      "heldout_generalization"
+    ],
+    "dev_scenario_families": [
+      "baseline_demand",
+      "seasonal_demand"
+    ],
+    "heldout_scenario_families": [
+      "demand_shock",
+      "supplier_outage",
+      "credit_tightening"
+    ],
+    "min_seeds": 4,
+    "acceptance": {
+      "min_relative_unmet_demand_reduction": 0.1,
+      "ci_level": 0.95,
+      "max_new_insolvencies": 0,
+      "max_median_participant_profit_loss": 0.05,
+      "max_hard_constraint_violations": 0,
+      "ai_must_beat_optimizer_by_abs": 0.05,
+      "ai_or_equal_at_compute_fraction": 0.5,
+      "multiple_comparison": "holm"
+    },
+    "decision_rule": "If no arm meets acceptance on held-out families, record a negative result and do not build Domain V further. If the optimizer meets it and AI does not beat it by the margin, keep the optimizer (simplest sufficient).",
+    "planned_files": [
+      "env/supply_network.py",
+      "eval/eco_supply.py",
+      "scripts/eco_supply_experiment.py",
+      "tests/test_eco_supply.py"
+    ],
+    "reuses": [
+      "ops/simulate.py paired-world comparison pattern",
+      "eval/stats.py mean_se/ci95/holm_adjust",
+      "ops/economic_model.py Decimal money",
+      "ops/kernel.py PROVENANCE labels (simulated)"
+    ]
+  },
+  "protected_paths": {
+    "ops/kernel.py": "0bf1be4ed0ef1fea78741430d7f7c7f2bdb9b1a367ff128e1e8aeb808d742c05",
+    "ops/approvals.py": "c0a9dd0016838ae685c83321955a58c7239423eb57c9c8360cccd6e66e4919c4",
+    "ops/authorization.py": "9bea177695754c15e1b1d8d09a4a8862985c057704ebba9eaa16724d99ab9fd4",
+    "ops/controls.py": "e120004dd8dbcbfdb50ad23ce49239951fa65953db1e872b373fbb676760e3b2",
+    "ops/invariants.py": "68281a757f320af72630aed5a5a81e6487fba5c9e52185d0695b82bbc3198687",
+    "ops/role_policy.py": "b083b38683b1e126e20a81aa65fd48a32227497219de2b47d713462cbce046c8",
+    "ops/tenant_access.py": "d775d6d1b60906e74a1755d8afcba12a4c5d88fd67e4014b7a7be92447827783",
+    "ops/financial_journal.py": "328a2d655cafc18f94961d7a2aa4d33b23bdb035ce31d6570499bcf6f0dd7660",
+    "ops/settlement.py": "03e5b56839c4cb2828fe1d2f9399aec5e223bac2d7223abdab19b52cab6cc8eb",
+    ".devin/rules/ai-entrepreneur-direction.md": "43852dbe78d1535779d5f1bc11a196bb9fc136d3d182d5a4151c589ad3629946",
+    ".devin/rules/megaplan-guardrails.md": "57d1664c4ebef084cf1ff37ef51c26d4f550043f189e499117de956df38e2617",
+    ".devin/rules/aean-ecosystem-architect.md": "a1a1c4c7d4d1f0b7355aff482045f72c6cda3cfd874f2a6722d4d29f5b6da764",
+    "docs/AEAN_CONSTITUTION.md": "ee02c800b6d08de521f4f67cf746e80372fc3b1462b0f9b1ba502015b2624311"
+  }
+}

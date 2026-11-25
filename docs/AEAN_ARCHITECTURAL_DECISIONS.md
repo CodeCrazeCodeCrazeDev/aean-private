@@ -1,0 +1,79 @@
+# AEAN Architectural Decisions
+
+Contract: `aean-constitution-v1`. Each ADR is mirrored in
+`audit/aean_constitution_v1.json` `decisions`; the verifier requires every
+field. The older chronological log `docs/DECISIONS.md` stays in force; this file
+holds decisions taken under the constitution. Changing a protected path or
+promoting a capability requires a new or amended ADR here
+(`scripts/aean_constitution.py check-diff`).
+
+## ADR-001 — Adopt the Economic Ecosystem Architect constitution as a layer over the existing owner brief
+
+- **Problem:** The 2026-11-25 master directive redefines AEAN's identity; the repo already has an owner brief, megaplan guardrails and ~25 mandate/coverage contracts.
+- **Alternatives:** Replace the owner brief and megaplan; Rewrite the architecture to match the twelve domains; Prose-only constitution with no checks; Constitution layered on existing rules, stricter rule wins, mechanized checks
+- **Selected:** Layered constitution (docs/AEAN_CONSTITUTION.md) with the stricter rule applying on conflict; existing gates, frozen protocols and labels unchanged.
+- **Evidence:** [REPO] .devin/rules/*.md, docs/33, docs/38, docs/61 already encode the same governance; directive forbids destructive conformance.
+- **Rejected:** Replacement loses the measured Phase-2 thesis and gate order; rewrite violates 'preserve working functionality'; prose-only cannot be enforced.
+- **Known risks:** Document sprawl: a fourth mission/coverage document. Mitigated by making this the entry point and indexing the older ones.
+- **Reversal criteria:** Operator revokes the directive, or a later ADR consolidates mission documents.
+
+## ADR-002 — New capability registry with directive vocabulary, mapped onto the existing register
+
+- **Problem:** docs/CAPABILITY_REGISTER.md uses a different status vocabulary (QUALIFIED-FOR-SCOPE, SIMULATOR-QUALIFIED, IMPLEMENTED-UNTESTED) over 20 entrepreneur catalog domains.
+- **Alternatives:** Rename statuses in the existing register; Replace the existing register; New domain-level registry citing the old one, with a vocabulary map
+- **Selected:** New docs/AEAN_CAPABILITY_REGISTRY.md generated from audit/aean_constitution_v1.json; old register kept unchanged and mapped.
+- **Evidence:** [REPO] existing register is cited by older contracts' verifiers; changing it would break them.
+- **Rejected:** Renaming breaks dependent verifiers; replacing requires deletion (operator disposition).
+- **Known risks:** Two registers can drift.
+- **Reversal criteria:** Operator approves consolidating into one register.
+
+## ADR-003 — Structured state + statistical baselines are the world model; neural forecaster rejected
+
+- **Problem:** Domain II requires world models chosen by empirical comparison.
+- **Alternatives:** Neural world model; Persistence/EWMA/ridge structured state; Ensemble
+- **Selected:** Structured state + statistical baselines (econ-wm-baseline-v1).
+- **Evidence:** [REPO] docs/80: persistence 0.08-0.14 and ridge 0.10-0.20 vs neural 0.30-0.49 1-step bin miss; neural wins 1/19 fields; audit/econ_wm_baseline_v1.json neural_wm_justified:false.
+- **Rejected:** Neural forecaster loses on 18/19 fields; ensemble shares the backbone and is not independent evidence.
+- **Known risks:** The measured artifacts are in untracked data/ (G01).
+- **Reversal criteria:** A neural model beats persistence and ridge on held-out, decision-relevant metrics with interval coverage under a frozen protocol.
+
+## ADR-004 — Review gates as a stdlib verifier inside pytest, plus an opt-in diff gate
+
+- **Problem:** The directive requires automated gates for tests, promotion evidence, ADRs, and protection of security/financial controls.
+- **Alternatives:** GitHub Actions CI; pre-commit framework; pytest-run verifier + git-diff gate script
+- **Selected:** scripts/aean_constitution.py verify (run by tests/test_aean_constitution.py) and check-diff --base <ref>; sha256 pins on control files.
+- **Evidence:** [MEASURED] no .github/, .githooks/ or .pre-commit-config.yaml in the repo; no new dependencies allowed (requirements.lock.txt).
+- **Rejected:** CI needs repo settings the agent does not control; pre-commit adds a dependency.
+- **Known risks:** Pins create re-pin churn on legitimate security edits; check-diff only runs when someone runs it.
+- **Reversal criteria:** CI is added (then run check-diff there), or pin churn exceeds its detection value.
+
+## ADR-005 — Do not expand multi-agent orchestration
+
+- **Problem:** Domain XI warns that more agents is not more intelligence.
+- **Alternatives:** Multi-agent topologies; Single deterministic workflow
+- **Selected:** Single deterministic workflow; multi-agent topologies REJECTED for now.
+- **Evidence:** [REPO] evaluation/mass001 results and docs/81: multi-agent topologies cost more calls with no accuracy gain.
+- **Rejected:** Multi-agent: higher cost, correlated self-checks.
+- **Known risks:** Some future task may benefit from decomposition.
+- **Reversal criteria:** A preregistered experiment shows a measured accuracy gain at bounded cost.
+
+## ADR-006 — First ecosystem experiment is a new stdlib supply-network simulator, preregistered before it is built
+
+- **Problem:** Domain V has no implementation; the directive asks for the smallest end-to-end ecosystem design experiment.
+- **Alternatives:** Extend env/economy.py to many firms; LLM-agent population; New small deterministic stdlib network simulator (env/supply_network.py) with three arms
+- **Selected:** Preregister eco-supply-v1 now (audit/aean_constitution_v1.json reference_experiment); build and run it as the next work package.
+- **Evidence:** [REPO] env/economy.py has one controllable firm and a 19-field obs layout pinned by sealed checkpoints (AGENTS.md); no multi-participant code found.
+- **Rejected:** Extending env/economy.py risks frozen-protocol dynamics; LLM agents are costly and unvalidated.
+- **Known risks:** A toy network can be designed so AI wins; mitigated by predeclared thresholds, held-out families and an optimization arm.
+- **Reversal criteria:** Experiment shows no arm beats the deterministic baseline: record the negative result and stop Domain V work.
+
+## ADR-007 — Trading system stays decoupled
+
+- **Problem:** Domain VII allows interfaces to a separate trading system but forbids coupling and assuming trading profits fund operations.
+- **Alternatives:** Import trading_bot; Defined read-only interface later; No interface
+- **Selected:** No coupling now; any future interface read-only and behind kernel authorization.
+- **Evidence:** [MEASURED] no AEAN module imports trading_bot; it appears only as an editable install in requirements.lock.txt.
+- **Rejected:** Direct import couples deployment and risk domains.
+- **Known risks:** None now.
+- **Reversal criteria:** A justified Domain VII experiment needs market data, approved by the operator.
+
