@@ -112,3 +112,13 @@ def test_verifier_rejects_empty_transfers_with_fabricated_post_deltas():
     ok2, errs2 = verify_incentive_results(tampered2)
     assert ok2 is False
     assert any("!= delta+transfer=" in e or "post-transfer IR violated" in e for e in errs2)
+
+
+def test_shared_network_levers_are_reported_under_tier_coalition_not_single_firm_defection():
+    data = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    ud = data["arms"]["ai_assisted_design"]["heldout"]["unilateral_defection"]
+    assert ud["exclusive_single_firm_scope"] is True
+    for pid in ("supplier_a", "supplier_b", "producer_a", "producer_b"):
+        assert ud["by_participant"][pid]["reverted_levers"] == []
+    assert "network_forecast_sharing" in ud["tier_coalition_rollbacks"]
+    assert ud["tier_coalition_rollbacks"]["network_forecast_sharing"]["scope"] == "tier_coalition"

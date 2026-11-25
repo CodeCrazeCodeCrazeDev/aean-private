@@ -42,17 +42,37 @@ PARTICIPANT_IDS: tuple[str, ...] = (
     "distributor_1",
 )
 
-# Controllable levers each participant can unilaterally revert to the baseline.
-PARTICIPANT_DEFECTION_LEVERS: dict[str, tuple[str, ...]] = {
-    "supplier_a": ("supplier_capacity_reservation",),
-    "supplier_b": ("supplier_capacity_reservation",),
-    "producer_a": ("order_commitment_ratio", "shared_demand_forecast"),
-    "producer_b": ("order_commitment_ratio", "shared_demand_forecast"),
+# Exclusive single-firm levers: only distributor_1 is a sole-firm tier in
+# env/supply_network.py, so only its exclusive levers represent a true
+# single-firm unilateral defection without simultaneously altering other firms'
+# policy parameters.
+EXCLUSIVE_FIRM_LEVERS: dict[str, tuple[str, ...]] = {
+    "supplier_a": (),
+    "supplier_b": (),
+    "producer_a": (),
+    "producer_b": (),
     "distributor_1": (
         "distributor_inventory_pooling",
-        "shared_demand_forecast",
         "payment_terms_weeks",
     ),
+}
+
+# Shared tier/network levers that affect multiple firms simultaneously in
+# env/supply_network.py; reverting them is a tier/coalition rollback, not a
+# single-firm unilateral defection.
+SHARED_TIER_LEVERS: dict[str, dict[str, Any]] = {
+    "suppliers_tier": {
+        "members": ("supplier_a", "supplier_b"),
+        "levers": ("supplier_capacity_reservation",),
+    },
+    "producers_tier": {
+        "members": ("producer_a", "producer_b"),
+        "levers": ("order_commitment_ratio",),
+    },
+    "network_forecast_sharing": {
+        "members": ("producer_a", "producer_b", "distributor_1"),
+        "levers": ("shared_demand_forecast",),
+    },
 }
 
 REFERENCE_DEFAULTS: dict[str, Any] = Intervention().to_dict()
@@ -153,7 +173,7 @@ def _evaluate_unilateral_defections(
     profitable_defectors: list[str] = []
 
     for pid in PARTICIPANT_IDS:
-        levers = PARTICIPANT_DEFECTION_LEVERS[pid]
+        levers = EXCLUSIVE_FIRM_LEVERS[pid]
         defected_dict = dict(iv_dict)
         changed_levers: list[str] = []
         for lever in levers:
@@ -187,10 +207,42 @@ def _evaluate_unilateral_defections(
             "profitable_defection": profitable,
         }
 
+    tier_rollbacks: dict[str, Any] = {}
+    for tier_name, spec in SHARED_TIER_LEVERS.items():
+        defected_dict = dict(iv_dict)
+        changed = []
+        for lever in spec["levers"]:
+            if defected_dict[lever] != REFERENCE_DEFAULTS[lever]:
+                defected_dict[lever] = REFERENCE_DEFAULTS[lever]
+                changed.append(lever)
+        if not changed:
+            tier_rollbacks[tier_name] = {
+                "scope": "tier_coalition",
+                "members": list(spec["members"]),
+                "reverted_levers": [],
+                "member_gains": {m: "0.00" for m in spec["members"]},
+                "coalition_gain": "0.00",
+                "profitable_coalition_rollback": False,
+            }
+            continue
+        defected_profits = _mean_participant_profits(_intervention_from_dict(defected_dict), families, seeds)
+        m_gains = {m: _q(defected_profits[m] - adopted_profits[m]) for m in spec["members"]}
+        c_gain = _q(sum(m_gains.values(), Decimal("0")))
+        tier_rollbacks[tier_name] = {
+            "scope": "tier_coalition",
+            "members": list(spec["members"]),
+            "reverted_levers": changed,
+            "member_gains": {m: str(g) for m, g in m_gains.items()},
+            "coalition_gain": str(c_gain),
+            "profitable_coalition_rollback": c_gain > Decimal("0.00"),
+        }
+
     return {
+        "exclusive_single_firm_scope": True,
         "nash_stable": len(profitable_defectors) == 0,
         "profitable_defectors": profitable_defectors,
         "by_participant": by_participant,
+        "tier_coalition_rollbacks": tier_rollbacks,
     }
 
 
