@@ -213,10 +213,27 @@ def test_array_after_citation_and_truncated_array_rejected():
     assert parsed3 is None
     assert err3 == "top_level_not_object"
 
+    parsed4, _, _, _, err4 = validate_structured_response(
+        '["x", "y") {"action": "approve"}'
+    )
+    assert parsed4 is None
+    assert err4 == "top_level_not_object"
+
 
 def test_interval_notation_before_fenced_decision_parses_cleanly():
     raw = (
         'Checking the [0, 1) interval.\n'
+        '```json\n{"action": "approve", "claims": []}\n```'
+    )
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert err == ""
+    assert parsed is not None
+    assert parsed["action"] == "approve"
+
+
+def test_link_label_with_inch_mark_before_fenced_decision_parses_cleanly():
+    raw = (
+        '[5" bracket](https://example.com)\n'
         '```json\n{"action": "approve", "claims": []}\n```'
     )
     parsed, _, _, _, err = validate_structured_response(raw)

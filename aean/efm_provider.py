@@ -158,36 +158,42 @@ def _looks_like_json_object_start(text: str, pos: int) -> bool:
     return idx < len(text) and text[idx] in {'"', '}'}
 
 
-def _array_segment_may_contain_object(text: str, pos: int) -> bool:
-    idx = pos + 1
-    in_string = False
-    escaped = False
-    segment_end = len(text)
-    while idx < len(text):
-        ch = text[idx]
-        if in_string:
-            if escaped:
-                escaped = False
-            elif ch == '\\':
-                escaped = True
-            elif ch == '"':
-                in_string = False
-        elif ch == '"':
-            in_string = True
-        elif ch in '])':
-            segment_end = idx
-            break
-        idx += 1
+def _failed_array_contains_object(text: str, pos: int) -> bool:
+    """Return True when a malformed ``[`` prefix parses as JSON array elements
+    and reaches an object element or a non-numeric ``)`` terminator.
 
-    segment = text[pos + 1 : segment_end]
-    idx = 0
+    Prose brackets (numeric intervals, link labels, citations) fail JSON value
+    parsing quickly and are ignored; quoted inch marks do not start JSON
+    strings here.
+    """
+    decoder = json.JSONDecoder()
+    i = pos + 1
+    n = len(text)
+    only_numeric = True
     while True:
-        brace = segment.find("{", idx)
-        if brace == -1:
+        while i < n and text[i].isspace():
+            i += 1
+        if i >= n or text[i] in '}]':
             return False
-        if _looks_like_json_object_start(segment, brace):
+        if text[i] == '{':
             return True
-        idx = brace + 1
+        try:
+            value, end = decoder.raw_decode(text, i)
+        except json.JSONDecodeError:
+            return False
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            only_numeric = False
+        i = end
+        while i < n and text[i].isspace():
+            i += 1
+        if i < n and text[i] == '{':
+            return True
+        if i < n and text[i] == ',':
+            i += 1
+            continue
+        if i < n and text[i] == ')':
+            return not only_numeric
+        return False
 
 
 def _scan_json_objects(
@@ -216,7 +222,7 @@ def _scan_json_objects(
             value, end = decoder.raw_decode(text, pos)
         except json.JSONDecodeError:
             if text[pos] == "[":
-                if _array_segment_may_contain_object(text, pos):
+                if _failed_array_contains_object(text, pos):
                     saw_object_array = True
             elif _looks_like_json_object_start(text, pos):
                 saw_truncated_object = True
