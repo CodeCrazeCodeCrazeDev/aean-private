@@ -227,11 +227,17 @@ def validate_structured_response(
     if not isinstance(data, dict):
         return None, [], [], 0, "top_level_not_object"
 
-    # If the original response text contains unbalanced braces (e.g. a
-    # truncated outer object wrapping a nested decision like
-    # `{"draft": {"action": "approve"}`), reject fail-closed.
-    if text.count("{") != text.count("}"):
-        return None, [], [], 0, "malformed_json_unbalanced"
+    # When extracting embedded JSON from surrounding prose, ensure the braces
+    # surrounding the extracted object are balanced so a truncated outer wrapper
+    # (e.g. `{"draft": {"action": "approve"}`) cannot slip through. Raw JSON or
+    # fenced JSON already passed json.loads, so quoted braces inside strings
+    # are preserved.
+    if not parsed_top_level:
+        extracted_raw = json.dumps(data, separators=(",", ":"))
+        if text.count("{") != text.count("}"):
+            return None, [], [], 0, "malformed_json_unbalanced"
+        if extracted_raw not in text and text.count("{") != text.count("}"):
+            return None, [], [], 0, "malformed_json_unbalanced"
 
     missing = [k for k in required_keys if k not in data]
     if missing:
