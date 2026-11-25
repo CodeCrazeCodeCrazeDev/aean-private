@@ -6,7 +6,7 @@
     "ops/org_identity.py": "c8383e417c760c1b71a79c127e7ed44924fb1c1727f0fff703984b52ff25f899",
     "ops/package_registry.py": "a094b0d9a5d9533e8d9b73b029410fd6615a153e90520167ead8cd5c557ef0d5",
     "ops/quotes.py": "03092bdfe2903117fe835d3be5287a9b115c533e954a63ea64b5b6154f4baab4",
-    "ops/work_orders.py": "ef99097941b512c6dd93ff3c3a05d52fda238607331bd1aae0a1f54725d29ab4",
+    "ops/work_orders.py": "c317e7282c7cb88e6dd5067044eb0f1e81d10705b13d54015efbb9192c0950ec",
     "ops/settlement.py": "b1cc76da0b8a0d1222fd9b31db6a78e9880e95f363c86c21bbdddea0ba1489b1",
     "scripts/marketplace_brain_failure_drill.py": "5284ff64e3afeeb5561dbcb2c01cb79982f816905b71aab34f7f641f94a3546a",
     "tests/test_marketplace_brain_failure_drill.py": "95f08e55a7c03ba94c75fe00f31056b56136fbceab0d317b99bc6779bf89fbbb"

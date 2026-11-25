@@ -30,7 +30,7 @@ def test_frozen_current_receipt_validates():
     result = gate.validate_receipt(data)
     assert result["valid"], result["errors"]
     assert data["source_commit"] == \
-        "337f15d12e1e71f7253691405061d728625b6e71"
+        "f636f8f786154b3855363178503cff6ccac20df4"
     assert data["test_run"]["passed_count"] == 12
     assert data["test_run"]["reserved_cases_opened"] is False
 

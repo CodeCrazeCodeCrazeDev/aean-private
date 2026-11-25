@@ -1,5 +1,6 @@
 # Verification
 
+- **Constitution (read first):** `docs/AEAN_CONSTITUTION.md` (Economic Ecosystem Architect mission, twelve domains, governance) and `docs/AEAN_DEVELOPMENT_PROTOCOL.md` (task lifecycle, ten review questions, maturity rules). Gates: `PYTHONPATH=. python scripts/aean_constitution.py verify` (also run by `tests/test_aean_constitution.py`) and `check-diff --base origin/master` before a PR. Protected control files are sha256-pinned in `audit/aean_constitution_v1.json`; re-pin only with an ADR (`hashes` prints current digests).
 - **Active program:** `docs/MEGAPLAN.md` (founder-OS → controlled beta → investor evidence). Execution rules: `.devin/rules/megaplan-guardrails.md`. Status board: `docs/PLAN_STATUS.md`; operator asks: `docs/OPERATOR_INBOX.md`.
 - Use `python -m pytest tests`, not only `python tests/test_aean.py`: the direct runner occurs before some test definitions, and does not run the other test modules. `pytest.ini` registers `slow`/`neural`/`network`/`live` markers; `live` tests are operator-run only and deselected by default.
 - Set `PYTHONPATH=.` when running scripts from the repository root. On this low-memory CPU workstation, use `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, and `OPENBLAS_NUM_THREADS=1`.
