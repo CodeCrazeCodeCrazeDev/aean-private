@@ -1,5 +1,7 @@
 # AEAN — Entrepreneur Foundation Model (reference implementation)
 
+For the Economic Ecosystem Architect constitution, development protocol, reference architecture, evidence-gated capability registry, ADRs and alignment audit, start at [AEAN constitution](docs/AEAN_CONSTITUTION.md) (`aean-constitution-v1`).
+
 For persistent customer interviews, consent/deletion controls, review, and the experiment-to-outcome workflow, see [Customer discovery workflow](docs/CUSTOMER_WORKFLOW.md).
 
 For live public-source search, bounded web retrieval, dated source snapshots and cited research briefs, see [Public research engine](docs/PUBLIC_RESEARCH.md).
