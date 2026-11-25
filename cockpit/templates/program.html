@@ -49,4 +49,26 @@ it authorizes nothing.</p>
 {% else %}
 <p class="muted">mandate audit unavailable</p>
 {% endif %}
+
+<h2>Self-development</h2>
+{% set sd = doc.self_development %}
+{% if sd and sd.agenda %}
+<p class="small">{{ sd.agenda | length }} agenda item(s) — read-only;
+recommendations never execute.</p>
+<table>
+<thead><tr><th></th><th>band</th><th>item</th><th>what would change it</th></tr></thead>
+<tbody>
+{% for item in sd.agenda %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><span class="badge{% if item.priority == 'p0' %} bad{% endif %}">{{ item.priority }}</span></td>
+  <td class="small">{{ item.summary }}</td>
+  <td class="small">{{ item.what_would_change_it }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="muted">self-development scan unavailable</p>
+{% endif %}
 {% endblock %}
