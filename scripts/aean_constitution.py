@@ -36,6 +36,8 @@ GAP_DOC = "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
 ADR_FIELDS = ("title", "problem", "alternatives", "selected", "evidence",
               "rejected", "risks", "reversal_criteria")
 MEASURED_PREFIXES = ("evaluation/", "audit/")
+# evaluation/ and audit/ hold synthetic receipts; only venture records are real.
+REAL_EVIDENCE_PREFIX = "data/ventures/"
 PRIORITIES = ("P0", "P1", "P2", "P3")
 ARMS = ("deterministic_baseline", "conventional_optimization",
         "ai_assisted_design")
@@ -106,9 +108,11 @@ def _check_capability(c: dict, adr_ids: set, root: Path, errors: list):
                                             or adr not in adr_ids):
         errors.append(f"{cid}: {m} needs a doc/artifact and an ADR")
     rwe = c.get("real_world_evidence")
-    if rwe != "none" and not (isinstance(rwe, str) and (root / rwe).exists()):
+    if rwe != "none" and not (isinstance(rwe, str)
+                              and rwe.startswith(REAL_EVIDENCE_PREFIX)
+                              and (root / rwe).is_file()):
         errors.append(f"{cid}: real_world_evidence must be 'none' or an "
-                      "existing observed artifact")
+                      f"existing venture record under {REAL_EVIDENCE_PREFIX}")
 
 
 def _check_experiment(e: dict, errors: list):

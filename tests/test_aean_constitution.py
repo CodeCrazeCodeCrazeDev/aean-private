@@ -211,3 +211,10 @@ def test_validated_needs_results_not_just_protocol():
     c["artifacts"] = [a for a in c["artifacts"] if "results" not in a]
     assert c["artifacts"]
     assert "measured artifact" in _errs(data)
+
+
+def test_synthetic_receipt_is_not_real_world_evidence():
+    data = _data()
+    _cap(data, "C11")["real_world_evidence"] = (
+        "evaluation/software_selection_v1/run-20261112/results.json")
+    assert "real_world_evidence" in _errs(data)

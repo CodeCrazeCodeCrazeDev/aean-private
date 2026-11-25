@@ -45,8 +45,8 @@ cognitive capability.
 | PRODUCTION-ELIGIBLE | all of VALIDATED + an operator authorization receipt; currently refused (`production_eligible_authorized: false`) |
 | DEPRECATED / REJECTED | a doc or artifact reference and an ADR id |
 
-`real_world_evidence` must be `none` unless it points to an existing observed
-artifact. Today it is `none` everywhere.
+`real_world_evidence` must be `none` unless it points to an existing venture
+record under `data/ventures/` (synthetic `evaluation/`/`audit/` receipts never qualify). Today it is `none` everywhere.
 
 ## 4. Review gates
 
