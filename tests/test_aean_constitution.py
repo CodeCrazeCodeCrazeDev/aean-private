@@ -237,3 +237,15 @@ def test_changed_files_ignores_upstream_only_changes(tmp_path):
     git("add", "."); git("commit", "-q", "-m", "upstream test")
     git("checkout", "-q", "feature")
     assert changed_files("main", tmp_path) == ["ops/x.py"]
+
+
+def test_git_output_decoded_as_utf8_regardless_of_locale(monkeypatch):
+    import scripts.aean_constitution as ac
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess(cmd, 0, stdout="\u2192", stderr="")
+    monkeypatch.setattr(ac.subprocess, "run", fake_run)
+    assert ac._git(ac.ROOT, "show", "HEAD:x") == "\u2192"
+    assert seen.get("encoding") == "utf-8"

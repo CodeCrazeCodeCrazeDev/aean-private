@@ -296,7 +296,8 @@ def evaluate_diff(changed: list, base: dict | None, head: dict) -> dict:
 
 def _git(root: Path, *args) -> str:
     return subprocess.run(["git", *args], cwd=root, check=True,
-                          capture_output=True, text=True).stdout
+                          capture_output=True, text=True,
+                          encoding="utf-8").stdout
 
 
 def merge_base(base_ref: str, root: Path = ROOT) -> str:
