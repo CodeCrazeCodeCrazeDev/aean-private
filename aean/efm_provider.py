@@ -26,6 +26,7 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Protocol, Sequence
@@ -295,9 +296,14 @@ class DeterministicFakeProvider:
 
 
 class OpenAICompatibleProvider:
-    """Stdlib HTTP client for OpenAI-compatible /chat/completions endpoints."""
+    """Stdlib HTTP client for OpenAI-compatible /chat/completions endpoints.
+
+    Enforces HTTPS for all non-loopback hosts to prevent sending prompts
+    or bearer tokens over plaintext HTTP.
+    """
 
     name = "openai_compatible"
+    _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
     def __init__(
         self,
@@ -308,6 +314,21 @@ class OpenAICompatibleProvider:
         api_key_env: str = "AEAN_LLM_API_KEY",
         required_keys: Sequence[str] = (),
     ):
+        parsed = urllib.parse.urlparse(base_url)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme == "https":
+            if not host:
+                raise ValueError("base_url must include a hostname")
+        elif parsed.scheme == "http":
+            if host not in self._LOOPBACK_HOSTS:
+                raise ValueError(
+                    "plaintext http:// is only permitted for loopback hosts "
+                    f"(localhost/127.0.0.1/::1); use https:// for {host!r}"
+                )
+        else:
+            raise ValueError(
+                f"unsupported URL scheme {parsed.scheme!r}; expected https or loopback http"
+            )
         self.base_url = base_url.rstrip("/")
         self.model_id = model_id
         self.model_revision = model_revision

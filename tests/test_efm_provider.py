@@ -76,6 +76,20 @@ def test_local_qwen_provider_fails_closed_when_weights_missing(tmp_path):
     assert prov.weights_status()["status"] == "missing"
 
 
+def test_openai_compatible_provider_rejects_remote_plaintext_http():
+    with pytest.raises(ValueError, match="loopback"):
+        OpenAICompatibleProvider(
+            base_url="http://api.example.com/v1",
+            model_id="Qwen/Qwen3.5-2B",
+        )
+    # HTTPS remote URL is accepted
+    prov = OpenAICompatibleProvider(
+        base_url="https://api.example.com/v1",
+        model_id="Qwen/Qwen3.5-2B",
+    )
+    assert prov.base_url == "https://api.example.com/v1"
+
+
 def test_openai_compatible_provider_against_local_stub_server():
     class _Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
