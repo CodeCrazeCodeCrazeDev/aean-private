@@ -159,8 +159,27 @@ def _looks_like_json_object_start(text: str, pos: int) -> bool:
 
 
 def _array_segment_may_contain_object(text: str, pos: int) -> bool:
-    close = text.find("]", pos + 1)
-    segment = text[pos + 1 :] if close == -1 else text[pos + 1 : close]
+    idx = pos + 1
+    in_string = False
+    escaped = False
+    segment_end = len(text)
+    while idx < len(text):
+        ch = text[idx]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == '\\':
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in '])':
+            segment_end = idx
+            break
+        idx += 1
+
+    segment = text[pos + 1 : segment_end]
     idx = 0
     while True:
         brace = segment.find("{", idx)
