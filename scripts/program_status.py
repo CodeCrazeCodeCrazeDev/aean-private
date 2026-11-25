@@ -285,6 +285,11 @@ def build_status(ventures_dir: str = "data/ventures",
         corpus = _corpus(ventures_dir)
     except Exception:  # read-only status must never crash on corpus
         corpus = {"available": False}
+    try:
+        from ops.self_development import scan as _self_dev
+        self_dev = _self_dev(ventures_dir, kernel_db=kernel_db)
+    except Exception:  # read-only status must never crash on scan
+        self_dev = {"available": False}
     return {
         "protocol_id": PROTOCOL_ID,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
@@ -298,6 +303,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "gate_a": gate_a,
         "mandate": mandate,
         "decision_corpus": corpus,
+        "self_development": self_dev,
     }
 
 
@@ -361,6 +367,14 @@ def render(doc: dict) -> str:
             f"{vb.get('blocking_gap') or 'none'})")
     except Exception:
         pass
+    sd = doc.get("self_development") or {}
+    agenda = sd.get("agenda") or []
+    if agenda:
+        top = agenda[0]
+        lines.append(
+            f"self-development: {len(agenda)} item(s), top "
+            f"[{top.get('priority')}] "
+            f"{str(top.get('summary', ''))[:90]}")
     grants = k.get("autonomy_grants") or []
     if grants:
         lines.append("autonomy grants: " + ", ".join(
