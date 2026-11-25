@@ -1,0 +1,253 @@
+{
+  "analysis_id": "eco-liquidity-v1",
+  "contract_version": "1.0.0",
+  "generated_at": "2026-11-25T08:50:21.105051+00:00",
+  "source_experiment": "eco-supply-v1",
+  "source_results_path": "evaluation/eco_supply_v1/results.json",
+  "reserve_budget": "2000.00",
+  "max_firm_cap": "1000.00",
+  "checkpoints_weeks": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    26
+  ],
+  "provenance": "simulated",
+  "simulation_counts_as_real_outcome": false,
+  "advisory_only": true,
+  "authorizes_execution": false,
+  "payment_executed": false,
+  "arms": {
+    "deterministic_baseline": {
+      "dev_min_headroom": {
+        "supplier_a": "1880.56",
+        "supplier_b": "2157.01",
+        "producer_a": "2886.61",
+        "producer_b": "2597.17",
+        "distributor_1": "8352.24"
+      },
+      "heldout_min_cash_unallocated": {
+        "supplier_a": "380.56",
+        "supplier_b": "666.25",
+        "producer_a": "686.61",
+        "producer_b": "585.40",
+        "distributor_1": "6611.85"
+      },
+      "policies": {
+        "no_reserve": {
+          "allocations": {
+            "supplier_a": "0.00",
+            "supplier_b": "0.00",
+            "producer_a": "0.00",
+            "producer_b": "0.00",
+            "distributor_1": "0.00"
+          },
+          "allocation_sum": "0.00",
+          "worst_case_bottleneck_headroom": "1880.56",
+          "mean_bottleneck_headroom": "1921.34",
+          "min_headroom_by_participant": {
+            "supplier_a": "1880.56",
+            "supplier_b": "2066.25",
+            "producer_a": "2886.61",
+            "producer_b": "2585.40",
+            "distributor_1": "9011.85"
+          }
+        },
+        "uniform_allocation": {
+          "allocations": {
+            "supplier_a": "400.00",
+            "supplier_b": "400.00",
+            "producer_a": "400.00",
+            "producer_b": "400.00",
+            "distributor_1": "400.00"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "2280.56",
+          "mean_bottleneck_headroom": "2321.34",
+          "min_headroom_by_participant": {
+            "supplier_a": "2280.56",
+            "supplier_b": "2466.25",
+            "producer_a": "3286.61",
+            "producer_b": "2985.40",
+            "distributor_1": "9411.85"
+          }
+        },
+        "risk_weighted_allocation": {
+          "allocations": {
+            "supplier_a": "575.94",
+            "supplier_b": "502.13",
+            "producer_a": "375.22",
+            "producer_b": "417.03",
+            "distributor_1": "129.68"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "2456.50",
+          "mean_bottleneck_headroom": "2497.28",
+          "min_headroom_by_participant": {
+            "supplier_a": "2456.50",
+            "supplier_b": "2568.38",
+            "producer_a": "3261.83",
+            "producer_b": "3002.43",
+            "distributor_1": "9141.53"
+          }
+        }
+      },
+      "risk_weighted_worst_headroom_gain_vs_uniform": "175.94"
+    },
+    "conventional_optimization": {
+      "dev_min_headroom": {
+        "supplier_a": "2700.20",
+        "supplier_b": "3239.60",
+        "producer_a": "4104.85",
+        "producer_b": "3699.40",
+        "distributor_1": "5349.95"
+      },
+      "heldout_min_cash_unallocated": {
+        "supplier_a": "1326.10",
+        "supplier_b": "1648.90",
+        "producer_a": "1904.85",
+        "producer_b": "1670.95",
+        "distributor_1": "3101.90"
+      },
+      "policies": {
+        "no_reserve": {
+          "allocations": {
+            "supplier_a": "0.00",
+            "supplier_b": "0.00",
+            "producer_a": "0.00",
+            "producer_b": "0.00",
+            "distributor_1": "0.00"
+          },
+          "allocation_sum": "0.00",
+          "worst_case_bottleneck_headroom": "2826.10",
+          "mean_bottleneck_headroom": "2864.32",
+          "min_headroom_by_participant": {
+            "supplier_a": "2826.10",
+            "supplier_b": "3048.90",
+            "producer_a": "4104.85",
+            "producer_b": "3670.95",
+            "distributor_1": "5501.90"
+          }
+        },
+        "uniform_allocation": {
+          "allocations": {
+            "supplier_a": "400.00",
+            "supplier_b": "400.00",
+            "producer_a": "400.00",
+            "producer_b": "400.00",
+            "distributor_1": "400.00"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "3226.10",
+          "mean_bottleneck_headroom": "3264.32",
+          "min_headroom_by_participant": {
+            "supplier_a": "3226.10",
+            "supplier_b": "3448.90",
+            "producer_a": "4504.85",
+            "producer_b": "4070.95",
+            "distributor_1": "5901.90"
+          }
+        },
+        "risk_weighted_allocation": {
+          "allocations": {
+            "supplier_a": "536.78",
+            "supplier_b": "447.40",
+            "producer_a": "353.10",
+            "producer_b": "391.80",
+            "distributor_1": "270.92"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "3362.88",
+          "mean_bottleneck_headroom": "3401.10",
+          "min_headroom_by_participant": {
+            "supplier_a": "3362.88",
+            "supplier_b": "3496.30",
+            "producer_a": "4457.95",
+            "producer_b": "4062.75",
+            "distributor_1": "5772.82"
+          }
+        }
+      },
+      "risk_weighted_worst_headroom_gain_vs_uniform": "136.78"
+    },
+    "ai_assisted_design": {
+      "dev_min_headroom": {
+        "supplier_a": "2781.30",
+        "supplier_b": "3233.29",
+        "producer_a": "4273.54",
+        "producer_b": "3757.10",
+        "distributor_1": "5463.18"
+      },
+      "heldout_min_cash_unallocated": {
+        "supplier_a": "1326.46",
+        "supplier_b": "1851.73",
+        "producer_a": "2073.54",
+        "producer_b": "1756.11",
+        "distributor_1": "3108.30"
+      },
+      "policies": {
+        "no_reserve": {
+          "allocations": {
+            "supplier_a": "0.00",
+            "supplier_b": "0.00",
+            "producer_a": "0.00",
+            "producer_b": "0.00",
+            "distributor_1": "0.00"
+          },
+          "allocation_sum": "0.00",
+          "worst_case_bottleneck_headroom": "2826.46",
+          "mean_bottleneck_headroom": "2838.46",
+          "min_headroom_by_participant": {
+            "supplier_a": "2826.46",
+            "supplier_b": "3251.73",
+            "producer_a": "4273.54",
+            "producer_b": "3756.11",
+            "distributor_1": "5508.30"
+          }
+        },
+        "uniform_allocation": {
+          "allocations": {
+            "supplier_a": "400.00",
+            "supplier_b": "400.00",
+            "producer_a": "400.00",
+            "producer_b": "400.00",
+            "distributor_1": "400.00"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "3226.46",
+          "mean_bottleneck_headroom": "3238.46",
+          "min_headroom_by_participant": {
+            "supplier_a": "3226.46",
+            "supplier_b": "3651.73",
+            "producer_a": "4673.54",
+            "producer_b": "4156.11",
+            "distributor_1": "5908.30"
+          }
+        },
+        "risk_weighted_allocation": {
+          "allocations": {
+            "supplier_a": "531.86",
+            "supplier_b": "457.51",
+            "producer_a": "346.14",
+            "producer_b": "393.72",
+            "distributor_1": "270.77"
+          },
+          "allocation_sum": "2000.00",
+          "worst_case_bottleneck_headroom": "3358.32",
+          "mean_bottleneck_headroom": "3370.32",
+          "min_headroom_by_participant": {
+            "supplier_a": "3358.32",
+            "supplier_b": "3709.24",
+            "producer_a": "4619.68",
+            "producer_b": "4149.83",
+            "distributor_1": "5779.07"
+          }
+        }
+      },
+      "risk_weighted_worst_headroom_gain_vs_uniform": "131.86"
+    }
+  },
+  "selected_allocator": "risk_weighted_allocation"
+}
