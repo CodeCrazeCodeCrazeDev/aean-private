@@ -166,8 +166,47 @@ def _looks_like_unquoted_json_object_start(text: str, pos: int) -> bool:
 
 
 def _looks_like_markdown_link(text: str, pos: int) -> bool:
-    end = text.find("]", pos + 1)
-    return end != -1 and end + 1 < len(text) and text[end + 1] == "("
+    """Return True only when ``]`` closes this ``[`` as a Markdown link.
+
+    Nested brackets and brackets inside JSON strings do not close the outer
+    label, so malformed JSON arrays containing link-like text are not mistaken
+    for Markdown links. Quotes only open JSON strings in JSON value position;
+    prose inch marks such as ``[5" bracket]`` still parse as links.
+    """
+    depth = 1
+    in_string = False
+    escaped = False
+    prev = "["
+    i = pos + 1
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+                prev = '"'
+            i += 1
+            continue
+        if ch == '"' and prev in "{[,:":
+            in_string = True
+            escaped = False
+            prev = '"'
+            i += 1
+            continue
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            if depth == 1:
+                return i + 1 < n and text[i + 1] == "("
+            depth -= 1
+        if not ch.isspace():
+            prev = ch
+        i += 1
+    return False
 
 
 def _json_object_at(text: str, pos: int, decoder: json.JSONDecoder) -> bool:

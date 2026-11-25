@@ -329,3 +329,21 @@ def test_markdown_link_label_with_brace_colon_before_fenced_decision_parses_clea
         assert err == ""
         assert parsed is not None
         assert parsed["action"] == "approve"
+
+
+def test_malformed_array_with_link_inside_json_string_rejected():
+    malformed = '[{"action":"approve","text":"see [supplier](docs)"},'
+    for raw in (
+        malformed,
+        '```json\n' + malformed + '\n```',
+    ):
+        parsed, _, _, _, err = validate_structured_response(raw)
+        assert parsed is None
+        assert err == "top_level_not_object"
+
+
+def test_malformed_array_with_later_markdown_link_rejected():
+    raw = '[{"action":"approve"}, [supplier](https://example.com)'
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert parsed is None
+    assert err == "top_level_not_object"
