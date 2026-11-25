@@ -87,3 +87,12 @@ promoting a capability requires a new or amended ADR here
 - **Rejected:** Promoting ai_assisted_design (trailed conventional_optimization by -4.0 pp, missing both the +5.0 pp margin and the equal-at-half-compute rule) or post-hoc tuning after seeing held-out results.
 - **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
 - **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
+
+## ADR-009 — eco-incentive-v1 mechanism-design and strategic-adoption analysis (G10 / C15)
+
+- **Date:** 2026-11-25
+- **Status:** Accepted
+- **Context:** `eco-supply-v1` (ADR-008) selected `conventional_optimization` on held-out unmet-demand reduction (+21.8%), but 4 of 5 participants lost profit (median -1.8%). Without incentive analysis (G10 / C15), AEAN cannot tell whether rational participants would adopt or defect from an ecosystem intervention.
+- **Decision:** Add `eval/eco_incentive.py`, `scripts/eco_incentive_analysis.py`, `evaluation/eco_incentive_v1/results.json`, and `tests/test_eco_incentive.py` using pure stdlib + exact `Decimal` accounting. Evaluate direct Individual Rationality (IR), exact zero-sum budget-balanced transfer feasibility (feasible iff aggregate profit delta >= 0), and unilateral lever-defection stability. Promote `C15` from `PROPOSED` to `EXPERIMENTAL` (simulated-only, `simulation_counts_as_real_outcome: false`, `advisory_only: true`).
+- **Measured finding [MEASURED, simulated]:** On held-out disruptions, `conventional_optimization` (-$513.13/ep aggregate firm profit) and `deterministic_baseline` (-$815.87/ep) cannot be made individually rational with budget-balanced transfers (`requires_external_subsidy_or_redesign`). `ai_assisted_design` (+$424.16/ep) admits exact zero-sum transfers restoring IR with zero profitable exclusive single-firm unilateral defections (`adoptable_with_budget_balanced_transfers`; shared tier/network rollbacks are tracked separately under `tier_coalition_rollbacks`). Overall recommendation: `adopt_ai_assisted_design_with_incentive_mechanism`.
+- **Reversal criteria:** Supersede when multi-participant incentive-compatible intervention design or real-world adoption data replaces this diagnostic.

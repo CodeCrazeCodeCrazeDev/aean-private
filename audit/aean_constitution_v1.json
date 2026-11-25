@@ -395,17 +395,24 @@
       "id": "C15",
       "domain": "D-VI",
       "name": "Mechanism, incentive and strategic-adoption analysis",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
-      "artifacts": [],
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "eval/eco_incentive.py",
+        "scripts/eco_incentive_analysis.py"
+      ],
+      "tests": [
+        "tests/test_eco_incentive.py"
+      ],
+      "artifacts": [
+        "evaluation/eco_incentive_v1/results.json"
+      ],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-009",
+      "scope": "synthetic eco-incentive-v1 (IR, exact zero-sum budget-balanced transfer feasibility, and unilateral-defection analysis over eco-supply-v1 arms)",
       "real_world_evidence": "none",
-      "missing": "no implementation; no game-theoretic or auction code found (G10)"
+      "missing": "incentive-compatible intervention redesign achieving positive surplus + Nash stability, and real-world adoption validation"
     },
     {
       "id": "C16",
@@ -822,6 +829,21 @@
       "rejected": "Promoting ai_assisted_design or post-hoc tuning after viewing held-out results.",
       "risks": "Simulated-only evidence (provenance: simulated); does not prove real-world supply-chain effectiveness.",
       "reversal_criteria": "Future preregistered AI designer beats optimizer by >=0.05 abs on held-out or matches at <=50% compute/calls, or real-world data invalidates simulator."
+    },
+    {
+      "id": "ADR-009",
+      "title": "eco-incentive-v1 mechanism-design and strategic-adoption analysis (G10 / C15)",
+      "problem": "eco-supply-v1 selected conventional_optimization on held-out unmet-demand reduction (+21.8%), but 4 of 5 participants lost profit (median -1.8%); AEAN lacked mechanism-design analysis to test individual rationality, budget-balanced transfers, and unilateral defection.",
+      "alternatives": [
+        "ignore_participant_incentives",
+        "external_game_theory_library",
+        "stdlib_exact_decimal_incentive_analysis"
+      ],
+      "selected": "Implement stdlib exact-Decimal mechanism-design analyzer (eval/eco_incentive.py, scripts/eco_incentive_analysis.py, evaluation/eco_incentive_v1/results.json, tests/test_eco_incentive.py) and promote C15 from PROPOSED to EXPERIMENTAL (synthetic scope only).",
+      "evidence": "[MEASURED] evaluation/eco_incentive_v1/results.json (simulated, advisory-only): on held-out disruptions, conventional_optimization (-$513.13/ep aggregate profit) and deterministic_baseline (-$815.87/ep) cannot satisfy Individual Rationality with budget-balanced transfers (requires_external_subsidy_or_redesign); ai_assisted_design (+$424.16/ep) admits exact zero-sum transfers restoring IR (transfer_sum=0.00) with zero profitable exclusive single-firm unilateral defections (adoptable_with_budget_balanced_transfers; shared tier/network rollbacks tracked separately under tier_coalition_rollbacks).",
+      "rejected": "Adding external optimization/game-theory dependencies or treating simulated adoption verdicts as real-world proof.",
+      "risks": "Simulated-only evidence (provenance: simulated); unilateral defection tests revert controllable levers to baseline rather than solving full continuous best-response equilibria.",
+      "reversal_criteria": "Supersede when incentive-compatible multi-participant mechanism design or real-world adoption experiments replace this diagnostic."
     }
   ],
   "gaps": [
