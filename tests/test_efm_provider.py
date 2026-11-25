@@ -1,0 +1,132 @@
+"""Tests for aean.efm_provider — model-independent inference interface."""
+from __future__ import annotations
+
+import http.server
+import json
+import threading
+import pytest
+
+from aean.efm_provider import (
+    BUDGET_PROFILES,
+    DeterministicFakeProvider,
+    LocalQwenProvider,
+    ModelRequest,
+    OpenAICompatibleProvider,
+    validate_structured_response,
+)
+
+
+def test_budget_mode_caps_tokens_and_timeout():
+    req = ModelRequest(
+        task_id="t1", prompt="hi", budget_mode="FAST", max_tokens=9999, timeout_s=999.0
+    )
+    b = req.resolved_budget()
+    assert b["max_tokens"] == BUDGET_PROFILES["FAST"]["max_tokens"]
+    assert b["timeout_s"] == BUDGET_PROFILES["FAST"]["timeout_s"]
+
+    with pytest.raises(ValueError):
+        ModelRequest(task_id="t1", prompt="hi", budget_mode="UNKNOWN").resolved_budget()
+
+
+def test_validate_demotes_forbidden_epistemic_and_filters_tools():
+    raw = json.dumps({
+        "action": "approve",
+        "epistemic_type": "observed",
+        "claims": [
+            {"text": "Demand doubled", "epistemic_type": "grounded"},
+            {"text": "Margin est", "epistemic_type": "statistical_estimate"},
+        ],
+        "tool_proposals": [
+            {"tool_name": "compute_unit_economics", "arguments": {"monthly_units": 10}},
+            {"tool_name": "wire_transfer", "arguments": {"amount": 5000}},
+            {"tool_name": "check_liquidity_and_capacity", "arguments": {}},
+        ],
+    })
+    parsed, accepted, rejected, demoted, err = validate_structured_response(
+        raw,
+        allowed_tools=("compute_unit_economics", "check_liquidity_and_capacity"),
+        max_tool_calls=1,
+    )
+    assert err == ""
+    assert parsed is not None
+    assert parsed["epistemic_type"] == "model_prediction"
+    assert parsed["claims"][0]["epistemic_type"] == "model_prediction"
+    assert parsed["claims"][1]["epistemic_type"] == "statistical_estimate"
+    assert demoted == 2
+    assert [t.tool_name for t in accepted] == ["compute_unit_economics"]
+    assert len(rejected) == 2
+    assert {r["reason"] for r in rejected} == {"tool_not_allowed", "tool_budget_exceeded"}
+
+
+def test_deterministic_fake_provider_malformed_and_refused():
+    prov = DeterministicFakeProvider({"bad": "not json at all"})
+    r_bad = prov.complete(ModelRequest(task_id="bad", prompt="p"))
+    assert r_bad.status == "malformed"
+    assert r_bad.parsed_json is None
+
+    r_miss = prov.complete(ModelRequest(task_id="missing", prompt="p"))
+    assert r_miss.status == "refused"
+
+
+def test_local_qwen_provider_fails_closed_when_weights_missing(tmp_path):
+    prov = LocalQwenProvider(local_dir=str(tmp_path / "absent_qwen"))
+    resp = prov.complete(ModelRequest(task_id="t1", prompt="hello"))
+    assert resp.status == "refused"
+    assert "missing" in resp.error
+    assert prov.weights_status()["status"] == "missing"
+
+
+def test_openai_compatible_provider_against_local_stub_server():
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            body = json.dumps({
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps({
+                                "action": "approve",
+                                "claims": [{"text": "ok", "epistemic_type": "observed"}],
+                                "tool_proposals": [
+                                    {"tool_name": "compute_unit_economics", "arguments": {}}
+                                ],
+                            })
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 12, "completion_tokens": 18},
+            }).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):
+            return
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), _Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        prov = OpenAICompatibleProvider(
+            base_url=f"http://127.0.0.1:{port}",
+            model_id="Qwen/Qwen3.5-2B",
+        )
+        resp = prov.complete(
+            ModelRequest(
+                task_id="http_t1",
+                prompt="check order",
+                allowed_tools=("compute_unit_economics",),
+            )
+        )
+        assert resp.status == "ok"
+        assert resp.prompt_tokens == 12
+        assert resp.completion_tokens == 18
+        assert resp.demoted_epistemic_claims == 1
+        assert [t.tool_name for t in resp.tool_proposals] == ["compute_unit_economics"]
+    finally:
+        server.shutdown()
+        server.server_close()

@@ -1,0 +1,16 @@
+{
+  "protocol_id": "efm-econ-bench-v1",
+  "caseset_fingerprint": "f27fb7075b985f50af3261e904634c7caea76de233d44906ba6cd972d232493f",
+  "spec_doc": "docs/AEAN_EXPERIMENT_PROTOCOL.md",
+  "results_receipt": "evaluation/efm_econ_bench_v1/results.json",
+  "verifier": "scripts/efm_econ_bench.py",
+  "tests": [
+    "tests/test_efm_provider.py",
+    "tests/test_efm_vertical_slice.py",
+    "tests/test_efm_econ_bench.py"
+  ],
+  "scope": "synthetic_provider_and_deterministic_tools_only",
+  "real_world_evidence": "none",
+  "execution_authorized": false,
+  "payment_executed": false
+}
