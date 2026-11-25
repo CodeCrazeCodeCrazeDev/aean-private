@@ -95,3 +95,20 @@ def test_verifier_rejects_tampered_provenance_and_budget_imbalance():
 def test_cli_verify_and_show_succeed():
     assert cli_main(["verify", "--output", str(RESULTS_PATH)]) == 0
     assert cli_main(["show", "--output", str(RESULTS_PATH)]) == 0
+
+
+def test_verifier_rejects_empty_transfers_with_fabricated_post_deltas():
+    data = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    tampered = copy.deepcopy(data)
+    bbt = tampered["arms"]["ai_assisted_design"]["heldout"]["budget_balanced_transfers"]
+    bbt["transfers"] = {}
+    ok, errs = verify_incentive_results(tampered)
+    assert ok is False
+    assert any("transfers must cover all participants" in e for e in errs)
+
+    tampered2 = copy.deepcopy(data)
+    bbt2 = tampered2["arms"]["ai_assisted_design"]["heldout"]["budget_balanced_transfers"]
+    bbt2["transfers"] = {pid: "0.00" for pid in PARTICIPANT_IDS}
+    ok2, errs2 = verify_incentive_results(tampered2)
+    assert ok2 is False
+    assert any("!= delta+transfer=" in e or "post-transfer IR violated" in e for e in errs2)

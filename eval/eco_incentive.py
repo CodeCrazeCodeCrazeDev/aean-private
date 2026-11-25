@@ -328,13 +328,25 @@ def verify_incentive_results(data: dict[str, Any]) -> tuple[bool, list[str]]:
             if agg < Decimal("0") and bbt.get("feasible") is not False:
                 errors.append(f"{arm_name}.{split}: negative surplus cannot have feasible budget-balanced transfer")
             if bbt.get("feasible") is True:
-                t_map = bbt.get("transfers") or {}
-                t_sum = _q(sum((Decimal(str(v)) for v in t_map.values()), Decimal("0")))
+                t_map = bbt.get("transfers")
+                post = bbt.get("post_transfer_deltas")
+                if not isinstance(t_map, dict) or set(t_map.keys()) != set(PARTICIPANT_IDS):
+                    errors.append(f"{arm_name}.{split}: transfers must cover all participants")
+                    continue
+                if not isinstance(post, dict) or set(post.keys()) != set(PARTICIPANT_IDS):
+                    errors.append(f"{arm_name}.{split}: post_transfer_deltas must cover all participants")
+                    continue
+                t_sum = _q(sum((Decimal(str(t_map[pid])) for pid in PARTICIPANT_IDS), Decimal("0")))
                 if t_sum != Decimal("0.00"):
                     errors.append(f"{arm_name}.{split}: transfer_sum {t_sum} != 0.00")
-                post = bbt.get("post_transfer_deltas") or {}
                 for pid in PARTICIPANT_IDS:
-                    if Decimal(str(post.get(pid, "-1"))) < Decimal("0"):
+                    computed_post = _q(Decimal(str(deltas[pid])) + Decimal(str(t_map[pid])))
+                    recorded_post = Decimal(str(post[pid]))
+                    if computed_post != recorded_post:
+                        errors.append(
+                            f"{arm_name}.{split}: post_transfer_deltas[{pid}]={recorded_post} != delta+transfer={computed_post}"
+                        )
+                    if computed_post < Decimal("0"):
                         errors.append(f"{arm_name}.{split}: post-transfer IR violated for {pid}")
 
     return len(errors) == 0, errors
