@@ -507,7 +507,7 @@ def simulate_network(
         target_dist_inv = safety_w * dist_forecast
         raw_dist_order = max(0.0, dist_forecast + 0.55 * (target_dist_inv - (dist.inventory + in_transit_to_dist)) + 0.4 * dist.backlog)
         # Order commitment smooths order toward stable baseline
-        committed_dist_order = 150.0 * c_commit + raw_dist_order * (1.0 - 0.55 * c_commit)
+        committed_dist_order = c_commit * 150.0 + (1.0 - c_commit) * raw_dist_order
         dist_order = max(0, int(round(committed_dist_order)))
 
         # Split distributor order between producer_a (56%) and producer_b (44%)

@@ -158,3 +158,11 @@ def test_experiment_reproduces_recorded_results_deterministically():
         assert fresh["arms"][name]["simulator_calls"] == recorded["arms"][name]["simulator_calls"]
         assert fresh["arms"][name]["heldout"] == recorded["arms"][name]["heldout"]
         assert fresh["arms"][name]["accepted"] == recorded["arms"][name]["accepted"]
+
+
+def test_order_commitment_convex_combination_does_not_inflate():
+    # At raw_dist_order == 150 and c_commit == 0.875, convex blend stays 150 (not ~209)
+    r0 = simulate_network(UNCHANGED_INTERVENTION, "baseline_demand", 101)
+    r1 = simulate_network(Intervention(order_commitment_ratio=0.875), "baseline_demand", 101)
+    # Distributor ending inventory should not balloon by hundreds of excess units
+    assert r1["final_states"]["distributor_1"]["inventory"] < r0["final_states"]["distributor_1"]["inventory"] + 150
