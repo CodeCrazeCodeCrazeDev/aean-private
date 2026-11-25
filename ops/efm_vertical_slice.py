@@ -609,11 +609,11 @@ def run_economic_decision_slice(
         cash_row = store.get_resource(scenario.get("cash_resource_id", "cash_operator"))
         cap_row = store.get_resource(scenario.get("capacity_resource_id", "cap_operator"))
         res_row = store.get_constraint(scenario.get("reserve_constraint_id", "min_cash_reserve"))
-        if cash_row is None:
+        if cash_row is None or cash_row.get("epistemic_type") != "observed":
             missing_facts.append("cash_operator")
-        if cap_row is None:
+        if cap_row is None or cap_row.get("epistemic_type") != "observed":
             missing_facts.append("cap_operator")
-        if res_row is None:
+        if res_row is None or res_row.get("epistemic_type") != "observed":
             missing_facts.append("min_cash_reserve")
 
         if not missing_facts:

@@ -118,3 +118,37 @@ def test_policy_gate_rejects_autonomous_payment_and_budget_breach():
     dec_bud = gate.evaluate({"action": "approve"}, math_eval=None, order_cost="1500.00")
     assert dec_bud.policy_verdict == "reject"
     assert "budget_cap_exceeded" in dec_bud.reasons
+
+
+def test_unobserved_world_facts_abstain_instead_of_clearing_gate():
+    store = EconomicWorldStore(":memory:")
+    try:
+        store.upsert_resource(
+            "cash_operator", "op", "cash", "8000.00", "USD", epistemic_type="model_prediction"
+        )
+        store.upsert_resource("cap_operator", "op", "capacity", "200", "units")
+        store.upsert_constraint("min_cash_reserve", "op", "liquidity_floor", "2000.00", "USD")
+
+        provider = DeterministicFakeProvider({
+            "t_unobs": {
+                "action": "approve",
+                "claimed_operating_profit": 1400.0,
+                "tool_proposals": [],
+                "claims": [],
+            }
+        })
+        scenario = {
+            "task_id": "t_unobs",
+            "prompt": "eval order",
+            "unit_price": "45.00",
+            "unit_cost": "25.00",
+            "fixed_costs": "1000.00",
+            "requested_units": 120,
+            "max_order_budget": "6000.00",
+            "participant_net_flows": {"operator": "1400.00"},
+        }
+        res = run_economic_decision_slice(store, provider, scenario, use_verified_tools=True)
+        assert res["policy_verdict"] == "abstain"
+        assert any("cash_operator" in r for r in res["reasons"])
+    finally:
+        store.close()
