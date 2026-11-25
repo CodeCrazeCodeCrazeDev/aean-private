@@ -107,7 +107,7 @@
     {
       "id": "C01",
       "domain": "D-I",
-      "name": "Provenance-typed evidence ledger (submit_report\u2192verify\u2192commit)",
+      "name": "Provenance-typed evidence ledger (submit_report→verify→commit)",
       "maturity": "IMPLEMENTED",
       "code": [
         "ops/kernel.py",
@@ -312,6 +312,7 @@
         "tests/test_software_selection.py"
       ],
       "artifacts": [
+        "evaluation/software_selection_v1/run-20261112/results.json",
         "evaluation/software_selection_v1/manifest.json",
         "evaluation/software_selection_v1/protocol.json"
       ],
@@ -801,7 +802,7 @@
         "C21",
         "C25"
       ],
-      "evidence": "[MEASURED] scripts/contract_coverage.py verify \u2192 MISSING data/canonical_verdict.json; scripts/master_mandate_completion.py verify \u2192 valid:false (D08 path missing, source verifiers failed) on a fresh clone",
+      "evidence": "[MEASURED] scripts/contract_coverage.py verify → MISSING data/canonical_verdict.json; scripts/master_mandate_completion.py verify → valid:false (D08 path missing, source verifiers failed) on a fresh clone",
       "next_evidence": "Operator decides: track the small JSON verdicts, or pin them by sha256 in an external store"
     },
     {

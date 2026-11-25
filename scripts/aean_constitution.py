@@ -90,9 +90,11 @@ def _check_capability(c: dict, adr_ids: set, root: Path, errors: list):
              "PRODUCTION-ELIGIBLE") and not (code and tests):
         errors.append(f"{cid}: {m} needs code and test paths")
     if m in ("VALIDATED", "PRODUCTION-ELIGIBLE"):
-        if not any(a.startswith(MEASURED_PREFIXES) for a in arts):
-            errors.append(f"{cid}: {m} needs a measured artifact under "
-                          "evaluation/ or audit/")
+        if not any(a.startswith(MEASURED_PREFIXES)
+                   and re.search(r"(results|receipt)[^/]*\.json$", a)
+                   for a in arts):
+            errors.append(f"{cid}: {m} needs a measured artifact (results*/"
+                          "receipt* .json) under evaluation/ or audit/")
         if not c.get("scope"):
             errors.append(f"{cid}: {m} needs a declared scope")
         if adr not in adr_ids:

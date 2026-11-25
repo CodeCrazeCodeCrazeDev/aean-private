@@ -203,3 +203,11 @@ def test_pin_digest_ignores_crlf(tmp_path):
     lf.write_bytes(b"a = 1\nb = 2\n")
     crlf.write_bytes(b"a = 1\r\nb = 2\r\n")
     assert sha256_file(lf) == sha256_file(crlf)
+
+
+def test_validated_needs_results_not_just_protocol():
+    data = _data()
+    c = _cap(data, "C11")
+    c["artifacts"] = [a for a in c["artifacts"] if "results" not in a]
+    assert c["artifacts"]
+    assert "measured artifact" in _errs(data)

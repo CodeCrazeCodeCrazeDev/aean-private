@@ -17,7 +17,7 @@ stated scope* — here, synthetic only.
 | RESEARCHING | under investigation | doc + missing proof |
 | EXPERIMENTAL | code exists, behaviour unproven | code + test |
 | IMPLEMENTED | code + tests pass; no measured improvement claim | code + test |
-| VALIDATED | measured vs baseline, frozen protocol, declared scope | code + test + tracked artifact under `evaluation/` or `audit/` + scope + ADR |
+| VALIDATED | measured vs baseline, frozen protocol, declared scope | code + test + a `results*`/`receipt*` JSON under `evaluation/` or `audit/` + scope + ADR |
 | PRODUCTION-ELIGIBLE | operator-authorized for bounded use | refused while `production_eligible_authorized: false` |
 | DEPRECATED | superseded | doc/artifact + ADR |
 | REJECTED | measured or principled no | doc/artifact + ADR |
@@ -42,7 +42,7 @@ NOT VERIFIED → no claim.
 | C08 | D-II | Multi-participant economic network representation (participants, flows, contracts, inventory, liquidity) | PROPOSED | `docs/AEAN_ALIGNMENT_AUDIT_V1.md` | — | no implementation (G03) |
 | C09 | D-III | Declared-graph do()/counterfactual and paired-world comparison | EXPERIMENTAL | `aean/causal.py`, `aean/causal_discover.py`, `ops/simulate.py`, `tests/test_aean.py` | simulator only | graph is hand-declared; no identification on real data |
 | C10 | D-III | Causal effect identification from real observational/experimental data | PROPOSED | `docs/AEAN_ALIGNMENT_AUDIT_V1.md` | — | zero real outcomes (G09); no identification machinery |
-| C11 | D-IV | Software-selection decision workflow (first business) | VALIDATED | `ops/software_selection.py`, `tests/test_software_selection.py`, `evaluation/software_selection_v1/manifest.json`, `evaluation/software_selection_v1/protocol.json`, `docs/33_AEAN_VISION_MISSION_V1.md` · ADR-002 | frozen synthetic caseset software-selection-v1 only | no consenting real customer (Gate-A pending) |
+| C11 | D-IV | Software-selection decision workflow (first business) | VALIDATED | `ops/software_selection.py`, `tests/test_software_selection.py`, `evaluation/software_selection_v1/run-20261112/results.json`, `evaluation/software_selection_v1/manifest.json`, `evaluation/software_selection_v1/protocol.json`, `docs/33_AEAN_VISION_MISSION_V1.md` · ADR-002 | frozen synthetic caseset software-selection-v1 only | no consenting real customer (Gate-A pending) |
 | C12 | D-IV | Venture lifecycle, pain gate and kill/pivot rules | IMPLEMENTED | `ops/entrepreneur.py`, `ops/venture_lifecycle.py`, `tests/test_business_decisions.py`, `tests/test_venture_lifecycle.py` | — | no real venture outcome |
 | C13 | D-IV | Customer discovery records (consent-aware, no invented quotes) | IMPLEMENTED | `ops/onboarding.py`, `tests/test_customer_workflow.py`, `tests/test_onboarding.py` | — | no real interviews logged |
 | C14 | D-V | Ecosystem / value-chain intervention design and evaluation | PROPOSED | `docs/AEAN_ALIGNMENT_AUDIT_V1.md` | — | preregistered eco-supply-v1 not built or run (ADR-006) |

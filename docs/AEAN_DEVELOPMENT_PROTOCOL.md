@@ -41,7 +41,7 @@ cognitive capability.
 |---|---|
 | PROPOSED / RESEARCHING | a doc reference and a stated missing proof |
 | EXPERIMENTAL / IMPLEMENTED | at least one code path and one test path |
-| VALIDATED | code + test + a measured artifact under `evaluation/` or `audit/` + declared scope + ADR id (gitignored `data/` artifacts do not qualify: a fresh clone cannot replay them, G01) |
+| VALIDATED | code + test + a measured `results*`/`receipt*` JSON under `evaluation/` or `audit/` (a protocol or manifest alone does not qualify) + declared scope + ADR id (gitignored `data/` artifacts do not qualify: a fresh clone cannot replay them, G01) |
 | PRODUCTION-ELIGIBLE | all of VALIDATED + an operator authorization receipt; currently refused (`production_eligible_authorized: false`) |
 | DEPRECATED / REJECTED | a doc or artifact reference and an ADR id |
 
