@@ -166,3 +166,9 @@ def test_order_commitment_convex_combination_does_not_inflate():
     r1 = simulate_network(Intervention(order_commitment_ratio=0.875), "baseline_demand", 101)
     # Distributor ending inventory should not balloon by hundreds of excess units
     assert r1["final_states"]["distributor_1"]["inventory"] < r0["final_states"]["distributor_1"]["inventory"] + 150
+
+
+def test_distributor_accounts_for_open_producer_backlog():
+    # Under supplier_outage, distributor should not accumulate unbounded excess stock after recovery
+    r = simulate_network(UNCHANGED_INTERVENTION, "supplier_outage", 201)
+    assert r["final_states"]["distributor_1"]["inventory"] < 300

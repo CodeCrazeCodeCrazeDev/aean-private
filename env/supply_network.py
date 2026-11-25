@@ -501,11 +501,13 @@ def simulate_network(
 
         # Distributor orders from producers
         in_transit_to_dist = sum(u for _, r, is_r, u in shipments if r == "distributor_1" and not is_r)
+        open_prod_backlog = firms["producer_a"].backlog + firms["producer_b"].backlog
+        dist_inv_pos = dist.inventory + in_transit_to_dist + open_prod_backlog
         # Without shared forecast, distributor overreacts slightly to weekly spikes (bullwhip)
         local_signal = 0.65 * week_total_d + 0.35 * dist_demand_ewma
         dist_forecast = s_share * dist_demand_ewma + (1.0 - s_share) * local_signal
         target_dist_inv = safety_w * dist_forecast
-        raw_dist_order = max(0.0, dist_forecast + 0.55 * (target_dist_inv - (dist.inventory + in_transit_to_dist)) + 0.4 * dist.backlog)
+        raw_dist_order = max(0.0, dist_forecast + 0.55 * (target_dist_inv - dist_inv_pos) + 0.4 * dist.backlog)
         # Order commitment smooths order toward stable baseline
         committed_dist_order = c_commit * 150.0 + (1.0 - c_commit) * raw_dist_order
         dist_order = max(0, int(round(committed_dist_order)))
