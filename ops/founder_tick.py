@@ -19,6 +19,10 @@ Card kinds, in priority order:
   begin_outreach     no sends yet, eligible contacts exist — p3
   advance_lifecycle  venture position + next stage gate — p2
                      (emitted only when ctx["lifecycle"] is supplied)
+  self_development   top item of the self-development-v1 agenda —
+                     p1 when the top band is p0, else p2
+                     (emitted only when ctx["self_development"] is
+                     supplied)
 """
 from __future__ import annotations
 
@@ -45,6 +49,9 @@ def tick(ctx: dict) -> dict:
       send_state   - send_guard.cap_status() dict (optional)
       lifecycle    - venture-lifecycle-v1 projection dict (optional);
                      when present emits one advance_lifecycle card
+      self_development - self-development-v1 scan dict (optional);
+                     when present emits one self_development card
+                     for the top agenda item
       selection_followups - ops.selection_closeout.followups_due()
                      output (optional); non-empty emits one
                      followup_due card
@@ -206,6 +213,22 @@ def tick(ctx: dict) -> dict:
             str(lc.get("next_step") or "see lifecycle contract"),
             position=lc.get("position"),
             skipped_stages=lc.get("skipped_stages") or []))
+
+    # --- self-development agenda: the machine's own next-work view ---
+    sd = ctx.get("self_development")
+    agenda = (sd or {}).get("agenda") or []
+    if agenda:
+        top = agenda[0]
+        cards.append(_card(
+            "self_development",
+            1 if top.get("priority") == "p0" else 2,
+            f"Self-development: {top.get('summary', '')[:80]}",
+            str(top.get("what_would_change_it") or "")
+            + (f" — {len(agenda) - 1} more agenda item(s) in the "
+               "self-development scan" if len(agenda) > 1 else ""),
+            agenda_id=top.get("id"),
+            agenda_band=top.get("priority"),
+            agenda_size=len(agenda)))
 
     cards.sort(key=lambda c: (c["priority"], c["kind"]))
     return {"version": VERSION, "today": today, "cards": cards,

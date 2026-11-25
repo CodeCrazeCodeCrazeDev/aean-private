@@ -3,7 +3,9 @@ import datetime
 import json
 
 from aean.memory import VentureWorkspace
+from ops import founder_tick
 from ops.kernel import Operator
+from ops.ledger_read import load
 from ops.self_development import scan, PROTOCOL
 from ops.self_improve import SelfImproveLoop
 
@@ -169,3 +171,37 @@ def test_kernel_db_is_not_mutated(tmp_path):
     out = scan(vdir, kernel_db=kdb)
     assert kdb.read_bytes() == before
     assert out["kernel_db"] == "available"
+
+
+def _tick_ctx(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    return {"ledger": load(str(vdir / "vx.jsonl")), "registry": []}
+
+
+def test_founder_tick_self_development_card(tmp_path):
+    ctx = _tick_ctx(tmp_path)
+    sd = scan(tmp_path / "v")
+    ctx["self_development"] = sd
+    cards = founder_tick.tick(ctx)["cards"]
+    card = [c for c in cards if c["kind"] == "self_development"]
+    assert card and card[0]["agenda_id"] == sd["agenda"][0]["id"]
+    # p0 band would escalate to priority 1; real scan tops out at p1
+    assert card[0]["priority"] == 2
+    assert card[0]["agenda_size"] == len(sd["agenda"])
+    # absent ctx -> no card (backward compatible)
+    ctx.pop("self_development")
+    cards2 = founder_tick.tick(ctx)["cards"]
+    assert not [c for c in cards2 if c["kind"] == "self_development"]
+
+
+def test_founder_tick_self_development_p0_escalates(tmp_path):
+    ctx = _tick_ctx(tmp_path)
+    ctx["self_development"] = {"agenda": [{
+        "id": "improvement-debt", "priority": "p0",
+        "summary": "8 candidates await verdict",
+        "what_would_change_it": "operator decides"}]}
+    cards = founder_tick.tick(ctx)["cards"]
+    card = [c for c in cards if c["kind"] == "self_development"]
+    assert card and card[0]["priority"] == 1

@@ -78,6 +78,11 @@ def build(args) -> dict:
                          if getattr(args, "marketplace", None)
                          and os.path.isdir(args.marketplace) else None))
     ctx["lifecycle"] = lifecycle
+    from ops.self_development import scan as _self_dev
+    ctx["self_development"] = _self_dev(
+        args.ventures_dir,
+        kernel_db=(args.db if args.db and os.path.exists(args.db)
+                   else None))
     recs = tick(ctx)
     from scripts.sleep_cycle import stage_marketplace
     mkt = stage_marketplace(getattr(args, "marketplace",
