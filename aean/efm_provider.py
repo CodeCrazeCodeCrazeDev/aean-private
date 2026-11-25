@@ -156,22 +156,55 @@ def validate_structured_response(
     Returns ``(parsed, accepted_tools, rejected_tools, demoted_count, error)``.
     """
     text = (raw_text or "").strip()
-    fence = _FENCE_RE.search(text)
-    candidate = fence.group(1).strip() if fence else text
-
     data: Any = None
+    parsed_top_level = False
+
+    # 1. Try parsing the raw response directly first so valid JSON containing
+    #    markdown code fences inside string values is never misparsed.
     try:
-        data = json.loads(candidate)
+        data = json.loads(text)
+        parsed_top_level = True
     except json.JSONDecodeError:
-        first_brace = candidate.find("{")
-        first_bracket = candidate.find("[")
-        if first_bracket != -1 and (first_brace == -1 or first_bracket < first_brace):
-            return None, [], [], 0, "top_level_not_object"
-        m = _JSON_BLOCK_RE.search(candidate)
-        if not m:
+        pass
+
+    # 2. If raw text is not standalone JSON, try a fenced markdown block.
+    if not parsed_top_level:
+        fence = _FENCE_RE.search(text)
+        if fence:
+            candidate = fence.group(1).strip()
+            try:
+                data = json.loads(candidate)
+                parsed_top_level = True
+            except json.JSONDecodeError:
+                text = candidate
+
+    # 3. Fallback: extract embedded JSON from surrounding prose using raw_decode.
+    #    Reject only if the first '{' lies inside a top-level JSON array, not
+    #    when prose merely has an earlier bracketed citation like "[1] ...".
+    if not parsed_top_level:
+        decoder = json.JSONDecoder()
+        first_brace = text.find("{")
+        first_bracket = text.find("[")
+        if first_brace == -1:
+            if first_bracket != -1:
+                try:
+                    arr, _ = decoder.raw_decode(text, first_bracket)
+                    if isinstance(arr, list):
+                        return None, [], [], 0, "top_level_not_object"
+                except json.JSONDecodeError:
+                    pass
             return None, [], [], 0, "no_json_object_found"
+
+        if first_bracket != -1 and first_bracket < first_brace:
+            try:
+                arr, end_idx = decoder.raw_decode(text, first_bracket)
+                if isinstance(arr, list) and end_idx > first_brace:
+                    return None, [], [], 0, "top_level_not_object"
+            except json.JSONDecodeError:
+                pass
+
         try:
-            data = json.loads(m.group(0))
+            data, _ = decoder.raw_decode(text, first_brace)
         except json.JSONDecodeError as exc:
             return None, [], [], 0, f"json_decode_error: {exc.msg}"
 

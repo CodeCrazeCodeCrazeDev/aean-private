@@ -152,3 +152,29 @@ def test_openai_compatible_provider_against_local_stub_server():
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_fenced_example_inside_valid_json_claim_parses_cleanly():
+    raw = json.dumps(
+        {
+            "action": "approve",
+            "claims": [
+                {
+                    "text": "Example output:\n```json\n[1, 2, 3]\n```",
+                    "epistemic_type": "model_prediction",
+                }
+            ],
+        }
+    )
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert err == ""
+    assert parsed is not None
+    assert parsed["action"] == "approve"
+
+
+def test_bracketed_citation_preamble_before_json_object_parses_cleanly():
+    raw = '[1] Based on supplier quote: {"action": "approve", "claims": []}'
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert err == ""
+    assert parsed is not None
+    assert parsed["action"] == "approve"
