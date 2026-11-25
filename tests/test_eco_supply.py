@@ -179,3 +179,17 @@ def test_customer_backlog_expires_after_max_backlog_weeks():
     r = simulate_network(UNCHANGED_INTERVENTION, "demand_shock", 204)
     end_bl = r["final_states"]["distributor_1"]["backlog"]
     assert r["total_fulfilled"] + r["total_lost"] + end_bl == r["total_demand"]
+
+
+def test_intervention_space_matches_five_preregistered_levers():
+    from env.supply_network import INTERVENTION_BOUNDS
+    from eval.eco_supply import PARAM_NAMES
+    expected = (
+        "shared_demand_forecast",
+        "order_commitment_ratio",
+        "payment_terms_weeks",
+        "distributor_inventory_pooling",
+        "supplier_capacity_reservation",
+    )
+    assert PARAM_NAMES == expected
+    assert tuple(INTERVENTION_BOUNDS.keys()) == expected

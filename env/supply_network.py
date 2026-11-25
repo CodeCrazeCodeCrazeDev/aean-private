@@ -48,8 +48,8 @@ INTERVENTION_BOUNDS: dict[str, tuple[float, float]] = {
     "payment_terms_weeks": (0.0, 4.0),  # integer weeks 0..4
     "distributor_inventory_pooling": (0.0, 1.0),
     "supplier_capacity_reservation": (0.0, 0.5),
-    "safety_stock_weeks": (0.5, 3.0),
 }
+DEFAULT_SAFETY_STOCK_WEEKS = 0.7
 
 
 def qmoney(val: Decimal | float | int | str) -> Decimal:
@@ -68,7 +68,6 @@ class Intervention:
     payment_terms_weeks: int = 3
     distributor_inventory_pooling: float = 0.0
     supplier_capacity_reservation: float = 0.0
-    safety_stock_weeks: float = 0.7
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -77,7 +76,6 @@ class Intervention:
             "payment_terms_weeks": int(self.payment_terms_weeks),
             "distributor_inventory_pooling": round(float(self.distributor_inventory_pooling), 6),
             "supplier_capacity_reservation": round(float(self.supplier_capacity_reservation), 6),
-            "safety_stock_weeks": round(float(self.safety_stock_weeks), 6),
         }
 
     def constraint_violations(self) -> list[str]:
@@ -104,7 +102,6 @@ class Intervention:
             payment_terms_weeks=int(round(_c("payment_terms_weeks", self.payment_terms_weeks))),
             distributor_inventory_pooling=_c("distributor_inventory_pooling", self.distributor_inventory_pooling),
             supplier_capacity_reservation=_c("supplier_capacity_reservation", self.supplier_capacity_reservation),
-            safety_stock_weeks=_c("safety_stock_weeks", self.safety_stock_weeks),
         )
 
 
@@ -367,7 +364,7 @@ def simulate_network(
     pay_terms = int(iv.payment_terms_weeks)
     pool_frac = float(iv.distributor_inventory_pooling)
     cap_res = float(iv.supplier_capacity_reservation)
-    safety_w = float(iv.safety_stock_weeks)
+    safety_w = DEFAULT_SAFETY_STOCK_WEEKS
 
     # Distributor segment silos (used when pool_frac < 1.0)
     dist = firms["distributor_1"]

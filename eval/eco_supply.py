@@ -62,7 +62,6 @@ PARAM_NAMES = (
     "payment_terms_weeks",
     "distributor_inventory_pooling",
     "supplier_capacity_reservation",
-    "safety_stock_weeks",
 )
 
 
@@ -201,7 +200,6 @@ def _vec_to_intervention(v: list[float]) -> Intervention:
         payment_terms_weeks=int(round(v[2])),
         distributor_inventory_pooling=v[3],
         supplier_capacity_reservation=v[4],
-        safety_stock_weeks=v[5],
     ).clamp()
 
 
@@ -212,7 +210,6 @@ def _intervention_to_vec(iv: Intervention) -> list[float]:
         float(iv.payment_terms_weeks),
         float(iv.distributor_inventory_pooling),
         float(iv.supplier_capacity_reservation),
-        float(iv.safety_stock_weeks),
     ]
 
 
@@ -250,7 +247,6 @@ def run_deterministic_baseline(
         payment_terms_weeks=2,
         distributor_inventory_pooling=0.60,
         supplier_capacity_reservation=0.10,
-        safety_stock_weeks=1.15,
     )
     elapsed = time.perf_counter() - t0
     return iv, elapsed, sim.calls
@@ -276,10 +272,10 @@ def run_conventional_optimization(
 
     starts = [
         _intervention_to_vec(UNCHANGED_INTERVENTION),
-        [0.5, 0.2, 2.0, 0.7, 0.1, 1.1],
-        [0.9, 0.0, 3.0, 1.0, 0.0, 1.4],
+        [0.5, 0.2, 2.0, 0.7, 0.1],
+        [0.9, 0.0, 3.0, 1.0, 0.0],
     ]
-    step_sizes = [0.25, 0.25, 1.0, 0.25, 0.15, 0.35]
+    step_sizes = [0.25, 0.25, 1.0, 0.25, 0.15]
 
     best_vec = list(starts[0])
     best_score = -1e9
