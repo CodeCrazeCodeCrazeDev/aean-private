@@ -158,11 +158,20 @@ def _looks_like_json_object_start(text: str, pos: int) -> bool:
     return idx < len(text) and text[idx] in {'"', '}'}
 
 
+_UNQUOTED_JSON_OBJECT_START_RE = re.compile(r"\{\s*[A-Za-z_][A-Za-z0-9_]*\s*:")
+
+
+def _looks_like_unquoted_json_object_start(text: str, pos: int) -> bool:
+    return bool(_UNQUOTED_JSON_OBJECT_START_RE.match(text, pos))
+
+
 def _json_object_at(text: str, pos: int, decoder: json.JSONDecoder) -> bool:
     try:
         value, _ = decoder.raw_decode(text, pos)
     except json.JSONDecodeError:
-        return _looks_like_json_object_start(text, pos)
+        return _looks_like_json_object_start(text, pos) or _looks_like_unquoted_json_object_start(
+            text, pos
+        )
     return isinstance(value, dict)
 
 

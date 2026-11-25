@@ -307,3 +307,15 @@ def test_brace_led_link_label_before_fenced_decision_parses_cleanly():
     assert err == ""
     assert parsed is not None
     assert parsed["action"] == "approve"
+
+
+def test_unquoted_object_key_in_malformed_array_rejected():
+    fenced = '```json\n{"action": "approve", "claims": []}\n```'
+    for raw in (
+        '[{action: "approve", "claims": []}]',
+        '[{action: "approve"}, {"action": "approve", "claims": []}]',
+        '[{action: "approve"}]\n' + fenced,
+    ):
+        parsed, _, _, _, err = validate_structured_response(raw)
+        assert parsed is None
+        assert err == "top_level_not_object"
