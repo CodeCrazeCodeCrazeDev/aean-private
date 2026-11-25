@@ -322,6 +322,14 @@ class OptionalStrongAIAdapter:
                 else:
                     body = json.loads(resp.read().decode("utf-8"))
                     text = body["choices"][0]["message"]["content"]
+            if not isinstance(text, str) or not text.strip():
+                res = _result(
+                    False,
+                    self.name,
+                    note="strong_ai returned empty response (no advice)",
+                )
+                res.update(meta)
+                return res
             res = _result(True, self.name, response=text, note=f"escalated: {reason}")
             res.update(meta)
             return res

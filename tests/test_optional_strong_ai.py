@@ -148,3 +148,31 @@ def test_optional_strong_ai_refuses_plaintext_http_endpoint(monkeypatch):
     res = adapter("Stuck", "uncertainty")
     assert res["handled"] is False
     assert "https://" in res["note"]
+
+
+def test_optional_strong_ai_rejects_empty_or_null_advice(monkeypatch):
+    monkeypatch.setenv("AEAN_STRONG_AI_ENABLED", "1")
+    monkeypatch.setenv("NVIDIA_API_KEY", "test-fake-key-123")
+    import aean.escalation as esc_mod
+
+    # Null content in JSON response
+    monkeypatch.setattr(
+        esc_mod.urllib.request,
+        "urlopen",
+        lambda req, timeout=60.0: _FakeResponse(
+            [json.dumps({"choices": [{"message": {"content": None}}]}).encode("utf-8")]
+        ),
+    )
+    r1 = OptionalStrongAIAdapter(stream=False)("Stuck", "uncertainty")
+    assert r1["handled"] is False
+    assert r1["response"] is None
+
+    # Empty SSE stream (reasoning only, no content)
+    monkeypatch.setattr(
+        esc_mod.urllib.request,
+        "urlopen",
+        lambda req, timeout=60.0: _FakeResponse([b'data: {"choices": [{"delta": {}}]}\n', b"data: [DONE]\n"]),
+    )
+    r2 = OptionalStrongAIAdapter(stream=True)("Stuck", "uncertainty")
+    assert r2["handled"] is False
+    assert r2["response"] is None
