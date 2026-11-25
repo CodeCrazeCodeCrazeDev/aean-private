@@ -252,17 +252,21 @@
       "id": "C08",
       "domain": "D-II",
       "name": "Multi-participant economic network representation (participants, flows, contracts, inventory, liquidity)",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
+      "maturity": "IMPLEMENTED",
+      "code": [
+        "env/supply_network.py"
+      ],
+      "tests": [
+        "tests/test_eco_supply.py"
+      ],
       "artifacts": [],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-008",
+      "scope": "synthetic 5-firm 26-week network (eco-supply-v1)",
       "real_world_evidence": "none",
-      "missing": "no implementation (G03)"
+      "missing": "real-world calibration and empirical supply-network data"
     },
     {
       "id": "C09",
@@ -367,17 +371,25 @@
       "id": "C14",
       "domain": "D-V",
       "name": "Ecosystem / value-chain intervention design and evaluation",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
-      "artifacts": [],
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "env/supply_network.py",
+        "eval/eco_supply.py",
+        "scripts/eco_supply_experiment.py"
+      ],
+      "tests": [
+        "tests/test_eco_supply.py"
+      ],
+      "artifacts": [
+        "evaluation/eco_supply_v1/results.json"
+      ],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-008",
+      "scope": "synthetic eco-supply-v1 (optimizer accepted, AI surrogate failed held-out)",
       "real_world_evidence": "none",
-      "missing": "preregistered eco-supply-v1 not built or run (ADR-006)"
+      "missing": "AI-assisted generalization and real-world ecosystem validation"
     },
     {
       "id": "C15",
@@ -508,17 +520,23 @@
       "id": "C22",
       "domain": "D-VIII",
       "name": "Constraint-respecting optimization / resource coordination",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
-      "artifacts": [],
+      "maturity": "VALIDATED",
+      "code": [
+        "eval/eco_supply.py"
+      ],
+      "tests": [
+        "tests/test_eco_supply.py"
+      ],
+      "artifacts": [
+        "evaluation/eco_supply_v1/results.json"
+      ],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-008",
+      "scope": "synthetic eco-supply-v1 held-out families only (real_world_evidence: none)",
       "real_world_evidence": "none",
-      "missing": "no LP/MILP or constrained search; numpy/torch only; stdlib optimizer needed for eco-supply-v1 arm (G04)"
+      "missing": "real-world operational validation and larger-scale constrained solvers"
     },
     {
       "id": "C23",
@@ -788,6 +806,22 @@
       "rejected": "Direct import couples deployment and risk domains.",
       "risks": "None now.",
       "reversal_criteria": "A justified Domain VII experiment needs market data, approved by the operator."
+    },
+    {
+      "id": "ADR-008",
+      "title": "eco-supply-v1 selects conventional optimization; AI surrogate did not generalize",
+      "problem": "Evaluate bounded supply-network interventions across deterministic, conventional optimization, and AI-assisted arms under identical conditions.",
+      "alternatives": [
+        "deterministic_baseline",
+        "conventional_optimization",
+        "ai_assisted_design",
+        "stop_domain_v"
+      ],
+      "selected": "Keep conventional_optimization (simplest sufficient accepted arm); promote C08->IMPLEMENTED, C14->EXPERIMENTAL, C22->VALIDATED (synthetic scope).",
+      "evidence": "[MEASURED] evaluation/eco_supply_v1/results.json: conventional_optimization +13.6% held-out unmet-demand reduction (CI95 [+3.4%, +23.8%], Holm p=0.027, 0 new insolvencies, +8.7% median profit delta); deterministic (-0.4%) and AI (+2.8%) not accepted.",
+      "rejected": "Promoting ai_assisted_design or post-hoc tuning after viewing held-out results.",
+      "risks": "Simulated-only evidence (provenance: simulated); does not prove real-world supply-chain effectiveness.",
+      "reversal_criteria": "Future preregistered AI designer beats optimizer by >=0.05 abs on held-out or matches at <=50% compute/calls, or real-world data invalidates simulator."
     }
   ],
   "gaps": [
@@ -938,8 +972,21 @@
   ],
   "reference_experiment": {
     "id": "eco-supply-v1",
-    "status": "preregistered_not_run",
-    "results": null,
+    "status": "run",
+    "results": {
+      "artifact": "evaluation/eco_supply_v1/results.json",
+      "provenance": "simulated",
+      "verdict": "keep_conventional_optimizer",
+      "selected_arm": "conventional_optimization",
+      "heldout_relative_unmet_demand_reduction": {
+        "deterministic_baseline": -0.00424,
+        "conventional_optimization": 0.135673,
+        "ai_assisted_design": 0.028478
+      },
+      "accepted_arms": [
+        "conventional_optimization"
+      ]
+    },
     "simulation_counts_as_real_outcome": false,
     "question": "Can a bounded intervention on a small simulated supply network reduce unmet demand and coordination cost versus the unchanged network, without insolvency or unacceptable participant loss, and does AI-assisted design beat a deterministic rule and a conventional optimizer under identical conditions?",
     "network": {
