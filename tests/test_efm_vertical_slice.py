@@ -50,6 +50,12 @@ def test_verified_tools_exact_decimal_and_participant_harm():
     assert ue["breakeven_units"] == 50
     assert ue["profitable"] is True
 
+    # Fractional breakeven (1001 / 20 = 50.05) must round UP so breakeven does not lose money
+    ue_ceil = VerifiedEconomicTools.compute_unit_economics(
+        unit_price="45.00", unit_cost="25.00", fixed_costs="1001.00", monthly_units=51
+    )
+    assert ue_ceil["breakeven_units"] == 51
+
     lc = VerifiedEconomicTools.check_liquidity_and_capacity(
         cash_available="5000.00",
         order_cost="4200.00",

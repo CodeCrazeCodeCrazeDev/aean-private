@@ -19,7 +19,7 @@ import json
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
 from typing import Any, Mapping, Sequence
 
 from aean.efm_provider import ModelProvider, ModelRequest, ModelResponse
@@ -412,7 +412,7 @@ class VerifiedEconomicTools:
             _q2((contrib / price) * Decimal("100")) if price > 0 else Decimal("0.00")
         )
         breakeven_units = (
-            int((fixed / contrib).to_integral_value(rounding=ROUND_HALF_UP))
+            int((fixed / contrib).to_integral_value(rounding=ROUND_CEILING))
             if contrib > 0
             else None
         )
