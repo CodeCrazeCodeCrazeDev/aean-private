@@ -139,3 +139,12 @@ def test_optional_strong_ai_streaming_sse_and_key_redaction(monkeypatch):
     assert err_res["handled"] is False
     assert "secret-nvapi-xyz" not in err_res["note"]
     assert "[REDACTED]" in err_res["note"]
+
+
+def test_optional_strong_ai_refuses_plaintext_http_endpoint(monkeypatch):
+    monkeypatch.setenv("AEAN_STRONG_AI_ENABLED", "1")
+    monkeypatch.setenv("NVIDIA_API_KEY", "secret-nvapi-xyz")
+    adapter = OptionalStrongAIAdapter(invoke_url="http://example.com/v1/chat/completions")
+    res = adapter("Stuck", "uncertainty")
+    assert res["handled"] is False
+    assert "https://" in res["note"]

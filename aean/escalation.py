@@ -16,6 +16,7 @@ conversation.
 
 import json
 import os
+import urllib.parse
 import urllib.request
 
 
@@ -285,6 +286,16 @@ class OptionalStrongAIAdapter:
                 False,
                 self.name,
                 note="missing API key (set AEAN_STRONG_AI_API_KEY or NVIDIA_API_KEY)",
+            )
+            res.update(meta)
+            return res
+
+        parsed = urllib.parse.urlparse(self.invoke_url)
+        if parsed.scheme.lower() != "https" or not parsed.netloc:
+            res = _result(
+                False,
+                self.name,
+                note="strong_ai endpoint must use https://",
             )
             res.update(meta)
             return res
