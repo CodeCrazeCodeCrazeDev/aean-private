@@ -30,6 +30,7 @@ modeling + modular experts + controlled learning + independent governance.**
 | Economic simulation | `env/economy.py`, `env/population.py`, `aean/sandbox.py`, `aean/worldsim.py` | Experimental (single-firm synthetic) |
 | Independent policy & governance | `ops/efm_vertical_slice.py` (`PolicyAuthorizationGate`) + `ops/kernel.py`, `ops/approvals.py`, `ops/authorization.py`, `ops/controls.py`, `ops/settlement.py` | Implemented; `execution_authorized: false`, `payment_executed: false` structural |
 | Evaluation & controlled learning | `scripts/efm_econ_bench.py`, `eval/track.py`, `eval/rhi.py`, `ops/self_improve.py` | Implemented; real-world evidence `none` |
+| Bounded iterative reasoning controller | `ops/efm_reasoning_controller.py` (`run_iterative_economic_decision`) | Implemented & tested (`tests/test_efm_reasoning_controller.py`); software orchestration only, not a neural Loop Transformer |
 
 ## 3. Exact System Interfaces
 
@@ -77,3 +78,25 @@ modeling + modular experts + controlled learning + independent governance.**
 4. **External execution** — structurally disabled (`executed: False`)
 5. **Outcome / audit recording** — appends to `state_transitions` without
    mutating `observed` facts.
+
+### 3.5 Bounded Iterative Reasoning Controller (`ops/efm_reasoning_controller.py`)
+
+`run_iterative_economic_decision(store, provider, scenario, ...)` wraps the
+same provider/store/tools/gate in an explicit software-level loop:
+
+`INITIAL_ANALYSIS -> HYPOTHESIS_GENERATION -> EVIDENCE_COLLECTION ->
+ECONOMIC_SIMULATION -> CRITICAL_EVALUATION -> REVISION ->
+INDEPENDENT_VERIFICATION -> FINAL_DECISION` or
+`ABSTENTION_OR_ESCALATION`.
+
+- Reasoning modes are orchestration budgets, not neural features: `FAST`
+  (1 iteration), `STANDARD` (2), `DEEP` (4), `RESEARCH` (6), each with token,
+  time, and cumulative tool-call limits.
+- Revision happens only for repairable outcomes (malformed provider output,
+  arithmetic mismatch, missing/unsupported action) with an explicit
+  `continuation_reason`; verified economic rejections, abstentions, provider
+  unavailability, repeated output, no progress, and budget exhaustion
+  terminate fail-closed.
+- Every iteration and the final decision are appended to the SQLite
+  `state_transitions` audit chain as `model_prediction`; execution and
+  payment remain structurally disabled.
