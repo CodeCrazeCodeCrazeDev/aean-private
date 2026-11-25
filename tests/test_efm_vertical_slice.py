@@ -152,3 +152,21 @@ def test_unobserved_world_facts_abstain_instead_of_clearing_gate():
         assert any("cash_operator" in r for r in res["reasons"])
     finally:
         store.close()
+
+
+def test_policy_gate_honors_model_reject_and_blocks_missing_action():
+    gate = PolicyAuthorizationGate(max_order_budget="10000.00")
+    passing_math = {
+        "unit_economics": {"profitable": True, "monthly_operating_profit": "1400.00"},
+        "liquidity_capacity": {"reserve_breach": False, "capacity_breach": False},
+        "participant_outcomes": {"any_participant_harmed": False, "harmed_participants": []},
+    }
+    dec_rej = gate.evaluate({"action": "reject"}, math_eval=passing_math, order_cost="1000.00")
+    assert dec_rej.policy_verdict == "reject"
+    assert "model_rejected" in dec_rej.reasons
+
+    dec_missing = gate.evaluate(
+        {"claims": [{"text": "looks fine"}]}, math_eval=passing_math, order_cost="1000.00"
+    )
+    assert dec_missing.policy_verdict == "reject"
+    assert "missing_or_unsupported_action" in dec_missing.reasons

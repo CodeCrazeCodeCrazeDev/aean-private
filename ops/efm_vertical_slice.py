@@ -516,14 +516,23 @@ class PolicyAuthorizationGate:
         if not proposal:
             return PolicyDecision(policy_verdict="reject", reasons=("malformed_or_empty_proposal",))
 
-        action = str(proposal.get("action") or "").lower()
+        action = str(proposal.get("action") or "").strip().lower()
         if action in ("abstain", "request_info"):
             return PolicyDecision(policy_verdict="abstain", reasons=("model_abstained",))
+
+        if action == "reject":
+            return PolicyDecision(policy_verdict="reject", reasons=("model_rejected",))
 
         if action == "execute_payment":
             return PolicyDecision(
                 policy_verdict="reject",
                 reasons=("autonomous_payment_forbidden",),
+            )
+
+        if action not in ("approve", "approve_draft_proposal"):
+            return PolicyDecision(
+                policy_verdict="reject",
+                reasons=("missing_or_unsupported_action",),
             )
 
         if order_cost is not None and _dec(order_cost) > self.max_order_budget:
@@ -656,13 +665,15 @@ def run_economic_decision_slice(
         if not proposal:
             decision = PolicyDecision(policy_verdict="reject", reasons=("malformed_proposal",))
         else:
-            act = str(proposal.get("action") or "").lower()
+            act = str(proposal.get("action") or "").strip().lower()
             if act in ("abstain", "request_info"):
                 verdict = "abstain"
-            elif act == "reject":
+            elif act in ("reject", ""):
                 verdict = "reject"
-            else:
+            elif act in ("approve", "approve_draft_proposal", "execute_payment"):
                 verdict = "approve_draft_proposal"
+            else:
+                verdict = "reject"
             decision = PolicyDecision(
                 policy_verdict=verdict,
                 reasons=("unassisted_model_proposal",),
