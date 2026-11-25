@@ -122,3 +122,13 @@ def test_shared_network_levers_are_reported_under_tier_coalition_not_single_firm
         assert ud["by_participant"][pid]["reverted_levers"] == []
     assert "network_forecast_sharing" in ud["tier_coalition_rollbacks"]
     assert ud["tier_coalition_rollbacks"]["network_forecast_sharing"]["scope"] == "tier_coalition"
+
+
+def test_payment_terms_and_order_commitment_are_network_rollbacks_with_all_affected_firms():
+    from eval.eco_incentive import EXCLUSIVE_FIRM_LEVERS, SHARED_TIER_LEVERS
+
+    assert EXCLUSIVE_FIRM_LEVERS["distributor_1"] == ("distributor_inventory_pooling",)
+    assert "network_payment_terms" in SHARED_TIER_LEVERS
+    assert set(SHARED_TIER_LEVERS["network_payment_terms"]["members"]) == set(PARTICIPANT_IDS)
+    assert set(SHARED_TIER_LEVERS["network_forecast_sharing"]["members"]) == set(PARTICIPANT_IDS)
+    assert "distributor_1" in SHARED_TIER_LEVERS["order_commitment_contract"]["members"]

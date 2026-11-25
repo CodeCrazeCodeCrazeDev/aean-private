@@ -51,27 +51,28 @@ EXCLUSIVE_FIRM_LEVERS: dict[str, tuple[str, ...]] = {
     "supplier_b": (),
     "producer_a": (),
     "producer_b": (),
-    "distributor_1": (
-        "distributor_inventory_pooling",
-        "payment_terms_weeks",
-    ),
+    "distributor_1": ("distributor_inventory_pooling",),
 }
 
 # Shared tier/network levers that affect multiple firms simultaneously in
-# env/supply_network.py; reverting them is a tier/coalition rollback, not a
-# single-firm unilateral defection.
+# env/supply_network.py; reverting them is a tier/coalition rollback covering
+# every directly affected firm, not a single-firm unilateral defection.
 SHARED_TIER_LEVERS: dict[str, dict[str, Any]] = {
-    "suppliers_tier": {
-        "members": ("supplier_a", "supplier_b"),
+    "capacity_reservation_contract": {
+        "members": PARTICIPANT_IDS,
         "levers": ("supplier_capacity_reservation",),
     },
-    "producers_tier": {
-        "members": ("producer_a", "producer_b"),
+    "order_commitment_contract": {
+        "members": ("producer_a", "producer_b", "distributor_1"),
         "levers": ("order_commitment_ratio",),
     },
     "network_forecast_sharing": {
-        "members": ("producer_a", "producer_b", "distributor_1"),
+        "members": PARTICIPANT_IDS,
         "levers": ("shared_demand_forecast",),
+    },
+    "network_payment_terms": {
+        "members": PARTICIPANT_IDS,
+        "levers": ("payment_terms_weeks",),
     },
 }
 
