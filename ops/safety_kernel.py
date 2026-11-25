@@ -84,8 +84,9 @@ def _hash(obj):
 
 
 class EconomicSafetyKernel:
-    def __init__(self, op, venture_id: int):
-        self.op, self.vid = op, venture_id
+    def __init__(self, op, venture_id: int, *,
+                 principal_id: str | None = None):
+        self.op, self.vid, self.pid = op, venture_id, principal_id
         op.db.executescript(SCHEMA)
         cols = {r[1] for r in op.db.execute("PRAGMA table_info(esk_requests)")}
         if "consumed_by" not in cols:
@@ -95,6 +96,8 @@ class EconomicSafetyKernel:
 
     # ---------- operator-only configuration ----------
     def set_policy(self, policy: dict, *, by: str = "operator") -> int:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "financial:configure", 3)
         if by != "operator":
             raise PermissionError("only the operator sets economic policy")
         if set(policy) != set(POLICY_KEYS):
@@ -129,6 +132,8 @@ class EconomicSafetyKernel:
 
     def record_cash(self, amount_minor: int, *, source: str,
                     by: str = "operator") -> None:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "financial:configure", 3)
         if by != "operator":
             raise PermissionError("only the operator records cash position")
         _minor(amount_minor, "cash")
@@ -154,6 +159,10 @@ class EconomicSafetyKernel:
 
     # ---------- evaluation ----------
     def evaluate(self, request: dict) -> dict:
+        self.op.require_tenant_read(self.vid, self.pid, "financial")
+        return self._evaluate(request)
+
+    def _evaluate(self, request: dict) -> dict:
         """Pure check against current policy and ledger; writes nothing."""
         v: list[str] = []
         policy, pid = self._policy()
@@ -297,6 +306,8 @@ class EconomicSafetyKernel:
         (recorded, then raised). Same request replayed -> same decision.
         Evaluation and insert share one write lock, so concurrent requests
         cannot both pass against the same headroom."""
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "financial:write", 1)
         self.op.db.execute("BEGIN IMMEDIATE")
         try:
             return self._reserve_locked(request)
@@ -311,7 +322,7 @@ class EconomicSafetyKernel:
                 raise SafetyViolation(json.loads(prior["violations"]))
             return {"request_id": prior["request_id"],
                     "status": prior["status"], "replayed": True}
-        d = self.evaluate(request)
+        d = self._evaluate(request)
         if prior is not None:
             self.op._log_only("esk_integrity_violation", "venture", self.vid,
                               request.get("principal"),
@@ -343,6 +354,8 @@ class EconomicSafetyKernel:
 
     def settle(self, request_id: str, actual_minor: int, *,
                by: str = "operator") -> dict:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "financial:write", 1)
         if by != "operator":
             raise PermissionError("only the operator settles a reservation")
         _minor(actual_minor, "actual")
@@ -363,6 +376,8 @@ class EconomicSafetyKernel:
         return {"request_id": request_id, "status": "settled"}
 
     def release(self, request_id: str, *, by: str = "operator") -> None:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "financial:configure", 3)
         if by != "operator":
             raise PermissionError("only the operator releases a reservation")
         r = self._prior(request_id)

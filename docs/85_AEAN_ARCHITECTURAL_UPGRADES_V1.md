@@ -26,6 +26,14 @@ and the customer-facing autonomy ceiling stays L1.
 | 06 | Outcome-Based Software Commerce | `ops/software_commerce.py` | `package_registry`, `quotes`, `work_orders`, `outcome_orders`, `entitlements`, `settlement` | listed → approved → provisioned → integrated → managed → outcome_measured in order; engagement-scoped operator receipt re-checked at every stage (revocation halts); metric/baseline fixed at listing; outcome needs a verified observed report; alias-only customers; hash-chained append-only events; settlement never executed |
 | 07 | Evidence-Gated Learning | `ops/evidence_gated_learning.py` | `self_improve` | promotion additionally needs a reproduction (same code/data/seeds within tolerance) and an independent confirmation (different registered agent, disjoint seeds, meets locked contract); post-promotion guard breach rolls back automatically |
 
+**Tenant isolation.** Slices 01, 04, 05 and 06 take an optional
+`principal_id` and call `Operator.require_tenant_read` /
+`require_tenant_access` on every public read and write; they are
+registered in `ops/tenant_surface.py`. Without an initialized tenant
+layer the legacy single-operator behaviour is unchanged `[REPO]`.
+Slices 02 and 03 hold no venture state; slice 07 is venture-agnostic
+and stays operator-only.
+
 ## Deferred: A2A and AP2
 
 Agent interoperability ([A2A](https://a2a-protocol.org/)) and agent payment

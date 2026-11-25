@@ -55,8 +55,9 @@ def _link(prev, eid, stage, artifact_id, detail, at):
 
 
 class SoftwareCommerce:
-    def __init__(self, op, venture_id: int):
-        self.op, self.vid = op, venture_id
+    def __init__(self, op, venture_id: int, *,
+                 principal_id: str | None = None):
+        self.op, self.vid, self.pid = op, venture_id, principal_id
         op.db.executescript(SCHEMA)
         op.db.commit()
         self.auth = AuthorizationLedger(op)
@@ -77,6 +78,10 @@ class SoftwareCommerce:
         return r
 
     def stage(self, eid: int) -> str:
+        self.op.require_tenant_read(self.vid, self.pid, "order")
+        return self._stage(eid)
+
+    def _stage(self, eid: int) -> str:
         r = self.op.db.execute("SELECT stage FROM sc_events WHERE "
                                "engagement_id=? ORDER BY id DESC LIMIT 1",
                                (eid,)).fetchone()
@@ -108,6 +113,8 @@ class SoftwareCommerce:
     def list_software(self, customer_alias: str, software: str, *,
                       outcome_metric: str, baseline: float,
                       artifact_id: int, higher_is_better: bool = True) -> int:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "order:write", 1)
         if not isinstance(customer_alias, str) or not customer_alias or \
                 "@" in customer_alias:
             raise ValueError("customer must be a non-identifying alias")
@@ -141,10 +148,12 @@ class SoftwareCommerce:
 
     def approve(self, eid: int, *, authorization_id: int, artifact_id: int,
                 by: str = "operator") -> None:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "order:write", 1)
         if by != "operator":
             raise PermissionError("only the operator approves provisioning")
         self._eng(eid)
-        if self.stage(eid) != "listed":
+        if self._stage(eid) != "listed":
             raise PermissionError("approval follows listing")
         self._artifact(artifact_id)
         self.op.db.execute("UPDATE sc_engagements SET authorization_id=? "
@@ -161,10 +170,12 @@ class SoftwareCommerce:
 
     def advance(self, eid: int, stage: str, *, artifact_id: int,
                 detail: dict | None = None) -> None:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "order:write", 1)
         if stage not in ("provisioned", "integrated", "managed"):
             raise ValueError("advance covers provisioned/integrated/managed")
         eng = self._eng(eid)
-        cur = self.stage(eid)
+        cur = self._stage(eid)
         expected = STAGES[STAGES.index(stage) - 1]
         if not (cur == expected or (stage == "managed" and cur == "managed")):
             raise PermissionError(f"cannot move {cur} -> {stage}")
@@ -176,8 +187,10 @@ class SoftwareCommerce:
 
     def record_outcome(self, eid: int, *, report_id: int,
                        value: float) -> dict:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "order:write", 1)
         eng = self._eng(eid)
-        if self.stage(eid) != "managed":
+        if self._stage(eid) != "managed":
             raise PermissionError("outcomes are measured on a managed "
                                   "engagement")
         self._require_auth(eng)
@@ -201,6 +214,7 @@ class SoftwareCommerce:
         return out
 
     def verify_chain(self, eid: int) -> dict:
+        self.op.require_tenant_read(self.vid, self.pid, "order")
         prev = GENESIS
         for r in self.op.db.execute("SELECT * FROM sc_events WHERE "
                                     "engagement_id=? ORDER BY id", (eid,)):
@@ -212,12 +226,13 @@ class SoftwareCommerce:
         return {"ok": True}
 
     def projection(self, eid: int) -> dict:
+        self.op.require_tenant_read(self.vid, self.pid, "order")
         eng = self._eng(eid)
         events = [dict(r) for r in self.op.db.execute(
             "SELECT stage,artifact_id,detail_json,at FROM sc_events WHERE "
             "engagement_id=? ORDER BY id", (eid,))]
         return {"protocol": PROTOCOL, "engagement_id": eid,
                 "customer_alias": eng["customer_alias"],
-                "software": eng["software"], "stage": self.stage(eid),
+                "software": eng["software"], "stage": self._stage(eid),
                 "events": events, "chain": self.verify_chain(eid),
                 "settlement_executed": False}

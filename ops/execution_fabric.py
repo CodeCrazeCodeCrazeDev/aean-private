@@ -41,14 +41,17 @@ CREATE TABLE IF NOT EXISTS fabric_steps(
 
 
 class ExecutionFabric:
-    def __init__(self, op, venture_id: int):
-        self.op, self.vid = op, venture_id
+    def __init__(self, op, venture_id: int, *,
+                 principal_id: str | None = None):
+        self.op, self.vid, self.pid = op, venture_id, principal_id
         op.db.executescript(SCHEMA)
         op.db.commit()
         self.auth = AuthorizationLedger(op)
 
     def define(self, name: str, steps: list[dict], *,
                by: str = "operator") -> int:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "workflow:write", 1)
         if by != "operator":
             raise PermissionError("only the operator defines workflows")
         if not isinstance(name, str) or not name.strip() or not steps:
@@ -106,6 +109,8 @@ class ExecutionFabric:
 
     def run_step(self, wf: int, step_id: str, agent_id: str, fn, *,
                  authorization_id: int | None = None) -> dict:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "workflow:write", 1)
         s = self._step(wf, step_id)
         if s["status"] == "done":
             return {**json.loads(s["result_json"]), "replayed": True}
@@ -173,6 +178,7 @@ class ExecutionFabric:
             self._set(wf, r["step_id"], "cancelled")
 
     def status(self, wf: int) -> dict:
+        self.op.require_tenant_read(self.vid, self.pid, "workflow")
         rows = self.op.db.execute(
             "SELECT s.*, t.status task_status FROM fabric_steps s JOIN "
             "tasks t ON t.id=s.task_id JOIN fabric_workflows w ON "

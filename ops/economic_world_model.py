@@ -73,8 +73,9 @@ def _time(value, name):
 
 
 class EconomicWorldModel:
-    def __init__(self, op, venture_id: int):
-        self.op, self.vid = op, venture_id
+    def __init__(self, op, venture_id: int, *,
+                 principal_id: str | None = None):
+        self.op, self.vid, self.pid = op, venture_id, principal_id
         op.db.executescript(SCHEMA)
         op.db.commit()
         if op.db.execute("SELECT 1 FROM ventures WHERE id=?",
@@ -83,6 +84,8 @@ class EconomicWorldModel:
 
     # ---------- writes ----------
     def add_entity(self, entity_id: str, kind: str) -> None:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "research:write", 1)
         _ident(entity_id, "entity_id")
         if kind not in ENTITY_KINDS:
             raise ValueError(f"kind must be one of {ENTITY_KINDS}")
@@ -119,6 +122,8 @@ class EconomicWorldModel:
     def assert_fact(self, entity_id: str, field: str, value, *,
                     provenance: str, known_at: float,
                     artifact_id: int | None = None) -> int:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "research:write", 1)
         if self._entity(entity_id) is None:
             raise KeyError(f"unknown entity {entity_id}")
         _ident(field, "field")
@@ -139,6 +144,8 @@ class EconomicWorldModel:
     def link(self, src: str, relation: str, dst: str, *, provenance: str,
              known_at: float, artifact_id: int | None = None,
              active: bool = True) -> int:
+        self.op.require_tenant_access(self.vid, self.pid,
+                                      "research:write", 1)
         for ent in (src, dst):
             if self._entity(ent) is None:
                 raise KeyError(f"unknown entity {ent}")
@@ -171,6 +178,7 @@ class EconomicWorldModel:
         """Latest admissible assertion per (entity, field) known at as_of.
         Fields with only non-admissible assertions report status missing
         and list which provenance classes were withheld."""
+        self.op.require_tenant_read(self.vid, self.pid, "research")
         as_of = time.time() if as_of is None else float(as_of)
         bad = set(admissible) - set(PROVENANCE)
         if bad:
@@ -212,6 +220,7 @@ class EconomicWorldModel:
 
     def conflicts(self, as_of: float | None = None, *,
                   admissible: tuple = DEFAULT_ADMISSIBLE) -> list[dict]:
+        self.op.require_tenant_read(self.vid, self.pid, "research")
         as_of = time.time() if as_of is None else float(as_of)
         rows = self.op.db.execute(
             "SELECT * FROM ewm_assertions WHERE venture_id=? AND known_at<=?"
@@ -237,6 +246,7 @@ class EconomicWorldModel:
 
     def edges(self, as_of: float | None = None, *,
               admissible: tuple = DEFAULT_ADMISSIBLE) -> list[dict]:
+        self.op.require_tenant_read(self.vid, self.pid, "research")
         as_of = time.time() if as_of is None else float(as_of)
         current: dict = {}
         for r in self.op.db.execute(
@@ -250,6 +260,7 @@ class EconomicWorldModel:
                  admissible: tuple = DEFAULT_ADMISSIBLE) -> dict:
         """Entities that transitively depend on ``entity_id`` — what is at
         risk if it fails. Only admissible, active dependency edges count."""
+        self.op.require_tenant_read(self.vid, self.pid, "research")
         if self._entity(entity_id) is None:
             raise KeyError(f"unknown entity {entity_id}")
         rev: dict = {}

@@ -52,3 +52,47 @@ def test_safety_kernel_independence_and_hook_enforced(tmp_path):
     k = tmp_path / "ops/kernel.py"
     k.write_text(k.read_text().replace("require_reserved", "noop"), "utf-8")
     assert not au.verify(DOC, tmp_path)["valid"]
+
+
+def test_new_slices_enforce_tenant_ownership():
+    from ops import Operator
+    from ops.economic_world_model import EconomicWorldModel
+    from ops.execution_fabric import ExecutionFabric
+    from ops.kernel import PermissionDenied
+    from ops.safety_kernel import EconomicSafetyKernel
+    from ops.software_commerce import SoftwareCommerce
+    from ops.tenant_access import TenantAccess
+
+    op = Operator(":memory:")
+    va = op.create_venture("tenant-a")
+    access = TenantAccess(op)
+    for org, owner in (("org-a", "alice"), ("org-b", "bob")):
+        access.create_organization(org, org, owner, idempotency_key=org)
+    for action in ("data:research:read", "research:write",
+                   "data:financial:read", "financial:write",
+                   "financial:configure", "data:order:read", "order:write",
+                   "data:workflow:read", "workflow:write"):
+        access.set_policy("org-a", action, 0, data_class="sensitive",
+                          idempotency_key=f"a-{action}")
+    access.bind_venture("org-a", va, idempotency_key="bind-a")
+
+    ewm = EconomicWorldModel(op, va, principal_id="alice")
+    ewm.add_entity("acme", "business")
+    assert ewm.state()["entities"] is not None
+    foreign = [
+        lambda: EconomicWorldModel(op, va, principal_id="bob").state(),
+        lambda: EconomicWorldModel(op, va, principal_id="bob")
+        .add_entity("x", "business"),
+        lambda: EconomicSafetyKernel(op, va, principal_id="bob")
+        .evaluate({}),
+        lambda: EconomicSafetyKernel(op, va, principal_id="bob")
+        .set_policy({}),
+        lambda: SoftwareCommerce(op, va, principal_id="bob").stage(1),
+        lambda: ExecutionFabric(op, va, principal_id="bob").status(1),
+        lambda: ExecutionFabric(op, va).define("w", []),
+    ]
+    for call in foreign:
+        with pytest.raises(PermissionDenied):
+            call()
+    assert EconomicSafetyKernel(op, va, principal_id="alice") \
+        .evaluate({})["allowed"] is False
