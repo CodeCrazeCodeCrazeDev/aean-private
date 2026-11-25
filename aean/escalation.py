@@ -217,10 +217,14 @@ class OptionalStrongAIAdapter:
                 return val
         return ""
 
+    def _has_https_endpoint(self) -> bool:
+        parsed = urllib.parse.urlparse(self.invoke_url)
+        return parsed.scheme.lower() == "https" and bool(parsed.netloc)
+
     def available(self) -> bool:
         if self.require_opt_in and os.environ.get("AEAN_STRONG_AI_ENABLED") != "1":
             return False
-        return bool(self._get_api_key())
+        return bool(self._get_api_key()) and self._has_https_endpoint()
 
     def build_payload(
         self,
@@ -290,8 +294,7 @@ class OptionalStrongAIAdapter:
             res.update(meta)
             return res
 
-        parsed = urllib.parse.urlparse(self.invoke_url)
-        if parsed.scheme.lower() != "https" or not parsed.netloc:
+        if not self._has_https_endpoint():
             res = _result(
                 False,
                 self.name,

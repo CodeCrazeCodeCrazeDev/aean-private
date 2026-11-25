@@ -176,3 +176,22 @@ def test_optional_strong_ai_rejects_empty_or_null_advice(monkeypatch):
     r2 = OptionalStrongAIAdapter(stream=True)("Stuck", "uncertainty")
     assert r2["handled"] is False
     assert r2["response"] is None
+
+
+def test_http_strong_ai_endpoint_is_unavailable_and_allows_k3_fallback(monkeypatch):
+    monkeypatch.setenv("AEAN_STRONG_AI_ENABLED", "1")
+    monkeypatch.setenv("NVIDIA_API_KEY", "secret-nvapi-xyz")
+    monkeypatch.setenv("AEAN_STRONG_AI_ENDPOINT", "http://example.com/v1/chat/completions")
+    monkeypatch.setenv("AEAN_K3_ENDPOINT", "https://k3.example.com/v1")
+
+    assert OptionalStrongAIAdapter().available() is False
+    import aean.escalation as esc_mod
+    monkeypatch.setattr(
+        esc_mod.K3ProviderAdapter,
+        "__call__",
+        lambda self, prompt, reason: esc_mod._result(True, self.name, response="k3 fallback"),
+    )
+    res = escalate("Stuck", "uncertainty")
+    assert res["handled"] is True
+    assert res["backend"] == "k3_provider"
+    assert res["response"] == "k3 fallback"
