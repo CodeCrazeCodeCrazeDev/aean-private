@@ -387,9 +387,9 @@
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
       "adr": "ADR-008",
-      "scope": "synthetic eco-supply-v1 (optimizer accepted, AI surrogate failed held-out)",
+      "scope": "synthetic eco-supply-v1 (all 3 arms accepted; conventional_optimization selected at +21.8% vs AI +17.8%)",
       "real_world_evidence": "none",
-      "missing": "AI-assisted generalization and real-world ecosystem validation"
+      "missing": "AI-assisted design beating conventional optimizer and real-world ecosystem validation"
     },
     {
       "id": "C15",
@@ -809,7 +809,7 @@
     },
     {
       "id": "ADR-008",
-      "title": "eco-supply-v1 selects conventional optimization; AI surrogate did not generalize",
+      "title": "eco-supply-v1 selects conventional optimization; AI surrogate trailed by 4.0 pp",
       "problem": "Evaluate bounded supply-network interventions across deterministic, conventional optimization, and AI-assisted arms under identical conditions.",
       "alternatives": [
         "deterministic_baseline",
@@ -818,7 +818,7 @@
         "stop_domain_v"
       ],
       "selected": "Keep conventional_optimization (simplest sufficient accepted arm); promote C08->IMPLEMENTED, C14->EXPERIMENTAL, C22->VALIDATED (synthetic scope).",
-      "evidence": "[MEASURED] evaluation/eco_supply_v1/results.json: conventional_optimization +13.6% held-out unmet-demand reduction (CI95 [+3.4%, +23.8%], Holm p=0.027, 0 new insolvencies, +8.7% median profit delta); deterministic (-0.4%) and AI (+2.8%) not accepted.",
+      "evidence": "[MEASURED] evaluation/eco_supply_v1/results.json (5 preregistered levers, 6 dev seeds, 6 held-out seeds across demand_shock/supplier_outage/credit_tightening, 2000-call budget): all three arms accepted on held-out — conventional_optimization +21.8% unmet-demand reduction (95% CI [+12.7%, +30.9%], Holm p=8.64e-06, 0 new insolvencies, -1.8% median profit delta, 1560 calls); ai_assisted_design +17.8% (95% CI [+9.8%, +25.9%], Holm p=3.01e-05, +1.9% median profit delta, 300 calls); deterministic_baseline +13.0% (95% CI [+2.5%, +23.5%], Holm p=0.0155, -3.0% median profit delta, 0 calls). AI trailed optimizer by -4.0 pp so did not meet the margin or equal-at-half-compute rule.",
       "rejected": "Promoting ai_assisted_design or post-hoc tuning after viewing held-out results.",
       "risks": "Simulated-only evidence (provenance: simulated); does not prove real-world supply-chain effectiveness.",
       "reversal_criteria": "Future preregistered AI designer beats optimizer by >=0.05 abs on held-out or matches at <=50% compute/calls, or real-world data invalidates simulator."
@@ -979,12 +979,14 @@
       "verdict": "keep_conventional_optimizer",
       "selected_arm": "conventional_optimization",
       "heldout_relative_unmet_demand_reduction": {
-        "deterministic_baseline": -0.00424,
-        "conventional_optimization": 0.135673,
-        "ai_assisted_design": 0.028478
+        "deterministic_baseline": 0.130121,
+        "conventional_optimization": 0.217812,
+        "ai_assisted_design": 0.178357
       },
       "accepted_arms": [
-        "conventional_optimization"
+        "deterministic_baseline",
+        "conventional_optimization",
+        "ai_assisted_design"
       ]
     },
     "simulation_counts_as_real_outcome": false,

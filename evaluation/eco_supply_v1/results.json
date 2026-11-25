@@ -51,11 +51,10 @@
       "order_commitment_ratio": 0.0,
       "payment_terms_weeks": 3,
       "distributor_inventory_pooling": 0.0,
-      "supplier_capacity_reservation": 0.0,
-      "safety_stock_weeks": 0.7
+      "supplier_capacity_reservation": 0.0
     },
-    "dev_unmet_demand_fraction": 0.028888,
-    "heldout_unmet_demand_fraction": 0.038432
+    "dev_unmet_demand_fraction": 0.031765,
+    "heldout_unmet_demand_fraction": 0.044629
   },
   "arms": {
     "deterministic_baseline": {
@@ -64,262 +63,260 @@
         "order_commitment_ratio": 0.15,
         "payment_terms_weeks": 2,
         "distributor_inventory_pooling": 0.6,
-        "supplier_capacity_reservation": 0.1,
-        "safety_stock_weeks": 1.15
+        "supplier_capacity_reservation": 0.1
       },
-      "compute_seconds": 4e-06,
+      "compute_seconds": 3e-06,
       "simulator_calls": 0,
       "dev": {
         "n_pairs": 12,
-        "relative_unmet_demand_reduction_mean": 0.03088,
-        "relative_unmet_demand_reduction_se": 0.064297,
+        "relative_unmet_demand_reduction_mean": 0.120869,
+        "relative_unmet_demand_reduction_se": 0.04576,
         "relative_unmet_demand_reduction_ci95": [
-          -0.095142,
-          0.156902
+          0.031179,
+          0.210558
         ],
-        "p_value_two_sided": 0.63103132,
-        "unmet_demand_fraction": 0.026975,
-        "ref_unmet_demand_fraction": 0.028888,
-        "fill_rate": 0.973025,
-        "total_surplus": 54280.63,
-        "surplus_delta": -910.12,
+        "p_value_two_sided": 0.0082575,
+        "unmet_demand_fraction": 0.027399,
+        "ref_unmet_demand_fraction": 0.031765,
+        "fill_rate": 0.972601,
+        "total_surplus": 54706.51,
+        "surplus_delta": -286.15,
         "coordination_cost": 735.8,
-        "resource_utilization": 0.883402,
+        "resource_utilization": 0.836701,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": -0.095034,
-          "supplier_b": 0.292285,
-          "producer_a": -0.053402,
-          "producer_b": 0.003574,
-          "distributor_1": -0.210506
+          "supplier_a": 0.043021,
+          "supplier_b": -0.04733,
+          "producer_a": -0.016537,
+          "producer_b": -0.047621,
+          "distributor_1": 0.014801
         },
-        "median_participant_profit_delta": -0.053402,
-        "min_participant_profit_delta": -0.210506,
+        "median_participant_profit_delta": -0.016537,
+        "min_participant_profit_delta": -0.047621,
         "by_family": {
           "baseline_demand": {
-            "relative_unmet_demand_reduction_mean": -0.048841,
-            "relative_unmet_demand_reduction_se": 0.057014,
+            "relative_unmet_demand_reduction_mean": 0.069434,
+            "relative_unmet_demand_reduction_se": 0.047395,
             "unmet_demand_fraction_mean": 0.028312,
-            "ref_unmet_demand_fraction_mean": 0.026988,
+            "ref_unmet_demand_fraction_mean": 0.030521,
             "fill_rate_mean": 0.971688,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.103146
+            "median_participant_profit_delta": -0.006202
           },
           "seasonal_demand": {
-            "relative_unmet_demand_reduction_mean": 0.110601,
-            "relative_unmet_demand_reduction_se": 0.111343,
-            "unmet_demand_fraction_mean": 0.025639,
-            "ref_unmet_demand_fraction_mean": 0.030788,
-            "fill_rate_mean": 0.974361,
+            "relative_unmet_demand_reduction_mean": 0.172303,
+            "relative_unmet_demand_reduction_se": 0.07687,
+            "unmet_demand_fraction_mean": 0.026487,
+            "ref_unmet_demand_fraction_mean": 0.03301,
+            "fill_rate_mean": 0.973513,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.008954
+            "median_participant_profit_delta": -0.02111
           }
         }
       },
       "heldout": {
         "n_pairs": 18,
-        "relative_unmet_demand_reduction_mean": -0.00424,
-        "relative_unmet_demand_reduction_se": 0.073384,
+        "relative_unmet_demand_reduction_mean": 0.130121,
+        "relative_unmet_demand_reduction_se": 0.053756,
         "relative_unmet_demand_reduction_ci95": [
-          -0.148072,
-          0.139593
+          0.024759,
+          0.235483
         ],
-        "p_value_two_sided": 0.95392629,
-        "unmet_demand_fraction": 0.038319,
-        "ref_unmet_demand_fraction": 0.038432,
-        "fill_rate": 0.961681,
-        "total_surplus": 57436.97,
-        "surplus_delta": -1129.1,
+        "p_value_two_sided": 0.0154957,
+        "unmet_demand_fraction": 0.03878,
+        "ref_unmet_demand_fraction": 0.044629,
+        "fill_rate": 0.96122,
+        "total_surplus": 57323.33,
+        "surplus_delta": -625.18,
         "coordination_cost": 735.8,
-        "resource_utilization": 0.91673,
+        "resource_utilization": 0.874737,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": -0.074682,
-          "supplier_b": 0.246363,
-          "producer_a": -0.045277,
-          "producer_b": -0.020494,
-          "distributor_1": -0.202026
+          "supplier_a": -0.033226,
+          "supplier_b": 0.034896,
+          "producer_a": -0.029694,
+          "producer_b": -0.093217,
+          "distributor_1": -0.010552
         },
-        "median_participant_profit_delta": -0.045277,
-        "min_participant_profit_delta": -0.202026,
+        "median_participant_profit_delta": -0.029694,
+        "min_participant_profit_delta": -0.093217,
         "by_family": {
           "demand_shock": {
-            "relative_unmet_demand_reduction_mean": -0.234112,
-            "relative_unmet_demand_reduction_se": 0.039289,
-            "unmet_demand_fraction_mean": 0.060676,
-            "ref_unmet_demand_fraction_mean": 0.049745,
-            "fill_rate_mean": 0.939324,
+            "relative_unmet_demand_reduction_mean": -0.045206,
+            "relative_unmet_demand_reduction_se": 0.049662,
+            "unmet_demand_fraction_mean": 0.061237,
+            "ref_unmet_demand_fraction_mean": 0.059809,
+            "fill_rate_mean": 0.938763,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.065167
+            "median_participant_profit_delta": -0.035876
           },
           "supplier_outage": {
-            "relative_unmet_demand_reduction_mean": 0.131646,
-            "relative_unmet_demand_reduction_se": 0.13941,
+            "relative_unmet_demand_reduction_mean": 0.305379,
+            "relative_unmet_demand_reduction_se": 0.0743,
             "unmet_demand_fraction_mean": 0.026948,
-            "ref_unmet_demand_fraction_mean": 0.034224,
+            "ref_unmet_demand_fraction_mean": 0.041143,
             "fill_rate_mean": 0.973052,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.005069
+            "median_participant_profit_delta": -0.020623
           },
           "credit_tightening": {
-            "relative_unmet_demand_reduction_mean": 0.089747,
-            "relative_unmet_demand_reduction_se": 0.133874,
-            "unmet_demand_fraction_mean": 0.027332,
-            "ref_unmet_demand_fraction_mean": 0.031327,
-            "fill_rate_mean": 0.972668,
+            "relative_unmet_demand_reduction_mean": 0.130191,
+            "relative_unmet_demand_reduction_se": 0.095903,
+            "unmet_demand_fraction_mean": 0.028155,
+            "ref_unmet_demand_fraction_mean": 0.032935,
+            "fill_rate_mean": 0.971845,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.038813
+            "median_participant_profit_delta": -0.011199
           }
         },
-        "holm_p_value": 1.0
+        "holm_p_value": 0.0154957
       },
-      "fill_rate_under_disruption": 0.961681,
+      "fill_rate_under_disruption": 0.96122,
       "heldout_generalization": {
-        "ratio_heldout_to_dev": -0.137306,
-        "heldout_minus_dev": -0.03512
+        "ratio_heldout_to_dev": 1.076546,
+        "heldout_minus_dev": 0.009252
       },
       "acceptance_checks": {
-        "min_relative_unmet_demand_reduction": false,
-        "ci95_excludes_zero": false,
-        "holm_significant": false,
+        "min_relative_unmet_demand_reduction": true,
+        "ci95_excludes_zero": true,
+        "holm_significant": true,
         "max_new_insolvencies": true,
         "max_median_participant_profit_loss": true,
         "max_hard_constraint_violations": true,
         "within_simulator_call_budget": true
       },
-      "accepted": false
+      "accepted": true
     },
     "conventional_optimization": {
       "intervention": {
-        "shared_demand_forecast": 0.65,
-        "order_commitment_ratio": 0.875,
-        "payment_terms_weeks": 2,
-        "distributor_inventory_pooling": 0.125,
-        "supplier_capacity_reservation": 0.15,
-        "safety_stock_weeks": 0.5
+        "shared_demand_forecast": 0.5,
+        "order_commitment_ratio": 0.0,
+        "payment_terms_weeks": 1,
+        "distributor_inventory_pooling": 0.2,
+        "supplier_capacity_reservation": 0.1
       },
-      "compute_seconds": 3.30865,
-      "simulator_calls": 1824,
+      "compute_seconds": 3.000823,
+      "simulator_calls": 1560,
       "dev": {
         "n_pairs": 12,
-        "relative_unmet_demand_reduction_mean": 0.126878,
-        "relative_unmet_demand_reduction_se": 0.049853,
+        "relative_unmet_demand_reduction_mean": 0.199183,
+        "relative_unmet_demand_reduction_se": 0.04345,
         "relative_unmet_demand_reduction_ci95": [
-          0.029166,
-          0.22459
+          0.114021,
+          0.284345
         ],
-        "p_value_two_sided": 0.01092666,
-        "unmet_demand_fraction": 0.024632,
-        "ref_unmet_demand_fraction": 0.028888,
-        "fill_rate": 0.975368,
-        "total_surplus": 58323.37,
-        "surplus_delta": 3132.63,
-        "coordination_cost": 995.8,
-        "resource_utilization": 0.896283,
+        "p_value_two_sided": 4.56e-06,
+        "unmet_demand_fraction": 0.024893,
+        "ref_unmet_demand_fraction": 0.031765,
+        "fill_rate": 0.975107,
+        "total_surplus": 54870.4,
+        "surplus_delta": -122.26,
+        "coordination_cost": 514.8,
+        "resource_utilization": 0.836551,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": 0.234115,
-          "supplier_b": 0.106459,
-          "producer_a": 0.105561,
-          "producer_b": 0.223099,
-          "distributor_1": -0.048022
+          "supplier_a": 0.035288,
+          "supplier_b": -0.028,
+          "producer_a": -0.011243,
+          "producer_b": -0.030488,
+          "distributor_1": 0.004039
         },
-        "median_participant_profit_delta": 0.106459,
-        "min_participant_profit_delta": -0.048022,
+        "median_participant_profit_delta": -0.011243,
+        "min_participant_profit_delta": -0.030488,
         "by_family": {
           "baseline_demand": {
-            "relative_unmet_demand_reduction_mean": 0.114699,
-            "relative_unmet_demand_reduction_se": 0.065587,
-            "unmet_demand_fraction_mean": 0.023724,
-            "ref_unmet_demand_fraction_mean": 0.026988,
-            "fill_rate_mean": 0.976276,
+            "relative_unmet_demand_reduction_mean": 0.161599,
+            "relative_unmet_demand_reduction_se": 0.059758,
+            "unmet_demand_fraction_mean": 0.025288,
+            "ref_unmet_demand_fraction_mean": 0.030521,
+            "fill_rate_mean": 0.974712,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.084403
+            "median_participant_profit_delta": -0.007312
           },
           "seasonal_demand": {
-            "relative_unmet_demand_reduction_mean": 0.139056,
-            "relative_unmet_demand_reduction_se": 0.081083,
-            "unmet_demand_fraction_mean": 0.02554,
-            "ref_unmet_demand_fraction_mean": 0.030788,
-            "fill_rate_mean": 0.97446,
+            "relative_unmet_demand_reduction_mean": 0.236767,
+            "relative_unmet_demand_reduction_se": 0.064581,
+            "unmet_demand_fraction_mean": 0.024497,
+            "ref_unmet_demand_fraction_mean": 0.03301,
+            "fill_rate_mean": 0.975503,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.168236
+            "median_participant_profit_delta": -0.011613
           }
         }
       },
       "heldout": {
         "n_pairs": 18,
-        "relative_unmet_demand_reduction_mean": 0.135673,
-        "relative_unmet_demand_reduction_se": 0.051983,
+        "relative_unmet_demand_reduction_mean": 0.217812,
+        "relative_unmet_demand_reduction_se": 0.046551,
         "relative_unmet_demand_reduction_ci95": [
-          0.033787,
-          0.237559
+          0.126573,
+          0.309051
         ],
-        "p_value_two_sided": 0.0090553,
-        "unmet_demand_fraction": 0.033872,
-        "ref_unmet_demand_fraction": 0.038432,
-        "fill_rate": 0.966128,
-        "total_surplus": 60782.02,
-        "surplus_delta": 2215.95,
-        "coordination_cost": 995.8,
-        "resource_utilization": 0.919069,
+        "p_value_two_sided": 2.88e-06,
+        "unmet_demand_fraction": 0.035334,
+        "ref_unmet_demand_fraction": 0.044629,
+        "fill_rate": 0.964666,
+        "total_surplus": 57651.73,
+        "surplus_delta": -296.79,
+        "coordination_cost": 514.8,
+        "resource_utilization": 0.876264,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": 0.101474,
-          "supplier_b": 0.122424,
-          "producer_a": 0.020576,
-          "producer_b": 0.087281,
-          "distributor_1": 0.036412
+          "supplier_a": -0.036763,
+          "supplier_b": 0.059683,
+          "producer_a": -0.017102,
+          "producer_b": -0.07216,
+          "distributor_1": -0.017736
         },
-        "median_participant_profit_delta": 0.087281,
-        "min_participant_profit_delta": 0.020576,
+        "median_participant_profit_delta": -0.017736,
+        "min_participant_profit_delta": -0.07216,
         "by_family": {
           "demand_shock": {
-            "relative_unmet_demand_reduction_mean": -0.057295,
-            "relative_unmet_demand_reduction_se": 0.0307,
-            "unmet_demand_fraction_mean": 0.05278,
-            "ref_unmet_demand_fraction_mean": 0.049745,
-            "fill_rate_mean": 0.94722,
+            "relative_unmet_demand_reduction_mean": 0.058103,
+            "relative_unmet_demand_reduction_se": 0.014456,
+            "unmet_demand_fraction_mean": 0.056092,
+            "ref_unmet_demand_fraction_mean": 0.059809,
+            "fill_rate_mean": 0.943908,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.038681
+            "median_participant_profit_delta": -0.036014
           },
           "supplier_outage": {
-            "relative_unmet_demand_reduction_mean": 0.310376,
-            "relative_unmet_demand_reduction_se": 0.068825,
-            "unmet_demand_fraction_mean": 0.02321,
-            "ref_unmet_demand_fraction_mean": 0.034224,
-            "fill_rate_mean": 0.97679,
+            "relative_unmet_demand_reduction_mean": 0.392903,
+            "relative_unmet_demand_reduction_se": 0.074216,
+            "unmet_demand_fraction_mean": 0.024139,
+            "ref_unmet_demand_fraction_mean": 0.041143,
+            "fill_rate_mean": 0.975861,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.043694
+            "median_participant_profit_delta": -0.016592
           },
           "credit_tightening": {
-            "relative_unmet_demand_reduction_mean": 0.153937,
-            "relative_unmet_demand_reduction_se": 0.090911,
-            "unmet_demand_fraction_mean": 0.025625,
-            "ref_unmet_demand_fraction_mean": 0.031327,
-            "fill_rate_mean": 0.974375,
+            "relative_unmet_demand_reduction_mean": 0.202431,
+            "relative_unmet_demand_reduction_se": 0.071455,
+            "unmet_demand_fraction_mean": 0.025772,
+            "ref_unmet_demand_fraction_mean": 0.032935,
+            "fill_rate_mean": 0.974228,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.122402
+            "median_participant_profit_delta": -0.013935
           }
         },
-        "holm_p_value": 0.0271659
+        "holm_p_value": 8.64e-06
       },
-      "fill_rate_under_disruption": 0.966128,
+      "fill_rate_under_disruption": 0.964666,
       "heldout_generalization": {
-        "ratio_heldout_to_dev": 1.069319,
-        "heldout_minus_dev": 0.008795
+        "ratio_heldout_to_dev": 1.093527,
+        "heldout_minus_dev": 0.018629
       },
       "acceptance_checks": {
         "min_relative_unmet_demand_reduction": true,
@@ -334,146 +331,145 @@
     },
     "ai_assisted_design": {
       "intervention": {
-        "shared_demand_forecast": 0.1665,
-        "order_commitment_ratio": 0.0,
-        "payment_terms_weeks": 3,
-        "distributor_inventory_pooling": 0.258555,
-        "supplier_capacity_reservation": 0.036255,
-        "safety_stock_weeks": 0.5
+        "shared_demand_forecast": 0.374978,
+        "order_commitment_ratio": 0.293656,
+        "payment_terms_weeks": 1,
+        "distributor_inventory_pooling": 0.197327,
+        "supplier_capacity_reservation": 0.0
       },
-      "compute_seconds": 0.726377,
-      "simulator_calls": 348,
+      "compute_seconds": 0.636867,
+      "simulator_calls": 300,
       "dev": {
         "n_pairs": 12,
-        "relative_unmet_demand_reduction_mean": 0.121747,
-        "relative_unmet_demand_reduction_se": 0.052216,
+        "relative_unmet_demand_reduction_mean": 0.180478,
+        "relative_unmet_demand_reduction_se": 0.04257,
         "relative_unmet_demand_reduction_ci95": [
-          0.019403,
-          0.224091
+          0.09704,
+          0.263916
         ],
-        "p_value_two_sided": 0.01972227,
-        "unmet_demand_fraction": 0.024556,
-        "ref_unmet_demand_fraction": 0.028888,
-        "fill_rate": 0.975444,
-        "total_surplus": 55438.98,
-        "surplus_delta": 248.23,
-        "coordination_cost": 259.74,
-        "resource_utilization": 0.827091,
+        "p_value_two_sided": 2.24e-05,
+        "unmet_demand_fraction": 0.025573,
+        "ref_unmet_demand_fraction": 0.031765,
+        "fill_rate": 0.974427,
+        "total_surplus": 55743.38,
+        "surplus_delta": 750.72,
+        "coordination_cost": 364.52,
+        "resource_utilization": 0.859726,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": 0.01779,
-          "supplier_b": -0.045714,
-          "producer_a": 0.011136,
-          "producer_b": -0.045226,
-          "distributor_1": 0.071615
+          "supplier_a": 0.051812,
+          "supplier_b": -0.028327,
+          "producer_a": -0.000817,
+          "producer_b": -0.011161,
+          "distributor_1": 0.080114
         },
-        "median_participant_profit_delta": 0.011136,
-        "min_participant_profit_delta": -0.045714,
+        "median_participant_profit_delta": -0.000817,
+        "min_participant_profit_delta": -0.028327,
         "by_family": {
           "baseline_demand": {
-            "relative_unmet_demand_reduction_mean": 0.067808,
-            "relative_unmet_demand_reduction_se": 0.064678,
-            "unmet_demand_fraction_mean": 0.025004,
-            "ref_unmet_demand_fraction_mean": 0.026988,
-            "fill_rate_mean": 0.974996,
+            "relative_unmet_demand_reduction_mean": 0.160382,
+            "relative_unmet_demand_reduction_se": 0.060101,
+            "unmet_demand_fraction_mean": 0.025331,
+            "ref_unmet_demand_fraction_mean": 0.030521,
+            "fill_rate_mean": 0.974669,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.016777
+            "median_participant_profit_delta": 0.003073
           },
           "seasonal_demand": {
-            "relative_unmet_demand_reduction_mean": 0.175685,
-            "relative_unmet_demand_reduction_se": 0.081546,
-            "unmet_demand_fraction_mean": 0.024109,
-            "ref_unmet_demand_fraction_mean": 0.030788,
-            "fill_rate_mean": 0.975891,
+            "relative_unmet_demand_reduction_mean": 0.200574,
+            "relative_unmet_demand_reduction_se": 0.064809,
+            "unmet_demand_fraction_mean": 0.025814,
+            "ref_unmet_demand_fraction_mean": 0.03301,
+            "fill_rate_mean": 0.974186,
             "insolvencies": 0,
-            "median_participant_profit_delta": 0.00814
+            "median_participant_profit_delta": -0.006845
           }
         }
       },
       "heldout": {
         "n_pairs": 18,
-        "relative_unmet_demand_reduction_mean": 0.028478,
-        "relative_unmet_demand_reduction_se": 0.051899,
+        "relative_unmet_demand_reduction_mean": 0.178357,
+        "relative_unmet_demand_reduction_se": 0.041213,
         "relative_unmet_demand_reduction_ci95": [
-          -0.073243,
-          0.130199
+          0.09758,
+          0.259135
         ],
-        "p_value_two_sided": 0.58319967,
-        "unmet_demand_fraction": 0.037732,
-        "ref_unmet_demand_fraction": 0.038432,
-        "fill_rate": 0.962268,
-        "total_surplus": 58219.46,
-        "surplus_delta": -346.61,
-        "coordination_cost": 259.74,
-        "resource_utilization": 0.868129,
+        "p_value_two_sided": 1.507e-05,
+        "unmet_demand_fraction": 0.037207,
+        "ref_unmet_demand_fraction": 0.044629,
+        "fill_rate": 0.962793,
+        "total_surplus": 58557.46,
+        "surplus_delta": 608.95,
+        "coordination_cost": 364.52,
+        "resource_utilization": 0.89755,
         "insolvencies": 0,
         "ref_insolvencies": 0,
         "new_insolvencies": 0,
         "constraint_violations": 0,
         "participant_profit_delta": {
-          "supplier_a": -0.033869,
-          "supplier_b": 0.010157,
-          "producer_a": -0.020126,
-          "producer_b": -0.062634,
-          "distributor_1": 0.037833
+          "supplier_a": 0.01949,
+          "supplier_b": 0.020494,
+          "producer_a": -0.006927,
+          "producer_b": -0.037392,
+          "distributor_1": 0.059566
         },
-        "median_participant_profit_delta": -0.020126,
-        "min_participant_profit_delta": -0.062634,
+        "median_participant_profit_delta": 0.01949,
+        "min_participant_profit_delta": -0.037392,
         "by_family": {
           "demand_shock": {
-            "relative_unmet_demand_reduction_mean": -0.124011,
-            "relative_unmet_demand_reduction_se": 0.01487,
-            "unmet_demand_fraction_mean": 0.055878,
-            "ref_unmet_demand_fraction_mean": 0.049745,
-            "fill_rate_mean": 0.944122,
+            "relative_unmet_demand_reduction_mean": 0.045666,
+            "relative_unmet_demand_reduction_se": 0.014225,
+            "unmet_demand_fraction_mean": 0.057031,
+            "ref_unmet_demand_fraction_mean": 0.059809,
+            "fill_rate_mean": 0.942969,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.030617
+            "median_participant_profit_delta": 0.020903
           },
           "supplier_outage": {
-            "relative_unmet_demand_reduction_mean": 0.05519,
-            "relative_unmet_demand_reduction_se": 0.09347,
-            "unmet_demand_fraction_mean": 0.031823,
-            "ref_unmet_demand_fraction_mean": 0.034224,
-            "fill_rate_mean": 0.968177,
+            "relative_unmet_demand_reduction_mean": 0.313976,
+            "relative_unmet_demand_reduction_se": 0.067901,
+            "unmet_demand_fraction_mean": 0.027827,
+            "ref_unmet_demand_fraction_mean": 0.041143,
+            "fill_rate_mean": 0.972173,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.011756
+            "median_participant_profit_delta": 0.015534
           },
           "credit_tightening": {
-            "relative_unmet_demand_reduction_mean": 0.154253,
-            "relative_unmet_demand_reduction_se": 0.102754,
-            "unmet_demand_fraction_mean": 0.025495,
-            "ref_unmet_demand_fraction_mean": 0.031327,
-            "fill_rate_mean": 0.974505,
+            "relative_unmet_demand_reduction_mean": 0.17543,
+            "relative_unmet_demand_reduction_se": 0.072872,
+            "unmet_demand_fraction_mean": 0.026762,
+            "ref_unmet_demand_fraction_mean": 0.032935,
+            "fill_rate_mean": 0.973238,
             "insolvencies": 0,
-            "median_participant_profit_delta": -0.000743
+            "median_participant_profit_delta": -0.005995
           }
         },
-        "holm_p_value": 1.0
+        "holm_p_value": 3.014e-05
       },
-      "fill_rate_under_disruption": 0.962268,
+      "fill_rate_under_disruption": 0.962793,
       "heldout_generalization": {
-        "ratio_heldout_to_dev": 0.233911,
-        "heldout_minus_dev": -0.093269
+        "ratio_heldout_to_dev": 0.988248,
+        "heldout_minus_dev": -0.002121
       },
       "acceptance_checks": {
-        "min_relative_unmet_demand_reduction": false,
-        "ci95_excludes_zero": false,
-        "holm_significant": false,
+        "min_relative_unmet_demand_reduction": true,
+        "ci95_excludes_zero": true,
+        "holm_significant": true,
         "max_new_insolvencies": true,
         "max_median_participant_profit_loss": true,
         "max_hard_constraint_violations": true,
         "within_simulator_call_budget": true
       },
-      "accepted": false
+      "accepted": true
     }
   },
   "ai_vs_optimizer": {
-    "ai_heldout_reduction": 0.028478,
-    "optimizer_heldout_reduction": 0.135673,
-    "abs_diff": -0.107195,
+    "ai_heldout_reduction": 0.178357,
+    "optimizer_heldout_reduction": 0.217812,
+    "abs_diff": -0.039455,
     "ai_beats_by_margin": false,
     "ai_equal_at_half_compute": false,
     "ai_beats_optimizer": false
