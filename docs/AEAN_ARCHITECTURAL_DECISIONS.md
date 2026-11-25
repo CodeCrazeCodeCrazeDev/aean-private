@@ -77,3 +77,13 @@ promoting a capability requires a new or amended ADR here
 - **Known risks:** None now.
 - **Reversal criteria:** A justified Domain VII experiment needs market data, approved by the operator.
 
+
+## ADR-008 — eco-supply-v1 selects conventional optimization; AI surrogate trailed by 4.0 pp
+
+- **Problem:** Preregistered experiment eco-supply-v1 (ADR-006) tests whether a bounded intervention on a 5-firm, 3-segment, 26-week simulated supply network reduces unmet demand without insolvencies or unacceptable participant loss, and whether AI-assisted design beats a deterministic rule and a conventional optimizer under identical conditions.
+- **Alternatives:** Keep deterministic_baseline; Keep conventional_optimization; Promote ai_assisted_design; Stop Domain V on negative result.
+- **Selected:** Keep conventional_optimization (simplest sufficient accepted arm); record eco-supply-v1 as simulated-only evidence; promote C08 to IMPLEMENTED, C14 to EXPERIMENTAL, and C22 to VALIDATED (synthetic scope only, real_world_evidence: none).
+- **Evidence:** [MEASURED] evaluation/eco_supply_v1/results.json (5 preregistered levers, 6 dev seeds, 6 held-out seeds across demand_shock/supplier_outage/credit_tightening, 2000-call budget): all three arms accepted on held-out — conventional_optimization achieved +21.8% relative unmet-demand reduction (95% CI [+12.7%, +30.9%], Holm p=8.64e-06, 0 new insolvencies, -1.8% median participant profit delta, 0 violations, 1560 calls); ai_assisted_design achieved +17.8% (95% CI [+9.8%, +25.9%], Holm p=3.01e-05, 0 new insolvencies, +1.9% median profit delta, 300 calls); deterministic_baseline achieved +13.0% (95% CI [+2.5%, +23.5%], Holm p=0.0155, 0 new insolvencies, -3.0% median profit delta, 0 calls).
+- **Rejected:** Promoting ai_assisted_design (trailed conventional_optimization by -4.0 pp, missing both the +5.0 pp margin and the equal-at-half-compute rule) or post-hoc tuning after seeing held-out results.
+- **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
+- **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
