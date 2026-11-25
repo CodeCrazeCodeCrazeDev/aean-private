@@ -288,3 +288,22 @@ def test_quoted_unbalanced_brace_inside_json_claim_parses_cleanly():
         assert err == ""
         assert parsed is not None
         assert parsed["action"] == "approve"
+
+
+def test_doubled_comma_before_nested_decision_rejected():
+    parsed, _, _, _, err = validate_structured_response(
+        'Options: ["note",, {"action": "approve", "claims": []}]'
+    )
+    assert parsed is None
+    assert err == "top_level_not_object"
+
+
+def test_brace_led_link_label_before_fenced_decision_parses_cleanly():
+    raw = (
+        '[{supplier}](https://example.com)\n'
+        '```json\n{"action": "approve", "claims": []}\n```'
+    )
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert err == ""
+    assert parsed is not None
+    assert parsed["action"] == "approve"

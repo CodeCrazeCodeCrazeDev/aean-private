@@ -158,13 +158,22 @@ def _looks_like_json_object_start(text: str, pos: int) -> bool:
     return idx < len(text) and text[idx] in {'"', '}'}
 
 
+def _json_object_at(text: str, pos: int, decoder: json.JSONDecoder) -> bool:
+    try:
+        value, _ = decoder.raw_decode(text, pos)
+    except json.JSONDecodeError:
+        return _looks_like_json_object_start(text, pos)
+    return isinstance(value, dict)
+
+
 def _failed_array_contains_object(text: str, pos: int) -> bool:
     """Return True when a malformed ``[`` prefix parses as JSON array elements
     and reaches an object element or a non-numeric ``)`` terminator.
 
     Prose brackets (numeric intervals, link labels, citations) fail JSON value
-    parsing quickly and are ignored; quoted inch marks do not start JSON
-    strings here.
+    parsing quickly and are ignored; quoted inch marks and brace-led labels do
+    not start JSON objects here. Extra commas are skipped only while looking
+    for an object element.
     """
     decoder = json.JSONDecoder()
     i = pos + 1
@@ -175,8 +184,11 @@ def _failed_array_contains_object(text: str, pos: int) -> bool:
             i += 1
         if i >= n or text[i] in '}]':
             return False
+        if text[i] == ',':
+            i += 1
+            continue
         if text[i] == '{':
-            return True
+            return _json_object_at(text, i, decoder)
         try:
             value, end = decoder.raw_decode(text, i)
         except json.JSONDecodeError:
@@ -187,7 +199,9 @@ def _failed_array_contains_object(text: str, pos: int) -> bool:
         while i < n and text[i].isspace():
             i += 1
         if i < n and text[i] == '{':
-            return True
+            if _json_object_at(text, i, decoder):
+                return True
+            return False
         if i < n and text[i] == ',':
             i += 1
             continue
