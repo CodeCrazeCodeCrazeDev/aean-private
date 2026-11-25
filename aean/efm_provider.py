@@ -178,35 +178,51 @@ def validate_structured_response(
             except json.JSONDecodeError:
                 text = candidate
 
-    # 3. Fallback: extract embedded JSON from surrounding prose using raw_decode.
-    #    Reject only if the first '{' lies inside a top-level JSON array, not
-    #    when prose merely has an earlier bracketed citation like "[1] ...".
+    # 3. Fallback: scan surrounding prose left-to-right with raw_decode.
+    #    - Reject JSON arrays containing objects (or truncated arrays starting
+    #      with "[{") as top_level_not_object.
+    #    - Skip non-object bracketed citations like "[1]" or "[Note: ...]".
+    #    - Reject responses with multiple top-level JSON objects fail-closed
+    #      so a preliminary approval can never override a later rejection.
     if not parsed_top_level:
         decoder = json.JSONDecoder()
-        first_brace = text.find("{")
-        first_bracket = text.find("[")
-        if first_brace == -1:
-            if first_bracket != -1:
+        found_objects: list[dict[str, Any]] = []
+        idx = 0
+        n = len(text)
+        while idx < n:
+            next_brace = text.find("{", idx)
+            next_bracket = text.find("[", idx)
+            candidates = [p for p in (next_brace, next_bracket) if p != -1]
+            if not candidates:
+                break
+            pos = min(candidates)
+            if text[pos] == "[":
                 try:
-                    arr, _ = decoder.raw_decode(text, first_bracket)
-                    if isinstance(arr, list):
-                        return None, [], [], 0, "top_level_not_object"
+                    val, end = decoder.raw_decode(text, pos)
                 except json.JSONDecodeError:
-                    pass
-            return None, [], [], 0, "no_json_object_found"
-
-        if first_bracket != -1 and first_bracket < first_brace:
-            try:
-                arr, end_idx = decoder.raw_decode(text, first_bracket)
-                if isinstance(arr, list) and end_idx > first_brace:
+                    after = text[pos + 1 :].lstrip()
+                    if after.startswith("{"):
+                        return None, [], [], 0, "top_level_not_object"
+                    idx = pos + 1
+                    continue
+                if isinstance(val, list) and any(isinstance(x, dict) for x in val):
                     return None, [], [], 0, "top_level_not_object"
-            except json.JSONDecodeError:
-                pass
+                idx = end
+            else:
+                try:
+                    val, end = decoder.raw_decode(text, pos)
+                except json.JSONDecodeError:
+                    idx = pos + 1
+                    continue
+                if isinstance(val, dict):
+                    found_objects.append(val)
+                idx = end
 
-        try:
-            data, _ = decoder.raw_decode(text, first_brace)
-        except json.JSONDecodeError as exc:
-            return None, [], [], 0, f"json_decode_error: {exc.msg}"
+        if not found_objects:
+            return None, [], [], 0, "no_json_object_found"
+        if len(found_objects) > 1:
+            return None, [], [], 0, "multiple_json_objects"
+        data = found_objects[0]
 
     if not isinstance(data, dict):
         return None, [], [], 0, "top_level_not_object"

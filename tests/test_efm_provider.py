@@ -178,3 +178,24 @@ def test_bracketed_citation_preamble_before_json_object_parses_cleanly():
     assert err == ""
     assert parsed is not None
     assert parsed["action"] == "approve"
+
+
+def test_multiple_unfenced_json_objects_rejected_fail_closed():
+    raw = '{"action": "approve"} Wait, reconsidering: {"action": "reject"}'
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert parsed is None
+    assert err == "multiple_json_objects"
+
+
+def test_array_after_citation_and_truncated_array_rejected():
+    parsed1, _, _, _, err1 = validate_structured_response(
+        '[1] Options: [{"action": "approve"}]'
+    )
+    assert parsed1 is None
+    assert err1 == "top_level_not_object"
+
+    parsed2, _, _, _, err2 = validate_structured_response(
+        '[{"action": "approve"}'
+    )
+    assert parsed2 is None
+    assert err2 == "top_level_not_object"
