@@ -87,3 +87,13 @@ promoting a capability requires a new or amended ADR here
 - **Rejected:** Promoting ai_assisted_design (trailed conventional_optimization by -4.0 pp, missing both the +5.0 pp margin and the equal-at-half-compute rule) or post-hoc tuning after seeing held-out results.
 - **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
 - **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
+
+## ADR-010 — eco-liquidity-v1 multi-participant liquidity forecasting and capital allocation (C18 / Domain D-VII)
+
+- **Problem:** AEAN had per-venture financial ledgers (C16/C17) but no multi-participant liquidity forecasting or constrained working-capital allocation across ecosystem participants (C18).
+- **Alternatives:** No reserve allocation; Uniform equal split ($400/firm); Dev-fitted risk-weighted water-filling allocation under a 50% per-firm concentration cap.
+- **Selected:** Implement `eval/eco_liquidity.py`, `scripts/eco_liquidity_analysis.py`, `evaluation/eco_liquidity_v1/results.json`, and `tests/test_eco_liquidity.py` using stdlib + exact `Decimal` accounting; promote `C18` from `PROPOSED` to `EXPERIMENTAL` (synthetic scope only, `provenance: simulated`, `payment_executed: false`).
+- **Evidence:** [MEASURED] `evaluation/eco_liquidity_v1/results.json`: under a conserved $2,000.00 reserve pool and $1,000.00 per-firm cap, dev-fitted `risk_weighted_allocation` beat `uniform_allocation` on blind held-out worst-case bottleneck headroom across all 3 arms (`deterministic_baseline` +$175.94, `conventional_optimization` +$136.78, `ai_assisted_design` +$131.86).
+- **Rejected:** Fitting weights on held-out scenarios or introducing external optimization dependencies.
+- **Known risks:** Simulated-only evidence; reserve headroom is evaluated additively on checkpoint trajectories rather than dynamically modifying mid-episode credit interest.
+- **Reversal criteria:** Supersede when dynamic multi-firm credit coupling or real-world liquidity data replaces this model.
