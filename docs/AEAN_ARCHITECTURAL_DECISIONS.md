@@ -87,3 +87,13 @@ promoting a capability requires a new or amended ADR here
 - **Rejected:** Promoting ai_assisted_design (trailed conventional_optimization by -4.0 pp, missing both the +5.0 pp margin and the equal-at-half-compute rule) or post-hoc tuning after seeing held-out results.
 - **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
 - **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
+
+## ADR-009 — Economic safety reservation recheck inside Operator.execute_tool
+
+- **Problem:** architectural-upgrades-v1 adds an Economic Safety Kernel whose spending, contract, cash-floor and counterparty limits must bind tool execution independently of the AI; checking only at reservation time lets an executor spend without, beyond, or twice on a reservation.
+- **Alternatives:** No execution-time hook (reservation-only check); wrap `execute_tool` in a separate gateway; opt-in hook in `execute_tool` keyed on task payload `economic_request_id`.
+- **Selected:** Opt-in hook: when a task payload names economic_request_id, execute_tool calls safety_kernel.require_reserved inside its transaction, which requires an open reservation for that venture, an estimate within the reserved amount, and consumes the reservation for exactly one (task, idempotency_key) execution. `ops/kernel.py` re-pinned for this change.
+- **Evidence:** [MEASURED] tests/test_safety_kernel.py (reservation recheck, single consumption, idempotent replay, cash refresh, legacy schema) and tests/test_architectural_upgrades.py (verifier fails if the hook is removed); tasks without economic_request_id are unchanged (full suite failure set identical to master).
+- **Rejected:** A parallel gateway (second execution path, violates the single tool-execution path) and reservation-only checking (bypassable at execution).
+- **Known risks:** Only tasks that carry economic_request_id are gated; synthetic tests only, no real spend or payment exists; tenant checks on the new slices are deferred.
+- **Reversal criteria:** Remove or redesign if the hook blocks a legitimate execution path, if a gateway-level economic control supersedes it, or if a reservation can be consumed twice in any test or real receipt.
