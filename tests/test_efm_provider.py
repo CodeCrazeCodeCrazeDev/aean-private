@@ -187,6 +187,13 @@ def test_multiple_unfenced_json_objects_rejected_fail_closed():
     assert err == "multiple_json_objects"
 
 
+def test_truncated_outer_json_with_nested_approval_rejected():
+    raw = '{"draft": {"action": "approve", "claims": []}'
+    parsed, _, _, _, err = validate_structured_response(raw)
+    assert parsed is None
+    assert err == "malformed_json_unbalanced"
+
+
 def test_array_after_citation_and_truncated_array_rejected():
     parsed1, _, _, _, err1 = validate_structured_response(
         '[1] Options: [{"action": "approve"}]'
