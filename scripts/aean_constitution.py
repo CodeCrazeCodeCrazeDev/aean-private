@@ -52,7 +52,8 @@ _ROW = re.compile(r"^\|\s*(C\d+)\s*\|\s*(D-[IVX]+)\s*\|[^|]*\|\s*([A-Z-]+)\s*\|"
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Line-ending-normalized digest, so autocrlf checkouts match LF pins."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load_contract(root: Path = ROOT) -> dict:

@@ -195,3 +195,11 @@ def test_changed_files_reads_git(tmp_path):
     (tmp_path / "ops").mkdir()
     (tmp_path / "ops" / "x.py").write_text("x = 1\n")
     assert changed_files("HEAD", tmp_path) == ["ops/x.py"]
+
+
+def test_pin_digest_ignores_crlf(tmp_path):
+    from scripts.aean_constitution import sha256_file
+    lf, crlf = tmp_path / "lf.py", tmp_path / "crlf.py"
+    lf.write_bytes(b"a = 1\nb = 2\n")
+    crlf.write_bytes(b"a = 1\r\nb = 2\r\n")
+    assert sha256_file(lf) == sha256_file(crlf)
