@@ -74,6 +74,13 @@ def test_verified_tools_exact_decimal_and_participant_harm():
     assert po["any_participant_harmed"] is True
     assert po["harmed_participants"] == ["supplier"]
 
+    # Sub-half-cent loss (-0.004) must still flag participant harm before rounding
+    po_tiny = VerifiedEconomicTools.evaluate_participant_outcomes(
+        {"operator": "100.00", "supplier": "-0.004"}
+    )
+    assert po_tiny["any_participant_harmed"] is True
+    assert po_tiny["harmed_participants"] == ["supplier"]
+
 
 def test_vertical_slice_candidate_b_blocks_arithmetic_error_and_never_executes():
     store = EconomicWorldStore(":memory:")

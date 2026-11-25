@@ -463,12 +463,12 @@ class VerifiedEconomicTools:
     def evaluate_participant_outcomes(
         participant_net_flows: Mapping[str, Decimal | str | int | float],
     ) -> dict[str, Any]:
-        flows = {k: _q2(_dec(v)) for k, v in participant_net_flows.items()}
-        harmed = sorted(k for k, v in flows.items() if v < 0)
-        total_surplus = sum(flows.values(), Decimal("0.00"))
-        min_surplus = min(flows.values()) if flows else Decimal("0.00")
+        raw_flows = {k: _dec(v) for k, v in participant_net_flows.items()}
+        harmed = sorted(k for k, v in raw_flows.items() if v < 0)
+        total_surplus = sum(raw_flows.values(), Decimal("0.00"))
+        min_surplus = min(raw_flows.values()) if raw_flows else Decimal("0.00")
         return {
-            "participant_surplus": {k: str(v) for k, v in flows.items()},
+            "participant_surplus": {k: str(_q2(v)) for k, v in raw_flows.items()},
             "total_surplus": str(_q2(total_surplus)),
             "min_participant_surplus": str(_q2(min_surplus)),
             "harmed_participants": harmed,
