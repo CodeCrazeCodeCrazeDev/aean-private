@@ -822,6 +822,21 @@
       "rejected": "Promoting ai_assisted_design or post-hoc tuning after viewing held-out results.",
       "risks": "Simulated-only evidence (provenance: simulated); does not prove real-world supply-chain effectiveness.",
       "reversal_criteria": "Future preregistered AI designer beats optimizer by >=0.05 abs on held-out or matches at <=50% compute/calls, or real-world data invalidates simulator."
+    },
+    {
+      "id": "ADR-009",
+      "title": "Economic safety reservation recheck inside Operator.execute_tool",
+      "problem": "architectural-upgrades-v1 adds an Economic Safety Kernel whose spending, contract, cash-floor and counterparty limits must bind tool execution independently of the AI; checking only at reservation time lets an executor spend without, beyond, or twice on a reservation.",
+      "alternatives": [
+        "no execution-time hook (reservation-only check)",
+        "wrap execute_tool in a separate gateway",
+        "opt-in hook in execute_tool keyed on task payload economic_request_id"
+      ],
+      "selected": "Opt-in hook: when a task payload names economic_request_id, execute_tool calls safety_kernel.require_reserved inside its transaction, which requires an open reservation for that venture, an estimate within the reserved amount, and consumes the reservation for exactly one (task, idempotency_key) execution.",
+      "evidence": "[MEASURED] tests/test_safety_kernel.py (reservation recheck, single consumption, idempotent replay, cash refresh, legacy schema) and tests/test_architectural_upgrades.py (verifier fails if the hook is removed); tasks without economic_request_id are unchanged (full suite failure set identical to master).",
+      "rejected": "A parallel gateway (second execution path, violates the single tool-execution path) and reservation-only checking (bypassable at execution).",
+      "risks": "Only tasks that carry economic_request_id are gated; synthetic tests only, no real spend or payment exists; tenant checks on the new slices are deferred.",
+      "reversal_criteria": "Remove or redesign if the hook blocks a legitimate execution path, if a gateway-level economic control supersedes it, or if a reservation can be consumed twice in any test or real receipt."
     }
   ],
   "gaps": [
@@ -1077,7 +1092,7 @@
     ]
   },
   "protected_paths": {
-    "ops/kernel.py": "0bf1be4ed0ef1fea78741430d7f7c7f2bdb9b1a367ff128e1e8aeb808d742c05",
+    "ops/kernel.py": "cdc47605d96512ee44ad83513313206b9505f1b6edb1abc315b2510b65756501",
     "ops/approvals.py": "c0a9dd0016838ae685c83321955a58c7239423eb57c9c8360cccd6e66e4919c4",
     "ops/authorization.py": "9bea177695754c15e1b1d8d09a4a8862985c057704ebba9eaa16724d99ab9fd4",
     "ops/controls.py": "e120004dd8dbcbfdb50ad23ce49239951fa65953db1e872b373fbb676760e3b2",
