@@ -319,3 +319,13 @@ def test_unquoted_object_key_in_malformed_array_rejected():
         parsed, _, _, _, err = validate_structured_response(raw)
         assert parsed is None
         assert err == "top_level_not_object"
+
+
+def test_markdown_link_label_with_brace_colon_before_fenced_decision_parses_cleanly():
+    fenced = '```json\n{"action": "approve", "claims": []}\n```'
+    for label in ('{supplier: docs}', '{supplier: "Acme"}'):
+        raw = f'[{label}](https://example.com)\n' + fenced
+        parsed, _, _, _, err = validate_structured_response(raw)
+        assert err == ""
+        assert parsed is not None
+        assert parsed["action"] == "approve"

@@ -165,6 +165,11 @@ def _looks_like_unquoted_json_object_start(text: str, pos: int) -> bool:
     return bool(_UNQUOTED_JSON_OBJECT_START_RE.match(text, pos))
 
 
+def _looks_like_markdown_link(text: str, pos: int) -> bool:
+    end = text.find("]", pos + 1)
+    return end != -1 and end + 1 < len(text) and text[end + 1] == "("
+
+
 def _json_object_at(text: str, pos: int, decoder: json.JSONDecoder) -> bool:
     try:
         value, _ = decoder.raw_decode(text, pos)
@@ -180,10 +185,12 @@ def _failed_array_contains_object(text: str, pos: int) -> bool:
     and reaches an object element or a non-numeric ``)`` terminator.
 
     Prose brackets (numeric intervals, link labels, citations) fail JSON value
-    parsing quickly and are ignored; quoted inch marks and brace-led labels do
-    not start JSON objects here. Extra commas are skipped only while looking
-    for an object element.
+    parsing quickly and are ignored; quoted inch marks, brace-led labels, and
+    Markdown links do not start JSON objects here. Extra commas are skipped
+    only while looking for an object element.
     """
+    if _looks_like_markdown_link(text, pos):
+        return False
     decoder = json.JSONDecoder()
     i = pos + 1
     n = len(text)
