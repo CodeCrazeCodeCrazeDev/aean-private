@@ -371,7 +371,11 @@ def simulate_network(
 
     # Distributor segment silos (used when pool_frac < 1.0)
     dist = firms["distributor_1"]
-    seg_backlog: dict[str, int] = {s: 0 for s in SEGMENT_IDS}
+    # Age-bucketed FIFO backlog per segment: index 0 is newest (age 1 next week),
+    # last index is oldest and expires into lost sales if unfilled next week.
+    seg_backlog: dict[str, list[int]] = {
+        s: [0] * int(SEGMENT_SPEC[s]["max_backlog_weeks"]) for s in SEGMENT_IDS
+    }
     total_demand = 0
     total_fulfilled = 0
     total_lost = 0
@@ -442,21 +446,46 @@ def simulate_network(
         shipped_total = 0
         for seg_id in SEGMENT_IDS:
             spec = SEGMENT_SPEC[seg_id]
-            need = week_demand[seg_id] + seg_backlog[seg_id]
-            from_silo = min(need, silo_stock[seg_id])
-            silo_stock[seg_id] -= from_silo
-            left = need - from_silo
-            from_pool = min(left, pooled_stock)
-            pooled_stock -= from_pool
-            filled = from_silo + from_pool
-            unmet = need - filled
+            buckets = seg_backlog[seg_id]
+            max_w = len(buckets)
+            # Fill FIFO: oldest backlog bucket first, then newer buckets, then current week demand
+            avail_seg = silo_stock[seg_id] + pooled_stock
+            filled_total = 0
 
-            # Backlog carries over up to max_backlog_weeks * base
-            max_bl = int(round(spec["base"] * 0.45 * spec["max_backlog_weeks"]))
-            new_bl = min(unmet, max_bl)
-            lost = unmet - new_bl
-            seg_backlog[seg_id] = new_bl
+            def _take(qty: int) -> int:
+                nonlocal pooled_stock
+                from_s = min(qty, silo_stock[seg_id])
+                silo_stock[seg_id] -= from_s
+                rem_q = qty - from_s
+                from_p = min(rem_q, pooled_stock)
+                pooled_stock -= from_p
+                return from_s + from_p
 
+            # Fill existing backlog from oldest (last) to newest (0)
+            for idx in range(max_w - 1, -1, -1):
+                if buckets[idx] > 0:
+                    f_b = _take(buckets[idx])
+                    buckets[idx] -= f_b
+                    filled_total += f_b
+
+            # Fill current week's demand
+            f_cur = _take(week_demand[seg_id])
+            filled_total += f_cur
+            unmet_cur = week_demand[seg_id] - f_cur
+
+            # Age backlog: oldest bucket expires into lost sales; unmet_cur enters newest bucket
+            if max_w == 0:
+                lost = unmet_cur
+            else:
+                expired = buckets[-1]
+                for idx in range(max_w - 1, 0, -1):
+                    buckets[idx] = buckets[idx - 1]
+                max_new = int(round(spec["base"] * 0.45))
+                carried = min(unmet_cur, max_new)
+                buckets[0] = carried
+                lost = expired + (unmet_cur - carried)
+
+            filled = filled_total
             shipped_total += filled
             total_fulfilled += filled
             total_lost += lost
@@ -468,7 +497,7 @@ def simulate_network(
             consumer_surplus = qmoney(consumer_surplus + cs)
 
         dist.inventory -= shipped_total
-        dist.backlog = sum(seg_backlog.values())
+        dist.backlog = sum(sum(b) for b in seg_backlog.values())
         dist.total_produced += shipped_total
         dist.total_capacity_available += dist.capacity
         # Distributor handling cost

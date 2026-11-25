@@ -172,3 +172,10 @@ def test_distributor_accounts_for_open_producer_backlog():
     # Under supplier_outage, distributor should not accumulate unbounded excess stock after recovery
     r = simulate_network(UNCHANGED_INTERVENTION, "supplier_outage", 201)
     assert r["final_states"]["distributor_1"]["inventory"] < 300
+
+
+def test_customer_backlog_expires_after_max_backlog_weeks():
+    # Total fulfilled + lost + final remaining backlog must equal total demand
+    r = simulate_network(UNCHANGED_INTERVENTION, "demand_shock", 204)
+    end_bl = r["final_states"]["distributor_1"]["backlog"]
+    assert r["total_fulfilled"] + r["total_lost"] + end_bl == r["total_demand"]
