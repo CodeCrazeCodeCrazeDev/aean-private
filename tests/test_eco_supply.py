@@ -193,3 +193,22 @@ def test_intervention_space_matches_five_preregistered_levers():
     )
     assert PARAM_NAMES == expected
     assert tuple(INTERVENTION_BOUNDS.keys()) == expected
+
+
+def test_surrogate_snaps_payment_terms_to_simulated_integer_values(monkeypatch):
+    import eval.eco_supply as es
+    seen_payment_u = []
+    orig_fit = es._fit_ridge
+
+    def spy_fit(X, y, lam=0.05):
+        for row in X:
+            # feature index 1+2 = 3 is normalized payment_terms_weeks (0, 0.25, 0.5, 0.75, 1.0)
+            seen_payment_u.append(row[3])
+        return orig_fit(X, y, lam=lam)
+
+    monkeypatch.setattr(es, "_fit_ridge", spy_fit)
+    sim = BudgetedSimulator(allowed_families=DEV_SCENARIO_FAMILIES, budget=250)
+    es.run_ai_assisted_design(sim, dev_seeds=(101, 102, 103, 104))
+    assert seen_payment_u
+    for u_val in seen_payment_u:
+        assert abs(u_val * 4.0 - round(u_val * 4.0)) < 1e-9

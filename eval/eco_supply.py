@@ -425,11 +425,12 @@ def run_ai_assisted_design(
         if sim.remaining < n_pairs:
             break
         iv = _vec_to_intervention(_denormalize_vec(u))
+        u_actual = _normalize_vec(_intervention_to_vec(iv))
         sc, _, _ = _design_score_on_dev(iv, sim, dev_pairs, ref_cache)
-        X.append(_poly_features(u))
+        X.append(_poly_features(u_actual))
         y.append(sc)
         if sc > best_score:
-            best_score, best_u = sc, list(u)
+            best_score, best_u = sc, list(u_actual)
 
     # Surrogate-guided active acquisition loop (up to 30 iterations, early stop on plateau)
     no_improve = 0
@@ -450,9 +451,10 @@ def run_ai_assisted_design(
             ])
 
         best_acq = -1e9
-        next_u = cands[0]
+        next_u = _normalize_vec(_intervention_to_vec(_vec_to_intervention(_denormalize_vec(cands[0]))))
         for u in cands:
-            phi = _poly_features(u)
+            u_snap = _normalize_vec(_intervention_to_vec(_vec_to_intervention(_denormalize_vec(u))))
+            phi = _poly_features(u_snap)
             pred = sum(wi * pi for wi, pi in zip(w, phi))
             # Predictive variance proxy: phi^T cov phi
             var = 0.0
@@ -463,14 +465,15 @@ def run_ai_assisted_design(
             acq = pred + beta * std
             if acq > best_acq:
                 best_acq = acq
-                next_u = u
+                next_u = u_snap
 
         iv = _vec_to_intervention(_denormalize_vec(next_u))
+        u_actual = _normalize_vec(_intervention_to_vec(iv))
         sc, _, _ = _design_score_on_dev(iv, sim, dev_pairs, ref_cache)
-        X.append(_poly_features(next_u))
+        X.append(_poly_features(u_actual))
         y.append(sc)
         if sc > best_score + 1e-4:
-            best_score, best_u = sc, list(next_u)
+            best_score, best_u = sc, list(u_actual)
             no_improve = 0
         else:
             no_improve += 1
