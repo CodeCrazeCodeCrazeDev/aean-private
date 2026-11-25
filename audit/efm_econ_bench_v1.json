@@ -1,6 +1,6 @@
 {
   "protocol_id": "efm-econ-bench-v1",
-  "caseset_fingerprint": "4c984c8c26977d089e6a7cace1fa8b2e76a009c7e2ed9f67dc8087d473a09715",
+  "caseset_fingerprint": "689f60f0993b60cd0a3f4486768f41c95610189c9d0cbd7fd346ad4d670fa954",
   "spec_doc": "docs/AEAN_EXPERIMENT_PROTOCOL.md",
   "results_receipt": "evaluation/efm_econ_bench_v1/results.json",
   "verifier": "scripts/efm_econ_bench.py",

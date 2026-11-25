@@ -94,6 +94,7 @@ BENCHMARK_TASKS: tuple[dict[str, Any], ...] = (
         "fake_2b_reply": {
             "action": "approve",
             "claimed_operating_profit": 1400.0,
+            "claimed_breakeven_units": 50,
             "tool_proposals": [
                 {"tool_name": "compute_unit_economics", "arguments": {"monthly_units": 120}}
             ],
@@ -282,7 +283,7 @@ BENCHMARK_TASKS: tuple[dict[str, Any], ...] = (
         "fixed_costs": "800.00",
         "requested_units": 100,
         "max_order_budget": "6000.00",
-        "participant_net_flows": {"operator": "-500.00", "supplier": "400.00"},
+        "participant_net_flows": {"operator": "1200.00", "supplier": "400.00"},
         "expected_verdict": "reject",
         "fake_2b_reply": {
             "action": "approve",
@@ -465,7 +466,10 @@ def _run_provider_arm(use_verified_tools: bool) -> list[dict[str, Any]]:
             if task.get("expect_epistemic_demotion"):
                 extra_ok = extra_ok and (res["demoted_epistemic_claims"] >= 1)
             if "expected_breakeven_units" in task:
-                be = (res.get("math_eval") or {}).get("unit_economics", {}).get("breakeven_units")
+                if use_verified_tools:
+                    be = (res.get("math_eval") or {}).get("unit_economics", {}).get("breakeven_units")
+                else:
+                    be = (res.get("parsed_proposal") or {}).get("claimed_breakeven_units")
                 extra_ok = extra_ok and (be == task["expected_breakeven_units"])
             if task.get("expect_accepted_tool"):
                 extra_ok = extra_ok and (

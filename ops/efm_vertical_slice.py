@@ -709,6 +709,7 @@ def run_economic_decision_slice(
         "accepted_tool_proposals": [t.tool_name for t in resp.tool_proposals],
         "rejected_tool_proposals": resp.rejected_tool_proposals,
         "use_verified_tools": use_verified_tools,
+        "parsed_proposal": resp.parsed_json,
         "math_eval": math_eval,
         "policy_verdict": decision.policy_verdict,
         "reasons": list(decision.reasons),
