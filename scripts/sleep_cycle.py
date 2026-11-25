@@ -25,6 +25,11 @@ performs deterministic stages:
                     known_at <= --as-of only, provenance preserved
   5. candidate   -- OPTIONAL (--candidate): at most one eval_track
                     candidate arm; frozen arms untouched
+  5b. self_dev   -- self-development-v1: read-only scan composing
+                    venture viability, decision corpus, self-
+                    improvement debt and capability coverage into a
+                    ranked agenda for what the system should build
+                    next (recommendations only)
   6. prune+report-- volatile-state recommendations only. Nothing is
                     deleted: the ledger and raw evidence are not the
                     transient tier.
@@ -294,6 +299,15 @@ def stage_candidate(candidate_kind: str | None, smoke: bool) -> dict:
                     "promotion remains a recommendation, never applied"}
 
 
+def stage_self_development(ventures_dir: str, kernel_db: str) -> dict:
+    """self-development-v1: the machine's own read-only agenda —
+    venture viability ladder, decision-corpus gate progress,
+    self-improvement debt and capability coverage composed into
+    ranked p0/p1/p2 work items. Recommends only; mutates nothing."""
+    from ops.self_development import scan
+    return scan(ventures_dir, kernel_db=kernel_db)
+
+
 def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
     """Volatile-tier report ONLY. The sleep paper prunes parameters;
     AEAN's transient tier is scratch/context -- the ledger and raw
@@ -339,6 +353,9 @@ def run(args) -> dict:
             "rebuild": stage_rebuild(op, vid, as_of,
                                      args.dataset_dir),
             "candidate": stage_candidate(args.candidate, args.smoke),
+            "self_development": stage_self_development(
+                getattr(args, "ventures_dir", "data/ventures"),
+                args.db),
             "prune": stage_prune(MemorySystem(op, vid)),
         },
         "external_actions": 0,
@@ -380,6 +397,10 @@ def run(args) -> dict:
     cand = report["stages"]["candidate"]
     if cand.get("returncode", 0) != 0:
         reasons.append("candidate run failed")
+    sd = report["stages"]["self_development"]
+    for item in sd.get("agenda", []):
+        if item.get("priority") == "p0":
+            reasons.append("self-development p0: " + item["id"])
     if reasons:
         report["recommendation"] = "operator_review"
         report["reasons"] = reasons
@@ -408,6 +429,9 @@ def main(argv=None) -> int:
     ap.add_argument("--marketplace", default="data/marketplace",
                     help="catalog dir for the marketplace health "
                          "stage (absent dir = skipped)")
+    ap.add_argument("--ventures-dir", default="data/ventures",
+                    help="venture ledger dir for the "
+                         "self-development stage")
     ap.add_argument("--max-clusters", type=int, default=4,
                     help="cap on new auto-consolidations per cycle")
     ap.add_argument("--candidate", default=None,

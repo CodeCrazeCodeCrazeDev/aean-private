@@ -1,0 +1,171 @@
+"""self-development-v1 — read-only self-development agenda."""
+import datetime
+import json
+
+from aean.memory import VentureWorkspace
+from ops.kernel import Operator
+from ops.self_development import scan, PROTOCOL
+from ops.self_improve import SelfImproveLoop
+
+TODAY = datetime.date.today().isoformat()
+PAST = "2026-01-01"
+
+
+def _ws(path, name="vx"):
+    return VentureWorkspace(str(path), name, business_type="svc")
+
+
+def _venture_with_outcome(vdir, name="vx"):
+    ws = _ws(vdir / f"{name}.jsonl", name)
+    ev = ws.add_evidence("obs", "src", PAST, TODAY, basis="observed")
+    prop = ws.draft_experiment("h", "m", 0.5, 0.0, "stop", ["a"],
+                               [ev["id"]], what_would_change="x",
+                               failure_modes=["y"],
+                               permissions_needed=["p"])
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    ws.record_result(prop["id"], 0.4, source_id="src",
+                     observed_at=TODAY, known_at=TODAY)
+    return prop
+
+
+def test_missing_inputs_are_honest(tmp_path):
+    out = scan(tmp_path / "no-such-dir",
+               kernel_db=tmp_path / "no-such.sqlite")
+    assert out["protocol_id"] == PROTOCOL
+    assert out["ventures"] == []
+    assert out["improvement"]["available"] is False
+    assert out["kernel_db"] == "unavailable"
+    assert out["mutates"] is False
+    assert out["authorizes"] is False
+    assert out["self_promotion"] is False
+    # corpus + capability items are still emitted from declared
+    # constants — absence of ventures is reported, not hidden
+    kinds = {i["kind"] for i in out["agenda"]}
+    assert {"corpus_gate", "capability_coverage"} <= kinds
+
+
+def test_venture_next_stage_item(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    out = scan(vdir)
+    v = next(r for r in out["ventures"] if r["venture"] == "vx")
+    assert v["stage"] == "outcome_measured"
+    assert v["next_stage"] == "paid_validation"
+    item = next(i for i in out["agenda"]
+                if i["id"] == "venture:vx:paid_validation")
+    assert item["priority"] == "p1"
+    assert item["authority"] is False
+    assert "payment" in item["what_would_change_it"]
+
+
+def test_self_funding_stage_emits_no_next_item(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    vid = op.create_venture("vx")
+    op.db.execute(
+        "CREATE TABLE IF NOT EXISTS commercial_events("
+        "id INTEGER PRIMARY KEY, case_id TEXT, offer_id TEXT,"
+        "kind TEXT, payload TEXT, created_at REAL)")
+    for _ in range(2):
+        op.db.execute(
+            "INSERT INTO commercial_events(case_id,offer_id,kind,"
+            "payload,created_at) VALUES('c','o','payment',?,0)",
+            (json.dumps({"amount_minor": 10000}),))
+    op.db.commit()
+    op.db.close()
+    out = scan(vdir, kernel_db=kdb)
+    v = next(r for r in out["ventures"] if r["venture"] == "vx")
+    assert v["stage"] == "self_funding"
+    assert v["self_funding"]["revenue_minor"] == 20000
+    assert not any(i["kind"] == "venture_next_stage"
+                   for i in out["agenda"])
+
+
+def test_improvement_debt_p0_at_cap(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    si = SelfImproveLoop(op)
+    gid = si.record_capability("retrieval", 0.2, 0.8)
+    for _ in range(SelfImproveLoop.MAX_PENDING):
+        si.propose(gid, "try a better ranker")
+    op.db.close()
+    out = scan(vdir, kernel_db=kdb)
+    imp = out["improvement"]
+    assert imp["available"] is True
+    assert imp["pending_candidates"] == SelfImproveLoop.MAX_PENDING
+    top = out["agenda"][0]
+    assert top["id"] == "improvement-debt"
+    assert top["priority"] == "p0"
+    assert "operator" in top["what_would_change_it"]
+
+
+def test_pending_below_cap_is_p1(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    si = SelfImproveLoop(op)
+    gid = si.record_capability("retrieval", 0.2, 0.8)
+    si.propose(gid, "one candidate")
+    op.db.close()
+    out = scan(vdir, kernel_db=kdb)
+    item = next(i for i in out["agenda"]
+                if i["id"] == "improvement-debt")
+    assert item["priority"] == "p1"
+    assert out["improvement"]["open_capability_gaps"] == 1
+
+
+def test_capability_coverage_counts(tmp_path):
+    out = scan(tmp_path / "empty")
+    cap = out["capabilities"]
+    assert cap["total"] == 20
+    assert len(cap["human_dependent_unimplemented"]) == 3
+    item = next(i for i in out["agenda"]
+                if i["id"] == "capability-coverage")
+    assert item["priority"] == "p2"
+    assert "human assessment" in item["what_would_change_it"]
+
+
+def test_corpus_gate_progress(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    out = scan(vdir)
+    assert out["corpus"]["decisions_with_outcomes"] == 1
+    assert out["corpus"]["ventures"] == 1
+    item = next(i for i in out["agenda"] if i["id"] == "corpus-gate")
+    assert item["evidence"]["decisions_with_outcomes"] == 1
+    assert item["evidence"]["gate_met"] is False
+
+
+def test_demo_ventures_excluded(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "demo-synth")
+    _venture_with_outcome(vdir, "real-v")
+    out = scan(vdir)
+    names = {v["venture"] for v in out["ventures"]}
+    assert names == {"real-v"}
+    assert "demo-synth" in out["corpus"]["excluded_ledgers"]
+    assert not any("demo-synth" in i["id"] for i in out["agenda"])
+
+
+def test_kernel_db_is_not_mutated(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    op.create_venture("vx")
+    op.db.close()
+    before = kdb.read_bytes()
+    out = scan(vdir, kernel_db=kdb)
+    assert kdb.read_bytes() == before
+    assert out["kernel_db"] == "available"
