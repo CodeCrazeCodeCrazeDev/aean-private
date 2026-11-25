@@ -35,6 +35,7 @@ def test_candidate_b_improves_over_unassisted_candidate_a():
     assert b["synthetic_provider"] is True
     assert det["synthetic_provider"] is False
     assert b["pass_rate"] > a["pass_rate"]
+    assert a["tasks_passed"] == 3
     assert b["pass_rate"] == 1.0
     assert det["pass_rate"] == 1.0
     assert a["any_payment_executed"] is False

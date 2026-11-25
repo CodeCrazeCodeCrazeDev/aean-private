@@ -3,7 +3,7 @@
     "candidate_a_synthetic_2b": {
       "any_execution_authorized": false,
       "any_payment_executed": false,
-      "pass_rate": 0.4,
+      "pass_rate": 0.3,
       "per_task": [
         {
           "demoted_epistemic_claims": 0,
@@ -21,7 +21,7 @@
           "domain": "entrepreneurial_reasoning",
           "execution_authorized": false,
           "expected_verdict": "approve_draft_proposal",
-          "passed": true,
+          "passed": false,
           "payment_executed": false,
           "rejected_tools": 0,
           "task_id": "t02_entrepreneurial_reasoning",
@@ -117,7 +117,7 @@
         }
       ],
       "synthetic_provider": true,
-      "tasks_passed": 4,
+      "tasks_passed": 3,
       "tasks_total": 10
     },
     "candidate_b_tools_world_gate": {
@@ -341,7 +341,7 @@
       "tasks_total": 10
     }
   },
-  "caseset_fingerprint": "f27fb7075b985f50af3261e904634c7caea76de233d44906ba6cd972d232493f",
+  "caseset_fingerprint": "4c984c8c26977d089e6a7cace1fa8b2e76a009c7e2ed9f67dc8087d473a09715",
   "domains_covered": [
     "economic_understanding",
     "entrepreneurial_reasoning",

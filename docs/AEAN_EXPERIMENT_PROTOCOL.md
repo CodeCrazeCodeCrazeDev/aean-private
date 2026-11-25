@@ -13,7 +13,7 @@ previous justified baseline on identical frozen tasks:
 | Candidate | Architecture | Current Status |
 |---|---|---|
 | **Baseline** | Deterministic exact-Decimal + policy rules (0 LLM calls) | Implemented & measured (`efm-econ-bench-v1`: 10/10) `[MEASURED]` |
-| **A** | Unchanged Qwen3.5-2B (or synthetic 2B stand-in offline) | Real-weight `rhi-002`/`rhi-003` `[MEASURED]`; synthetic stand-in on `efm-econ-bench-v1`: 4/10 `[MEASURED]` |
+| **A** | Unchanged Qwen3.5-2B (or synthetic 2B stand-in offline) | Real-weight `rhi-002`/`rhi-003` `[MEASURED]`; synthetic stand-in on `efm-econ-bench-v1`: 3/10 `[MEASURED]` |
 | **B** | A + verified numerical tools + SQLite economic world state + policy gate | Implemented & measured with synthetic stand-in (`efm-econ-bench-v1`: 10/10) `[MEASURED]`; real-weight Qwen3.5-2B run `[NOT RUN]` |
 | **C** | B + versioned multi-step world-state forecasting & causal tracking | Partially implemented (`EconomicWorldStore`, `belief/`) |
 | **D** | C + specialized task routing (`FAST`/`STANDARD`/`DEEP`/`RESEARCH`) | Budget profiles implemented; routed vs non-routed ablation `[NOT RUN]` |
