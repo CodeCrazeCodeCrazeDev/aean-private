@@ -100,7 +100,10 @@ def measure_seed(seed, train, heldout, evaloffs, t=48, ckpt_template=CKPT_TEMPLA
     ck = torch.load(path, map_location='cpu', weights_only=False)
     cfg = LoopTFConfig(**ck['cfg']) if isinstance(ck['cfg'], dict) else ck['cfg']
     model = LoopTransformer(cfg).eval()
-    model.load_state_dict(ck['state'])
+    # strict=False: embedding_norm/mtp_proj are always constructed since the
+    # donor-borrow rollout but are functionally inert with the flags off —
+    # pre-borrow checkpoints simply lack those keys.
+    model.load_state_dict(ck['state'], strict=False)
 
     xeval = torch.tensor([[b for b in heldout[o:o + t]] for o in evaloffs],
                          dtype=torch.long)

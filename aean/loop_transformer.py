@@ -85,6 +85,23 @@ class LoopTFConfig:
                                   # reused positions — no pass-1 bank, no window
     damp_gates: bool = True       # False: x1 = h1, x2 = h2 write-through
     indexer_aux: bool = False     # collect indexer distillation loss during training
+    # --- donor borrows (default off; all modules always constructed so
+    # state dicts and parameter counts are uniform across ablation arms) ---
+    embed_norm: bool = False      # Inkling borrow: RMSNorm right after the token
+                                  # embedding lookup — bounds logit magnitude at
+                                  # init by construction (measured defect: CE ~116
+                                  # through the tied head with library-default init)
+    router_mode: str = 'bias_update'  # 'bias_update': heuristic share-error feedback
+                                  # (balance_lr knob). 'quantile': Kimi-K3-style
+                                  # quantile balancing [external] — the bias
+                                  # correction is derived from the margin
+                                  # distribution so each expert's expected load
+                                  # targets equality; no balancing hyperparameter.
+    mtp: bool = False             # GLM-5.3 borrow: multi-token-prediction auxiliary
+                                  # head predicting token t+2 from final hidden at
+                                  # t — denser training signal per step. Training-
+                                  # signal part only; no speculative-decode machinery.
+    mtp_weight: float = 0.1
     init_scheme: str = 'scaled'   # 'scaled': token embedding re-initialized
                                   # N(0, 0.02) after construction — library
                                   # default N(0,1) embeddings put logit std
@@ -541,9 +558,26 @@ class MoEFFN(nn.Module):
             out = out + sh(flat)
         if self.training:
             with torch.no_grad():
-                share = (top_e.flatten().bincount(minlength=self.n_experts)
-                         .float() / (B * T * self.top_k))
-                self.router_bias -= self.balance_lr * (share - 1.0 / self.n_experts)
+                if getattr(self, 'router_mode', 'bias_update') == 'quantile':
+                    # Kimi-K3-style quantile balancing [external]: the margin of
+                    # expert e on a token is its biased score minus the token's
+                    # selection boundary. Shifting the bias by the negative of the
+                    # (1 - k/n)-quantile of margins zeroes it, targeting selection
+                    # probability k/n per expert — the correction is derived from
+                    # the margin distribution, not a hand-tuned share-error gain.
+                    # The 0.1 step is a fixed estimator-smoothing constant (tiny
+                    # batches make the quantile noisy), not a balancing knob: it
+                    # trades nothing against balance. Margins shift with the bias,
+                    # so this is exact per-batch under frozen competitors and an
+                    # expected-load approximation otherwise — same caveat K3 notes.
+                    tau = sel.topk(self.top_k, dim=-1).values[:, -1:]
+                    margins = sel - tau
+                    q = torch.quantile(margins, 1.0 - self.top_k / self.n_experts, dim=0)
+                    self.router_bias -= 0.1 * q
+                else:
+                    share = (top_e.flatten().bincount(minlength=self.n_experts)
+                             .float() / (B * T * self.top_k))
+                    self.router_bias -= self.balance_lr * (share - 1.0 / self.n_experts)
         return out.view(B, T, D)
 
 
@@ -558,6 +592,7 @@ class LoopTFBlock(nn.Module):
         self.attn = SparseMLA(cfg)
         self.indexer = LightningIndexer(cfg) if has_indexer else None
         self.moe = MoEFFN(cfg)
+        self.moe.router_mode = getattr(cfg, 'router_mode', 'bias_update')
         self.aux_indexer = getattr(cfg, 'indexer_aux', False)
 
     def forward(self, x: torch.Tensor, pos: int, indices, valid,
@@ -671,6 +706,7 @@ class LoopTransformer(nn.Module):
         loop_tf_spec(cfg)
         self.cfg = cfg
         self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
+        self.embedding_norm = RMSNorm(cfg.d_model, cfg.rms_eps)
         def blocks(section, n):
             leaders = set(leader_offsets(section, n, cfg.indexer_group))
             return nn.ModuleList(LoopTFBlock(cfg, i in leaders) for i in range(n))
@@ -680,6 +716,8 @@ class LoopTransformer(nn.Module):
         self.damp1 = DampGate(cfg, cfg.beta1_init_bias)
         self.damp2 = DampGate(cfg, cfg.beta2_init_bias)
         self.norm = RMSNorm(cfg.d_model, cfg.rms_eps)
+        self.mtp_proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
+        self._mtp_loss = None
         if cfg.tie_lm_head:
             self.lm_head = None
         else:
@@ -749,6 +787,8 @@ class LoopTransformer(nn.Module):
         if input_ids.ndim != 2 or not input_ids.shape[0] or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
         x = self.embed(input_ids)
+        if self.cfg.embed_norm:
+            x = self.embedding_norm(x)
         if media is not None:
             if self.vision_tower is None:
                 raise ValueError('media input requires vision=True')
@@ -770,6 +810,17 @@ class LoopTransformer(nn.Module):
             x2, beta2 = x1, None
         x = self._run_section(self.coda, x2, 'coda', pos, detail)
         x = self.norm(x)
+        if (self.training and getattr(self.cfg, 'mtp', False) and media is None and input_ids.shape[1] >= 3):
+            h = F.silu(self.mtp_proj(x))
+            if self.cfg.tie_lm_head:
+                ml = h @ self.embed.weight.transpose(-1, -2)
+            else:
+                ml = h @ self.lm_head.weight.transpose(-1, -2) if hasattr(self.lm_head, 'weight') else self.lm_head(h)
+            self._mtp_loss = F.cross_entropy(
+                ml[:, :-2].reshape(-1, ml.shape[-1]),
+                input_ids[:, 2:].reshape(-1))
+        else:
+            self._mtp_loss = None
         if self.cfg.tie_lm_head:
             logits = x @ self.embed.weight.transpose(-1, -2)
         else:
@@ -779,6 +830,11 @@ class LoopTransformer(nn.Module):
                           loop_indices=stored['indices'])
             return logits, detail
         return logits
+
+    def mtp_loss(self):
+        """GLM-5.3-borrowed MTP auxiliary loss for the last training forward
+        [external]; None when mtp is disabled or the last forward was eval."""
+        return self._mtp_loss
 
     def vision_tokens(self, media: dict, batch: int) -> torch.Tensor:
         blocks = []
