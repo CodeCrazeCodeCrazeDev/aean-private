@@ -159,7 +159,23 @@ expert; exact match between the analytical parameter estimator and the
 instantiated tiny model; greedy generation determinism; no-network
 forward; config validation before any weight allocation.
 
-## Evidence experiment: loop-ablation-v1 `[NOT RUN]`
+## Evidence experiment: loop-ablation-v1 — verdict LOOP-NEUTRAL `[MEASURED]`
+
+Run 2026-11-26, artifact `data/loop_ablation.json` (1.58 wall-hours):
+primary paired deltas CE(loop1) - CE(loop2) = seed11 -0.280,
+seed23 -0.014, seed37 +0.418 — mixed signs, so the frozen decision
+rule returns LOOP-NEUTRAL. Noise dominated everything: the cross-seed
+spread (4.91-6.87 nats) dwarfs the mechanism deltas, ablation
+orderings invert across seeds, and every arm was still above the
+uniform floor at step 120 (unigram 3.91 / bigram 3.39 on identical
+windows) — the arms never left the calibration-recovery regime, as
+the measurement-gaps section below predeclared they might. What the
+experiment establishes: the mechanism is NOT an obvious large win at
+tiny scale — the cheap hypothesis is dead. What it cannot establish:
+anything about convergence, scaled init, or scale.
+
+Original protocol text follows.
+
 
 The architecture's central hypothesis — re-executing the shared loop
 block with two-bank attention and damped writes helps — is tested by

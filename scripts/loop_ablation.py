@@ -13,6 +13,7 @@ replications; the file records its own protocol id and corpus hash.
 
 import argparse
 import json
+import os
 import sys
 import time
 
@@ -25,6 +26,11 @@ def main():
     ap.add_argument('--out', default='data/loop_ablation.json')
     ap.add_argument('--arms', nargs='+', default=None,
                     help='restrict arms (exploratory only, no verdict)')
+    ap.add_argument('--resume', action='store_true',
+                    help='replay completed arm-seeds from the .partial file '
+                         'instead of retraining them; exact replication '
+                         'because pairing/training are deterministic per '
+                         '(arm, seed) — plumbing only, protocol untouched')
     args = ap.parse_args()
 
     sys.path.insert(0, '.')
@@ -50,6 +56,17 @@ def main():
     # Plumbing only — the frozen protocol constants are untouched.
     partial = args.out + '.partial'
     collected = []
+    replayed = {}
+    if args.resume and os.path.exists(partial):
+        with open(partial) as f:
+            prior = json.load(f)
+        if prior.get('protocol_id') != la.PROTOCOL_ID:
+            raise SystemExit(f'{partial} protocol mismatch — refusing resume')
+        for r in prior.get('completed_runs', []):
+            replayed[(r['arm'], r['seed'])] = r
+        collected.extend(prior.get('completed_runs', []))
+        print(f'  resume: {len(replayed)} completed arm-seeds replayed '
+              'from partial (deterministic replication)', flush=True)
 
     orig_train_arm = la.train_arm
     def persisting_train_arm(*a, **kw):
@@ -62,7 +79,16 @@ def main():
               f'{r["final_heldout_ce"]:.4f} ({r["wall_seconds"]/60:.0f} min)',
               flush=True)
         return r
-    la.train_arm = persisting_train_arm
+
+    def resuming_train_arm(arm, seed, *a, **kw):
+        key = (arm, seed)
+        if key in replayed:
+            print(f'  skip {arm} seed{seed}: replayed from partial',
+                  flush=True)
+            return replayed.pop(key)
+        return persisting_train_arm(arm, seed, *a, **kw)
+
+    la.train_arm = resuming_train_arm if replayed else persisting_train_arm
 
     t0 = time.perf_counter()
     result = la.run(progress=progress,
