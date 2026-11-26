@@ -25,6 +25,9 @@ nothing.
   rung, nearest-to-self-funding first.
 - **p1/p2** `marketplace_health` — non-empty review queue; p1 when it
   holds dispute/disputed-WO/reopen items.
+- **p2** `improvement_uninitialized` — `self_improve` schema absent
+  on the kernel: the improvement pipeline has never been initialized,
+  so capability sensing has not run.
 - **p2** `corpus_gate`, `capability_coverage` — long-horizon gauges.
 
 Every item carries `evidence` (the measured numbers),
