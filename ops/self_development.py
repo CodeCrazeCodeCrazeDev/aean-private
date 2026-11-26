@@ -18,6 +18,10 @@ Agenda derivation is mechanical, not learned:
   p1  venture:<name>     — each non-demo venture's next rung on the
                            viability ladder, nearest-to-self-funding
                            first (recorded receipts only)
+  p2  improvement_uninitialized — self_improve schema absent on the
+                           kernel: the improvement pipeline has never
+                           been initialized (capability sensing has
+                           not run)
   p2  corpus_gate        — progress toward the S6 decision corpus
                            gate (500 outcomes / 20 ventures)
   p2  capability_coverage— the 20-domain entrepreneurial catalog:
@@ -280,6 +284,20 @@ def _agenda(ventures: list[dict], corpus: dict,
                 "what_would_change_it":
                     "operator verdicts on pending candidates",
                 "authority": False})
+    elif improvement.get("reason") == "self_improve schema absent":
+        items.append({
+            "id": "improvement-uninitialized",
+            "kind": "improvement_uninitialized",
+            "priority": "p2",
+            "summary": ("self-improvement pipeline never initialized "
+                        "on this kernel — capability sensing has "
+                        "not run"),
+            "evidence": {"reason": improvement["reason"]},
+            "what_would_change_it":
+                "initialize the self_improve schema once (additive, "
+                "idempotent) so capability sensing can feed the "
+                "loop",
+            "authority": False})
 
     for v in sorted(ventures, key=lambda r: (-r["stage_index"],
                                              r["venture"])):

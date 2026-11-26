@@ -251,3 +251,18 @@ def test_agenda_trend_tracks_emissions():
 def test_agenda_trend_empty_is_honest():
     out = agenda_trend([])
     assert out["items"] == [] and out["snapshots"] == 0
+
+
+def test_improvement_uninitialized_item(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _venture_with_outcome(vdir, "vx")
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    op.create_venture("vx")
+    op.db.close()   # no SelfImproveLoop -> schema absent
+    out = scan(vdir, kernel_db=kdb)
+    item = next(i for i in out["agenda"]
+                if i["id"] == "improvement-uninitialized")
+    assert item["priority"] == "p2"
+    assert item["authority"] is False
