@@ -443,3 +443,24 @@ Explicitly NOT borrowed: KDA/linear-attention hybrid (forks the whole
 experiment chain), Inkling's learned position bias (trades extrapolation
 failure for positional invisibility beyond extent 1024), FP4 numerics /
 async-RL infrastructure (hardware-dependent).
+
+## longctx-indexer-probe-v1 — selection transfers to 10x training length `[MEASURED]`
+
+Descriptive probe (artifact `data/longctx_indexer_probe.json`): the v2 convert_loop2
+checkpoints, trained at T=48, evaluated for indexer selectivity at T=512 where random
+coverage drops to ~3-6% and selection is non-vacuous by construction. Frozen
+interpretation: the indexer is content-only so its behavior transfers across lengths,
+but attention targets are RoPE-OOD — positive result meaningful, null uninformative.
+
+- **prelude0 — the first indexer — is uniformly selective across all seeds:
+  trained/random 1.43/1.29/1.23, headroom-normalized 0.67/0.68/0.62** — nearly
+  identical to its T=47 values despite attention targets being measured in
+  out-of-distribution positional territory. Content-selective indexing learned
+  at T=48 transfers to sequences 10x longer than training. This is the strongest
+  evidence yet that the DSA selection mechanism scales with context length
+  rather than needing re-learning — consistent with the donor's design intent
+  `[external]`, now with in-repo support at the first layer.
+- Deeper indexers remain inconsistent across seeds, same as at T=47 — their
+  inputs (hidden states of a barely-trained tiny model) carry less stable
+  content structure. Whether deeper selectivity emerges with longer training
+  is an open question the long-context testbed would answer.
