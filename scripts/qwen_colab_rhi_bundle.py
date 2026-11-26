@@ -464,6 +464,45 @@ def main() -> int:
           provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl",
           protocol="rhi-005", head=_HEAD5,
           model_id="Qwen/Qwen3.5-4B")
+    # rhi-005b: same 4B run with a larger generation budget — the
+    # rhi-005 quick result (6/6 malformed) is confounded by
+    # think-preamble truncation at max_new_tokens=96 on a thinking
+    # checkpoint; 512 isolates the confound.
+    _emit("qwen_colab_rhi5b.py", "qwen_colab_rhi5b.ipynb",
+          ["# AEAN — rhi-005b: operator checkpoint, larger budget\n",
+           "\n",
+           "FULL rhi-002 protocol on the operator-selected MODEL_ID\n",
+           "(default Qwen/Qwen3.5-4B) with chat-template prompting,\n",
+           "CUDA when available, and max_new_tokens=512 — isolating\n",
+           "the think-preamble truncation confound in rhi-005's\n",
+           "6/6-malformed result. **Runtime → Run all**, paste back\n",
+           "`AEAN_RHI_RECEIPT `.\n"],
+          "FULL rhi-005b: rhi-002 protocol on the "
+          "operator-selected MODEL_ID with chat-template prompting "
+          "and max_new_tokens=512 (rhi-005 think-truncation "
+          "deconfound). ~82 generations.",
+          82, _FULL_TAIL, quick=False,
+          provider_kw=", use_chat_template=True, max_new_tokens=512",
+          provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl-512tok",
+          protocol="rhi-005b", head=_HEAD5,
+          model_id="Qwen/Qwen3.5-4B")
+    _emit("qwen_colab_rhi5b_quick.py", "qwen_colab_rhi5b_quick.ipynb",
+          ["# AEAN — rhi-005b quick: larger budget, heldout\n",
+           "\n",
+           "3 confirmation arms x 6 frozen heldout cases (~18\n",
+           "generations) on the operator-selected MODEL_ID\n",
+           "(default Qwen/Qwen3.5-4B), chat template, CUDA, and\n",
+           "max_new_tokens=512 — isolates whether rhi-005's 6/6\n",
+           "malformed was a token-budget artifact. **Runtime → Run\n",
+           "all**, paste back `AEAN_RHI_RECEIPT `.\n"],
+          "QUICK rhi-005b: heldout arms on the operator-selected "
+          "MODEL_ID with chat-template prompting and "
+          "max_new_tokens=512. ~18 generations.",
+          18, _QUICK_TAIL, quick=True,
+          provider_kw=", use_chat_template=True, max_new_tokens=512",
+          provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl-512tok",
+          protocol="rhi-005b", head=_HEAD5,
+          model_id="Qwen/Qwen3.5-4B")
     return 0
 
 

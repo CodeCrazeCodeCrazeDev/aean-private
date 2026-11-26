@@ -315,3 +315,19 @@ def test_bench_bundle_extract_runs_rules_arm(tmp_path):
     got = json.loads(out.stdout.strip().splitlines()[-1])
     assert got["caseset"] == "founder-bench-v1"
     assert got["s1_n"] == 24 and got["s4_n"] > 0
+
+
+def test_rhi5b_runners_larger_budget_variant():
+    """rhi-005b isolates the think-truncation confound: same 4B +
+    chat template, but max_new_tokens=512."""
+    from pathlib import Path
+    s5b = Path("scripts/qwen_colab_rhi5b.py").read_text(
+        encoding="utf-8")
+    assert "max_new_tokens=512" in s5b
+    assert "use_chat_template=True" in s5b
+    assert '"rhi-005b"' in s5b
+    assert 'MODEL_ID = "Qwen/Qwen3.5-4B"' in s5b
+    s5bq = Path("scripts/qwen_colab_rhi5b_quick.py").read_text(
+        encoding="utf-8")
+    assert "max_new_tokens=512" in s5bq
+    assert "rhi-005b-quick" in s5bq
