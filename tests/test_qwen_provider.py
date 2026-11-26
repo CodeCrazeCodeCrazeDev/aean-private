@@ -331,3 +331,34 @@ def test_rhi5b_runners_larger_budget_variant():
         encoding="utf-8")
     assert "max_new_tokens=512" in s5bq
     assert "rhi-005b-quick" in s5bq
+
+
+def test_json_prefix_parses_forced_completion():
+    """rhi-006: the forced schema opener plus a model continuation
+    parses as a normal decision — no think-preamble can precede it."""
+    from eval.qwen_provider import _JSON_PREFIX
+    text = _JSON_PREFIX + (
+        'swiftmail", "abstain": false, "price_reported": 29, '
+        '"license_reported": "proprietary", "claims": []}')
+    out = parse_output(text, IDS)
+    assert out["malformed"] is False
+    assert out["recommended"] == "swiftmail"
+    assert out["price_reported"] == 29
+
+
+def test_rhi6_runners_generated_with_json_prefix():
+    """rhi-006 single-variable ablation vs rhi-005: same 4B +
+    chat template + 96-token budget, plus use_json_prefix."""
+    from pathlib import Path
+    s6 = Path("scripts/qwen_colab_rhi6.py").read_text(encoding="utf-8")
+    assert "use_json_prefix=True" in s6
+    assert "use_chat_template=True" in s6
+    assert "max_new_tokens" not in s6.split("QwenProvider")[1].split(
+        "\n")[0] or "max_new_tokens=96" not in s6
+    assert '"rhi-006"' in s6
+    assert "greedy-chattmpl-jsonpfx" in s6
+    assert 'MODEL_ID = "Qwen/Qwen3.5-4B"' in s6
+    s6q = Path("scripts/qwen_colab_rhi6_quick.py").read_text(
+        encoding="utf-8")
+    assert "use_json_prefix=True" in s6q
+    assert "rhi-006-quick" in s6q

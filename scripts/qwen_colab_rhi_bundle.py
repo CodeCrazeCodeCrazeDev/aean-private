@@ -503,6 +503,46 @@ def main() -> int:
           provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl-512tok",
           protocol="rhi-005b", head=_HEAD5,
           model_id="Qwen/Qwen3.5-4B")
+    # rhi-006: JSON-prefix forcing — the completion begins with
+    # '{"recommended": "' so no think-preamble can precede the
+    # schema. rhi-005b rejected the token-budget confound; this is
+    # the structural repair the measured failure mode points at.
+    _emit("qwen_colab_rhi6.py", "qwen_colab_rhi6.ipynb",
+          ["# AEAN — rhi-006: JSON-prefix forcing\n",
+           "\n",
+           "FULL rhi-002 protocol on the operator-selected MODEL_ID\n",
+           "(default Qwen/Qwen3.5-4B) with chat-template prompting,\n",
+           "CUDA when available, and the completion forced to begin\n",
+           "with the schema opener — no think block can precede the\n",
+           "JSON. The structural repair after rhi-005b rejected the\n",
+           "truncation hypothesis. **Runtime → Run all**, paste back\n",
+           "`AEAN_RHI_RECEIPT `.\n"],
+          "FULL rhi-006: rhi-002 protocol on the operator-selected "
+          "MODEL_ID with chat-template prompting and JSON-prefix "
+          "forcing (use_json_prefix=True). ~82 generations.",
+          82, _FULL_TAIL, quick=False,
+          provider_kw=", use_chat_template=True, use_json_prefix=True",
+          provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl-jsonpfx",
+          protocol="rhi-006", head=_HEAD5,
+          model_id="Qwen/Qwen3.5-4B")
+    _emit("qwen_colab_rhi6_quick.py", "qwen_colab_rhi6_quick.ipynb",
+          ["# AEAN — rhi-006 quick: JSON-prefix forcing, heldout\n",
+           "\n",
+           "3 confirmation arms x 6 frozen heldout cases (~18\n",
+           "generations) on the operator-selected MODEL_ID\n",
+           "(default Qwen/Qwen3.5-4B), chat template, CUDA, with\n",
+           "the completion forced to begin with the schema opener.\n",
+           "Direct read on whether think-then-prose was the\n",
+           "blocker. **Runtime → Run all**, paste back\n",
+           "`AEAN_RHI_RECEIPT `.\n"],
+          "QUICK rhi-006: heldout arms on the operator-selected "
+          "MODEL_ID with chat-template prompting and JSON-prefix "
+          "forcing. ~18 generations.",
+          18, _QUICK_TAIL, quick=True,
+          provider_kw=", use_chat_template=True, use_json_prefix=True",
+          provider_name="qwen3.5-4b-real-bf16-greedy-chattmpl-jsonpfx",
+          protocol="rhi-006", head=_HEAD5,
+          model_id="Qwen/Qwen3.5-4B")
     return 0
 
 

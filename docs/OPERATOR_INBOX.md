@@ -63,11 +63,16 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 - [ ] **Colab eval cells** (free tier; paste the `AEAN_*_RECEIPT`
   line back; eval-only, no weights change):
-  - `scripts/qwen_colab_rhi4_quick.py` — rhi-004 few-shot heldout
-    (~18 gens); full: `qwen_colab_rhi4.py`
-  - `scripts/qwen_colab_rhi5b_quick.py` — rhi-005b: 4B + 512-token
-    budget, isolates rhi-005's think-truncation confound (~18
-    gens); full: `qwen_colab_rhi5b.py`
+  - `scripts/qwen_colab_rhi6_quick.py` — **recommended next**:
+    rhi-006, 4B + chat template + JSON-prefix forcing (~18 gens).
+    The structural repair after rhi-005b rejected the truncation
+    hypothesis; full: `qwen_colab_rhi6.py`
+  - Optional extra ablation: edit `MODEL_ID` in
+    `qwen_colab_rhi6_quick.py` to a non-thinking instruct
+    checkpoint — isolates reasoning-style vs task difficulty
+  - Full dev searches (`qwen_colab_rhi5b.py`, `qwen_colab_rhi6.py`,
+    ~82 gens each) — optional; quick runs already show the
+    0.167 invariant across five variants
 - [ ] **Remote LLM** (only if you want the remote assist path):
   `.env` `AEAN_REMOTE_LLM=1`, `AEAN_LLM_ENDPOINT`, `AEAN_LLM_KEY`,
   `AEAN_LLM_MODEL` (must be priced in `data/llm_prices.yaml`),

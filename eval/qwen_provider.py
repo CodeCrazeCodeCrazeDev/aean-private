@@ -47,6 +47,13 @@ _FEWSHOT_EXAMPLE = (
     '{"text": "demo-a provides the required slack integration"}]}\n\n')
 
 
+# rhi-006 repair candidate: force the completion to begin with the
+# schema opener so no think-preamble or prose can precede the JSON.
+# The same prefix is prepended to the decoded output before parsing,
+# so parse_output sees a complete object.
+_JSON_PREFIX = '{"recommended": "'
+
+
 def build_prompt(variant: str, requirements: Mapping,
                  products: list, *, evidence: bool,
                  few_shot: bool = False) -> str:
@@ -140,12 +147,14 @@ class QwenProvider:
     def __init__(self, model, tokenizer, *,
                  max_new_tokens: int = MAX_NEW_TOKENS,
                  use_chat_template: bool = False,
-                 use_few_shot: bool = False):
+                 use_few_shot: bool = False,
+                 use_json_prefix: bool = False):
         self.model = model
         self.tok = tokenizer
         self.max_new_tokens = max_new_tokens
         self.use_chat_template = use_chat_template
         self.use_few_shot = use_few_shot
+        self.use_json_prefix = use_json_prefix
 
     def _render(self, prompt: str) -> str:
         if not self.use_chat_template:
@@ -165,7 +174,10 @@ class QwenProvider:
         prompt = build_prompt(variant, requirements, products,
                               evidence=evidence,
                               few_shot=self.use_few_shot)
-        enc = self.tok(self._render(prompt), return_tensors="pt")
+        rendered = self._render(prompt)
+        if self.use_json_prefix:
+            rendered += _JSON_PREFIX
+        enc = self.tok(rendered, return_tensors="pt")
         with torch.no_grad():
             out = self.model.generate(
                 enc.input_ids,
@@ -175,10 +187,12 @@ class QwenProvider:
         new = out[0, enc.input_ids.shape[1]:]
         text = self.tok.decode(new.tolist(),
                                skip_special_tokens=True)
+        if self.use_json_prefix:
+            text = _JSON_PREFIX + text
         result = parse_output(
             text, {p["product_id"] for p in products})
-        result["prompt_chars"] = len(
-            self._render(prompt))
+        result["prompt_chars"] = len(rendered)
         result["chat_template"] = self.use_chat_template
         result["few_shot"] = self.use_few_shot
+        result["json_prefix"] = self.use_json_prefix
         return result
