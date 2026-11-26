@@ -8,6 +8,8 @@ separately once the experiment ships.
 import torch
 
 from aean.ranker import VOCAB, RankerGRUTwoPass, make_ranker
+from eval.x2_looped_deliberation import (ARMS, PROTOCOL_ID, decide_verdict,
+                                         holm_adjust)
 
 
 def _ids(batch=2, seq=25, seed=0):
@@ -48,3 +50,34 @@ def test_gru2_differs_from_one_pass_under_shared_weights():
     assert not torch.allclose(o1["value"], o2["value"])
     assert not torch.allclose(o1["action_logits"], o2["action_logits"])
     assert (o1["value"] - o2["value"]).abs().max() > 1e-6
+
+
+def test_protocol_id_and_arms():
+    assert PROTOCOL_ID == "x2-looped-deliberation-v1"
+    assert ARMS == ("ranker_gru", "ranker_gru2")
+
+
+def test_decide_verdict_keep_and_delete():
+    base = {"in_distribution": {"significant_win": False,
+                                "significant_loss": False},
+            "shifted_tom": {"significant_win": False,
+                            "significant_loss": False}}
+    d = decide_verdict(base)
+    assert d["keep"] is False and "DELETE-L3" in d["text"]
+    win = dict(base)
+    win["in_distribution"] = {"significant_win": True,
+                              "significant_loss": False}
+    d = decide_verdict(win)
+    assert d["keep"] is True and "KEEP-L3" in d["text"]
+    assert d["wins"] == ["in_distribution"]
+    loss = dict(base)
+    loss["shifted_tom"] = {"significant_win": True,
+                           "significant_loss": True}
+    d = decide_verdict(loss)
+    assert d["keep"] is False
+
+
+def test_holm_adjust_orders_adjusted_p():
+    adj = holm_adjust([0.01, 0.04, 0.5])
+    assert adj[0] < adj[1] < adj[2]
+    assert adj == [0.03, 0.08, 0.5]
