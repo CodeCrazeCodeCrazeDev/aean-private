@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 PROTOCOL = "venture-viability-v1"
@@ -32,24 +33,45 @@ STAGES = ["no_evidence", "problem_identified", "hypothesis_tested",
           "cash_flow_positive", "self_funding"]
 
 
-def _ledger_events(path: Path) -> list[dict]:
+def _ledger_events(path: Path, as_of: str | None = None) -> list[dict]:
     out = []
     if not path.is_file():
         return out
     with path.open("r", encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
-            if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:
+            if not line:
+                continue
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if as_of is not None:
+                # day granularity: an event counts toward as_of only
+                # when its recorded date is not after the cutoff;
+                # undated events cannot be placed and are excluded
+                d = str(e.get("created_at") or "")[:10]
+                if not d or d > as_of:
                     continue
+            out.append(e)
     return out
 
 
-def _kernel_finance(db, venture: str) -> dict:
+def _as_of_epoch(as_of: str) -> float:
+    """Exclusive upper bound (epoch) covering the whole as_of day,
+    UTC — matches the day granularity of ledger created_at dates."""
+    d = date.fromisoformat(str(as_of)[:10])
+    return datetime(d.year, d.month, d.day,
+                    tzinfo=timezone.utc).timestamp() + 86400
+
+
+def _kernel_finance(db, venture: str,
+                    as_of_ts: float | None = None) -> dict:
     """Recorded revenue/cost for one venture from kernel tables.
-    Accepts a path (opened mode=ro) or an open connection."""
+    Accepts a path (opened mode=ro) or an open connection.
+    as_of_ts (exclusive epoch bound) time-slices finance rows so a
+    historical stage cannot see payments/costs recorded later;
+    rows without a usable timestamp are excluded under as_of."""
     con = db
     close = False
     if isinstance(db, (str, Path)):
@@ -63,10 +85,16 @@ def _kernel_finance(db, venture: str) -> dict:
             "SELECT id FROM ventures WHERE name=?", (venture,)).fetchone()
         vid = vrow[0] if vrow else None
         revenue_minor, payments, refunds = 0, 0, 0
+        pay_args: list = []
+        pay_clause = ""
+        if as_of_ts is not None:
+            pay_clause = " AND created_at<?"
+            pay_args = [as_of_ts]
         if vid is not None and "commercial_events" in tables:
             for row in con.execute(
                     "SELECT kind,payload FROM commercial_events "
-                    "WHERE kind IN ('payment','refund')"):
+                    "WHERE kind IN ('payment','refund')" + pay_clause,
+                    pay_args):
                 try:
                     p = json.loads(row[1])
                 except (TypeError, json.JSONDecodeError, IndexError):
@@ -82,15 +110,25 @@ def _kernel_finance(db, venture: str) -> dict:
                     payments += 1
         cost_usd = 0.0
         if vid is not None and "tool_receipts" in tables:
+            args: list = [vid]
+            clause = ""
+            if as_of_ts is not None:
+                clause = (" AND COALESCE(completed_at,started_at)<?")
+                args.append(as_of_ts)
             r = con.execute(
                 "SELECT COALESCE(SUM(actual_cost),0) FROM "
-                "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
-            cost_usd += float(r[0] or 0.0)
+                "tool_receipts WHERE venture_id=?" + clause, args)
+            cost_usd += float(r.fetchone()[0] or 0.0)
         if vid is not None and "llm_calls" in tables:
+            args = [vid]
+            clause = ""
+            if as_of_ts is not None:
+                clause = " AND created_at<?"
+                args.append(as_of_ts)
             r = con.execute(
                 "SELECT COALESCE(SUM(cost_usd),0) FROM llm_calls "
-                "WHERE venture_id=?", (vid,)).fetchone()
-            cost_usd += float(r[0] or 0.0)
+                "WHERE venture_id=?" + clause, args)
+            cost_usd += float(r.fetchone()[0] or 0.0)
         return {"revenue_minor": revenue_minor, "payments": payments,
                 "refunds": refunds, "cost_usd": round(cost_usd, 4),
                 "net_minor": revenue_minor
@@ -101,9 +139,13 @@ def _kernel_finance(db, venture: str) -> dict:
 
 
 def evaluate(ventures_dir: str | Path, venture: str,
-             kernel_db=None) -> dict:
-    """Evaluate one venture's position on the viability ladder."""
-    events = _ledger_events(Path(ventures_dir) / f"{venture}.jsonl")
+             kernel_db=None, as_of: str | None = None) -> dict:
+    """Evaluate one venture's position on the viability ladder.
+    as_of (YYYY-MM-DD) reconstructs the stage from receipts knowable
+    on that date — ledger events by created_at, kernel finance rows
+    by timestamp; day granularity, UTC."""
+    events = _ledger_events(Path(ventures_dir) / f"{venture}.jsonl",
+                            as_of=as_of)
 
     evidence = [e for e in events if e.get("kind") == "evidence"
                 and e.get("basis") in ("observed", "reported_by_source")]
@@ -114,9 +156,12 @@ def evaluate(ventures_dir: str | Path, venture: str,
     measured = {e.get("proposal_id") for e in events
                 if e.get("kind") in ("result", "outcomes")}
 
-    fin = _kernel_finance(kernel_db, venture) if kernel_db \
-        else {"revenue_minor": 0, "payments": 0, "refunds": 0,
-              "cost_usd": 0.0, "net_minor": 0}
+    fin = (_kernel_finance(kernel_db, venture,
+                           as_of_ts=(_as_of_epoch(as_of)
+                                     if as_of else None))
+           if kernel_db else
+           {"revenue_minor": 0, "payments": 0, "refunds": 0,
+            "cost_usd": 0.0, "net_minor": 0})
 
     counts = {
         "evidence_records": len(evidence),
@@ -165,3 +210,42 @@ def evaluate(ventures_dir: str | Path, venture: str,
         "mutates": False,
         "basis": "recorded receipts only — simulated/draft excluded",
     }
+
+
+def trend(ventures_dir: str | Path, venture: str,
+          kernel_db=None) -> dict:
+    """Stage-transition history: evaluate the ladder as-of each
+    distinct ledger event date and keep only the dates where the
+    stage actually changed — the venture's measured climb toward
+    self-funding. Finance stages are time-sliced by kernel
+    timestamps, so paid/cash stages appear at their real dates.
+    Read-only."""
+    path = Path(ventures_dir) / f"{venture}.jsonl"
+    days = sorted({
+        str(e.get("created_at") or "")[:10]
+        for e in _ledger_events(path) if str(
+            e.get("created_at") or "")[:10]})
+    transitions = []
+    prev = None
+    for d in days:
+        ev = evaluate(ventures_dir, venture, kernel_db=kernel_db,
+                      as_of=d)
+        if ev["stage_index"] != prev:
+            transitions.append({"as_of": d, "stage": ev["stage"],
+                                "stage_index": ev["stage_index"]})
+            prev = ev["stage_index"]
+    # finance-only movement (e.g. a recorded payment with no new
+    # ledger event) has no ledger date to sample — surface it at the
+    # current evaluation, labeled "now": the stage is known today,
+    # the exact transition date is not reconstructed
+    cur = evaluate(ventures_dir, venture, kernel_db=kernel_db)
+    if not transitions or cur["stage_index"] != \
+            transitions[-1]["stage_index"]:
+        transitions.append({"as_of": "now", "stage": cur["stage"],
+                            "stage_index": cur["stage_index"]})
+    return {"protocol_id": PROTOCOL, "venture": venture,
+            "transitions": transitions,
+            "mutates": False,
+            "basis": "as-of reconstruction from recorded receipts "
+                     "only — day granularity, UTC; 'now' marks the "
+                     "current evaluation, not a reconstructed date"}

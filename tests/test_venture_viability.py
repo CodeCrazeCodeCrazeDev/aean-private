@@ -4,7 +4,7 @@ import json
 
 from aean.memory import VentureWorkspace
 from ops.kernel import Operator
-from ops.venture_viability import evaluate, STAGES
+from ops.venture_viability import evaluate, trend, STAGES
 
 TODAY = datetime.date.today().isoformat()
 PAST = "2026-01-01"
@@ -74,3 +74,56 @@ def test_paid_and_self_funding_stages(tmp_path):
     assert out["stage"] == "self_funding", out
     assert out["evidence"]["payments_recorded"] == 2
     assert STAGES[out["stage_index"]] == "self_funding"
+
+
+def _raw_ledger(path, events):
+    with open(path, "w", encoding="utf-8") as f:
+        for e in events:
+            f.write(json.dumps(e) + "\n")
+
+
+def _ev(kind, day, **kw):
+    return dict(kind=kind, created_at=day, **kw)
+
+
+def test_trend_records_stage_progression(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _raw_ledger(vdir / "vx.jsonl", [
+        _ev("venture", "2026-01-01"),
+        _ev("evidence", "2026-01-01", basis="observed", id="e1"),
+        _ev("proposal", "2026-01-02", id="p1"),
+        _ev("review", "2026-01-02", proposal_id="p1", approved=True),
+        _ev("result", "2026-01-03", proposal_id="p1"),
+    ])
+    out = trend(vdir, "vx")
+    stages = [(t["as_of"], t["stage"]) for t in out["transitions"]]
+    assert stages == [
+        ("2026-01-01", "problem_identified"),
+        ("2026-01-02", "hypothesis_tested"),
+        ("2026-01-03", "outcome_measured"),
+    ], stages
+    assert out["mutates"] is False
+
+
+def test_trend_as_of_excludes_later_events(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    _raw_ledger(vdir / "vx.jsonl", [
+        _ev("evidence", "2026-01-01", basis="observed", id="e1"),
+        _ev("proposal", "2026-03-01", id="p1"),
+        _ev("review", "2026-03-01", proposal_id="p1", approved=True),
+    ])
+    early = evaluate(vdir, "vx", as_of="2026-02-01")
+    assert early["stage"] == "problem_identified"
+    late = evaluate(vdir, "vx", as_of="2026-03-01")
+    assert late["stage"] == "hypothesis_tested"
+
+
+def test_trend_empty_ledger_is_honest(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    out = trend(vdir, "vx")
+    assert out["transitions"] == [
+        {"as_of": "now", "stage": "no_evidence",
+         "stage_index": 0}]

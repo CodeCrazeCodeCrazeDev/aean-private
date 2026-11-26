@@ -55,6 +55,7 @@ def test_venture_next_stage_item(tmp_path):
     v = next(r for r in out["ventures"] if r["venture"] == "vx")
     assert v["stage"] == "outcome_measured"
     assert v["next_stage"] == "paid_validation"
+    assert v["stage_history"][-1]["stage"] == "outcome_measured"
     item = next(i for i in out["agenda"]
                 if i["id"] == "venture:vx:paid_validation")
     assert item["priority"] == "p1"

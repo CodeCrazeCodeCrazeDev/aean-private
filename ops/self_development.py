@@ -135,7 +135,9 @@ def _venture_rows(ventures_dir: Path, con,
                "stage_index": ev["stage_index"],
                "next_stage": ev["next_stage"],
                "blocking_gap": ev["blocking_gap"],
-               "counts": ev["evidence"]}
+               "counts": ev["evidence"],
+               "stage_history": venture_viability.trend(
+                   ventures_dir, name, kernel_db=con)["transitions"]}
         vid = kernel_venture_ids.get(name)
         if vid is not None and con is not None:
             try:

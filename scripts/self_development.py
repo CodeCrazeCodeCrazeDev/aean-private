@@ -34,8 +34,11 @@ def render(doc: dict) -> str:
             lines.append(f"     -> {w}")
     lines += ["", "ventures:"]
     for v in doc.get("ventures", []):
+        hist = " ".join(f"{t['stage']}@{t['as_of']}"
+                        for t in v.get("stage_history") or [])
         lines.append(f"  {v['venture']}: {v['stage']} "
-                     f"(next: {v.get('next_stage') or 'complete'})")
+                     f"(next: {v.get('next_stage') or 'complete'})"
+                     + (f"  [{hist}]" if hist else ""))
     imp = doc.get("improvement") or {}
     lines += ["",
               f"improvement: {'available' if imp.get('available') else 'unavailable'}"
