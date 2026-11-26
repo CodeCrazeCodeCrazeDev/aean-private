@@ -307,3 +307,29 @@ This module produces representations and logits. It connects to no
 kernel, ledger, approval or execution machinery, and grants no
 authority. If it is ever trained, its outputs remain proposals behind
 the same operator gates as every other component.
+
+## loop-ablation-v2 result — CONVERT-NEUTRAL `[MEASURED]`
+
+Protocol `loop-ablation-v2` (artifact `data/loop_ablation_v2.json`, total wall 0.77 h)
+retested the mechanism in the donor's convert-from-pretrained regime: one unlooped base
+per seed pretrained 120 steps, then deep-forked into control/convert arms for 60
+continued steps on identical windows.
+
+- **Primary verdict**: deltas control−convert_loop2 per seed **+0.0179 / +0.0032 / +0.0090**
+  nats — uniform positive sign, but mean 0.0100 < 0.02 floor → **CONVERT-NEUTRAL** under
+  the frozen rule. The uniform sign is descriptive, not a verdict override.
+- **Regime quality**: bases converged to ~3.96 CE before conversion (scaled init works);
+  unlike v1, arms compare in a genuinely trained regime, so this null-ish result is
+  materially more informative than v1's.
+- **Gate division of labor replicated `[MEASURED]`**: after only 60 conversion steps at
+  tiny scale, β1 mean 0.014–0.066 vs β2 mean 0.48–0.73 — a 10–50x separation matching
+  GLM-5.4's published trained equilibrium (conservative pass-1 writes, open pass-2
+  writes) `[external]`. First direct in-repo evidence for the diagram's central
+  training-dynamic annotation. This was descriptive-only per protocol, but it is the
+  strongest mechanistic evidence the loop machinery is doing what the donor describes.
+- **Ablations (descriptive)**: removing damp gates uniformly slightly hurt (nodamp worse
+  than loop2 on all seeds, +0.007–0.045); removing the two-bank structure was noise-level,
+  consistent with the donor's report that index reuse costs nearly nothing.
+- **Scope**: tiny model, one corpus, 60 conversion steps — supports or deletes only the
+  cheap tiny-scale conversion claim. Says nothing direct about the donor at 30B/750B or
+  the 10B design target.
