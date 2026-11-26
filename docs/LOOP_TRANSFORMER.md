@@ -333,3 +333,30 @@ continued steps on identical windows.
 - **Scope**: tiny model, one corpus, 60 conversion steps — supports or deletes only the
   cheap tiny-scale conversion claim. Says nothing direct about the donor at 30B/750B or
   the 10B design target.
+
+## gate-difficulty-v1 result — per-token adaptation INVERTED at tiny scale `[MEASURED]`
+
+Descriptive probe (artifact `data/gate_difficulty.json`) on the three v2 convert_loop2
+checkpoints, testing the diagram's annotation "harder tokens raise β1 — step size
+adapts to per-token difficulty." Spearman correlations between per-position gate values
+and token difficulty (bigram surprisal, causally upstream; model per-token CE, direct
+reading), position-controlled to remove the context-length confound:
+
+- **Every correlation is negative, uniformly**: β1-vs-bigram −0.455/−0.439/−0.460 per
+  seed; β2 and model-CE variants all in −0.43…−0.49. Position-controlled ≈ pooled,
+  so this is not a context-length artifact.
+- **Interpretation**: at tiny scale the trained equilibrium is the OPPOSITE of the
+  annotation — both gates write *less* on positions whose targets are surprising.
+  The sign is not noise: uniform across seeds, both difficulty measures, both gates.
+  The mechanism is real and input-dependent (|ρ| ≈ 0.45 is strong), but the direction
+  of adaptation inverts the donor-scale claim. Plausible mechanistic reading:
+  surprising positions are out-of-distribution-ish states where large writes risk
+  destabilization, so the damped equilibrium stays conservative there; or refinement
+  only pays off where the model is already nearly right. Note β1(t) is computed before
+  the target token is visible, so the coupling is mediated by corpus byte statistics —
+  the gate responds to input-context properties correlated with upcoming difficulty.
+- **Scope**: descriptive probe on 60-step-converted tiny checkpoints; says nothing about
+  whether the donor's direction emerges at scale or longer conversion. But it removes
+  "harder tokens raise β1" from the list of things this repo can assert — the honest
+  local statement is: **per-token adaptation exists and is strong, direction inverted
+  vs the diagram at tiny scale** `[MEASURED]`.
