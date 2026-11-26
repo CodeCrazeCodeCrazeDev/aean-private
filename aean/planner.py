@@ -338,7 +338,7 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
     still score the model's imagination, but the next state comes from a
     fitted non-neural transition (identity or ridge), not wm_logits.
     E1: does the neural WM contribute anything beyond its heads?"""
-    with torch.no_grad():
+    with torch.inference_mode():
         out = model(with_action(obs, action_idx, params))
     nxt = (obs.clone() if transition is None
            else transition.next_tokens(obs, action_idx,
@@ -362,7 +362,7 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
               gamma: float = 0.95,
               escalate_uncertainty: float = 1.5,
               escalate_margin: float = 0.02,
-              step_fn=None) -> PlanResult:
+              step_fn=None, memo_edges: bool = False) -> PlanResult:
     """AlphaZero/MuZero-style PUCT tree search inside the world model.
 
     Unlike flat-UCB mcts_plan (arms scored independently at the root),
@@ -379,8 +379,22 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         raise ValueError("PUCT needs candidates, simulations and depth")
     if step_fn is None:
         step_fn = wm_step
+    if memo_edges:
+        # exact memoization of a deterministic edge evaluation: PUCT
+        # re-traverses the same (state, action) edge in almost every
+        # simulation, and the edge cost dominates. Bitwise-identical
+        # results; only valid because the step fn is deterministic.
+        _edge_cache = {}
+        _base_step = step_fn
+
+        def step_fn(model, cur, a, params, _base=_base_step,
+                    _cache=_edge_cache):
+            key = (tuple(cur[0].tolist()), a, tuple(params or ()))
+            if key not in _cache:
+                _cache[key] = _base(model, cur, a, params)
+            return _cache[key]
     obs = obs.to(_dev(model))
-    with torch.no_grad():
+    with torch.inference_mode():
         root_out = model(obs)
     uncertainty = root_out["uncertainty"].item()
     counts = {a: sum(ca == a for ca, _ in candidates)
@@ -400,7 +414,7 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         key = tuple(o[0].tolist())
         if key in table:
             return table[key]
-        with torch.no_grad():
+        with torch.inference_mode():
             out = model(o)
         node = {"N": 0, "children": children(out),
                 "V": out["value"].item()}

@@ -81,3 +81,90 @@ def test_holm_adjust_orders_adjusted_p():
     adj = holm_adjust([0.01, 0.04, 0.5])
     assert adj[0] < adj[1] < adj[2]
     assert adj == [0.03, 0.08, 0.5]
+
+
+# ---------------------------------------------------------------------------
+# Experiment-level coverage (added once the experiment shipped, per the
+# note above). Artifact tests skip cleanly when the artifact is absent.
+# ---------------------------------------------------------------------------
+import json as _json
+import os as _os
+
+import pytest as _pytest
+
+ARTIFACT = _os.path.join("data", "x2_looped_deliberation.json")
+
+
+def _artifact():
+    if not _os.path.exists(ARTIFACT):
+        _pytest.skip("official artifact not present")
+    return _json.load(open(ARTIFACT))
+
+
+def test_memo_edges_bitwise_equal_decision():
+    """The memo_edges optimization must not change any PUCT output."""
+    from functools import partial
+
+    from aean.planner import persist_step, puct_plan
+    from belief import PersistTransition
+    from env.economy import EconomyConfig, EconomyEnv
+    from eval.baselines import action_grid
+
+    torch.manual_seed(0)
+    rk = make_ranker("gru2").eval()
+    env = EconomyEnv(EconomyConfig(horizon_months=24, seed=710001))
+    env.reset()
+    step = partial(persist_step, transition=PersistTransition())
+    kw = dict(n_sims=16, depth=2, step_fn=step)
+    r1 = puct_plan(rk, env.obs_tokens(), action_grid(env),
+                   memo_edges=False, **kw)
+    r2 = puct_plan(rk, env.obs_tokens(), action_grid(env),
+                   memo_edges=True, **kw)
+    assert r1.action_idx == r2.action_idx
+    assert r1.params == r2.params
+    assert all(abs(a - b) < 1e-12
+               for a, b in zip(r1.scores, r2.scores))
+
+
+def test_artifact_protocol_and_cap():
+    art = _artifact()
+    p = art["protocol"]
+    assert p["id"] == "x2-looped-deliberation-v1"
+    assert p["smoke"] is False
+    assert p["constants_mirror"] == "canonical-verdict-v1"
+    assert p["arms"] == ["ranker_gru", "ranker_gru2"]
+    # the predeclared 2-CPU-hour experiment cap (doc 88 §5)
+    assert art["wall_seconds"] < 7200
+
+
+def test_artifact_verdict_consistent_with_deltas():
+    """The recorded verdict must be reproducible from the artifact's own
+    head-to-head delta table — no post-hoc editing."""
+    art = _artifact()
+    h2h = art["deltas"]["head_to_head"]
+    recomputed = decide_verdict(h2h)
+    assert recomputed["keep"] == art["verdict"]["keep"]
+    assert recomputed["wins"] == art["verdict"]["wins"]
+    assert recomputed["losses"] == art["verdict"]["losses"]
+
+
+def test_artifact_pairing_structure():
+    """Every table must have exactly one delta per (train, eval) seed
+    pair — the pairing unit the Holm correction is computed over."""
+    art = _artifact()
+    n = len(art["protocol"]["train_seeds"]) * \
+        len(art["protocol"]["eval_seeds"])
+    for tname, d in art["deltas"]["head_to_head"].items():
+        assert d["n_paired_cells"] == n, tname
+        assert len(d["per_cell_deltas"]) == n, tname
+        assert 0.0 <= d["p_holm"] <= 1.0 or d["p_holm"] != d["p_holm"]
+
+
+def test_artifact_downside_metrics_present():
+    art = _artifact()
+    for arm in art["protocol"]["arms"]:
+        for tname, cell in art["arms"][arm].items():
+            assert 0.0 <= cell["survival_mean"] <= 1.0
+            assert 0.0 <= cell["p_cash_neg"] <= 1.0
+            assert len(cell["per_train_seed"]) == \
+                len(art["protocol"]["train_seeds"])

@@ -54,11 +54,13 @@ class RankerGRU(_RankerBase):
 
     def __init__(self, emb: int = 64, hidden: int = 128):
         super().__init__(emb, hidden)
-        self.gru = nn.GRU(emb, hidden, batch_first=True)
+        # time-major layout: bitwise-identical output, ~1.7x faster on
+        # the CPU build in use (measured x2 cost probe 2026-11-26)
+        self.gru = nn.GRU(emb, hidden, batch_first=False)
 
     def feats(self, toks):
-        h, _ = self.gru(self.embed(toks))
-        return h[:, -1]
+        h, _ = self.gru(self.embed(toks).transpose(0, 1).contiguous())
+        return h[-1]
 
 
 class RankerGRUTwoPass(RankerGRU):
@@ -69,11 +71,11 @@ class RankerGRUTwoPass(RankerGRU):
     identical state_dict to RankerGRU; only the readout path differs."""
 
     def feats(self, toks):
-        emb = self.embed(toks)
+        emb = self.embed(toks).transpose(0, 1).contiguous()   # (T, B, E)
         h1, _ = self.gru(emb)                     # pass 1: forward
-        h0 = h1[:, -1].unsqueeze(0)               # (1, B, hidden)
-        h2, _ = self.gru(emb.flip(1), h0)         # pass 2: backward
-        return h2[:, -1]
+        h0 = h1[-1].unsqueeze(0)                  # (1, B, hidden)
+        h2, _ = self.gru(emb.flip(0), h0)         # pass 2: backward
+        return h2[-1]
 
 
 class RankerMLP(_RankerBase):

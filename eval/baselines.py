@@ -139,13 +139,15 @@ def puct_ranker(ranker, transition, n_sims: int = 16, depth: int = 2):
     """E3 arm: PUCT driven by a ~120k-param ranker's heads (prior /
     reward / value) over a deterministic transition. Held against
     puct_persist — same persist transition, big-model heads — to
-    isolate head capacity."""
+    isolate head capacity. memo_edges is exact for this deterministic
+    step fn and only removes repeated edge evaluations."""
     from functools import partial
     from aean.planner import puct_plan, persist_step
     step = partial(persist_step, transition=transition)
     def pick(env):
         pr = puct_plan(ranker, env.obs_tokens(), action_grid(env),
-                       n_sims=n_sims, depth=depth, step_fn=step)
+                       n_sims=n_sims, depth=depth, step_fn=step,
+                       memo_edges=True)
         return pr.action_idx, list(pr.params)
     return pick
 
