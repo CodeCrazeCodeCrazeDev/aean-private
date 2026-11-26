@@ -78,7 +78,13 @@ class LoopTFConfig:
     prelude_layers: int = 26
     loop_layers: int = 28
     coda_layers: int = 24
-    loop_passes: int = 2
+    loop_passes: int = 2          # 2 = the diagrammed architecture; 1 = ablation only
+
+    # --- research ablation knobs (defaults = the architecture as diagrammed) ---
+    pass2_two_bank: bool = True   # False: pass 2 reads its own fresh KV at the
+                                  # reused positions — no pass-1 bank, no window
+    damp_gates: bool = True       # False: x1 = h1, x2 = h2 write-through
+    indexer_aux: bool = False     # collect indexer distillation loss during training
 
     # --- DSA sparse attention (MLA shape) ---
     n_heads: int = 64
@@ -213,8 +219,8 @@ def loop_tf_spec(cfg: LoopTFConfig) -> dict:
         raise ValueError('qk_rope_dim must be even for rotary attention')
     if cfg.moe_top_k > cfg.n_experts:
         raise ValueError('moe_top_k exceeds expert count')
-    if cfg.loop_passes < 2:
-        raise ValueError('the loop block is defined by shared-weight re-execution; loop_passes >= 2')
+    if cfg.loop_passes not in (1, 2):
+        raise ValueError('loop_passes must be 2 (the diagrammed architecture) or 1 (ablation)')
     stored = cfg.prelude_layers + cfg.loop_layers + cfg.coda_layers
     effective = cfg.prelude_layers + cfg.loop_passes * cfg.loop_layers + cfg.coda_layers
     leaders = {s: leader_offsets(s, n, cfg.indexer_group)
@@ -344,6 +350,7 @@ class LightningIndexer(nn.Module):
     def forward(self, x: torch.Tensor) -> tuple:
         B, T, _ = x.shape
         scores = self.score_matrix(x)
+        self.last_scores = scores                      # distillation target path
         k_sel = min(self.topk, T)
         vals, idx = scores.topk(k_sel, dim=-1)         # (B,T,K)
         return idx, torch.isfinite(vals)
@@ -540,6 +547,7 @@ class LoopTFBlock(nn.Module):
         self.attn = SparseMLA(cfg)
         self.indexer = LightningIndexer(cfg) if has_indexer else None
         self.moe = MoEFFN(cfg)
+        self.aux_indexer = getattr(cfg, 'indexer_aux', False)
 
     def forward(self, x: torch.Tensor, pos: int, indices, valid,
                 bank_a: tuple | None = None, window: tuple | None = None,
@@ -554,6 +562,15 @@ class LoopTFBlock(nn.Module):
             if self.indexer is None:
                 raise ValueError('run_indexer on a layer without an indexer')
             indices, valid = self.indexer(h)
+            # aux_loss is only touched when the indexer runs: pass-2 loop
+            # iterations must not wipe the pass-1 losses of the shared
+            # loop blocks before indexer_aux_loss() collects them.
+            if self.training and getattr(self, 'aux_indexer', False):
+                dense = self.attn.dense_scores(h, pos)
+                self.aux_loss = indexer_distill_loss(self.indexer.last_scores,
+                                                     dense)
+            else:
+                self.aux_loss = None
         c_kv, k_rope = self.attn.project_kv(h)
         k_new, v_new = self.attn.upproject(c_kv, k_rope, pos)
         banks = []
@@ -684,7 +701,8 @@ class LoopTransformer(nn.Module):
         latents = {}
         group_cache = {}
         win = None
-        if not pass1:
+        two_bank = self.cfg.pass2_two_bank
+        if not pass1 and two_bank:
             widx, wvalid = window_indices(x.shape[1], self.cfg.window_size, x.device)
             win = (widx.unsqueeze(0).expand(x.shape[0], -1, -1),
                    wvalid.unsqueeze(0).expand(x.shape[0], -1, -1))
@@ -695,9 +713,9 @@ class LoopTransformer(nn.Module):
                 idx, valid = (None, None) if fresh else group_cache[lead]
             else:
                 idx, valid = stored['indices'][lead]
-            bank_a = None if pass1 else stored['latents'][i]
+            bank_a = None if (pass1 or not two_bank) else stored['latents'][i]
             x, entry = block(x, pos, idx, valid, bank_a=bank_a, window=win,
-                             run_indexer=fresh, need_kv=pass1)
+                             run_indexer=fresh, need_kv=pass1 and two_bank)
             if pass1:
                 latents[i] = entry['kv']
                 if fresh:
@@ -728,10 +746,14 @@ class LoopTransformer(nn.Module):
         pos = 0
         x = self._run_section(self.prelude, x, 'prelude', pos, detail)
         x0 = x
+        damp = self.cfg.damp_gates
         h1, stored = self._run_loop(x0, pos, pass1=True, stored=None, detail=detail)
-        x1, beta1 = self.damp1(x0, h1)
-        h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail)
-        x2, beta2 = self.damp2(x1, h2)
+        x1, beta1 = self.damp1(x0, h1) if damp else (h1, None)
+        if self.cfg.loop_passes >= 2:
+            h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail)
+            x2, beta2 = self.damp2(x1, h2) if damp else (h2, None)
+        else:
+            x2, beta2 = x1, None
         x = self._run_section(self.coda, x2, 'coda', pos, detail)
         x = self.norm(x)
         if self.cfg.tie_lm_head:
@@ -778,6 +800,17 @@ class LoopTransformer(nn.Module):
             logits = self(ids, media=media)[:, -1]
             ids = torch.cat([ids, logits.argmax(-1, keepdim=True)], dim=1)
         return ids
+
+    def indexer_aux_loss(self) -> torch.Tensor:
+        """Sum of per-leader indexer distillation losses collected during
+        the last training forward (empty when indexer_aux=False or eval).
+        Selection is discrete — this auxiliary objective is the indexer's
+        ONLY training signal."""
+        losses = [b.aux_loss for sec in (self.prelude, self.loop, self.coda)
+                  for b in sec if getattr(b, 'aux_loss', None) is not None]
+        if not losses:
+            return self.embed.weight.new_zeros(())
+        return torch.stack(losses).sum()
 
     def layer_pass_count(self) -> int:
         c = self.cfg

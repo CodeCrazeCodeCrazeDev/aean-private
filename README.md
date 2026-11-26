@@ -52,8 +52,10 @@ around a weight-shared 28-layer loop block executed twice per token, DSA sparse
 MLA attention with group-shared indexer selections, two-bank pass-2 attention
 (pass-1 latent bank + pass-2 causal window), per-token damped write-back gates,
 and a ViT visual-input seam. The tiny preset is CPU-testable; the 10B-class
-preset is a documented design target, never instantiated or trained here. See
-[Loop Transformer](docs/LOOP_TRANSFORMER.md).
+preset is a documented design target, never instantiated or trained here. The
+central mechanism — re-executing the shared loop — is under a predeclared
+paired ablation (`loop-ablation-v1`, `eval/loop_ablation.py`), not assumed.
+See [Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
 Two pretrained-HF backbone routes are registered in `aean/hf_route.py` and
 dispatched by `aean.model.build_model` on `backbone_architecture`:

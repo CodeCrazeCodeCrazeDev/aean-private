@@ -159,6 +159,31 @@ expert; exact match between the analytical parameter estimator and the
 instantiated tiny model; greedy generation determinism; no-network
 forward; config validation before any weight allocation.
 
+## Evidence experiment: loop-ablation-v1 `[NOT RUN]`
+
+The architecture's central hypothesis — re-executing the shared loop
+block with two-bank attention and damped writes helps — is tested by
+`eval/loop_ablation.py` (protocol `loop-ablation-v1`, constants frozen
+in the module before the first training result). Four arms, identical
+shapes and bitwise-identical per-seed initial weights (pinned by test),
+byte-level LM on the pinned docs corpus:
+
+- `loop2` — the architecture as diagrammed
+- `loop1` — loop executed once (no re-execution)
+- `loop2_nobank` — two passes, no pass-1 bank, no window bank
+- `loop2_nodamp` — two passes, gates bypassed (write-through)
+
+Primary predeclared comparison: paired final heldout CE of `loop1`
+minus `loop2` across seeds 11/23/37, with a fixed decision rule
+(LOOP-SUPPORTED / LOOP-HARMED / LOOP-NEUTRAL). Ablation arms are
+descriptive. All arms train the indexer through the distillation
+auxiliary only — the attention path cannot (see above). The ablation
+knobs live in `LoopTFConfig` (`loop_passes`, `pass2_two_bank`,
+`damp_gates`, `indexer_aux`); defaults remain the diagrammed
+architecture. Scope is honest by construction: a tiny model on one
+small corpus either supports the mechanism at this scale or deletes
+the cheap hypothesis — it says nothing direct about the 10B design.
+
 ## Honest limitations
 
 - Reference implementation: the sparse gather is materialized densely,

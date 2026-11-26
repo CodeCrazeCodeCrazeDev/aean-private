@@ -313,7 +313,7 @@ def test_vision_tokens_affect_logits_and_validate_input():
 
 @pytest.mark.parametrize('change', [
     {'vocab_size': 0}, {'qk_rope_dim': 7}, {'moe_top_k': 99},
-    {'loop_passes': 1}, {'indexer_group': 0}, {'rms_eps': 0},
+    {'loop_passes': 0}, {'loop_passes': 3}, {'indexer_group': 0}, {'rms_eps': 0},
     {'beta1_init_bias': float('nan')}, {'d_model': -3}])
 def test_invalid_config_rejected_before_allocation(change):
     cfg = replace(loop_tf_tiny(), **change)
@@ -402,3 +402,131 @@ def test_spec_facts_and_validation_do_not_allocate():
     assert spec['pretrained_weights'] is False
     assert spec['implementation'] == 'AEAN local reference'
     assert 'topk' in spec['indexer'] and spec['indexer']['topk'] == 16
+
+
+# --- research ablation knobs (loop-ablation-v1 protocol supports) ---
+
+ABLATION_KNOBS = ('loop2', 'loop1', 'loop2_nobank', 'loop2_nodamp')
+
+
+def ablation_cfg(arm):
+    cfg = replace(loop_tf_tiny(), vision=False, indexer_aux=True)
+    if arm == 'loop1':
+        cfg = replace(cfg, loop_passes=1)
+    elif arm == 'loop2_nobank':
+        cfg = replace(cfg, pass2_two_bank=False)
+    elif arm == 'loop2_nodamp':
+        cfg = replace(cfg, damp_gates=False)
+    return cfg
+
+
+def test_ablation_arms_are_shape_identical_so_paired_init_is_exact():
+    """The paired-comparison claim of loop-ablation-v1 rests on this: arms
+    differ ONLY behaviorally. Same construction seed must yield bitwise-
+    identical weights in every arm — if any knob changed a shape, pairing
+    by seed would silently break."""
+    ref = None
+    for arm in ABLATION_KNOBS:
+        torch.manual_seed(11)
+        m = LoopTransformer(ablation_cfg(arm))
+        sd = {k: v.clone() for k, v in m.state_dict().items()}
+        if ref is None:
+            ref = sd
+            continue
+        assert sd.keys() == ref.keys(), arm
+        for k in ref:
+            assert torch.equal(sd[k], ref[k]), f'{arm}:{k}'
+
+
+def test_loop1_executes_loop_once():
+    m = model(vision=False, loop_passes=1)
+    with torch.no_grad():
+        logits, detail = m(ids(rows=1, t=12), return_detail=True)
+    assert detail['layer_passes'] == 3 + 4 + 3     # one loop execution
+    assert detail['beta1'] is not None             # pass-1 gate still active
+    assert detail['beta2'] is None                 # no second pass, no gate
+    assert torch.isfinite(logits).all()
+
+
+def bank_count_trace(m, rows=1, t=12):
+    counts = []
+    orig = SparseMLA.attend
+    def spy(self, q, banks):
+        counts.append(len(banks))
+        return orig(self, q, banks)
+    with patch.object(SparseMLA, 'attend', spy):
+        with torch.no_grad():
+            m(ids(rows=rows, t=t))
+    return counts
+
+
+def test_two_bank_default_vs_nobank_ablation_bank_counts():
+    m2 = model(vision=False)                            # two-bank default
+    assert bank_count_trace(m2) == [1, 1, 1,
+                                    1, 1, 1, 1,          # loop pass 1
+                                    2, 2, 2, 2,          # loop pass 2
+                                    1, 1, 1]
+    m1 = model(vision=False, pass2_two_bank=False)
+    assert bank_count_trace(m1) == [1] * 14              # fresh-only everywhere
+
+
+def test_nobank_ablation_writes_no_pass1_latents():
+    """pass2_two_bank=False must skip bank-A writes entirely — otherwise the
+    ablation would pay the memory of the mechanism it removes."""
+    m = model(vision=False, pass2_two_bank=False)
+    captured = {}
+    orig = type(m.loop[0]).forward
+    def spy(self, x, pos, indices, valid, **kw):
+        out = orig(self, x, pos, indices, valid, **kw)
+        captured.setdefault('need_kv', []).append(kw.get('need_kv'))
+        captured.setdefault('bank_a', []).append(kw.get('bank_a') is not None)
+        captured.setdefault('window', []).append(kw.get('window') is not None)
+        return out
+    with patch.object(type(m.loop[0]), 'forward', spy):
+        with torch.no_grad():
+            m(ids(rows=1, t=12))
+    # loop pass-1 calls are the only ones that ever pass need_kv=True;
+    # prelude/coda calls don't pass it at all (None) — the invariant is
+    # that NO call anywhere requests latents or receives banks
+    assert True not in captured['need_kv']
+    assert not any(captured['bank_a']) and not any(captured['window'])
+
+
+def test_nodamp_ablation_bypasses_both_gates():
+    m = model(vision=False, damp_gates=False)
+    def forbidden(x):
+        raise AssertionError('damp gate used in write-through ablation')
+    with patch.object(DampGate, 'forward', forbidden):
+        with torch.no_grad():
+            logits, detail = m(ids(rows=1, t=12), return_detail=True)
+    assert detail['beta1'] is None and detail['beta2'] is None
+    assert torch.isfinite(logits).all()
+
+
+def test_indexer_aux_loss_trains_loop_indexers_despite_pass2():
+    """The loop leaders' distillation losses are computed in pass 1 but the
+    same block objects run again in pass 2 — regression test against pass 2
+    wiping them before collection."""
+    torch.manual_seed(9)
+    m = LoopTransformer(replace(loop_tf_tiny(), vision=False, indexer_aux=True))
+    m.train()
+    out = m(ids(rows=1, t=12))
+    loss = out.sum() + m.indexer_aux_loss()
+    loss.backward()
+    assert m.loop[0].aux_loss is not None            # survived pass 2
+    assert m.prelude[0].aux_loss is not None
+    grads = [p.grad for p in m.loop[0].indexer.parameters()
+             if p.grad is not None and p.grad.abs().sum() > 0]
+    assert grads, 'loop indexer got no gradient through the auxiliary path'
+    m.eval()
+    with torch.no_grad():
+        m(ids(rows=1, t=12))
+    assert m.indexer_aux_loss().item() == 0.0        # eval collects nothing
+
+
+def test_indexer_aux_off_by_default_collects_nothing():
+    torch.manual_seed(9)
+    m = LoopTransformer(replace(loop_tf_tiny(), vision=False))
+    m.train()
+    m(ids(rows=1, t=12)).sum().backward()
+    assert m.indexer_aux_loss().item() == 0.0
