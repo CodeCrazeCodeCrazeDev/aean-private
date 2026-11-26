@@ -234,6 +234,7 @@ including sensitivity, far inside the 2 CPU-hour cap.
 
 - No executable contract is declared in this document; nothing is added
   to `docs/24_CONTRACT_INDEX.md` until an X-experiment ships code.
-- Next gate: X1 may open as a parallel no-authority track experiment
-  while S1 waits on the operator, subject to an explicit operator go.
-  S1/S2 remain the critical path; any conflict resolves in their favor.
+- Next gate: X1 completed KEEP-L2 (`x1-tiered-memory-v1`); X3
+  async-runtime is the next no-authority eval-only experiment while S1
+  waits on the operator. S1/S2 remain the critical path; any conflict
+  resolves in their favor.
