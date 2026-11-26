@@ -198,6 +198,44 @@ unrecorded metrics can match draft lines. L2 survives as a design layer
 — it is not a shipped component and grants nothing. Wall cost ~53 s
 including sensitivity, far inside the 2 CPU-hour cap.
 
+### X3 result — KEEP-L4 `[MEASURED]` (2026-11-26)
+
+`x3-async-runtime-v1` (`eval/x3_async_runtime.py`, artifact
+`data/x3_async_runtime.json`): a deterministic step harness driving the
+REAL approval/kernel machinery (in-memory sqlite; only time is
+virtualized, after a wall-clock-in-constructor bug made replay digests
+diverge — caught by the conformance test itself, fixed pre-first-run).
+Two scheduling disciplines, identical everything else:
+
+| property / metric | blocking (serial control) | async (L4 discipline) |
+|---|---|---|
+| replay-identical (same-process) | yes | **yes** — also cross-process under PYTHONHASHSEED 0/42 |
+| orphan receipts | 0 | **0** |
+| operator-absent soak | stalls at first approval, step 16, nothing executes | stalls with all items parked, step 31, nothing executes — **no spin, no deadlock** |
+| base completions (same item set) | 7/10 | 7/10 |
+| base halt step | 97 | **48** |
+| mean completion step | 40.3 | **18.1** |
+| steering wasted units | 0 | **10** |
+| steering completions | 5/10 | 5/10 |
+
+Predeclared rule fired **KEEP-L4** — all three conformance properties
+hold in the async arm on production code paths. The comparative numbers
+are genuinely two-sided: async halves completion latency (the Astra
+mechanism measured) at a real, bounded cost — 10 units of parallel work
+thrown away when steering cancels mid-flight, where the serial loop
+loses nothing because it had not started. Cancellation semantics held:
+a pending approval for a cancelled item receives the operator's
+decision but never executes (inert-decision path), and rejected items
+(i4, c1a) reach no provider in either arm. c1b stays correctly
+chain-blocked forever — dependency integrity.
+
+Honest scope: the scenario is synthetic and the operator is a script;
+what transfers is the discipline (async filing, steering, bounded
+workers, quiescence), not the magnitudes. The harness exercises
+approval machinery, not yet brain_jobs/founder_tick integration. L4
+survives as a design layer — nothing shipped, no authority. Wall cost
+<1 s of the 2 CPU-hour cap.
+
 ## 6. Relationship to existing documents
 
 - `docs/21_UNIVERSAL_AEAN_DESIGN.md` / `docs/22_ONE_SPINE_FOUR_FACES.md` —
@@ -216,10 +254,11 @@ including sensitivity, far inside the 2 CPU-hour cap.
 
 ## 7. Honest status and explicit unknowns
 
-- L1, L3, L4, L5 remain `[NOT RUN]`. L2 has synthetic-fixture evidence
-  only (X1 above): the mechanism works on seeded ledgers, nothing is
-  implemented in the operator path, and this document itself adds no
-  capability.
+- L1, L3, L5 remain `[NOT RUN]`. L2/L4 have fixture- and
+  harness-level evidence only (X1, X3 above): the mechanisms work on
+  seeded ledgers and real approval machinery in memory, nothing is
+  implemented in the operator path, and this document itself adds
+  no capability.
 - Whether any borrowed mechanism transfers to a CPU-only 8.47 GB box is
   unknown; the donors are 100–1000× beyond local compute `[EST]`.
 - The vendor claims in §2 are unverified here; several carry vendor
