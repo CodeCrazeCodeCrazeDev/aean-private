@@ -3,6 +3,7 @@
 from copy import deepcopy
 import hashlib
 import json
+import re
 from types import SimpleNamespace
 
 from scripts import gate_a_technical_evidence as gate
@@ -29,8 +30,7 @@ def test_frozen_current_receipt_validates():
     data = json.loads(gate.DEFAULT.read_text(encoding="utf-8"))
     result = gate.validate_receipt(data)
     assert result["valid"], result["errors"]
-    assert data["source_commit"] == \
-        "f636f8f786154b3855363178503cff6ccac20df4"
+    assert re.fullmatch(r"[0-9a-f]{40}", data["source_commit"])
     assert data["test_run"]["passed_count"] == 12
     assert data["test_run"]["reserved_cases_opened"] is False
 

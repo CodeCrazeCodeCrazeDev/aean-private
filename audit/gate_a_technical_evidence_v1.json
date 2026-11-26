@@ -1,7 +1,7 @@
 {
   "protocol_id": "gate-a-technical-evidence-v1",
-  "as_of": "2026-11-17T11:58:00.695059+00:00",
-  "source_commit": "f636f8f786154b3855363178503cff6ccac20df4",
+  "as_of": "2026-11-26T09:19:51.045084+00:00",
+  "source_commit": "b41510564c325bfd17741acb073773912ebaf7fe",
   "scope": "synthetic_engineering_evidence_only",
   "controls": [
     {
@@ -32,11 +32,11 @@
   "source_hashes": {
     "ops/outcome_orders.py": "fff7973bf7128a82320d87e658d91f7f708a50e256c7dde7f01d823547f96da0",
     "ops/software_selection.py": "e75ff5b70f41e67e66b4e99c1ade6f4574283870c00424090ff3d85c1264ed17",
-    "ops/commercial_readiness.py": "781367086eac06ba7991e0151b13ec2b7b4b454ca470612e1418c61748964fbd",
+    "ops/commercial_readiness.py": "ab89b638b8a47f5a8f9cd6b77b6c7a3c713e5623fe30b00996161feffeaff5ca",
     "audit/minimum_viable_implementation_v1.json": "1a8ac233b19fb97f6473f3b2d6476f28b025312b932349f6f34d247c9a2525cc",
     "tests/test_outcome_orders.py": "9e2c02cb49faedb200ecd86a06ba3389e13ea76bdd59d4d8e2b418f9dcf994f5",
     "tests/test_software_selection.py": "2a0325e20ce8f96f29a996cff79b08459a5720ae8dddde6155350aa6b9e4e2be",
-    "tests/test_commercial_readiness.py": "3bfd7db44c36cf16b76277042f9fa8a04ffe9aceee478e3f23892f699f30736c",
+    "tests/test_commercial_readiness.py": "d2a627159aefaa884703c683b2288a0a147db390ce501aca36586a9d8e370030",
     "tests/test_minimum_viable_implementation.py": "a00f8a86776667606832bbe336515810c78848f938d4be3f5cddbcd053f8e740",
     "evaluation/outcome_order_e2e_v2/manifest.json": "6e305d136edb365948b027309070ae8c201573dd1e734b5bfbf162570cb02321",
     "evaluation/outcome_order_e2e_v2/run-20261112/results.json": "bb6bdf456c5df77e56e709f07a6adf06ced31abb1adc68835f9f98c7b66ee738",
@@ -66,8 +66,8 @@
     "expected_test_count": 12,
     "passed_count": 12,
     "exit_code": 0,
-    "duration_seconds": 2.819,
-    "stdout_sha256": "50cd6567f8841ada8cede625c5328ba09b8e4c22ca8086e0c12eae96d08cf23c",
+    "duration_seconds": 5.406999999991967,
+    "stdout_sha256": "05b8b9074d583b13a09f3b1444a28377d8a9ef426b82936077935ca3b76eeb47",
     "synthetic_only": true,
     "reserved_cases_opened": false
   },
