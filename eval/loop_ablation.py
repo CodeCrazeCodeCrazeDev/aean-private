@@ -105,7 +105,14 @@ def arm_config(arm, seed):
     from aean.loop_transformer import loop_tf_tiny
     if arm not in ARMS:
         raise ValueError(f'unknown arm {arm}')
-    cfg = replace(loop_tf_tiny(), vision=False, indexer_aux=True)
+    # init_scheme pinned 'pytorch': v1 launched before the scaled-init
+    # correction existed — this is the exact training-time behavior the
+    # freeze ran with, kept so the protocol replicates bit-exactly. The
+    # defect is shared identically across arms (bitwise-paired init), so
+    # the paired comparison is unaffected; a scaled-init rerun is a new
+    # protocol id, not an edit here.
+    cfg = replace(loop_tf_tiny(), vision=False, indexer_aux=True,
+                  init_scheme='pytorch')
     if arm == 'loop1':
         cfg = replace(cfg, loop_passes=1)
     elif arm == 'loop2_nobank':

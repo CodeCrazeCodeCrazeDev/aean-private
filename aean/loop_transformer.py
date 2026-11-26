@@ -85,6 +85,15 @@ class LoopTFConfig:
                                   # reused positions — no pass-1 bank, no window
     damp_gates: bool = True       # False: x1 = h1, x2 = h2 write-through
     indexer_aux: bool = False     # collect indexer distillation loss during training
+    init_scheme: str = 'scaled'   # 'scaled': token embedding re-initialized
+                                  # N(0, 0.02) after construction — library
+                                  # default N(0,1) embeddings put logit std
+                                  # ~sqrt(d_model) through the tied head
+                                  # (measured init CE ~116 vs ln(512)=6.24),
+                                  # contradicting the design goal that writes
+                                  # keep activation norms sane. 'pytorch':
+                                  # library defaults, bit-exact compat with
+                                  # the loop-ablation-v1 training freeze.
 
     # --- DSA sparse attention (MLA shape) ---
     n_heads: int = 64
@@ -221,6 +230,8 @@ def loop_tf_spec(cfg: LoopTFConfig) -> dict:
         raise ValueError('moe_top_k exceeds expert count')
     if cfg.loop_passes not in (1, 2):
         raise ValueError('loop_passes must be 2 (the diagrammed architecture) or 1 (ablation)')
+    if cfg.init_scheme not in ('pytorch', 'scaled'):
+        raise ValueError("init_scheme must be 'pytorch' or 'scaled'")
     stored = cfg.prelude_layers + cfg.loop_layers + cfg.coda_layers
     effective = cfg.prelude_layers + cfg.loop_passes * cfg.loop_layers + cfg.coda_layers
     leaders = {s: leader_offsets(s, n, cfg.indexer_group)
@@ -678,6 +689,9 @@ class LoopTransformer(nn.Module):
                              for s, n in (('prelude', cfg.prelude_layers),
                                           ('loop', cfg.loop_layers),
                                           ('coda', cfg.coda_layers))}
+        if cfg.init_scheme == 'scaled':
+            with torch.no_grad():
+                self.embed.weight.normal_(0.0, 0.02)
 
     # --- section runners ---
 

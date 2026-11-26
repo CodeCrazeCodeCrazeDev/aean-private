@@ -530,3 +530,38 @@ def test_indexer_aux_off_by_default_collects_nothing():
     m.train()
     m(ids(rows=1, t=12)).sum().backward()
     assert m.indexer_aux_loss().item() == 0.0
+
+
+# --- init scheme ---
+
+def test_scaled_init_keeps_initial_logits_near_uniform():
+    """Through the tied head, library-default N(0,1) embeddings produce
+    initial cross-entropy ~116 (measured) instead of ln(vocab): the damp
+    gates' norm-sanity design goal is defeated at the output layer. The
+    'scaled' scheme re-initializes the embedding N(0, 0.02)."""
+    import torch.nn.functional as F
+    m = model(vision=False)                      # default init_scheme='scaled'
+    x = ids(rows=2, t=16)
+    with torch.no_grad():
+        logits = m(x)
+    ce = F.cross_entropy(logits.reshape(-1, 512),
+                         torch.randint(0, 512, (logits.shape[0] * logits.shape[1],)))
+    assert 5.5 < ce.item() < 8.0                 # ln(512) = 6.24, not ~116
+
+
+def test_pytorch_scheme_bit_compat_legacy_behavior():
+    """The v1 training freeze ran with library-default init; pinning the
+    contrast documents exactly what 'pytorch' means for replication."""
+    import torch.nn.functional as F
+    m = model(vision=False, init_scheme='pytorch')
+    x = ids(rows=2, t=16)
+    with torch.no_grad():
+        logits = m(x)
+    ce = F.cross_entropy(logits.reshape(-1, 512),
+                         torch.randint(0, 512, (logits.shape[0] * logits.shape[1],)))
+    assert ce.item() > 30.0                      # the defect being documented
+
+
+def test_init_scheme_validated():
+    with pytest.raises(ValueError, match='init_scheme'):
+        loop_tf_spec(replace(loop_tf_tiny(), init_scheme='xavier'))

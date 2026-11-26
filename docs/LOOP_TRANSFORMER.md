@@ -184,6 +184,19 @@ architecture. Scope is honest by construction: a tiny model on one
 small corpus either supports the mechanism at this scale or deletes
 the cheap hypothesis — it says nothing direct about the 10B design.
 
+## Initialization `[MEASURED]`
+
+Library-default init is wrong for this architecture in a measurable way:
+`nn.Embedding` defaults to N(0,1), and through the tied LM head initial
+logits then carry std ~sqrt(d_model) — measured initial cross-entropy
+~116 nats where uniform is ln(512) = 6.24 (`loop-ablation-v1` step-0
+evals, 2026-11-26). Training spends its first dozens of steps undoing
+this — exactly the norm-insanity the damp gates were designed to avoid.
+`LoopTFConfig.init_scheme` therefore defaults to `'scaled'` (embedding
+re-initialized N(0, 0.02), the standard tied-head remedy), pinned by
+test. `'pytorch'` preserves library-default behavior bit-exactly for
+replication of the v1 training freeze, whose harness pins it explicitly.
+
 ## Honest limitations
 
 - Reference implementation: the sparse gather is materialized densely,
