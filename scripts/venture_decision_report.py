@@ -17,30 +17,19 @@ Usage:
 """
 
 import argparse
-import hashlib
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from ops.ledger_read import load as ledger_view_load  # noqa: E402
+
 LEDGER = "data/ventures/{vid}.jsonl"
 
 
-def _sha(rec):
-    body = {k: v for k, v in rec.items() if k != "hash"}
-    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
-
-
 def load_ledger(path):
-    recs = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
-    prev, chain_ok = None, True
-    for r in recs:
-        if r.get("previous_hash") != prev or _sha(r) != r.get("hash"):
-            chain_ok = False
-            break
-        prev = r["hash"]
-    return recs, chain_ok
+    view = ledger_view_load(path)
+    return view.events, view.ok
 
 
 def _pending_marketplace(db_path: str, venture: str) -> list:

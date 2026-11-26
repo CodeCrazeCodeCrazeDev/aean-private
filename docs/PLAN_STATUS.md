@@ -250,3 +250,9 @@ external actions, no provider calls, nothing sent or spent.
 | Item | Status | Notes |
 |---|---|---|
 | WP-B7 follow-up `venture-metric-close-v1` registry delegation (`scripts/venture_metric_close.py` + `tests/test_venture_metric_close.py` + `AGENTS.md`) | **done — registry metrics now close through `ops/metrics.py`; legacy outreach path preserved** | MEGAPLAN WP-B7 required `venture_metric_close.py` to delegate to `ops/metrics.py`; the script still only knew the `reply-time` `outreach-N` convention. It now resolves `<venture>-metrics.json` specs (by spec id or proposal metric), computes Wilson/`min_n`/`stop_after` due state, dry-runs without recording, and calls `metrics.close_if_due` → `record_result` (approval + no-duplicate guards). Ventures without a registry keep `reply_rate`/`lost_work_self_report_rate` outreach-id behavior; unsupported metrics fail closed. **[MEASURED]** `test_venture_metric_close.py` + `test_metrics_tick.py` 14 passed in 20.56s; real `aean-beta --metric reply_rate --dry-run` reports `mode:registry`, `due:false`, `n:0`, `underpowered:true`, `value:null` — no result recorded |
+
+## Ledger-read delegation (2026-11-26, branch `devin/megaplan-v2`)
+
+| Item | Status | Notes |
+|---|---|---|
+| WP-A/B follow-up `venture-decision-report-v1` shared chain verification (`scripts/venture_decision_report.py` + `tests/test_decision_report_marketplace.py` + `AGENTS.md`) | **done — report now uses `ops/ledger_read` id-bound chain check** | The report's local check verified `previous_hash`/`hash` but not the event id binding; `load_ledger` now delegates to `ops.ledger_read.load`, so a recomputed-hash/id-mismatch ledger reports BROKEN instead of VERIFIED. **[MEASURED]** `test_decision_report_marketplace.py` 3 passed in 33.43s; the earlier real `aean-beta` report remains chain VERIFIED |
