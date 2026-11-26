@@ -41,3 +41,21 @@ def test_lifecycle_section_absent_projection():
     md = render(_data(None))
     assert "## Venture lifecycle" in md
     assert "- projection unavailable" in md
+
+
+def test_self_development_section_renders():
+    d = _data(None)
+    d["self_development"] = {"agenda": [
+        {"id": "x", "priority": "p1", "summary": "top item",
+         "what_would_change_it": "do the thing"}]}
+    md = render(d)
+    assert "## Self-development" in md
+    assert "[p1] top item" in md
+    assert "do the thing" in md
+
+
+def test_self_development_section_empty():
+    d = _data(None)
+    md = render(d)
+    assert "## Self-development" in md
+    assert "no agenda items" in md

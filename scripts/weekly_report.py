@@ -98,6 +98,7 @@ def build(args) -> dict:
             "op_minutes": op_minutes,
             "contacts": ctx.get("contacts", {}),
             "marketplace": mkt, "lifecycle": lifecycle,
+            "self_development": ctx.get("self_development"),
             "corpus": corpus,
             "args": args}
 
@@ -180,6 +181,19 @@ def render(data: dict) -> str:
                          "; ".join(lc["contract_errors"]))
     else:
         lines.append("- projection unavailable")
+    sd = data.get("self_development") or {}
+    agenda = sd.get("agenda") or []
+    lines += ["", "## Self-development", ""]
+    if agenda:
+        for item in agenda[:8]:
+            lines.append(
+                f"- [{item.get('priority')}] "
+                f"{item.get('summary', '')} — "
+                f"{item.get('what_would_change_it', '')}")
+        if len(agenda) > 8:
+            lines.append(f"- … {len(agenda) - 8} more item(s)")
+    else:
+        lines.append("- no agenda items (scan unavailable or empty)")
     lines += ["", "## Recommendations (founder-tick-v1)", ""]
     for c in recs["cards"]:
         lines.append(f"- **[{c['kind']}]** {c['title']} — {c['detail']}")
