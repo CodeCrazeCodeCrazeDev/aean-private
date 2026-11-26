@@ -464,3 +464,27 @@ but attention targets are RoPE-OOD — positive result meaningful, null uninform
   inputs (hidden states of a barely-trained tiny model) carry less stable
   content structure. Whether deeper selectivity emerges with longer training
   is an open question the long-context testbed would answer.
+
+## substrate-upgrade-v1 result — embnorm SUPPORTED; quantile/mtp NEUTRAL `[MEASURED]`
+
+Artifact `data/substrate_upgrade.json` (wall 1.27h). Final heldout CE deltas
+(control − arm), frozen verdict rule per borrow:
+
+- **embnorm: BORROW-SUPPORTED** — deltas +0.032/+0.192/+0.005, uniform positive,
+  mean 0.076. First donor borrow with in-repo support. Honest trajectory caveat:
+  the profile is NOT simple early calibration — embnorm arms were often BEHIND
+  control at steps 30-60 (gaps to −0.45) and overtook late (positive at 90-120
+  on all seeds). Slow start, stronger finish — consistent with better-conditioned
+  optimization rather than faster initial adaptation. The frozen rule measured
+  final CE and the verdict stands; persistence beyond 120 steps is unmeasured.
+- **quantile: BORROW-NEUTRAL** — mixed signs (−0.038/+0.005/+0.203), high seed
+  variance; seed 37 shows a growing late advantage (+0.20 and still diverging at
+  step 120) while seed 11 turned negative. Descriptive read: possibly helpful but
+  unstable at tiny batch sizes where the quantile estimator is noisy.
+- **mtp: BORROW-NEUTRAL** — mixed signs, tiny magnitudes; descriptively positive
+  late on seeds 23/37 (+0.010/+0.018) but far below floor. The training-signal-
+  density benefit may need more steps than 120 to pay off its own optimization cost.
+- **combined (descriptive)**: +0.047/+0.238/+0.108 mean +0.131, uniform positive,
+  largest mean — consistent with additive benefits, interaction effects unisolated.
+- Regime note: from-scratch controls now reach 3.90-4.05 CE at step 120 (scaled
+  init + aux trained indexers) — a far healthier measurement regime than v1's.
