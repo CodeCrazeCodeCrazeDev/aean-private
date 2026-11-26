@@ -261,3 +261,20 @@ def test_syndicated_copy_is_not_independent_evidence():
     assert st['https://news-b.example/study']=='syndicated'
     synd=[s for s in brief['sources'] if s['status']=='syndicated'][0]
     assert synd['report_id'] is None
+
+
+def test_brief_reports_source_independence_clues():
+    op,vid,r,cid=engine();op.grant(vid,'tool:public_web',1,'operator')
+    body=' '.join('the fictional study reports faster callbacks increase bookings for service firms'.split()*6)
+    base='<html><body><article><p>{}</p></article></body></html>'
+    c,calls=client({'https://news-a.example/study':(base.format(body)).encode(),
+                    'https://news-b.example/study':(base.format(body+' syndicated byline')).encode()})
+    brief=r.research_web(cid,queries=[],urls=['https://news-a.example/study','https://news-b.example/study'],
+                         providers=[],policy=c.policy,client=c)
+    si=brief['source_independence']
+    assert si['admitted_sources']==1
+    assert si['suppressed_sources']==1
+    assert si['admitted_domains']==1
+    assert si['near_duplicate_links']==1
+    assert si['counterevidence_attempts']==0
+    assert si['independence_status']=='unproven_common_source_dependence_possible'

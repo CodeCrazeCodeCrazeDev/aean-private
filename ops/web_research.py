@@ -354,11 +354,25 @@ def web_brief(engine,contract_id,run_id=None):
         item['original_source']=dict(origin) if origin else None
         item['origin_status']='operator_reported_lineage' if origin else 'unknown'
     attempts=[dict(r) for r in op.db.execute('SELECT * FROM web_search_attempts WHERE run_id=? ORDER BY id',(row['id'],))]
+    admitted=[s for s in cards if s.get('report_id')]
+    source_independence={
+        'admitted_sources':len(admitted),
+        'suppressed_sources':sum(1 for s in cards if s['status'] in ('duplicate','syndicated')),
+        'quarantined_sources':sum(1 for s in cards if s['status']=='quarantined'),
+        'failed_sources':sum(1 for s in cards if s['status']=='failed'),
+        'admitted_domains':len({s['domain'] for s in admitted if s.get('domain')}),
+        'operator_reported_origins':sum(1 for s in admitted if s.get('original_source')),
+        'near_duplicate_links':sum(1 for s in cards if (s.get('metadata') or {}).get('near_dup_of_artifact')),
+        'counterevidence_attempts':sum(1 for a in attempts if a['purpose']=='counterevidence'),
+        'counterevidence_completed':any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts),
+        'independence_status':'unproven_common_source_dependence_possible' if admitted else 'no_admitted_sources',
+        'note':'Domain, origin and near-duplicate counts are provenance clues only; they do not prove independent sources or claim truth.'}
     return dict(run_id=row['id'],contract_id=contract_id,question=c['question'],decision=c['decision'],status=row['status'],
                 answer='CANNOT DETERMINE from retrieval alone; inspect and independently verify source claims before treating them as findings.',
                 confidence_status='unassessed; retrieval is not a calibrated probability',
                 search_attempts=attempts,
                 counterevidence_searched=any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts),
+                source_independence=source_independence,
                 unresolved=['Source independence and claim truth require review.',
                             'No search results do not establish absence of counterevidence.'] +
                            ([] if any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts) else ['Counterevidence search is incomplete.']),
