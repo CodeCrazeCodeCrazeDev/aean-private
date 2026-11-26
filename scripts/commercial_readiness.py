@@ -28,6 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = _base(sub, "record", "record a reviewed control or correction")
     p.add_argument("--record", required=True, help="JSON control record")
     p.add_argument("--idempotency-key", required=True)
+    p = _base(sub, "check", "validate a control record without recording it")
+    p.add_argument("--record", required=True, help="JSON control record")
+    p.add_argument("--idempotency-key", required=True)
     p = _base(sub, "assess", "assess a staged documentation gate")
     p.add_argument("--stage", required=True, choices=tuple(STAGES))
     p.add_argument("--as-of", type=float)
@@ -48,6 +51,11 @@ def run(args):
     operator = Operator(args.db)
     try:
         service = CommercialReadinessService(operator)
+        if args.command == "check":
+            payload = json.loads(Path(args.record).read_text(encoding="utf-8"))
+            return service.check_control(
+                args.venture, payload, idempotency_key=args.idempotency_key,
+                actor=args.actor)
         if args.command == "record":
             payload = json.loads(Path(args.record).read_text(encoding="utf-8"))
             return service.record_control(

@@ -152,6 +152,19 @@ python -m scripts.commercial_readiness record `
   --idempotency-key <stable-control-key>
 ```
 
+Validate a drafted control without writing it first. `check` runs the same
+schema, evidence-kind, report/source/verifier binding, idempotency and
+active-control checks as `record`, and returns `ready_to_record` or
+`would_replay` without creating a record or event:
+
+```powershell
+$env:PYTHONPATH='.'
+python -m scripts.commercial_readiness check `
+  --db <kernel-db> --venture <venture-id> `
+  --record <reviewed-control.json> `
+  --idempotency-key <stable-control-key>
+```
+
 Corrections must explicitly supersede the current control record. Missing,
 unresolved, rejected, expired, unavailable or changed evidence blocks the gate.
 

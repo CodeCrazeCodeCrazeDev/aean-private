@@ -256,3 +256,9 @@ external actions, no provider calls, nothing sent or spent.
 | Item | Status | Notes |
 |---|---|---|
 | WP-A/B follow-up `venture-decision-report-v1` shared chain verification (`scripts/venture_decision_report.py` + `tests/test_decision_report_marketplace.py` + `AGENTS.md`) | **done — report now uses `ops/ledger_read` id-bound chain check** | The report's local check verified `previous_hash`/`hash` but not the event id binding; `load_ledger` now delegates to `ops.ledger_read.load`, so a recomputed-hash/id-mismatch ledger reports BROKEN instead of VERIFIED. **[MEASURED]** `test_decision_report_marketplace.py` 3 passed in 33.43s; the earlier real `aean-beta` report remains chain VERIFIED |
+
+## Gate-A review-recording prep (2026-11-26, branch `devin/megaplan-v2`)
+
+| Item | Status | Notes |
+|---|---|---|
+| WP-S2.3 prep `commercial-readiness-v1` read-only `check` (`ops/commercial_readiness.py` + `scripts/commercial_readiness.py` + `tests/test_commercial_readiness.py` + runbook/contract-index rows) | **done — draft control records can be validated without writing** | `record_control` validation was split into `_validate_control_record`/`_control_state` so `check_control` runs the same schema, control-specific evidence-kind, report/source/verifier binding, idempotency-replay and active-control/correction checks but stops before insert/event. CLI `check` returns `ready_to_record`/`would_replay` with authority/payment/legal/pilot flags false. Ordering preserved: idempotent replay is checked before active-control conflict. **[MEASURED]** `test_commercial_readiness.py` 15 passed in 1.00s; `test_business_decisions.py` 37 passed in 59.09s. Real control records remain `[NOT RUN]` until signed Gate-A reviews and committed verifier-linked reports exist |

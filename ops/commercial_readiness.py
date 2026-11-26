@@ -176,11 +176,9 @@ class CommercialReadinessService:
         return {**snapshot, "verifier_id": verifier_id,
                 "verifier_role": "verifier"}
 
-    def record_control(self, venture_id: int, record: Mapping[str, Any], *,
-                       idempotency_key: str,
-                       actor: str = "operator") -> dict:
-        self._venture(venture_id)
-        self.op.require(venture_id, "compliance:record", 1, actor)
+    def _validate_control_record(self, venture_id: int,
+                                 record: Mapping[str, Any], *,
+                                 actor: str) -> dict:
         control = record.get("control_name")
         determination = record.get("determination")
         evidence_kind = record.get("evidence_kind")
@@ -222,26 +220,48 @@ class CommercialReadinessService:
                 record["reviewed_by"] != binding["verifier_id"]:
             raise PermissionDenied(
                 "professional review must name the bound report verifier")
-        supersedes = record.get("supersedes")
-        payload = {
+        return {
             "control_name": control, "determination": determination,
             "jurisdiction": record["jurisdiction"],
             "evidence_kind": evidence_kind, "source_id": record["source_id"],
             "report_id": report_id, "reviewed_by": record["reviewed_by"],
             "reviewed_at": float(reviewed_at), "expires_at": expires_at,
-            "notes": record["notes"], "supersedes": supersedes,
+            "notes": record["notes"], "supersedes": record.get("supersedes"),
+            "binding": binding,
         }
-        payload_hash = _hash(payload)
+
+    @staticmethod
+    def _control_payload(validated: Mapping[str, Any]) -> dict:
+        return {
+            "control_name": validated["control_name"],
+            "determination": validated["determination"],
+            "jurisdiction": validated["jurisdiction"],
+            "evidence_kind": validated["evidence_kind"],
+            "source_id": validated["source_id"],
+            "report_id": validated["report_id"],
+            "reviewed_by": validated["reviewed_by"],
+            "reviewed_at": validated["reviewed_at"],
+            "expires_at": validated["expires_at"],
+            "notes": validated["notes"],
+            "supersedes": validated["supersedes"],
+        }
+
+    def _idempotency_hit(self, venture_id: int, idempotency_key: str,
+                         payload_hash: str) -> dict | None:
         existing = self.op.db.execute(
             "SELECT * FROM commercial_readiness_records WHERE venture_id=? "
             "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
-        if existing:
-            if existing["payload_hash"] != payload_hash:
-                raise ValueError("readiness idempotency key reused")
-            return {"record_id": existing["record_id"],
-                    "control_name": existing["control_name"],
-                    "determination": existing["determination"],
-                    "replayed": True}
+        if not existing:
+            return None
+        if existing["payload_hash"] != payload_hash:
+            raise ValueError("readiness idempotency key reused")
+        return {"record_id": existing["record_id"],
+                "control_name": existing["control_name"],
+                "determination": existing["determination"],
+                "replayed": True}
+
+    def _control_state(self, venture_id: int, control: str,
+                       supersedes) -> dict | None:
         old = None
         if supersedes:
             old = self.op.db.execute(
@@ -256,25 +276,47 @@ class CommercialReadinessService:
                 "AND control_name=? AND lifecycle_status='active'",
                 (venture_id, control)).fetchone():
             raise ValueError("active control exists; record an explicit correction")
+        return old
+
+    def record_control(self, venture_id: int, record: Mapping[str, Any], *,
+                       idempotency_key: str,
+                       actor: str = "operator") -> dict:
+        self._venture(venture_id)
+        self.op.require(venture_id, "compliance:record", 1, actor)
+        validated = self._validate_control_record(
+            venture_id, record, actor=actor)
+        payload = self._control_payload(validated)
+        payload_hash = _hash(payload)
+        replay = self._idempotency_hit(venture_id, idempotency_key,
+                                       payload_hash)
+        if replay:
+            return replay
+        old = self._control_state(
+            venture_id, validated["control_name"], validated["supersedes"])
         record_id = "cr-" + uuid.uuid4().hex[:16]
         try:
             with self.op._tx("commercial_readiness_recorded",
                              "commercial_readiness", None, actor,
-                             record_id=record_id, control_name=control,
-                             determination=determination):
+                             record_id=record_id,
+                             control_name=validated["control_name"],
+                             determination=validated["determination"]):
                 if old:
                     self.op.db.execute(
                         "UPDATE commercial_readiness_records SET "
                         "lifecycle_status='superseded' WHERE record_id=?",
-                        (supersedes,))
+                        (validated["supersedes"],))
                 self.op.db.execute(
                     "INSERT INTO commercial_readiness_records VALUES("
                     "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (record_id, venture_id, control, determination,
-                     record["jurisdiction"], evidence_kind, record["source_id"],
-                     report_id, _canonical(binding), record["reviewed_by"],
-                     float(reviewed_at), expires_at, record["notes"], supersedes,
-                     "active", idempotency_key, payload_hash, time.time()))
+                    (record_id, venture_id, validated["control_name"],
+                     validated["determination"], validated["jurisdiction"],
+                     validated["evidence_kind"], validated["source_id"],
+                     validated["report_id"],
+                     _canonical(validated["binding"]),
+                     validated["reviewed_by"], validated["reviewed_at"],
+                     validated["expires_at"], validated["notes"],
+                     validated["supersedes"], "active", idempotency_key,
+                     payload_hash, time.time()))
         except sqlite3.IntegrityError:
             existing = self.op.db.execute(
                 "SELECT * FROM commercial_readiness_records WHERE venture_id=? "
@@ -285,8 +327,52 @@ class CommercialReadinessService:
                         "determination": existing["determination"],
                         "replayed": True}
             raise
-        return {"record_id": record_id, "control_name": control,
-                "determination": determination, "replayed": False}
+        return {"record_id": record_id,
+                "control_name": validated["control_name"],
+                "determination": validated["determination"],
+                "replayed": False}
+
+    def check_control(self, venture_id: int, record: Mapping[str, Any], *,
+                      idempotency_key: str,
+                      actor: str = "operator") -> dict:
+        """Validate a control record exactly as ``record_control`` would,
+        without writing a readiness record or emitting an event."""
+        self._venture(venture_id)
+        self.op.require(venture_id, "compliance:record", 1, actor)
+        validated = self._validate_control_record(
+            venture_id, record, actor=actor)
+        payload = self._control_payload(validated)
+        payload_hash = _hash(payload)
+        existing = self.op.db.execute(
+            "SELECT record_id,payload_hash,control_name,determination FROM "
+            "commercial_readiness_records WHERE venture_id=? "
+            "AND idempotency_key=?", (venture_id, idempotency_key)).fetchone()
+        if existing:
+            if existing["payload_hash"] != payload_hash:
+                raise ValueError("readiness idempotency key reused")
+            return {"status": "would_replay", "recorded": False,
+                    "record_id": existing["record_id"],
+                    "control_name": existing["control_name"],
+                    "determination": existing["determination"],
+                    "authority_granted": False, "payment_authorized": False,
+                    "legal_clearance": False,
+                    "pilot_execution_authorized": False}
+        old = self._control_state(
+            venture_id, validated["control_name"], validated["supersedes"])
+        return {"status": "ready_to_record", "recorded": False,
+                "control_name": validated["control_name"],
+                "determination": validated["determination"],
+                "evidence_kind": validated["evidence_kind"],
+                "report_id": validated["report_id"],
+                "reviewed_by": validated["reviewed_by"],
+                "reviewed_at": validated["reviewed_at"],
+                "expires_at": validated["expires_at"],
+                "supersedes": validated["supersedes"],
+                "supersedes_record_id": (old["record_id"] if old else None),
+                "binding": validated["binding"],
+                "authority_granted": False, "payment_authorized": False,
+                "legal_clearance": False,
+                "pilot_execution_authorized": False}
 
     def assess(self, venture_id: int, stage: str, *,
                actor: str = "operator", as_of: float | None = None) -> dict:
