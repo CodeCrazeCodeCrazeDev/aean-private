@@ -43,7 +43,10 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 - [ ] **Gate-A intake** (~45 min): cockpit `/gate-a/intake` — 46
   operator facts, exported to `data/private/gate-a/intake.json`.
-  I run check + assemble once you export.
+  I run check + assemble once you export, then
+  `scripts/gate_a_review_packets.py assemble` to build the two private
+  reviewer packets under `data/private/` (WP-S2.2 done; verify before
+  sending).
 - [ ] **Name two reviewers**: (a) one independent person not
   involved in building AEAN for the consent/privacy/test-receipt
   controls; (b) one qualified Kenyan data-protection professional
