@@ -77,7 +77,7 @@ EXPECTED_LAYER_STATUS = {
     "L0": "as_built_with_known_gaps",
     "L1": "partial_adapter_built",
     "L2": "experimental_positive_not_shipped",
-    "L3": "experiment_in_progress_not_shipped",
+    "L3": "measured_negative_deleted",
     "L4": "experimental_positive_not_shipped",
     "L5": "target_design_only",
 }
@@ -88,11 +88,11 @@ ROUTE_IDS = (
 )
 EXPECTED_ROUTE_STATUS = {
     "kimi_k3_compact": "reference_built",
-    "loop_transformer": "reference_experimental",
+    "loop_transformer": "reference_measured_neutral",
     "ranker_family": "experimental_decision_aid",
     "nanbeige4_1": "registered_weights_missing",
     "qwen3_5_2b": "retired",
-    "aean_model_v1": "proposed_not_built",
+    "aean_model_v1": "skeleton_reference_untrained",
 }
 
 GAP_STATUSES = {

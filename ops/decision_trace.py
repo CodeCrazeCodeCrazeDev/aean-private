@@ -1,0 +1,328 @@
+"""decision-trace-v1 — read-only end-to-end decision trace projection.
+
+Closes the visibility half of the architecture gap "no universal
+correlation id spans cognition, approval, provider receipt and delayed
+outcome across stores" (audit/full_system_architecture_v1.json,
+cross-cutting control end_to_end_decision_trace). It does NOT close the
+write side: no migration, no backfill, no inference of links that are
+not explicitly recorded.
+
+Canonical trace root
+--------------------
+A decision trace is rooted at a venture-ledger ``proposal`` event. The
+``trace_id`` IS the proposal's event id — already a content hash of the
+hash-chained ledger, so no new id namespace, no allocation authority
+and no migration is needed. Any record that wants to join the trace
+carries the key explicitly:
+
+  * kernel approval items: ``payload["trace_id"]`` (or legacy
+    ``payload["proposal_id"]``) equal to the root event id;
+  * ledger events: ``proposal_id`` (review / result / outcomes /
+    artifact / reopen), as before.
+
+Canonical stages (spine order):
+    proposal -> review -> approval_request -> operator_decision
+        -> execution -> receipt -> outcome
+
+Records without an explicit key are reported as ``unlinked`` — never
+guessed into a trace. Kernel rows whose key names a proposal no ledger
+contains are ``orphan_approvals`` (visible, not an error: ledgers may
+live outside the scanned directory). Ordering violations (outcome
+dated before its proposal) are counted, not credited.
+
+This module NEVER writes. Ledgers are read as text; the kernel is
+opened through a SQLite read-only URI and Approvals/Operator are not
+constructed.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Mapping
+
+PROTOCOL = "decision-trace-v1"
+
+STAGES = (
+    "proposal", "review", "approval_request", "operator_decision",
+    "execution", "receipt", "outcome",
+)
+
+DECIDED_STATUSES = {"approved", "rejected", "executed", "failed"}
+EXECUTED_STATUSES = {"executed", "failed"}
+SIMULATED_BASES = {"simulated", "counterfactual"}
+
+
+def trace_id_for_proposal(proposal_event: Mapping[str, Any]) -> str:
+    """The trace id of a proposal event is its ledger event id."""
+    tid = proposal_event.get("id")
+    if not isinstance(tid, str) or not tid:
+        raise ValueError("proposal event has no id — cannot root a trace")
+    return tid
+
+
+def trace_key(payload: Mapping[str, Any]) -> str | None:
+    """Explicit trace key carried by a record, or None. Never inferred."""
+    if not isinstance(payload, Mapping):
+        return None
+    for key in ("trace_id", "proposal_id"):
+        value = payload.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+
+def attach_trace_id(payload: Mapping[str, Any], proposal_id: str) -> dict:
+    """Return a copy of payload carrying the explicit trace key.
+
+    Writers (queue_approval, marketplace bridge, future cognition)
+    adopt the seam by embedding the key at request time — the payload
+    hash binding then covers the linkage exactly as it covers every
+    other payload field. Refuses conflicting keys rather than
+    overwriting them: one payload, one trace.
+    """
+    if not isinstance(proposal_id, str) or not proposal_id:
+        raise ValueError("proposal_id is required to attach a trace")
+    existing = trace_key(payload)
+    if existing is not None and existing != proposal_id:
+        raise ValueError(
+            f"payload already carries trace key {existing!r}; "
+            "refusing to rebind a trace")
+    out = dict(payload)
+    out["trace_id"] = proposal_id
+    return out
+
+
+def _day(value: Any) -> date | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        try:
+            return datetime.fromisoformat(
+                value.replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
+
+
+def _events(path: Path) -> list[dict]:
+    out = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line:
+                try:
+                    out.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    return out
+
+
+def _load_kernel(kernel_db: Path) -> list[dict]:
+    uri = f"file:{kernel_db.as_posix()}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT id, venture_id, kind, status, payload_json,"
+            " receipt_id, created_at, decided_at, decided_by"
+            " FROM pending_items ORDER BY id").fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    receipts: dict[int, dict] = {}
+    try:
+        for row in conn.execute(
+                "SELECT id, tool, status, completed_at"
+                " FROM tool_receipts").fetchall():
+            receipts[row["id"]] = dict(row)
+    except sqlite3.OperationalError:
+        pass
+    conn.close()
+    items = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["payload"] = json.loads(item.pop("payload_json") or "{}")
+        except json.JSONDecodeError:
+            item["payload"] = {}
+        rcpt = receipts.get(item.get("receipt_id") or -1)
+        item["receipt"] = rcpt
+        items.append(item)
+    return items
+
+
+def collect(ventures_dir: str | Path,
+            kernel_db: str | Path | None = None) -> dict:
+    """Build the read-only trace projection over ledgers + kernel."""
+    root = Path(ventures_dir)
+    kernel_items: list[dict] = []
+    if kernel_db is not None and Path(kernel_db).exists():
+        kernel_items = _load_kernel(Path(kernel_db))
+
+    # index kernel approvals by their explicit trace key
+    keyed: dict[str, list[dict]] = {}
+    unlinked_items: list[dict] = []
+    for item in kernel_items:
+        key = trace_key(item["payload"])
+        if key is None:
+            unlinked_items.append(item)
+        else:
+            keyed.setdefault(key, []).append(item)
+
+    ventures: dict[str, dict] = {}
+    known_trace_ids: set[str] = set()
+    totals = {stage: 0 for stage in STAGES}
+    totals["proposals"] = 0
+    gap_counts = {
+        "no_review": 0, "no_approval_link": 0, "no_operator_decision": 0,
+        "no_execution": 0, "no_receipt": 0, "no_outcome": 0,
+        "ordering_violation": 0,
+    }
+
+    for path in sorted(root.glob("*.jsonl")):
+        events = _events(path)
+        traces = []
+        for event in events:
+            if event.get("kind") != "proposal":
+                continue
+            tid = trace_id_for_proposal(event)
+            known_trace_ids.add(tid)
+            simulated = event.get("basis") in SIMULATED_BASES
+
+            reviews = [e for e in events
+                       if e.get("kind") == "review"
+                       and e.get("proposal_id") == tid]
+            outcomes = [e for e in events
+                        if e.get("kind") in ("result", "outcomes")
+                        and e.get("proposal_id") == tid]
+
+            ordering_violation = False
+            proposal_day = _day(event.get("created_at"))
+            if proposal_day is not None:
+                for outcome in outcomes:
+                    outcome_day = (_day(outcome.get("known_at"))
+                                   or _day(outcome.get("observed_at"))
+                                   or _day(outcome.get("created_at")))
+                    if outcome_day is not None and outcome_day < proposal_day:
+                        ordering_violation = True
+
+            approvals = keyed.get(tid, [])
+            decided = [a for a in approvals
+                       if a.get("status") in DECIDED_STATUSES]
+            executed = [a for a in approvals
+                        if a.get("status") in EXECUTED_STATUSES]
+            receipts = [a for a in executed if a.get("receipt")]
+
+            stages = {
+                "proposal": {"present": True, "event_id": tid},
+                "review": {"present": bool(reviews),
+                           "count": len(reviews)},
+                "approval_request": {"present": bool(approvals),
+                                     "count": len(approvals),
+                                     "link": "explicit_trace_key"
+                                     if approvals else "none"},
+                "operator_decision": {"present": bool(decided),
+                                      "count": len(decided)},
+                "execution": {"present": bool(executed),
+                              "count": len(executed)},
+                "receipt": {"present": bool(receipts),
+                            "count": len(receipts)},
+                "outcome": {"present": bool(outcomes)
+                            and not ordering_violation,
+                            "count": len(outcomes)},
+            }
+            gaps = []
+            if not reviews:
+                gaps.append("no_review")
+            if not approvals:
+                gaps.append("no_approval_link")
+            elif not decided:
+                gaps.append("no_operator_decision")
+            if approvals and not executed:
+                gaps.append("no_execution")
+            if executed and not receipts:
+                gaps.append("no_receipt")
+            if ordering_violation:
+                gaps.append("ordering_violation")
+            elif not outcomes:
+                gaps.append("no_outcome")
+
+            for stage in STAGES:
+                if stages[stage]["present"]:
+                    totals[stage] += 1
+            totals["proposals"] += 1
+            for gap in gaps:
+                gap_counts[gap] += 1
+
+            traces.append({
+                "trace_id": tid,
+                "simulated_basis": simulated,
+                "metric": event.get("metric"),
+                "hypothesis": (event.get("hypothesis") or "")[:120],
+                "stages": stages,
+                "gaps": gaps,
+                "reopened": any(
+                    e.get("kind") == "reopen"
+                    and e.get("proposal_id") == tid for e in events),
+            })
+
+        if traces:
+            reached = {stage: sum(1 for t in traces
+                                  if t["stages"][stage]["present"])
+                       for stage in STAGES}
+            ventures[path.stem] = {
+                "proposals": len(traces),
+                "traces": traces,
+                "coverage": {stage: reached[stage] / len(traces)
+                             for stage in STAGES},
+            }
+
+    orphan_approvals = [
+        {"id": item["id"], "kind": item["kind"],
+         "trace_key": trace_key(item["payload"])}
+        for key, items in keyed.items()
+        if key not in known_trace_ids
+        for item in items
+    ]
+
+    return {
+        "protocol": PROTOCOL,
+        "mutates": False,
+        "authorizes": False,
+        "ventures_dir": str(root),
+        "kernel_db": str(kernel_db) if kernel_db else None,
+        "ventures": ventures,
+        "kernel": {
+            "approvals_total": len(kernel_items),
+            "linked": sum(len(v) for k, v in keyed.items()
+                          if k in known_trace_ids),
+            "unlinked": len(unlinked_items),
+            "orphan_approvals": orphan_approvals,
+        },
+        "totals": totals,
+        "gap_counts": gap_counts,
+        "trace_root": "venture-ledger proposal event id (content hash)",
+        "link_rule": "explicit trace_id/proposal_id only — never inferred",
+    }
+
+
+def render(report: Mapping[str, Any]) -> str:
+    lines = [
+        f"decision-trace-v1 — ventures: {len(report['ventures'])}, "
+        f"proposals: {report['totals']['proposals']}, "
+        f"kernel approvals: {report['kernel']['approvals_total']} "
+        f"(linked {report['kernel']['linked']}, "
+        f"unlinked {report['kernel']['unlinked']}, "
+        f"orphan {len(report['kernel']['orphan_approvals'])})",
+    ]
+    for name, venture in sorted(report["ventures"].items()):
+        cov = venture["coverage"]
+        lines.append(
+            f"  {name}: {venture['proposals']} proposals — "
+            + " ".join(f"{stage} {cov[stage]:.0%}" for stage in STAGES))
+        for trace in venture["traces"]:
+            gaps = ",".join(trace["gaps"]) or "complete-chain-so-far"
+            lines.append(f"    {trace['trace_id'][:12]} {gaps}")
+    return "\n".join(lines)

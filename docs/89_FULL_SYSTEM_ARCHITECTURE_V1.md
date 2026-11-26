@@ -257,7 +257,7 @@ decision, not deployment machinery.
 | L0 spine | built with known storage gaps | not atomically unified across SQLite/JSON/JSONL |
 | L1 observation space | partial read-only adapter built | not universal source coverage |
 | L2 tiered memory | X1 positive on synthetic fixture | not shipped production memory |
-| L3 looped deliberation | X2 full paired run in progress `[NOT RUN]` | not a shipped deliberation loop |
+| L3 looped deliberation | measured DELETE-L3 2026-11-26 — layer deleted per predeclared rule | not a shipped deliberation loop; cheap hypothesis dead |
 | L4 async runtime | X3 positive on synthetic scripted workload | not a migrated production runtime |
 | L5 ecosystem architect | design-only | no mechanism proposals without real work orders |
 
@@ -315,7 +315,8 @@ These are controls that the original three diagrams did not make explicit:
   external review, store adapters/consistency, autonomy, viability, decision
   corpus, X1/X2/X3 and loop ablation.
 - Target layers L1–L5 are labeled as partial/experimental/design-only instead
-  of visually implied production components.
+  of visually implied production components; L3 is now measured negative
+  (DELETE-L3) rather than open.
 
 ## 10. Verification
 

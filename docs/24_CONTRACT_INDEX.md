@@ -102,6 +102,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | external-review-v1 | `docs/50_EXTERNAL_REVIEW_V1.md` | `ops/external_review.py` | `test_external_review.py`; external-review binding/attestation without laundering independence |
 | store-adapters-v1 | `docs/51_STORE_ADAPTERS_V1.md` | `ops/store_adapters.py` | `test_store_adapters.py`; backend adapters and union view, no bulk merge |
 | store-consistency-v1 | `docs/68_STORE_CONSISTENCY_V1.md` | `ops/store_consistency.py` + `scripts/store_consistency.py` | `test_store_consistency.py`; declared systems of record and structural consistency, no atomicity/migration claim |
+| decision-trace-v1 | module docstring `ops/decision_trace.py` | `ops/decision_trace.py` + `scripts/decision_trace.py` + `scripts/queue_approval.py` | `test_decision_trace.py` (10); read-only end-to-end proposal→approval→receipt→outcome correlation, explicit keys only, `--trace-id` forward seam |
+| typed-decision-v1 | `docs/87_AEAN_MODEL_V1_SPEC.md` | `aean/typed_decision.py` + `aean/model_v1.py` | `test_typed_decision.py` (15); aean-model-v1-skeleton: malformed unrepresentable by construction, untrained, seed-preset measured over doc-87 size target |
 | full-system-architecture-v1 | `docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md` | `audit/full_system_architecture_v1.json` + `ops/architecture_registry.py` + `scripts/full_system_architecture.py` | `test_full_system_architecture.py`; canonical architecture fitness checks and integration-gap reconciliation, no authority |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
@@ -139,8 +141,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | nanbeige4_1 backbone | `aean/nanbeige.py` | pretrained LlamaForCausalLM route via `build_model` dispatch; pinned config, no remote code, never auto-downloads (`test_nanbeige_backbone.py`) |
 | x1-tiered-memory-v1 | `eval/x1_tiered_memory.py` + `scripts/x1_tiered_memory.py` | synthetic KEEP-L2 experiment: window+digest+chunks improved supported-citation accuracy with lower context cost; design layer only, nothing shipped |
 | x3-async-runtime-v1 | `eval/x3_async_runtime.py` + `scripts/x3_async_runtime.py` | synthetic KEEP-L4 experiment over real approval/kernel machinery: replay-identical, zero orphan receipts, deadlock-free operator-absent behavior; design discipline only |
-| x2-looped-deliberation-v1 | `eval/x2_looped_deliberation.py` + `scripts/x2_looped_deliberation.py` | two-pass vs one-pass GRU paired-world experiment; harness frozen, full result in progress `[NOT RUN]` |
-| loop-ablation-v1 | `eval/loop_ablation.py` + `scripts/loop_ablation.py` | predeclared loop-transformer mechanism ablation; harness frozen, full paired run in progress `[NOT RUN]` |
+| x2-looped-deliberation-v1 | `eval/x2_looped_deliberation.py` + `scripts/x2_looped_deliberation.py` + `data/x2_looped_deliberation.json` | MEASURED DELETE-L3: two-pass GRU cleared +0.15 survival on no table, no significant loss; looped-deliberation layer deleted per predeclared rule |
+| loop-ablation-v1 | `eval/loop_ablation.py` + `scripts/loop_ablation.py` + `data/loop_ablation.json` | MEASURED LOOP-NEUTRAL: seed deltas mixed (-0.28/-0.01/+0.42 nats); cheap hypothesis deleted, 10B design untouched |
 | loop-transformer-reference | `aean/loop_transformer.py` + `scripts/loop_tf_info.py` | operator loop-transformer diagram as CPU-tested reference code; random weights, design-target sizing only |
 | rhi-002-real-weight-runner | RETIRED 2026-11-26 | provider module + generated runners removed with the Qwen program; the provider seam itself survives in `eval/rhi.py`; history in `docs/84_RHI_002_V1.md` |
 | rhi-002-real-weight-result | `evaluation/rhi002/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab.json` + `docs/84_RHI_002_V1.md` | full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted |

@@ -329,3 +329,14 @@ identical content bar wall_seconds.
   removed from the design. X4 stays blocked on S2+ real outcome
   orders. S1/S2 remain the critical path; any conflict resolves in
   their favor.
+
+## Measured experiment outcomes
+
+- X2 outcome (measured 2026-11-26): DELETE-L3 — two-pass shared-weight
+  GRU cleared the +0.15 paired-survival bar on no table and showed no
+  Holm-significant loss (`data/x2_looped_deliberation.json`); the
+  looped-deliberation layer is deleted per its predeclared rule.
+- Loop-mechanism ablation outcome (measured 2026-11-26): LOOP-NEUTRAL
+  (`data/loop_ablation.json`) — the cheap neural-loop hypothesis is
+  dead at CPU-tiny scale; the reference implementation stays as
+  documented machinery, not a validated design.

@@ -363,68 +363,126 @@
       "id": "L0",
       "name": "governed kernel/evidence spine",
       "status": "as_built_with_known_gaps",
-      "implementation_paths": ["ops/kernel.py", "aean/memory.py", "ops/approvals.py"],
+      "implementation_paths": [
+        "ops/kernel.py",
+        "aean/memory.py",
+        "ops/approvals.py"
+      ],
       "target_limits": []
     },
     {
       "id": "L1",
       "name": "universal observation space",
       "status": "partial_adapter_built",
-      "implementation_paths": ["ops/observation_adapter.py", "ops/perception.py", "ops/inbound.py", "ops/review_intake.py", "ops/waitlist.py"],
-      "target_limits": ["adapter is read-only and marks absent contract fields unknown", "universal source coverage is not built"]
+      "implementation_paths": [
+        "ops/observation_adapter.py",
+        "ops/perception.py",
+        "ops/inbound.py",
+        "ops/review_intake.py",
+        "ops/waitlist.py"
+      ],
+      "target_limits": [
+        "adapter is read-only and marks absent contract fields unknown",
+        "universal source coverage is not built"
+      ]
     },
     {
       "id": "L2",
       "name": "tiered memory",
       "status": "experimental_positive_not_shipped",
-      "implementation_paths": ["eval/x1_tiered_memory.py", "scripts/x1_tiered_memory.py", "aean/retrieval.py", "ops/memory.py"],
-      "target_limits": ["X1 used a synthetic fixture", "no production tiered-memory service is shipped"]
+      "implementation_paths": [
+        "eval/x1_tiered_memory.py",
+        "scripts/x1_tiered_memory.py",
+        "aean/retrieval.py",
+        "ops/memory.py"
+      ],
+      "target_limits": [
+        "X1 used a synthetic fixture",
+        "no production tiered-memory service is shipped"
+      ]
     },
     {
       "id": "L3",
       "name": "looped deliberation",
-      "status": "experiment_in_progress_not_shipped",
-      "implementation_paths": ["eval/x2_looped_deliberation.py", "scripts/x2_looped_deliberation.py", "aean/ranker.py"],
-      "target_limits": ["full paired-world result is not available", "no production deliberation loop is shipped"]
+      "status": "measured_negative_deleted",
+      "implementation_paths": [
+        "eval/x2_looped_deliberation.py",
+        "scripts/x2_looped_deliberation.py",
+        "aean/ranker.py"
+      ],
+      "target_limits": [
+        "X2 measured DELETE-L3 2026-11-26: two-pass shared-weight GRU cleared the +0.15 survival bar on no table (Holm-adjusted); the looped-deliberation layer is deleted per its predeclared rule",
+        "loop-ablation-v1 measured LOOP-NEUTRAL the same day: the neural two-pass mechanism neither reliably helps nor harms at CPU-tiny scale",
+        "the loop-transformer reference implementation remains documented machinery with a measured-null cheap hypothesis, not a validated design"
+      ]
     },
     {
       "id": "L4",
       "name": "asynchronous runtime discipline",
       "status": "experimental_positive_not_shipped",
-      "implementation_paths": ["eval/x3_async_runtime.py", "scripts/x3_async_runtime.py", "ops/approvals.py", "ops/brain_jobs.py"],
-      "target_limits": ["X3 used scripted work and a virtual clock", "no production async runtime migration is shipped"]
+      "implementation_paths": [
+        "eval/x3_async_runtime.py",
+        "scripts/x3_async_runtime.py",
+        "ops/approvals.py",
+        "ops/brain_jobs.py"
+      ],
+      "target_limits": [
+        "X3 used scripted work and a virtual clock",
+        "no production async runtime migration is shipped"
+      ]
     },
     {
       "id": "L5",
       "name": "ecosystem architect",
       "status": "target_design_only",
       "implementation_paths": [],
-      "target_limits": ["no mechanism proposal is eligible without real work-order evidence", "no ecosystem policy may self-apply"]
+      "target_limits": [
+        "no mechanism proposal is eligible without real work-order evidence",
+        "no ecosystem policy may self-apply"
+      ]
     }
   ],
   "model_routes": [
     {
       "id": "kimi_k3_compact",
       "status": "reference_built",
-      "implementation_paths": ["aean/model.py", "aean/backbone.py", "aean/blocks.py", "aean/attention.py"],
+      "implementation_paths": [
+        "aean/model.py",
+        "aean/backbone.py",
+        "aean/blocks.py",
+        "aean/attention.py"
+      ],
       "auto_download": false
     },
     {
       "id": "loop_transformer",
-      "status": "reference_experimental",
-      "implementation_paths": ["aean/loop_transformer.py", "scripts/loop_tf_info.py", "eval/loop_ablation.py"],
+      "status": "reference_measured_neutral",
+      "implementation_paths": [
+        "aean/loop_transformer.py",
+        "scripts/loop_tf_info.py",
+        "eval/loop_ablation.py"
+      ],
       "auto_download": false
     },
     {
       "id": "ranker_family",
       "status": "experimental_decision_aid",
-      "implementation_paths": ["aean/ranker.py", "scripts/ranker_ordering_eval.py", "scripts/canonical_verdict.py", "eval/x2_looped_deliberation.py"],
+      "implementation_paths": [
+        "aean/ranker.py",
+        "scripts/ranker_ordering_eval.py",
+        "scripts/canonical_verdict.py",
+        "eval/x2_looped_deliberation.py"
+      ],
       "auto_download": false
     },
     {
       "id": "nanbeige4_1",
       "status": "registered_weights_missing",
-      "implementation_paths": ["aean/nanbeige.py", "aean/hf_route.py", "scripts/nanbeige_snapshot.py"],
+      "implementation_paths": [
+        "aean/nanbeige.py",
+        "aean/hf_route.py",
+        "scripts/nanbeige_snapshot.py"
+      ],
       "auto_download": false
     },
     {
@@ -437,8 +495,13 @@
     },
     {
       "id": "aean_model_v1",
-      "status": "proposed_not_built",
-      "implementation_paths": ["docs/87_AEAN_MODEL_V1_SPEC.md"],
+      "status": "skeleton_reference_untrained",
+      "implementation_paths": [
+        "docs/87_AEAN_MODEL_V1_SPEC.md",
+        "aean/typed_decision.py",
+        "aean/model_v1.py",
+        "tests/test_typed_decision.py"
+      ],
       "auto_download": false
     }
   ],
@@ -448,7 +511,11 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/store_adapters.py", "ops/store_consistency.py", "docs/68_STORE_CONSISTENCY_V1.md"],
+      "mitigation_paths": [
+        "ops/store_adapters.py",
+        "ops/store_consistency.py",
+        "docs/68_STORE_CONSISTENCY_V1.md"
+      ],
       "remaining_gap": "Read-side adapters and consistency checks exist, but there is no atomic cross-store write boundary, migration, crash-recovery qualification or complete semantic reconciliation.",
       "next_change": "qualify migration and transaction boundaries before production; do not bulk-merge stores",
       "operator_or_external_input_required": false
@@ -458,7 +525,10 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "read_only_projection_done",
-      "mitigation_paths": ["ops/observation_adapter.py", "docs/45_OBSERVATION_ADAPTER_V1.md"],
+      "mitigation_paths": [
+        "ops/observation_adapter.py",
+        "docs/45_OBSERVATION_ADAPTER_V1.md"
+      ],
       "remaining_gap": "The adapter preserves unknowns but the source PerceptionFabric schema still lacks subject, currency, period, correction and ownership fields.",
       "next_change": "extend source schemas or migrate only after rollback and temporal-safety tests",
       "operator_or_external_input_required": false
@@ -468,7 +538,10 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "read_only_projection_done",
-      "mitigation_paths": ["ops/hypothesis_bridge.py", "docs/46_HYPOTHESIS_BRIDGE_V1.md"],
+      "mitigation_paths": [
+        "ops/hypothesis_bridge.py",
+        "docs/46_HYPOTHESIS_BRIDGE_V1.md"
+      ],
       "remaining_gap": "Dual hypothesis stores remain authoritative in their own domains; the bridge is a read-only join, not synchronized truth.",
       "next_change": "design a migration only after canonical ownership and replay semantics are tested",
       "operator_or_external_input_required": false
@@ -478,7 +551,10 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "operator_blocked",
-      "mitigation_paths": ["belief/summary.py", "scripts/forecast_baselines.py"],
+      "mitigation_paths": [
+        "belief/summary.py",
+        "scripts/forecast_baselines.py"
+      ],
       "remaining_gap": "World-model and forecast quality are uncalibrated on target business outcomes.",
       "next_change": "collect prospective operator-approved venture outcomes before model promotion",
       "operator_or_external_input_required": true
@@ -488,7 +564,10 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/self_coverage.py", "docs/49_SELF_COVERAGE_V1.md"],
+      "mitigation_paths": [
+        "ops/self_coverage.py",
+        "docs/49_SELF_COVERAGE_V1.md"
+      ],
       "remaining_gap": "Self-coverage derivation exists, but production dependencies, staffing capacity and legal authority remain incomplete or unknown.",
       "next_change": "measure one bounded operational workflow and keep absent authority unknown",
       "operator_or_external_input_required": false
@@ -498,7 +577,10 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "high",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/external_review.py", "docs/50_EXTERNAL_REVIEW_V1.md"],
+      "mitigation_paths": [
+        "ops/external_review.py",
+        "docs/50_EXTERNAL_REVIEW_V1.md"
+      ],
       "remaining_gap": "External review binding exists, but reviewer independence is unverified and automatic evidence entailment remains incomplete.",
       "next_change": "obtain independent external reviews without laundering them into verification",
       "operator_or_external_input_required": false
@@ -508,7 +590,9 @@
       "source_contract": "cognitive-architecture-v1",
       "severity": "critical",
       "status": "operator_blocked",
-      "mitigation_paths": ["ops/decision_corpus.py"],
+      "mitigation_paths": [
+        "ops/decision_corpus.py"
+      ],
       "remaining_gap": "No real consenting-customer outcome calibrates the cognitive loop.",
       "next_change": "run the frozen matched human/AEAN pilot only after consent",
       "operator_or_external_input_required": true
@@ -518,7 +602,10 @@
       "source_contract": "enterprise-os-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/store_adapters.py", "ops/store_consistency.py"],
+      "mitigation_paths": [
+        "ops/store_adapters.py",
+        "ops/store_consistency.py"
+      ],
       "remaining_gap": "Organization-scoped atomic transaction boundaries across SQLite, JSONL and JSON stores do not exist.",
       "next_change": "specify and independently test migration/rollback before multi-organization production",
       "operator_or_external_input_required": false
@@ -528,7 +615,12 @@
       "source_contract": "enterprise-os-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py", "scripts/recovery_drill.py"],
+      "mitigation_paths": [
+        "ops/tenant_access.py",
+        "ops/tenant_surface.py",
+        "ops/tenant_contacts.py",
+        "scripts/recovery_drill.py"
+      ],
       "remaining_gap": "Local tenant guards and a recovery drill exist, but production IAM, session recovery, RLS, independent isolation and disaster-recovery qualification are absent.",
       "next_change": "qualify managed identity, isolation, backup restore and recovery objectives before production",
       "operator_or_external_input_required": false
@@ -538,7 +630,10 @@
       "source_contract": "enterprise-os-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/financial_journal.py", "ops/settlement.py"],
+      "mitigation_paths": [
+        "ops/financial_journal.py",
+        "ops/settlement.py"
+      ],
       "remaining_gap": "A local journal prototype exists, but live payment/refund orchestration and provider-statement reconciliation are absent.",
       "next_change": "keep financial execution disabled until provider, accounting and security qualification passes",
       "operator_or_external_input_required": false
@@ -548,7 +643,12 @@
       "source_contract": "enterprise-os-v1",
       "severity": "high",
       "status": "read_only_projection_done",
-      "mitigation_paths": ["ops/lifecycle_projection.py", "ops/order_projection.py", "docs/48_LIFECYCLE_PROJECTION_V1.md", "docs/44_ORDER_PROJECTION_V1.md"],
+      "mitigation_paths": [
+        "ops/lifecycle_projection.py",
+        "ops/order_projection.py",
+        "docs/48_LIFECYCLE_PROJECTION_V1.md",
+        "docs/44_ORDER_PROJECTION_V1.md"
+      ],
       "remaining_gap": "Canonical lifecycle and order projections are read-only; no shared write coordinator exists or is authorized.",
       "next_change": "use projections for drift detection before considering any write coordination",
       "operator_or_external_input_required": false
@@ -558,7 +658,10 @@
       "source_contract": "enterprise-os-v1",
       "severity": "high",
       "status": "external_review_required",
-      "mitigation_paths": ["ops/commercial_readiness.py", "scripts/gate_a_status.py"],
+      "mitigation_paths": [
+        "ops/commercial_readiness.py",
+        "scripts/gate_a_status.py"
+      ],
       "remaining_gap": "Legal, tax, privacy and provider readiness gates contain research evidence but no qualified activity-specific approval.",
       "next_change": "obtain applicable professional and provider decisions before protected operations",
       "operator_or_external_input_required": true
@@ -578,7 +681,10 @@
       "source_contract": "enterprise-os-v1",
       "severity": "high",
       "status": "external_review_required",
-      "mitigation_paths": ["ops/commercial_readiness.py", "ops/connectors.py"],
+      "mitigation_paths": [
+        "ops/commercial_readiness.py",
+        "ops/connectors.py"
+      ],
       "remaining_gap": "Vendor contracts, resale rights, subscriptions, licenses, entitlements and provisioning are incomplete.",
       "next_change": "keep listing separate from commerce until commercial authorization exists",
       "operator_or_external_input_required": true
@@ -588,7 +694,10 @@
       "source_contract": "enterprise-os-v1",
       "severity": "critical",
       "status": "operator_blocked",
-      "mitigation_paths": ["ops/selection_closeout.py", "ops/decision_corpus.py"],
+      "mitigation_paths": [
+        "ops/selection_closeout.py",
+        "ops/decision_corpus.py"
+      ],
       "remaining_gap": "No consenting customer outcome demonstrates economic value or reduced review effort.",
       "next_change": "run the frozen zero-spend software-selection pilot after consent and compare with the human baseline",
       "operator_or_external_input_required": true
@@ -598,7 +707,11 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py"],
+      "mitigation_paths": [
+        "ops/tenant_access.py",
+        "ops/tenant_surface.py",
+        "ops/tenant_contacts.py"
+      ],
       "remaining_gap": "Tenant migration is bounded and incomplete; managed authentication, production RLS and independent isolation qualification remain absent.",
       "next_change": "finish evidence/export/backup migration and qualify managed identity/session/RLS before external accounts",
       "operator_or_external_input_required": false
@@ -608,7 +721,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "critical",
       "status": "external_review_required",
-      "mitigation_paths": ["ops/commercial_readiness.py", "ops/connectors.py"],
+      "mitigation_paths": [
+        "ops/commercial_readiness.py",
+        "ops/connectors.py"
+      ],
       "remaining_gap": "Commercial agreements, resale rights and merchant/provider eligibility are unverified.",
       "next_change": "keep listing separate from transaction authority",
       "operator_or_external_input_required": true
@@ -618,7 +734,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/financial_journal.py", "ops/settlement.py"],
+      "mitigation_paths": [
+        "ops/financial_journal.py",
+        "ops/settlement.py"
+      ],
       "remaining_gap": "Local journal and settlement candidates exist, but live payment/refund orchestration, statement connectors and independent accounting/security qualification are absent.",
       "next_change": "keep direct commerce disabled until provider, role-separation, recovery and reconciliation qualification passes",
       "operator_or_external_input_required": false
@@ -628,7 +747,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "critical",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/entitlements.py", "ops/financial_journal.py"],
+      "mitigation_paths": [
+        "ops/entitlements.py",
+        "ops/financial_journal.py"
+      ],
       "remaining_gap": "Local entitlement and journal prototypes exist, but commercial agreements, live billing, statement reconciliation and production qualification are absent.",
       "next_change": "keep recurring and entitlement-bearing products non-commercial until independently qualified",
       "operator_or_external_input_required": false
@@ -638,7 +760,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "high",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/product_taxonomy.py", "docs/47_PRODUCT_TAXONOMY_V1.md"],
+      "mitigation_paths": [
+        "ops/product_taxonomy.py",
+        "docs/47_PRODUCT_TAXONOMY_V1.md"
+      ],
       "remaining_gap": "Taxonomy validation exists for initial categories, but capability ontology and type-specific schema revision remain partial.",
       "next_change": "revise schemas only from evidence and operator-gated review",
       "operator_or_external_input_required": false
@@ -648,7 +773,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "high",
       "status": "read_only_projection_done",
-      "mitigation_paths": ["ops/order_projection.py", "docs/44_ORDER_PROJECTION_V1.md"],
+      "mitigation_paths": [
+        "ops/order_projection.py",
+        "docs/44_ORDER_PROJECTION_V1.md"
+      ],
       "remaining_gap": "The two order implementations now have a canonical read projection, but no migration or shared write path exists.",
       "next_change": "avoid migration until ownership, replay and rollback are independently tested",
       "operator_or_external_input_required": false
@@ -668,7 +796,9 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "critical",
       "status": "operator_blocked",
-      "mitigation_paths": ["ops/selection_closeout.py"],
+      "mitigation_paths": [
+        "ops/selection_closeout.py"
+      ],
       "remaining_gap": "No consenting customer validates discovery value, willingness to pay, onboarding benefit or repeat demand.",
       "next_change": "run one bounded software-selection pilot after consent",
       "operator_or_external_input_required": true
@@ -678,7 +808,10 @@
       "source_contract": "marketplace-architecture-v1",
       "severity": "high",
       "status": "partially_mitigated",
-      "mitigation_paths": ["ops/package_reputation.py", "ops/package_search.py"],
+      "mitigation_paths": [
+        "ops/package_reputation.py",
+        "ops/package_search.py"
+      ],
       "remaining_gap": "Reputation exposes counters and source-concentration clues, but identity-resistant receipts, fraud/collusion controls and independence proof remain absent.",
       "next_change": "retain context and evidence basis; do not publish a universal score",
       "operator_or_external_input_required": false
@@ -688,61 +821,115 @@
     {
       "id": "policy_decision_enforcement",
       "status": "partial",
-      "implementation_paths": ["ops/approvals.py", "ops/autonomy.py", "ops/kernel.py", "ops/authorization.py", "scripts/approval_exec.py"],
+      "implementation_paths": [
+        "ops/approvals.py",
+        "ops/autonomy.py",
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "scripts/approval_exec.py"
+      ],
       "current_limit": "Approvals and kernel execution are enforcement points, but autonomy-policy evaluation is not yet wired as the sole default executor door."
     },
     {
       "id": "end_to_end_decision_trace",
       "status": "partial",
-      "implementation_paths": ["ops/decision_corpus.py", "scripts/outcome_loop.py", "ops/ledger_read.py", "ops/approvals.py"],
-      "current_limit": "Proposal/result/outcome and approval/receipt chains exist, but no universal correlation id spans cognition, approval, provider receipt and delayed outcome across stores."
+      "implementation_paths": [
+        "ops/decision_trace.py",
+        "scripts/decision_trace.py",
+        "scripts/queue_approval.py",
+        "ops/decision_corpus.py",
+        "scripts/outcome_loop.py",
+        "ops/ledger_read.py",
+        "ops/approvals.py"
+      ],
+      "current_limit": "decision-trace-v1 projection reconstructs explicit-key chains read-only and queue_approval embeds trace_id going forward, but historical approvals carry no keys and cognition-side writers do not yet emit them universally."
     },
     {
       "id": "tenant_security",
       "status": "partial",
-      "implementation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py", "ops/org_identity.py", "ops/role_policy.py"],
+      "implementation_paths": [
+        "ops/tenant_access.py",
+        "ops/tenant_surface.py",
+        "ops/tenant_contacts.py",
+        "ops/org_identity.py",
+        "ops/role_policy.py"
+      ],
       "current_limit": "Local tenant policy is expanding, but production IAM, RLS, managed sessions, recovery and independent isolation testing are absent."
     },
     {
       "id": "privacy_data_governance",
       "status": "partial",
-      "implementation_paths": ["ops/redact.py", "ops/inbound.py", "ops/contacts.py", "ops/evidence_guard.py", "ops/verify_out.py"],
+      "implementation_paths": [
+        "ops/redact.py",
+        "ops/inbound.py",
+        "ops/contacts.py",
+        "ops/evidence_guard.py",
+        "ops/verify_out.py"
+      ],
       "current_limit": "PII redaction, consent and alias boundaries exist, but there is no unified data-classification, retention and subject-rights registry across all stores."
     },
     {
       "id": "resilience_recovery",
       "status": "prototype",
-      "implementation_paths": ["scripts/recovery_drill.py", "ops/store_consistency.py"],
+      "implementation_paths": [
+        "scripts/recovery_drill.py",
+        "ops/store_consistency.py"
+      ],
       "current_limit": "A local encrypted backup/restore drill and consistency checks exist; production RPO/RTO, failover and disaster-recovery qualification remain absent."
     },
     {
       "id": "evaluation_governance",
       "status": "built",
-      "implementation_paths": ["eval/track.py", "scripts/canonical_verdict.py", "scripts/forgetting_regression.py", "scripts/contract_coverage.py"],
+      "implementation_paths": [
+        "eval/track.py",
+        "scripts/canonical_verdict.py",
+        "scripts/forgetting_regression.py",
+        "scripts/contract_coverage.py"
+      ],
       "current_limit": "Frozen artifacts, append-only evaluation and contract drift checks exist for research; real-world evidence remains sparse."
     },
     {
       "id": "observability_operator_load",
       "status": "partial",
-      "implementation_paths": ["scripts/program_status.py", "cockpit/app.py", "ops/review_queue.py", "ops/self_development.py", "scripts/weekly_report.py"],
+      "implementation_paths": [
+        "scripts/program_status.py",
+        "cockpit/app.py",
+        "ops/review_queue.py",
+        "ops/self_development.py",
+        "scripts/weekly_report.py"
+      ],
       "current_limit": "Local status, review queues and self-development telemetry exist, but production monitoring, alerting, SLOs and measured operator-time budgets are absent."
     },
     {
       "id": "financial_controls",
       "status": "prototype",
-      "implementation_paths": ["ops/financial_journal.py", "ops/economic_model.py", "ops/settlement.py"],
+      "implementation_paths": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/settlement.py"
+      ],
       "current_limit": "Double-entry and settlement prototypes exist locally; live provider statements, payment/refund orchestration and independent accounting qualification are absent."
     },
     {
       "id": "connector_supply_chain",
       "status": "partial",
-      "implementation_paths": ["ops/connectors.py", "ops/connector_sdk.py", "ops/store_adapters.py", "ops/marketplace_bridge.py"],
+      "implementation_paths": [
+        "ops/connectors.py",
+        "ops/connector_sdk.py",
+        "ops/store_adapters.py",
+        "ops/marketplace_bridge.py"
+      ],
       "current_limit": "Connector declarations, SDK helpers and bridge proposals exist, but third-party execution isolation, signing, dependency scanning and sandbox qualification are absent."
     },
     {
       "id": "model_risk_management",
       "status": "partial",
-      "implementation_paths": ["eval/track.py", "scripts/forgetting_regression.py", "scripts/ranker_ordering_eval.py", "scripts/aean_eb.py"],
+      "implementation_paths": [
+        "eval/track.py",
+        "scripts/forgetting_regression.py",
+        "scripts/ranker_ordering_eval.py",
+        "scripts/aean_eb.py"
+      ],
       "current_limit": "Frozen evaluation and forgetting gates exist, but champion/challenger deployment, shadow rollout, production rollback and post-deployment monitoring are not built."
     }
   ],

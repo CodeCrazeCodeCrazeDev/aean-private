@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops import envfile  # noqa: E402
 from ops.approvals import Approvals, KINDS  # noqa: E402
+from ops.decision_trace import attach_trace_id  # noqa: E402
 from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
 from ops.providers.send_guard import compose, TEMPLATES  # noqa: E402
@@ -64,6 +65,8 @@ def _queue_sends(args, appr, vid, book) -> dict:
             payload = compose(book, alias, args.template,
                               args.sender, private_dir=args.private,
                               batch_id=batch)
+            if args.trace_id:
+                payload = attach_trace_id(payload, args.trace_id)
             item_id = appr.request(vid, "email_send", payload,
                                    args.requested_by,
                                    note=f"batch {batch}")
@@ -83,6 +86,8 @@ def _queue_deploy(args, appr, vid) -> dict:
     from ops.providers.netlify_api import prepare_deploy_payload
     payload = prepare_deploy_payload(site_dir, site_id,
                                      prev_deploy_id=args.prev_deploy)
+    if args.trace_id:
+        payload = attach_trace_id(payload, args.trace_id)
     item_id = appr.request(vid, "page_deploy", payload,
                            args.requested_by,
                            note=f"site {site_id}")
@@ -99,6 +104,10 @@ def main(argv=None) -> int:
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--env", default=".env")
     ap.add_argument("--requested-by", default="operator")
+    ap.add_argument("--trace-id", default=None,
+                    help="venture-ledger proposal event id this approval "
+                         "belongs to (decision-trace-v1); embedded in the "
+                         "payload so the hash binding covers the link")
     # email_send
     ap.add_argument("--template", default="warm-research-v1",
                     choices=sorted(TEMPLATES))
@@ -134,12 +143,18 @@ def main(argv=None) -> int:
     elif args.kind in ("quote_issue", "quote_accept"):
         if not args.payload:
             ap.error("--payload JSON required for marketplace kinds")
-        item_id = appr.request(vid, args.kind, json.loads(args.payload),
+        payload = json.loads(args.payload)
+        if args.trace_id:
+            payload = attach_trace_id(payload, args.trace_id)
+        item_id = appr.request(vid, args.kind, payload,
                                args.requested_by)
         out = {"kind": args.kind, "queued": [{"id": item_id}]}
     else:  # mail_poll, forms_pull — approving issues the grant
+        grant_payload = {"ttl_seconds": args.grant_ttl}
+        if args.trace_id:
+            grant_payload = attach_trace_id(grant_payload, args.trace_id)
         item_id = appr.request(vid, args.kind,
-                               {"ttl_seconds": args.grant_ttl},
+                               grant_payload,
                                args.requested_by)
         out = {"kind": args.kind, "queued": [{"id": item_id}]}
     print(json.dumps(out, indent=1, default=str))

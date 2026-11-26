@@ -3,7 +3,16 @@
 Status: PROPOSED `[NOT RUN]` — operator decision 2026-11-26 retired the
 Qwen program (3.5-2B backbone route, 2.5-0.5B assist backend, all
 `qwen_colab_*` runners, 4.3 GB local snapshot). This document is the
-design input for what replaces it. Nothing here is built yet.
+design input for what replaces it.
+
+> Amendment 2026-11-26: the structured-decision surface skeleton now
+> exists as UNTRAINED reference machinery — `aean/typed_decision.py`
+> (malformed unrepresentable by construction) + `aean/model_v1.py`
+> (K3 backbone composition), 15 tests. Two measured sizing facts:
+> the seed preset is ~895.7M params even at vocab 4096 (full-scale
+> LatentMoE dominates — over the ≤200M target), so the surface config
+> starts at mid scale with a domain vocabulary. Nothing is trained,
+> nothing is evaluated, the eval contract below is untouched and unmet.
 
 ## What the measurements bought us
 
