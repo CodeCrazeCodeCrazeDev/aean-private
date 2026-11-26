@@ -102,6 +102,20 @@ class LoopTFConfig:
                                   # t — denser training signal per step. Training-
                                   # signal part only; no speculative-decode machinery.
     mtp_weight: float = 0.1
+    attnres: bool = False         # Kimi-K3 borrow adapted to the loop: in pass 2,
+                                  # each loop layer's input becomes a learned
+                                  # softmax mixture over {current input, the SAME
+                                  # layer's pass-1 output} — pass 2 reads pass-1
+                                  # hidden states, complementing the two-bank KV
+                                  # read path. Pseudo-query per loop depth, zero
+                                  # init -> uniform mixture at start (documented
+                                  # interpretation; K3 trains this from scratch).
+    short_convs: bool = False     # Inkling borrow: causal depthwise kernel-4
+                                  # convs on the branch outputs (attention/MoE)
+                                  # and on the KV latent sequence. Interpretation:
+                                  # Inkling convolves K/V projections in standard
+                                  # attention; in MLA shape the latent IS the KV,
+                                  # so the conv applies to c_kv.
     init_scheme: str = 'scaled'   # 'scaled': token embedding re-initialized
                                   # N(0, 0.02) after construction — library
                                   # default N(0,1) embeddings put logit std
@@ -384,6 +398,14 @@ class LightningIndexer(nn.Module):
         return idx, torch.isfinite(vals)
 
 
+def causal_depthwise_conv(x: torch.Tensor, conv: nn.Conv1d) -> torch.Tensor:
+    """x (B,T,C) -> causal depthwise conv: left-pad kernel-1 so position t
+    sees only positions <= t. Output length T exactly."""
+    k = conv.kernel_size[0]
+    xp = torch.nn.functional.pad(x.transpose(1, 2), (k - 1, 0))
+    return conv(xp).transpose(1, 2)
+
+
 def window_indices(t: int, window: int, device) -> tuple:
     """Causal sliding-window positions for every query: row t holds
     positions t-window+1..t, invalid where negative. (T,W) index + mask."""
@@ -593,6 +615,13 @@ class LoopTFBlock(nn.Module):
         self.indexer = LightningIndexer(cfg) if has_indexer else None
         self.moe = MoEFFN(cfg)
         self.moe.router_mode = getattr(cfg, 'router_mode', 'bias_update')
+        self.conv_attn = nn.Conv1d(cfg.d_model, cfg.d_model, 4,
+                                   groups=cfg.d_model, bias=False)
+        self.conv_moe = nn.Conv1d(cfg.d_model, cfg.d_model, 4,
+                                  groups=cfg.d_model, bias=False)
+        self.conv_kv = nn.Conv1d(cfg.kv_lora_rank, cfg.kv_lora_rank, 4,
+                                 groups=cfg.kv_lora_rank, bias=False)
+        self._convs_on = getattr(cfg, 'short_convs', False)
         self.aux_indexer = getattr(cfg, 'indexer_aux', False)
 
     def forward(self, x: torch.Tensor, pos: int, indices, valid,
@@ -617,7 +646,13 @@ class LoopTFBlock(nn.Module):
                                                      dense)
             else:
                 self.aux_loss = None
+        convs = getattr(self, '_convs_on', False)
         c_kv, k_rope = self.attn.project_kv(h)
+        if convs:
+            # Inkling-interpreted: the MLA latent IS the KV — convolve it before
+            # upprojection. Bank-A pass-1 latents were already convolved when
+            # computed in pass 1, so they are reused as-is.
+            c_kv = causal_depthwise_conv(c_kv, self.conv_kv)
         k_new, v_new = self.attn.upproject(c_kv, k_rope, pos)
         banks = []
         if bank_a is not None:
@@ -629,8 +664,14 @@ class LoopTFBlock(nn.Module):
         q = self.attn.project_q(h, pos)
         o = self.attn.attend(q, banks)
         B, T, _ = x.shape
-        x = x + self.attn.out(o.reshape(B, T, -1))
-        x = x + self.moe(self.norm2(x))
+        attn_out = self.attn.out(o.reshape(B, T, -1))
+        if convs:
+            attn_out = causal_depthwise_conv(attn_out, self.conv_attn)
+        x = x + attn_out
+        moe_out = self.moe(self.norm2(x))
+        if convs:
+            moe_out = causal_depthwise_conv(moe_out, self.conv_moe)
+        x = x + moe_out
         entry = dict(indices=indices, valid=valid,
                      kv=(c_kv, k_rope) if need_kv else None)
         return x, entry
@@ -718,6 +759,8 @@ class LoopTransformer(nn.Module):
         self.norm = RMSNorm(cfg.d_model, cfg.rms_eps)
         self.mtp_proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
         self._mtp_loss = None
+        self.attnres_q = nn.Parameter(torch.zeros(cfg.loop_layers, cfg.d_model))
+        self.attnres_norm = RMSNorm(cfg.d_model, cfg.rms_eps)
         if cfg.tie_lm_head:
             self.lm_head = None
         else:
@@ -758,6 +801,8 @@ class LoopTransformer(nn.Module):
             widx, wvalid = window_indices(x.shape[1], self.cfg.window_size, x.device)
             win = (widx.unsqueeze(0).expand(x.shape[0], -1, -1),
                    wvalid.unsqueeze(0).expand(x.shape[0], -1, -1))
+        h1 = {}
+        attnres = getattr(self.cfg, 'attnres', False)
         for i, block in enumerate(self.loop):
             lead = leaders[i]
             fresh = pass1 and block.indexer is not None
@@ -766,10 +811,23 @@ class LoopTransformer(nn.Module):
             else:
                 idx, valid = stored['indices'][lead]
             bank_a = None if (pass1 or not two_bank) else stored['latents'][i]
+            if not pass1 and attnres:
+                # Kimi-K3 AttnRes adapted to the loop [external]: learned
+                # pseudo-query scores normalized sources, softmax mixture.
+                # Sources: the current pass-2 stream and THIS layer's pass-1
+                # output — the read path complementing two-bank KV reuse.
+                v0 = x
+                v1 = stored['h1'][i]
+                q = self.attnres_q[i]                          # (d,)
+                s0 = (self.attnres_norm(v0) @ q).unsqueeze(-1)   # (B,T,1)
+                s1 = (self.attnres_norm(v1) @ q).unsqueeze(-1)
+                a = torch.softmax(torch.cat([s0, s1], dim=-1), dim=-1)
+                x = a[..., 0:1] * v0 + a[..., 1:2] * v1
             x, entry = block(x, pos, idx, valid, bank_a=bank_a, window=win,
                              run_indexer=fresh, need_kv=pass1 and two_bank)
             if pass1:
                 latents[i] = entry['kv']
+                h1[i] = x
                 if fresh:
                     group_cache[i] = (entry['indices'], entry['valid'])
             if detail is not None:
@@ -777,7 +835,7 @@ class LoopTransformer(nn.Module):
                 detail['indexer_calls'] += int(fresh)
         if pass1:
             # non-leader layers share their group leader's indices
-            stored = dict(latents=latents, indices=group_cache)
+            stored = dict(latents=latents, indices=group_cache, h1=h1)
         return x, stored
 
     # --- top-level ---
