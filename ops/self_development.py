@@ -294,9 +294,11 @@ def _agenda(ventures: list[dict], corpus: dict,
                         "not run"),
             "evidence": {"reason": improvement["reason"]},
             "what_would_change_it":
-                "initialize the self_improve schema once (additive, "
-                "idempotent) so capability sensing can feed the "
-                "loop",
+                "run any self-improvement entrypoint once "
+                "(e.g. scripts/improvement_experiment.py) — "
+                "SelfImproveLoop(op) creates the schema "
+                "idempotently — so capability sensing can feed "
+                "the loop",
             "authority": False})
 
     for v in sorted(ventures, key=lambda r: (-r["stage_index"],
