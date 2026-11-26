@@ -61,6 +61,21 @@ class RankerGRU(_RankerBase):
         return h[:, -1]
 
 
+class RankerGRUTwoPass(RankerGRU):
+    """Two-pass shared-weight GRU (X2 looped-deliberation arm): read the
+    token sequence forward, then read it backward through the SAME GRU
+    seeded by the forward pass's final hidden state; take the backward
+    pass's last hidden for the shared heads. No new parameters —
+    identical state_dict to RankerGRU; only the readout path differs."""
+
+    def feats(self, toks):
+        emb = self.embed(toks)
+        h1, _ = self.gru(emb)                     # pass 1: forward
+        h0 = h1[:, -1].unsqueeze(0)               # (1, B, hidden)
+        h2, _ = self.gru(emb.flip(1), h0)         # pass 2: backward
+        return h2[:, -1]
+
+
 class RankerMLP(_RankerBase):
     """Orderless control: mean-pool token embeddings -> MLP. If it
     matches the GRU, sequence position isn't doing the work."""
@@ -93,5 +108,6 @@ class RankerCont(_RankerBase):
 
 def make_ranker(kind: str = "gru", emb: int = 64,
                 hidden: int = 128) -> _RankerBase:
-    return {"gru": RankerGRU, "mlp": RankerMLP,
+    return {"gru": RankerGRU, "gru2": RankerGRUTwoPass,
+            "mlp": RankerMLP,
             "cont": RankerCont}[kind](emb=emb, hidden=hidden)
