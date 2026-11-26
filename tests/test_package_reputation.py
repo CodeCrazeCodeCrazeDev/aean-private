@@ -88,11 +88,15 @@ def test_reputation_aggregates_receipts():
     assert p["reopens_total"] == 1
     assert p["disputes_resolved"] == 1 and p["disputes_open"] == 0
     assert p["dispute_resolutions"] == {"reject_claim": 1}
+    assert p["distinct_customers"] == 1
+    assert p["distinct_outcome_evidence_ids"] == 1
     assert p["receipts_seen"] is True
     # draft package: catalog context only, honest zeros (bound stores)
     b = rep["packages"]["pkg-b"]
     assert b["catalog_state"] == "draft" and b["listed"] is False
     assert b["work_orders_total"] == 0 and b["outcomes_total"] == 0
+    assert b["distinct_customers"] == 0
+    assert b["distinct_outcome_evidence_ids"] == 0
     assert b["receipts_seen"] is False
     # honesty labels — a counter, never a score
     assert rep["calibrated"] is False and rep["is_score"] is False
@@ -108,6 +112,8 @@ def test_reputation_unbound_stores_report_null():
     assert p["work_orders_total"] is None      # unmeasured, not zero
     assert p["outcomes_total"] is None
     assert p["verified_observed_outcomes"] is None
+    assert p["distinct_customers"] is None
+    assert p["distinct_outcome_evidence_ids"] is None
     assert p["disputes_open"] is None
 
 
@@ -121,6 +127,8 @@ def test_reputation_bound_stores_zero_fill():
     assert p["work_order_states"] == {}
     assert p["outcomes_total"] == 0
     assert p["verified_observed_outcomes"] == 0
+    assert p["distinct_customers"] == 0
+    assert p["distinct_outcome_evidence_ids"] == 0
     assert p["disputes_open"] == 0
     assert p["receipts_seen"] is False
 

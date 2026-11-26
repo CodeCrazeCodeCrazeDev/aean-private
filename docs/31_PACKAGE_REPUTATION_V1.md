@@ -32,6 +32,10 @@ Per `package_id`, sorted:
   `latest_outcome_observed_at`
 - `reopens_total`, `disputes_open`, `disputes_resolved`,
   `dispute_resolutions`
+- `distinct_customers` (customer aliases behind recorded outcomes;
+  requires work_orders + outcomes bound) and
+  `distinct_outcome_evidence_ids` (distinct evidence IDs cited by
+  outcomes)
 - `receipts_seen` — false for catalog-only entries with zero records
 
 Top level: `basis: "operator_recorded_receipts"`,
@@ -47,5 +51,8 @@ Top level: `basis: "operator_recorded_receipts"`,
    `unmapped_records`, never silently dropped or guessed.
 3. No score, rank, rating or weighting is computed anywhere. Adding
    one requires real outcome data and a preregistered calibration
-   protocol — a future gate, not a default.
+   protocol — a future gate, not a default. `distinct_customers` and
+   `distinct_outcome_evidence_ids` are source-dependence clues only;
+   they do not prove identity resistance, independence or absence of
+   collusion.
 4. Read-only: no registry mutations, no external actions, no money.
