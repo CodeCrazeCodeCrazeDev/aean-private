@@ -163,6 +163,41 @@ Deletion rule: a layer whose experiment fails is removed from the design
 (this document is then amended with the negative result, not silently
 rewritten — negative results are evidence).
 
+### X1 result — KEEP-L2 `[MEASURED]` (2026-11-26)
+
+`x1-tiered-memory-v1` (`eval/x1_tiered_memory.py`, artifact
+`data/x1_tiered_memory.json`, 23 cases over a synthetic 8-venture
+ledger fixture, both arms sharing one deterministic answerer):
+
+| metric | baseline (whole-file top-3, first-1200-chars) | tiered (window+digest+chunks) |
+|---|---|---|
+| supported-citation accuracy (answerable) | 0.467 | **0.733** |
+| mean context words (all cases) | 426.4 | **272.3** |
+| gold event in context (memory decomposition) | 0.467 | **1.000** |
+| abstention correctness (traps+unanswerable) | 0.875 | 0.875 (guard: no drop) |
+
+Predeclared rule fired **KEEP-L2**; stable across the primary seed plus
+three sensitivity seeds (4/4 KEEP-L2, no guard drop). By type: parity on
+factoid_early/stable_state (both 1.0 — the testbed is not a blowout);
+the entire win is factoid_late granularity (0/4 → 4/4 — the baseline is
+structurally blind to evidence beyond its truncation point and abstains);
+temporal_latest fails in both arms (0/4) because the shared lexical
+answerer cannot resolve "latest" — yet the tiered memory *did* surface
+the gold event in context (1.0 vs 0.47), so the end-to-end number
+**understates** the memory-layer gap; the shared answerer is now the
+measured bottleneck, not memory.
+
+Honest scope: synthetic fixture — it measures memory machinery, not
+real-world retrieval, and the magnitude transfers only as far as real
+ledger distributions resemble it. The literal `eval/multi_doc_eval.py`
+fixture (3 questions, recall-only, no citation or token metric) could
+not express the X1 decision rule; the corpus follows its fixture
+tradition at venture-ledger scale. Shared-answerer limitations at
+parity: no temporal reasoning; non-outcome-phrased questions about
+unrecorded metrics can match draft lines. L2 survives as a design layer
+— it is not a shipped component and grants nothing. Wall cost ~53 s
+including sensitivity, far inside the 2 CPU-hour cap.
+
 ## 6. Relationship to existing documents
 
 - `docs/21_UNIVERSAL_AEAN_DESIGN.md` / `docs/22_ONE_SPINE_FOUR_FACES.md` —
@@ -181,8 +216,10 @@ rewritten — negative results are evidence).
 
 ## 7. Honest status and explicit unknowns
 
-- Everything above layer L0 is `[NOT RUN]`. No line of this design is
-  implemented, and this document itself adds no capability.
+- L1, L3, L4, L5 remain `[NOT RUN]`. L2 has synthetic-fixture evidence
+  only (X1 above): the mechanism works on seeded ledgers, nothing is
+  implemented in the operator path, and this document itself adds no
+  capability.
 - Whether any borrowed mechanism transfers to a CPU-only 8.47 GB box is
   unknown; the donors are 100–1000× beyond local compute `[EST]`.
 - The vendor claims in §2 are unverified here; several carry vendor
