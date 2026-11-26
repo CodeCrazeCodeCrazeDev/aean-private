@@ -150,7 +150,8 @@ decision event. `[NOT RUN]`
 
 Each experiment is capped at 2 CPU-hours, runs under paired-world
 protocol rules with a new protocol id, and reports with evidence labels.
-None runs before its entry condition. `[NOT RUN]`
+None runs before its entry condition. X1 and X3 have completed
+(KEEP-L2/KEEP-L4, results below); X2 and X4 remain `[NOT RUN]`.
 
 | ID | Layer | Test | Keep the layer if | Entry condition |
 |---|---|---|---|---|
