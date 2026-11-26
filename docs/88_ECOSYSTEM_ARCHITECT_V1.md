@@ -199,6 +199,50 @@ unrecorded metrics can match draft lines. L2 survives as a design layer
 — it is not a shipped component and grants nothing. Wall cost ~53 s
 including sensitivity, far inside the 2 CPU-hour cap.
 
+### Answerer result — PROMOTE-TA `[MEASURED]` (2026-11-26)
+
+Follow-on experiment targeting the bottleneck X1 measured (the
+answerer, not memory). `answerer-temporal-v1`
+(`eval/answerer_temporal.py`, artifact `data/answerer_temporal.json`):
+the answerer is the ONLY independent variable — both arms read the
+identical tiered-memory context over X1's corpus, 34 cases (X1's
+temporal/factoid/stable/trap/unanswerable cases reused verbatim, plus
+new temporal_earliest / point-in-time / before-cutoff forms and a
+temporal-outcome trap). Arms: X1's lexical answerer verbatim vs a
+temporal resolver adding only question-form detection, an
+observed-provenance epistemic gate, and date resolution.
+
+| metric | lex (X1 control) | temporal |
+|---|---|---|
+| supported-citation accuracy, temporal types | 0.000 | **0.533** |
+| supported-citation accuracy, regression types | 1.000 | 1.000 (pin: identical) |
+| abstention correctness (traps+unanswerable) | 0.909 | 0.909 (guard: no drop) |
+
+Predeclared rule fired **PROMOTE-TA**, stable across primary plus
+three sensitivity seeds (4/4, identical metrics on every seed).
+Decomposition is the honest story: temporal_latest 0/4 → 4/4 (X1's
+measured failure closed exactly) and point-in-time 4/4 — where the
+evidence is in context, the temporal answerer resolves 8/8.
+temporal_earliest (0/3) and before_cutoff (0/4) fail in BOTH arms
+because memory never surfaces the gold month-1/month-4 lines
+(gold-in-context 0) — memory-bound, not answerer-bound; the answerer
+cannot cite what retrieval did not load. Boundary worth recording:
+when evidence is missing the temporal answerer commits to the best
+available line rather than doubting retrieval completeness — it adds
+no epistemic humility, and retrieval of temporally-appropriate
+evidence (not just lexically-similar evidence) is the next measured
+gap. Pre-run validation disclosure in the protocol header: the first
+draft ordered provenance-preference inside the lexical tie pool, which
+a smoke probe proved dead (bigram bonuses exclude gold from the pool);
+the gate was moved before ranking pre-first-official-run, decision
+rule untouched. The one non-abstained unanswerable case (unans_churn)
+is shared with lex — X1's known draft-matching limitation, unchanged.
+17 machinery tests pass (14 + 3 artifact-pinned). Wall cost ~2.5 min
+for all 4 seeds — cap trivially met. This is a component-level design
+result on a synthetic fixture with machine-readable dates; it promotes
+the temporal-resolution answerer to the reference design for the
+memory path and grants no authority.
+
 ### X3 result — KEEP-L4 `[MEASURED]` (2026-11-26)
 
 `x3-async-runtime-v1` (`eval/x3_async_runtime.py`, artifact
