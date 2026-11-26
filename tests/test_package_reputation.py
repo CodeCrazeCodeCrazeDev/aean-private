@@ -47,11 +47,11 @@ def _world():
     return pkgs, wos, mo, disp
 
 
-def _accepted_wo(wos):
+def _accepted_wo(wos, *, key="k1", customer="cust-alias-1"):
     """Drive one work order to 'accepted' via the legal chain."""
-    o = wos.quote("pkg-a", customer="cust-alias-1", goal="g",
+    o = wos.quote("pkg-a", customer=customer, goal="g",
                   acceptance_criteria="a", approved_budget=0,
-                  deadline="d", idempotency_key="k1")["work_order"]
+                  deadline="d", idempotency_key=key)["work_order"]
     wid = o["work_order_id"]
     wos.transition(wid, "awaiting_consent")
     wos.transition(wid, "authorized", consent_ref="consent-rec-1")
@@ -102,6 +102,24 @@ def test_reputation_aggregates_receipts():
     assert rep["calibrated"] is False and rep["is_score"] is False
     assert rep["basis"] == "operator_recorded_receipts"
     assert rep["unmapped_records"] == {"disputes": 0, "reopens": 0}
+
+
+def test_reputation_exposes_single_source_concentration():
+    pkgs, wos, mo, disp = _world()
+    for i in range(3):
+        wid = _accepted_wo(wos, key=f"k{i + 1}",
+                           customer="cust-alias-1")
+        mo.record_outcome(
+            wid, metric="m", baseline="b", realized="r",
+            observed_at="2026-11-01", evidence_ids=["ev-shared"],
+            verification_status="verified_observed")
+    rep = reputation(packages=pkgs, work_orders=wos, outcomes=mo,
+                     disputes=disp)
+    p = rep["packages"]["pkg-a"]
+    assert p["outcomes_total"] == 3
+    assert p["verified_observed_outcomes"] == 3
+    assert p["distinct_customers"] == 1
+    assert p["distinct_outcome_evidence_ids"] == 1
 
 
 def test_reputation_unbound_stores_report_null():
