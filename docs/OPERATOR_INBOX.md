@@ -69,18 +69,16 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 ## Optional
 
-- [ ] **Colab eval cells** (free tier; paste the `AEAN_*_RECEIPT`
-  line back; eval-only, no weights change):
-  - `scripts/qwen_colab_rhi6_quick.py` — **recommended next**:
-    rhi-006, 4B + chat template + JSON-prefix forcing (~18 gens).
-    The structural repair after rhi-005b rejected the truncation
-    hypothesis; full: `qwen_colab_rhi6.py`
-  - Optional extra ablation: edit `MODEL_ID` in
-    `qwen_colab_rhi6_quick.py` to a non-thinking instruct
-    checkpoint — isolates reasoning-style vs task difficulty
-  - Full dev searches (`qwen_colab_rhi5b.py`, `qwen_colab_rhi6.py`,
-    ~82 gens each) — optional; quick runs already show the
-    0.167 invariant across five variants
+- [ ] **Colab eval cells** — CANCELLED: the whole `qwen_colab_*`
+  runner family was removed with the Qwen program (operator
+  decision 2026-11-27). The external-eval path is parked until
+  AEAN model v1 exists (`docs/87_AEAN_MODEL_V1_SPEC.md`); the
+  measured receipts stay frozen under `evaluation/` + `data/`.
+- [ ] **AEAN model v1 decisions** (~20 min): the spec
+  (`docs/87_AEAN_MODEL_V1_SPEC.md`) ends with three calls only
+  you can make — protocol id/version pinning, supervised-vs-
+  distilled first training source, and whether v1 binds to the
+  retired `ops/brain.py` local slot or stays decision-path-only.
 - [ ] **Remote LLM** (only if you want the remote assist path):
   `.env` `AEAN_REMOTE_LLM=1`, `AEAN_LLM_ENDPOINT`, `AEAN_LLM_KEY`,
   `AEAN_LLM_MODEL` (must be priced in `data/llm_prices.yaml`),

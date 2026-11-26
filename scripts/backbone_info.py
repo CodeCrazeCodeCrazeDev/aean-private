@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--arch',choices=['kimi_k3_compact','nanbeige4_1','qwen3_5_2b'],default='kimi_k3_compact')
+    parser.add_argument('--arch',choices=['kimi_k3_compact','nanbeige4_1'],default='kimi_k3_compact')
     parser.add_argument('--preset',choices=['tiny','mid','seed','growth','scale'],default='tiny')
     parser.add_argument('--smoke',action='store_true',help='tiny preset only; synthetic CPU inference without training')
     parser.add_argument('--tokens',type=int,default=8)
@@ -18,7 +18,7 @@ def main():
     args=parser.parse_args()
     if args.smoke and args.preset!='tiny':parser.error('CPU smoke is restricted to tiny; other presets are description-only')
     if not 1<=args.tokens<=128:parser.error('--tokens must be 1..128')
-    if args.arch in ('nanbeige4_1','qwen3_5_2b'):
+    if args.arch in ('nanbeige4_1',):
         from aean.hf_route import config_for, module_for
         mod=module_for(args.arch)
         cfg=config_for(args.arch)

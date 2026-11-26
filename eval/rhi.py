@@ -1,9 +1,9 @@
 """AEAN-RHI — recursive harness self-improvement machinery (rhi-001).
 
 Three systems share the SAME scripted provider (a deterministic model
-stand-in — Qwen3.5-2B cannot load on this box; real-weight runs go
-through the documented Colab path, and every number produced here is
-labeled synthetic):
+stand-in — pretrained checkpoints cannot load under this box's RAM
+budget; real-weight runs go through the documented external-GPU path,
+and every number produced here is labeled synthetic):
 
   arm_a_minimal    — one naive prompt over catalog summaries.
   arm_b_engineered — retrieve verified evidence -> deterministic hard
@@ -414,14 +414,14 @@ def run_experiment(provider=None, provider_name: str | None = None,
         "caseset_fingerprint": caseset_fingerprint(),
         "provider": provider_name or
                     "scripted-provider-v1 (deterministic stand-in; "
-                    "qwen3.5-2b RAM-gated on this box)",
+                    "no local checkpoint on this box)",
         "dev": {"cases": [c["id"] for c in dev],
                 "search": search},
         "heldout": {"cases": [c["id"] for c in held],
                     "confirmation": confirmation},
         "synthetic": provider is None,
         "real_weight_run": (
-            "blocked_ram_local; colab path documented"
+            "blocked_ram_local; external-GPU path documented"
             if provider is None else
-            "qwen3.5-2b real weights via eval.qwen_provider"),
+            "real weights via injected provider callable"),
     }

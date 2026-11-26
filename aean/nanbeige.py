@@ -301,8 +301,8 @@ class AEANHFModel(nn.Module):
 
     def _init_efm_heads(self, cfg):
         """The EFM head surface every HF-backbone route shares —
-        subclasses (e.g. the qwen3_5_2b route) swap `backbone_net` and
-        call this to keep identical head names/shapes."""
+        subclasses swap `backbone_net` and call this to keep identical
+        head names/shapes."""
         d = cfg.d_model
         self.belief_head = nn.Linear(d, 2 * cfg.n_beliefs)
         self.action_head = nn.Linear(d, cfg.n_action_types)
@@ -329,7 +329,7 @@ class AEANHFModel(nn.Module):
                 attention_mask: torch.Tensor | None = None,
                 **kw) -> dict:
         # **kw forwards to the backbone: ignored on text-only routes,
-        # consumed by the qwen VLM route (pixel_values/image_grid_thw/
+        # consumed by VLM routes (pixel_values/image_grid_thw/
         # mm_token_type_ids ...).
         h = self.backbone_net(input_ids, attention_mask=attention_mask,
                               **kw)
@@ -373,7 +373,7 @@ class AEANHFModel(nn.Module):
         eos = eos_id
         if eos is None:
             # text-only checkpoints keep eos at top level; VLM configs
-            # (qwen3_5_2b) nest it inside text_config
+            # nest it inside text_config
             eos = getattr(hf.config, 'eos_token_id', None)
             if eos is None:
                 eos = getattr(getattr(hf.config, 'text_config', None),

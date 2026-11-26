@@ -114,7 +114,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
 | outcome_loop / reopen | `scripts/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
-| qwen3_5_2b backbone | `aean/qwen.py` | designated pretrained HF route via `build_model` dispatch + `aean/hf_route.py` registry; Qwen3_5ForConditionalGeneration, pinned nested config, no remote code, never auto-downloads (`test_qwen_backbone.py`) |
+| qwen3_5_2b backbone | RETIRED 2026-11-27 (operator decision — own-model program, `docs/87_AEAN_MODEL_V1_SPEC.md`) | route module + config factory + all `qwen_colab_*` runners removed; local 4.3GB snapshot deleted; `aean/hf_route.py` registry now nanbeige-only; receipts/docs below remain frozen history |
 | nanbeige4_1 backbone | `aean/nanbeige.py` | pretrained LlamaForCausalLM route via `build_model` dispatch; pinned config, no remote code, never auto-downloads (`test_nanbeige_backbone.py`) |
 
 ## Invariants held everywhere
@@ -127,18 +127,19 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Stale/conflicting/deleted evidence invalidates dependents
   (claim-graph-v1) and blocks purchasability/quotes/execution.
 - Simulated/synthetic fixtures never mix with real venture records.
-| `rhi-002-real-weight-runner` | `eval/qwen_provider.py` real-weight provider (malformed counted, kinds normalized to claim), `eval/rhi.py` provider seam (rhi-001 default unchanged), `scripts/qwen_colab_rhi_bundle.py` → `scripts/qwen_colab_rhi.py` + `.ipynb`, `tests/test_qwen_provider.py`, `docs/84_RHI_002_V1.md` |
+| `rhi-002-real-weight-runner` | RETIRED 2026-11-27 — provider module + generated runners removed with the Qwen program; the provider seam itself survives in `eval/rhi.py`; history in `docs/84_RHI_002_V1.md` |
 | `evidence-freshness-v1` | `ops/evidence_freshness.py` (per-field verified/stale/undated/unverified audit, `authorizes_purchase:false` structural), `assess_evidence_freshness` skill v1 through registry lifecycle, `tests/test_evidence_freshness.py` |
 | `rhi-002-real-weight-result` | `evaluation/rhi002/results-498173df…0657ab.json` (full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted); findings + rhi-003 repair proposals in `docs/84_RHI_002_V1.md` |
 | program-status-v1 | `scripts/program_status.py` | read-only stage/checklist composer (Gate B env+contacts+approvals+ledger, Gate A matrix, mandate counters); `mutates:false`, `authorizes:false`; cockpit `/program`; `tests/test_program_status.py` + `tests/test_cockpit_program.py` |
 | `rhi-003-chattmpl-result` | `evaluation/rhi003/results-498173df…0657ab-quick.json` (heldout quick run, `protocol: rhi-003-quick`, chat-template provider, T4 GPU); findings in `docs/84_RHI_002_V1.md` |
 | `rhi-003-chattmpl-full-result` | `evaluation/rhi003/results-498173df…0657ab.json` (full 82-generation run incl. dev search, `protocol: rhi-003`, chat-template provider, T4 GPU); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-004-fewshot-runners` | `use_few_shot` flag in `eval/qwen_provider.py`; generated `scripts/qwen_colab_rhi4{,_quick}.{py,ipynb}` (raw-text few-shot ablation, `protocol: rhi-004`); marker tests in `tests/test_qwen_provider.py` |
+| `rhi-004-fewshot-runners` | RETIRED 2026-11-27 — few-shot provider flag + generated runners removed with the Qwen program; measured result row below stays |
 | `rhi-004-quick-result` | `evaluation/rhi004/results-498173df…0657ab-quick.json` (`protocol: rhi-004-quick`, 2B + few-shot raw; heldout 0.167 all arms, malformed 6/5/5 — few-shot did not repair format); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-005-checkpoint-runners` | generated `scripts/qwen_colab_rhi5{,_quick}.{py,ipynb}` via generic `_HEAD5` in `scripts/qwen_colab_rhi_bundle.py` (operator `MODEL_ID`, default HF checkpoint Qwen/Qwen3.5-4B, direct transformers load + CUDA shim + chat template, `protocol: rhi-005`) |
+| `rhi-005-checkpoint-runners` | RETIRED 2026-11-27 — generic-checkpoint runners removed with the Qwen program; measured result row below stays |
 | `rhi-005-quick-result` | `evaluation/rhi005/results-498173df…0657ab-quick.json` (`protocol: rhi-005-quick`, Qwen3.5-4B + chat template + real CUDA; heldout 0.167 all arms, 6/6 malformed — think-truncation confound documented); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-005b-budget-runners` | generated `scripts/qwen_colab_rhi5b{,_quick}.{py,ipynb}` — same head + `max_new_tokens=512` to isolate rhi-005's think-preamble truncation confound (`protocol: rhi-005b`) |
+| `rhi-005b-budget-runners` | RETIRED 2026-11-27 — 512-token deconfound runners removed with the Qwen program; measured result row below stays |
 | `rhi-005b-quick-result` | `evaluation/rhi005/results-498173df…0657ab-5b-quick.json` (`protocol: rhi-005b-quick`, 512-token budget; malformed stayed 6/6 every arm — truncation confound REJECTED); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-006-jsonprefix-runners` | `use_json_prefix` flag in `eval/qwen_provider.py` (forces the completion to begin `'{"recommended": "'`); generated `scripts/qwen_colab_rhi6{,_quick}.{py,ipynb}` (4B + chattmpl + prefix, single-variable vs rhi-005, `protocol: rhi-006`); marker tests in `tests/test_qwen_provider.py`; unrun `[NOT RUN]` |
-| `founderbench-colab-runner` | `scripts/qwen_colab_bench_bundle.py` → `scripts/qwen_colab_founderbench.{py,ipynb}` — bundled closure (eval.founder_bench + cases + S4 doc corpus + ops.brain/inbound/controls/kernel/verify_out + aean.grounding/toolcall + predeclared THRESHOLDS) runs `qwen_raw`/`hybrid` arms on real weights via injected `brain._local`, `AEAN_BENCH_RECEIPT`; extraction smoke test runs bundled rules arm |
+| `rhi-006-jsonprefix-runners` | RETIRED 2026-11-27 before execution — JSON-prefix-forcing flag + generated runners removed with the Qwen program; never ran `[NOT RUN]` |
+| `founderbench-colab-runner` | RETIRED 2026-11-27 — Colab bench bundle removed with the Qwen program; `eval/founder_bench.py` + `scripts/founder_bench.py` keep the arm definitions and predeclared THRESHOLDS (qwen_raw/hybrid now refuse through the retired brain local backend); receipt below stays |
 | `founderbench-colab-result` | `data/founder_bench_v1_qwen_colab.json` (136 real LLM calls on T4, `completed:68` per arm; ship = S3 only for both arms — assist stays off S1/S2/S4/S5) |
+| `aean-model-v1-spec` | `docs/87_AEAN_MODEL_V1_SPEC.md` — PROPOSED own-backbone design: K3 stack + typed-decision head (malformed unrepresentable by construction), ≤~200M, domain tokenizer, dev-only training splits; eval contract = beat rules arm on frozen graders before any assist role `[NOT RUN]` |

@@ -232,7 +232,9 @@ def render(repo: str) -> dict[str, str]:
         "- No real customer conversation, send, deploy or payment "
         "has happened `[MEASURED]`. Phase-B gate counts approved "
         "real sends — until then all traction numbers are zero.",
-        "- Learned assists (qwen_raw / hybrid) are not yet measured "
+        "- Learned assists (qwen_raw / hybrid) are retired pending "
+        "AEAN model v1; their measured verdict is frozen in the "
+        "founder-bench receipt "
         "on S1–S5; rules+scripted arms are the only scored baselines "
         "`[MEASURED]`. Assist stays off where the bench bar is "
         "missed.",

@@ -7,8 +7,10 @@ the thresholds declared BELOW, before any arm executes.
 
 Threshold edits belong in this file, committed BEFORE the run whose
 result they decide — post-hoc threshold tuning is cheating.
-`qwen_raw`/`hybrid` load the cached 0.5B on CPU (minutes, not
-seconds); `--arms rules` is the fast offline check.
+`qwen_raw`/`hybrid` currently refuse — the local assist backend is
+retired pending AEAN model v1 (their measured result is frozen in
+`data/founder_bench_v1_qwen_colab.json`); `--arms rules` is the fast
+offline check.
 """
 
 import argparse
