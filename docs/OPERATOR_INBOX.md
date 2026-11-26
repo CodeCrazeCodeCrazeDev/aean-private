@@ -7,16 +7,14 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 ## Now — S1 go-live inputs (~60 min total, unblocks the real loop)
 
-- [ ] **Dedicated mailbox** (~15 min): provider + address + app
-  password. Fill the `.env` template at repo root (gitignored,
-  auto-loaded by `approval_exec`, `sync_inbound`, `brain_worker`):
-  `AEAN_SMTP_HOST/PORT/USER/PASS`, `AEAN_FROM`,
-  `AEAN_IMAP_HOST/PORT/USER/PASS`, `AEAN_IMAP_MAILBOX`. Never paste
-  creds in chat.
-- [ ] **Netlify** (~15 min): account + Personal Access Token →
-  `.env` as `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (Site
-  settings → Site details). Enable Netlify Forms detection after
-  first deploy.
+- [x] **Dedicated mailbox** — `.env` verified populated 2026-11-26
+  `[REPO]`: all `AEAN_SMTP_*`, `AEAN_FROM`, `AEAN_IMAP_*` vars
+  non-empty (values never inspected). Deliverability itself is
+  `[NOT RUN]` — first real `mail_poll`/`email_send` is the test.
+- [ ] **Netlify** (~15 min): `NETLIFY_AUTH_TOKEN` is set `[REPO]`
+  but **`NETLIFY_SITE_ID` is still empty** — Site settings → Site
+  details → copy the site ID into `.env`. Enable Netlify Forms
+  detection after first deploy.
 - [ ] **Warm contact list** (~15 min): `data/private/contacts.csv`
   already has the header row — add lines
   `email,name,basis,note,proof_ref` where `basis` is `warm` (you
