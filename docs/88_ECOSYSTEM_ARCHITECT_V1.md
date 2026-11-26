@@ -243,6 +243,40 @@ result on a synthetic fixture with machine-readable dates; it promotes
 the temporal-resolution answerer to the reference design for the
 memory path and grants no authority.
 
+### Retrieval result — PROMOTE-TR `[MEASURED]` (2026-11-26)
+
+Follow-on targeting the gap the answerer experiment exposed.
+`retrieval-temporal-v1` (`eval/retrieval_temporal.py`, artifact
+`data/retrieval_temporal.json`): retrieval is the ONLY independent
+variable — both arms use the identical PROMOTE-TA temporal answerer
+over the verbatim 34-case fixture. Arms: X1 tiered memory unchanged vs
+the same memory plus a temporal-index section that fires only on
+temporal-form questions, selecting metric records by structural
+metadata (venture, type, month) — never answer values. Non-temporal
+questions get the control context byte-identical (pinned by test).
+
+| metric | lexret (control) | temporalret |
+|---|---|---|
+| supported-citation accuracy, temporal types | 0.533 | **1.000** |
+| supported-citation accuracy, regression types | 1.000 | 1.000 (pinned) |
+| abstention correctness | 0.909 | 0.909 (guard: no drop) |
+
+Predeclared rule fired **PROMOTE-TR**, 4/4 seeds with identical
+metrics. Every temporal type resolves fully: earliest 3/3,
+before_cutoff 4/4, latest 4/4, point-in-time 4/4 — the exact cases
+that were memory-bound (gold-in-context 0) in the answerer experiment
+now load their evidence through the index. The two experiment chain
+reads end-to-end: X1 showed memory organization matters, the answerer
+experiment showed resolution matters where evidence is present, and
+this shows retrieval must understand temporal structure for the
+evidence to be present at all. Honest scope unchanged: synthetic
+fixture, machine-readable dates, index restricted to metric records.
+The temporal-indexed retrieval + temporal-resolution answerer pair is
+now the reference design for the memory path — still design-level,
+no authority, nothing shipped. 9 machinery tests pass including
+byte-identical regression pins and artifact reproduction; wall cost
+~2 min for all 4 seeds.
+
 ### X3 result — KEEP-L4 `[MEASURED]` (2026-11-26)
 
 `x3-async-runtime-v1` (`eval/x3_async_runtime.py`, artifact
