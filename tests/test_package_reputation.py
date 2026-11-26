@@ -58,7 +58,7 @@ def _accepted_wo(wos, *, key="k1", customer="cust-alias-1"):
     wos.transition(wid, "executing", kernel_receipt_id=1)
     wos.transition(wid, "review")
     wos.transition(wid, "accepted",
-                   acceptance={"by": "cust-alias-1"})
+                   acceptance={"by": customer})
     return wid
 
 
@@ -119,6 +119,23 @@ def test_reputation_exposes_single_source_concentration():
     assert p["outcomes_total"] == 3
     assert p["verified_observed_outcomes"] == 3
     assert p["distinct_customers"] == 1
+    assert p["distinct_outcome_evidence_ids"] == 1
+
+
+def test_reputation_exposes_shared_evidence_across_customers():
+    pkgs, wos, mo, disp = _world()
+    for i, customer in enumerate(("cust-alias-1", "cust-alias-2")):
+        wid = _accepted_wo(wos, key=f"shared-{i}", customer=customer)
+        mo.record_outcome(
+            wid, metric="m", baseline="b", realized="r",
+            observed_at="2026-11-01", evidence_ids=["ev-shared"],
+            verification_status="verified_observed")
+    rep = reputation(packages=pkgs, work_orders=wos, outcomes=mo,
+                     disputes=disp)
+    p = rep["packages"]["pkg-a"]
+    assert p["outcomes_total"] == 2
+    assert p["verified_observed_outcomes"] == 2
+    assert p["distinct_customers"] == 2
     assert p["distinct_outcome_evidence_ids"] == 1
 
 
