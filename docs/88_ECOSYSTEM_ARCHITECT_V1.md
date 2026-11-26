@@ -273,7 +273,8 @@ survives as a design layer — nothing shipped, no authority. Wall cost
 
 - No executable contract is declared in this document; nothing is added
   to `docs/24_CONTRACT_INDEX.md` until an X-experiment ships code.
-- Next gate: X1 completed KEEP-L2 (`x1-tiered-memory-v1`); X3
-  async-runtime is the next no-authority eval-only experiment while S1
-  waits on the operator. S1/S2 remain the critical path; any conflict
-  resolves in their favor.
+- Next gate: X1 KEEP-L2 (`x1-tiered-memory-v1`) and X3 KEEP-L4
+  (`x3-async-runtime-v1`) are complete; X2 looped deliberation is next
+  but still needs its GRU-ranker baseline reproduced (the X1-done clause
+  is satisfied). X4 stays blocked on S2+ real outcome orders. S1/S2
+  remain the critical path; any conflict resolves in their favor.
