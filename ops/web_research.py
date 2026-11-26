@@ -355,6 +355,19 @@ def web_brief(engine,contract_id,run_id=None):
         item['origin_status']='operator_reported_lineage' if origin else 'unknown'
     attempts=[dict(r) for r in op.db.execute('SELECT * FROM web_search_attempts WHERE run_id=? ORDER BY id',(row['id'],))]
     admitted=[s for s in cards if s.get('report_id')]
+    clusters={}
+    for s in admitted:
+        origin=(s.get('original_source') or {}).get('original_source')
+        if origin:
+            key='origin:'+origin.strip().lower();basis='operator_reported_origin'
+        elif s.get('domain'):
+            key='domain:'+s['domain'];basis='domain'
+        else:
+            key='source:'+str(s.get('id'));basis='singleton'
+        clusters.setdefault(key,{'basis':basis,'member_source_ids':[],'member_domains':[]})
+        clusters[key]['member_source_ids'].append(s.get('id'))
+        if s.get('domain'):clusters[key]['member_domains'].append(s['domain'])
+    source_clusters=[dict(cluster_id=k,**v) for k,v in sorted(clusters.items())]
     source_independence={
         'admitted_sources':len(admitted),
         'suppressed_sources':sum(1 for s in cards if s['status'] in ('duplicate','syndicated')),
@@ -365,8 +378,12 @@ def web_brief(engine,contract_id,run_id=None):
         'near_duplicate_links':sum(1 for s in cards if (s.get('metadata') or {}).get('near_dup_of_artifact')),
         'counterevidence_attempts':sum(1 for a in attempts if a['purpose']=='counterevidence'),
         'counterevidence_completed':any(a['purpose']=='counterevidence' and a['status']!='failed' for a in attempts),
+        'source_clusters':source_clusters,
+        'cluster_count':len(source_clusters),
+        'multi_source_clusters':sum(1 for c in source_clusters if len(c['member_source_ids'])>1),
+        'largest_cluster_size':max((len(c['member_source_ids']) for c in source_clusters),default=0),
         'independence_status':'unproven_common_source_dependence_possible' if admitted else 'no_admitted_sources',
-        'note':'Domain, origin and near-duplicate counts are provenance clues only; they do not prove independent sources or claim truth.'}
+        'note':'Domain, origin, cluster and near-duplicate counts are provenance clues only; they do not prove independent sources or claim truth.'}
     return dict(run_id=row['id'],contract_id=contract_id,question=c['question'],decision=c['decision'],status=row['status'],
                 answer='CANNOT DETERMINE from retrieval alone; inspect and independently verify source claims before treating them as findings.',
                 confidence_status='unassessed; retrieval is not a calibrated probability',

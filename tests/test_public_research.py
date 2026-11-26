@@ -278,3 +278,25 @@ def test_brief_reports_source_independence_clues():
     assert si['near_duplicate_links']==1
     assert si['counterevidence_attempts']==0
     assert si['independence_status']=='unproven_common_source_dependence_possible'
+
+
+def test_brief_reports_source_clusters():
+    op,vid,r,cid=engine();op.grant(vid,'tool:public_web',1,'operator')
+    base='<html><body><article><p>{}</p></article></body></html>'
+    a=' '.join('alpha narrative about fictional market sizing for service firms'.split()*8)
+    b=' '.join('beta counterpoint describing a different fictional vendor comparison'.split()*8)
+    c=' '.join('gamma note on another fictional pricing model entirely distinct'.split()*8)
+    urls=['https://news-a.example/one','https://news-a.example/two','https://news-b.example/three']
+    bodies={urls[0]:a,urls[1]:b,urls[2]:c}
+    cl,calls=client({u:(base.format(bodies[u])).encode() for u in urls})
+    brief=r.research_web(cid,queries=[],urls=urls,providers=[],policy=cl.policy,client=cl)
+    si=brief['source_independence']
+    assert si['admitted_sources']==3
+    assert si['cluster_count']==2
+    assert si['multi_source_clusters']==1
+    assert si['largest_cluster_size']==2
+    dom=next(cluster for cluster in si['source_clusters'] if cluster['cluster_id']=='domain:news-a.example')
+    assert dom['basis']=='domain'
+    assert dom['member_domains']==['news-a.example','news-a.example']
+    expected={s['id'] for s in brief['sources'] if s.get('report_id') and s['domain']=='news-a.example'}
+    assert set(dom['member_source_ids'])==expected

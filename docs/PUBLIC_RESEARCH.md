@@ -78,7 +78,7 @@ python scripts/research_web.py --contract-id 1 --url https://example.org/article
 
 Inspection uses the stored snapshot with no network calls. It displays body/text integrity checks. Page cache defaults to one day, is scoped to the venture, preserves original retrieval time, and rejects mismatched snapshot hashes. `--refresh` retrieves another dated snapshot. Search result leads are retained as a discovery trail; searches themselves are not cached as factual evidence. `ResearchEngine.synthesize()` includes a separate `external_research` brief without promoting those drafts into supported findings.
 
-The brief also reports `source_independence`: admitted, suppressed (duplicate/syndicated), quarantined and failed source counts, admitted domains, operator-reported origins, near-duplicate links and counterevidence attempts. These are provenance clues only — they do not prove independent sources or claim truth.
+The brief also reports `source_independence`: admitted, suppressed (duplicate/syndicated), quarantined and failed source counts, admitted domains, operator-reported origins, near-duplicate links, counterevidence attempts and `source_clusters` (operator-reported origin → domain → singleton groupings of admitted sources, with cluster/member counts). These are provenance clues only — they do not prove independent sources or claim truth.
 
 ## Transport and limitations
 
