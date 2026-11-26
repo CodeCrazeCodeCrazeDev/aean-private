@@ -22,7 +22,8 @@ reviewer packets Gate A needs, without contacting anyone or granting authority.
 - Creates two packet directories under a new `data/private` output path:
   - `independent-reviewer/` — participant pack, rendered participant notice,
     intake manifest, frozen technical receipt, technical-review request and
-    response template, runbook and technical-evidence/review docs.
+    response template, runbook, participant-pack spec and
+    technical-evidence/review docs.
   - `data-protection-professional/` — review-inputs candidate, intake manifest,
     Kenya/compliance and review-input docs.
 - Writes `REVIEW_INSTRUCTIONS.md` in each packet stating what the review does

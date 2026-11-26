@@ -51,6 +51,7 @@ INDEPENDENT_STATIC = (
     "templates/gate_a_technical_review_response_v1.json",
     "docs/53_RESEARCH_PILOT_GATE_A_RUNBOOK.md",
     "docs/56_GATE_A_TECHNICAL_EVIDENCE_V1.md",
+    "docs/57_GATE_A_PARTICIPANT_PACK_V1.md",
     "docs/63_GATE_A_TECHNICAL_REVIEW_V1.md",
 )
 PROFESSIONAL_STATIC = (
