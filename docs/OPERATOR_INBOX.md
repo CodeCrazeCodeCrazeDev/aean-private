@@ -53,6 +53,14 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
   for the data-role/ODPC control — that control accepts
   `professional_review` only, a friend cannot substitute. Any review
   fee is a separate one-off approval (~KES/$ TBD by them).
+- [ ] **Signed review return** (~30 min when reviews arrive): put the
+  signed review documents and reviewer/verifier identity under
+  `data/private/gate-a/reviews/` (or tell me the path). I draft each
+  control JSON strictly from those real artifacts — never placeholders.
+  Dry-run `python -m scripts.commercial_readiness check --db
+  <kernel-db> --venture <venture-id> --record <control.json>
+  --idempotency-key <stable-control-key>`; only after `ready_to_record`
+  run the same command as `record`, then `assess`/`review`.
 - [ ] **Consenting owner**: one real business owner with a real
   software-selection problem willing to do a zero-cost advisory
   pilot + 14/30-day follow-up (`docs/27_SOFTWARE_SELECTION_PILOT.md`
