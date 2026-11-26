@@ -162,7 +162,11 @@ def tick(ctx: dict) -> dict:
                  "report count, not a rate")
                 + f" vs prediction "
                   f"{pv.event.get('predicted_value')}. "
-                  "Run the close to lock prediction-vs-outcome.",
+                  "Dry-run `PYTHONPATH=. python scripts/"
+                  "venture_metric_close.py --venture "
+                  f"{getattr(ledger, 'venture_id', None) or '<venture>'}"
+                  f" --metric {spec['id']} --dry-run`; close without "
+                  "--dry-run to lock prediction-vs-outcome.",
                 proposal_id=spec["proposal_id"], computed=comp))
         elif pv.state == "approved_pending":
             cards.append(_card(
