@@ -65,10 +65,12 @@ def test_queue_approve_and_execute_uses_bound_contact(
     for key in ("AEAN_SMTP_HOST", "AEAN_SMTP_USER", "AEAN_SMTP_PASS",
                 "AEAN_FROM"):
         monkeypatch.delenv(key, raising=False)
+    no_env = str(tmp_path / "no-such.env")
     assert queue_approval_main([
         "--venture", "contact-a", "--kind", "email_send",
         "--db", kernel, "--private", str(private),
-        "--sender", "Peterson", "--all"]) == 0
+        "--sender", "Peterson", "--all",
+        "--env", no_env]) == 0
 
     op = Operator(kernel)
     approvals = Approvals(op)
@@ -80,7 +82,8 @@ def test_queue_approve_and_execute_uses_bound_contact(
 
     assert approval_exec_main([
         "--db", kernel, "--item", str(item_id),
-        "--venture", "contact-a", "--private", str(private)]) == 0
+        "--venture", "contact-a", "--private", str(private),
+        "--env", no_env]) == 0
     messages = list((private / "outbox").glob("*.eml"))
     assert len(messages) == 1
     text = messages[0].read_text(encoding="utf-8")
