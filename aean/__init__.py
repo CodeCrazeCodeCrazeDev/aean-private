@@ -73,6 +73,11 @@ _EXPORTS = {
     "ExternalK3Provider": (".weights", "ExternalK3Provider"),
     "MoonViTV2": (".moonvit", "MoonViTV2"),
     "load_moonvit": (".moonvit", "load_moonvit"),
+    "LoopTransformer": (".loop_transformer", "LoopTransformer"),
+    "LoopTFConfig": (".loop_transformer", "LoopTFConfig"),
+    "loop_tf_spec": (".loop_transformer", "loop_tf_spec"),
+    "loop_tf_tiny": (".loop_transformer", "loop_tf_tiny"),
+    "loop_tf_10b": (".loop_transformer", "loop_tf_10b"),
 }
 
 __all__ = sorted(_EXPORTS)

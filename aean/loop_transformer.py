@@ -1,0 +1,784 @@
+"""AEAN Loop Transformer — reference implementation of the operator's
+loop-transformer architecture diagram (10B-class sparse MoE, 2026-11-26).
+
+Structure (stored layers, 1-indexed in the diagram):
+
+    PRELUDE  L1..L26   run once      DSA sparse attention + MoE FFN
+    LOOP     L27..L54  weights shared, block executed TWICE
+    CODA     L55..L78  run once      same layer shape
+
+78 stored layers -> 26 + 2*28 + 24 = 106 effective layer-passes per token.
+
+Per-layer pieces:
+
+  * DSA sparse attention in MLA shape: queries/keys per head split into a
+    NoPE part and a 64-d RoPE part (single shared k_rope projection); keys
+    and values are up-projected from a low-rank KV latent (kv_lora_rank).
+    A lightweight indexer (indexer_heads x indexer_dim) scores every key
+    position per query and selects the top-indexer_topk keys; attention
+    runs over the selected positions only. The indexer is present on the
+    first two prelude layers and then on every indexer_group-th layer;
+    the following layers reuse the most recent indexer's selection.
+  * MoE FFN: sigmoid-routed fine-grained experts, top-k routing plus
+    always-on shared experts, aux-loss-free bias balancing.
+
+Loop block, per token:
+
+  pass 1: indexer ACTIVE on group-leading layers -> indices I; each layer's
+          KV latents are written to BANK A. Output h1 is written back
+          through a damped gate x1 = x0 + beta1 * (h1 - x0),
+          beta1 = sigmoid(Linear(RMSNorm(x0))) — a per-token scalar.
+  pass 2: NO indexer (pass-1 indices reused, zero re-index cost). Each
+          layer runs two-bank sparse MLA: ONE softmax over BANK A (pass-1
+          KV latents at the positions selected by I) and BANK B (pass-2
+          fresh KV inside a causal sliding window of window_size tokens).
+          Overlapping positions are read twice — once as their pass-1
+          (global-context) and once as their pass-2 (refined)
+          representation, exactly as diagrammed. Output h2 is written back
+          through the second damp gate x2 = x1 + beta2 * (h2 - x1).
+
+This is a local reference network: clarity over kernel efficiency. The
+sparse gather is materialized densely, so the tiny preset is for CPU
+shape/causality/invariant tests only. The 10B-class preset is a design
+target — dims the diagram does not pin (d_model, q_lora_rank, expert
+hidden widths, vocab) are documented design choices, and final values
+must come from an isoFLOP sweep, exactly as for the K3 backbone. No
+weights are downloaded; a fresh model starts randomly initialized.
+
+Design interpretations (the diagram is ambiguous here — each is marked
+in docs/LOOP_TRANSFORMER.md):
+
+  * "the 3 following layers reuse its indices" is implemented per section:
+    every non-leader layer reuses the most recent leader's indices.
+  * BANK B's "last 128 tokens" is a per-query CAUSAL sliding window
+    (positions t-127..t); a global tail window would leak future tokens.
+  * The coda restarts the indexer cadence aligned to its own first layer,
+    the same grouping the loop block uses internally.
+"""
+
+import math
+from dataclasses import dataclass
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from .attention import RMSNorm, rotary, rope_cache
+
+ARCHITECTURE = 'loop_transformer'
+
+
+@dataclass
+class LoopTFConfig:
+    # --- vocabulary / embeddings ---
+    vocab_size: int = 131072
+    d_model: int = 1536
+
+    # --- depth (stored layers; loop layers are executed loop_passes times) ---
+    prelude_layers: int = 26
+    loop_layers: int = 28
+    coda_layers: int = 24
+    loop_passes: int = 2
+
+    # --- DSA sparse attention (MLA shape) ---
+    n_heads: int = 64
+    qk_nope_dim: int = 128
+    qk_rope_dim: int = 64
+    v_head_dim: int = 128
+    kv_lora_rank: int = 512
+    q_lora_rank: int = 1024        # 0 = direct q projection
+    # lightning indexer
+    indexer_heads: int = 32
+    indexer_dim: int = 128
+    indexer_topk: int = 2048
+    indexer_group: int = 4         # one indexer per this many layers
+    # pass-2 bank B causal window
+    window_size: int = 128
+
+    # --- MoE FFN ---
+    n_experts: int = 256
+    moe_top_k: int = 8
+    n_shared: int = 1
+    expert_hidden: int = 64
+    shared_hidden: int = 512
+    moe_routed_scaling: float = 1.0
+
+    # --- damp gates (per-token scalar write-back step size) ---
+    beta1_init_bias: float = -4.0  # conservative first write at init
+    beta2_init_bias: float = 0.0
+
+    # --- vision tower (optional; exists only when vision=True) ---
+    vision: bool = False
+    vit_layers: int = 24
+    vit_width: int = 768
+    vit_heads: int = 12
+    vit_patch: int = 16
+    vit_max_patches: int = 4096
+
+    # --- runtime ---
+    max_seq_len: int = 1_048_576   # 1M-token design target; tests use far less
+    rms_eps: float = 1e-6
+    rope_theta: float = 10_000.0
+    tie_lm_head: bool = True
+
+
+def loop_tf_tiny() -> LoopTFConfig:
+    """Tiny config that exercises every code path on CPU in seconds."""
+    return LoopTFConfig(
+        vocab_size=512, d_model=128,
+        prelude_layers=3, loop_layers=4, coda_layers=3,
+        n_heads=4, qk_nope_dim=16, qk_rope_dim=8, v_head_dim=16,
+        kv_lora_rank=48, q_lora_rank=32,
+        indexer_heads=4, indexer_dim=16, indexer_topk=16, indexer_group=2,
+        window_size=8,
+        n_experts=8, moe_top_k=2, n_shared=1, expert_hidden=24,
+        shared_hidden=32,
+        vision=True, vit_layers=2, vit_width=64, vit_heads=4, vit_patch=4,
+        vit_max_patches=64,
+        max_seq_len=1024)
+
+
+def loop_tf_10b() -> LoopTFConfig:
+    """The diagrammed 10B-class design target.
+
+    Pinned by the operator's diagram: 26+28+24 stored layers with the loop
+    block executed twice, MLA kv_lora_rank 512 / 64 heads / 64-d RoPE part,
+    indexer 32 heads x d128 selecting top-2048 keys with one indexer per 4
+    layers, 256 routed experts top-8 plus 1 shared, pass-2 window 128,
+    1M-token context target, ViT-24 visual encoder. NOT pinned by the
+    diagram (design choices, isoFLOP sweep required): d_model 1536,
+    q_lora_rank 1024, qk_nope/v widths 128, expert_hidden 64,
+    shared_hidden 512, vocab 131072. Constructing this allocates tens of
+    GB — use loop_tf_spec()/estimate_parameters() for the numbers."""
+    return LoopTFConfig(vision=True)
+
+
+def leader_offsets(section: str, n_layers: int, group: int) -> list:
+    """Indexer-leader offsets within one section (0-based).
+
+    prelude: layers 0 and 1 always lead (the diagram's "indexer present on
+    L1, L2"), then every group-th layer counting from layer 1 — for the
+    26-layer target: L1, L2, L6, L10, L14, L18, L22, L26 (1-indexed).
+    loop/coda: aligned groups of `group` starting at the section's first
+    layer — for the 28-layer loop target: 7 groups of 4, leaders at block
+    offsets 0,4,...,24, exactly as diagrammed.
+    """
+    if section == 'prelude':
+        leaders = {0} | set(range(1, n_layers, group))
+    elif section in ('loop', 'coda'):
+        leaders = set(range(0, n_layers, group))
+    else:
+        raise ValueError("section must be prelude, loop or coda")
+    return sorted(leaders)
+
+
+def leader_map(section: str, n_layers: int, group: int) -> list:
+    """layer offset -> the leader offset whose indices it uses."""
+    leaders = leader_offsets(section, n_layers, group)
+    out = []
+    for i in range(n_layers):
+        out.append(max(l for l in leaders if l <= i))
+    return out
+
+
+def loop_tf_spec(cfg: LoopTFConfig) -> dict:
+    """Validate and describe the architecture without allocating weights."""
+    if not isinstance(cfg, LoopTFConfig):
+        raise ValueError('expected a LoopTFConfig')
+    for name in ('vocab_size', 'd_model', 'prelude_layers', 'loop_layers',
+                 'coda_layers', 'loop_passes', 'n_heads', 'qk_nope_dim',
+                 'v_head_dim', 'kv_lora_rank', 'indexer_heads', 'indexer_dim',
+                 'indexer_topk', 'indexer_group', 'window_size', 'n_experts',
+                 'moe_top_k', 'n_shared', 'expert_hidden', 'shared_hidden',
+                 'vit_layers', 'vit_width', 'vit_heads', 'vit_patch',
+                 'vit_max_patches', 'max_seq_len'):
+        value = getattr(cfg, name)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f'{name} must be a positive integer')
+    for name in ('q_lora_rank',):
+        value = getattr(cfg, name)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f'{name} must be a nonnegative integer')
+    for name in ('rms_eps', 'rope_theta', 'moe_routed_scaling'):
+        value = getattr(cfg, name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value) or value <= 0:
+            raise ValueError(f'{name} must be finite and positive')
+    for name in ('beta1_init_bias', 'beta2_init_bias'):
+        value = getattr(cfg, name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value):
+            raise ValueError(f'{name} must be finite')
+    if cfg.qk_rope_dim % 2:
+        raise ValueError('qk_rope_dim must be even for rotary attention')
+    if cfg.moe_top_k > cfg.n_experts:
+        raise ValueError('moe_top_k exceeds expert count')
+    if cfg.loop_passes < 2:
+        raise ValueError('the loop block is defined by shared-weight re-execution; loop_passes >= 2')
+    stored = cfg.prelude_layers + cfg.loop_layers + cfg.coda_layers
+    effective = cfg.prelude_layers + cfg.loop_passes * cfg.loop_layers + cfg.coda_layers
+    leaders = {s: leader_offsets(s, n, cfg.indexer_group)
+               for s, n in (('prelude', cfg.prelude_layers),
+                            ('loop', cfg.loop_layers),
+                            ('coda', cfg.coda_layers))}
+    spec = dict(
+        architecture=ARCHITECTURE, family='loop transformer',
+        implementation='AEAN local reference',
+        pretrained_weights=False,
+        hidden_size=cfg.d_model,
+        stored_layers=stored,
+        effective_layer_passes=effective,
+        prelude_layers=cfg.prelude_layers, loop_layers=cfg.loop_layers,
+        coda_layers=cfg.coda_layers, loop_passes=cfg.loop_passes,
+        indexer_leaders={k: [l + 1 for l in v] for k, v in leaders.items()},
+        indexer_groups_loop=cfg.loop_layers / cfg.indexer_group,
+        mla=dict(kv_lora_rank=cfg.kv_lora_rank, heads=cfg.n_heads,
+                 qk_nope_dim=cfg.qk_nope_dim, qk_rope_dim=cfg.qk_rope_dim,
+                 v_head_dim=cfg.v_head_dim, q_lora_rank=cfg.q_lora_rank),
+        indexer=dict(heads=cfg.indexer_heads, dim=cfg.indexer_dim,
+                     topk=cfg.indexer_topk, group=cfg.indexer_group),
+        two_bank=dict(bank_a='pass-1 KV latents at selected positions',
+                      bank_b=f'pass-2 fresh KV, causal window {cfg.window_size}',
+                      overlap='positions in both banks are read twice, one softmax'),
+        damp_gates=dict(form='x + beta*(h - x), per-token scalar beta',
+                        beta1_init_bias=cfg.beta1_init_bias,
+                        beta2_init_bias=cfg.beta2_init_bias),
+        moe=dict(routed_experts=cfg.n_experts, top_k=cfg.moe_top_k,
+                 shared=cfg.n_shared, expert_hidden=cfg.expert_hidden,
+                 shared_hidden=cfg.shared_hidden),
+        configured_context_tokens=cfg.max_seq_len,
+        context_validation='configuration bound; long-context quality and throughput not established',
+        vision_tower=(f'ViT-{cfg.vit_layers} projected to d_model' if cfg.vision else None),
+        estimated_parameters=estimate_parameters(cfg),
+        limitations=[
+            'Local reference implementation; sparse gather is materialized densely — not production kernels.',
+            'Learned capability depends on separately trained weights; a new model starts randomly initialized.',
+            'Dims the diagram does not pin are design choices; final values require an isoFLOP sweep.',
+            'No incremental decoding cache: generation re-encodes the full sequence per step.',
+            'Top-k index selection is discrete: the indexer receives NO gradient through attention and needs the auxiliary distillation objective (indexer_distill_loss) — an architectural property, not an implementation bug.',
+        ])
+    return spec
+
+
+def estimate_parameters(cfg: LoopTFConfig) -> dict:
+    """Exact parameter accounting, computed analytically (no allocation)."""
+    d = cfg.d_model
+    qk = cfg.qk_nope_dim + cfg.qk_rope_dim
+    # attention, per layer
+    attn = d * cfg.kv_lora_rank + cfg.kv_lora_rank * cfg.n_heads * cfg.qk_nope_dim \
+        + cfg.kv_lora_rank * cfg.n_heads * cfg.v_head_dim \
+        + d * cfg.qk_rope_dim + cfg.n_heads * cfg.v_head_dim * d
+    attn += (d * cfg.q_lora_rank + cfg.q_lora_rank * cfg.n_heads * qk) \
+        if cfg.q_lora_rank else d * cfg.n_heads * qk
+    idxr = d * cfg.indexer_heads * cfg.indexer_dim + d * cfg.indexer_dim \
+        + d * cfg.indexer_heads
+    moe = d * cfg.n_experts + 3 * cfg.n_experts * d * cfg.expert_hidden \
+        + 3 * cfg.n_shared * d * cfg.shared_hidden
+    norms = 2 * d
+    def section_count(section, n):
+        leaders = leader_offsets(section, n, cfg.indexer_group)
+        return n * (attn + moe + norms) + len(leaders) * idxr
+    blocks = section_count('prelude', cfg.prelude_layers) \
+        + section_count('loop', cfg.loop_layers) \
+        + section_count('coda', cfg.coda_layers)
+    gates = 2 * (2 * d + 1)                       # RMSNorm + Linear(d,1)+bias
+    embed = cfg.vocab_size * d
+    head = 0 if cfg.tie_lm_head else cfg.vocab_size * d
+    out = embed + head + blocks + gates + d       # final norm
+    vit = 0
+    if cfg.vision:
+        w = cfg.vit_width
+        vit += 3 * w * cfg.vit_patch * cfg.vit_patch + w          # patch conv + bias
+        vit += cfg.vit_max_patches * w                            # pos embedding
+        per = 4 * w * w + 4 * w + 8 * w * w + 2 * w               # qkvo+biases + mlp(4x) + norms
+        vit += cfg.vit_layers * per + w + w * d                   # final norm + bias-free projection
+    total = out + vit
+    active = embed + head + gates + d + vit
+    per_layer_active = attn + d * cfg.n_experts \
+        + 3 * cfg.moe_top_k * d * cfg.expert_hidden \
+        + 3 * cfg.n_shared * d * cfg.shared_hidden + norms
+    active += per_layer_active * (cfg.prelude_layers + cfg.coda_layers) \
+        + cfg.loop_passes * per_layer_active * cfg.loop_layers
+    return dict(total=total, vision=vit, transformer=out,
+                active_per_token=active,
+                note='active counts dense attention plus the top-k routed share; '
+                     'loop layers are shared across passes but every pass computes')
+
+
+class LightningIndexer(nn.Module):
+    """DSA-style lightweight indexer: per-position shared key, per-head
+    queries, score(t,s) = sum_j w[t,j] * relu(q[t,j] . k[s]).
+
+    Returns causal top-indexer_topk key positions per query plus a validity
+    mask (short causal prefixes pad with invalid entries). Content-only:
+    no positional encoding inside the indexer.
+    """
+
+    def __init__(self, cfg: LoopTFConfig):
+        super().__init__()
+        self.h = cfg.indexer_heads
+        self.dim = cfg.indexer_dim
+        self.topk = cfg.indexer_topk
+        self.q = nn.Linear(cfg.d_model, self.h * self.dim, bias=False)
+        self.k = nn.Linear(cfg.d_model, self.dim, bias=False)
+        self.w = nn.Linear(cfg.d_model, self.h, bias=False)
+
+    def score_matrix(self, x: torch.Tensor) -> torch.Tensor:
+        """Causal-masked index scores (B,T,S), differentiable. Selection
+        itself is discrete — training the indexer requires an auxiliary
+        objective on these scores (see indexer_distill_loss), exactly the
+        problem DSA-style sparse attention solves by distilling the main
+        attention distribution into the indexer."""
+        B, T, _ = x.shape
+        q = self.q(x).view(B, T, self.h, self.dim)
+        k = self.k(x)                                  # (B,T,dim)
+        w = self.w(x)                                  # (B,T,h)
+        scores = x.new_zeros(B, T, T)
+        kt = k.transpose(-1, -2)                       # (B,dim,T)
+        for j in range(self.h):
+            dots = torch.relu(q[:, :, j] @ kt)         # (B,T,T)
+            scores = scores + w[:, :, j].unsqueeze(-1) * dots
+        causal = torch.full((T, T), float('-inf'), device=x.device).triu(1)
+        return scores + causal
+
+    def forward(self, x: torch.Tensor) -> tuple:
+        B, T, _ = x.shape
+        scores = self.score_matrix(x)
+        k_sel = min(self.topk, T)
+        vals, idx = scores.topk(k_sel, dim=-1)         # (B,T,K)
+        return idx, torch.isfinite(vals)
+
+
+def window_indices(t: int, window: int, device) -> tuple:
+    """Causal sliding-window positions for every query: row t holds
+    positions t-window+1..t, invalid where negative. (T,W) index + mask."""
+    offs = torch.arange(window, device=device)
+    pos = torch.arange(t, device=device).unsqueeze(1) - (window - 1) + offs
+    valid = pos >= 0
+    return pos.clamp_min(0), valid
+
+
+def _gather_positions(tensor: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
+    """tensor (B,S,H,D), idx (B,T,N) -> (B,T,N,H,D). Index values must be
+    valid positions; masking is the caller's job."""
+    bidx = torch.arange(tensor.shape[0], device=tensor.device)[:, None, None]
+    return tensor[bidx.expand_as(idx), idx]
+
+
+class SparseMLA(nn.Module):
+    """MLA projections plus sparse gather attention over one or two KV banks.
+
+    A bank is (keys, values, indices, valid): keys/values are per-position
+    up-projected tensors (B,S,H,*), indices/valid select which positions
+    each query reads. All banks share one softmax — overlapping positions
+    simply appear as separate entries, which is the two-bank overlap the
+    diagram specifies.
+    """
+
+    def __init__(self, cfg: LoopTFConfig):
+        super().__init__()
+        self.h = cfg.n_heads
+        self.nope = cfg.qk_nope_dim
+        self.rope_dim = cfg.qk_rope_dim
+        self.qk = self.nope + self.rope_dim
+        self.vd = cfg.v_head_dim
+        self.lora = cfg.kv_lora_rank
+        self.q_lora = cfg.q_lora_rank
+        self.theta = cfg.rope_theta
+        d = cfg.d_model
+        if self.q_lora:
+            self.q_down = nn.Linear(d, self.q_lora, bias=False)
+            self.q_up = nn.Linear(self.q_lora, self.h * self.qk, bias=False)
+        else:
+            self.q_proj = nn.Linear(d, self.h * self.qk, bias=False)
+        self.kv_down = nn.Linear(d, self.lora + self.rope_dim, bias=False)
+        self.k_nope_up = nn.Linear(self.lora, self.h * self.nope, bias=False)
+        self.v_up = nn.Linear(self.lora, self.h * self.vd, bias=False)
+        self.out = nn.Linear(self.h * self.vd, d, bias=False)
+
+    def project_q(self, x: torch.Tensor, pos: int = 0) -> torch.Tensor:
+        B, T, _ = x.shape
+        qh = self.q_up(self.q_down(x)) if self.q_lora else self.q_proj(x)
+        qh = qh.view(B, T, self.h, self.qk)
+        q_nope, q_rope = qh.split([self.nope, self.rope_dim], dim=-1)
+        cos, sin = rope_cache(T, self.rope_dim, self.theta, x.device, pos)
+        return torch.cat([q_nope, rotary(q_rope, cos, sin)], dim=-1)
+
+    def project_kv(self, x: torch.Tensor) -> tuple:
+        """Low-rank latents — the only thing a cache bank must store."""
+        c = self.kv_down(x)
+        return c[..., :self.lora], c[..., self.lora:]
+
+    def upproject(self, c_kv: torch.Tensor, k_rope: torch.Tensor,
+                  pos: int = 0) -> tuple:
+        """Latents -> per-position keys (B,S,H,qk) and values (B,S,H,vd).
+        Weights are shared across loop passes, so up-projecting pass-1
+        latents reproduces pass-1 keys exactly."""
+        B, S, _ = c_kv.shape
+        k_nope = self.k_nope_up(c_kv).view(B, S, self.h, self.nope)
+        cos, sin = rope_cache(S, self.rope_dim, self.theta, c_kv.device, pos)
+        kr = rotary(k_rope.view(B, S, 1, self.rope_dim), cos, sin)
+        k = torch.cat([k_nope, kr.expand(-1, -1, self.h, -1)], dim=-1)
+        v = self.v_up(c_kv).view(B, S, self.h, self.vd)
+        return k, v
+
+    def attend(self, q: torch.Tensor, banks: list) -> torch.Tensor:
+        """One softmax over the concatenated entries of every bank."""
+        ks, vs, masks = [], [], []
+        for k_all, v_all, idx, valid in banks:
+            ks.append(_gather_positions(k_all, idx))
+            vs.append(_gather_positions(v_all, idx))
+            masks.append(valid)
+        kcat = torch.cat(ks, dim=2)                    # (B,T,N,H,qk)
+        vcat = torch.cat(vs, dim=2)                    # (B,T,N,H,vd)
+        valid = torch.cat(masks, dim=2)                # (B,T,N)
+        scores = torch.einsum('bthq,btnhq->bthn', q, kcat) / math.sqrt(self.qk)
+        scores = scores.masked_fill(~valid[:, :, None, :], float('-inf'))
+        weights = torch.softmax(scores, dim=-1)
+        return torch.einsum('bthn,btnhd->bthd', weights, vcat)
+
+    def dense_scores(self, x: torch.Tensor, pos: int = 0) -> torch.Tensor:
+        """Full causal q.k logits (B,T,H,S) — the indexer distillation
+        target. Reference-scale only: this is exactly the quadratic work
+        the sparse path exists to avoid."""
+        q = self.project_q(x, pos)                     # (B,T,H,qk)
+        c_kv, k_rope = self.project_kv(x)
+        k, _ = self.upproject(c_kv, k_rope, pos)       # (B,S,H,qk)
+        scores = torch.einsum('bthq,bshq->bths', q, k) / math.sqrt(self.qk)
+        T = x.shape[1]
+        causal = torch.full((T, T), float('-inf'), device=x.device).triu(1)
+        return scores + causal[:, None, :]
+
+    def forward(self, x: torch.Tensor, pos: int, banks: list) -> torch.Tensor:
+        B, T, _ = x.shape
+        o = self.attend(self.project_q(x, pos), banks)
+        return self.out(o.reshape(B, T, self.h * self.vd))
+
+
+def indexer_distill_loss(indexer_scores: torch.Tensor,
+                         dense_scores: torch.Tensor) -> torch.Tensor:
+    """Auxiliary indexer training signal (DSA-style warmup, simplified):
+    the indexer's score distribution over key positions is pulled toward
+    the main attention's head-summed distribution. The target is detached
+    — the indexer is trained to imitate attention, never the reverse.
+
+    indexer_scores: (B,T,S) causal-masked, requires grad.
+    dense_scores:   (B,T,H,S) causal-masked, used as a constant target.
+    """
+    with torch.no_grad():
+        target = torch.softmax(dense_scores.sum(dim=2), dim=-1)    # (B,T,S)
+    log_pred = torch.log_softmax(indexer_scores, dim=-1)
+    valid = torch.isfinite(indexer_scores)
+    kl = target * (torch.log(target.clamp_min(1e-12)) - log_pred)
+    kl = torch.where(valid, kl, torch.zeros_like(kl))
+    return kl.sum(-1).mean()
+
+
+class SwiGLU(nn.Module):
+    def __init__(self, width: int, hidden: int):
+        super().__init__()
+        self.gate = nn.Linear(width, hidden, bias=False)
+        self.up = nn.Linear(width, hidden, bias=False)
+        self.down = nn.Linear(hidden, width, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.down(F.silu(self.gate(x)) * self.up(x))
+
+
+class MoEFFN(nn.Module):
+    """Fine-grained sigmoid-routed MoE: top-k routed experts plus always-on
+    shared experts. Aux-loss-free: a per-expert bias nudged toward equal
+    load shifts SELECTION only; weights come from the unbiased score."""
+
+    def __init__(self, cfg: LoopTFConfig):
+        super().__init__()
+        self.n_experts = cfg.n_experts
+        self.top_k = cfg.moe_top_k
+        self.scaling = cfg.moe_routed_scaling
+        self.router = nn.Linear(cfg.d_model, cfg.n_experts, bias=False)
+        self.experts = nn.ModuleList(
+            SwiGLU(cfg.d_model, cfg.expert_hidden) for _ in range(cfg.n_experts))
+        self.shared = nn.ModuleList(
+            SwiGLU(cfg.d_model, cfg.shared_hidden) for _ in range(cfg.n_shared))
+        self.register_buffer('router_bias', torch.zeros(cfg.n_experts))
+        self.balance_lr = 0.001
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        B, T, D = x.shape
+        flat = x.reshape(B * T, D)
+        s = torch.sigmoid(self.router(flat))
+        sel = s + self.router_bias
+        top_w, top_e = sel.topk(self.top_k, dim=-1)    # (BT,k)
+        top_w = s.gather(1, top_e) * self.scaling
+        top_w = top_w / top_w.sum(-1, keepdim=True).clamp_min(1e-9)
+        out = torch.zeros_like(flat)
+        for e in range(self.n_experts):
+            mask = top_e == e
+            tok_idx, slot = mask.nonzero(as_tuple=True)
+            if tok_idx.numel() == 0:
+                continue
+            contrib = self.experts[e](flat[tok_idx]) * top_w[tok_idx, slot].unsqueeze(-1)
+            out.index_add_(0, tok_idx, contrib)
+        for sh in self.shared:
+            out = out + sh(flat)
+        if self.training:
+            with torch.no_grad():
+                share = (top_e.flatten().bincount(minlength=self.n_experts)
+                         .float() / (B * T * self.top_k))
+                self.router_bias -= self.balance_lr * (share - 1.0 / self.n_experts)
+        return out.view(B, T, D)
+
+
+class LoopTFBlock(nn.Module):
+    """Pre-norm block: sparse DSA attention + MoE FFN. The indexer submodule
+    exists only on group-leading layers."""
+
+    def __init__(self, cfg: LoopTFConfig, has_indexer: bool):
+        super().__init__()
+        self.norm1 = RMSNorm(cfg.d_model, cfg.rms_eps)
+        self.norm2 = RMSNorm(cfg.d_model, cfg.rms_eps)
+        self.attn = SparseMLA(cfg)
+        self.indexer = LightningIndexer(cfg) if has_indexer else None
+        self.moe = MoEFFN(cfg)
+
+    def forward(self, x: torch.Tensor, pos: int, indices, valid,
+                bank_a: tuple | None = None, window: tuple | None = None,
+                run_indexer: bool = False, need_kv: bool = False) -> tuple:
+        """indices/valid: sparse key positions for single-bank attention (or
+        bank A when bank_a is given). bank_a: (c_kv, k_rope) latents from
+        pass 1; window: (idx, valid) for pass-2 bank B. Returns (x, entry)
+        with entry carrying the indices used and optionally this pass's
+        latents."""
+        h = self.norm1(x)
+        if run_indexer:
+            if self.indexer is None:
+                raise ValueError('run_indexer on a layer without an indexer')
+            indices, valid = self.indexer(h)
+        c_kv, k_rope = self.attn.project_kv(h)
+        k_new, v_new = self.attn.upproject(c_kv, k_rope, pos)
+        banks = []
+        if bank_a is not None:
+            k_a, v_a = self.attn.upproject(bank_a[0], bank_a[1], pos)
+            banks.append((k_a, v_a, indices, valid))
+            banks.append((k_new, v_new, window[0], window[1]))
+        else:
+            banks.append((k_new, v_new, indices, valid))
+        q = self.attn.project_q(h, pos)
+        o = self.attn.attend(q, banks)
+        B, T, _ = x.shape
+        x = x + self.attn.out(o.reshape(B, T, -1))
+        x = x + self.moe(self.norm2(x))
+        entry = dict(indices=indices, valid=valid,
+                     kv=(c_kv, k_rope) if need_kv else None)
+        return x, entry
+
+
+class DampGate(nn.Module):
+    """Per-token scalar write-back: out = x + beta * (h - x),
+    beta = sigmoid(Linear(RMSNorm(x))). Zeroed weights plus a configurable
+    bias set the initial step size; the trained division of labor
+    (conservative pass-1 writes, open pass-2 writes) is a learning outcome,
+    not a hard-coded constant."""
+
+    def __init__(self, cfg: LoopTFConfig, init_bias: float):
+        super().__init__()
+        self.norm = RMSNorm(cfg.d_model, cfg.rms_eps)
+        self.lin = nn.Linear(cfg.d_model, 1, bias=True)
+        nn.init.zeros_(self.lin.weight)
+        nn.init.constant_(self.lin.bias, init_bias)
+
+    def forward(self, x: torch.Tensor, h: torch.Tensor) -> tuple:
+        beta = torch.sigmoid(self.lin(self.norm(x)))   # (B,T,1)
+        return x + beta * (h - x), beta
+
+
+class LoopTFVision(nn.Module):
+    """ViT visual encoder: patch embed -> vit_layers pre-norm transformer
+    layers -> projection to d_model. Video is frames through the same
+    tower; 'file' inputs are a text-side concern and out of scope here."""
+
+    def __init__(self, cfg: LoopTFConfig):
+        super().__init__()
+        w = cfg.vit_width
+        self.patch = cfg.vit_patch
+        self.embed = nn.Conv2d(3, w, cfg.vit_patch, stride=cfg.vit_patch, bias=True)
+        self.pos = nn.Parameter(torch.randn(1, cfg.vit_max_patches, w) * 0.02)
+        self.layers = nn.ModuleList(self._layer(cfg) for _ in range(cfg.vit_layers))
+        self.norm = RMSNorm(w, cfg.rms_eps)
+        self.proj = nn.Linear(w, cfg.d_model, bias=False)
+
+    @staticmethod
+    def _layer(cfg):
+        w = cfg.vit_width
+        return nn.ModuleDict(dict(
+            norm1=RMSNorm(w, cfg.rms_eps),
+            attn=nn.MultiheadAttention(w, cfg.vit_heads, batch_first=True),
+            norm2=RMSNorm(w, cfg.rms_eps),
+            mlp=nn.Sequential(nn.Linear(w, 4 * w, bias=False), nn.GELU(),
+                              nn.Linear(4 * w, w, bias=False))))
+
+    def forward(self, img: torch.Tensor) -> torch.Tensor:
+        if img.ndim != 4 or img.shape[1] != 3:
+            raise ValueError('image input must be (batch, 3, H, W)')
+        if img.shape[2] % self.patch or img.shape[3] % self.patch:
+            raise ValueError('image dims must be multiples of vit_patch')
+        t = self.embed(img).flatten(2).transpose(1, 2)   # (B,N,w)
+        if t.shape[1] > self.pos.shape[1]:
+            raise ValueError('image produces more patches than vit_max_patches')
+        t = t + self.pos[:, :t.shape[1]]
+        for layer in self.layers:
+            h = layer['norm1'](t)
+            t = t + layer['attn'](h, h, h, need_weights=False)[0]
+            t = t + layer['mlp'](layer['norm2'](t))
+        return self.proj(self.norm(t))                   # (B,N,d_model)
+
+
+class LoopTransformer(nn.Module):
+    """Token/vision embeddings -> prelude -> two-pass damped loop block ->
+    coda -> LM head. Full-sequence forward only; see the module docstring
+    for the cache design this implies but does not implement."""
+
+    def __init__(self, cfg: LoopTFConfig):
+        super().__init__()
+        loop_tf_spec(cfg)
+        self.cfg = cfg
+        self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
+        def blocks(section, n):
+            leaders = set(leader_offsets(section, n, cfg.indexer_group))
+            return nn.ModuleList(LoopTFBlock(cfg, i in leaders) for i in range(n))
+        self.prelude = blocks('prelude', cfg.prelude_layers)
+        self.loop = blocks('loop', cfg.loop_layers)
+        self.coda = blocks('coda', cfg.coda_layers)
+        self.damp1 = DampGate(cfg, cfg.beta1_init_bias)
+        self.damp2 = DampGate(cfg, cfg.beta2_init_bias)
+        self.norm = RMSNorm(cfg.d_model, cfg.rms_eps)
+        if cfg.tie_lm_head:
+            self.lm_head = None
+        else:
+            self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
+        self.vision_tower = LoopTFVision(cfg) if cfg.vision else None
+        self._leader_maps = {s: leader_map(s, n, cfg.indexer_group)
+                             for s, n in (('prelude', cfg.prelude_layers),
+                                          ('loop', cfg.loop_layers),
+                                          ('coda', cfg.coda_layers))}
+
+    # --- section runners ---
+
+    def _run_section(self, blocks, x, section, pos, detail):
+        group_cache = {}
+        leaders = self._leader_maps[section]
+        for i, block in enumerate(blocks):
+            lead = leaders[i]
+            fresh = block.indexer is not None
+            idx, valid = (None, None) if fresh else group_cache[lead]
+            x, entry = block(x, pos, idx, valid, run_indexer=fresh)
+            if fresh:
+                group_cache[i] = (entry['indices'], entry['valid'])
+            if detail is not None:
+                detail['layer_passes'] += 1
+                detail['indexer_calls'] += int(fresh)
+        return x
+
+    def _run_loop(self, x, pos, pass1: bool, stored: dict | None, detail):
+        leaders = self._leader_maps['loop']
+        latents = {}
+        group_cache = {}
+        win = None
+        if not pass1:
+            widx, wvalid = window_indices(x.shape[1], self.cfg.window_size, x.device)
+            win = (widx.unsqueeze(0).expand(x.shape[0], -1, -1),
+                   wvalid.unsqueeze(0).expand(x.shape[0], -1, -1))
+        for i, block in enumerate(self.loop):
+            lead = leaders[i]
+            fresh = pass1 and block.indexer is not None
+            if fresh or pass1:
+                idx, valid = (None, None) if fresh else group_cache[lead]
+            else:
+                idx, valid = stored['indices'][lead]
+            bank_a = None if pass1 else stored['latents'][i]
+            x, entry = block(x, pos, idx, valid, bank_a=bank_a, window=win,
+                             run_indexer=fresh, need_kv=pass1)
+            if pass1:
+                latents[i] = entry['kv']
+                if fresh:
+                    group_cache[i] = (entry['indices'], entry['valid'])
+            if detail is not None:
+                detail['layer_passes'] += 1
+                detail['indexer_calls'] += int(fresh)
+        if pass1:
+            # non-leader layers share their group leader's indices
+            stored = dict(latents=latents, indices=group_cache)
+        return x, stored
+
+    # --- top-level ---
+
+    def forward(self, input_ids: torch.Tensor, media: dict | None = None,
+                return_detail: bool = False):
+        if input_ids.ndim != 2 or not input_ids.shape[0] or not input_ids.shape[1]:
+            raise ValueError('input_ids must have nonempty batch and token dimensions')
+        x = self.embed(input_ids)
+        if media is not None:
+            if self.vision_tower is None:
+                raise ValueError('media input requires vision=True')
+            vt = self.vision_tokens(media, x.shape[0])
+            x = torch.cat([vt.to(x.dtype), x], dim=1)
+        if x.shape[1] > self.cfg.max_seq_len:
+            raise ValueError('input exceeds configured context bound')
+        detail = dict(layer_passes=0, indexer_calls=0) if return_detail else None
+        pos = 0
+        x = self._run_section(self.prelude, x, 'prelude', pos, detail)
+        x0 = x
+        h1, stored = self._run_loop(x0, pos, pass1=True, stored=None, detail=detail)
+        x1, beta1 = self.damp1(x0, h1)
+        h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail)
+        x2, beta2 = self.damp2(x1, h2)
+        x = self._run_section(self.coda, x2, 'coda', pos, detail)
+        x = self.norm(x)
+        if self.cfg.tie_lm_head:
+            logits = x @ self.embed.weight.transpose(-1, -2)
+        else:
+            logits = self.lm_head(x)
+        if return_detail:
+            detail.update(beta1=beta1, beta2=beta2,
+                          loop_indices=stored['indices'])
+            return logits, detail
+        return logits
+
+    def vision_tokens(self, media: dict, batch: int) -> torch.Tensor:
+        blocks = []
+        if 'image' in media:
+            img = media['image']
+            if img.ndim == 5:
+                img = img[:, 0]
+            blocks.append(self.vision_tower(img))
+        if 'video' in media:
+            vid = media['video']
+            if vid.ndim != 5:
+                raise ValueError('video input must be (batch, frames, 3, H, W)')
+            B, Fr, C, H, W = vid.shape
+            blocks.append(self.vision_tower(vid.reshape(B * Fr, C, H, W))
+                          .reshape(B, -1, self.cfg.d_model))
+        if not blocks:
+            raise ValueError('media dict has no image/video entries')
+        out = torch.cat(blocks, dim=1)
+        if out.shape[0] != batch:
+            raise ValueError('media batch must match token batch')
+        return out
+
+    @torch.no_grad()
+    def generate(self, input_ids: torch.Tensor, max_new_tokens: int,
+                 media: dict | None = None) -> torch.Tensor:
+        """Greedy reference decoding: full re-encoding per step. Correct but
+        deliberately unoptimized — the two-bank incremental cache is a
+        documented design item, not implemented machinery."""
+        ids = input_ids
+        for _ in range(max_new_tokens):
+            if ids.shape[1] >= self.cfg.max_seq_len:
+                break
+            logits = self(ids, media=media)[:, -1]
+            ids = torch.cat([ids, logits.argmax(-1, keepdim=True)], dim=1)
+        return ids
+
+    def layer_pass_count(self) -> int:
+        c = self.cfg
+        return c.prelude_layers + c.loop_passes * c.loop_layers + c.coda_layers

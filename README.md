@@ -37,6 +37,7 @@ For the machine-checked coverage map of the owner's 15 directives to 66 path-ver
 For the Directive-2 representation-selection experiment—five candidate economic-world representations under one fixed policy on paired seeded episodes, with the preserved negative result that even oracle-grade shift detection lost to always_wait—see [World representation selection v1](docs/66_WORLD_REPRESENTATION_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 For the general-purpose entrepreneurial intelligence target design — the measurable economic decision core, the controlled-experience competence ladder and ledger, and the universal software marketplace as first business — see [Entrepreneurial Intelligence System v1](docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md).
+For the operator's loop-transformer foundation-model architecture — 78 stored layers as prelude/two-pass weight-shared loop/coda, DSA sparse MLA with reused indexer selections, two-bank attention, damped write-back gates — as a CPU-tested reference implementation with honest design-target sizing, see [Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a
@@ -44,6 +45,15 @@ procedural multi-agent economy and planner. The larger presets are design
 targets; the local reference implementation does not load Moonshot's pretrained
 Kimi K3 weights. See [Compact K3 backbone](docs/KIMI_K3_BACKBONE.md) for the
 architecture, checkpoint compatibility and a zero-spending CPU smoke command.
+
+A second local reference architecture, `LoopTransformer` (`aean/loop_transformer.py`),
+implements the operator's loop-transformer design diagram: prelude/coda sections
+around a weight-shared 28-layer loop block executed twice per token, DSA sparse
+MLA attention with group-shared indexer selections, two-bank pass-2 attention
+(pass-1 latent bank + pass-2 causal window), per-token damped write-back gates,
+and a ViT visual-input seam. The tiny preset is CPU-testable; the 10B-class
+preset is a documented design target, never instantiated or trained here. See
+[Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
 Two pretrained-HF backbone routes are registered in `aean/hf_route.py` and
 dispatched by `aean.model.build_model` on `backbone_architecture`:
@@ -75,6 +85,11 @@ aean/
                    validated configuration, preserved flat checkpoint layout
   config.py        AEANConfig — aean_3b (2.6B/1.1B active), aean_seed (~1.5B),
                    aean_scale (~30B MoE), aean_tiny (CPU test)
+  loop_transformer.py LoopTransformer — operator's loop-transformer diagram as
+                   reference code: prelude/loop/coda (78 stored -> 106 effective
+                   layer-passes at the 10B-class target), DSA sparse MLA with
+                   per-group indexer reuse, two-bank pass-2 attention, damped
+                   write-back gates, MoE FFN, ViT seam; tiny + 10b presets
   attention.py     KimiDeltaAttention — recurrent AND exact chunkwise
                    (UT-transform, decay folded via lambda-rescaling);
                    GatedMLA; RoPE; RMSNorm
