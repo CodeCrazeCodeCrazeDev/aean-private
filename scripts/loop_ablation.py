@@ -45,6 +45,25 @@ def main():
     def progress(arm, seed, step, steps):
         print(f'  {arm} seed{seed} step {step}/{steps}', flush=True)
 
+    # incremental persistence: each arm-seed result lands on disk as it
+    # completes, so a dead process loses at most the in-flight run.
+    # Plumbing only — the frozen protocol constants are untouched.
+    partial = args.out + '.partial'
+    collected = []
+
+    orig_train_arm = la.train_arm
+    def persisting_train_arm(*a, **kw):
+        r = orig_train_arm(*a, **kw)
+        collected.append({k: v for k, v in r.items()})
+        with open(partial, 'w') as f:
+            json.dump(dict(protocol_id=la.PROTOCOL_ID,
+                           completed_runs=collected), f)
+        print(f'  done {r["arm"]} seed{r["seed"]}: final CE '
+              f'{r["final_heldout_ce"]:.4f} ({r["wall_seconds"]/60:.0f} min)',
+              flush=True)
+        return r
+    la.train_arm = persisting_train_arm
+
     t0 = time.perf_counter()
     result = la.run(progress=progress,
                     arms=tuple(args.arms) if args.arms else la.ARMS)
