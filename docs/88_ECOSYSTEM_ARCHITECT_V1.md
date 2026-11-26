@@ -261,6 +261,30 @@ one-pass readout under identical weights and training data. Wall
 CPU-hour compute cap. Synthetic paired worlds — measures machinery,
 not real-world transfer; nothing shipped, no authority.
 
+Harness validation `[MEASURED]`: the rules baseline reproduces the
+frozen canonical-verdict-v1 rules cells EXACTLY on the two tables
+whose physics are unchanged (in_distribution 0.375, shifted_tom
+0.292 — bitwise-identical pairing machinery). The citizen tables
+cannot reproduce by design: `7c68b81` (CitizenPopulation physics
+fix) postdates canonical, and because citizens64 is one of the
+three training configs, the trained rankers themselves differ from
+canonical's — the +0.09..+0.14 ranker_gru reproduction gap is
+environmental, not a harness defect. The one-pass arm remains the
+correct control because both X2 arms share identical data, weights
+and worlds.
+
+Cost note `[MEASURED]`: the run only fit the cap after bitwise-exact
+speedups (`ddd219c` — time-major GRU layout, inference_mode in the
+eval path, opt-in exact edge memoization; outputs pinned identical
+by test). Unoptimized projection was >2 CPU-hours. A duplicate
+pre-optimization execution of the same deterministic experiment was
+launched concurrently by the parallel loop-transformer session
+(14:31, before the speedups existed) and was still incomplete when
+the optimized run finished; its science is bitwise-identical by
+construction, its CPU cost is not counted in the experiment's cap
+accounting, and if it completes it overwrites the artifact with
+identical content bar wall_seconds.
+
 ## 6. Relationship to existing documents
 
 - `docs/21_UNIVERSAL_AEAN_DESIGN.md` / `docs/22_ONE_SPINE_FOUR_FACES.md` —
