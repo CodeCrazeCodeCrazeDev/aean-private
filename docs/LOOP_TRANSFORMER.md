@@ -184,6 +184,29 @@ architecture. Scope is honest by construction: a tiny model on one
 small corpus either supports the mechanism at this scale or deletes
 the cheap hypothesis — it says nothing direct about the 10B design.
 
+## loop-ablation-v1 measurement gaps (feed a future v2, do not edit v1)
+
+Recorded while v1 runs, so the knowledge survives its artifact:
+
+- v1 trains with library-default init (pinned). Most of its 120 steps are
+  spent in the calibration-recovery regime — its verdict reads the
+  mechanism's effect on EARLY training dynamics more than asymptotic
+  quality. `'scaled'` init is the v2 baseline.
+- The heldout curve was still falling steeply at step 120 in the first
+  completed arm-seeds — v1 answers at fixed compute, not at convergence.
+  v2 needs a budget sized from measured wall-clock, not guesswork.
+- v1 records no indexer-distillation loss trajectory and saves no
+  checkpoints, so the diagram's trained-division-of-labor claims (beta1
+  rising on harder tokens, beta2 opening with training, indexer actually
+  learning to predict attention) are untestable from its artifact. v2
+  should record aux loss per eval point and save final per-arm weights.
+- The loop2-vs-loop1 comparison is parameter-matched, not FLOP-matched —
+  re-execution is precisely the architecture's value proposition (more
+  compute per token at fixed stored parameters), so this is deliberate.
+  A FLOP-matched control is a different object (deeper dense model) and
+  remains an open design problem, documented here so nobody claims v1
+  isolates 'mechanism' from 'compute' — it can't, by construction.
+
 ## Initialization `[MEASURED]`
 
 Library-default init is wrong for this architecture in a measurable way:
