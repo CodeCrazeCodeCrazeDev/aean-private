@@ -28,6 +28,16 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
   statement, landing copy, the 4 draft experiments (E-1..E-4 in
   `/v/aean-beta/decisions`), and each email batch. `mail_poll` and
   `forms_pull` grants already pending as items #1/#2.
+- [ ] **Self-improvement pipeline init** (~2 min): the
+  self-development agenda flags `improvement-uninitialized` — the
+  `self_improve` schema was never created on `kernel-beta.sqlite`,
+  so capability sensing has never run. One command creates the
+  empty tables (additive, idempotent):
+  `PYTHONPATH=. python -c "from ops.kernel import Operator; from
+  ops.self_improve import SelfImproveLoop;
+  SelfImproveLoop(Operator('data/kernel-beta.sqlite'))"`.
+  Capability measurement still needs real runs afterward — this
+  only switches the pipeline on.
 
 ## Gate A + pilot prep (parallel; ~2 h spread over weeks)
 
