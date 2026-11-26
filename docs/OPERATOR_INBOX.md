@@ -11,10 +11,10 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
   `[REPO]`: all `AEAN_SMTP_*`, `AEAN_FROM`, `AEAN_IMAP_*` vars
   non-empty (values never inspected). Deliverability itself is
   `[NOT RUN]` — first real `mail_poll`/`email_send` is the test.
-- [ ] **Netlify** (~15 min): `NETLIFY_AUTH_TOKEN` is set `[REPO]`
-  but **`NETLIFY_SITE_ID` is still empty** — Site settings → Site
-  details → copy the site ID into `.env`. Enable Netlify Forms
-  detection after first deploy.
+- [x] **Netlify** — `NETLIFY_SITE_ID` written to `.env`
+  2026-11-26 `[REPO]` via read-only Netlify API lookup (account has
+  a single site, `adi-os-development`). Enable Netlify Forms
+  detection after first deploy `[NOT RUN]`.
 - [ ] **Warm contact list** (~15 min): `data/private/contacts.csv`
   already has the header row — add lines
   `email,name,basis,note,proof_ref` where `basis` is `warm` (you
@@ -28,16 +28,10 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
   statement, landing copy, the 4 draft experiments (E-1..E-4 in
   `/v/aean-beta/decisions`), and each email batch. `mail_poll` and
   `forms_pull` grants already pending as items #1/#2.
-- [ ] **Self-improvement pipeline init** (~2 min): the
-  self-development agenda flags `improvement-uninitialized` — the
-  `self_improve` schema was never created on `kernel-beta.sqlite`,
-  so capability sensing has never run. One command creates the
-  empty tables (additive, idempotent):
-  `PYTHONPATH=. python -c "from ops.kernel import Operator; from
-  ops.self_improve import SelfImproveLoop;
-  SelfImproveLoop(Operator('data/kernel-beta.sqlite'))"`.
-  Capability measurement still needs real runs afterward — this
-  only switches the pipeline on.
+- [x] **Self-improvement pipeline init** — `self_improve` schema
+  created on `kernel-beta.sqlite` 2026-11-26 `[REPO]` (additive,
+  idempotent). Capability sensing still needs real runs afterward —
+  this only switched the pipeline on.
 
 ## Gate A + pilot prep (parallel; ~2 h spread over weeks)
 
