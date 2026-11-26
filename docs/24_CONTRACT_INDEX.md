@@ -86,6 +86,23 @@ Status `[REPO]` = verified by reading code + tests this session.
 | learn-readiness-v1 | `docs/82_AEAN_LEARN_SPEC_V1.md` | `audit/learn_readiness_v1.json` + `scripts/learn_readiness.py` | `test_learn_readiness.py` (11) + `test_reward_probe.py` (10); 10/10 goal prerequisites bound to tested machinery incl. reward-probe-v1 heuristic, all authority flags false, comparison ladder gated |
 | e2e-procurement-v1 | `docs/83_AEAN_E2E_V1.md` | `eval/e2e.py` + `scripts/e2e_demo.py` | `test_e2e.py` (7); Phase-8 loop executable: promoted skill -> verified recommendation -> weakness classify -> bounded repair -> retain AND reject branches -> hash-chained decision record |
 | integration-check-v1 | `docs/79_SKILL_REGISTRY_V1.md` | `ops/integration_check.py` | `test_integration_check.py` (4); second procurement skill (check_integration_compat v1), verified/claim-only/missing verdicts, authorizes_purchase:false |
+| evidence-freshness-v1 | `docs/79_SKILL_REGISTRY_V1.md` | `ops/evidence_freshness.py` | `test_evidence_freshness.py` (5); per-field verified/stale/undated/unverified audit through the skill registry, `authorizes_purchase:false` structural |
+
+
+## Cross-face integration contracts
+
+| Contract | Spec | Module | Tests |
+|---|---|---|---|
+| order-projection-v1 | `docs/44_ORDER_PROJECTION_V1.md` | `ops/order_projection.py` | `test_order_projection.py`; canonical read-only order lifecycle projection, no migration/write authority |
+| observation-adapter-v1 | `docs/45_OBSERVATION_ADAPTER_V1.md` | `ops/observation_adapter.py` | `test_observation_adapter.py`; PerceptionFabric→observation projection with absent fields explicit unknown |
+| hypothesis-bridge-v1 | `docs/46_HYPOTHESIS_BRIDGE_V1.md` | `ops/hypothesis_bridge.py` | `test_hypothesis_bridge.py`; canonical read-only join over dual hypothesis stores, no synchronized truth |
+| product-taxonomy-v1 | `docs/47_PRODUCT_TAXONOMY_V1.md` | `ops/product_taxonomy.py` | `test_product_taxonomy.py`; product type/category validation, listing grants nothing |
+| lifecycle-projection-v1 | `docs/48_LIFECYCLE_PROJECTION_V1.md` | `ops/lifecycle_projection.py` | `test_lifecycle_projection.py`; canonical stage vocabulary over workflow stores, read-only |
+| self-coverage-v1 | `docs/49_SELF_COVERAGE_V1.md` | `ops/self_coverage.py` | `test_self_coverage.py`; authoritative self-model coverage derivation, absent values stay unknown |
+| external-review-v1 | `docs/50_EXTERNAL_REVIEW_V1.md` | `ops/external_review.py` | `test_external_review.py`; external-review binding/attestation without laundering independence |
+| store-adapters-v1 | `docs/51_STORE_ADAPTERS_V1.md` | `ops/store_adapters.py` | `test_store_adapters.py`; backend adapters and union view, no bulk merge |
+| store-consistency-v1 | `docs/68_STORE_CONSISTENCY_V1.md` | `ops/store_consistency.py` + `scripts/store_consistency.py` | `test_store_consistency.py`; declared systems of record and structural consistency, no atomicity/migration claim |
+| full-system-architecture-v1 | `docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md` | `audit/full_system_architecture_v1.json` + `ops/architecture_registry.py` + `scripts/full_system_architecture.py` | `test_full_system_architecture.py`; canonical architecture fitness checks and integration-gap reconciliation, no authority |
 
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
@@ -104,6 +121,10 @@ Status `[REPO]` = verified by reading code + tests this session.
 | approvals | `ops/approvals.py` | the only mutation door; kinds incl. quote_issue/quote_accept |
 | cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen, authenticated browser-local `/gate-a/intake`, read-only `/gate-a/status` readiness matrix |
 | memory | `ops/memory.py` | venture-scoped memory graph (kernel-bound; separate from claim-graph) |
+| program-status-v1 | `scripts/program_status.py` | read-only stage/checklist composer over Gate B, Gate A and mandate counters; `mutates:false`, `authorizes:false`; cockpit `/program` |
+| autonomy-policy-v1 | `ops/autonomy.py` | per-action-class operator-granted autonomy envelopes with hard budget caps; self-promotion structurally false and executor wiring remains a separate operator decision |
+| venture-viability-v1 | `ops/venture_viability.py` | read-only venture viability ladder from recorded receipts/outcomes; paid validation and self-funding never inferred |
+| decision-corpus-v1 | `ops/decision_corpus.py` | read-only time-safe count of real dated decisions with outcomes; synthetic/simulated rows excluded |
 
 ## Research-intelligence face
 
@@ -114,8 +135,27 @@ Status `[REPO]` = verified by reading code + tests this session.
 | local_model_v2 | `aean/local_model_v2.py` | evidence-constrained proposal controller (untracked WIP dep) |
 | canonical verdict | `data/canonical_verdict.json` | frozen: no learned ranker beats rules+VoI |
 | outcome_loop / reopen | `scripts/outcome_loop.py` etc. | preregistered prediction↔outcome pairing |
-| qwen3_5_2b backbone | RETIRED 2026-11-27 (operator decision — own-model program, `docs/87_AEAN_MODEL_V1_SPEC.md`) | route module + config factory + all `qwen_colab_*` runners removed; local 4.3GB snapshot deleted; `aean/hf_route.py` registry now nanbeige-only; receipts/docs below remain frozen history |
+| qwen3_5_2b backbone | RETIRED 2026-11-26 (operator decision — own-model program, `docs/87_AEAN_MODEL_V1_SPEC.md`) | route module + config factory + all `qwen_colab_*` runners removed; local 4.3GB snapshot deleted; `aean/hf_route.py` registry now nanbeige-only; receipts/docs below remain frozen history |
 | nanbeige4_1 backbone | `aean/nanbeige.py` | pretrained LlamaForCausalLM route via `build_model` dispatch; pinned config, no remote code, never auto-downloads (`test_nanbeige_backbone.py`) |
+| x1-tiered-memory-v1 | `eval/x1_tiered_memory.py` + `scripts/x1_tiered_memory.py` | synthetic KEEP-L2 experiment: window+digest+chunks improved supported-citation accuracy with lower context cost; design layer only, nothing shipped |
+| x3-async-runtime-v1 | `eval/x3_async_runtime.py` + `scripts/x3_async_runtime.py` | synthetic KEEP-L4 experiment over real approval/kernel machinery: replay-identical, zero orphan receipts, deadlock-free operator-absent behavior; design discipline only |
+| x2-looped-deliberation-v1 | `eval/x2_looped_deliberation.py` + `scripts/x2_looped_deliberation.py` | two-pass vs one-pass GRU paired-world experiment; harness frozen, full result in progress `[NOT RUN]` |
+| loop-ablation-v1 | `eval/loop_ablation.py` + `scripts/loop_ablation.py` | predeclared loop-transformer mechanism ablation; harness frozen, full paired run in progress `[NOT RUN]` |
+| loop-transformer-reference | `aean/loop_transformer.py` + `scripts/loop_tf_info.py` | operator loop-transformer diagram as CPU-tested reference code; random weights, design-target sizing only |
+| rhi-002-real-weight-runner | RETIRED 2026-11-26 | provider module + generated runners removed with the Qwen program; the provider seam itself survives in `eval/rhi.py`; history in `docs/84_RHI_002_V1.md` |
+| rhi-002-real-weight-result | `evaluation/rhi002/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab.json` + `docs/84_RHI_002_V1.md` | full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted |
+| rhi-003-chattmpl-result | `evaluation/rhi003/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab-quick.json` + `docs/84_RHI_002_V1.md` | heldout quick run, protocol `rhi-003-quick`, chat-template provider, T4 GPU |
+| rhi-003-chattmpl-full-result | `evaluation/rhi003/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab.json` + `docs/84_RHI_002_V1.md` | full 82-generation run incl. dev search, protocol `rhi-003`, chat-template provider, T4 GPU |
+| rhi-004-fewshot-runners | RETIRED 2026-11-26 | few-shot provider flag + generated runners removed with the Qwen program; measured result row below stays |
+| rhi-004-quick-result | `evaluation/rhi004/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab-quick.json` + `docs/84_RHI_002_V1.md` | protocol `rhi-004-quick`, 2B + few-shot raw; heldout 0.167 all arms, malformed 6/5/5 — few-shot did not repair format |
+| rhi-005-checkpoint-runners | RETIRED 2026-11-26 | generic-checkpoint runners removed with the Qwen program; measured result row below stays |
+| rhi-005-quick-result | `evaluation/rhi005/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab-quick.json` + `docs/84_RHI_002_V1.md` | protocol `rhi-005-quick`, Qwen3.5-4B + chat template + real CUDA; heldout 0.167 all arms, 6/6 malformed — think-truncation confound documented |
+| rhi-005b-budget-runners | RETIRED 2026-11-26 | 512-token deconfound runners removed with the Qwen program; measured result row below stays |
+| rhi-005b-quick-result | `evaluation/rhi005/results-498173df581a200c15b4f2842a48d8fd7f1f7621e56c97578146325bee0657ab-5b-quick.json` + `docs/84_RHI_002_V1.md` | protocol `rhi-005b-quick`, 512-token budget; malformed stayed 6/6 every arm — truncation confound rejected |
+| rhi-006-jsonprefix-runners | RETIRED 2026-11-26 before execution | JSON-prefix-forcing flag + generated runners removed with the Qwen program; never ran `[NOT RUN]` |
+| founderbench-colab-runner | RETIRED 2026-11-26 | Colab bench bundle removed with the Qwen program; `eval/founder_bench.py` + `scripts/founder_bench.py` keep the arm definitions and predeclared thresholds |
+| founderbench-colab-result | `data/founder_bench_v1_qwen_colab.json` | 136 real LLM calls on T4, `completed:68` per arm; ship = S3 only for both arms — assist stays off S1/S2/S4/S5 |
+| aean-model-v1-spec | `docs/87_AEAN_MODEL_V1_SPEC.md` | PROPOSED own-backbone design: K3 stack + typed-decision head; eval contract = beat rules arm on frozen graders before any assist role `[NOT RUN]` |
 
 ## Invariants held everywhere
 
@@ -127,19 +167,3 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Stale/conflicting/deleted evidence invalidates dependents
   (claim-graph-v1) and blocks purchasability/quotes/execution.
 - Simulated/synthetic fixtures never mix with real venture records.
-| `rhi-002-real-weight-runner` | RETIRED 2026-11-27 — provider module + generated runners removed with the Qwen program; the provider seam itself survives in `eval/rhi.py`; history in `docs/84_RHI_002_V1.md` |
-| `evidence-freshness-v1` | `ops/evidence_freshness.py` (per-field verified/stale/undated/unverified audit, `authorizes_purchase:false` structural), `assess_evidence_freshness` skill v1 through registry lifecycle, `tests/test_evidence_freshness.py` |
-| `rhi-002-real-weight-result` | `evaluation/rhi002/results-498173df…0657ab.json` (full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted); findings + rhi-003 repair proposals in `docs/84_RHI_002_V1.md` |
-| program-status-v1 | `scripts/program_status.py` | read-only stage/checklist composer (Gate B env+contacts+approvals+ledger, Gate A matrix, mandate counters); `mutates:false`, `authorizes:false`; cockpit `/program`; `tests/test_program_status.py` + `tests/test_cockpit_program.py` |
-| `rhi-003-chattmpl-result` | `evaluation/rhi003/results-498173df…0657ab-quick.json` (heldout quick run, `protocol: rhi-003-quick`, chat-template provider, T4 GPU); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-003-chattmpl-full-result` | `evaluation/rhi003/results-498173df…0657ab.json` (full 82-generation run incl. dev search, `protocol: rhi-003`, chat-template provider, T4 GPU); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-004-fewshot-runners` | RETIRED 2026-11-27 — few-shot provider flag + generated runners removed with the Qwen program; measured result row below stays |
-| `rhi-004-quick-result` | `evaluation/rhi004/results-498173df…0657ab-quick.json` (`protocol: rhi-004-quick`, 2B + few-shot raw; heldout 0.167 all arms, malformed 6/5/5 — few-shot did not repair format); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-005-checkpoint-runners` | RETIRED 2026-11-27 — generic-checkpoint runners removed with the Qwen program; measured result row below stays |
-| `rhi-005-quick-result` | `evaluation/rhi005/results-498173df…0657ab-quick.json` (`protocol: rhi-005-quick`, Qwen3.5-4B + chat template + real CUDA; heldout 0.167 all arms, 6/6 malformed — think-truncation confound documented); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-005b-budget-runners` | RETIRED 2026-11-27 — 512-token deconfound runners removed with the Qwen program; measured result row below stays |
-| `rhi-005b-quick-result` | `evaluation/rhi005/results-498173df…0657ab-5b-quick.json` (`protocol: rhi-005b-quick`, 512-token budget; malformed stayed 6/6 every arm — truncation confound REJECTED); findings in `docs/84_RHI_002_V1.md` |
-| `rhi-006-jsonprefix-runners` | RETIRED 2026-11-27 before execution — JSON-prefix-forcing flag + generated runners removed with the Qwen program; never ran `[NOT RUN]` |
-| `founderbench-colab-runner` | RETIRED 2026-11-27 — Colab bench bundle removed with the Qwen program; `eval/founder_bench.py` + `scripts/founder_bench.py` keep the arm definitions and predeclared THRESHOLDS (qwen_raw/hybrid now refuse through the retired brain local backend); receipt below stays |
-| `founderbench-colab-result` | `data/founder_bench_v1_qwen_colab.json` (136 real LLM calls on T4, `completed:68` per arm; ship = S3 only for both arms — assist stays off S1/S2/S4/S5) |
-| `aean-model-v1-spec` | `docs/87_AEAN_MODEL_V1_SPEC.md` — PROPOSED own-backbone design: K3 stack + typed-decision head (malformed unrepresentable by construction), ≤~200M, domain tokenizer, dev-only training splits; eval contract = beat rules arm on frozen graders before any assist role `[NOT RUN]` |

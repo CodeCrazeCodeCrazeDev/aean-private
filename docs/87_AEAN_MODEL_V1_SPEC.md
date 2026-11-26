@@ -1,6 +1,6 @@
 # AEAN model v1 — own-backbone design spec (proposal)
 
-Status: PROPOSED `[NOT RUN]` — operator decision 2026-11-27 retired the
+Status: PROPOSED `[NOT RUN]` — operator decision 2026-11-26 retired the
 Qwen program (3.5-2B backbone route, 2.5-0.5B assist backend, all
 `qwen_colab_*` runners, 4.3 GB local snapshot). This document is the
 design input for what replaces it. Nothing here is built yet.

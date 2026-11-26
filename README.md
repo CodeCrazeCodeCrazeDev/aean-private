@@ -37,6 +37,7 @@ For the machine-checked coverage map of the owner's 15 directives to 66 path-ver
 For the Directive-2 representation-selection experiment—five candidate economic-world representations under one fixed policy on paired seeded episodes, with the preserved negative result that even oracle-grade shift detection lost to always_wait—see [World representation selection v1](docs/66_WORLD_REPRESENTATION_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 For the general-purpose entrepreneurial intelligence target design — the measurable economic decision core, the controlled-experience competence ladder and ledger, and the universal software marketplace as first business — see [Entrepreneurial Intelligence System v1](docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md).
+For the canonical current full-system architecture — control/data planes, authority invariants, model routes, integration-gap reconciliation and target-layer overlay — see [Full system architecture v1](docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md).
 For the operator's loop-transformer foundation-model architecture — 78 stored layers as prelude/two-pass weight-shared loop/coda, DSA sparse MLA with reused indexer selections, two-bank attention, damped write-back gates — as a CPU-tested reference implementation with honest design-target sizing, see [Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
@@ -57,22 +58,25 @@ central mechanism — re-executing the shared loop — is under a predeclared
 paired ablation (`loop-ablation-v1`, `eval/loop_ablation.py`), not assumed.
 See [Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
-Two pretrained-HF backbone routes are registered in `aean/hf_route.py` and
-dispatched by `aean.model.build_model` on `backbone_architecture`:
+One pretrained-HF backbone route is currently registered in
+`aean/hf_route.py` and dispatched by `aean.model.build_model` on
+`backbone_architecture`:
 
-- **`qwen3_5_2b`** (`aean/qwen.py`, `aean.config.qwen3_5_2b()`) — the
-  designated pretrained backbone. Wraps Qwen/Qwen3.5-2B
-  (`Qwen3_5ForConditionalGeneration`: hybrid Gated-DeltaNet + full
-  attention text stack, 24L×2048, vocab 248320, tied head; the bundled
-  vision tower stays unused) with the same EFM decision heads — pinned
-  nested config constants, no remote code.
-- `nanbeige4_1` (`aean/nanbeige.py`, `aean.config.nanbeige4_1()`) — the
-  earlier route, wrapping Nanbeige4.1-3B `LlamaForCausalLM`.
+- `nanbeige4_1` (`aean/nanbeige.py`, `aean.config.nanbeige4_1()`) —
+  wraps Nanbeige4.1-3B `LlamaForCausalLM` with the EFM decision-head
+  surface; pinned config, no remote code, local snapshot only.
+
+The Qwen backbone/assist program was retired by operator decision on
+2026-11-26 after the frozen real-weight evaluations failed the promotion
+bar. Its route, provider and generated runners are removed; measured
+receipts remain frozen history. The replacement direction is the
+proposed own-backbone typed-decision model in
+[AEAN model v1 spec](docs/87_AEAN_MODEL_V1_SPEC.md), which is not built
+or promoted.
 
 Weights are never auto-downloaded — `weights_status()` reports `missing`
-until a local `data/<arch>/` snapshot exists; `scripts/qwen_snapshot.py`
-and `scripts/nanbeige_snapshot.py` are the explicit operator-run
-fetch/status/smoke tools.
+until a local `data/<arch>/` snapshot exists; `scripts/nanbeige_snapshot.py`
+is the explicit operator-run fetch/status/smoke tool.
 
 **Thesis:** size buys knowledge; architecture + environment + objective buy
 judgment. Entrepreneurship is judgment-bound — sequential decisions under

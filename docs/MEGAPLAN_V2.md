@@ -337,6 +337,15 @@ until the operator says yes.
 
 **T-M Model evaluation (eval-only, Colab, $0).**
 
+> Amendment 2026-11-26: the Qwen-specific portions of this track are
+> withdrawn. The operator retired the Qwen backbone/assist program and
+> all generated `qwen_colab_*` runners after the frozen real-weight
+> evaluations failed the promotion bar; the replacement direction is
+> `docs/87_AEAN_MODEL_V1_SPEC.md`. T-M1/T-M3 must not be rerun in their
+> Qwen form. Any future T-M2 evaluation of another external model is not
+> authorized by this paragraph alone and requires a fresh operator
+> decision because the active model program is now own-backbone v1.
+
 - T-M1 `rhi-004`: rerun the frozen `rhi-procurement-v1` heldout
   with chat template plus one worked few-shot example (repair
   candidate 1 in `docs/84`). New protocol id; generate the runner

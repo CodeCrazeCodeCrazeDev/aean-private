@@ -1,0 +1,794 @@
+{
+  "protocol_id": "full-system-architecture-v1",
+  "created_at": "2026-11-26",
+  "status": "current_as_built_plus_target_overlay",
+  "evidence_label": "[REPO]",
+  "purpose": "Canonical reconciliation of AEAN's full system, world-model/decision-search, training/evaluation and governance architecture. It separates as-built machinery, read-only projections, experiments, target layers and operator/external-evidence gates.",
+  "authority_invariants": {
+    "cognition_advisory_only": true,
+    "kernel_independent": true,
+    "operator_root_authority": true,
+    "approval_required_for_external_effects": true,
+    "idempotent_execution_required": true,
+    "cancellation_required": true,
+    "evidence_hash_chained": true,
+    "provenance_labels_required": true,
+    "simulation_separate_from_observation": true,
+    "corrections_invalidate_dependents": true,
+    "unknown_distinct_from_zero": true,
+    "evaluation_is_append_only": true,
+    "frozen_artifacts_immutable": true,
+    "model_promotion_requires_operator": true,
+    "no_auto_download": true,
+    "payment_execution_enabled": false,
+    "purchase_authorization_enabled": false,
+    "model_self_promotion_enabled": false,
+    "learning_can_modify_authority": false,
+    "simulated_results_count_as_observed": false,
+    "production_qualified": false,
+    "scale_authorized": false,
+    "external_actions_authorized": false,
+    "real_world_competence_demonstrated": false,
+    "new_spending_cap": "0"
+  },
+  "architecture_planes": [
+    {
+      "id": "evidence_authority",
+      "name": "Evidence and authority spine",
+      "status": "as_built_with_known_gaps",
+      "execution_authority": "kernel_only",
+      "implementation_paths": [
+        "ops/kernel.py",
+        "aean/memory.py",
+        "ops/jsonl_bridge.py",
+        "ops/ledger_read.py",
+        "ops/claim_graph.py",
+        "ops/store_adapters.py",
+        "ops/store_consistency.py"
+      ],
+      "authority_effect": "authoritative evidence, permission, approval, receipt and audit spine; derived projections are never authoritative",
+      "known_limits": [
+        "SQLite, JSONL and JSON stores remain physically split; cross-store atomicity and migration are unqualified",
+        "semantic reconciliation is bounded to explicit seams rather than every record family"
+      ]
+    },
+    {
+      "id": "cognitive_decision",
+      "name": "Cognitive and venture decision plane",
+      "status": "prototype_advisory",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "ops/agent_loop.py",
+        "ops/founder.py",
+        "ops/founder_tick.py",
+        "ops/observation_adapter.py",
+        "ops/hypothesis_bridge.py",
+        "ops/self_coverage.py",
+        "ops/external_review.py",
+        "ops/decision_envelope.py",
+        "aean/aecs.py"
+      ],
+      "authority_effect": "produces hypotheses, options, recommendation envelopes, abstentions and approval requests only",
+      "known_limits": [
+        "no consenting-customer outcome calibrates the loop",
+        "the autonomy evaluator exists but is not yet the sole default executor door",
+        "world-model and forecast quality are not calibrated on target business outcomes"
+      ]
+    },
+    {
+      "id": "world_model_planning",
+      "name": "Synthetic world model, simulation and search plane",
+      "status": "synthetic_research",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "env/economy.py",
+        "env/population.py",
+        "env/agent_model.py",
+        "aean/worldstate.py",
+        "aean/worldsim.py",
+        "aean/planner.py",
+        "aean/sandbox.py",
+        "aean/ensemble.py",
+        "aean/causal.py",
+        "aean/active.py",
+        "aean/error_engine.py",
+        "aean/worldsystem.py"
+      ],
+      "authority_effect": "creates simulated scenarios, counterfactual diagnostics and decision certificates; none are observed evidence or execution permission",
+      "known_limits": [
+        "neural state forecasting has not beaten persistence/ridge on most measured fields",
+        "PUCT/ranker advantages are regime-dependent and not promoted for real decisions",
+        "counterfactual simulation is diagnostic rather than causal proof"
+      ]
+    },
+    {
+      "id": "model_training",
+      "name": "Model and training plane",
+      "status": "experimental_not_promoted",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "aean/model.py",
+        "aean/backbone.py",
+        "aean/blocks.py",
+        "aean/attention.py",
+        "aean/ranker.py",
+        "aean/loop_transformer.py",
+        "aean/hf_route.py",
+        "aean/nanbeige.py",
+        "training/pipeline.py",
+        "training/wm_pretrain.py",
+        "training/loop.py",
+        "training/collect.py"
+      ],
+      "authority_effect": "produces candidate checkpoints and advisory scores only; no training process can alter permissions or promote itself",
+      "known_limits": [
+        "the Qwen route is retired and absent",
+        "Nanbeige is registered but local weights are missing",
+        "AEAN model v1 is a proposal, not an implementation",
+        "loop-transformer and ranker mechanisms remain experimental"
+      ]
+    },
+    {
+      "id": "evaluation_promotion",
+      "name": "Evaluation, benchmark and promotion-governance plane",
+      "status": "built_for_research",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "eval/track.py",
+        "eval/baselines.py",
+        "eval/tier3.py",
+        "eval/founder_bench.py",
+        "eval/agent_eval.py",
+        "scripts/canonical_verdict.py",
+        "scripts/ranker_ordering_eval.py",
+        "scripts/forgetting_regression.py",
+        "scripts/aean_eb.py"
+      ],
+      "authority_effect": "produces append-only evaluation records and promotion recommendations; the operator remains the promotion authority",
+      "known_limits": [
+        "most evidence is synthetic, proxy or small-sample",
+        "real decision corpus is far below the scale gate",
+        "evaluation never deploys or promotes automatically"
+      ]
+    },
+    {
+      "id": "execution_provider",
+      "name": "Bounded execution and provider plane",
+      "status": "bounded_prototype",
+      "execution_authority": "kernel_gated",
+      "implementation_paths": [
+        "ops/adapters.py",
+        "aean/toolcall.py",
+        "ops/approvals.py",
+        "scripts/approval_exec.py",
+        "ops/providers/email_smtp.py",
+        "ops/providers/netlify_api.py",
+        "ops/providers/mailbox_imap.py",
+        "ops/providers/send_guard.py",
+        "ops/marketplace_bridge.py"
+      ],
+      "authority_effect": "the only plane that may touch external state, and only after approval, permission, budget, idempotency and receipt gates",
+      "known_limits": [
+        "dry-run is the default for live providers",
+        "no payment execution or purchase authorization exists",
+        "provider and connector isolation is not production-qualified"
+      ]
+    },
+    {
+      "id": "venture_lifecycle",
+      "name": "Venture lifecycle and outcome plane",
+      "status": "partially_instrumented",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "ops/venture.py",
+        "ops/venture_lifecycle.py",
+        "ops/venture_viability.py",
+        "ops/metrics.py",
+        "scripts/outcome_loop.py",
+        "scripts/sleep_cycle.py",
+        "ops/decision_corpus.py",
+        "scripts/venture_metric_close.py"
+      ],
+      "authority_effect": "read-only lifecycle, metric, outcome and corpus projections plus operator-review recommendations",
+      "known_limits": [
+        "real dated decisions with outcomes remain sparse",
+        "paid validation and self-funding are unproven",
+        "lifecycle projections never verify exit gates"
+      ]
+    },
+    {
+      "id": "marketplace_commercial",
+      "name": "Marketplace and commercial contract plane",
+      "status": "contracts_prototype_commerce_disabled",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "ops/package_registry.py",
+        "ops/work_orders.py",
+        "ops/quotes.py",
+        "ops/disputes.py",
+        "ops/settlement.py",
+        "ops/manual_outcome.py",
+        "ops/outcome_orders.py",
+        "ops/software_selection.py",
+        "ops/product_taxonomy.py",
+        "ops/package_search.py",
+        "ops/package_reputation.py",
+        "ops/connectors.py",
+        "ops/connector_sdk.py",
+        "ops/store_adapters.py",
+        "ops/order_projection.py",
+        "ops/lifecycle_projection.py"
+      ],
+      "authority_effect": "defines catalog, quote, order, outcome, dispute and settlement records; commercial execution remains disabled",
+      "known_limits": [
+        "commercial agreements, provider rights and willingness to pay are unverified",
+        "settlement is an instruction candidate only and payment execution is structurally false",
+        "reputation remains sparse counters rather than a universal score"
+      ]
+    },
+    {
+      "id": "security_privacy_resilience",
+      "name": "Security, privacy, tenancy and resilience plane",
+      "status": "bounded_local_partial",
+      "execution_authority": "policy_enforcing",
+      "implementation_paths": [
+        "ops/tenant_access.py",
+        "ops/tenant_surface.py",
+        "ops/tenant_contacts.py",
+        "ops/org_identity.py",
+        "ops/role_policy.py",
+        "ops/redact.py",
+        "ops/verify_out.py",
+        "ops/evidence_guard.py",
+        "ops/financial_journal.py",
+        "ops/authorization.py",
+        "ops/autonomy.py",
+        "scripts/recovery_drill.py"
+      ],
+      "authority_effect": "fail-closed local guards, redaction, authorization records, tenant policy checks and recovery evidence",
+      "known_limits": [
+        "production IAM, RLS, managed sessions and independent isolation qualification are absent",
+        "backup/restore is a local drill, not production disaster recovery",
+        "live financial provider reconciliation is absent"
+      ]
+    },
+    {
+      "id": "operator_experience",
+      "name": "Operator experience and review plane",
+      "status": "local_console_built",
+      "execution_authority": "none",
+      "implementation_paths": [
+        "cockpit/app.py",
+        "scripts/founder_tick.py",
+        "scripts/weekly_report.py",
+        "scripts/program_status.py",
+        "ops/review_queue.py",
+        "ops/self_development.py"
+      ],
+      "authority_effect": "surfaces evidence, queues, recommendations, lifecycle positions and architecture/status reports to the operator",
+      "known_limits": [
+        "operator review capacity and support staffing are unmeasured",
+        "production monitoring, alerting and service-level objectives are absent"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "evidence_decision_outcome",
+      "steps": [
+        "untrusted_source",
+        "typed_observation",
+        "evidence_spine",
+        "memory_beliefs",
+        "hypotheses_forecast",
+        "decision_envelope",
+        "operator_kernel_decision",
+        "bounded_execution",
+        "receipt",
+        "realized_outcome",
+        "belief_memory_update"
+      ]
+    },
+    {
+      "id": "protected_external_action",
+      "steps": [
+        "proposal_payload",
+        "approval_request",
+        "operator_decision",
+        "kernel_execute_tool",
+        "bounded_provider",
+        "receipt",
+        "hash_chained_event",
+        "outcome_reconciliation"
+      ]
+    },
+    {
+      "id": "simulation_decision",
+      "steps": [
+        "observed_or_missing_state",
+        "world_model_simulation",
+        "simulated_basis_label",
+        "planner_or_sandbox",
+        "decision_certificate",
+        "advisory_decision_envelope",
+        "rules_fallback_or_operator_review"
+      ]
+    },
+    {
+      "id": "training_evaluation_promotion",
+      "steps": [
+        "temporally_safe_data",
+        "training_run",
+        "candidate_checkpoint",
+        "frozen_hash_pin",
+        "paired_evaluation",
+        "statistical_comparison",
+        "promotion_recommendation",
+        "operator_promotion_decision"
+      ]
+    },
+    {
+      "id": "tenant_revocation",
+      "steps": [
+        "operator_revocation",
+        "kernel_tenant_deny",
+        "active_task_cancellation",
+        "completion_after_revocation_flag",
+        "audit_event"
+      ]
+    },
+    {
+      "id": "correction_invalidation",
+      "steps": [
+        "evidence_correction",
+        "claim_dependency_invalidation",
+        "affected_listing_or_report_stale",
+        "review_queue",
+        "operator_correction_decision"
+      ]
+    },
+    {
+      "id": "recovery_verification",
+      "steps": [
+        "snapshot",
+        "encrypted_backup",
+        "restore_copy",
+        "chain_verification",
+        "readiness_report"
+      ]
+    }
+  ],
+  "target_layer_overlay": [
+    {
+      "id": "L0",
+      "name": "governed kernel/evidence spine",
+      "status": "as_built_with_known_gaps",
+      "implementation_paths": ["ops/kernel.py", "aean/memory.py", "ops/approvals.py"],
+      "target_limits": []
+    },
+    {
+      "id": "L1",
+      "name": "universal observation space",
+      "status": "partial_adapter_built",
+      "implementation_paths": ["ops/observation_adapter.py", "ops/perception.py", "ops/inbound.py", "ops/review_intake.py", "ops/waitlist.py"],
+      "target_limits": ["adapter is read-only and marks absent contract fields unknown", "universal source coverage is not built"]
+    },
+    {
+      "id": "L2",
+      "name": "tiered memory",
+      "status": "experimental_positive_not_shipped",
+      "implementation_paths": ["eval/x1_tiered_memory.py", "scripts/x1_tiered_memory.py", "aean/retrieval.py", "ops/memory.py"],
+      "target_limits": ["X1 used a synthetic fixture", "no production tiered-memory service is shipped"]
+    },
+    {
+      "id": "L3",
+      "name": "looped deliberation",
+      "status": "experiment_in_progress_not_shipped",
+      "implementation_paths": ["eval/x2_looped_deliberation.py", "scripts/x2_looped_deliberation.py", "aean/ranker.py"],
+      "target_limits": ["full paired-world result is not available", "no production deliberation loop is shipped"]
+    },
+    {
+      "id": "L4",
+      "name": "asynchronous runtime discipline",
+      "status": "experimental_positive_not_shipped",
+      "implementation_paths": ["eval/x3_async_runtime.py", "scripts/x3_async_runtime.py", "ops/approvals.py", "ops/brain_jobs.py"],
+      "target_limits": ["X3 used scripted work and a virtual clock", "no production async runtime migration is shipped"]
+    },
+    {
+      "id": "L5",
+      "name": "ecosystem architect",
+      "status": "target_design_only",
+      "implementation_paths": [],
+      "target_limits": ["no mechanism proposal is eligible without real work-order evidence", "no ecosystem policy may self-apply"]
+    }
+  ],
+  "model_routes": [
+    {
+      "id": "kimi_k3_compact",
+      "status": "reference_built",
+      "implementation_paths": ["aean/model.py", "aean/backbone.py", "aean/blocks.py", "aean/attention.py"],
+      "auto_download": false
+    },
+    {
+      "id": "loop_transformer",
+      "status": "reference_experimental",
+      "implementation_paths": ["aean/loop_transformer.py", "scripts/loop_tf_info.py", "eval/loop_ablation.py"],
+      "auto_download": false
+    },
+    {
+      "id": "ranker_family",
+      "status": "experimental_decision_aid",
+      "implementation_paths": ["aean/ranker.py", "scripts/ranker_ordering_eval.py", "scripts/canonical_verdict.py", "eval/x2_looped_deliberation.py"],
+      "auto_download": false
+    },
+    {
+      "id": "nanbeige4_1",
+      "status": "registered_weights_missing",
+      "implementation_paths": ["aean/nanbeige.py", "aean/hf_route.py", "scripts/nanbeige_snapshot.py"],
+      "auto_download": false
+    },
+    {
+      "id": "qwen3_5_2b",
+      "status": "retired",
+      "retired_at": "2026-11-26",
+      "retirement_commit": "67a25f8",
+      "implementation_paths": [],
+      "auto_download": false
+    },
+    {
+      "id": "aean_model_v1",
+      "status": "proposed_not_built",
+      "implementation_paths": ["docs/87_AEAN_MODEL_V1_SPEC.md"],
+      "auto_download": false
+    }
+  ],
+  "integration_gap_register": [
+    {
+      "id": "CG-01",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/store_adapters.py", "ops/store_consistency.py", "docs/68_STORE_CONSISTENCY_V1.md"],
+      "remaining_gap": "Read-side adapters and consistency checks exist, but there is no atomic cross-store write boundary, migration, crash-recovery qualification or complete semantic reconciliation.",
+      "next_change": "qualify migration and transaction boundaries before production; do not bulk-merge stores",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "CG-02",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "read_only_projection_done",
+      "mitigation_paths": ["ops/observation_adapter.py", "docs/45_OBSERVATION_ADAPTER_V1.md"],
+      "remaining_gap": "The adapter preserves unknowns but the source PerceptionFabric schema still lacks subject, currency, period, correction and ownership fields.",
+      "next_change": "extend source schemas or migrate only after rollback and temporal-safety tests",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "CG-03",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "read_only_projection_done",
+      "mitigation_paths": ["ops/hypothesis_bridge.py", "docs/46_HYPOTHESIS_BRIDGE_V1.md"],
+      "remaining_gap": "Dual hypothesis stores remain authoritative in their own domains; the bridge is a read-only join, not synchronized truth.",
+      "next_change": "design a migration only after canonical ownership and replay semantics are tested",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "CG-04",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "operator_blocked",
+      "mitigation_paths": ["belief/summary.py", "scripts/forecast_baselines.py"],
+      "remaining_gap": "World-model and forecast quality are uncalibrated on target business outcomes.",
+      "next_change": "collect prospective operator-approved venture outcomes before model promotion",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "CG-05",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/self_coverage.py", "docs/49_SELF_COVERAGE_V1.md"],
+      "remaining_gap": "Self-coverage derivation exists, but production dependencies, staffing capacity and legal authority remain incomplete or unknown.",
+      "next_change": "measure one bounded operational workflow and keep absent authority unknown",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "CG-06",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "high",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/external_review.py", "docs/50_EXTERNAL_REVIEW_V1.md"],
+      "remaining_gap": "External review binding exists, but reviewer independence is unverified and automatic evidence entailment remains incomplete.",
+      "next_change": "obtain independent external reviews without laundering them into verification",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "CG-07",
+      "source_contract": "cognitive-architecture-v1",
+      "severity": "critical",
+      "status": "operator_blocked",
+      "mitigation_paths": ["ops/decision_corpus.py"],
+      "remaining_gap": "No real consenting-customer outcome calibrates the cognitive loop.",
+      "next_change": "run the frozen matched human/AEAN pilot only after consent",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "EOS-01",
+      "source_contract": "enterprise-os-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/store_adapters.py", "ops/store_consistency.py"],
+      "remaining_gap": "Organization-scoped atomic transaction boundaries across SQLite, JSONL and JSON stores do not exist.",
+      "next_change": "specify and independently test migration/rollback before multi-organization production",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "EOS-02",
+      "source_contract": "enterprise-os-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py", "scripts/recovery_drill.py"],
+      "remaining_gap": "Local tenant guards and a recovery drill exist, but production IAM, session recovery, RLS, independent isolation and disaster-recovery qualification are absent.",
+      "next_change": "qualify managed identity, isolation, backup restore and recovery objectives before production",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "EOS-03",
+      "source_contract": "enterprise-os-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/financial_journal.py", "ops/settlement.py"],
+      "remaining_gap": "A local journal prototype exists, but live payment/refund orchestration and provider-statement reconciliation are absent.",
+      "next_change": "keep financial execution disabled until provider, accounting and security qualification passes",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "EOS-04",
+      "source_contract": "enterprise-os-v1",
+      "severity": "high",
+      "status": "read_only_projection_done",
+      "mitigation_paths": ["ops/lifecycle_projection.py", "ops/order_projection.py", "docs/48_LIFECYCLE_PROJECTION_V1.md", "docs/44_ORDER_PROJECTION_V1.md"],
+      "remaining_gap": "Canonical lifecycle and order projections are read-only; no shared write coordinator exists or is authorized.",
+      "next_change": "use projections for drift detection before considering any write coordination",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "EOS-05",
+      "source_contract": "enterprise-os-v1",
+      "severity": "high",
+      "status": "external_review_required",
+      "mitigation_paths": ["ops/commercial_readiness.py", "scripts/gate_a_status.py"],
+      "remaining_gap": "Legal, tax, privacy and provider readiness gates contain research evidence but no qualified activity-specific approval.",
+      "next_change": "obtain applicable professional and provider decisions before protected operations",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "EOS-06",
+      "source_contract": "enterprise-os-v1",
+      "severity": "high",
+      "status": "operator_blocked",
+      "mitigation_paths": [],
+      "remaining_gap": "Customer support capacity, service levels, operational staffing and incident response are unmeasured.",
+      "next_change": "measure one bounded manual workflow and define human escalation capacity",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "EOS-07",
+      "source_contract": "enterprise-os-v1",
+      "severity": "high",
+      "status": "external_review_required",
+      "mitigation_paths": ["ops/commercial_readiness.py", "ops/connectors.py"],
+      "remaining_gap": "Vendor contracts, resale rights, subscriptions, licenses, entitlements and provisioning are incomplete.",
+      "next_change": "keep listing separate from commerce until commercial authorization exists",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "EOS-08",
+      "source_contract": "enterprise-os-v1",
+      "severity": "critical",
+      "status": "operator_blocked",
+      "mitigation_paths": ["ops/selection_closeout.py", "ops/decision_corpus.py"],
+      "remaining_gap": "No consenting customer outcome demonstrates economic value or reduced review effort.",
+      "next_change": "run the frozen zero-spend software-selection pilot after consent and compare with the human baseline",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "MKT-01",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py"],
+      "remaining_gap": "Tenant migration is bounded and incomplete; managed authentication, production RLS and independent isolation qualification remain absent.",
+      "next_change": "finish evidence/export/backup migration and qualify managed identity/session/RLS before external accounts",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-02",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "external_review_required",
+      "mitigation_paths": ["ops/commercial_readiness.py", "ops/connectors.py"],
+      "remaining_gap": "Commercial agreements, resale rights and merchant/provider eligibility are unverified.",
+      "next_change": "keep listing separate from transaction authority",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "MKT-03",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/financial_journal.py", "ops/settlement.py"],
+      "remaining_gap": "Local journal and settlement candidates exist, but live payment/refund orchestration, statement connectors and independent accounting/security qualification are absent.",
+      "next_change": "keep direct commerce disabled until provider, role-separation, recovery and reconciliation qualification passes",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-04",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/entitlements.py", "ops/financial_journal.py"],
+      "remaining_gap": "Local entitlement and journal prototypes exist, but commercial agreements, live billing, statement reconciliation and production qualification are absent.",
+      "next_change": "keep recurring and entitlement-bearing products non-commercial until independently qualified",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-05",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "high",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/product_taxonomy.py", "docs/47_PRODUCT_TAXONOMY_V1.md"],
+      "remaining_gap": "Taxonomy validation exists for initial categories, but capability ontology and type-specific schema revision remain partial.",
+      "next_change": "revise schemas only from evidence and operator-gated review",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-06",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "high",
+      "status": "read_only_projection_done",
+      "mitigation_paths": ["ops/order_projection.py", "docs/44_ORDER_PROJECTION_V1.md"],
+      "remaining_gap": "The two order implementations now have a canonical read projection, but no migration or shared write path exists.",
+      "next_change": "avoid migration until ownership, replay and rollback are independently tested",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-07",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "open",
+      "mitigation_paths": [],
+      "remaining_gap": "Connector and third-party execution isolation is not production-qualified.",
+      "next_change": "keep execution disabled and design a separate trust environment",
+      "operator_or_external_input_required": false
+    },
+    {
+      "id": "MKT-08",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "critical",
+      "status": "operator_blocked",
+      "mitigation_paths": ["ops/selection_closeout.py"],
+      "remaining_gap": "No consenting customer validates discovery value, willingness to pay, onboarding benefit or repeat demand.",
+      "next_change": "run one bounded software-selection pilot after consent",
+      "operator_or_external_input_required": true
+    },
+    {
+      "id": "MKT-09",
+      "source_contract": "marketplace-architecture-v1",
+      "severity": "high",
+      "status": "partially_mitigated",
+      "mitigation_paths": ["ops/package_reputation.py", "ops/package_search.py"],
+      "remaining_gap": "Reputation exposes counters and source-concentration clues, but identity-resistant receipts, fraud/collusion controls and independence proof remain absent.",
+      "next_change": "retain context and evidence basis; do not publish a universal score",
+      "operator_or_external_input_required": false
+    }
+  ],
+  "cross_cutting_controls": [
+    {
+      "id": "policy_decision_enforcement",
+      "status": "partial",
+      "implementation_paths": ["ops/approvals.py", "ops/autonomy.py", "ops/kernel.py", "ops/authorization.py", "scripts/approval_exec.py"],
+      "current_limit": "Approvals and kernel execution are enforcement points, but autonomy-policy evaluation is not yet wired as the sole default executor door."
+    },
+    {
+      "id": "end_to_end_decision_trace",
+      "status": "partial",
+      "implementation_paths": ["ops/decision_corpus.py", "scripts/outcome_loop.py", "ops/ledger_read.py", "ops/approvals.py"],
+      "current_limit": "Proposal/result/outcome and approval/receipt chains exist, but no universal correlation id spans cognition, approval, provider receipt and delayed outcome across stores."
+    },
+    {
+      "id": "tenant_security",
+      "status": "partial",
+      "implementation_paths": ["ops/tenant_access.py", "ops/tenant_surface.py", "ops/tenant_contacts.py", "ops/org_identity.py", "ops/role_policy.py"],
+      "current_limit": "Local tenant policy is expanding, but production IAM, RLS, managed sessions, recovery and independent isolation testing are absent."
+    },
+    {
+      "id": "privacy_data_governance",
+      "status": "partial",
+      "implementation_paths": ["ops/redact.py", "ops/inbound.py", "ops/contacts.py", "ops/evidence_guard.py", "ops/verify_out.py"],
+      "current_limit": "PII redaction, consent and alias boundaries exist, but there is no unified data-classification, retention and subject-rights registry across all stores."
+    },
+    {
+      "id": "resilience_recovery",
+      "status": "prototype",
+      "implementation_paths": ["scripts/recovery_drill.py", "ops/store_consistency.py"],
+      "current_limit": "A local encrypted backup/restore drill and consistency checks exist; production RPO/RTO, failover and disaster-recovery qualification remain absent."
+    },
+    {
+      "id": "evaluation_governance",
+      "status": "built",
+      "implementation_paths": ["eval/track.py", "scripts/canonical_verdict.py", "scripts/forgetting_regression.py", "scripts/contract_coverage.py"],
+      "current_limit": "Frozen artifacts, append-only evaluation and contract drift checks exist for research; real-world evidence remains sparse."
+    },
+    {
+      "id": "observability_operator_load",
+      "status": "partial",
+      "implementation_paths": ["scripts/program_status.py", "cockpit/app.py", "ops/review_queue.py", "ops/self_development.py", "scripts/weekly_report.py"],
+      "current_limit": "Local status, review queues and self-development telemetry exist, but production monitoring, alerting, SLOs and measured operator-time budgets are absent."
+    },
+    {
+      "id": "financial_controls",
+      "status": "prototype",
+      "implementation_paths": ["ops/financial_journal.py", "ops/economic_model.py", "ops/settlement.py"],
+      "current_limit": "Double-entry and settlement prototypes exist locally; live provider statements, payment/refund orchestration and independent accounting qualification are absent."
+    },
+    {
+      "id": "connector_supply_chain",
+      "status": "partial",
+      "implementation_paths": ["ops/connectors.py", "ops/connector_sdk.py", "ops/store_adapters.py", "ops/marketplace_bridge.py"],
+      "current_limit": "Connector declarations, SDK helpers and bridge proposals exist, but third-party execution isolation, signing, dependency scanning and sandbox qualification are absent."
+    },
+    {
+      "id": "model_risk_management",
+      "status": "partial",
+      "implementation_paths": ["eval/track.py", "scripts/forgetting_regression.py", "scripts/ranker_ordering_eval.py", "scripts/aean_eb.py"],
+      "current_limit": "Frozen evaluation and forgetting gates exist, but champion/challenger deployment, shadow rollout, production rollback and post-deployment monitoring are not built."
+    }
+  ],
+  "documentation_invariants": {
+    "qwen_retirement_date": "2026-11-26",
+    "retired_qwen_paths": [
+      "aean/qwen.py",
+      "eval/qwen_provider.py",
+      "scripts/qwen_snapshot.py"
+    ],
+    "readme_forbidden_strings": [
+      "aean/qwen.py",
+      "scripts/qwen_snapshot.py",
+      "qwen3_5_2b()",
+      "Two pretrained-HF backbone routes"
+    ],
+    "readme_required_strings": [
+      "One pretrained-HF backbone route",
+      "docs/87_AEAN_MODEL_V1_SPEC.md",
+      "docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md"
+    ],
+    "retirement_docs": [
+      "docs/87_AEAN_MODEL_V1_SPEC.md",
+      "docs/OPERATOR_INBOX.md",
+      "docs/24_CONTRACT_INDEX.md",
+      "docs/PLAN_STATUS.md",
+      "AGENTS.md"
+    ],
+    "required_index_contracts": [
+      "full-system-architecture-v1",
+      "order-projection-v1",
+      "observation-adapter-v1",
+      "hypothesis-bridge-v1",
+      "product-taxonomy-v1",
+      "lifecycle-projection-v1",
+      "self-coverage-v1",
+      "external-review-v1",
+      "store-adapters-v1",
+      "store-consistency-v1",
+      "autonomy-policy-v1",
+      "venture-viability-v1",
+      "decision-corpus-v1",
+      "x1-tiered-memory-v1",
+      "x3-async-runtime-v1",
+      "x2-looped-deliberation-v1",
+      "loop-ablation-v1"
+    ]
+  }
+}

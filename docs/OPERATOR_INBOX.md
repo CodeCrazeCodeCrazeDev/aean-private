@@ -71,7 +71,7 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 - [ ] **Colab eval cells** — CANCELLED: the whole `qwen_colab_*`
   runner family was removed with the Qwen program (operator
-  decision 2026-11-27). The external-eval path is parked until
+  decision 2026-11-26). The external-eval path is parked until
   AEAN model v1 exists (`docs/87_AEAN_MODEL_V1_SPEC.md`); the
   measured receipts stay frozen under `evaluation/` + `data/`.
 - [ ] **AEAN model v1 decisions** (~20 min): the spec
@@ -103,8 +103,8 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
   merged to master (`2a270f7`) 2026-11-19; sequencing now
   `docs/MEGAPLAN_V2.md`.
 - [x] **Disk cleanup dispositions** — 2026-11-19: **delete nothing**
-  (operator decision). Note: free space measured 0.22 GB; the
-  4.55 GB `data/qwen3_5_2b/model.safetensors` is the first reclaim
-  candidate if disk-full errors appear — locally unusable (RAM <
-  bf16 requirement), re-downloadable, sha256 recorded.
+  (operator decision). Superseded in part on 2026-11-26: the Qwen
+  program was retired and its ~4.3–4.5 GB local snapshot removed; free
+  space was subsequently measured at 14 GB. The keep-all disposition
+  otherwise stands.
 - [x] **`nul` file** — kept per the same disposition.
