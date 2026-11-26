@@ -150,8 +150,8 @@ decision event. `[NOT RUN]`
 
 Each experiment is capped at 2 CPU-hours, runs under paired-world
 protocol rules with a new protocol id, and reports with evidence labels.
-None runs before its entry condition. X1 and X3 have completed
-(KEEP-L2/KEEP-L4, results below); X2 and X4 remain `[NOT RUN]`.
+None runs before its entry condition. X1, X2 and X3 have completed
+(KEEP-L2/DELETE-L3/KEEP-L4, results below); X4 remains `[NOT RUN]`.
 
 | ID | Layer | Test | Keep the layer if | Entry condition |
 |---|---|---|---|---|
@@ -237,6 +237,30 @@ approval machinery, not yet brain_jobs/founder_tick integration. L4
 survives as a design layer — nothing shipped, no authority. Wall cost
 <1 s of the 2 CPU-hour cap.
 
+### X2 result — DELETE-L3 `[MEASURED]` (2026-11-26)
+
+`x2-looped-deliberation-v1` compared the two-pass shared-weight GRU
+(`make_ranker("gru2")`) against the one-pass `ranker_gru` on
+canonical-verdict-v1-mirrored paired worlds (same seeds, tables,
+horizon, sims, depth). Head-to-head paired survival deltas
+(two-pass − one-pass), Holm-adjusted across the four tables:
+
+| table | Δ survival | Holm p | verdict |
+|---|---|---|---|
+| in_distribution | −0.104 | 0.152 | ns |
+| shifted_tom | +0.115 | 0.152 | ns |
+| shifted_citizens | −0.115 | 0.152 | ns |
+| shifted_both | −0.083 | 0.171 | ns |
+
+No table clears the +0.15 survival bar with Holm p<0.05, and the
+two-pass arm is directionally worse on the citizen-shifted tables —
+**DELETE-L3**: the looped-deliberation layer is removed from the
+design. The second GRU pass buys no paired survival over the
+one-pass readout under identical weights and training data. Wall
+~100 min under external CPU contention (6009 s), inside the 2
+CPU-hour compute cap. Synthetic paired worlds — measures machinery,
+not real-world transfer; nothing shipped, no authority.
+
 ## 6. Relationship to existing documents
 
 - `docs/21_UNIVERSAL_AEAN_DESIGN.md` / `docs/22_ONE_SPINE_FOUR_FACES.md` —
@@ -255,11 +279,11 @@ survives as a design layer — nothing shipped, no authority. Wall cost
 
 ## 7. Honest status and explicit unknowns
 
-- L1, L3, L5 remain `[NOT RUN]`. L2/L4 have fixture- and
-  harness-level evidence only (X1, X3 above): the mechanisms work on
-  seeded ledgers and real approval machinery in memory, nothing is
-  implemented in the operator path, and this document itself adds
-  no capability.
+- L3 is deleted (X2 DELETE-L3 above); L1 and L5 remain `[NOT RUN]`.
+  L2/L4 have fixture- and harness-level evidence only (X1, X3 above):
+  the mechanisms work on seeded ledgers and real approval machinery
+  in memory, nothing is implemented in the operator path, and this
+  document itself adds no capability.
 - Whether any borrowed mechanism transfers to a CPU-only 8.47 GB box is
   unknown; the donors are 100–1000× beyond local compute `[EST]`.
 - The vendor claims in §2 are unverified here; several carry vendor
@@ -275,7 +299,9 @@ survives as a design layer — nothing shipped, no authority. Wall cost
 - No executable contract is declared in this document; nothing is added
   to `docs/24_CONTRACT_INDEX.md` until an X-experiment ships code.
 - Next gate: X1 KEEP-L2 (`x1-tiered-memory-v1`) and X3 KEEP-L4
-  (`x3-async-runtime-v1`) are complete; X2 looped deliberation is next
-  but still needs its GRU-ranker baseline reproduced (the X1-done clause
-  is satisfied). X4 stays blocked on S2+ real outcome orders. S1/S2
-  remain the critical path; any conflict resolves in their favor.
+  (`x3-async-runtime-v1`) are complete and X2 looped deliberation is
+  done DELETE-L3 (`x2-looped-deliberation-v1`) — the two-pass
+  shared-weight GRU does not beat the one-pass ranker, so L3 is
+  removed from the design. X4 stays blocked on S2+ real outcome
+  orders. S1/S2 remain the critical path; any conflict resolves in
+  their favor.
