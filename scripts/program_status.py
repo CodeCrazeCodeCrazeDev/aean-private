@@ -287,7 +287,8 @@ def build_status(ventures_dir: str = "data/ventures",
         corpus = {"available": False}
     try:
         from ops.self_development import scan as _self_dev
-        self_dev = _self_dev(ventures_dir, kernel_db=kernel_db)
+        self_dev = _self_dev(ventures_dir, kernel_db=kernel_db,
+                             marketplace_dir="data/marketplace")
     except Exception:  # read-only status must never crash on scan
         self_dev = {"available": False}
     return {

@@ -58,12 +58,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--kernel-db", default="data/kernel-beta.sqlite")
+    ap.add_argument("--marketplace", default="data/marketplace",
+                    help="catalog dir for the ecosystem-hygiene "
+                         "input (absent dir = skipped)")
     ap.add_argument("--render", action="store_true",
                     help="human-readable text instead of JSON")
     args = ap.parse_args(argv)
     doc = scan(args.ventures_dir,
                kernel_db=(args.kernel_db
-                          if os.path.exists(args.kernel_db) else None))
+                          if os.path.exists(args.kernel_db) else None),
+               marketplace_dir=args.marketplace)
     if args.render:
         print(render(doc))
     else:

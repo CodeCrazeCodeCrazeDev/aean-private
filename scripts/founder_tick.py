@@ -102,7 +102,9 @@ def main(argv=None) -> int:
     ctx["self_development"] = _self_dev(
         args.ventures_dir,
         kernel_db=(args.db if args.db and os.path.exists(args.db)
-                   else None))
+                   else None),
+        marketplace_dir=(args.marketplace
+                         if os.path.isdir(args.marketplace) else None))
 
     out = tick(ctx)
     out["marketplace_proposals"] = marketplace_cards(

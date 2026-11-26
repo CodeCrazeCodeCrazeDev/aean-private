@@ -102,6 +102,73 @@ def _pending_cap() -> int:
     return SelfImproveLoop.MAX_PENDING
 
 
+def _marketplace_queue(mdir) -> dict:
+    """review-queue-v1 items across whatever catalogs exist in the
+    marketplace dir — the economic-ecosystem hygiene signal for the
+    agenda. Loads only the stores present; absent dir/catalogs are
+    reported, never invented. Read-only."""
+    import os
+    out = {"dir": str(mdir), "present": os.path.isdir(str(mdir))}
+    if not out["present"]:
+        out["skipped"] = "no marketplace catalog"
+        return out
+    j = lambda n: os.path.join(str(mdir), n)  # noqa: E731
+    errors = []
+    claims = None
+    cpath = j("claims.json")
+    if os.path.exists(cpath):
+        try:
+            from .claim_graph import ClaimStore
+            claims = ClaimStore.load(cpath)
+        except Exception as e:  # noqa: BLE001 — report, don't crash
+            errors.append({"file": "claims.json",
+                           "error": str(e)[:160]})
+    pkgs = wos = quotes = disp = None
+    ppath = j("packages.json")
+    if os.path.exists(ppath):
+        try:
+            from .package_registry import PackageRegistry
+            pkgs = PackageRegistry.load(ppath, claims=claims)
+        except Exception as e:  # noqa: BLE001
+            errors.append({"file": "packages.json",
+                           "error": str(e)[:160]})
+    wpath = j("work_orders.json")
+    if os.path.exists(wpath):
+        try:
+            from .work_orders import WorkOrderRegistry
+            wos = WorkOrderRegistry.load(wpath, packages=pkgs)
+        except Exception as e:  # noqa: BLE001
+            errors.append({"file": "work_orders.json",
+                           "error": str(e)[:160]})
+    dpath = j("disputes.json")
+    if os.path.exists(dpath):
+        try:
+            from .disputes import DisputeRegistry
+            disp = DisputeRegistry.load(dpath, work_orders=wos)
+        except Exception as e:  # noqa: BLE001
+            errors.append({"file": "disputes.json",
+                           "error": str(e)[:160]})
+    qpath = j("quotes.json")
+    if os.path.exists(qpath):
+        try:
+            from .quotes import QuoteRegistry
+            quotes = QuoteRegistry.load(qpath, packages=pkgs,
+                                        work_orders=wos)
+        except Exception as e:  # noqa: BLE001
+            errors.append({"file": "quotes.json",
+                           "error": str(e)[:160]})
+    from .review_queue import review_queue
+    rq = review_queue(packages=pkgs, quotes=quotes,
+                      work_orders=wos, disputes=disp)
+    out.update({"total": rq["total"], "counts": rq["counts"],
+                "sources": rq["sources"],
+                "top": [{"queue": i["queue"], "id": i["id"]}
+                        for i in rq["items"][:5]]})
+    if errors:
+        out["errors"] = errors
+    return out
+
+
 def _capability_coverage() -> dict:
     from .entrepreneur_capabilities import capability_catalog
     catalog = capability_catalog()
@@ -169,7 +236,8 @@ def _kernel_venture_ids(con) -> dict:
 
 
 def _agenda(ventures: list[dict], corpus: dict,
-            improvement: dict, capabilities: dict) -> list[dict]:
+            improvement: dict, capabilities: dict,
+            marketplace: dict | None = None) -> list[dict]:
     """Mechanical priority: unjamming the improvement pipeline first,
     then the venture closest to self-funding, then the long-horizon
     corpus/capability gaps. Ordering is declared, not tuned."""
@@ -233,6 +301,27 @@ def _agenda(ventures: list[dict], corpus: dict,
                   "never counts",
             "authority": False})
 
+    mq = marketplace or {}
+    if mq.get("present") and mq.get("total"):
+        counts = mq.get("counts") or {}
+        urgent = any(counts.get(q) for q in
+                     ("dispute_open", "wo_disputed",
+                      "reopen_requested"))
+        items.append({
+            "id": "marketplace-review-queue",
+            "kind": "marketplace_health",
+            "priority": "p1" if urgent else "p2",
+            "summary": (f"marketplace review queue: {mq['total']} "
+                        "item(s) awaiting operator review"),
+            "evidence": {"total": mq["total"], "counts": counts,
+                         "top": mq.get("top", []),
+                         "sources": mq.get("sources")},
+            "what_would_change_it":
+                "operator reviews the queued catalog items "
+                "(review-queue-v1) — the queue authorizes nothing "
+                "by itself",
+            "authority": False})
+
     g = corpus.get("gate", {})
     items.append({
         "id": "corpus-gate",
@@ -284,7 +373,8 @@ def _agenda(ventures: list[dict], corpus: dict,
     return sorted(items, key=lambda i: order[i["priority"]])
 
 
-def scan(ventures_dir, kernel_db=None) -> dict:
+def scan(ventures_dir, kernel_db=None,
+         marketplace_dir=None) -> dict:
     """Compose the self-development report. Read-only."""
     root = Path(ventures_dir)
     con, owned = _ro_connection(kernel_db)
@@ -294,7 +384,12 @@ def scan(ventures_dir, kernel_db=None) -> dict:
         ventures = _venture_rows(root, con, vids)
         improvement = _improvement_state(con)
         capabilities = _capability_coverage()
-        agenda = _agenda(ventures, corpus, improvement, capabilities)
+        marketplace = (_marketplace_queue(marketplace_dir)
+                       if marketplace_dir is not None
+                       else {"present": False,
+                             "skipped": "not requested"})
+        agenda = _agenda(ventures, corpus, improvement,
+                         capabilities, marketplace)
     finally:
         if owned and con is not None:
             con.close()
@@ -306,6 +401,7 @@ def scan(ventures_dir, kernel_db=None) -> dict:
         "corpus": corpus,
         "improvement": improvement,
         "capabilities": capabilities,
+        "marketplace": marketplace,
         "agenda": agenda,
         "mutates": False,
         "authorizes": False,

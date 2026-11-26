@@ -299,13 +299,16 @@ def stage_candidate(candidate_kind: str | None, smoke: bool) -> dict:
                     "promotion remains a recommendation, never applied"}
 
 
-def stage_self_development(ventures_dir: str, kernel_db: str) -> dict:
+def stage_self_development(ventures_dir: str, kernel_db: str,
+                           marketplace_dir: str | None = None) -> dict:
     """self-development-v1: the machine's own read-only agenda —
     venture viability ladder, decision-corpus gate progress,
-    self-improvement debt and capability coverage composed into
-    ranked p0/p1/p2 work items. Recommends only; mutates nothing."""
+    self-improvement debt, capability coverage and marketplace
+    review-queue hygiene composed into ranked p0/p1/p2 work items.
+    Recommends only; mutates nothing."""
     from ops.self_development import scan
-    return scan(ventures_dir, kernel_db=kernel_db)
+    return scan(ventures_dir, kernel_db=kernel_db,
+                marketplace_dir=marketplace_dir)
 
 
 def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
@@ -355,7 +358,8 @@ def run(args) -> dict:
             "candidate": stage_candidate(args.candidate, args.smoke),
             "self_development": stage_self_development(
                 getattr(args, "ventures_dir", "data/ventures"),
-                args.db),
+                args.db,
+                getattr(args, "marketplace", "data/marketplace")),
             "prune": stage_prune(MemorySystem(op, vid)),
         },
         "external_actions": 0,

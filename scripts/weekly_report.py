@@ -82,7 +82,11 @@ def build(args) -> dict:
     ctx["self_development"] = _self_dev(
         args.ventures_dir,
         kernel_db=(args.db if args.db and os.path.exists(args.db)
-                   else None))
+                   else None),
+        marketplace_dir=(getattr(args, "marketplace", None)
+                         if getattr(args, "marketplace", None)
+                         and os.path.isdir(args.marketplace)
+                         else None))
     recs = tick(ctx)
     from scripts.sleep_cycle import stage_marketplace
     mkt = stage_marketplace(getattr(args, "marketplace",

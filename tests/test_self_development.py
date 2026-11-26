@@ -206,3 +206,17 @@ def test_founder_tick_self_development_p0_escalates(tmp_path):
     cards = founder_tick.tick(ctx)["cards"]
     card = [c for c in cards if c["kind"] == "self_development"]
     assert card and card[0]["priority"] == 1
+
+
+def test_marketplace_input_skipped_and_empty(tmp_path):
+    out = scan(tmp_path / "v", marketplace_dir=tmp_path / "no-mkt")
+    assert out["marketplace"]["present"] is False
+    assert not any(i["kind"] == "marketplace_health"
+                   for i in out["agenda"])
+    mdir = tmp_path / "mkt"
+    mdir.mkdir()
+    out2 = scan(tmp_path / "v", marketplace_dir=mdir)
+    assert out2["marketplace"]["present"] is True
+    assert out2["marketplace"]["total"] == 0
+    assert not any(i["kind"] == "marketplace_health"
+                   for i in out2["agenda"])
