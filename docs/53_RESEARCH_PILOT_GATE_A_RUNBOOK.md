@@ -97,6 +97,17 @@ python -m scripts.gate_a_operator_intake check --input <private-intake.json>
 python -m scripts.gate_a_operator_intake assemble --input <private-intake.json> --out-dir <private-review-folder>
 ```
 
+After `assemble` succeeds, create the two reviewer packets with:
+
+```powershell
+python -m scripts.gate_a_review_packets assemble --input <private-review-folder> --out-dir data/private/gate-a-review-packets/<date>
+python -m scripts.gate_a_review_packets verify --out-dir data/private/gate-a-review-packets/<date>
+```
+
+The packets are private review candidates. The operator sends them; the agent
+does not contact reviewers, record consent, create readiness records or grant
+any authority.
+
 Keep the completed intake and assembled packet in an access-controlled private
 location because they contain real operator routes and processing facts.
 
