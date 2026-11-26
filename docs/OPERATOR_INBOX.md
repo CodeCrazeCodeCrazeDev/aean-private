@@ -66,6 +66,16 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 ## Done
 
+- [x] **Self-development agenda live** — `self-development-v1`
+  composes venture viability (+stage history), decision corpus,
+  improvement debt, capability coverage, marketplace queue and
+  self-funding into a ranked p0/p1/p2 "what should the machine build
+  next" list. Visible on `/program` (cockpit), `scripts/
+  self_development.py --render`, founder_tick cards, weekly_report
+  section, and every sleep_cycle run. Read-only; acting on items
+  still needs your approvals. `agenda_trend` (`--trend`) will show
+  whether recommendations persist once sleep reports accumulate.
+
 - [x] **Private backup repo** — `origin` =
   github.com/CodeCrazeCodeCrazeDev/aean-private; master + tags
   pushed 2026-11-12. (WP-0.3)
