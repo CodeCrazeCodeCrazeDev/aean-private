@@ -1,0 +1,202 @@
+# Ecosystem architect v1 — layered architecture design (parallel track, no authority)
+
+Date: 2026-11-26. Status: **design-only** `[NOT RUN]` — no implementation,
+no new component, no authority change. Placement: parallel no-authority
+track under `docs/MEGAPLAN_V2.md` §8; it does **not** displace Stage S1,
+which stays the critical path. Operator-approved in session 2026-11-26.
+
+Evidence labels per `.devin/rules/ai-entrepreneur-direction.md`:
+`[MEASURED]` run in this workspace · `[REPO]` verified by reading code ·
+`[USER]` operator-reported · `[EST]` unmeasured estimate · `[NOT RUN]`
+proposed · `[external]` vendor/publisher claim, not verified here.
+
+## Outcome
+
+A target architecture for AEAN as an autonomous AI economic ecosystem
+architect, derived from mechanisms in six reference systems
+(Kimi K3.1, DeepSeek V4 Flash, GLM-5.4, Inkling, Fable 5.2, Astra) and
+bounded by what this repository has measured. Every borrowed mechanism is
+placed at system level — memory, deliberation, runtime, ecosystem
+structure — not as model scale. Each proposed layer carries a predeclared
+experiment that can delete it. Nothing in this document grants execution
+authority or revises the operating policy.
+
+## 1. What constrains the design `[MEASURED]`/`[REPO]`
+
+- Canonical verdict v1 is NO-ADVANCE: rules + VoI probe stay the operating
+  policy; the neural transition loses to persistence on 1-step forecasting
+  (miss 0.30–0.49 vs 0.08–0.14) and no learned component beats rules by
+  the +0.15 survival bar. Learned computation is currently justified for
+  exactly one measured sub-problem — ranking actions against adaptive
+  competitors. (`docs/PLAN_STATUS.md`, `data/canonical_verdict.json`)
+- Stage S1 is blocked on operator inputs (Netlify site ID, warm contacts,
+  cockpit approvals), not on any missing architecture. `[REPO]`
+- The deployment box has no CUDA and 8.47 GB RAM; experiments are capped
+  at 2 CPU-hours each by the Phase-2 protocol. `[MEASURED]`
+- The operator retired the Qwen program on 2026-11-26/27 and
+  `docs/87_AEAN_MODEL_V1_SPEC.md` proposes the own-backbone decision
+  surface. This document is the system-level complement: doc 87 covers
+  the decision-token substrate; this document covers the layers around
+  it. Neither is built. `[REPO]`
+- AEAN already has ~90 design documents. The scarce resource is real
+  dated outcomes, not framings. This design therefore exists mainly to
+  (a) place borrowed mechanisms where the measured evidence says they
+  could matter, and (b) predeclare the experiments that can delete them,
+  so future work does not re-derive or overclaim them.
+
+## 2. Inspiration → mechanism → AEAN translation
+
+All mechanism descriptions are `[external]` vendor/publisher claims
+unless marked `[REPO]`; none is evidence the mechanism transfers.
+
+| Source | Mechanism (as published) | AEAN translation |
+|---|---|---|
+| DeepSeek V4 Flash | Hybrid attention: sliding window ∪ compressed-sparse entries gathered by a learned index, plus heavily compressed layers; frozen hash routing in the earliest layers | Three-tier memory over the ledger: recent window / index-retrieved raw evidence / always-loaded digest; deterministic routing before any learned router |
+| GLM-5.4 | A shared block of decoder layers is executed twice (loop transformer); published failure mode is overlong reasoning loops | Deliberation block re-run over its own first-pass evidence, hard-capped at two passes with VoI halting — the loop is a deliberation cycle, not layer weights |
+| Inkling | Text/image/audio projected into one shared hidden space; mostly local attention layers with periodic global ones | One typed observation space (`observation-v1`) for every source; per-venture local loops with a periodic cross-venture ecosystem pass |
+| Astra (GPT-6 Astra) | Async tool calls (issue and continue), mid-turn steering, root agent with parallel subagents, effort levels | Event-driven runtime: approvals are async calls; operator steering events; bounded no-authority sub-workers; effort scaled to decision stakes |
+| Kimi K3.1 | KDA/Gated-MLA hybrid attention, latent MoE — already the local `kimi_k3_compact` backbone; external endpoint exists behind `ops/brain.py` opt-in `[REPO]` | Stays an optional drafting/reasoning brain behind brain backends; no authority, budget-capped |
+| Fable 5.2 | Internals are not public | Only working habits, already repo rules: verify before claiming, evidence labels, calibrated abstention, bounded parallel work |
+
+What is deliberately **not** borrowed: parameter scale, million-token
+contexts, multimodal towers, marathon reasoning. On this hardware and at
+this evidence stage they would cost everything and measure nothing
+`[EST]`.
+
+## 3. The architecture: one spine, five layers
+
+```text
+L5  Ecosystem architect   venture graph, mechanism proposals, portfolio view
+L4  Async runtime         root planner + bounded sub-workers, steering events
+L3  Looped deliberation   hypotheses -> forecast -> challenge, 2 passes max
+L2  Tiered memory         recent window | indexed raw evidence | pinned digest
+L1  Observation space     every source -> observation-v1, provenance + known_at
+L0  Spine (unchanged)     kernel, hash-chained ledger, approvals, receipts
+```
+
+**L0 — Spine (unchanged).** The append-only hash-chained evidence ledger
+is the only source of truth; cognition proposes, the kernel disposes
+(`docs/22_ONE_SPINE_FOUR_FACES.md`). No layer above can grant authority,
+spend, send, deploy or mutate external state. Field-level provenance
+(`observed`/`reported_by_source`/`inferred`/`simulated`/`counterfactual`/
+`proxy`/`missing`) with `known_at` is preserved end-to-end. `[REPO]`
+
+**L1 — Observation space.** Closes the existing "universal adapter
+required" gap named in `docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md`:
+email replies, web snapshots, interview notes, metrics, provider receipts
+all land as one typed observation record carrying source, retrieval time,
+quality flags and provenance. This is the Inkling lesson applied at the
+type level: one shared input space instead of per-source improvisation.
+Build only when S2 produces real records to adapt `[NOT RUN]`.
+
+**L2 — Tiered memory.** Three tiers over the ledger, mirroring the
+V4-Flash attention zoo at system level:
+
+1. *window* — the venture's most recent events, always in context;
+2. *indexed raw evidence* — top-k retrieval through the existing
+   `aean/retrieval.py` corpus machinery, never summarized away;
+3. *digest* — a compact per-venture state summary that is always loaded.
+
+Digests are derived views that carry hashes of the exact events they
+compress; a digest whose sources fail verification is invalid, never a
+fact. Routing to tiers is deterministic (recency, explicit pinning,
+index score) before any learned router is considered — the hash-routing
+lesson. `[NOT RUN]`
+
+**L3 — Looped deliberation.** One deliberation block —
+hypothesize → forecast against baselines → adversarial challenge —
+run at most twice: the second pass sees only what the first pass
+selected plus the adversary's challenges. Halting is VoI-based with the
+hard cap, because GLM-5.4's published failure mode (marathon loops) is
+exactly what an uncapped loop imports. Effort scales with decision
+stakes and validated fidelity, per the owner brief. Where a learned
+ranker participates, it is the doc-87 decision surface or the measured
+GRU head-module — and only within the slots evidence has earned.
+`[NOT RUN]`
+
+**L4 — Async runtime.** The Astra lesson, mapped onto machinery that
+already exists: an approval request is an async tool call — it returns
+an id and the loop continues on independent branches instead of blocking
+(`ops/approvals.py` is already exactly this shape). Operator corrections
+arrive as steering events recorded in the ledger. Sub-workers (research,
+adversary, verifier, forecaster) run bounded CPU budgets, return drafts
+only, and hold no authority. This layer is mostly a discipline
+formalization over `ops/founder_tick.py`, `ops/brain_jobs.py` and the
+approvals queue rather than new machinery. `[NOT RUN]`
+
+**L5 — Ecosystem architect.** The genuinely new role, and the reason
+for the document title. Above the per-venture loops sits a portfolio
+layer that observes the venture graph and proposes changes to the rules
+of the ecosystem itself: marketplace pricing, reputation parameters,
+vendor eligibility thresholds, settlement terms, experiment allocation
+across ventures. Every mechanism proposal is tested in the synthetic
+economy first and labelled `simulated`; it can only be confirmed by real
+work orders through the existing outcome-order/claim-graph gates, and it
+never self-applies — adoption is an operator decision recorded as a
+decision event. `[NOT RUN]`
+
+## 4. Invariants this design does not touch
+
+- Frozen constants, frozen eval casesets, frozen seeds, append-only
+  venture history: unchanged (megaplan guardrails).
+- Autonomy stays per action class (L0–L3), raised only on forward-tested
+  evidence and demoted automatically on regression.
+- External actions stay operator-approved per action; the agent prepares,
+  never sends. PII stays under `data/private/`.
+- The operating policy stays rules + VoI until a candidate beats it under
+  the predeclared promotion bar. This document is not a candidacy.
+
+## 5. Predeclared experiments — each can delete its layer
+
+Each experiment is capped at 2 CPU-hours, runs under paired-world
+protocol rules with a new protocol id, and reports with evidence labels.
+None runs before its entry condition. `[NOT RUN]`
+
+| ID | Layer | Test | Keep the layer if | Entry condition |
+|---|---|---|---|---|
+| X1 | L2 tiered memory | tiered retrieval vs current `aean/retrieval.py` on the frozen multi-document eval | supported-citation accuracy strictly up AND mean context tokens down | — (no-authority, eval-only) |
+| X2 | L3 looped deliberation | two-pass shared-weight GRU ranker vs one-pass, canonical-verdict-style paired worlds, new protocol id | ≥ +0.15 paired survival on at least one table, no table significantly worse, Holm-corrected | X1 done or waived; GRU ranker baseline reproduced |
+| X3 | L4 async runtime | workflow eval with approvals pending async: replay-identical event streams, zero orphan receipts | identical replay + no orphan receipts + no deadlock under operator-absent soak | — (no-authority, eval-only) |
+| X4 | L5 mechanism proposals | mechanism-proposal quality in the synthetic economy vs hand-set rules | advisory-only quality signal; **no promotion is possible without real work orders** | S2+ real outcome orders exist |
+
+Deletion rule: a layer whose experiment fails is removed from the design
+(this document is then amended with the negative result, not silently
+rewritten — negative results are evidence).
+
+## 6. Relationship to existing documents
+
+- `docs/21_UNIVERSAL_AEAN_DESIGN.md` / `docs/22_ONE_SPINE_FOUR_FACES.md` —
+  the object model and as-built map; this design is a layer refinement
+  over the same spine, not a replacement.
+- `docs/38_COGNITIVE_ARCHITECTURE_AS_BUILT_V1.md` — the nine cognitive
+  components; L1–L4 are integration mechanisms for those components,
+  not new components.
+- `docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md` — the venture
+  lifecycle and decision core; L5 sits above its per-venture loop.
+- `docs/87_AEAN_MODEL_V1_SPEC.md` — the own-backbone decision surface;
+  it is the learned substrate that may plug into L3 where evidence
+  admits it.
+- `docs/61_AUTONOMOUS_ECONOMIC_INTELLIGENCE_V1.md` — autonomy envelope;
+  unchanged.
+
+## 7. Honest status and explicit unknowns
+
+- Everything above layer L0 is `[NOT RUN]`. No line of this design is
+  implemented, and this document itself adds no capability.
+- Whether any borrowed mechanism transfers to a CPU-only 8.47 GB box is
+  unknown; the donors are 100–1000× beyond local compute `[EST]`.
+- The vendor claims in §2 are unverified here; several carry vendor
+  caveats (e.g. GLM-5.4's loop pathology, Astra's unpublished internals).
+- L5 has no evidence base at all until real outcome orders exist; it is
+  the most speculative layer and the easiest to delete.
+- The design does not address the actual program bottleneck: S1 operator
+  inputs. It exists so that parallel no-authority work is spent on
+  predeclared, deletable hypotheses instead of ad-hoc components.
+
+## 8. Verification and next gate
+
+- No executable contract is declared in this document; nothing is added
+  to `docs/24_CONTRACT_INDEX.md` until an X-experiment ships code.
+- Next gate: X1 may open as a parallel no-authority track experiment
+  while S1 waits on the operator, subject to an explicit operator go.
+  S1/S2 remain the critical path; any conflict resolves in their favor.
