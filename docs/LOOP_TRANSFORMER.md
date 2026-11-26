@@ -389,3 +389,57 @@ through the auxiliary distillation path.
   is the sparse-attention contribution, which only becomes non-vacuous at long
   context. Honest boundary: **nothing in this repo tests DSA selection where it
   actually matters — that regime starts at long context, outside this box.**
+
+## Donor-borrow catalog (2026-11-26) — status per item
+
+Borrow candidates surveyed across Kimi K3, DeepSeek V4, GLM-5.3/5.4, Inkling
+(Thinking Machines), and Anthropic-methodology `[external]`. Rule: every adopted
+borrow answers a measured problem in this repo and earns a predeclared tiny-scale
+experiment before any adoption claim.
+
+Tier 1 — implemented, config-gated (default off), tested in `substrate-upgrade-v1`:
+
+1. **Embedding RMSNorm** (Inkling) — RMSNorm right after the embedding lookup.
+   Bounds the measured init-calibration defect by construction; mechanism test
+   pins post-norm RMS ~1 under 500x embedding explosion. `embed_norm` flag.
+2. **Quantile balancing** (Kimi K3) — router bias correction derived from the
+   margin-distribution quantile, targeting equal expected load; replaces the
+   heuristic share-error feedback knob. `router_mode='quantile'`. Documented
+   interpretation: exact per-batch under frozen competitors, expected-load
+   approximation otherwise (same caveat K3 notes); the 0.1 step is estimator
+   smoothing for tiny batches, not a balancing hyperparameter.
+3. **MTP auxiliary head** (GLM-5.3) — token t+2 prediction from final hidden;
+   training-signal density is the point at our step-starved scale. `mtp` flag,
+   weight 0.1 frozen in the experiment. No speculative-decode machinery.
+
+Tier 2 — designed, implementation pending substrate-upgrade-v1 harvest
+(editing loop_transformer.py mid-run would change RNG draw order and corrupt
+bitwise pairing for any resume):
+
+4. **Attention Residuals for the loop** (Kimi K3) — learned pseudo-query scores
+   normalized depth-sources, softmax mix. Loop adaptation: pass-2 blocks read
+   pass-1 per-block hidden outputs — the read path complementing the two-bank
+   KV design. Mechanism per K3: score = w^T RMSNorm(v), softmax over sources.
+5. **Compress-then-sparsify** (DeepSeek V4 CSA/HCA) — compress every m tokens'
+   KV into one entry, then index the compressed pool. The missing piece for
+   economically survivable 1M context; bank A is where compressed pass-1
+   latents would live. DEFERRED to the long-context testbed — vacuous at T=48.
+6. **Short causal convs** (Inkling) — kernel-4 depthwise convs after K/V
+   projections and on branch outputs. Borrow-with-suspicion: Inkling itself
+   published no isolating ablation `[external]`.
+
+Tier 3 — methodology, already in the walls:
+
+7. GLM-5.3 post-training philosophy: executable, verifiable, real-work
+   environments — the playbook for any future post-training stage.
+8. Anthropic-style systematic interpretability: the beta-gate/indexer probes
+   are the primitive form; the loop's named gates/discrete selections make it
+   an unusually good interpretability subject.
+9. Agent-scaffolding discipline: predeclared protocols, evidence labels, cheap
+   probes before expensive runs — the architecture program stays an evidence
+   workflow, not a parameter-count race.
+
+Explicitly NOT borrowed: KDA/linear-attention hybrid (forks the whole
+experiment chain), Inkling's learned position bias (trades extrapolation
+failure for positional invisibility beyond extent 1024), FP4 numerics /
+async-RL infrastructure (hardware-dependent).
