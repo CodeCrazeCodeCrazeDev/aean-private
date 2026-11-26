@@ -360,3 +360,32 @@ reading), position-controlled to remove the context-length confound:
   "harder tokens raise β1" from the list of things this repo can assert — the honest
   local statement is: **per-token adaptation exists and is strong, direction inverted
   vs the diagram at tiny scale** `[MEASURED]`.
+
+## indexer-quality-v1 result — selection partially learned; task near-vacuous at tiny scale `[MEASURED]`
+
+Validity probe (artifact `data/indexer_quality.json`) on the v2 checkpoints measuring
+whether trained indexers select attention-relevant positions better than random —
+the load-bearing question under all loop evidence, since the indexer trains only
+through the auxiliary distillation path.
+
+- **Raw coverage**: trained/random ratio mean 1.02, min 0.94 — but this headline is
+  misleading because **random selection already captures ~69% of attention mass** at
+  T=47 with the tiny config's large topk fraction, and even oracle top-k selection
+  reaches only 72–84%. Maximum achievable headroom is 0.01–0.23 of mass: the
+  selection task is near-vacuous at tiny scale BY CONSTRUCTION. (At the design
+  target's 1M context with top-2048, selection is everything — this vacuity is a
+  tiny-scale artifact, not a property of the architecture.)
+- **Headroom-normalized selectivity** (trained−random)/(oracle−random):
+  **prelude0 — the first indexer — is uniformly and strongly selective across all
+  seeds: 0.83 / 0.78 / 0.61**. The distillation training path works; the indexer
+  genuinely learned content-based selection on raw-embedding inputs. Deeper indexers
+  are inconsistent across seeds (mixed signs) — in a barely-trained tiny model their
+  hidden-state inputs carry little stable structure to select on, within headroom
+  that is tiny anyway.
+- **Re-read of v1/v2 verdicts**: unaffected in both directions — the loop/gate
+  mechanisms under test do not depend on indexer selectivity, and sparse selection
+  could not have mattered much at this scale regardless (vacuous headroom). The
+  verdicts stand as measurements of the loop mechanism; what they cannot speak to
+  is the sparse-attention contribution, which only becomes non-vacuous at long
+  context. Honest boundary: **nothing in this repo tests DSA selection where it
+  actually matters — that regime starts at long context, outside this box.**
