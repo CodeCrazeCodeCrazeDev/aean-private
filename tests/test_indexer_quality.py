@@ -49,7 +49,8 @@ def test_coverage_random_positions_near_random_baseline():
 
 def test_summarize_ratio_logic():
     blk = {'trained': 0.6, 'random': 0.2, 'oracle': 0.8,
-           'trained_over_random': 3.0, 'trained_over_oracle': 0.75}
+           'trained_over_random': 3.0, 'trained_over_oracle': 0.75,
+           'headroom_normalized': 0.67}
     per_seed = {11: {'b0': dict(blk)}, 23: {'b0': dict(blk)}, 37: {'b0': dict(blk)}}
     out = iq.summarize(per_seed)
     assert out['selective_everywhere'] is True
