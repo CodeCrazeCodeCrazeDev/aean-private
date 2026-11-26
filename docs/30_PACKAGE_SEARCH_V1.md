@@ -70,11 +70,16 @@ components only (weights renormalize when a component is absent):
 ```text
 0.50 × context_match               (fraction of query terms found)
 0.30 × metric_match                (normalized metric equality, 0/1)
-0.20 × verified_outcome_evidence   (min(1, n_verified_observed / 3))
+0.20 × verified_outcome_evidence   (0 until n_verified_observed >= 3,
+                                     then min(1, n/3))
 ```
 
 `outcome_counts` is optional and must be complete when supplied —
-absent data reports `"unmeasured"`, which is not zero outcomes.
+absent data reports `"unmeasured"`, which is not zero outcomes. When
+counts are supplied, candidates also report `verified_outcome_volume`:
+`none`, `low_volume` (< 3 verified outcomes), `sufficient` (>= 3) or
+`unmeasured`. Fewer than three verified outcomes cannot raise the
+outcome component, so a single receipt cannot be misread as trend.
 Exact top-score ties set `top_tie: true` on every tied candidate;
 ordering is otherwise deterministic (`-score, package_id, version`).
 

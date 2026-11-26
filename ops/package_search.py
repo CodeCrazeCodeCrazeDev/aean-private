@@ -21,7 +21,8 @@ _CONTEXT_WEIGHT = 0.5
 _METRIC_WEIGHT = 0.3
 _OUTCOME_WEIGHT = 0.2
 # verified_observed outcomes needed for the outcome component to
-# saturate at 1.0 — a declared constant, not a learned scale.
+# saturate at 1.0 and to count at all — a declared constant, not a
+# learned scale; below it the component is low_volume and scores 0.
 _VERIFIED_OUTCOME_SATURATION = 3
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
@@ -235,11 +236,17 @@ def search(packages, query: Mapping[str, Any], *,
 
         if counts_provided:
             n = int(outcome_counts.get(pid, 0))
-            outcome_ev = min(1.0, n / _VERIFIED_OUTCOME_SATURATION)
             outcomes_field: Any = n
+            if n >= _VERIFIED_OUTCOME_SATURATION:
+                outcome_ev = min(1.0, n / _VERIFIED_OUTCOME_SATURATION)
+                outcome_volume = "sufficient"
+            else:
+                outcome_ev = 0.0
+                outcome_volume = "low_volume" if n else "none"
         else:
             outcome_ev = None
             outcomes_field = "unmeasured"
+            outcome_volume = "unmeasured"
 
         components = {"context_match": context,
                       "metric_match": metric_match,
@@ -259,6 +266,7 @@ def search(packages, query: Mapping[str, Any], *,
             "permission_status": perm_status,
             "evidence_freshness": freshness,
             "verified_observed_outcomes": outcomes_field,
+            "verified_outcome_volume": outcome_volume,
             "score": _score(components),
             "components": components,
             "exclusion_reasons": [],

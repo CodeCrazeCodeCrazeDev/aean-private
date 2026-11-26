@@ -263,3 +263,9 @@ external actions, no provider calls, nothing sent or spent.
 | Item | Status | Notes |
 |---|---|---|
 | WP-S2.3 prep `commercial-readiness-v1` read-only `check` (`ops/commercial_readiness.py` + `scripts/commercial_readiness.py` + `tests/test_commercial_readiness.py` + runbook/contract-index rows) | **done — draft control records can be validated without writing** | `record_control` validation was split into `_validate_control_record`/`_control_state` so `check_control` runs the same schema, control-specific evidence-kind, report/source/verifier binding, idempotency-replay and active-control/correction checks but stops before insert/event. CLI `check` returns `ready_to_record`/`would_replay` with authority/payment/legal/pilot flags false. Ordering preserved: idempotent replay is checked before active-control conflict. **[MEASURED]** `test_commercial_readiness.py` 15 passed in 1.00s; `test_business_decisions.py` 37 passed in 59.09s. Real control records remain `[NOT RUN]` until signed Gate-A reviews and committed verifier-linked reports exist |
+
+## Adversarial hardening (2026-11-26, branch `devin/megaplan-v2`)
+
+| Item | Status | Notes |
+|---|---|---|
+| AR-019 partial `package-search-v1` minimum outcome volume (`ops/package_search.py` + `docs/30_PACKAGE_SEARCH_V1.md` + `tests/test_package_search.py`) | **done — low-volume outcome evidence cannot raise ranking** | `verified_outcome_evidence` now scores 0 until `n_verified_observed >= 3` (the declared saturation minimum) and reports `verified_outcome_volume` as `none`/`low_volume`/`sufficient`/`unmeasured`; raw counts are still shown. This mitigates low-volume misread only — identity-resistant receipts, source-dependence controls and fraud/collusion tests remain open, so AR-019 stays open. **[MEASURED]** `test_package_search.py` + `test_package_reputation.py` 15 passed in 3.19s |
