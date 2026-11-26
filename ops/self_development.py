@@ -409,3 +409,59 @@ def scan(ventures_dir, kernel_db=None,
         "basis": "recorded receipts and declared catalogs only — "
                  "simulated/demo records excluded",
     }
+
+
+def _agenda_of(doc: dict) -> list[dict]:
+    """Accept a bare scan or a sleep-cycle report embedding one."""
+    if isinstance(doc, dict) and doc.get("agenda"):
+        return doc["agenda"]
+    stages = (doc or {}).get("stages") or {}
+    sd = stages.get("self_development") or {}
+    return sd.get("agenda") or []
+
+
+def agenda_trend(docs: list) -> dict:
+    """Track agenda items across scan/report snapshots — did the
+    machine's recommended work persist, appear, or stop being
+    emitted? An item absent from the latest snapshot is
+    ``no_longer_emitted``, NOT 'resolved': absence can mean the gap
+    closed OR the inputs changed; only recorded receipts decide.
+    Read-only; empty input is reported, never invented."""
+    seen: dict[str, dict] = {}
+    order: list[str] = []
+    for idx, doc in enumerate(docs):
+        for item in _agenda_of(doc):
+            iid = item.get("id")
+            if not iid:
+                continue
+            rec = seen.setdefault(iid, {
+                "id": iid, "kind": item.get("kind"),
+                "first_seen": idx, "last_seen": idx,
+                "sightings": 0,
+                "priority": item.get("priority"),
+                "summary": item.get("summary")})
+            rec["last_seen"] = idx
+            rec["sightings"] += 1
+            rec["priority"] = item.get("priority",
+                                       rec["priority"])
+            if iid not in order:
+                order.append(iid)
+    last = len(docs) - 1
+    items = []
+    for iid in order:
+        rec = seen[iid]
+        rec["status"] = ("still_emitted" if rec["last_seen"] == last
+                         else "no_longer_emitted")
+        rec["new_in_latest"] = rec["first_seen"] == last
+        items.append(rec)
+    return {"protocol_id": PROTOCOL + ":trend",
+            "snapshots": len(docs),
+            "items": items,
+            "new_in_latest": [i["id"] for i in items
+                              if i["new_in_latest"]],
+            "no_longer_emitted": [i["id"] for i in items
+                                  if i["status"] ==
+                                  "no_longer_emitted"],
+            "mutates": False,
+            "basis": "emission tracking only — 'no_longer_emitted' "
+                     "is not proof the underlying gap closed"}

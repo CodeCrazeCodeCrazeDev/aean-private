@@ -6,7 +6,7 @@ from aean.memory import VentureWorkspace
 from ops import founder_tick
 from ops.kernel import Operator
 from ops.ledger_read import load
-from ops.self_development import scan, PROTOCOL
+from ops.self_development import agenda_trend, scan, PROTOCOL
 from ops.self_improve import SelfImproveLoop
 
 TODAY = datetime.date.today().isoformat()
@@ -220,3 +220,34 @@ def test_marketplace_input_skipped_and_empty(tmp_path):
     assert out2["marketplace"]["total"] == 0
     assert not any(i["kind"] == "marketplace_health"
                    for i in out2["agenda"])
+
+
+def test_agenda_trend_tracks_emissions():
+    s1 = {"agenda": [{"id": "a", "kind": "k", "priority": "p1",
+                      "summary": "one"},
+                     {"id": "b", "kind": "k", "priority": "p2",
+                      "summary": "two"}]}
+    s2 = {"agenda": [{"id": "a", "kind": "k", "priority": "p1",
+                      "summary": "one"},
+                     {"id": "c", "kind": "k", "priority": "p2",
+                      "summary": "three"}]}
+    s3 = {"stages": {"self_development": {"agenda": [
+        {"id": "a", "kind": "k", "priority": "p1", "summary": "one"},
+        {"id": "c", "kind": "k", "priority": "p2",
+         "summary": "three"},
+        {"id": "d", "kind": "k", "priority": "p1",
+         "summary": "four"}]}}}
+    out = agenda_trend([s1, s2, s3])
+    by_id = {i["id"]: i for i in out["items"]}
+    assert by_id["a"]["status"] == "still_emitted"
+    assert by_id["b"]["status"] == "no_longer_emitted"
+    assert by_id["c"]["status"] == "still_emitted"
+    assert by_id["c"]["new_in_latest"] is False
+    assert by_id["d"]["new_in_latest"] is True
+    assert out["snapshots"] == 3
+    assert out["mutates"] is False
+
+
+def test_agenda_trend_empty_is_honest():
+    out = agenda_trend([])
+    assert out["items"] == [] and out["snapshots"] == 0

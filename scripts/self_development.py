@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from ops.self_development import scan  # noqa: E402
+from ops.self_development import agenda_trend, scan  # noqa: E402
 
 
 def render(doc: dict) -> str:
@@ -63,7 +63,31 @@ def main(argv=None) -> int:
                          "input (absent dir = skipped)")
     ap.add_argument("--render", action="store_true",
                     help="human-readable text instead of JSON")
+    ap.add_argument("--trend", default=None, metavar="DIR",
+                    help="read scan/sleep-report JSONs from DIR and "
+                         "report agenda-item persistence instead of "
+                         "a fresh scan")
     args = ap.parse_args(argv)
+    if args.trend:
+        import glob
+        docs = []
+        for path in sorted(glob.glob(
+                os.path.join(args.trend, "*.json"))):
+            try:
+                docs.append(json.load(open(path, encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+        out = agenda_trend(docs)
+        if args.render:
+            lines = [f"snapshots: {out['snapshots']}"]
+            lines += [
+                f"  [{i['status']}] {i['id']} "
+                f"({i['sightings']}x, first {i['first_seen']}, "
+                f"last {i['last_seen']})" for i in out["items"]]
+            print("\n".join(lines))
+        else:
+            print(json.dumps(out, indent=1, default=str))
+        return 0
     doc = scan(args.ventures_dir,
                kernel_db=(args.kernel_db
                           if os.path.exists(args.kernel_db) else None),
