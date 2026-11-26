@@ -220,3 +220,16 @@ def test_tick_iterate_or_pivot_and_design_partner(tmp_path):
         "ledger": load(str(tmp_path / "v.jsonl")),
         "registry": _registry(prop["id"]), "today": TODAY})
     assert "iterate_or_pivot" in [c["kind"] for c in out["cards"]]
+
+
+def test_registry_requires_denominator_caveat(tmp_path):
+    spec = {"id": "signup_rate", "proposal_id": "p",
+            "numerator": {"field": "waitlist_signup", "value": True},
+            "denominator": None, "min_n": 1, "stop_after": STOP}
+    path = tmp_path / "v-metrics.json"
+    path.write_text(json.dumps([spec]), encoding="utf-8")
+    with pytest.raises(ValueError, match="denominator"):
+        metrics.load_registry(str(path))
+    spec["denominator_caveat"] = "count only"
+    path.write_text(json.dumps([spec]), encoding="utf-8")
+    assert metrics.load_registry(str(path))[0]["id"] == "signup_rate"

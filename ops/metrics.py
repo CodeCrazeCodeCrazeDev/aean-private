@@ -38,6 +38,10 @@ def load_registry(path: str) -> list[dict]:
         for key in ("id", "proposal_id", "numerator"):
             if key not in s:
                 raise ValueError(f"registry entry missing {key}: {s}")
+        if s.get("denominator") is None and not str(
+                s.get("denominator_caveat") or "").strip():
+            raise ValueError(
+                f"registry entry has no denominator and no caveat: {s}")
     return specs
 
 
