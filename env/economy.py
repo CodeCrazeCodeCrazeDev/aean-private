@@ -611,6 +611,17 @@ class EconomyEnv:
         self._citizen_events = copy.deepcopy(snap.get("citizen_events", []))
         self._shocked = False
         self._whale_loss = False
+        self._competitor_pull = False
+        # deepcopy gave every agent/population its own frozen copy of the
+        # shared rng stream. Before the snapshot they all referenced THIS
+        # rng object; rebind so counterfactual branches replay the same
+        # coupled randomness the uninterrupted timeline would have used.
+        for c in self.competitors:
+            agent = c.get("agent")
+            if agent is not None and hasattr(agent, "rng"):
+                agent.rng = self.rng
+        if self.population is not None and hasattr(self.population, "rng"):
+            self.population.rng = self.rng
 
     def _trace_record(self, action, params, reward, info) -> dict:
         s = self.state

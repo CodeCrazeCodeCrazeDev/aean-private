@@ -141,7 +141,12 @@ class KimiK3Backbone(nn.Module):
         if input_ids.ndim!=2 or not input_ids.shape[0] or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
         if input_ids.shape[1]>self.cfg.max_seq_len:raise ValueError('input exceeds configured context bound')
-        if cache is not None and cache.pos>0 and (state is not None or media is not None):
+        # The cache is only meaningful when we are also writing it back:
+        # reading a populated cache with use_cache=False silently
+        # conditions on stale state without advancing it.
+        active_cache=cache if (cache is not None and use_cache) else None
+        if active_cache is not None and active_cache.pos>0 \
+                and (state is not None or media is not None):
             raise ValueError('state/media are consumed during prefill, not incremental steps')
         x=self.embed(input_ids)
         if state is not None:
@@ -158,7 +163,7 @@ class KimiK3Backbone(nn.Module):
                 raise ValueError('tokens plus media exceed configured context bound')
             x=torch.cat([x,mt.to(x.dtype)],dim=1)
         prev=[];new_entries=[]
-        pos=cache.pos if cache is not None else 0
+        pos=active_cache.pos if active_cache is not None else 0
         k3_res=getattr(self.cfg,'attn_res_mode','add')=='k3'
         if k3_res:
             # Eq.10: sources = embedding + completed block sums + the
@@ -166,7 +171,7 @@ class KimiK3Backbone(nn.Module):
             S=max(1,getattr(self.cfg,'attn_res_block',0))
             emb_src=x;block_sums=[];partial=None
         for i,block in enumerate(self.blocks):
-            layer_cache=None if cache is None else cache.layers[i]
+            layer_cache=None if active_cache is None else active_cache.layers[i]
             if k3_res:
                 src=[emb_src]+block_sums+([partial] if partial is not None else [])
                 x,entry=block(x,src,pos,layer_cache)
@@ -177,9 +182,9 @@ class KimiK3Backbone(nn.Module):
                 x,entry=block(x,prev,pos,layer_cache)
             prev.append(x);new_entries.append(entry)
         out=self.norm(x)
-        if use_cache and cache is not None:
-            cache.pos+=x.shape[1]
-            for entry,slot in zip(new_entries,cache.layers):slot.update(entry)
+        if active_cache is not None:
+            active_cache.pos+=x.shape[1]
+            for entry,slot in zip(new_entries,active_cache.layers):slot.update(entry)
         return (out,prev) if return_prev else out
 
     def new_cache(self,batch:int,device=None):

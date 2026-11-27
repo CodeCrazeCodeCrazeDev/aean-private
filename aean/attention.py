@@ -34,14 +34,24 @@ class RMSNorm(nn.Module):
         self.eps = eps
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.weight * x / x.pow(2).mean(-1, keepdim=True).add(self.eps).sqrt()
+        # accumulate the second moment in fp32: in reduced precision
+        # x.pow(2) can overflow/underflow and corrupt the normalization
+        xf = x if x.dtype == torch.float32 else x.float()
+        out = self.weight * xf / xf.pow(2).mean(-1, keepdim=True) \
+            .add(self.eps).sqrt()
+        return out if out.dtype == x.dtype else out.to(x.dtype)
 
 
 def rotary(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
-    """Apply RoPE. x: (B, T, H, Dh); cos/sin: (T, Dh)."""
+    """Apply RoPE. x: (B, T, H, Dh); cos/sin: (T, Dh).
+
+    cos/sin are computed in fp32 by rope_cache; casting them to the
+    activation dtype keeps the whole path in one dtype -- otherwise an
+    fp16/bf16 forward silently promotes to fp32 and the next Linear
+    raises a dtype mismatch."""
     x1, x2 = x.chunk(2, dim=-1)
-    cos = cos[None, :, None, :]
-    sin = sin[None, :, None, :]
+    cos = cos.to(x.dtype)[None, :, None, :]
+    sin = sin.to(x.dtype)[None, :, None, :]
     return torch.cat([x1 * cos - x2 * sin, x2 * cos + x1 * sin], dim=-1)
 
 
@@ -175,96 +185,39 @@ class KimiDeltaAttention(nn.Module):
             outs.append(torch.einsum("bhd,bhdv->bhv", q[:, t], S))  # (B,H,dv)
         return torch.stack(outs, dim=1), S
 
+    # Below this chunk-local cumulative decay, the K/Gamma transform in
+    # _chunked_fr amplifies rounding past fp32 safety (Kinv = k/Gamma with
+    # Gamma clamped at 1e-6). Chunks that decay faster fall back to the
+    # exact sequential rule for those positions only.
+    _CHUNK_SAFE_GAMMA = 1e-4
+
     def _chunked(self, q, k, v, beta, alpha, S0=None) -> tuple:
-        """Chunkwise delta rule via the UT transform (WY representation).
+        """Chunkwise delta rule via the exact per-channel transform.
 
-        Within each chunk, with B = tril(<k_i,k_j>, -1):
-          forward solve  U = (I + diag(b)B)^{-1} (b V)   -- pseudo-values
-          backward solve X = (b K)(I + B diag(b))^{-1}   -- pseudo-keys
-                         R = (QK^T diag(b))(I + B diag(b))^{-1}
-          o_i = [q_i - sum_j R_ij k_j]^T (decayed S0) + sum_{j<=i} <q_i,k_j> u_j
-          S_next = decayed S0 - X^T (K S0) + K^T U
-
-        Scalar decay (per head) folds via cumulative-alpha scaling (exact
-        when alpha==1; for alpha<1 intra-chunk decay is a mild
-        approximation -- the recurrent form remains the exact reference).
-        Per-channel decay (full-rank gate) uses the exact key-space
-        transform: K~ = k/Gamma, K^ = k*Gamma with Gamma = cumprod(alpha).
+        Scalar decay (alpha last dim 1) is the per-channel case with
+        identical channels and broadcasts through the same code -- the
+        former dedicated scalar WY path was only exact for alpha==1 and
+        drifted measurably once decay strengthened (measured max abs
+        error ~1.1 at kda_decay_floor=0.1 vs the recurrent reference).
         """
-        if self.full_rank:
-            return self._chunked_fr(q, k, v, beta, alpha, S0)
-        B, T, C = q.shape[0], q.shape[1], self.chunk_size
-        n_pad = (C - T % C) % C
-        if n_pad:
-            def pad(t):
-                # pad dim -3 (T) for (B,T,H,dim); dim -2 for (B,T,H)
-                return F.pad(t, (0, 0, 0, 0, 0, n_pad) if t.dim() == 4
-                             else (0, 0, 0, n_pad))
-            q, k, v = pad(q), pad(k), pad(v)
-            beta = F.pad(beta, (0, 0, 0, n_pad))
-            alpha = F.pad(alpha, (0, 0, 0, 0, 0, n_pad), value=1.0)
-        L = T + n_pad
-        alpha = alpha.squeeze(-1)                          # (B,T,H)
-        # reshape to (B, H, Nc, C, dim)
-        qc = q.transpose(1, 2).reshape(B, self.h, L // C, C, self.dk)
-        kc = k.transpose(1, 2).reshape(B, self.h, L // C, C, self.dk)
-        vc = v.transpose(1, 2).reshape(B, self.h, L // C, C, self.dv)
-        bc = beta.transpose(1, 2).reshape(B, self.h, L // C, C)
-        ac = alpha.transpose(1, 2).reshape(B, self.h, L // C, C)
-
-        lam = torch.cumprod(ac, dim=-1)                    # (B,H,Nc,C) chunk-local decay
-
-        eye = torch.eye(C, device=q.device, dtype=q.dtype)
-        S = S0 if S0 is not None else q.new_zeros(B, self.h, self.dk, self.dv)
-        outs = []
-        for c in range(L // C):
-            qc_, kc_, vc_, bc_, lc_ = (qc[:, :, c], kc[:, :, c],
-                                       vc[:, :, c], bc[:, :, c], lam[:, :, c])
-            # exact decay folding: Stilde = S/lam obeys the UNDECAYED delta
-            # rule with v_tilde = v/lam; outputs scale back by lam_i.
-            vt = vc_ / lc_.clamp_min(1e-6).unsqueeze(-1)
-            KK = kc_ @ kc_.transpose(-1, -2)                       # (B,H,C,C)
-            Bmat = KK.tril(-1)                                     # strict lower
-            Mf = eye + bc_.unsqueeze(-1) * Bmat                    # I + diag(b) tril
-            Mu = eye + bc_.unsqueeze(-1) * KK.triu(1)              # I + diag(b) triu
-            bK = kc_ * bc_.unsqueeze(-1)
-            bV = vt * bc_.unsqueeze(-1)
-            U = torch.linalg.solve_triangular(Mf, bV, upper=False,
-                                              unitriangular=True)
-            X = torch.linalg.solve_triangular(Mu, bK, upper=True,
-                                              unitriangular=True)
-            QK = qc_ @ kc_.transpose(-1, -2)                       # (B,H,C,C)
-            # R solves the backward system on each prefix i: mask columns
-            # beyond i first (tokens after i are not yet in the product)
-            RT = torch.linalg.solve_triangular(
-                Mu, (QK.tril(0) * bc_.unsqueeze(-2)).transpose(-1, -2),
-                upper=True, unitriangular=True)
-            R = RT.transpose(-1, -2).tril(0)                       # (B,H,C,C)
-            q_tilde = qc_ - R @ kc_                                # (B,H,C,dk)
-            o_intra = QK.tril(0) @ U                               # (B,H,C,dv)
-            o_s0 = q_tilde @ S
-            outs.append((o_intra + o_s0) * lc_.unsqueeze(-1))
-            # carry: S_end = lam_C * (S0 - X^T (K S0) + K^T U)
-            KS0 = kc_ @ S                                          # (B,H,C,dv)
-            S = (S - X.transpose(-1, -2) @ KS0
-                 + kc_.transpose(-1, -2) @ U) * lc_[..., -1:].unsqueeze(-1)
-        o = torch.cat(outs, dim=2).reshape(B, self.h, L, self.dv)
-        o = o[:, :, :T].transpose(1, 2)                            # (B,T,H,dv)
-        return o, S
+        return self._chunked_fr(q, k, v, beta, alpha, S0)
 
     def _chunked_fr(self, q, k, v, beta, alpha, S0=None) -> tuple:
         """Chunkwise delta rule with per-channel decay (full-rank gate).
 
         Exact form: with Gamma_t = prod_{j<=t} alpha_j (elementwise, per
-        channel), pairwise matrices use K^ = k*Gamma and K~ = k/Gamma.
-        Two triangular solves per chunk: U for the value errors, W for the
-        carried-state (S0) correction -- reads and the carry share W:
+        channel -- a size-1 channel broadcasts as scalar decay), pairwise
+        matrices use K^ = k*Gamma and K~ = k/Gamma. Two triangular solves
+        per chunk: U for the value errors, W for the carried-state (S0)
+        correction -- reads and the carry share W:
 
             o_t = sum_{i<=t} <q_t*G_t, k_i/G_i> u_i + (q_t*G_t)^T S_0
             S_C = diag(G_C) S_0 + sum_j (k_j * G_C/G_j) u_j^T
             u   = U - W
 
-        No v-division trick is needed, so this stays exact for alpha<1.
+        Chunks whose local cumprod decay drops below _CHUNK_SAFE_GAMMA
+        cannot afford the 1/Gamma division in fp32 and take the exact
+        sequential rule instead; S carries across either way.
         """
         B, T, C = q.shape[0], q.shape[1], self.chunk_size
         n_pad = (C - T % C) % C
@@ -278,16 +231,35 @@ class KimiDeltaAttention(nn.Module):
         kc = k.transpose(1, 2).reshape(B, self.h, L // C, C, self.dk)
         vc = v.transpose(1, 2).reshape(B, self.h, L // C, C, self.dv)
         bc = beta.transpose(1, 2).reshape(B, self.h, L // C, C)
-        ac = alpha.transpose(1, 2).reshape(B, self.h, L // C, C, self.dk)
+        # alpha: (B,T,H,dk) per-channel or (B,T,H,1) scalar -- the last
+        # dim broadcasts through every product below
+        adim = alpha.shape[-1]
+        ac = alpha.transpose(1, 2).reshape(B, self.h, L // C, C, adim)
 
-        lam = torch.cumprod(ac, dim=-2)                    # (B,H,Nc,C,dk)
+        lam = torch.cumprod(ac, dim=-2)                    # (B,H,Nc,C,adim)
+        # one reduction + one host sync for the whole sequence: which
+        # chunks decay too fast for the 1/Gamma transform
+        unsafe = set((lam.amin(dim=(0, 1, 3, 4))
+                      < self._CHUNK_SAFE_GAMMA)
+                     .nonzero(as_tuple=False).flatten().tolist())
         eps = 1e-6
         eye = torch.eye(C, device=q.device, dtype=q.dtype)
         S = S0 if S0 is not None else q.new_zeros(B, self.h, self.dk, self.dv)
         outs = []
         for c in range(L // C):
-            qc_, kc_, vc_, bc_, lc_ = (qc[:, :, c], kc[:, :, c],
-                                       vc[:, :, c], bc[:, :, c], lam[:, :, c])
+            qc_, kc_, vc_, bc_, lc_, ac_ = (
+                qc[:, :, c], kc[:, :, c], vc[:, :, c], bc[:, :, c],
+                lam[:, :, c], ac[:, :, c])
+            if c in unsafe:
+                # Strong decay: 1/Gamma would amplify rounding past fp32
+                # safety. This chunk takes the exact sequential rule;
+                # padded slots are no-ops (beta=0, alpha=1, q/k/v=0).
+                o_c, S = self._recurrent(
+                    qc_.transpose(1, 2), kc_.transpose(1, 2),
+                    vc_.transpose(1, 2), bc_.transpose(1, 2),
+                    ac_.transpose(1, 2), S)
+                outs.append(o_c.transpose(1, 2))
+                continue
             Kdec = kc_ * lc_                                 # decayed keys k*G
             Kinv = kc_ / lc_.clamp_min(eps)                  # anti-decayed k/G
             D = Kdec @ Kinv.transpose(-1, -2)                # (B,H,C,C)

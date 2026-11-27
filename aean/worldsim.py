@@ -98,7 +98,10 @@ def imagine_future(model, obs: torch.Tensor, first_action: int,
     gen = torch.Generator(device=obs.device)   # must match tensor device
     if seed is not None:
         gen.manual_seed(seed)
-    month0 = int(decode_state(obs)[9] * horizon)
+    # decode_state(obs)[9] already un-bins to the absolute month (the
+    # FIELD_SCALES entry carries the env horizon) -- multiplying by
+    # `horizon` again mislabeled every event month by ~36x.
+    month0 = int(decode_state(obs)[9])
 
     cur = obs
     traj = [decode_state(cur)]

@@ -54,6 +54,48 @@ def test_snapshot_restore():
     assert abs(r1 - r2) < 1e-9
 
 
+def test_snapshot_restore_keeps_shared_rng_coupled():
+    """Competitor agents and the citizen population share the env's rng
+    object by construction. deepcopy in snapshot/restore used to hand
+    each of them a private FROZEN copy -- counterfactual branches then
+    drew from a decoupled stream and diverged from the real timeline.
+    After restore every rng holder must reference env.rng again."""
+    env = EconomyEnv(EconomyConfig(seed=11))
+    env.reset()
+    for _ in range(3):
+        env.step(0, [0.5, 0, 0, 0])
+    snap = env.snapshot()
+    env.step(6, [0.1, 0, 0, 0])
+    env.restore(copy.deepcopy(snap))
+    for c in env.competitors:
+        agent = c.get("agent")
+        if agent is not None and hasattr(agent, "rng"):
+            assert agent.rng is env.rng
+    # citizen-population envs rebind the same way
+    env_c = EconomyEnv(EconomyConfig(seed=11, citizen_population=20))
+    env_c.reset()
+    snap_c = env_c.snapshot()
+    env_c.step(0, [0.5, 0, 0, 0])
+    env_c.restore(copy.deepcopy(snap_c))
+    assert env_c.population.rng is env_c.rng
+
+
+def test_snapshot_restore_resets_transient_death_flags():
+    """_competitor_pull/_whale_loss/_shocked are per-step transient flags;
+    restore must clear all of them like it already did for two of three."""
+    env = EconomyEnv(EconomyConfig(seed=12, citizen_population=20))
+    env.reset()
+    env.step(0, [0.9, 0, 0, 0])
+    snap = env.snapshot()
+    env._competitor_pull = True
+    env._whale_loss = True
+    env._shocked = True
+    env.restore(copy.deepcopy(snap))
+    assert env._competitor_pull is False
+    assert env._whale_loss is False
+    assert env._shocked is False
+
+
 def test_router_balance():
     torch.manual_seed(0)
     model = AEANModel(aean_tiny())
@@ -811,7 +853,10 @@ def test_error_engine():
     assert rep["error_types"]["competitor_price"] == "agent_model_error"
     w = engine.priority_weights()
     assert abs(sum(w.values()) - 1.0) < 1e-6
-    assert rep["ground_truth"] is True
+    # the engine cannot verify realized_tokens are real-world truth --
+    # synthetic env output is not ground truth; callers tag substrate
+    assert rep["ground_truth"] is False
+    assert rep["substrate"] == "caller_supplied"
 
 
 def test_adaptive_budget():

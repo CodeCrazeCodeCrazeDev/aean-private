@@ -126,8 +126,10 @@ def wm_step(model, obs: torch.Tensor, action_idx: int,
 
 
 # approximate un-binning: field f's bin b decodes to (b+0.5)/BINS * scale
-FIELD_SCALES = [5, 1, 20, 1, 1, 1, 5, 2, 1, 60, 3, 1, 5, 2, 3, 1,
-                1, 1, 1]   # citizen observables: already 0-1 fractions
+# scales come from the world-state schema -- one source of truth so the
+# token layout and its decode can never drift apart
+from .worldstate import FIELD_SCHEMA
+FIELD_SCALES = [scale for _, _, _, scale in FIELD_SCHEMA]
 
 
 def decode_state(tokens: torch.Tensor) -> dict:

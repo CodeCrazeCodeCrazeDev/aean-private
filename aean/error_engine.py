@@ -114,7 +114,14 @@ class ErrorEngine:
             "field_errors": errors, "error_types": typed,
             "worst_field": max(errors, key=errors.get),
             "mean_bin_error": mean_err,
-            "basis": "realized", "ground_truth": True,
+            # The engine compares a prediction against whatever tokens the
+            # caller realized -- it cannot verify those tokens are real-
+            # world ground truth (synthetic env output is not). Provenance
+            # of the input is the caller's claim; worldsystem.py tags its
+            # reports substrate="synthetic_economy", ground_truth=False.
+            "basis": "realized",
+            "ground_truth": False,
+            "substrate": "caller_supplied",
         }
 
     def _known_bins(self, f: int) -> set:
