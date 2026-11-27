@@ -295,3 +295,58 @@ def test_wave_results_never_claim_observed_evidence(orch, op):
         except Exception:
             continue  # table may not exist in this schema
         assert n == 0, f"wave wrote into {table}"
+
+
+# --- advise_parallelism: deterministic policy baseline -------------------
+
+def test_advise_cpu_never_parallelizes():
+    from ops.orchestrate import advise_parallelism
+    for workers_cap in (2, 8, 32):
+        r = advise_parallelism("cpu", 6, 5.0, workers_cap=workers_cap)
+        assert r["max_workers"] == 1
+        assert r["reason"] == "cpu-on-threads-never-pays"
+        assert r["expected_speedup_range"] == [1.0, 1.0]
+
+
+def test_advise_unknown_defaults_serial():
+    from ops.orchestrate import advise_parallelism
+    r = advise_parallelism("unknown", 8, 10.0)
+    assert r["max_workers"] == 1
+    assert r["reason"] == "unknown-workload-serial-default"
+
+
+def test_advise_small_units_do_not_pay():
+    from ops.orchestrate import advise_parallelism
+    # 0.2s units vs default 0.3s startup -> below the 3x crossover
+    r = advise_parallelism("io", 6, 0.2)
+    assert r["max_workers"] == 1
+    assert r["reason"] == "units-too-small-startup-dominates"
+
+
+def test_advise_large_io_units_parallelize_bounded():
+    from ops.orchestrate import advise_parallelism
+    r = advise_parallelism("io", 6, 2.0)
+    assert r["max_workers"] == 6  # min(units, cap)
+    assert r["expected_speedup_range"][1] <= 6.0
+    # workers never exceed unit count — pure cost, measured
+    r2 = advise_parallelism("io", 3, 2.0, workers_cap=8)
+    assert r2["max_workers"] == 3
+
+
+def test_advise_single_unit_and_validation():
+    from ops.orchestrate import advise_parallelism
+    import pytest
+    assert advise_parallelism("io", 1, 5.0)["max_workers"] == 1
+    with pytest.raises(ValueError):
+        advise_parallelism("io", 0, 1.0)
+    with pytest.raises(ValueError):
+        advise_parallelism("io", 2, -1.0)
+
+
+def test_advise_expected_speedup_never_exceeds_width():
+    from ops.orchestrate import advise_parallelism
+    for kind in ("io", "mixed"):
+        r = advise_parallelism(kind, 10, 5.0, workers_cap=8)
+        lo, hi = r["expected_speedup_range"]
+        assert 1.0 <= lo <= hi <= min(10, 8)
+

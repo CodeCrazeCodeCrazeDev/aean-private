@@ -379,3 +379,84 @@ class Orchestrator:
                     "SELECT COUNT(*) c FROM orchestration_log "
                     "WHERE swarm_id=?",
                     (swarm_id,)).fetchone()["c"]}
+
+
+# --- deterministic parallelization policy (advise_parallelism-v1) ---------
+# Evidence-based heuristic, NOT a learned policy. Every threshold below is
+# tied to a measurement in data/swarm_bench.json (swarm-bench-v1) or to a
+# structural fact (the GIL). This is the simpler-competing-baseline that
+# the research-freeze reactivation gate requires any future learned
+# orchestration policy to beat; it is also operationally useful today.
+# Measured basis (Windows, loaded box, 2026-11-27):
+#   - cpu_pure speedup on threads: <=1.17 at every worker count (structural:
+#     the GIL serializes cpu threads — not a tuning problem)
+#   - io_like at 1s-unit scale: 3.09x at 4 workers — parallelism pays when
+#     unit duration is large relative to thread startup
+#   - thread startup: 0.12-0.49s empty-pool, ~0.18-0.49s last-worker-start
+#     stagger — sub-second units lose their parallelism to startup cost
+#   - workers beyond unit count: pure cost, no benefit
+
+THREAD_STARTUP_DEFAULT_SECONDS = 0.3  # measured range 0.12-0.49 on the bench box
+
+
+def advise_parallelism(workload_kind, unit_count, est_unit_seconds,
+                       thread_startup_seconds=THREAD_STARTUP_DEFAULT_SECONDS,
+                       workers_cap=8):
+    """Deterministic wave-width advisory. Pure function; no I/O, no db.
+
+    workload_kind: 'io' | 'cpu' | 'mixed' | 'unknown' — caller-declared,
+    because the system cannot know a unit's blocking behavior a priori.
+    Returns a decision record with max_workers, a machine-readable reason,
+    the evidence basis, and an expected-speedup RANGE (never a point —
+    the bench demonstrates wall-clock noise on any real machine).
+    Conservative throughout: uncertainty resolves toward LESS parallelism.
+    """
+    if unit_count < 1:
+        raise ValueError("unit_count must be >= 1")
+    if est_unit_seconds < 0:
+        raise ValueError("est_unit_seconds must be >= 0")
+
+    base = {"workload_kind": workload_kind, "unit_count": unit_count,
+            "est_unit_seconds": est_unit_seconds,
+            "thread_startup_seconds": thread_startup_seconds,
+            "policy": "advise_parallelism-v1"}
+
+    if unit_count == 1:
+        return dict(base, max_workers=1, reason="single-unit-wave",
+                    evidence="structural: nothing to overlap",
+                    expected_speedup_range=[1.0, 1.0])
+
+    if workload_kind == "cpu":
+        return dict(base, max_workers=1, reason="cpu-on-threads-never-pays",
+                    evidence="structural GIL + swarm-bench-v1 cpu_pure "
+                             "speedup <=1.17 at all worker counts",
+                    expected_speedup_range=[1.0, 1.0])
+
+    if workload_kind == "unknown":
+        return dict(base, max_workers=1, reason="unknown-workload-serial-default",
+                    evidence="conservative: wave-internal measurement cannot "
+                             "separate fake from real parallelism, so an "
+                             "undeclared workload gets no parallel credit",
+                    expected_speedup_range=[1.0, 1.0])
+
+    # io or mixed: parallelism pays only when units are long relative to
+    # thread startup. Measured crossover: sub-second units lose to startup
+    # stagger (0.18-0.49s); 1s units gained 3.09x at 4 workers.
+    if est_unit_seconds < 3.0 * thread_startup_seconds:
+        return dict(base, max_workers=1,
+                    reason="units-too-small-startup-dominates",
+                    evidence="swarm-bench-v1 thread_economics: startup "
+                             "stagger consumes the parallelism of units "
+                             "smaller than ~3x thread startup",
+                    expected_speedup_range=[1.0, 1.0])
+
+    workers = min(unit_count, workers_cap)
+    # Expected ceiling is min(units, workers); floor discounts startup
+    # stagger and coordination cost measured at high worker counts.
+    ceiling = float(workers)
+    floor = max(1.0, ceiling * 0.5)
+    return dict(base, max_workers=workers, reason="io-parallelism-pays",
+                evidence="swarm-bench-v1 io_like: 3.09x at 4 workers on "
+                         "1s units; mixed 3.9-4.8x",
+                expected_speedup_range=[round(floor, 2), ceiling])
+
