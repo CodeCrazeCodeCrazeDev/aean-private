@@ -440,6 +440,70 @@ def run(ctx: dict) -> dict:
         **AUTHORITY}
 
 
+FEATURE_SPEC = {
+    "predicted_value": "the preregistered number, or 0 with "
+                       "has_predicted=0 — never backfilled",
+    "has_predicted": "1 if a predicted_value exists",
+    "has_cost_cap": "1 if the proposal carries a cost_cap",
+    "stop_rule_len": "len(stop_rule text)/100 capped at 2 — proxy "
+                     "for stop-rule specificity",
+    "evidence_refs": "len(evidence_ids) capped at 4/4",
+    "days_since_genesis": "(created_at - first ledger event)/30 "
+                          "capped at 2 — venture age at proposal",
+    "n_prior_proposals": "proposals strictly earlier in this ledger, "
+                         "capped at 8/8",
+    "n_prior_results": "results strictly earlier in this ledger, "
+                       "capped at 8/8 — venture outcome maturity",
+    "metric_seen_before": "1 if this metric was proposed or resulted "
+                          "earlier in the ledger",
+    "n_provenance_arms": "len(provenance.sources) capped at 4/4",
+}
+# All features derive from ledger events strictly before the
+# proposal's own sequence position — no information from the future
+# enters a feature vector. The outcome columns (realized,
+# prediction_error, has_result) are targets, not features.
+
+
+def _proposal_features(events: list, p: dict, seq: int,
+                       genesis_at: str | None) -> dict:
+    import datetime as _dt
+
+    def _day(s):
+        try:
+            return _dt.date.fromisoformat(str(s)[:10])
+        except (TypeError, ValueError):
+            return None
+
+    created = _day(p.get("created_at"))
+    prior = events[:seq]
+    n_prop = sum(1 for e in prior if e.get("kind") == "proposal")
+    n_res = sum(1 for e in prior if e.get("kind") == "result")
+    seen = any(
+        (e.get("metric") == p.get("metric") and
+         e.get("kind") in ("proposal", "result"))
+        or p.get("metric") in (e.get("metrics") or {})
+        for e in prior)
+    g = _day(genesis_at)
+    age = ((created - g).days / 30.0) if (created and g) else 0.0
+    prov = p.get("provenance") or {}
+    srcs = prov.get("sources") or []
+    return {
+        "predicted_value": float(p["predicted_value"])
+            if isinstance(p.get("predicted_value"), (int, float))
+            else 0.0,
+        "has_predicted": float(isinstance(
+            p.get("predicted_value"), (int, float))),
+        "has_cost_cap": float(p.get("cost_cap") is not None),
+        "stop_rule_len": min(len(p.get("stop_rule") or "") / 100.0, 2.0),
+        "evidence_refs": min(len(p.get("evidence_ids") or []) / 4.0, 1.0),
+        "days_since_genesis": min(age, 2.0),
+        "n_prior_proposals": min(n_prop / 8.0, 1.0),
+        "n_prior_results": min(n_res / 8.0, 1.0),
+        "metric_seen_before": float(seen),
+        "n_provenance_arms": min(len(srcs) / 4.0, 1.0),
+    }
+
+
 def decision_rows(ventures_dir: str) -> dict:
     """Proposal->result pairs across venture ledgers — the raw
     material for any future venture-native learned arm. Read-only;
@@ -453,12 +517,15 @@ def decision_rows(ventures_dir: str) -> dict:
         if decision_corpus._venture_excluded(name):
             continue
         events = decision_corpus._events(path)
-        props = {e.get("id"): e for e in events
+        props = {e.get("id"): (i, e) for i, e in enumerate(events)
                  if e.get("kind") == "proposal"}
         results = {e.get("proposal_id"): e for e in events
                    if e.get("kind") == "result"
                    and e.get("proposal_id") in props}
-        for pid, p in props.items():
+        genesis_at = (events[0].get("created_at")
+                      or events[0].get("observed_at")
+                      or events[0].get("known_at")) if events else None
+        for pid, (seq, p) in props.items():
             if p.get("basis") in decision_corpus.SIMULATED_BASES:
                 continue
             r = results.get(pid)
@@ -469,6 +536,8 @@ def decision_rows(ventures_dir: str) -> dict:
                    "stop_rule": p.get("stop_rule"),
                    "created_at": p.get("created_at"),
                    "provenance": p.get("provenance"),
+                   "features": _proposal_features(
+                       events, p, seq, genesis_at),
                    "has_result": r is not None}
             if r is not None:
                 row.update(
@@ -480,6 +549,7 @@ def decision_rows(ventures_dir: str) -> dict:
                     result_basis=r.get("basis"))
             rows.append(row)
     return {"protocol": PROTOCOL, "count": len(rows), "rows": rows,
+            "feature_spec": FEATURE_SPEC,
             "note": "raw dated decision records; learned-arm training "
                     "eligibility stays gated by decision-corpus-v1",
             "mutates": False}
