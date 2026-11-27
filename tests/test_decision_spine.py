@@ -162,6 +162,32 @@ def test_decision_rows_pairs_proposals_with_results(tmp_path):
     assert rows[pid]["result_basis"] == "reported_by_source"
 
 
+def test_provenance_flows_to_decision_rows(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    p2 = ws.draft_experiment(
+        hypothesis="h2", metric="signups", predicted_value=0.3,
+        cost_cap=0.0, stop_rule="s", alternatives=["a"],
+        evidence_ids=[ws.events[1]["id"]],
+        what_would_change="signups below 0.1", failure_modes=["f"],
+        permissions_needed=["m"],
+        provenance={"sources": ["founder_tick", "belief_alerts"],
+                    "card": "belief_stale"})
+    assert p2["provenance"]["sources"] == \
+        ["founder_tick", "belief_alerts"]
+    out = spine.decision_rows(str(vdir))
+    row = next(r for r in out["rows"] if r["proposal_id"] == p2["id"])
+    assert row["provenance"]["card"] == "belief_stale"
+    row1 = next(r for r in out["rows"] if r["proposal_id"] == pid)
+    assert row1["provenance"] is None  # operator-drafted: key absent
+    with pytest.raises(ValueError):
+        ws.draft_experiment(
+            hypothesis="h", metric="m", predicted_value=0.5,
+            cost_cap=0.0, stop_rule="s", alternatives=["a"],
+            evidence_ids=[ws.events[1]["id"]],
+            what_would_change="x", failure_modes=["f"],
+            permissions_needed=["m"], provenance="not-a-dict")
+
+
 def test_missing_ledger_is_safe(tmp_path):
     vdir = tmp_path / "ventures"
     vdir.mkdir()

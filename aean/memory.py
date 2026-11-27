@@ -189,7 +189,8 @@ class VentureWorkspace:
                                  evidence_ids: list,
                                  what_would_change: str,
                                  failure_modes: list,
-                                 consent_ref: str) -> dict:
+                                 consent_ref: str,
+                                 provenance: dict | None = None) -> dict:
         """The consent-gated pilot contract: a manually operated,
         zero-spend experiment may only be drafted with a declared
         baseline, a capacity limit, a stop rule AND a consent
@@ -204,7 +205,8 @@ class VentureWorkspace:
             alternatives, evidence_ids,
             what_would_change=what_would_change,
             failure_modes=failure_modes,
-            permissions_needed=["manual_operator_execution"])
+            permissions_needed=["manual_operator_execution"],
+            provenance=provenance)
         prop["bounded"] = {"baseline": baseline,
                            "capacity_limit": capacity_limit,
                            "zero_spend": True,
@@ -477,25 +479,35 @@ class VentureWorkspace:
                          evidence_ids: list,
                          what_would_change: str | None = None,
                          failure_modes: list | None = None,
-                         permissions_needed: list | None = None) -> dict:
+                         permissions_needed: list | None = None,
+                         provenance: dict | None = None) -> dict:
         if (not hypothesis or not metric or not stop_rule or not alternatives
                 or not evidence_ids or not 0 <= predicted_value <= 1
                 or cost_cap < 0
                 or not what_would_change or not failure_modes
                 or permissions_needed is None):
             raise ValueError("experiment needs a metric, evidence and bounded plan")
+        if provenance is not None and not isinstance(provenance, dict):
+            raise ValueError("provenance must be a dict, e.g. "
+                             "{'sources': ['founder_tick', ...]}")
         evidence = [self._find(e, "evidence") for e in evidence_ids]
         if not any(e["basis"] in ("observed", "reported_by_source")
                    for e in evidence):
             raise ValueError("simulated evidence cannot be the sole basis")
-        return self._append("proposal", hypothesis=hypothesis, metric=metric,
-                            predicted_value=predicted_value, cost_cap=cost_cap,
-                            stop_rule=stop_rule, alternatives=alternatives,
-                            evidence_ids=evidence_ids,
-                            what_would_change=what_would_change,
-                            failure_modes=failure_modes,
-                            permissions_needed=permissions_needed,
-                            basis="draft")
+        payload = {"hypothesis": hypothesis, "metric": metric,
+                   "predicted_value": predicted_value, "cost_cap": cost_cap,
+                   "stop_rule": stop_rule, "alternatives": alternatives,
+                   "evidence_ids": evidence_ids,
+                   "what_would_change": what_would_change,
+                   "failure_modes": failure_modes,
+                   "permissions_needed": permissions_needed,
+                   "basis": "draft"}
+        if provenance is not None:
+            # which spine arm(s) recommended this proposal — the
+            # outcome-attribution link; absent on operator-drafted
+            # proposals (existing ledgers have no such key).
+            payload["provenance"] = provenance
+        return self._append("proposal", **payload)
 
     def review_experiment(self, proposal_id: str, reviewer: str,
                           approve: bool, approved_budget: float = 0.0,

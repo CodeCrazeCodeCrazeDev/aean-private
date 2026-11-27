@@ -116,6 +116,8 @@ class KimiK3Backbone(nn.Module):
     def __init__(self,cfg,*,initialize_state=True):
         super().__init__()
         backbone_spec(cfg)
+        from .config import assert_instantiable
+        assert_instantiable(cfg)
         self.cfg=cfg
         self.embed=nn.Embedding(cfg.vocab_size,cfg.d_model)
         self.blocks=nn.ModuleList(Block(cfg,i) for i in range(cfg.n_layers))

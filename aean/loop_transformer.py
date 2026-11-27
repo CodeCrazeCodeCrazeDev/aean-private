@@ -239,6 +239,41 @@ def loop_tf_10b() -> LoopTFConfig:
     return LoopTFConfig(vision=True)
 
 
+def quarantined_looptf_preset(cfg: LoopTFConfig) -> "str | None":
+    """Quarantined design-target name if cfg is one, else None.
+
+    LoopTFConfig() defaults ARE the 10B-class dims minus vision, so both
+    default-constructed variants are refused at real allocation. Exact
+    dataclass equality — a hand-rolled oversized config is a different
+    hazard, not caught here."""
+    if cfg == loop_tf_10b():
+        return "loop_tf_10b"
+    if cfg == LoopTFConfig():
+        return "loop_tf_10b (default dims)"
+    return None
+
+
+def assert_looptf_instantiable(cfg: LoopTFConfig) -> None:
+    """Refuse REAL weight allocation on quarantined loop presets.
+    Meta-device construction (spec/param accounting) and
+    AEAN_ALLOW_UNBUILDABLE=1 are the declared exemptions."""
+    name = quarantined_looptf_preset(cfg)
+    if name is None:
+        return
+    import os
+    if os.environ.get("AEAN_ALLOW_UNBUILDABLE") == "1":
+        return
+    if torch.empty(0).device.type == "meta":
+        return
+    raise RuntimeError(
+        f"preset {name!r} is a declared design target with no training "
+        "path, no corpus and no met entry gate (owner brief: >=500 real "
+        "dated decisions across >=20 ventures before any larger model). "
+        "Spec/parameter accounting on torch.device('meta') is "
+        "unaffected; override on capable hardware with "
+        "AEAN_ALLOW_UNBUILDABLE=1")
+
+
 def leader_offsets(section: str, n_layers: int, group: int) -> list:
     """Indexer-leader offsets within one section (0-based).
 
@@ -841,6 +876,7 @@ class LoopTransformer(nn.Module):
     def __init__(self, cfg: LoopTFConfig):
         super().__init__()
         loop_tf_spec(cfg)
+        assert_looptf_instantiable(cfg)
         self.cfg = cfg
         self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
         self.embedding_norm = RMSNorm(cfg.d_model, cfg.rms_eps)

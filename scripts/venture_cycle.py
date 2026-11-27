@@ -118,6 +118,11 @@ def main(argv=None):
     p.add_argument("--permissions", required=True,
                    help="pipe-separated permissions the action needs "
                         "(use 'none' if none)")
+    p.add_argument("--provenance", default=None,
+                   help="pipe-separated spine arm(s) that recommended "
+                        "this proposal (e.g. 'founder_tick|belief_alerts')"
+                        " — recorded on the proposal event for outcome "
+                        "attribution")
 
     p = sub.add_parser("brief")
     p.add_argument("--venture", required=True)
@@ -207,7 +212,9 @@ def main(argv=None):
                 what_would_change=args.what_would_change,
                 failure_modes=args.failure_modes.split("|"),
                 permissions_needed=[] if args.permissions == "none"
-                else args.permissions.split("|")))
+                else args.permissions.split("|"),
+                provenance=({"sources": args.provenance.split("|")}
+                            if args.provenance else None)))
         elif args.cmd == "brief":
             print(json.dumps(_ws(args).decision_brief(
                 args.proposal, cash=args.cash,

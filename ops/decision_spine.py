@@ -451,6 +451,7 @@ def decision_rows(ventures_dir: str) -> dict:
                    "cost_cap": p.get("cost_cap"),
                    "stop_rule": p.get("stop_rule"),
                    "created_at": p.get("created_at"),
+                   "provenance": p.get("provenance"),
                    "has_result": r is not None}
             if r is not None:
                 row.update(

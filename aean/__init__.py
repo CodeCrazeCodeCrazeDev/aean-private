@@ -18,6 +18,8 @@ _EXPORTS = {
     "aean_tiny": (".config", "aean_tiny"),
     "aean_mid": (".config", "aean_mid"),
     "kimi_k3_compact": (".config", "kimi_k3_compact"),
+    "quarantined_preset": (".config", "quarantined_preset"),
+    "assert_instantiable": (".config", "assert_instantiable"),
     "KimiK3Backbone": (".backbone", "KimiK3Backbone"),
     "backbone_spec": (".backbone", "backbone_spec"),
     "AEANModel": (".model", "AEANModel"),
@@ -78,6 +80,10 @@ _EXPORTS = {
     "loop_tf_spec": (".loop_transformer", "loop_tf_spec"),
     "loop_tf_tiny": (".loop_transformer", "loop_tf_tiny"),
     "loop_tf_10b": (".loop_transformer", "loop_tf_10b"),
+    "quarantined_looptf_preset": (".loop_transformer",
+                                  "quarantined_looptf_preset"),
+    "assert_looptf_instantiable": (".loop_transformer",
+                                   "assert_looptf_instantiable"),
 }
 
 __all__ = sorted(_EXPORTS)

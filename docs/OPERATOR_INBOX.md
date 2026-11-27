@@ -5,6 +5,14 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**If you have 20 minutes today, do exactly this and nothing else:**
+(1) open `data/ventures/aean-beta-validation-pack.md` (~5 min),
+(2) add 10–20 warm contacts to `data/private/contacts.csv` and tell
+me it's done (~10 min), (3) run `python scripts/serve_cockpit.py`
+and approve the E-1 outreach motion on `/approvals` (~5 min).
+Everything below expands on those three steps. The agent-side
+machinery is built; the only gate left is these operator inputs.
+
 ## Now — S1 go-live inputs (~60 min total, unblocks the real loop)
 
 - [ ] **Use the simplified validation pack** (~5 min orientation):
