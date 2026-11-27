@@ -88,6 +88,7 @@ def test_queue_approve_and_execute_uses_bound_contact(
     assert len(messages) == 1
     text = messages[0].read_text(encoding="utf-8")
     assert "To: owner@example.com" in text
+    assert "20-minute conversation" in text
 
     op = Operator(kernel)
     row = Approvals(op)._get(item_id)

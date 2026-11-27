@@ -4,7 +4,7 @@ lands in /approvals with a payload hash binding the exact payload.
 
     # one email_send item per contact (each needs its own approval)
     PYTHONPATH=. python scripts/queue_approval.py --venture aean-beta \
-        --kind email_send --template warm-research-v1 \
+        --kind email_send --template warm-research-v2 \
         --sender "peterson" --all
 
     # after build_landing has rendered site/<venture>/
@@ -109,7 +109,7 @@ def main(argv=None) -> int:
                          "belongs to (decision-trace-v1); embedded in the "
                          "payload so the hash binding covers the link")
     # email_send
-    ap.add_argument("--template", default="warm-research-v1",
+    ap.add_argument("--template", default="warm-research-v2",
                     choices=sorted(TEMPLATES))
     ap.add_argument("--sender")
     ap.add_argument("--to", action="append", default=[])

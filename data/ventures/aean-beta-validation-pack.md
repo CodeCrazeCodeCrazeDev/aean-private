@@ -64,17 +64,18 @@ clear agreement to pay if the operator offers the sprint.
 
 ## 3. Operator execution sequence
 
-The four existing draft funnel fragments are still only drafts: they do not
-authorize anything and can be ignored while you run this single funnel. If
-you want the formal ledger to reflect that decision, reject them as
-independent experiments; the agent cannot make that review decision for
-you. The four proposal ids are in `data/ventures/aean-beta.jsonl` lines
-12–15 and the CLI shape is:
+Use existing proposal E-1 (`7fa02021953d7d40`) as the formal approval
+object for the outreach motion. Its narrow metric is reply rate; this
+pack's stop/pivot screen is the operator decision rule. E-2 through E-4
+are downstream measurement fragments, not independent experiments to
+approve now. Leave them unapproved unless real rows justify more formal
+measurement; the agent cannot make that review decision for you.
 
-```powershell
-PYTHONPATH=. python scripts/venture_cycle.py review --venture aean-beta `
-  --proposal <proposal-id> --reviewer <your-name> --reject
-```
+This pack is the minimum commercial-validation motion, not a claim that
+the wider Gate-B checklist is complete. Gate B still includes landing and
+measurement plumbing if you choose to complete that broader gate. For the
+next two weeks direct conversations take precedence; the landing page is
+optional.
 
 Then:
 
@@ -85,7 +86,8 @@ PYTHONPATH=. python scripts/import_contacts.py --csv data/private/contacts.csv `
 
 # 2. Queue one approval item per eligible contact. Use your real display name.
 PYTHONPATH=. python scripts/queue_approval.py --venture aean-beta `
-  --kind email_send --template warm-research-v2 --sender "<your-name>" --all
+  --kind email_send --template warm-research-v2 --sender "<your-name>" --all `
+  --trace-id 7fa02021953d7d40
 
 # 3. Review the exact bodies in the cockpit, approve only what you mean to send:
 PYTHONPATH=. python scripts/serve_cockpit.py

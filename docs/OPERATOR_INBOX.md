@@ -10,9 +10,9 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 - [ ] **Use the simplified validation pack** (~5 min orientation):
   `data/ventures/aean-beta-validation-pack.md` — one outreach email,
   one interview script, one $29 pilot offer, one stop/pivot rule, and
-  the blank customer-evidence table. It supersedes the four fragmented
-  draft experiments as the operating procedure; those drafts remain
-  unapproved unless you explicitly review them.
+  the blank customer-evidence table. It uses E-1 as the single formal
+  outreach approval object; E-2..E-4 remain unapproved downstream drafts
+  and are not required for the first validation motion.
 - [x] **Dedicated mailbox** — `.env` verified populated 2026-11-26
   `[REPO]`: all `AEAN_SMTP_*`, `AEAN_FROM`, `AEAN_IMAP_*` vars
   non-empty (values never inspected). Deliverability itself is
@@ -31,8 +31,9 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 - [ ] **Cockpit approvals** (~30 min): `python
   scripts/serve_cockpit.py` → 127.0.0.1:8765 → `/approvals` decides;
   `scripts/approval_exec.py` executes. Review: positioning
-  statement, landing copy, the 4 draft experiments (E-1..E-4 in
-  `/v/aean-beta/decisions`), and each email batch. `mail_poll` and
+  statement, E-1 only for the first outreach motion, and each exact email
+  batch. E-2..E-4 and landing work are optional later measurements, not
+  prerequisites for direct customer conversations. `mail_poll` and
   `forms_pull` grants already pending as items #1/#2.
 - [x] **Self-improvement pipeline init** — `self_improve` schema
   created on `kernel-beta.sqlite` 2026-11-26 `[REPO]` (additive,
