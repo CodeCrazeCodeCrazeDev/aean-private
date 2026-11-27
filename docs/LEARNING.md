@@ -100,7 +100,7 @@ ERASES/PERSISTS verdict cleanly interpretable.
 | learning-curve-v1 | COMPLETE — verdict ERASES, see caveats below | does the convs advantage persist at 4x training? |
 | init-sensitivity-v1 | RUNNING (frozen pre-training) | is the convs effect init-instance noise or robust on the current architecture? fresh seeds 101/202/303 at the original 120-step horizon |
 | lr-schedule-v1 | FROZEN-QUEUED | is constant-lr a valid measurement instrument, or does WSD change what gets learned at the 480-step horizon? |
-| learning-curve-v2 | FROZEN-QUEUED | do embnorm's and carve's advantages replicate on fresh seeds AND persist at 480? one control serves both borrows |
+| learning-curve-v2 | COMPLETE — embnorm PERSISTS, carve PERSISTS | do embnorm's and carve's advantages replicate on fresh seeds AND persist at 480? |
 
 ## learning-curve-v1 result and the fragility earthquake `[MEASURED]`
 
@@ -209,3 +209,29 @@ Consequences:
 3. The warmup cost at tiny scale (-1.29!) means schedule comparisons are
    meaningless below ~60 steps — schedule effects are intrinsically
    horizon-scale phenomena.
+
+## learning-curve-v2 result — both surviving borrows REPLICATE and PERSIST `[MEASURED]`
+
+`data/learning_curve_v2.json` (1.17 h): control/embnorm/carve x fresh
+seeds 101/202/303 x 480 steps. Verdicts: **embnorm PERSISTS** (mean +0.319,
+deltas +0.117/+0.458/+0.384), **carve PERSISTS** (mean +0.524, deltas
++0.375/+0.564/+0.632). Both clear the fresh-seed replication gate by an
+order of magnitude vs the measured ±0.02-0.03 noise scale, and both
+advantages GROW through 480 steps rather than plateau — H-structural for
+both. Discovery-era signatures replicate: embnorm's late-emergence shape
+(dip to -0.31 at step 30, positive from ~90, monotone growth) and carve's
+same-shape curve ending +0.524 — 3x its +0.170 discovery endpoint.
+carve gate telemetry: init 0.1 -> final mean ~0.16, bounded drift —
+learned-gain reading holds at 4x horizon.
+
+Declared caveat: run under constant lr (discovery-regime instrument) —
+the WSD rule applies to NEW experiments; for a replication question the
+schedule-consistent instrument is the correct one since schedule affects
+both paired arms equally. WSD x borrow interaction is untested.
+
+Synthesis after lc-v2: the borrow program's surviving claims are now
+embnorm (+0.076@120, +0.319@480-fresh) and carve (+0.170@120, +0.524@480-
+fresh) — both structural, both replicated, both still growing at the
+horizon edge. convs is demoted to noise-scale (CONTRADICTS + ERASES).
+Next decision for the operator: whether either borrow earns a conversion-
+regime test (loop-ablation-v2 style) or a longer-horizon persistence run.
