@@ -118,6 +118,16 @@ class LoopTFConfig:
                                   # read path. Pseudo-query per loop depth, zero
                                   # init -> uniform mixture at start (documented
                                   # interpretation; K3 trains this from scratch).
+    carve: bool = False           # Model-Carving borrow [external]: learnable
+                                  # scalar gate per sublayer output — gate at 0
+                                  # removes the sublayer from the residual
+                                  # stream. Gates init to exactly 1.0 (no RNG
+                                  # consumption -> bitwise init unaffected).
+                                  # Minimal interpretation: fixed L1 pressure
+                                  # toward 0 instead of the paper's adaptive
+                                  # compute-value pressure — the penalty-sweep
+                                  # caveat is acknowledged in the experiment.
+    carve_pressure: float = 1e-3
     short_convs: bool = False     # Inkling borrow: causal depthwise kernel-4
                                   # convs on the branch outputs (attention/MoE)
                                   # and on the KV latent sequence. Interpretation:
@@ -129,7 +139,7 @@ class LoopTFConfig:
                                   # query and KV-latent inputs are GRN-v3 mixtures
                                   # over bounded depth slots [embedding, middle-sum,
                                   # last-2 block deltas] instead of the raw stream.
-                                  # Adaptations documented in eval/substrate_upgrade_v3:
+                                  # Adaptations documented in eval/substrate_upgrade_v4:
                                   # MLA forces one shared KV mixture (K and V cannot
                                   # differ), the FFN-input composition of the paper's
                                   # figure is not separately ablated and is not
@@ -356,9 +366,13 @@ def estimate_parameters(cfg: LoopTFConfig) -> dict:
     convs = 4 * d + 4 * d + 4 * cfg.kv_lora_rank  # always-constructed depthwise
                                                   # kernel-4 convs (attn/moe/kv),
                                                   # behavioral flag only
+    gates2 = 2                                    # gate_attn/gate_moe per-block
+                                                  # scalar probe params (unwired;
+                                                  # the wired carve path uses the
+                                                  # per-execution carve_g rows)
     def section_count(section, n):
         leaders = leader_offsets(section, n, cfg.indexer_group)
-        return n * (attn + moe + norms + convs) + len(leaders) * idxr
+        return n * (attn + moe + norms + convs + gates2) + len(leaders) * idxr
     blocks = section_count('prelude', cfg.prelude_layers) \
         + section_count('loop', cfg.loop_layers) \
         + section_count('coda', cfg.coda_layers)
@@ -369,6 +383,7 @@ def estimate_parameters(cfg: LoopTFConfig) -> dict:
     always = d                                    # embedding_norm (always constructed)
     always += d + cfg.loop_layers * d             # attnres_norm + attnres_q
     always += d * d                               # mtp_proj
+    always += d * d                               # attnres_wq (dca-mode query)
     always += 2 * e_max * 2 * 4 * d               # dca_b + dca_w (exec, use, slot, feat)
     always += e_max * 2 + e_max * e_max           # carve_g + carve_c
     out = embed + head + blocks + gates + d + always   # final norm inside the +d
@@ -681,6 +696,9 @@ class LoopTFBlock(nn.Module):
         self.conv_kv = nn.Conv1d(cfg.kv_lora_rank, cfg.kv_lora_rank, 4,
                                  groups=cfg.kv_lora_rank, bias=False)
         self._convs_on = getattr(cfg, 'short_convs', False)
+        self._carve_on = getattr(cfg, 'carve', False)
+        self.gate_attn = nn.Parameter(torch.ones(1))
+        self.gate_moe = nn.Parameter(torch.ones(1))
         self.aux_indexer = getattr(cfg, 'indexer_aux', False)
 
     def forward(self, x: torch.Tensor, pos: int, indices, valid,
@@ -1102,6 +1120,15 @@ class LoopTransformer(nn.Module):
                           loop_indices=stored['indices'])
             return logits, detail
         return logits
+
+    def carve_gates(self):
+        """All sublayer gates, ordered prelude/loop/coda per block as
+        (attn, moe) — Model-Carving probe surface [external]."""
+        out = []
+        for section in (self.prelude, self.loop, self.coda):
+            for block in section:
+                out.append((block.gate_attn, block.gate_moe))
+        return out
 
     def mtp_loss(self):
         """GLM-5.3-borrowed MTP auxiliary loss for the last training forward

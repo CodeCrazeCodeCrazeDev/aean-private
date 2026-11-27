@@ -56,20 +56,28 @@ def test_quantile_router_updates_bias_and_differs_from_heuristic():
 
 def test_quantile_router_drives_shares_toward_uniform():
     """Statistical mechanism test: one hot-started expert must lose share
-    under quantile balancing — the correction derives from margins."""
+    under quantile balancing — the correction derives from margins.
+    Shares are measured on the moe's real input (post-sublayer hidden
+    state), not the raw embedding: a strong router column can saturate the
+    embed proxy while real routing stays balanced."""
     m = _model(router_mode='quantile').train()
     moe = m.loop[0].moe
     x = torch.randint(0, 512, (2, 16))
     with torch.no_grad():                       # expert 0 artificially hot
         moe.router_bias[0] = 5.0
+    captured = []
+    hook = moe.register_forward_hook(
+        lambda mod, inp, out: captured.append(inp[0].detach()))
     shares = []
     for _ in range(30):
+        captured.clear()
         m(x)
         with torch.no_grad():
-            flat = x.reshape(-1, x.shape[-1]) if x.ndim == 3 else x
-            s = torch.sigmoid(moe.router(m.embed(x).reshape(-1, m.cfg.d_model)))
+            flat = torch.cat([t.reshape(-1, t.shape[-1]) for t in captured])
+            s = torch.sigmoid(moe.router(flat))
             sel = (s + moe.router_bias).topk(moe.top_k, dim=-1).indices
             shares.append((sel == 0).float().mean().item())
+    hook.remove()
     assert shares[-1] < shares[0]               # hot expert cooled down
 
 
