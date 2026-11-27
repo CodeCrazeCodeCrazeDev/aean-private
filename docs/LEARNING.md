@@ -186,3 +186,26 @@ The quantified reading:
 4. Program rule adopted: borrow verdicts below ~3x the noise scale are
    provisional until replicated on fresh seeds; verdicts are reported
    with the noise scale attached.
+
+## lr-schedule-v1 result — the measurement instrument itself was mismeasuring `[MEASURED]`
+
+`data/lr_schedule_v1.json`: verdict **WSD-SUPPORTED** — deltas
++0.266 / +0.167 / +0.095, mean **+0.176**, uniform positive, ~8x the
+measured noise scale. Delta(t) shape is the canonical WSD signature:
+strongly negative during warmup (mean -1.29 at step 15 — the warmup cost
+is real and large), crossing positive by step 60, strongest at the end
+(+0.176 at step 480 after the decay phase). Final CE: constant
+3.775-3.976 vs wsd 3.629-3.710.
+
+Consequences:
+
+1. **Every prior verdict was measured with constant lr** — a systematic
+   distortion of unknown sign for short-horizon experiments. The 120-step
+   borrow experiments sit mostly BEFORE the decay phase pays off; whether
+   WSD helps or hurts at 120 steps is an open question (the curve here
+   says positive but small by step 120: +0.068).
+2. Program rule adopted: future experiments at horizons >= 240 steps use
+   WSD; short-horizon experiments must declare the schedule interaction.
+3. The warmup cost at tiny scale (-1.29!) means schedule comparisons are
+   meaningless below ~60 steps — schedule effects are intrinsically
+   horizon-scale phenomena.
