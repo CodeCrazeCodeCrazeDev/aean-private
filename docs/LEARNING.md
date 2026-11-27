@@ -100,6 +100,7 @@ ERASES/PERSISTS verdict cleanly interpretable.
 | learning-curve-v1 | COMPLETE — verdict ERASES, see caveats below | does the convs advantage persist at 4x training? |
 | init-sensitivity-v1 | RUNNING (frozen pre-training) | is the convs effect init-instance noise or robust on the current architecture? fresh seeds 101/202/303 at the original 120-step horizon |
 | lr-schedule-v1 | FROZEN-QUEUED | is constant-lr a valid measurement instrument, or does WSD change what gets learned at the 480-step horizon? |
+| learning-curve-v2 | FROZEN-QUEUED | do embnorm's and carve's advantages replicate on fresh seeds AND persist at 480? one control serves both borrows |
 
 ## learning-curve-v1 result and the fragility earthquake `[MEASURED]`
 
@@ -134,9 +135,10 @@ Consequences, honestly:
 
 Backlog (not yet frozen, priority order depends on v1 results):
 
-- embnorm persistence at 480 steps — the two SUPPORTED borrows have
-  different time-structure (embnorm late-emerging vs convs fast); if one
-  erases and the other persists, the adoption story differs per component.
+- ~~embnorm persistence at 480 steps~~ — frozen into learning-curve-v2
+  (2026-11-27): control/embnorm/carve x fresh seeds 101/202/303 x 480
+  steps, one control serving both borrows; carve replication rides the
+  same run per the fresh-seed-before-adoption doctrine.
 - aux-weight ablation — `AUX_WEIGHT=0.5` is an inherited never-tested
   constant like lr was.
 - memorization probe — fixed-train-window eval alongside heldout.
