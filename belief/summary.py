@@ -162,7 +162,8 @@ def summarize(observations: list[Obs], today: "date | None" = None,
     return out
 
 
-def metric_stream(events: list[dict]) -> list[Obs]:
+def metric_stream(events: list[dict],
+                  metric_names: set[str] | None = None) -> list[Obs]:
     """Extract dated numeric observations from VentureWorkspace events.
 
     Sources, in ledger order:
@@ -172,7 +173,13 @@ def metric_stream(events: list[dict]) -> list[Obs]:
     Corrections supersede the claim text, not the numeric stream — a
     corrected field value that was wrong belongs to a correction's
     `replacement_claim`, which is prose; the operator-facing answer for
-    superseded numbers is the correction event itself."""
+    superseded numbers is the correction event itself.
+
+    metric_names=None (default): strict — ANY non-numeric evidence
+    field value raises (integrity guard). With metric_names: only
+    declared metric fields keep that guard; non-numeric values in
+    undeclared fields are payload (review text, hashed author refs,
+    coded id lists) and are skipped."""
     stream = []
     for seq, e in enumerate(events):
         kind = e.get("kind")
@@ -180,6 +187,9 @@ def metric_stream(events: list[dict]) -> list[Obs]:
             for name, entry in (e.get("fields") or {}).items():
                 v = entry.get("value")
                 if not isinstance(v, (int, float)):
+                    if metric_names is not None and \
+                            name not in metric_names:
+                        continue
                     raise ValueError(
                         f"evidence field {name!r} has non-numeric "
                         f"value {v!r} (event {e.get('id')})")

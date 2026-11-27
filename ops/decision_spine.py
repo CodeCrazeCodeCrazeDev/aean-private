@@ -65,16 +65,31 @@ def _today_date(today: str | None) -> date:
     return date.fromisoformat(today) if today else date.today()
 
 
-def collect_beliefs(events: list, today: str | None = None):
+def collect_beliefs(events: list, today: str | None = None,
+                    metric_names: set[str] | None = None):
     """belief.summary over VentureWorkspace events -> {field:
     BeliefSummary}. Returns ({}, warning) instead of raising on
     non-numeric evidence fields — the spine reports, never crashes."""
     from belief.summary import metric_stream, summarize
     try:
-        return summarize(metric_stream(events),
+        return summarize(metric_stream(events, metric_names),
                          today=_today_date(today)), None
     except Exception as e:  # noqa: BLE001
         return {}, f"belief stream failed: {str(e)[:160]}"
+
+
+def declared_metrics(events: list, registry: list) -> set[str]:
+    """Field names a venture has declared as metrics: registry ids +
+    metric fields on proposal/result/outcome events. Non-numeric values
+    under any other evidence-field name are payload, not observations."""
+    names = {str(s.get("id")) for s in registry if s.get("id")}
+    for e in events:
+        for key in ("metric",):
+            if e.get(key):
+                names.add(str(e[key]))
+        for name in (e.get("metrics") or {}):
+            names.add(str(name))
+    return names
 
 
 def build_context(ventures_dir: str, venture: str, *,
@@ -108,7 +123,9 @@ def build_context(ventures_dir: str, venture: str, *,
             ws = VentureWorkspace(
                 workspace_for(ventures_dir, venture), venture)
             ctx["ws"] = ws
-            beliefs, berr = collect_beliefs(ws.events, today)
+            beliefs, berr = collect_beliefs(
+                ws.events, today,
+                declared_metrics(ws.events, ctx["registry"]))
             ctx["beliefs"] = beliefs
             if berr:
                 ctx["warnings"].append(berr)

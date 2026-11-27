@@ -142,6 +142,23 @@ class MetricStreamTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             metric_stream(events)
 
+    def test_metric_names_skips_payload_fields(self):
+        events = [{"kind": "evidence", "id": "e1",
+                   "observed_at": "2026-01-05",
+                   "fields": {
+                       "text": {"value": "loved it", "basis": "observed",
+                                "known_at": "2026-01-05",
+                                "source_id": "src-a"},
+                       "reply_rate": {"value": 0.2, "basis": "observed",
+                                      "known_at": "2026-01-05",
+                                      "source_id": "src-a"}}}]
+        stream = metric_stream(events, {"reply_rate"})
+        self.assertEqual([o.value for o in stream], [0.2])
+        # declared metric carrying a non-numeric value still raises
+        events[0]["fields"]["reply_rate"]["value"] = "oops"
+        with self.assertRaises(ValueError):
+            metric_stream(events, {"reply_rate"})
+
 
 class SleepStageTest(unittest.TestCase):
 
