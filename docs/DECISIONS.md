@@ -84,3 +84,28 @@
 | 2026-11-27 | Neural architecture program frozen: no new backbone/loop/borrow/schedule/RL experiments until the owner-brief entry gate is met (>=500 real dated decisions across >=20 ventures + plateaued small module); `schedule-borrow-v1` verdicts get recorded, then the borrow program closes — its yields are CE nats on self-docs with no measured path to decisions | adversarial architecture review (session artifact): canonical-verdict NO-ADVANCE, all loop ablations NEUTRAL, neural WM loses to persistence/ridge on 17-18/19 fields, corpus 3/500 outcomes x 3/20 ventures; hypothesis generation outpacing falsification | [MEASURED]+[REPO] |
 | 2026-11-27 | Unbuildable presets quarantined in code, not just prose: `aean_seed`/`aean_3b`/`aean_scale` (+ `kimi_k3_compact` seed/growth/scale variants) and `loop_tf_10b`/`LoopTFConfig()` defaults refuse real weight allocation; meta-device spec accounting still allowed, `AEAN_ALLOW_UNBUILDABLE=1` is the explicit override | review attack #4: 10B/30B/3B presets are design targets with no training path, no corpus, no gate — a param counter is not a plan; construction-time `RuntimeError` names the preset and the entry gate | [MEASURED]+[REPO] |
 | 2026-11-27 | Self-referential governance layer frozen for new work: no new work packages on marketplace/commerce registries (package/work-order/quote/dispute/settlement/connector/package_search/package_reputation/org_identity/role_policy/proposal_scan/onboarding/review_queue/order_projection/product_taxonomy/tenant_*/store adapters), mandate-audit verifiers (economic_model, business_strategy, mandate_roadmap, entrepreneurial_qualification, cognitive_architecture, enterprise_os, marketplace_architecture, ai_research_strategy, continuous_improvement, security_governance, minimum_viable_implementation, master_mandate_completion, gate_a_*, commercial_readiness, mandate_adversarial_audit) or new spec/audit docs; existing code and tests stay green, read-only consumers may still run; revisit trigger: first real customer payment or recorded customer outcome from the aean-beta sprint | LOC audit [REPO]: ops/+scripts/+tests ~100k lines vs neural ~12k — the deterministic operator itself metastasized into self-describing machinery; extends the neural freeze under the same operator directive (stop meta-engineering that does not help send/receive/record/interpret real customer interactions); freeze is policy not deletion — megaplan disposition and WP-order rules unchanged | [REPO]+[USER] |
+
+
+## 2026-11-27 — operator decision: narrow-scale capability maximization (2M backbone)
+
+Operator goal directive (same day): "make the 2M-parameter toy scale be the
+same level with you" (frontier model). Recorded honestly: matching frontier
+capability at 2M parameters is information-theoretically impossible (~5-6
+orders of magnitude gap); the operator was told plainly before work began.
+The achievable interpretation adopted: maximize MEASURED narrow-domain
+competence at fixed scale — the model currently sits below its own
+scale-appropriate ceiling (loses to trivially-copyable persistence; RFT
+reward structure reinforced tool-avoidance; ensembles never decorrelated).
+
+Scope discipline per the reactivation gate: this is not research reopening
+by curiosity — it is an explicit operator directive. Boundaries:
+- target failure named: zero correct tool emissions in rl-tooluse-v1
+  (calc/file/workflow 0/12 each across 144 samples) with degenerate
+  restraint-dominated reward; WM below persistence baseline
+- simpler baseline: persistence/rules remain the comparison everywhere
+- success threshold predeclared per protocol, in advance, per experiment
+- budget: CPU-only, existing checkpoints, no new dependencies
+- termination rule: any protocol that cannot beat its declared baseline
+  after its predeclared budget closes as a negative result and is reported
+  as such — no retuning inside a frozen protocol; new work runs under new
+  protocol ids (rl-tooluse-v1 stays frozen untouched)
