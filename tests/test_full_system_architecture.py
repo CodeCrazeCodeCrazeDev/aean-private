@@ -118,6 +118,36 @@ def test_wrong_retirement_date_fails_closed():
                for error in result["errors"])
 
 
+def test_original_misdated_retirement_row_shape_fails_closed():
+    """Regression for the exact original error: a PLAN_STATUS row
+    recording the Qwen retirement as done 2026-11-27."""
+    plan = open("docs/PLAN_STATUS.md", encoding="utf-8").read()
+    plan += ("\n| Qwen program retired | **done 2026-11-27 "
+             "(operator decision)** |\n")
+
+    result = validate_architecture(
+        _data(), text_overrides={"docs/PLAN_STATUS.md": plan})
+
+    assert not result["valid"]
+    assert any("incorrect 2026-11-27" in error
+               for error in result["errors"])
+
+
+def test_bare_calendar_date_in_session_log_does_not_fail():
+    """2026-11-27 is a legitimate calendar date. Session headers and
+    verdict rows that carry the date WITHOUT retirement context must
+    not fail — a bare date ban would keep the verifier red all day
+    and train agents to ignore red."""
+    plan = open("docs/PLAN_STATUS.md", encoding="utf-8").read()
+    plan += ("\n## Some session (2026-11-27, operator-directed)\n\n"
+             "| item | **done — verdict rows dated 2026-11-27** |\n")
+
+    result = validate_architecture(
+        _data(), text_overrides={"docs/PLAN_STATUS.md": plan})
+
+    assert result["valid"], result["errors"]
+
+
 def test_simulation_flow_cannot_reach_external_execution():
     data = copy.deepcopy(_data())
     flow = next(row for row in data["flows"] if row["id"] == "simulation_decision")

@@ -311,8 +311,20 @@ def _validate_repository(data: Mapping[str, Any], root: Path,
             continue
         if RETIREMENT_DATE not in text:
             errors.append(f"{rel} does not record the 2026-11-26 retirement")
-        if RETIREMENT_BAD_DATE in text:
-            errors.append(f"{rel} still uses the incorrect 2026-11-27 date")
+        # The original error was a retirement row misdated 2026-11-27.
+        # 2026-11-27 is also a legitimate calendar date in session
+        # logs, so the check is context-aware: a line only fails when
+        # the bad date appears together with retirement context —
+        # the exact shape of the original error. A bare date ban
+        # would make the verifier permanently red on that calendar
+        # day and train agents to ignore red.
+        for line in text.splitlines():
+            if RETIREMENT_BAD_DATE in line and re.search(
+                    r"retir|qwen", line, re.IGNORECASE):
+                errors.append(
+                    f"{rel} still uses the incorrect 2026-11-27 date "
+                    f"in retirement context: {line.strip()[:120]}")
+                break
 
     try:
         megaplan = _read_text(root, "docs/MEGAPLAN_V2.md", overrides)
