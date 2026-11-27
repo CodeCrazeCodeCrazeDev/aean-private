@@ -581,3 +581,39 @@ Artifact `data/substrate_upgrade_v2.json` (wall 0.78h). Frozen verdict rule:
   representations diverge more; a NEUTRAL here deletes only the cheap version.
 - combined descriptive: seed-37 negative interaction (−0.053) — convs alone
   beat the combination there; interaction effects unisolated.
+
+## Paper-driven additions (2026-11-27) — status per paper `[external]`
+
+Four papers directed into the program by the operator. Assessment rule unchanged:
+borrows answer measured problems and earn predeclared experiments.
+
+1. **DeepCrossAttention (DCA)** — input-dependent depth mixing; same quality up to
+   3x faster, <0.2% params. Implemented as `attnres_mode='dca'`: content-selective
+   query per token replaces K3's fixed pseudo-query. This is the discriminator for
+   substrate-v2's attnres NEUTRAL: H1 depth-mixing useless at tiny scale vs H2
+   input-independence was the wrong variant. Tested in `substrate-upgrade-v3`.
+   NOTE: a parallel session is implementing full DCA-style cross-layer depth
+   connections in the same file — coordinate before extending.
+2. **Model Carving** — per-sublayer scalar gates + L1-bounded cross-layer
+   connections; training removes its own components; carved looped transformers
+   match dense with up to 1.7x compute [external]. VALIDATED ON LOOPED
+   TRANSFORMERS — the most directly relevant external evidence this program has.
+   A parallel session implemented the full mechanism (carve_g/carve_c/
+   carve_row_project, rms-scaled gated writes); this session's minimal duplicate
+   (identity-init gates, default off) is behaviorally inert noise, documented
+   here to avoid a mid-edit collision — deduplication pending the parallel
+   session's completion.
+3. **memOnce** — cache compact memory states once, retrieve once per query,
+   decode into layer-specific KV on demand; trainable as ~71M-param add-on on a
+   frozen backbone. Deferred as an architecture borrow (heavyweight) but two
+   ideas are design-direction for the long-context testbed: (a) single global
+   cache decoded to per-layer KV is an alternative to CSA compression for bank A;
+   (b) memory-modules-on-frozen-backbone is exactly the conversion-regime
+   methodology this repo already uses.
+4. **Search-native pretraining (QueryLM)** — augment pretraining corpus with
+   search queries + retrieved responses; models learn to emit search calls and
+   incorporate evidence. Program-level alignment with AEAN's evidence-first
+   philosophy and the repo's retrieval workstreams (retrieval-temporal-v1
+   PROMOTE-TR) — but a data-recipe borrow, premature at the byte-corpus tiny
+   substrate: needs a real corpus and retrieval index. Documented for the
+   eventual pretraining stage, not implementable in the current harness.
