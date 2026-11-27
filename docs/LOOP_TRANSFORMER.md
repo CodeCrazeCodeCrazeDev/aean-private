@@ -444,6 +444,83 @@ experiment chain), Inkling's learned position bias (trades extrapolation
 failure for positional invisibility beyond extent 1024), FP4 numerics /
 async-RL infrastructure (hardware-dependent).
 
+## Donor-borrow catalog addition (2026-11-27) — four-paper sweep
+
+Operator-directed survey of four papers for AEAN development. Rule unchanged:
+a borrow answers a measured problem here and earns a predeclared tiny-scale
+experiment before any adoption claim. Two of the four earn architecture arms in
+`substrate-upgrade-v3` (frozen in `eval/substrate_upgrade_v3.py` before any
+training result); two are documented as non-architecture fits with their honest
+boundaries.
+
+1. **DeepCrossAttention** (Heddes et al., arXiv:2502.06785, ICML'25) —
+   IMPLEMENTED as the `dca` flag, v3 arm. Fit rationale: the donor measures its
+   largest benefit at NARROW width (width 64: -2.82 PPL vs transformer, width
+   1024: -0.39) — the tiny preset is width 128, squarely in the predicted
+   high-benefit regime — and the benefit is training efficiency (same quality
+   up to 3x faster), measurable inside a 120-step run. Adapted mechanism:
+   query and KV-latent inputs composed as GRN-v3 mixtures over bounded depth
+   slots [embedding, middle-sum, last-2 deltas]; MLA forces one shared KV
+   mixture (K and V share the kv_down latent and cannot be composed
+   independently); the FFN-input composition in the donor's block figure is
+   not separately ablated in the paper and is not implemented. Stored pass
+   deltas are rescaled by the damp-gate betas so the slot sum keeps
+   reconstructing the stream across loop write-backs — the donor's
+   init-equivalence holds at 6.3e-07 max deviation `[MEASURED]` (float
+   reassociation only), pinned by test.
+2. **Model Carving** (Zheng & Sharma, arXiv:2611.27962) — IMPLEMENTED as the
+   `carve` flag, v3 arm, STRUCTURAL MECHANISMS ONLY. Directly relevant donor:
+   carving was validated on LOOPED transformers (per-loop gates give each loop
+   its own depth profile). Implemented: rms-normalized gated writes
+   (z += g*(rms(z)/rms(y))*y, init 0.1, one gate per sublayer per loop pass as
+   the donor specifies) and L1/sum-bounded learned dense connections across
+   depth. NOT implemented: the pressure/removal machinery — the donor's own
+   constants (pressure starts update 340, removal every 300 updates, exponent
+   fit ~update 1400) never trigger inside a 120-step run, and this harness is
+   iso-step so removal efficiency could not move the metric anyway. Donor
+   evidence predicts at best quality-neutral for the structural mechanisms
+   alone (their no-removal ablation matches DenseFormer-style controls), so a
+   NEUTRAL verdict does not refute the donor and a SUPPORT verdict would be
+   surprising. The correct test of the removal claim is a future iso-FLOP
+   harness — carving's real promise for this CPU-bound box is inference cost,
+   not CE at fixed steps.
+3. **MemOnce** (arXiv:2611.27973) — NO architecture arm. Two honest reasons:
+   (a) half its design is already ours — "sparse indices computed once across
+   layers" is the loop transformer's leader/follower index reuse, so the paper
+   is external validation of an existing design choice, not a borrow;
+   (b) its novel half (memory encoder-decoder compressing long histories into
+   a few memory states decoded back to per-layer KV) is vacuous at T=48 — the
+   same boundary the CSA borrow and the indexer-quality probe already hit.
+   It is parked exactly where compress-then-sparsify is parked: the
+   long-context testbed. Relevant again if venture-memory ever goes neural
+   (the X1 line), where histories are actually long.
+4. **Search-Native Pretraining** (arXiv:2611.26809) — NOT an architecture
+   borrow; it is a corpus-construction method, and it maps to the training-
+   data line, not the substrate line. The transferable lesson is precise and
+   cheap: interleave retrieval-query/evidence markup in pretraining text and
+   MASK THE LOSS on evidence tokens, so the model learns to USE retrieved
+   evidence rather than memorize or ignore it — the donor's 1.4B model
+   matches a FLOP-matched 3.3B baseline on knowledge-intensive tasks, and
+   post-training does not recover the capability. In this repo the
+   deterministic analog already exists and is measured (X1 memory ->
+   answerer-temporal -> retrieval-temporal chain, all PROMOTE on fixture
+   `[MEASURED]`); the lesson binds when a neural answerer/advisor is ever
+   trained on venture-memory QA: write the corpus query-augmented from the
+   start, loss-masked on evidence. Noted for `docs/TRAINING_DATA_GATE.md`'s
+   lineage; no CPU experiment now — a meaningful tiny-scale version needs a
+   retrieval-bearing corpus and an evidence-use eval, which is a research
+   program, not a 2-hour probe. Context: rhi-002 measured real 2B weights
+   failing at format adherence upstream of gates `[MEASURED]` — consistent
+   with the donor's claim that retrieval use bolted on after pretraining is
+   weak.
+
+Frozen harness repair noted in passing: `estimate_parameters` had drifted
+29,312 params behind the always-constructed borrow modules (convs/attnres/
+embnorm/mtp) since substrate-upgrade-v2's freeze; the analytical accounting
+now covers every always-constructed module including dca/carve — exact match
+restored `[MEASURED]`. Accounting-only repair, no behavioral change, the
+in-flight v2 run unaffected.
+
 ## longctx-indexer-probe-v1 — selection transfers to 10x training length `[MEASURED]`
 
 Descriptive probe (artifact `data/longctx_indexer_probe.json`): the v2 convert_loop2
@@ -488,3 +565,19 @@ Artifact `data/substrate_upgrade.json` (wall 1.27h). Final heldout CE deltas
   largest mean — consistent with additive benefits, interaction effects unisolated.
 - Regime note: from-scratch controls now reach 3.90-4.05 CE at step 120 (scaled
   init + aux trained indexers) — a far healthier measurement regime than v1's.
+
+## substrate-upgrade-v2 result — convs SUPPORTED; attnres NEUTRAL `[MEASURED]`
+
+Artifact `data/substrate_upgrade_v2.json` (wall 0.78h). Frozen verdict rule:
+
+- **convs: BORROW-SUPPORTED** — deltas +0.042/+0.023/+0.072 uniform positive,
+  mean 0.045. Trajectory: slow start (negative gaps at step 1-30), overtakes
+  by step 30-60, positive everywhere at the end. The borrow Inkling itself
+  never ablated `[external]` is the second one supported in-repo — with the
+  suspicion label intact: supported at tiny scale/120 steps only.
+- **attnres: BORROW-NEUTRAL** — mixed signs (+0.009/+0.002/−0.019). The most
+  loop-coherent borrow does not pay at tiny scale in 120 steps. Honest scope:
+  the read path may need longer training, or longer context where pass-1/pass-2
+  representations diverge more; a NEUTRAL here deletes only the cheap version.
+- combined descriptive: seed-37 negative interaction (−0.053) — convs alone
+  beat the combination there; interaction effects unisolated.
