@@ -459,3 +459,24 @@ as `ecfd0d3` and pushed to `origin/devin/megaplan-v2`.
 | provenance corrections (`aean/error_engine.py`, `aean/worldsim.py`, `aean/planner.py`) | **done** | `ErrorEngine.observe_realized` no longer claims `ground_truth: True` on caller-supplied tokens (now `ground_truth: False`, `substrate: "caller_supplied"`; worldsystem already re-tags its reports `synthetic_economy`/`False`); `imagine_future` event month labels were off ~36x (`decode_state(obs)[9]` already un-bins to absolute month — dropped the extra `* horizon`); `planner.FIELD_SCALES` now derives from `FIELD_SCHEMA` instead of a duplicated literal that could drift from the token layout |
 | regression tests (`tests/test_kimi_backbone.py`, `tests/test_aean.py`) | **done `[MEASURED]`** | +88 lines backbone tests (cache equivalence, dtype preservation, stale-cache, chunked==recurrent at strong decay) and +52 lines env tests (rng-coupling restore, transient-flag resets); the one assertion that had enshrined the wrong `ground_truth` provenance updated |
 | verification | **done `[MEASURED]`** | `test_kimi_backbone.py` 25 passed; backbone/env importer batch (`test_k3_parity`, `test_k3_borrow_verify`, `test_core_components`, `test_repr_align`, `test_awi_mech/v2/v3`) 115 passed in 377s; `test_aean.py` env/engine/worldmodel/puct slice 14 passed in 125s. Full 862-test sweep not re-run — CPU box under external load; changed surfaces covered by the slices above |
+
+
+## 2M-scale capability maximization session (2026-11-27/28, operator goal directive)
+
+Operator goal: "make the 2M-parameter toy scale be the same level with you"
+(frontier model). Recorded honestly in docs/DECISIONS.md before work began:
+categorically impossible (5-6 orders of magnitude gap, information-theoretic);
+reframed to maximum MEASURED narrow-domain competence at fixed scale.
+
+| Item | Status | Notes |
+|---|---|---|
+| v1 RL failure full forensic autopsy | **done — three independent structural defects found `[MEASURED]`** | (1) train/eval phrasing mismatch: cold-start pairs named the tool, eval tasks paraphrased — a 2M model cannot paraphrase-generalize from 56 pairs; (2) restraint-degenerate reward: all 48 v1 RFT winners were non-calls, training reinforced silence; (3) no adequacy gate on the RL distribution. Substrate finding: byte-level vocab (256), base model cannot complete a sentence, 300 pretraining steps |
+| rl-tooluse-v2 protocol + runner + 7 unit tests | **done, committed f966988 `[MEASURED]`** | frozen fixes: aligned phrasing family, restraint measurement-only, adequacy gate >= 0.5 greedy calc correct-rate |
+| **v2 experiment verdict: COLDSTART-INSUFFICIENT, adequacy 0.0 — with decisive positive evidence** | **measured `[MEASURED]`** | Raw outputs show BYTE-PERFECT tool-call format on all eval prompts (fenced JSON, correct tool name and arg structure — v1 produced nothing parseable here). The remaining deficit is isolated to exactly one mechanism: the model emits a MEMORIZED training expression ("88 - 28") regardless of prompt — the digit-copying mechanism (induction-head behavior) never formed in 6 epochs/6 exposures-per-pair. Memorization probe: one pair memorized perfectly in ~60 gradient steps (loss 7.24 -> 0.079) — training path structurally sound, per-example budget is the binding constraint |
+| MoE batched-dense speedup attempt | **negative result, reverted `[MEASURED]`** | torch profiler: AdamW alone 1.9s/step (31%) — ~7000 tiny parameter tensors (64 experts x 27 layers). Hypothesis: fragmentation dominates. Implemented numerically-exact batched-dense experts (max diff 3.7e-08, checkpoint migration verified). Interleaved noise-controlled measurement: dense is 4x SLOWER per layer (10.1s vs 2.4s) — 10x FLOP multiplication dominates dispatch savings on single-threaded CPU. Reverted to HEAD; negative result recorded so no future agent repeats it |
+| Compute wall (the binding constraint on this goal) | **measured `[MEASURED]`** | 10.84s/training-step, ~46min per RFT iteration, cold-start scaling experiment (60 epochs) ~= 17h per measurement on this contended 4-core box. Iteration cycle is hours-to-days regardless of protocol design |
+
+Endgame state: the copying mechanism is the isolated frontier. Direction is
+measured (more per-example exposure, e.g. 60+ epochs) but each measurement
+costs most of a day on this hardware. The goal as literally stated remains
+impossible; the reframed program is viable but glacial.
