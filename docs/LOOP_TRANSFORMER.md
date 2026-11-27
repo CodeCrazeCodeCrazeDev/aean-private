@@ -477,7 +477,8 @@ because input-independence was the wrong variant (H2: predicts SUPPORTED).
    deltas are rescaled by the damp-gate betas so the slot sum keeps
    reconstructing the stream across loop write-backs — the donor's
    init-equivalence holds at 6.3e-07 max deviation `[MEASURED]` (float
-   reassociation only), pinned by test.
+   reassociation only), pinned by test. Verdicts: attnres-dca variant
+   NEUTRAL (v3), GRN-v3 variant NEUTRAL (v4) — see verdict sections below.
 2. **Model Carving** (Zheng & Sharma, arXiv:2611.27962) — IMPLEMENTED as the
    `carve` flag, v4 arm, STRUCTURAL MECHANISMS ONLY. Directly relevant donor:
    carving was validated on LOOPED transformers (per-loop gates give each loop
@@ -493,7 +494,11 @@ because input-independence was the wrong variant (H2: predicts SUPPORTED).
    NEUTRAL verdict does not refute the donor and a SUPPORT verdict would be
    surprising. The correct test of the removal claim is a future iso-FLOP
    harness — carving's real promise for this CPU-bound box is inference cost,
-   not CE at fixed steps.
+   not CE at fixed steps. VERDICT: **BORROW-SUPPORTED, mean +0.170**
+   `[MEASURED]` — the predicted surprise landed. Reading: without pressure,
+   the gates are learned sublayer gains (trained mean ~0.14 vs init 0.1,
+   range 0.11-0.20) — the mechanism that paid is differentiable residual
+   reweighting, not topology removal. The removal promise remains untested.
 3. **MemOnce** (arXiv:2611.27973) — NO architecture arm. Two honest reasons:
    (a) half its design is already ours — "sparse indices computed once across
    layers" is the loop transformer's leader/follower index reuse, so the paper
@@ -655,6 +660,35 @@ does not (attnres, dca both NEUTRAL) — plausibly because 120-step tiny
 training lacks the long-range credit-assignment pressure these mechanisms
 serve at scale. Honest boundary: this does not reject depth mixing at scale;
 it rejects spending further tiny-scale compute on read-path variants.
+
+### substrate-upgrade-v4 verdict `[MEASURED]` — GRN-v3 DCA + Model Carving
+
+`data/substrate_upgrade_v4.json`; 4 arms x 3 seeds x 120 steps; wall 1.05 h.
+
+**carve: BORROW-SUPPORTED** — deltas +0.1044 / +0.1838 / +0.2217, mean
+**+0.1700** (sign-uniform positive, far above the 0.02 floor; final CE
+control 3.837/3.977/3.949, carve 3.733/3.793/3.727). The largest single-borrow
+effect in the program to date (embnorm +0.076, convs +0.045).
+
+**dca: BORROW-NEUTRAL** — deltas -0.0094 / +0.0014 / -0.0264, mean -0.0115.
+Third depth-routing null (attnres, attnres-dca, GRN-v3) across two independent
+implementations of input-dependent mixing.
+
+Telemetry (descriptive, predeclared): carve gates init 0.1 -> trained mean
+~0.14, per-gate range 0.11-0.20 — under shared AdamW with no L1 pressure the
+gates drifted UP, acting as learned per-sublayer gains rather than removals.
+The SUPPORTED verdict therefore reads as: learnable residual-stream write
+gains + bounded dense cross-sublayer connections improve tiny-scale training.
+It is NOT evidence for the paper's pressure-driven topology removal, which
+the frozen protocol declared untestable at 120 steps. dca_w stayed exactly
+0.0 all arms (the input-dependent ReLU branch never activated; only the
+b-term deviated, ~0.005-0.013 from init) — the GRN-v3 null is specifically a
+null of the composition it could express, an honest boundary: a dead
+input-branch could also indicate the 120-step horizon never reaches the
+regime where content-dependent mixing earns its keep.
+
+combined descriptive: +0.169 / +0.147 / +0.162, mean +0.159 — no positive
+interaction with dca (carve alone is as good; consistent with dca's null).
 
 ## The learning-process program (2026-11-27) — HOW the model learns
 
