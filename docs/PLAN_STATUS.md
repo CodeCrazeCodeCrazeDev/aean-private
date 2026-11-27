@@ -482,3 +482,17 @@ Endgame state: the copying mechanism is the isolated frontier. Direction is
 measured (more per-example exposure, e.g. 60+ epochs) but each measurement
 costs most of a day on this hardware. The goal as literally stated remains
 impossible; the reframed program is viable but glacial.
+
+## Verification + hygiene sweep session (2026-11-28, branch `devin/megaplan-v2`)
+
+Second agent session on the same operator goal. Scope: verify the committed
+substrate fixes end-to-end, close out the rl-tooluse-v2 runner crash, and
+clear repo-hygiene failures — no new authority, nothing sent or spent.
+
+| Item | Status | Notes |
+|---|---|---|
+| `ecfd0d3` substrate-fix verification | **done `[MEASURED]`** | `tests/test_aean.py` full file: **81 passed in 985.46s** (env/engine/worldmodel/puct surfaces); `test_kimi_backbone.py` 25 passed earlier. Changed surfaces covered green |
+| rl-tooluse-v2 runner crash | **done — fixed `f2985e6` `[MEASURED]`** | First full run completed the protocol and logged verdict `COLDSTART-INSUFFICIENT` (adequacy 0.000; calc/file/workflow pre-RL success all 0.0, restraint 1.0) then crashed in `save_ckpt`: runner passed the meta dict where the config object belongs (`vars()` TypeError), also dropping meta+tokenizer. Fixed to the v1 call shape (`model.cfg` + stage meta + bundled tokenizer); save→load→tokenizer round-trip verified (vocab 256). The measured verdict was already recorded by the parallel session (`fc51540`); a deterministic re-run was started for the canonical `data/rl_tooluse_v2.json` artifact then killed as redundant — it competed for CPU with the active copy-probe/batched-SFT work |
+| convergent-boundary check | **done `[REPO]`** | The v2 copy failure is NOT a new defect: `data/milestone_lm_sft_v1.json` already measured `args_ok=0.0` across tool_sft v1–v6 (memorized arg constants, never copies) and `key_weight=8` falsified (destabilized scaffold, loss 0.98 vs 0.13); evidence_sft measured context-grounded extraction not forming at 2.2–2.4M. v2's COLDSTART-INSUFFICIENT is a third independent confirmation of the same boundary |
+| architecture-contract red (4 tests) | **done — stray file removed** | `scripts/qwen_colab_rhi_quick.py`: 0-byte untracked recreation of a path deleted in the Qwen retirement (`67a25f8`), created 2026-11-27 22:35. `architecture_registry` glob `qwen*.py` flagged it → `test_full_system_architecture.py` 4 failures. Operator delegated disposition ("you decide"); deleted — zero content, original recoverable from git history (`b56cc59`). **13/13 pass in 58.14s** after removal |
+| previously-failed test subset re-check | **done `[MEASURED]`** | `test_x3_async_runtime` + `test_indexer_quality` + `test_swarm_parallel` + `test_full_system_architecture`: all green (stale lastfailed entries). `test_loop_transformer.py`: 41 passed, 1 failed — `test_generate_greedy_extends_sequence_deterministically` (`Tensors must have same number of dimensions: got 2 and 3` at `loop_transformer.py:1526`) traced to the parallel session's uncommitted incremental-decode-cache work (+412 lines), not committed HEAD; left for that session |
