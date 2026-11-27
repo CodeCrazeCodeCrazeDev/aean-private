@@ -7,6 +7,12 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 ## Now — S1 go-live inputs (~60 min total, unblocks the real loop)
 
+- [ ] **Use the simplified validation pack** (~5 min orientation):
+  `data/ventures/aean-beta-validation-pack.md` — one outreach email,
+  one interview script, one $29 pilot offer, one stop/pivot rule, and
+  the blank customer-evidence table. It supersedes the four fragmented
+  draft experiments as the operating procedure; those drafts remain
+  unapproved unless you explicitly review them.
 - [x] **Dedicated mailbox** — `.env` verified populated 2026-11-26
   `[REPO]`: all `AEAN_SMTP_*`, `AEAN_FROM`, `AEAN_IMAP_*` vars
   non-empty (values never inspected). Deliverability itself is

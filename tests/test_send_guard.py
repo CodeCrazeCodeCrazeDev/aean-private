@@ -45,6 +45,15 @@ def test_compose_happy_path(book, tmp_path):
     assert "friend@x.com" not in str(p)
 
 
+def test_compose_warm_research_v2_asks_for_conversation(book, tmp_path):
+    p = send_guard.compose(book, "contact-001", "warm-research-v2",
+                           "peterson", private_dir=str(tmp_path))
+    assert p["template_version"] == 2
+    assert "20-minute conversation" in p["body"]
+    assert "where did that process break down" in p["body"]
+    assert "STOP" in p["body"]
+
+
 def test_compose_rejects_suppressed(book, tmp_path):
     book.suppress("friend@x.com", "opt_out")
     with pytest.raises(PermissionError):

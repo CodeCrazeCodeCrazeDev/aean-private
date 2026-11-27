@@ -163,7 +163,7 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     states = {}
     for p in proposals:
         states[p.state] = states.get(p.state, 0) + 1
-    reviewed = all(
+    reviewed = any(
         any(r.get("approved") for r in view.by_kind("review")
             if r.get("proposal_id") == p.event["id"])
         for p in proposals) if proposals else False
@@ -183,7 +183,7 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
          "detail": f"{contacts.get('eligible', 0)} eligible / "
                    f"{contacts.get('total', 0)} total"},
         {"id": "experiments_reviewed", "done": reviewed and bool(proposals),
-         "action": "approve experiments E-1..E-4 in cockpit /approvals",
+         "action": "approve at least one experiment (E-1 is sufficient)",
          "detail": f"proposal states: {states or 'none'}"},
         {"id": "landing_deployed", "done": deploys >= 1,
          "action": "approve + execute page_deploy",

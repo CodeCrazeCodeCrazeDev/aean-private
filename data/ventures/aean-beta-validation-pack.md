@@ -1,0 +1,146 @@
+# aean-beta validation pack — one funnel, one offer, one decision rule
+
+Status: operator worksheet. Nothing here authorizes the agent to contact
+anyone, deploy anything, collect payment or treat a polite reply as demand.
+Use contact aliases only; do not paste names, email addresses or phone
+numbers into this file.
+
+## The validation unit
+
+For the next two weeks, test only this unit:
+
+- **Customer:** solo online founders making validation/ops decisions alone.
+- **Problem:** deciding whether an idea, feature or market is worth pursuing
+  eats founder time and lacks a reliable stop/pivot process.
+- **Offer:** a one-week, operator-led validation-decision sprint for one real
+  decision, priced at **$29 for the first paid pilot**.
+- **Outcome sold:** a concise evidence-backed decision brief, a costed next
+  experiment or stop/pivot recommendation, and one follow-up interpretation.
+- **Not the offer yet:** an autonomous AI cofounder subscription. AEAN is
+  internal tooling for the operator.
+
+The Gate-A software-selection pilot is deferred until this funnel has real
+rows. Do not blend the two customer/problem pairs.
+
+## 1. Outreach email
+
+Use template `warm-research-v1` only if you prefer its shorter reply-only
+ask. The preferred template is `warm-research-v2`:
+
+> I'm researching how solo founders decide whether an idea is worth
+> building — especially where validation and routine operations eat time
+> or go wrong.
+>
+> Would you be open to a 20-minute conversation? I'm trying to understand
+> the workflow, not pitch you. If easier, a short reply is fine:
+>
+> 1. What are you building or deciding right now?
+> 2. What did you do the last time you tried to decide whether anyone
+>    wanted it, and where did that process break down?
+>
+> This is research, not a pitch — I won't add you to anything.
+
+The approved send path already appends sender identity, AI-assistance
+disclosure and STOP opt-out. Do not strip them.
+
+## 2. Interview script
+
+Ask permission to take notes first. Then use these questions in order;
+do not pitch until the end, and record exact language where possible.
+
+1. What are you building or deciding right now?
+2. What did you do the last time you tried to decide whether anyone wanted it?
+3. Walk me through the actual steps and tools you used.
+4. How long did it take? What did it cost in money, delay or missed work?
+5. Where did the process break down?
+6. What have you already tried since then?
+7. If I offered to structure one real validation decision end-to-end next
+   week for $29, would you commit to that now? If not, what makes it not
+   worth paying for?
+
+A verbal "that sounds interesting" is not commitment. A commitment is a
+payment, a deposit, or a scheduled start around a real decision with a
+clear agreement to pay if the operator offers the sprint.
+
+## 3. Operator execution sequence
+
+The four existing draft funnel fragments are still only drafts: they do not
+authorize anything and can be ignored while you run this single funnel. If
+you want the formal ledger to reflect that decision, reject them as
+independent experiments; the agent cannot make that review decision for
+you. The four proposal ids are in `data/ventures/aean-beta.jsonl` lines
+12–15 and the CLI shape is:
+
+```powershell
+PYTHONPATH=. python scripts/venture_cycle.py review --venture aean-beta `
+  --proposal <proposal-id> --reviewer <your-name> --reject
+```
+
+Then:
+
+```powershell
+# 1. Add 10-20 warm contacts to data/private/contacts.csv, then:
+PYTHONPATH=. python scripts/import_contacts.py --csv data/private/contacts.csv `
+  --venture aean-beta --assert-warm
+
+# 2. Queue one approval item per eligible contact. Use your real display name.
+PYTHONPATH=. python scripts/queue_approval.py --venture aean-beta `
+  --kind email_send --template warm-research-v2 --sender "<your-name>" --all
+
+# 3. Review the exact bodies in the cockpit, approve only what you mean to send:
+PYTHONPATH=. python scripts/serve_cockpit.py
+
+# 4. After approval, execute through the approval executor. Prefer explicit
+# item ids until you are confident what is approved.
+PYTHONPATH=. python scripts/approval_exec.py --db data/kernel-beta.sqlite `
+  --venture aean-beta --private data/private --item <id>
+```
+
+If any contact says stop, opt them out immediately and do not contact them
+again. Do not use scraped or purchased lists for this test.
+
+## 4. The only table that matters right now
+
+Fill rows as events happen. Use aliases (`c01`, `c02`, ...), never raw
+contact details.
+
+| Contact | Replied? | Interview? | Pain repeated? | Current workaround | Cost/time | Would pay? | Amount/commitment | Exact language / notes |
+|---|---:|---:|---:|---|---|---:|---|---|
+| c01 |  |  |  |  |  |  |  |  |
+| c02 |  |  |  |  |  |  |  |  |
+| c03 |  |  |  |  |  |  |  |  |
+| c04 |  |  |  |  |  |  |  |  |
+| c05 |  |  |  |  |  |  |  |  |
+| c06 |  |  |  |  |  |  |  |  |
+| c07 |  |  |  |  |  |  |  |  |
+| c08 |  |  |  |  |  |  |  |  |
+| c09 |  |  |  |  |  |  |  |  |
+| c10 |  |  |  |  |  |  |  |  |
+
+## 5. Decision rule after 20 contacted or 14 days, whichever comes first
+
+- **Weak access or weak pain:** fewer than 5 of 20 warm contacts agree to
+  talk. Stop or change the segment.
+- **Wrong problem:** fewer than 3 interviewees describe a repeated, costly
+  validation workflow. Stop or change the problem hypothesis.
+- **No demand:** nobody commits money, a deposit or a concrete paid start
+  after confirming the problem. Do not build the subscription product.
+- **Continue signal:** at least 3 interviewees confirm repeated costly pain
+  AND at least 1 person commits to the $29 pilot around a real decision.
+  This is still only a first signal, not product-market fit.
+
+These are cheap stop/pivot screens, not statistically precise estimates.
+Do not replace them with a landing-page metric before direct conversations.
+
+## 6. Minimum consent/privacy posture for these interviews
+
+- tell people what the notes are for;
+- collect only what is needed;
+- use aliases in committed artifacts;
+- honor stop/deletion requests;
+- do not scrape or buy contact lists;
+- do not make automated claims you cannot support.
+
+Bring in professional privacy/legal review when there is a real pilot shape,
+customer records, automated decisioning, payment flow or commercial claims —
+not before ordinary customer-discovery conversations.

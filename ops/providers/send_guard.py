@@ -40,6 +40,28 @@ TEMPLATES = {
             "a human reviewed and sent this.\n"
             "Reply STOP and I'll never email you again.\n"),
     },
+    "warm-research-v2": {
+        "version": 2,
+        "subject": "quick question about validating your idea",
+        "body": (
+            "Hi{greeting},\n\n"
+            "I'm researching how solo founders decide whether an idea "
+            "is worth building — especially where validation and routine "
+            "operations eat time or go wrong.\n\n"
+            "Would you be open to a 20-minute conversation? I'm trying "
+            "to understand the workflow, not pitch you. If easier, a "
+            "short reply is fine:\n\n"
+            "1. What are you building or deciding right now?\n"
+            "2. What did you do the last time you tried to decide "
+            "whether anyone wanted it, and where did that process "
+            "break down?\n\n"
+            "This is research, not a pitch — I won't add you to "
+            "anything.\n\n"
+            "Thanks,\n{sender}\n\n"
+            "--\nSent with the help of an AI assistant I'm building; "
+            "a human reviewed and sent this.\n"
+            "Reply STOP and I'll never email you again.\n"),
+    },
     "warm-followup-v1": {
         "version": 1,
         "subject": "re: validating your idea",

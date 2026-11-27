@@ -1,31 +1,51 @@
-# aean-beta positioning — DRAFT v1 (awaiting operator approval)
+# aean-beta positioning — DRAFT v2 (awaiting operator approval)
 
-Status: draft. Edit freely; approval happens in the cockpit / by
-operator sign-off before any landing copy or outreach uses it.
+Status: draft. This supersedes the earlier "AI co-founder subscription"
+framing for the next validation cycle. Approval happens in the cockpit /
+by operator sign-off before any landing copy or outreach uses it.
+
+## Validation unit for the next two weeks
+
+- **Customer:** solo online founders — indie hackers, newsletter writers,
+  small SaaS/tool builders — who are making validation and operations
+  decisions alone.
+- **Problem:** they spend scarce founder time deciding whether an idea,
+  feature or market is worth pursuing, often without a structured evidence
+  trail or a clear stop/pivot rule.
+- **Offer:** a one-week, operator-led validation-decision sprint for one
+  real decision. AEAN is internal tooling; the customer buys the decision
+  outcome, not the machinery.
+- **Pilot price:** $29 for the first paid pilot, manually arranged by the
+  operator. This tests whether anyone values the outcome enough to pay;
+  it does not validate a $79/month subscription.
+
+The Gate-A software-selection pilot is deferred as a separate validation
+unit until this funnel has real rows. Do not run both as if they were the
+same customer/problem pair.
 
 ## Product (one line)
 
-AEAN is an operator-controlled AI co-founder for solo founders: it
-keeps a dated, hash-chained evidence ledger, proposes costed
-experiments, and executes only the actions you explicitly approve.
+A one-week, operator-led validation-decision sprint: bring one validation
+decision; within seven days receive a concise evidence-backed decision
+brief, a costed next experiment or stop/pivot recommendation, and one
+follow-up interpretation after the result.
 
 ## Who it is for
 
-Solo online founders — indie hackers, newsletter writers, small
-SaaS/tool builders — who are doing validation, ops and
-decision-keeping alone.
+Solo online founders — indie hackers, newsletter writers, small SaaS/tool
+builders — who are making validation and operations decisions alone and
+want a structured evidence trail before committing more time or money.
 
 ## The honest pitch (what we may claim)
 
-- You stay in control: every external action is a discrete approval
-  in your console.
-- Evidence, not vibes: every claim in the system carries a source,
-  an observation date and a provenance label (observed / reported /
-  inferred / simulated / proxy / missing).
-- It remembers decisions: preregistered predictions vs realized
-  outcomes are recorded so you can see calibration, not anecdotes.
-- It is honest about limits: the console tells you when a model
-  assist is off because it didn't meet its measured bar.
+- You make every decision; this is operator-led analysis, not an
+  autonomous business actor.
+- The brief separates observed customer/source evidence from inference,
+  proxy evidence, simulation and missing information.
+- The output is a decision artifact: options, assumptions, downside,
+  cost, stop rule, and what evidence would change the recommendation.
+- The first sprint is a manual/semi-manual pilot because the product
+  hypothesis is still unvalidated.
 
 ## What we may NOT claim (copy lint enforces)
 
@@ -34,13 +54,16 @@ decision-keeping alone.
   exist yet.
 - No urgency/scarcity ("only 3 spots"), no guaranteed outcomes.
 - No capability claims without a measured artifact behind them.
+- No claim that a free pilot, polite reply or waitlist signup proves
+  willingness to pay.
 
-## Call to action (landing page)
+## Call to action
 
-Join the design-partner waitlist — a short form (email + consent +
-optional "what are you building / biggest validation headache").
-Promise: at most one follow-up email, honest answers, unsubscribe
-always honored.
+Primary: a 20-minute research conversation about the founder's actual
+validation workflow. Secondary: if the conversation confirms a repeated,
+costly problem, invite them into the $29 one-week validation-decision
+pilot. A landing page is optional and is not required before direct
+conversations.
 
 ## Sender identity (needs operator input)
 

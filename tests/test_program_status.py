@@ -30,6 +30,12 @@ def world(tmp_path):
         permissions_needed=["email_send"])
     ws.review_experiment(prop["id"], "operator", approve=True,
                          approved_budget=10.0)
+    ws.draft_experiment(
+        "unreviewed follow-up", "signup_rate", 0.1, 0.0,
+        "stop after 200 visits", ["direct outreach"], [ev["id"]],
+        what_would_change="signup_rate below 0.02",
+        failure_modes=["no denominator"],
+        permissions_needed=["page_deploy"])
 
     kdb = str(tmp_path / "kernel.sqlite")
     op = Operator(kdb)
