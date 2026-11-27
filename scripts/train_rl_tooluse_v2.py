@@ -101,7 +101,9 @@ def main():
     vd = rl.verdict_v2(pre_rows, post_rows or pre_rows, adequacy_rate)
     log(f"verdict: {vd}")
 
-    save_ckpt(model, meta, os.path.join(repo_root, args.out_ckpt))
+    save_ckpt(model, model.cfg, os.path.join(repo_root, args.out_ckpt),
+              meta={"stage": "rl-tooluse-v2", "init": args.init,
+                    "verdict": vd}, tokenizer=tok)
     report = {
         "protocol_id": "rl-tooluse-v2",
         "frozen": True,
