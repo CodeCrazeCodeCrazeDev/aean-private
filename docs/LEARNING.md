@@ -69,6 +69,24 @@ Three standing lessons:
    cleanly separate memorization from generalization. A fixed-train-window
    eval is the correct instrument; noted as a probe backlog item.
 
+### The time-signature taxonomy (the program's main conceptual yield so far)
+
+Four distinct time-signatures of benefit, all `[MEASURED]`:
+
+1. **Immediate/structural** — conversion (loop-ablation-v2): convert_loop2
+   is already +0.009 nats ahead at continuation step 0, BEFORE any further
+   training. Activating the loop on a trained base costs nothing and helps
+   immediately — benefit without learning, pure structural reuse.
+2. **Learned-fast** — convs: negative at init, positive within 30 steps.
+3. **Learned-slow** — embnorm: actively harmful for ~90 steps, then positive.
+4. **Transient** — attnres: mid-training spike that collapses by endpoint.
+
+The practical consequence: the time-signature of a borrow is as important
+as its endpoint verdict. Learned-slow components will be falsely rejected
+by short experiments; transient components will be falsely accepted by
+unlucky endpoint choices; immediate/structural benefits are the only ones
+measurable cheaply — but they are also the rarest.
+
 Corpus context: ~99KB train / ~11KB heldout bytes; order-4 byte n-gram
 entropy ≈ 0.72 nats/byte (sparse-sample optimistic). Models at CE ≈ 3.9
 after 120 steps are far above any plausible floor — delta compression at
