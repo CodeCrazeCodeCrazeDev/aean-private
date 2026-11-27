@@ -97,8 +97,40 @@ ERASES/PERSISTS verdict cleanly interpretable.
 
 | Experiment | Status | Question |
 |---|---|---|
-| learning-curve-v1 | RUNNING (frozen pre-training) | does the convs advantage persist, decay, or erase at 4x training (480 steps)? PERSISTS/ERASES/DECAYS rule frozen |
+| learning-curve-v1 | COMPLETE — verdict ERASES, see caveats below | does the convs advantage persist at 4x training? |
+| init-sensitivity-v1 | RUNNING (frozen pre-training) | is the convs effect init-instance noise or robust on the current architecture? fresh seeds 101/202/303 at the original 120-step horizon |
 | lr-schedule-v1 | FROZEN-QUEUED | is constant-lr a valid measurement instrument, or does WSD change what gets learned at the 480-step horizon? |
+
+## learning-curve-v1 result and the fragility earthquake `[MEASURED]`
+
+`data/learning_curve_v1.json` (0.91 h): verdict **ERASES** — final deltas
+-0.094 / -0.013 / +0.063, mean -0.015, sign non-uniform. Internally valid
+(bitwise-paired arms on identical init and data). BUT the predeclared
+replication check failed loudly: delta(120) here is mean -0.045 where v2
+measured +0.045 — opposite sign on the same seeds, same data, same nominal
+regime. Forensics `[MEASURED]`:
+
+1. **embed.weight init redraw** — always-constructed depth-borrow params
+   inserted before the scaled re-init shifted the embedding noise instance
+   (all other 419 shared params bitwise identical across eras).
+2. **Default forward behavior changed across eras** — identical weights in
+   v2-era vs current code produce outputs differing by up to 0.35 with all
+   borrows off. The depth machinery itself is verified inert when off; the
+   behavioral difference is elsewhere in the parallel session's refactor,
+   root cause not line-localized (documented, not hidden).
+
+Consequences, honestly:
+
+- Cross-era comparison is broken twice over. v2's convs SUPPORTED and
+  lc-v1's ERASES measure different init instances AND different base
+  architectures; neither contradicts the other cleanly.
+- The sign flip on a mere embedding-noise redraw demonstrates that
+  tiny-scale verdicts are fragile to init instance — the central
+  measurement problem of the program is now replication, not discovery.
+- **v4's carve +0.170 (parallel session) is the largest effect measured
+  but inherits the same fragility question** — exciting, not yet belief.
+- Verdicts going forward require fresh-seed replication before adoption.
+  init-sensitivity-v1 is the first measurement of the noise scale itself.
 
 Backlog (not yet frozen, priority order depends on v1 results):
 
