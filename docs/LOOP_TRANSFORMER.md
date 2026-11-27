@@ -449,12 +449,22 @@ async-RL infrastructure (hardware-dependent).
 Operator-directed survey of four papers for AEAN development. Rule unchanged:
 a borrow answers a measured problem here and earns a predeclared tiny-scale
 experiment before any adoption claim. Two of the four earn architecture arms in
-`substrate-upgrade-v3` (frozen in `eval/substrate_upgrade_v3.py` before any
+``substrate-upgrade-v3` / `substrate-upgrade-v4` (frozen before any
 training result); two are documented as non-architecture fits with their honest
 boundaries.
 
+PROTOCOL NOTE — two complementary DCA experiments were frozen the same day:
+`substrate-upgrade-v3` (eval/substrate_upgrade_v3.py) is the sharp follow-up
+discriminator to v2's attnres-NEUTRAL: arms control / dca where dca =
+attnres_mode='dca', an input-DEpendent query (q = W_q x per token) on the
+existing 2-source pass-2 mixture. It isolates ONE variable — was v2's null
+because depth-mixing is useless at this scale (H1: predicts NEUTRAL again) or
+because input-independence was the wrong variant (H2: predicts SUPPORTED).
+`substrate-upgrade-v4` (below) instead ports the paper's actual mechanism.
+
 1. **DeepCrossAttention** (Heddes et al., arXiv:2502.06785, ICML'25) —
-   IMPLEMENTED as the `dca` flag, v3 arm. Fit rationale: the donor measures its
+   IMPLEMENTED as the `dca` flag, v4 arm (plus the v3 discriminator variant).
+   Fit rationale: the donor measures its
    largest benefit at NARROW width (width 64: -2.82 PPL vs transformer, width
    1024: -0.39) — the tiny preset is width 128, squarely in the predicted
    high-benefit regime — and the benefit is training efficiency (same quality
@@ -469,7 +479,7 @@ boundaries.
    init-equivalence holds at 6.3e-07 max deviation `[MEASURED]` (float
    reassociation only), pinned by test.
 2. **Model Carving** (Zheng & Sharma, arXiv:2611.27962) — IMPLEMENTED as the
-   `carve` flag, v3 arm, STRUCTURAL MECHANISMS ONLY. Directly relevant donor:
+   `carve` flag, v4 arm, STRUCTURAL MECHANISMS ONLY. Directly relevant donor:
    carving was validated on LOOPED transformers (per-loop gates give each loop
    its own depth profile). Implemented: rms-normalized gated writes
    (z += g*(rms(z)/rms(y))*y, init 0.1, one gate per sublayer per loop pass as
@@ -520,6 +530,12 @@ embnorm/mtp) since substrate-upgrade-v2's freeze; the analytical accounting
 now covers every always-constructed module including dca/carve — exact match
 restored `[MEASURED]`. Accounting-only repair, no behavioral change, the
 in-flight v2 run unaffected.
+
+Parallel-session artifact kept, documented: a second carve sketch exists as
+per-block scalar `gate_attn`/`gate_moe` params (init 1.0) plus a
+`carve_gates()` probe surface — parameters only, never wired into the forward
+(unwired params get no gradient; the v4 wired path is the per-execution
+`carve_g` gates described above). Left in place per the no-deletions rule.
 
 ## longctx-indexer-probe-v1 — selection transfers to 10x training length `[MEASURED]`
 
@@ -617,3 +633,25 @@ borrows answer measured problems and earn predeclared experiments.
    PROMOTE-TR) — but a data-recipe borrow, premature at the byte-corpus tiny
    substrate: needs a real corpus and retrieval index. Documented for the
    eventual pretraining stage, not implementable in the current harness.
+
+### substrate-upgrade-v3 verdict `[MEASURED]` — DCA (input-dependent depth mixing)
+
+`data/substrate_upgrade_v3.json`; 3 seeds x 120 steps; wall 0.74 h.
+Arms: control vs dca only — the sharp discriminator citing v2's K3-AttnRes null.
+
+**dca: BORROW-NEUTRAL** — deltas -0.0424 / +0.0192 / -0.0787, mean **-0.0340**
+(sign non-uniform, mean negative; final CE control 3.837/3.977/3.949,
+dca 3.880/3.957/4.027).
+
+**Discriminator resolved.** v2 left open whether the AttnRes null meant
+(a) depth-mixing is useless at tiny scale, or (b) K3's input-independent
+pseudo-query was the wrong variant. The input-dependent variant — content-
+selective queries per token, DCA-style — is also null, in fact negative.
+Evidence now supports (a): cross-depth representation routing does not pay
+in this regime, in either form tested. The pattern across the borrow program
+is coherent: cheap *local* computation paths help (embedding calibration
+embnorm SUPPORTED; causal convs SUPPORTED), while *routing across depth*
+does not (attnres, dca both NEUTRAL) — plausibly because 120-step tiny
+training lacks the long-range credit-assignment pressure these mechanisms
+serve at scale. Honest boundary: this does not reject depth mixing at scale;
+it rejects spending further tiny-scale compute on read-path variants.
