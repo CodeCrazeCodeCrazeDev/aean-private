@@ -101,6 +101,7 @@ ERASES/PERSISTS verdict cleanly interpretable.
 | init-sensitivity-v1 | RUNNING (frozen pre-training) | is the convs effect init-instance noise or robust on the current architecture? fresh seeds 101/202/303 at the original 120-step horizon |
 | lr-schedule-v1 | FROZEN-QUEUED | is constant-lr a valid measurement instrument, or does WSD change what gets learned at the 480-step horizon? |
 | learning-curve-v2 | COMPLETE — embnorm PERSISTS, carve PERSISTS | do embnorm's and carve's advantages replicate on fresh seeds AND persist at 480? |
+| schedule-borrow-v1 | RUNNING (frozen pre-training) | does the WSD advantage interact with the two surviving borrows? WSD half only — const half reused from lc-v2 |
 
 ## learning-curve-v1 result and the fragility earthquake `[MEASURED]`
 
