@@ -102,6 +102,14 @@ class LoopTFConfig:
                                   # t — denser training signal per step. Training-
                                   # signal part only; no speculative-decode machinery.
     mtp_weight: float = 0.1
+    attnres_mode: str = 'k3'      # 'k3': learned fixed pseudo-query per depth
+                                  # (input-independent after training — K3 form).
+                                  # 'dca': input-DEpendent query q = W_q x per
+                                  # token (DeepCrossAttention form [external]):
+                                  # the read becomes content-selective. The two
+                                  # modes discriminate whether substrate-v2's
+                                  # attnres NEUTRAL was depth-mixing being useless
+                                  # or input-independence being the wrong variant.
     attnres: bool = False         # Kimi-K3 borrow adapted to the loop: in pass 2,
                                   # each loop layer's input becomes a learned
                                   # softmax mixture over {current input, the SAME
@@ -116,6 +124,28 @@ class LoopTFConfig:
                                   # Inkling convolves K/V projections in standard
                                   # attention; in MLA shape the latent IS the KV,
                                   # so the conv applies to c_kv.
+    dca: bool = False             # DeepCrossAttention borrow (Heddes et al. 2025,
+                                  # arXiv:2502.06785) [external], adapted: attention
+                                  # query and KV-latent inputs are GRN-v3 mixtures
+                                  # over bounded depth slots [embedding, middle-sum,
+                                  # last-2 block deltas] instead of the raw stream.
+                                  # Adaptations documented in eval/substrate_upgrade_v3:
+                                  # MLA forces one shared KV mixture (K and V cannot
+                                  # differ), the FFN-input composition of the paper's
+                                  # figure is not separately ablated and is not
+                                  # implemented, and stored pass deltas are rescaled
+                                  # by the damp-gate betas so the slot sum keeps
+                                  # reconstructing the stream exactly.
+    carve: bool = False           # Model Carving borrow (Zheng & Sharma 2026,
+                                  # arXiv:2611.27962) [external], adapted: per-sublayer
+                                  # scalar write gates with rms-normalized writes
+                                  # z += g*(rms(z)/rms(y))*y (init 0.1, one gate per
+                                  # sublayer per loop pass as the donor specifies)
+                                  # plus L1/sum-bounded learned dense connections
+                                  # across depth. The pressure/removal machinery is
+                                  # NOT implemented — it cannot operate inside a
+                                  # 120-step tiny run (donor: pressure starts update
+                                  # 340, removal every 300, exponent fit ~1400).
     init_scheme: str = 'scaled'   # 'scaled': token embedding re-initialized
                                   # N(0, 0.02) after construction — library
                                   # default N(0,1) embeddings put logit std
@@ -323,16 +353,25 @@ def estimate_parameters(cfg: LoopTFConfig) -> dict:
     moe = d * cfg.n_experts + 3 * cfg.n_experts * d * cfg.expert_hidden \
         + 3 * cfg.n_shared * d * cfg.shared_hidden
     norms = 2 * d
+    convs = 4 * d + 4 * d + 4 * cfg.kv_lora_rank  # always-constructed depthwise
+                                                  # kernel-4 convs (attn/moe/kv),
+                                                  # behavioral flag only
     def section_count(section, n):
         leaders = leader_offsets(section, n, cfg.indexer_group)
-        return n * (attn + moe + norms) + len(leaders) * idxr
+        return n * (attn + moe + norms + convs) + len(leaders) * idxr
     blocks = section_count('prelude', cfg.prelude_layers) \
         + section_count('loop', cfg.loop_layers) \
         + section_count('coda', cfg.coda_layers)
     gates = 2 * (2 * d + 1)                       # RMSNorm + Linear(d,1)+bias
     embed = cfg.vocab_size * d
     head = 0 if cfg.tie_lm_head else cfg.vocab_size * d
-    out = embed + head + blocks + gates + d       # final norm
+    e_max = cfg.prelude_layers + 2 * cfg.loop_layers + cfg.coda_layers
+    always = d                                    # embedding_norm (always constructed)
+    always += d + cfg.loop_layers * d             # attnres_norm + attnres_q
+    always += d * d                               # mtp_proj
+    always += 2 * e_max * 2 * 4 * d               # dca_b + dca_w (exec, use, slot, feat)
+    always += e_max * 2 + e_max * e_max           # carve_g + carve_c
+    out = embed + head + blocks + gates + d + always   # final norm inside the +d
     vit = 0
     if cfg.vision:
         w = cfg.vit_width
@@ -603,6 +642,26 @@ class MoEFFN(nn.Module):
         return out.view(B, T, D)
 
 
+def _rms_feat(t: torch.Tensor) -> torch.Tensor:
+    """Per-token root-mean-square over the feature dim: (B,T,d) -> (B,T,1).
+    The normalization unit both depth borrows are written in."""
+    return t.pow(2).mean(-1, keepdim=True).sqrt()
+
+
+def carve_row_project(c: torch.Tensor) -> torch.Tensor:
+    """Model-Carving connection-row constraints [external], applied at use
+    time in the donor's order: a row with L1 norm above one is rescaled to
+    norm one, then a row with signed sum above 0.95 is rescaled to 0.95.
+    Rows already inside the bounds pass through unchanged."""
+    l1 = c.abs().sum()
+    if l1 > 1.0:
+        c = c / l1
+    ssum = c.sum()
+    if ssum > 0.95:
+        c = c * (0.95 / ssum)
+    return c
+
+
 class LoopTFBlock(nn.Module):
     """Pre-norm block: sparse DSA attention + MoE FFN. The indexer submodule
     exists only on group-leading layers."""
@@ -626,13 +685,24 @@ class LoopTFBlock(nn.Module):
 
     def forward(self, x: torch.Tensor, pos: int, indices, valid,
                 bank_a: tuple | None = None, window: tuple | None = None,
-                run_indexer: bool = False, need_kv: bool = False) -> tuple:
+                run_indexer: bool = False, need_kv: bool = False,
+                q_in: torch.Tensor | None = None,
+                kv_in: torch.Tensor | None = None,
+                write_gates: tuple | None = None) -> tuple:
         """indices/valid: sparse key positions for single-bank attention (or
         bank A when bank_a is given). bank_a: (c_kv, k_rope) latents from
         pass 1; window: (idx, valid) for pass-2 bank B. Returns (x, entry)
         with entry carrying the indices used and optionally this pass's
-        latents."""
+        latents.
+
+        q_in/kv_in: DCA-composed replacement inputs for the query and
+        KV-latent projections [external-adapted]; the indexer, the
+        distillation target and the MoE input keep reading the plain stream.
+        write_gates: (g_attn, g_moe) scalar Model-Carving write gates —
+        writes become z += g*(rms(z)/rms(y))*y instead of z += y."""
         h = self.norm1(x)
+        hq = self.norm1(q_in) if q_in is not None else h
+        hkv = self.norm1(kv_in) if kv_in is not None else h
         if run_indexer:
             if self.indexer is None:
                 raise ValueError('run_indexer on a layer without an indexer')
@@ -647,7 +717,7 @@ class LoopTFBlock(nn.Module):
             else:
                 self.aux_loss = None
         convs = getattr(self, '_convs_on', False)
-        c_kv, k_rope = self.attn.project_kv(h)
+        c_kv, k_rope = self.attn.project_kv(hkv)
         if convs:
             # Inkling-interpreted: the MLA latent IS the KV — convolve it before
             # upprojection. Bank-A pass-1 latents were already convolved when
@@ -661,17 +731,25 @@ class LoopTFBlock(nn.Module):
             banks.append((k_new, v_new, window[0], window[1]))
         else:
             banks.append((k_new, v_new, indices, valid))
-        q = self.attn.project_q(h, pos)
+        q = self.attn.project_q(hq, pos)
         o = self.attn.attend(q, banks)
         B, T, _ = x.shape
         attn_out = self.attn.out(o.reshape(B, T, -1))
         if convs:
             attn_out = causal_depthwise_conv(attn_out, self.conv_attn)
-        x = x + attn_out
+        if write_gates is not None:
+            # Model-Carving gated write: the gate alone sets the size of the
+            # write relative to the stream (rms-normalized, per token).
+            x = x + write_gates[0] * (_rms_feat(x) / _rms_feat(attn_out)) * attn_out
+        else:
+            x = x + attn_out
         moe_out = self.moe(self.norm2(x))
         if convs:
             moe_out = causal_depthwise_conv(moe_out, self.conv_moe)
-        x = x + moe_out
+        if write_gates is not None:
+            x = x + write_gates[1] * (_rms_feat(x) / _rms_feat(moe_out)) * moe_out
+        else:
+            x = x + moe_out
         entry = dict(indices=indices, valid=valid,
                      kv=(c_kv, k_rope) if need_kv else None)
         return x, entry
@@ -761,6 +839,30 @@ class LoopTransformer(nn.Module):
         self._mtp_loss = None
         self.attnres_q = nn.Parameter(torch.zeros(cfg.loop_layers, cfg.d_model))
         self.attnres_norm = RMSNorm(cfg.d_model, cfg.rms_eps)
+        self.attnres_wq = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
+        # --- depth-borrow parameters (donor-faithful deterministic inits, so
+        # cross-arm init pairing holds without consuming RNG draws; always
+        # constructed, flags behavioral). Rows are indexed by EXECUTION
+        # position — loop layers re-executed in pass 2 get their own rows,
+        # matching the donor rule of one gate set per loop. Sized for the
+        # maximum execution count (loop_passes <= 2). ---
+        e_max = cfg.prelude_layers + 2 * cfg.loop_layers + cfg.coda_layers
+        # DCA GRN-v3: per execution, per use (0=query, 1=kv), per slot
+        # (0=embedding, 1=middle-sum, 2=second-last delta, 3=last delta) a
+        # dimension-dependent weight vector b (ones: init reproduces the
+        # unrolled residual sum) and an input-dependent score vector w
+        # (zeros: no input dependence at init) [external].
+        self.dca_b = nn.Parameter(torch.ones(e_max, 2, 4, cfg.d_model))
+        self.dca_w = nn.Parameter(torch.zeros(e_max, 2, 4, cfg.d_model))
+        # Model Carving: per-execution sublayer write gates (0=attention,
+        # 1=MoE) at the donor's 0.1 start, and dense connection rows —
+        # row k reads the stream states left by earlier executions, entries
+        # init to a uniform row sum of 0.5 [external].
+        self.carve_g = nn.Parameter(torch.full((e_max, 2), 0.1))
+        cc = torch.zeros(e_max, e_max)
+        for k in range(1, e_max):
+            cc[k, :k] = 0.5 / k
+        self.carve_c = nn.Parameter(cc)
         if cfg.tie_lm_head:
             self.lm_head = None
         else:
@@ -774,16 +876,104 @@ class LoopTransformer(nn.Module):
             with torch.no_grad():
                 self.embed.weight.normal_(0.0, 0.02)
 
+    # --- depth-borrow runtime (DCA composition + Carving gates/connections) ---
+
+    def _depth_rt(self, x):
+        """Per-forward runtime state for the depth borrows; None when both
+        are off so the runners cost nothing."""
+        if not (getattr(self.cfg, 'dca', False) or getattr(self.cfg, 'carve', False)):
+            return None
+        return dict(x0=x, deltas=[], states=[], e=0)
+
+    def _grn_mix(self, rt, use):
+        """DCA GRN-v3 composition [external] adapted: slots are the embedding
+        output, the folded sum of middle block deltas, and the last two
+        deltas; missing slots at shallow execution positions contribute
+        nothing. With b init ones and w init zeros the mixture reproduces
+        the unrolled residual sum (up to float reassociation) — the donor's
+        init-equivalence. Input-dependent term wbar_j = relu(<w_j, G_j>),
+        one scalar per token broadcast over features (documented parse of
+        the paper's w-bar equation). use: 0 = query input, 1 = KV input."""
+        e = rt['e']
+        d = rt['deltas']
+        slots = [rt['x0'], None,
+                 d[-2] if len(d) >= 2 else None,
+                 d[-1] if len(d) >= 1 else None]
+        if len(d) > 2:
+            mid = d[0]
+            for t in d[1:-2]:
+                mid = mid + t
+            slots[1] = mid
+        b = self.dca_b[e, use]                         # (4, d)
+        w = self.dca_w[e, use]                         # (4, d)
+        out = None
+        for j, s in enumerate(slots):
+            if s is None:
+                continue
+            wbar = torch.relu((w[j] * s).sum(-1, keepdim=True))   # (B,T,1)
+            contrib = (b[j] + wbar) * s
+            out = contrib if out is None else out + contrib
+        return out
+
+    def _carve_connect(self, rt, x):
+        """Model-Carving learned dense connections [external] adapted: after
+        each execution, h += rms(h) * sum_j c_j (N(x_j) - N(h)) where x_j are
+        the recorded post-execution stream states and the row is constrained
+        at use time (L1 <= 1, signed sum <= 0.95). Reads states as computed;
+        the damp write-back rescaling is not retro-applied — N() removes
+        uniform scale and the per-token beta interaction is out of scope for
+        the tiny experiment. No-op at the first execution."""
+        k = len(rt['states'])
+        if k == 0:
+            return x
+        c = carve_row_project(self.carve_c[rt['e'], :k])
+        nh = x / _rms_feat(x)
+        mix = None
+        for j in range(k):
+            term = c[j] * (rt['states'][j] / _rms_feat(rt['states'][j]) - nh)
+            mix = term if mix is None else mix + term
+        return x + _rms_feat(x) * mix
+
+    def _exec_prep(self, rt):
+        """Per-execution extras for the block call plus the stream snapshot
+        needed for the delta record."""
+        extra = {}
+        if rt is None:
+            return extra
+        e = rt['e']
+        if getattr(self.cfg, 'dca', False):
+            extra['q_in'] = self._grn_mix(rt, 0)
+            extra['kv_in'] = self._grn_mix(rt, 1)
+        if getattr(self.cfg, 'carve', False):
+            extra['write_gates'] = (self.carve_g[e, 0], self.carve_g[e, 1])
+        return extra
+
+    def _exec_close(self, rt, xin, x):
+        """Record the execution: block delta (pre-connection) feeds the DCA
+        slots, the connection write applies to the stream, and the resulting
+        state is what later executions read."""
+        if rt is None:
+            return x
+        rt['deltas'].append(x - xin)
+        if getattr(self.cfg, 'carve', False):
+            x = self._carve_connect(rt, x)
+        rt['states'].append(x)
+        rt['e'] += 1
+        return x
+
     # --- section runners ---
 
-    def _run_section(self, blocks, x, section, pos, detail):
+    def _run_section(self, blocks, x, section, pos, detail, rt=None):
         group_cache = {}
         leaders = self._leader_maps[section]
         for i, block in enumerate(blocks):
             lead = leaders[i]
             fresh = block.indexer is not None
             idx, valid = (None, None) if fresh else group_cache[lead]
-            x, entry = block(x, pos, idx, valid, run_indexer=fresh)
+            extra = self._exec_prep(rt)
+            xin = x
+            x, entry = block(x, pos, idx, valid, run_indexer=fresh, **extra)
+            x = self._exec_close(rt, xin, x)
             if fresh:
                 group_cache[i] = (entry['indices'], entry['valid'])
             if detail is not None:
@@ -791,7 +981,8 @@ class LoopTransformer(nn.Module):
                 detail['indexer_calls'] += int(fresh)
         return x
 
-    def _run_loop(self, x, pos, pass1: bool, stored: dict | None, detail):
+    def _run_loop(self, x, pos, pass1: bool, stored: dict | None, detail,
+                  rt=None):
         leaders = self._leader_maps['loop']
         latents = {}
         group_cache = {}
@@ -818,13 +1009,23 @@ class LoopTransformer(nn.Module):
                 # output — the read path complementing two-bank KV reuse.
                 v0 = x
                 v1 = stored['h1'][i]
-                q = self.attnres_q[i]                          # (d,)
-                s0 = (self.attnres_norm(v0) @ q).unsqueeze(-1)   # (B,T,1)
-                s1 = (self.attnres_norm(v1) @ q).unsqueeze(-1)
+                if getattr(self.cfg, 'attnres_mode', 'k3') == 'dca':
+                    # input-dependent query: content-selective depth read (DCA)
+                    qq = self.attnres_wq(x)                    # (B,T,d)
+                    s0 = (self.attnres_norm(v0) * qq).sum(-1, keepdim=True)
+                    s1 = (self.attnres_norm(v1) * qq).sum(-1, keepdim=True)
+                else:
+                    q = self.attnres_q[i]                      # (d,)
+                    s0 = (self.attnres_norm(v0) @ q).unsqueeze(-1)   # (B,T,1)
+                    s1 = (self.attnres_norm(v1) @ q).unsqueeze(-1)
                 a = torch.softmax(torch.cat([s0, s1], dim=-1), dim=-1)
                 x = a[..., 0:1] * v0 + a[..., 1:2] * v1
+            extra = self._exec_prep(rt)
+            xin = x
             x, entry = block(x, pos, idx, valid, bank_a=bank_a, window=win,
-                             run_indexer=fresh, need_kv=pass1 and two_bank)
+                             run_indexer=fresh, need_kv=pass1 and two_bank,
+                             **extra)
+            x = self._exec_close(rt, xin, x)
             if pass1:
                 latents[i] = entry['kv']
                 h1[i] = x
@@ -856,17 +1057,30 @@ class LoopTransformer(nn.Module):
             raise ValueError('input exceeds configured context bound')
         detail = dict(layer_passes=0, indexer_calls=0) if return_detail else None
         pos = 0
-        x = self._run_section(self.prelude, x, 'prelude', pos, detail)
+        rt = self._depth_rt(x)
+        x = self._run_section(self.prelude, x, 'prelude', pos, detail, rt)
         x0 = x
         damp = self.cfg.damp_gates
-        h1, stored = self._run_loop(x0, pos, pass1=True, stored=None, detail=detail)
+        n_pre = len(rt['deltas']) if rt is not None else 0
+        h1, stored = self._run_loop(x0, pos, pass1=True, stored=None, detail=detail, rt=rt)
         x1, beta1 = self.damp1(x0, h1) if damp else (h1, None)
+        if rt is not None and damp:
+            # x1 = x0 + beta1*(h1 - x0) and h1 - x0 IS the sum of the pass-1
+            # deltas, so rescaling exactly those deltas keeps the DCA slot
+            # sum reconstructing the true stream (adaptation documented on
+            # the dca flag). beta1 is per-token, matching the delta layout.
+            for i in range(n_pre, len(rt['deltas'])):
+                rt['deltas'][i] = rt['deltas'][i] * beta1
         if self.cfg.loop_passes >= 2:
-            h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail)
+            n_pre = len(rt['deltas']) if rt is not None else 0
+            h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail, rt=rt)
             x2, beta2 = self.damp2(x1, h2) if damp else (h2, None)
+            if rt is not None and damp:
+                for i in range(n_pre, len(rt['deltas'])):
+                    rt['deltas'][i] = rt['deltas'][i] * beta2
         else:
             x2, beta2 = x1, None
-        x = self._run_section(self.coda, x2, 'coda', pos, detail)
+        x = self._run_section(self.coda, x2, 'coda', pos, detail, rt)
         x = self.norm(x)
         if (self.training and getattr(self.cfg, 'mtp', False) and media is None and input_ids.shape[1] >= 3):
             h = F.silu(self.mtp_proj(x))
