@@ -655,3 +655,69 @@ does not (attnres, dca both NEUTRAL) — plausibly because 120-step tiny
 training lacks the long-range credit-assignment pressure these mechanisms
 serve at scale. Honest boundary: this does not reject depth mixing at scale;
 it rejects spending further tiny-scale compute on read-path variants.
+
+## The learning-process program (2026-11-27) — HOW the model learns
+
+With the architecture-borrow sweep closed, the next predeclared axis is the
+training process itself. Paradigm inventory, grounded in the code:
+
+- **Substrate: self-supervised next-byte prediction** — `cross_entropy` on
+  shifted corpus bytes; no human labels anywhere in the pipeline.
+- **Indexer: self-distillation** — the auxiliary loss distills the model's
+  own attention distribution into the cheap indexer; the teacher is the
+  model itself.
+- **No reinforcement learning yet** — verifiable-environment post-training
+  is documented future work; PUCT is search, not reward learning.
+- **No human-label supervised fine-tuning, no clustering-style unsupervised.**
+
+### Free evidence: endpoint verdicts are snapshots of time-varying effects
+
+Mean delta(t) across seeds, extracted from existing artifacts `[MEASURED]`
+(control minus borrow; positive = borrow ahead):
+
+```
+borrow     step1     step30    step60    step90    step120
+embnorm    +0.005    -0.227    -0.212    +0.072    +0.076   slow start, late win
+quantile   -0.002    +0.007    +0.034    +0.055    +0.056   slow monotone rise
+mtp        +0.001    +0.004    +0.013    +0.003    +0.006   flat noise
+attnres    -0.015    +0.003    +0.127    -0.001    -0.003   mid-train SPIKE, collapse
+convs      -0.070    +0.088    +0.149    +0.029    +0.045   negative at init, learned
+dca        -0.004    +0.007    +0.012    +0.007    -0.034   decays negative
+```
+
+Three consequences for reading every prior verdict:
+
+1. **attnres at step 60 looked like a win (+0.127 mean)** and collapsed to
+   neutral by step 90–120. Had the experiment terminated at 60 steps the
+   verdict would have been a false positive. Endpoint choice matters — and
+   the frozen 120-step endpoint was luck, not principle.
+2. **embnorm is actively harmful for the first ~90 steps** (-0.22 mean at
+   steps 30-60) before swinging positive. Its benefit is late-emerging —
+   a shorter experiment would have produced a false negative.
+3. **convs starts negative at initialization** (-0.070 at step 1) — its
+   advantage is learned through optimization, not a calibration or init
+   artifact. This refutes the simplest "it's just better-conditioned init"
+   explanation for the strongest borrow.
+
+### learning-curve-v1 — does the advantage survive 4x training? `[FROZEN, RUNNING]`
+
+Frozen before training (commit c7e50bd), `eval/learning_curve_v1.py`:
+control vs convs, seeds 11/23/37, 480 steps (4x the borrow-program regime),
+eval at steps (1,15,30,60,90,120,180,240,360,480), bitwise-paired, same
+corpus/stream. Verdict rule frozen: PERSISTS (uniform positive, mean >= 0.02
+at step 480) / ERASES (mean < 0.005 or any seed negative) / DECAYS (uniform
+positive sub-floor). Hypotheses: H-transient (training erases the advantage)
+vs H-structural (the advantage is a persistent property of the computation).
+Predeclared replication check: delta(120) should approximately replicate
+v2's +0.0415/+0.0232/+0.0716 — approximate because parallel-session modules
+may shift init draws.
+
+### Program backlog (not yet frozen)
+
+- lr-schedule shape (constant vs warmup-stable-decay) — the second frozen
+  axis once learning-curve-v1 lands, since schedule interacts with horizon.
+- embnorm's late-emergence replication at 480 steps — if convs erases but
+  embnorm persists, the two SUPPORTED borrows have different time-structure
+  and the adoption story changes.
+- The step-60-attnres-spike phenomenon is a standing warning: any future
+  experiment must report curves, not endpoints.
