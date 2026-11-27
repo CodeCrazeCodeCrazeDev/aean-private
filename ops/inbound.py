@@ -27,7 +27,8 @@ STOP_RE = re.compile(
 AUTO_HEADERS = ("auto-submitted", "x-autoreply", "x-autorespond",
                 "precedence", "x-auto-response-suppress")
 AUTO_VALUES = re.compile(
-    r"auto[- ]?(replied|generated|notified)|bulk|list|junk", re.I)
+    r"auto[-_ ]?(repl(?:y|ied)|generated|notified)|bulk|list|junk|"
+    r"^\s*(yes|on|true|1)\s*$", re.I)
 
 
 def parse(raw: bytes):
