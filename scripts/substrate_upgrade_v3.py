@@ -25,7 +25,7 @@ def main():
 
     if args.smoke:
         t0 = time.perf_counter()
-        result = su.run(seeds=(11,), arms=('control', 'attnres'), steps=3,
+        result = su.run(seeds=(11,), arms=('control', 'dca'), steps=3,
                         eval_every=1, n_eval=2)
         print('SMOKE plumbing only — numbers meaningless')
         print('  elapsed', round(time.perf_counter() - t0, 1), 's')
