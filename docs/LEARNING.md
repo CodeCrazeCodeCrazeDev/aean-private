@@ -150,3 +150,37 @@ enough to justify scale-up compute, and it has already falsified two
 intuitive-but-wrong reads (attnres mid-training spike, embnorm early harm).
 Nothing here licenses claims about how AEAN learns at 10B parameters —
 that requires the scale evidence gate, not extrapolation.
+
+## init-sensitivity-v1 result — the noise scale is now measured `[MEASURED]`
+
+`data/init_sensitivity_v1.json` (0.19 h): verdict **CONTRADICTS** by the
+frozen rule — fresh-seed deltas -0.003 / +0.023 / +0.047, mean +0.022
+(seed 101 marginally negative fails uniformity). The synthesized convs
+evidence across eras:
+
+```
+experiment   seeds        code era   deltas                    mean
+v2           11/23/37     old        +0.042/+0.023/+0.072     +0.045
+lc-v1@120    11/23/37     new        (negative mean)          ~-0.045
+is-v1        101/202/303  new        -0.003/+0.023/+0.047     +0.022
+```
+
+The quantified reading:
+
+1. **The convs effect is positive in expectation but small relative to
+   seed-level noise** — mean effect +0.02 to +0.04 against a seed-spread
+   of comparable magnitude. Individual seed instances flip sign; no
+   single 3-seed measurement at this scale can sustain a floor-clearing
+   verdict for effects of this size. v2's SUPPORTED was real-but-lucky;
+   lc-v1's negative step-120 was noise, not architecture interaction
+   (is-v1 on the same new-era code is positive-mean).
+2. **The noise scale is now measured (~±0.02-0.03 per seed-instance)** —
+   this is the program's most important metrological artifact. Effects
+   must exceed it by a wide margin to be believable in one shot.
+3. **carve (+0.104/+0.184/+0.222, mean +0.17) is 4-8x the noise scale** —
+   the fragility scrutiny does not credibly explain it away. It remains
+   the program's strongest borrow candidate; fresh-seed replication is
+   still the correct confirmation, not a rescue operation.
+4. Program rule adopted: borrow verdicts below ~3x the noise scale are
+   provisional until replicated on fresh seeds; verdicts are reported
+   with the noise scale attached.
