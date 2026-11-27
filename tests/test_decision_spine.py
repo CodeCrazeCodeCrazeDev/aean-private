@@ -1,0 +1,174 @@
+"""decision-spine-v1 tests: one shared context, labeled arms, merged
+provenance, gated model slot, read-only guarantees."""
+import json
+import os
+from datetime import date, timedelta
+
+import pytest
+
+from aean.memory import VentureWorkspace
+from ops import decision_spine as spine
+
+TODAY = date.today().isoformat()
+OLD = (date.today() - timedelta(days=45)).isoformat()
+
+
+def _field(value, day):
+    return {"value": value, "basis": "observed",
+            "known_at": day, "source_id": "src1"}
+
+
+def make_venture(tmp_path, vid="spine-v", with_result=False):
+    """Venture + observed evidence + drafted/approved/closed proposal."""
+    vdir = tmp_path / "ventures"
+    vdir.mkdir(exist_ok=True)
+    ws = VentureWorkspace(str(vdir / f"{vid}.jsonl"), vid, "testbiz")
+    ws.add_evidence(
+        claim="baseline rate", source_id="src1",
+        observed_at=OLD, known_at=OLD, basis="observed",
+        fields={"reply_rate": _field(0.4, OLD),
+                "signups": _field(0.2, OLD)})
+    prop = ws.draft_experiment(
+        hypothesis="h", metric="reply_rate", predicted_value=0.5,
+        cost_cap=0.0, stop_rule="stop", alternatives=["a"],
+        evidence_ids=[ws.events[-1]["id"]],
+        what_would_change="reply_rate below 0.3",
+        failure_modes=["f"], permissions_needed=["manual"])
+    pid = prop["id"]
+    ws.review_experiment(pid, "operator", approve=True)
+    if with_result:
+        ws.record_result(pid, 0.9, "src1", TODAY, TODAY)
+    return vdir, vid, ws, pid
+
+
+def test_build_context_populates_beliefs_and_ledger(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    before = open(ws.path, "rb").read()
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    assert ctx["ledger"].ok
+    assert ctx["ws"] is not None
+    assert "reply_rate" in ctx["beliefs"]
+    b = ctx["beliefs"]["reply_rate"]
+    assert b.stale and b.stale_days and b.stale_days > 30
+    assert ctx["corpus"]["gate"]["met"] is False
+    assert open(ws.path, "rb").read() == before  # read-only
+
+
+def test_arms_emit_labeled_cards_and_merge(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path, with_result=True)
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    out = spine.run(ctx)
+    kinds = {c["kind"] for c in out["cards"]}
+    # drafted proposal closed with |0.9-0.5|=0.4 >= miss_tol -> reopen
+    assert any(k.startswith("reopen_") for k in kinds)
+    # 45-day-old evidence -> stale belief alert
+    assert "belief_stale" in kinds
+    # corpus progress card always present
+    assert "corpus_gate" in kinds
+    for c in out["cards"]:
+        assert c["sources"] and c["basis"]
+        assert set(c["arm_payloads"]) == set(c["sources"])
+    assert out["mutates"] is False and out["files_proposals"] is False
+    assert out["arms"]["founder_tick"]["status"] == "ok"
+    assert out["arms"]["model"]["status"] == "abstained"
+    assert "no venture-native scorer" in out["arms"]["model"]["detail"]
+
+
+def test_scenario_attached_to_metric_cards(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    out = spine.run(ctx)
+    stale = next(c for c in out["cards"] if c["kind"] == "belief_stale")
+    assert stale["scenario"]["metric"] == "reply_rate"
+    assert stale["scenario"]["persist"] == 0.4
+    assert stale["scenario"]["basis"] == "statistical_estimate"
+
+
+def test_model_arm_gated_until_corpus_meets(tmp_path, monkeypatch):
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    called = []
+
+    def scorer(ctx):
+        called.append(1)
+        return [{"kind": "model_pick", "priority": 2,
+                 "title": "t", "detail": "d"}]
+
+    spine.register_model_scorer("dummy", scorer)
+    try:
+        ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                                  private_dir=str(tmp_path / "nope"))
+        out = spine.run(ctx)
+        assert out["arms"]["model"]["status"] == "abstained"
+        assert called == []  # gate unmet -> scorer never invoked
+
+        # forge a met gate -> scorer speaks, outputs relabeled
+        ctx["corpus"]["gate"]["met"] = True
+        ctx["corpus"]["decisions_with_outcomes"] = 500
+        ctx["corpus"]["ventures"] = 20
+        out2 = spine.run(ctx)
+        assert out2["arms"]["model"]["status"] == "ok"
+        mc = [c for c in out2["cards"] if c["kind"] == "model_pick"]
+        assert len(mc) == 1
+        assert mc[0]["basis"] == "model_output"
+        assert mc[0]["sources"] == ["model:dummy"]
+    finally:
+        spine.unregister_model_scorer("dummy")
+
+
+def test_merge_unions_sources_on_same_card(tmp_path):
+    a = spine._norm("arm_a", {"kind": "k", "priority": 2,
+                              "title": "t", "detail": "d",
+                              "proposal_id": "p1"})
+    b = spine._norm("arm_b", {"kind": "k", "priority": 1,
+                              "title": "t2", "detail": "d2",
+                              "proposal_id": "p1"})
+    merged = spine.merge_cards([a, b])
+    assert len(merged) == 1
+    assert merged[0]["sources"] == ["arm_a", "arm_b"]
+    assert merged[0]["priority"] == 1
+
+
+def test_norm_rejects_malformed_and_bad_priority(tmp_path):
+    assert spine._norm("x", {"kind": "k"}) is None
+    assert spine._norm("x", "nope") is None
+    c = spine._norm("x", {"kind": "k", "priority": "high",
+                          "title": "t", "detail": "d"})
+    assert c["priority"] == 3
+
+
+def test_decision_rows_pairs_proposals_with_results(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path, with_result=True)
+    ws2 = VentureWorkspace(str(vdir / "other.jsonl"), "other", "b")
+    ws2.add_evidence(claim="c", source_id="s",
+                     observed_at=TODAY, known_at=TODAY,
+                     basis="observed",
+                     fields={"x": _field(1.0, TODAY)})
+    p2 = ws2.draft_experiment(
+        hypothesis="h", metric="x", predicted_value=0.5,
+        cost_cap=0.0, stop_rule="s", alternatives=["a"],
+        evidence_ids=[ws2.events[-1]["id"]],
+        what_would_change="x below 0.3", failure_modes=["f"],
+        permissions_needed=["m"])
+    out = spine.decision_rows(str(vdir))
+    assert out["mutates"] is False
+    rows = {r["proposal_id"]: r for r in out["rows"]}
+    assert rows[pid]["has_result"] is True
+    assert rows[pid]["realized"] == 0.9
+    assert rows[pid]["prediction_error"] == pytest.approx(0.4)
+    assert rows[p2["id"]]["has_result"] is False
+    assert rows[pid]["result_basis"] == "reported_by_source"
+
+
+def test_missing_ledger_is_safe(tmp_path):
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    ctx = spine.build_context(str(vdir), "ghost", today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    out = spine.run(ctx)
+    assert out["venture"] == "ghost"
+    assert out["cards"]  # corpus_gate still reports
+    assert all(s["status"] in ("ok", "abstained", "error")
+               for s in out["arms"].values())
