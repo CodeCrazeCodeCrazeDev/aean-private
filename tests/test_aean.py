@@ -1884,3 +1884,31 @@ def test_sandbox_defers_on_unmeasurable_futures_not_crash():
                           p_death_ceiling=1e9)
     assert cert.commit is False
     assert "non-finite" in cert.reason or "unmeasurable" in cert.reason
+
+
+def test_sandbox_defers_on_nonfinite_imagined_policy():
+    """NaN action_logits inside a future rollout: argmax would pick
+    action 0 every imagined step — a garbage future that LOOKS
+    plausible. The imagined policy is model output; non-finite means
+    unmeasurable and must defer, not fabricate."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNPolicy(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, depth=2, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9)
+    assert cert.commit is False

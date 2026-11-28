@@ -1009,3 +1009,7 @@ Worst-case gate defect found by the nonfinite-input sweep (same class as the typ
 ## worldsim: unmeasurable futures defer with an audit record, not a crash (2026-11-28, branch `devin/megaplan-v2`)
 
 Follow-on to the sandbox fail-closed fix: a NaN `wm_logits` mid-future hit `torch.multinomial` and raised a bare RuntimeError out of `sandbox_decide` — fail-closed by accident but with NO auditable defer certificate; the temperature<=0 argmax path was worse, fabricating an all-zero next state silently. `_sample_next` now raises `UnmeasurableFutures` on non-finite logits (covers both decode paths); `sandbox_decide` converts it per candidate to NaN stats so the fail-closed gates refuse with a reason and a certificate. Non-decide callers (causal.do, calibrate_thresholds) get the descriptive exception. 3rd nonfinite test added; 109 passed across test_aean + test_repr_align + test_external_review `[MEASURED]`.
+
+## worldsim: imagined-policy heads covered by UnmeasurableFutures (2026-11-28, branch `devin/megaplan-v2`)
+
+Completed the rollout-side sweep: the future's own policy step used `action_logits.argmax` (NaN → action 0 every imagined step — a garbage future that LOOKS plausible) and `action_params` unchecked (NaN params would corrupt `with_action` token construction). Both now raise UnmeasurableFutures -> auditable defer via the sandbox catch. Test pins NaN action head at depth=2 (the policy block runs only when a future survives past the depth-1 bootstrap; at depth=1 the head is honestly never consulted). 8 sandbox/nonfinite tests pass `[MEASURED]`.

@@ -138,7 +138,15 @@ def imagine_future(model, obs: torch.Tensor, first_action: int,
             break
         with torch.no_grad():
             o = model(nxt)
+            if not o["action_logits"].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_logits — the world model "
+                    "cannot imagine a policy for this state")
             a = o["action_logits"].argmax(-1).item()
+            if not o["action_params"][0, a].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_params — the world model "
+                    "cannot imagine parameters for this action")
             ap = o["action_params"][0, a].tolist()
         acts.append((f"policy", a))
         cur = nxt
