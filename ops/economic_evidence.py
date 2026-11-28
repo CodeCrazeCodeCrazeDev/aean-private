@@ -146,6 +146,18 @@ def _kernel_facts(con) -> dict:
     facts["customer_events"] = q("SELECT COUNT(*) FROM customer_events") \
         if "customer_events" in tables else 0
     facts["commercial_events_table"] = "commercial_events" in tables
+    if "operator_time" in tables:
+        facts["operator_time_rows"] = q("SELECT COUNT(*) FROM operator_time")
+        facts["operator_minutes_total"] = q(
+            "SELECT SUM(minutes) FROM operator_time")
+        facts["acquisition_minutes"] = q(
+            "SELECT SUM(minutes) FROM operator_time "
+            "WHERE activity_class='acquisition'")
+    else:
+        facts["operator_time_rows"] = 0
+        facts["operator_minutes_total"] = 0
+        facts["acquisition_minutes"] = 0
+    facts["operator_time_table"] = "operator_time" in tables
     return facts
 
 
@@ -229,11 +241,11 @@ def scan(model_path, *, kernel_db=None, ventures_dir="data/ventures") -> dict:
                 "llm_calls: every row has venture_id NULL — model cost "
                 "cannot be attributed per venture, so cost inputs stay "
                 "unmeasurable per business even after customers exist")
-    gaps.append(
-        "operator minutes: no recording path exists for time spent on "
-        "acquisition/delivery work outside manual outcomes — "
-        "acquisition_minutes_per_customer and delivery minute inputs "
-        "have no measurement feed")
+    if not kf.get("available") or not kf.get("operator_time_rows"):
+        gaps.append(
+            "operator minutes: no time rows recorded yet — "
+            "scripts/record_operator_time.py is the feed; until it is "
+            "used, minute inputs have no measurement path")
 
     have_customers = lf["payments"] > 0 or kf.get("customer_events", 0) > 0
     spend_now = (kf.get("llm_spend_total") or 0) + \
@@ -272,8 +284,20 @@ def scan(model_path, *, kernel_db=None, ventures_dir="data/ventures") -> dict:
                             "the first customer"}
                 entry["blocked_on"] = "no customers yet"
             elif name == "acquisition_minutes_per_customer":
-                entry["status"] = "infrastructure_gap"
-                entry["blocked_on"] = "no operator-minute recording path"
+                if kf.get("operator_time_rows"):
+                    entry["status"] = "partial_measurement_active"
+                    entry["measurement"] = {
+                        "acquisition_minutes_to_date":
+                            round(kf.get("acquisition_minutes") or 0, 1),
+                        "customer_denominator": 0,
+                        "basis": "reported_by_source — operator "
+                                 "self-reported minutes",
+                        "note": "numerator recording; ratio undefined "
+                                "until the first customer"}
+                    entry["blocked_on"] = "no customers yet"
+                else:
+                    entry["status"] = "infrastructure_gap"
+                    entry["blocked_on"] = "no operator-minute recording path"
             else:
                 entry["status"] = "blocked"
                 entry["blocked_on"] = (

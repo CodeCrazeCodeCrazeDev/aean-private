@@ -129,6 +129,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | decision-corpus-v1 | `ops/decision_corpus.py` | read-only time-safe count of real dated decisions with outcomes; synthetic/simulated rows excluded |
 | validation-sprint-v1 | `ops/validation_sprint.py` + `scripts/validation_sprint.py` | read-only aean-beta sprint measurement over sent receipts + operator-coded replies; commitment/payment/authority claims structurally false (`test_validation_sprint.py`) |
 | economic-evidence-v1 | `ops/economic_evidence.py` + `scripts/economic_evidence.py` | read-only per-input evidence scan over the economic model's 32 inputs; never rewrites inputs/receipts, upgrades operator-gated (`test_economic_evidence.py`) |
+| operator-time-v1 | `ops/operator_time.py` + `scripts/record_operator_time.py` | append-only operator-minute recording, basis reported_by_source; validates inputs, authorizes nothing (`test_operator_time.py`) |
 
 
 ## Research-intelligence face
