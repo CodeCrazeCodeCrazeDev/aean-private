@@ -24,6 +24,13 @@ from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD,
 from .planner import decode_state
 
 
+class UnmeasurableFutures(RuntimeError):
+    """The world model emitted non-finite logits — no plausible next
+    state exists to sample. The honest result is "futures
+    unmeasurable" (upstream gates refuse), never a fabricated state
+    from argmax-over-NaN or a bare multinomial crash."""
+
+
 # per-field sampling weight at each imagined step: slow fields evolve on
 # longer timescales, so they mostly PERSIST rather than re-drawing every
 # step (idea 2 -- multi-timescale dynamics; re-predicting a slow field
@@ -43,6 +50,10 @@ def _sample_next(model, obs, action_idx, params, temperature, gen,
     FIELD_KEEP[f] -- timescale-aware transitions."""
     out = model(with_action(obs, action_idx, params))
     logits = out["wm_logits"][0]                          # (F, bins)
+    if not logits.isfinite().all():
+        raise UnmeasurableFutures(
+            "non-finite wm_logits — the world model cannot imagine "
+            "a next state for this input")
     if temperature <= 0:
         bins = logits.argmax(-1)
     else:

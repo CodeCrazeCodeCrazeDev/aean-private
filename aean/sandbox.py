@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 import torch
 
-from .worldsim import simulate_futures
+from .worldsim import UnmeasurableFutures, simulate_futures
 
 
 @dataclass
@@ -135,9 +135,19 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
     with torch.no_grad():
         unc_head = model(obs)["uncertainty"].item()
     for i, (a, p) in enumerate(candidates):
-        res = simulate_futures(model, obs, a, p, n_futures=n_futures,
-                               steps=steps, depth=depth,
-                               temperature=temperature, seed=seed)
+        try:
+            res = simulate_futures(model, obs, a, p,
+                                   n_futures=n_futures, steps=steps,
+                                   depth=depth,
+                                   temperature=temperature, seed=seed)
+        except UnmeasurableFutures:
+            # No plausible futures exist for this action — record NaN
+            # stats so the fail-closed gates refuse with an auditable
+            # reason instead of crashing the decision.
+            res = {"mean_value": float("nan"),
+                   "std_value": float("nan"),
+                   "p_death": float("nan"), "spread": float("nan"),
+                   "futures": []}
         stats[i] = {"action_idx": a, "params": list(p), "seed": seed,
                     "basis": "simulated", "ground_truth": False,
                     "mean": res["mean_value"], "std": res["std_value"],
