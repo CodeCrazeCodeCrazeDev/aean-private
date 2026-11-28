@@ -203,6 +203,17 @@ def test_dispute_drives_wo_to_disputed_then_refunded():
     assert wo.get(wid)["state"] == "refunded"
 
 
+def test_dispute_records_pre_transition_state():
+    """wo_state_at_open must record the state BEFORE the dispute
+    drove the order — get() returns the live dict, so reading after
+    transition would always say 'disputed'."""
+    pkgs, wo, _ = _world()
+    disp = DisputeRegistry(work_orders=wo)
+    wid = _drivable_wo(wo)
+    d = disp.open(wid, reason="r")
+    assert d["wo_state_at_open"] == "executing"
+
+
 def test_dispute_reject_claim_returns_to_review():
     pkgs, wo, _ = _world()
     disp = DisputeRegistry(work_orders=wo)

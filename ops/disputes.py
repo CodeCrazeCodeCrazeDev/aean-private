@@ -74,8 +74,11 @@ class DisputeRegistry:
             raise ValueError(
                 f"work order {work_order_id} already has open "
                 f"dispute {d['dispute_id']}")
+        # capture before transition — get() returns the live order
+        # dict, so wo["state"] mutates under our feet
+        state_at_open = wo["state"]
         transitioned = False
-        if wo["state"] in _DRIVABLE:
+        if state_at_open in _DRIVABLE:
             self.work_orders.transition(work_order_id, "disputed",
                                         note=f"dispute: {reason[:120]}")
             transitioned = True
@@ -87,7 +90,7 @@ class DisputeRegistry:
             "status": "open", "reason": reason,
             "evidence_refs": list(evidence_refs or []),
             "opened_by": by, "opened_at": time.time(),
-            "wo_state_at_open": wo["state"],
+            "wo_state_at_open": state_at_open,
             "wo_transitioned": transitioned,
             "resolution": None, "resolved_at": None,
             "history": [{"ts": time.time(), "by": by, "from": None,
