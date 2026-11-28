@@ -42,7 +42,9 @@ from aean.memory import VentureWorkspace  # noqa: E402
 def _vid(op: Operator, name: str) -> int:
     row = op.db.execute("SELECT id FROM ventures WHERE name=?",
                         (name,)).fetchone()
-    return row["id"] if row else op.create_venture(name)
+    if row is None:
+        sys.exit(f"unknown venture {name} in kernel")
+    return row["id"]
 
 
 def main(argv=None) -> int:

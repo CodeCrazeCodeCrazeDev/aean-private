@@ -224,6 +224,9 @@ def test_sync_inbound_closes_kernel_and_contact_handles(
     ContactBook(str(contacts)).close()
     ventures = tmp_path / "ventures"
     ventures.mkdir()
+    op = Operator(str(kernel))
+    op.create_venture("v")
+    op.db.close()
     for key in ("AEAN_IMAP_HOST", "NETLIFY_SITE_ID",
                 "NETLIFY_AUTH_TOKEN"):
         monkeypatch.delenv(key, raising=False)
@@ -238,3 +241,24 @@ def test_sync_inbound_closes_kernel_and_contact_handles(
     # On Windows an open SQLite handle makes these unlinks fail.
     kernel.unlink()
     contacts.unlink()
+
+
+def test_sync_inbound_unknown_venture_creates_no_kernel_venture(
+        tmp_path):
+    kernel = tmp_path / "kernel.sqlite"
+    private = tmp_path / "private"
+    private.mkdir()
+    ContactBook(str(private / "contacts.sqlite")).close()
+    ventures = tmp_path / "ventures"
+    ventures.mkdir()
+
+    with pytest.raises(SystemExit, match="unknown venture"):
+        sync_inbound_main([
+            "--venture", "typo", "--db", str(kernel),
+            "--ventures-dir", str(ventures), "--private", str(private),
+            "--env", str(tmp_path / "no-such.env")])
+
+    op = Operator(str(kernel))
+    assert op.db.execute(
+        "SELECT count(*) FROM ventures").fetchone()[0] == 0
+    op.db.close()
