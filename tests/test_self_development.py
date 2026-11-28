@@ -72,13 +72,14 @@ def test_self_funding_stage_emits_no_next_item(tmp_path):
     vid = op.create_venture("vx")
     op.db.execute(
         "CREATE TABLE IF NOT EXISTS commercial_events("
-        "id INTEGER PRIMARY KEY, case_id TEXT, offer_id TEXT,"
+        "id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,"
+        "case_id TEXT, offer_id TEXT,"
         "kind TEXT, payload TEXT, created_at REAL)")
     for _ in range(2):
         op.db.execute(
-            "INSERT INTO commercial_events(case_id,offer_id,kind,"
-            "payload,created_at) VALUES('c','o','payment',?,0)",
-            (json.dumps({"amount_minor": 10000}),))
+            "INSERT INTO commercial_events(venture_id,case_id,offer_id,"
+            "kind,payload,created_at) VALUES(?,'c','o','payment',?,0)",
+            (vid, json.dumps({"amount_minor": 10000}),))
     op.db.commit()
     op.db.close()
     out = scan(vdir, kernel_db=kdb)

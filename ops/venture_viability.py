@@ -93,8 +93,9 @@ def _kernel_finance(db, venture: str,
         if vid is not None and "commercial_events" in tables:
             for row in con.execute(
                     "SELECT kind,payload FROM commercial_events "
-                    "WHERE kind IN ('payment','refund')" + pay_clause,
-                    pay_args):
+                    "WHERE venture_id=? AND kind IN ('payment','refund')"
+                    + pay_clause,
+                    [vid, *pay_args]):
                 try:
                     p = json.loads(row[1])
                 except (TypeError, json.JSONDecodeError, IndexError):

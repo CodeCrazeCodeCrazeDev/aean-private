@@ -221,7 +221,8 @@ def self_funding_snapshot(db, venture_id: int) -> dict:
     if "commercial_events" in tables:
         for row in db.execute(
                 "SELECT kind,payload FROM commercial_events "
-                "WHERE kind IN ('payment','refund')"):
+                "WHERE venture_id=? AND kind IN ('payment','refund')",
+                (venture_id,)):
             try:
                 payload = json.loads(row[1])
             except (TypeError, json.JSONDecodeError, IndexError):

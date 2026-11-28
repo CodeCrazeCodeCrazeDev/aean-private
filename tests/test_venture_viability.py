@@ -61,19 +61,69 @@ def test_paid_and_self_funding_stages(tmp_path):
     vid = op.create_venture("vx")
     op.db.execute(
         "CREATE TABLE IF NOT EXISTS commercial_events("
-        "id INTEGER PRIMARY KEY, case_id TEXT, offer_id TEXT,"
+        "id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,"
+        "case_id TEXT, offer_id TEXT,"
         "kind TEXT, payload TEXT, created_at REAL)")
     for i in range(2):
         op.db.execute(
-            "INSERT INTO commercial_events(case_id,offer_id,kind,"
-            "payload,created_at) VALUES('c','o','payment',?,0)",
-            (json.dumps({"amount_minor": 10000}),))
+            "INSERT INTO commercial_events(venture_id,case_id,offer_id,"
+            "kind,payload,created_at) VALUES(?,'c','o','payment',?,0)",
+            (vid, json.dumps({"amount_minor": 10000})))
     op.db.commit()
     op.db.close()
     out = evaluate(vdir, "vx", kernel_db=kdb)
     assert out["stage"] == "self_funding", out
     assert out["evidence"]["payments_recorded"] == 2
     assert STAGES[out["stage_index"]] == "self_funding"
+
+
+def test_payments_do_not_bleed_across_ventures(tmp_path):
+    """A payment recorded for one venture must not advance another
+    venture's ladder — kernel-beta holds all ventures in one db, so
+    commercial_events rows are venture-scoped rows, not venture
+    revenue for everyone."""
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    for name in ("payer", "bystander"):
+        ws = _ws(vdir / f"{name}.jsonl", name)
+        ev = ws.add_evidence("obs", "src", PAST, TODAY, basis="observed")
+        prop = ws.draft_experiment("h", "m", 0.5, 0.0, "stop", ["a"],
+                                   [ev["id"]], what_would_change="x",
+                                   failure_modes=["y"],
+                                   permissions_needed=["p"])
+        ws.review_experiment(prop["id"], "operator", approve=True,
+                             approved_budget=0.0)
+        ws.record_result(prop["id"], 0.4, source_id="src",
+                         observed_at=TODAY, known_at=TODAY)
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    vid_payer = op.create_venture("payer")
+    vid_bystander = op.create_venture("bystander")
+    op.db.execute(
+        "CREATE TABLE IF NOT EXISTS commercial_events("
+        "id INTEGER PRIMARY KEY, venture_id INTEGER NOT NULL,"
+        "case_id TEXT, offer_id TEXT,"
+        "kind TEXT, payload TEXT, created_at REAL)")
+    for i in range(2):
+        op.db.execute(
+            "INSERT INTO commercial_events(venture_id,case_id,offer_id,"
+            "kind,payload,created_at) VALUES(?,'c','o','payment',?,0)",
+            (vid_payer, json.dumps({"amount_minor": 10000})))
+    op.db.commit()
+
+    from ops.autonomy import self_funding_snapshot
+    snap = self_funding_snapshot(op.db, vid_bystander)
+    assert snap["revenue_minor"] == 0
+    assert snap["self_funding_candidate"] is False
+    snap_payer = self_funding_snapshot(op.db, vid_payer)
+    assert snap_payer["revenue_minor"] == 20000
+    op.db.close()
+
+    payer = evaluate(vdir, "payer", kernel_db=kdb)
+    bystander = evaluate(vdir, "bystander", kernel_db=kdb)
+    assert payer["stage"] == "self_funding"
+    assert bystander["stage"] == "outcome_measured"
+    assert bystander["evidence"]["payments_recorded"] == 0
 
 
 def _raw_ledger(path, events):

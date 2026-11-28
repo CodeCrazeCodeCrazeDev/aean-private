@@ -729,3 +729,14 @@ Adjacent to the channel-error hardening (`75ac899`): `imap_config_from_env()` wa
 ## founder-tick/weekly-report: handles close on contact-binding failures (2026-11-28, branch `devin/megaplan-v2`)
 
 Last two customer-loop surfaces with the same lifecycle defect: both commands closed `contacts.sqlite` and the kernel only on the happy path, so a `scoped_or_legacy` denial (unbound venture) or an approval-read failure left both SQLite handles open — the same pattern that caused `WinError 32` tempdir cleanup failures. Each now wraps the read in `try/finally`, still closes the stores at the original point on success, and closes them on every failure path too. `test_founder_tick_error_closes_contact_and_kernel_handles` and `test_weekly_report_error_closes_contact_and_kernel_handles` unlink both DBs after an in-process denial; 13/13 file tests green `[MEASURED]`.
+
+## viability/self-funding: payments bled across ventures (2026-11-28, branch `devin/megaplan-v2`)
+
+The biggest find of the Gate-B audit pass: `venture_viability._kernel_finance` and `autonomy.self_funding_snapshot` both counted `commercial_events` payments/refunds **without a `venture_id` filter** — while their cost queries (tool_receipts, llm_calls) filtered correctly. kernel-beta holds all four ventures in one db, so the first recorded customer payment would have promoted *every* venture to `paid_validation`/`cash_flow_positive`/`self_funding` and flagged all of them `self_funding_candidate` on the operator-facing `/program` view and self-development agenda. The real `commercial_events` schema carries `venture_id NOT NULL` — the test fixtures had silently diverged (no venture column), which is why the defect never surfaced.
+
+| Item | Status | Notes |
+|---|---|---|
+| `ops/venture_viability.py` | **fixed `[MEASURED]`** | payment/refund query now `WHERE venture_id=?`; as-of slicing preserved |
+| `ops/autonomy.py` | **fixed `[MEASURED]`** | `self_funding_snapshot` same filter — feeds `program_status --render` + `self_development.scan` |
+| Fixture drift | **repaired** | `test_venture_viability.py` + `test_self_development.py` `commercial_events` schemas now match the real `venture_id NOT NULL` shape |
+| Regression test | **`[MEASURED]`** | `test_payments_do_not_bleed_across_ventures`: two ventures in one kernel — payer reaches `self_funding`, bystander stays `outcome_measured` with `payments_recorded == 0` and `self_funding_candidate False`; 28/28 viability+self-dev+autonomy tests green |
