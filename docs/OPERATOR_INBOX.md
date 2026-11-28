@@ -117,3 +117,7 @@ machinery is built; the only gate left is these operator inputs.
   space was subsequently measured at 14 GB. The keep-all disposition
   otherwise stands.
 - [x] **`nul` file** — kept per the same disposition.
+
+## Corpus-review refresh (blocks the extended-LM-base experiment)
+
+- [ ] **Re-review `evidence_sft_corpus.jsonl` (~5 min)**: `data/lm_docs.review.json` fails closed — sft-001 bytes changed post-review (`0e0c6913…` now vs `083873aa…` recorded). Either re-sign the review over current bytes, or supply an edgar-001-only review (its hash still verifies). This unblocks a stage0 steps-ladder run (300→1k/3k) that tests whether the measured copy ceiling is a base-training deficit vs a 2M-params deficit — the open question PLAN_STATUS's induction probe narrowed to "the circuit never formed."
