@@ -1145,3 +1145,7 @@ out-of-range action -> forced WAIT, gated=True on the trace. Both
 call sites inherit it (env.step's own check and WorldSystem.step's
 pre-probe check -> WAIT prediction registered, honest defer).
 12/12 env/gate tests green [MEASURED].
+
+## maps-close rehearsal: the desktop path is pre-verified end-to-end (2026-11-28, branch `devin/megaplan-v2`)
+
+`tests/test_maps_close_rehearsal.py` pins the second path to the first forward-window pair against a scratch copy of the live review-gap ledger (byte-identical live proof inside): 20 businesses × 3 reviews import cleanly through the bridge (stop rule met), the operator-approved proposal (reviewed by peterson at creation — no approval gate remains on this path) accepts the result, calibration classifies the pair `forward_window` (created 2026-11-11, ≥24h separation), the corpus composition counts its first forward-valid outcome, and double-close is refused. The chain passed first try — the session's infrastructure composes. Remaining friction on this path is purely the operator's desktop fieldwork itself. **2/2 pass** `[MEASURED]`.
