@@ -20,7 +20,9 @@ lands in /approvals with a payload hash binding the exact payload.
 email_send items: send_guard.compose runs first -- suppressed
 contacts, unknown templates, lint hits, or a spent daily cap abort
 the request before it reaches the queue. Identical pending payloads
-dedupe inside Approvals.request, so re-running is safe.
+dedupe inside Approvals.request, so re-running is safe. When supplied,
+--trace-id must name a proposal event in --ventures-dir/<venture>.jsonl;
+a mistyped id fails closed instead of creating an orphan approval.
 """
 
 import argparse
@@ -44,6 +46,24 @@ def _vid(op: Operator, name: str) -> int:
     row = op.db.execute("SELECT id FROM ventures WHERE name=?",
                         (name,)).fetchone()
     return row["id"] if row else op.create_venture(name)
+
+
+def _trace_id_is_proposal(ventures_dir: str, venture: str,
+                          trace_id: str) -> bool:
+    path = os.path.join(ventures_dir, f"{venture}.jsonl")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (event.get("kind") == "proposal"
+                        and event.get("id") == trace_id):
+                    return True
+    except OSError:
+        return False
+    return False
 
 
 def _queue_sends(args, appr, vid, book) -> dict:
@@ -108,6 +128,8 @@ def main(argv=None) -> int:
                     help="venture-ledger proposal event id this approval "
                          "belongs to (decision-trace-v1); embedded in the "
                          "payload so the hash binding covers the link")
+    ap.add_argument("--ventures-dir", default="data/ventures",
+                    help="ledger directory used to verify --trace-id")
     # email_send
     ap.add_argument("--template", default="warm-research-v2",
                     choices=sorted(TEMPLATES))
@@ -127,6 +149,10 @@ def main(argv=None) -> int:
     ap.add_argument("--payload", default=None,
                     help="JSON payload for quote_issue/quote_accept")
     args = ap.parse_args(argv)
+    if args.trace_id and not _trace_id_is_proposal(
+            args.ventures_dir, args.venture, args.trace_id):
+        sys.exit("--trace-id must name a proposal event in "
+                 f"{args.ventures_dir}/{args.venture}.jsonl")
 
     envfile.load(args.env)
     op = Operator(args.db)

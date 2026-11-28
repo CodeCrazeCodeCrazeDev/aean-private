@@ -128,7 +128,8 @@ def test_trace_linked_v2_command_path_syncs_dry_run(
         "--db", kernel, "--private", str(private),
         "--sender", "Peterson", "--all",
         "--template", "warm-research-v2",
-        "--trace-id", proposal["id"], "--env", no_env]) == 0
+        "--trace-id", proposal["id"],
+        "--ventures-dir", str(ventures), "--env", no_env]) == 0
 
     op = Operator(kernel)
     approvals = Approvals(op)
@@ -155,6 +156,22 @@ def test_trace_linked_v2_command_path_syncs_dry_run(
     assert send_evidence[0]["fields"]["send_completed"]["value"] == \
         "dry_run"
     assert send_evidence[0]["source_id"].startswith("kernel-receipt:")
+
+
+def test_trace_id_must_name_a_venture_proposal(tmp_path):
+    kernel, private, _, _ = _files(tmp_path)
+    missing_ledger = tmp_path / "ventures"
+    with pytest.raises(SystemExit, match="proposal event"):
+        queue_approval_main([
+            "--venture", "contact-a", "--kind", "email_send",
+            "--db", kernel, "--private", str(private),
+            "--sender", "Peterson", "--all",
+            "--trace-id", "deadbeefdeadbeef",
+            "--ventures-dir", str(missing_ledger)])
+
+    op = Operator(kernel)
+    assert Approvals(op).pending(principal_id="operator") == []
+    op.db.close()
 
 
 def test_import_command_uses_bound_venture_and_actor(tmp_path):
