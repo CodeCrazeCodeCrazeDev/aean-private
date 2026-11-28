@@ -162,6 +162,23 @@ def test_stale_claims_block_at_execute_time(tmp_path):
         quote_issue_exec(payload, _ctx(mdir))
 
 
+def test_stale_claims_block_versioned_quote_at_execute_time(tmp_path):
+    """Marketplace cards pin package_version — the versioned
+    purchasable branch used to skip the staleness check entirely,
+    letting stale claims authorize work (21 §4.3)."""
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    item = propose_quote(appr, vid, dict(QUOTE_FIELDS, version=1),
+                         marketplace_dir=mdir)
+    payload = json.loads(appr._get(item)["payload_json"])
+    target = next(c for c in claims._claims
+                  if "authorized_budget" in c)
+    claims.transition_claim(target, "verified")
+    claims.transition_claim(target, "retracted")
+    appr.decide(item, True, "operator")
+    with pytest.raises(ValueError):
+        quote_issue_exec(payload, _ctx(mdir))
+
+
 def test_scan_for_proposals_cards_and_dedup(tmp_path):
     mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
     quotes = QuoteRegistry(os.path.join(mdir, "quotes.json"),

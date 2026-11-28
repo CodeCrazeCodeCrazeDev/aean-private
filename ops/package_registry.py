@@ -97,7 +97,13 @@ class PackageRegistry:
         version unless one is named explicitly."""
         if version is not None:
             e = self.get(package_id, version)
-            return e if e and e["state"] == "listed" else None
+            if e is None or e["state"] != "listed":
+                return None
+            # stale claims cannot authorize work — the versioned path
+            # must honor 21 §4.3 exactly like the unversioned pick
+            if self._fresh(package_id, version) is False:
+                return None
+            return e
         cands = [e for e in self.list("listed")
                  if e["package_id"] == package_id]
         pick = max(cands, key=lambda e: e["version"]) if cands else None
