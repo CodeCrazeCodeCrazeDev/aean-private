@@ -27,12 +27,28 @@ _NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 _URL_RE = re.compile(r"https?://[^\s)>\"']+")
 
 
+def _num_in(n: str, allowed: str) -> bool:
+    # token-boundary match: output "42" must not pass because evidence
+    # contains "42000" — a substring check lets fabricated numbers hide
+    # inside larger real ones
+    return re.search(rf"(?<![\d.]){re.escape(n)}(?![\d.])",
+                     allowed) is not None
+
+
+def _url_in(u: str, allowed: str) -> bool:
+    # same boundary rule for urls: a short output url must not pass as
+    # the prefix of a longer evidence url
+    return re.search(re.escape(u) + r"(?![^\s)>\"'])",
+                     allowed) is not None
+
+
 def no_new_facts(text: str, allowed_text: str) -> dict:
     allowed = allowed_text or ""
     out_nums = set(_NUM_RE.findall(text or ""))
-    missing_nums = sorted(n for n in out_nums if n not in allowed)
+    missing_nums = sorted(n for n in out_nums
+                          if not _num_in(n, allowed))
     out_urls = _URL_RE.findall(text or "")
-    missing_urls = [u for u in out_urls if u not in allowed]
+    missing_urls = [u for u in out_urls if not _url_in(u, allowed)]
     supported, detail = answer_supported(text or "",
                                          {"allowed": allowed})
     ok = supported and not missing_nums and not missing_urls

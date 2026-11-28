@@ -157,6 +157,23 @@ def test_verify_out_rejects_new_numbers_and_urls():
     assert any("evil.example.org" in x for x in r["reasons"])
 
 
+def test_verify_out_number_and_url_substring_boundaries():
+    """A fabricated number/url must not pass by hiding inside a larger
+    real one — '42' in evidence does not license output '4' or a url
+    that is a strict prefix of the evidence url."""
+    allowed = ("In the study, 42000 founders were asked. "
+               "See https://example.com/report-full")
+    r = no_new_facts("In the study, 42000 founders were asked. "
+                     "See https://example.com/report-full",
+                     allowed)
+    assert r["ok"], r["reasons"]
+    r2 = no_new_facts("of the 420 founders asked, 42 agreed — "
+                      "see https://example.com/report", allowed)
+    assert not r2["ok"]
+    assert "420" in r2["missing_numbers"]
+    assert "https://example.com/report" in r2["missing_urls"]
+
+
 def test_verify_out_rejects_banned_copy():
     r = verify("The survey of 42 founders found validation is the "
                "hardest part. Act now, only a few spots left!",

@@ -756,3 +756,12 @@ Two loose ends closed.
 ## send-evidence sync: scoped to the target venture (2026-11-28, branch `devin/megaplan-v2`)
 
 Metric-integrity defect found in `ops.metrics.sync_send_evidence`: the receipt→ledger join selected every executed `email_send` item in the kernel with no `venture_id` filter. On a multi-venture kernel, `approval_exec --venture aean-beta` would copy other ventures' send receipts into the aean-beta ledger — contaminating both the denominator and the audit trail. The sync now resolves the ledger's `ws.venture_id` to the kernel venture and requires both `p.venture_id` and `tr.venture_id` to match. `test_sync_send_evidence_scopes_to_ledger_venture` executes sends for two ventures and proves only the target receipt lands; 24/24 focused tests green `[MEASURED]`.
+
+## verify-out: number/url checks used substring matching (2026-11-28, branch `devin/megaplan-v2`)
+
+Same audit pass: `no_new_facts` tested `n not in allowed` as a **substring** — a fabricated number could hide inside a larger evidence number (`420` passes because `42000` is real), and a short output URL passed as the prefix of a longer evidence URL (`…/report` via `…/report-full`). The verification layer whose whole job is precision was porous at exactly the boundary it guards. Numbers now require digit/dot token boundaries, URLs require a terminating char — a claimed value must exist as a standalone token in the evidence, not as a fragment of one.
+
+| Item | Status | Notes |
+|---|---|---|
+| `ops/verify_out.py` | **fixed `[MEASURED]`** | `_num_in`/`_url_in` boundary-aware matchers replace raw substring checks |
+| Test | **11/11 file green `[MEASURED]`** | `test_verify_out_number_and_url_substring_boundaries` pins: exact evidence number/url pass; `420`/`42` inside `42000` and `…/report` inside `…/report-full` rejected |
