@@ -206,3 +206,54 @@ def test_no_network_or_download_surface():
         for banned in ("urllib", "requests.", "http://", "https://",
                        "from_pretrained", "snapshot_download"):
             assert banned not in source
+
+
+def test_nonfinite_hidden_decodes_abstain_not_recommend(head, schema):
+    """A NaN/inf backbone state carries no measurable signal. The
+    construction guarantee must hold for ARBITRARY hidden states:
+    argmax over NaN logits silently picks index 0, so without handling
+    a broken state would emit an arbitrary 'recommend'. The honest
+    decode is abstain at declared maximum uncertainty — the measured
+    abstain-on-empty win pattern — and the decision still validates."""
+    for fill in (float("nan"), float("inf"), float("-inf")):
+        bad = torch.full((2, 64), fill)
+        decisions = head.decode(bad)
+        for d in decisions:
+            assert d.verdict == "abstain"
+            assert d.candidate_id is None
+            assert schema.validate(d) == []
+            assert d.epistemic > 0 and d.epistemic == d.epistemic
+            assert d.basis == "nonfinite_channel_state"
+
+
+def test_nonfinite_row_isolated_per_batch(head, schema):
+    """One broken row must not taint a healthy sibling in the batch."""
+    good = torch.randn(1, 64)
+    bad = torch.full((1, 64), float("nan"))
+    decisions = head.decode(torch.cat([good, bad]))
+    assert decisions[0].basis == "model_output_untrained"
+    assert decisions[1].verdict == "abstain"
+    assert decisions[1].basis == "nonfinite_channel_state"
+
+
+def test_nonfinite_channel_logits_taint_row(head, schema):
+    """A finite hidden that produces a non-finite channel (e.g. inf
+    weight overflow) is equally unmeasurable — check the outputs, not
+    just the input."""
+    hidden = torch.randn(1, 64)
+    with torch.no_grad():
+        head.epistemic_head.weight.fill_(float("inf"))
+    d = head.decode(hidden)[0]
+    assert d.verdict == "abstain"
+    assert d.basis == "nonfinite_channel_state"
+    assert schema.validate(d) == []
+
+
+def test_epistemic_floor_must_be_finite_nonnegative(head):
+    """A negative or non-finite floor could push epistemic below the
+    schema's [0, inf) domain — rejected at the boundary."""
+    import pytest as _pytest
+    hidden = torch.randn(1, 64)
+    for floor in (-1.0, float("nan"), float("inf")):
+        with _pytest.raises(ValueError):
+            head.decode(hidden, epistemic_floor=floor)

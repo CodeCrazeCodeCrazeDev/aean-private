@@ -25,6 +25,12 @@ PROTOCOL = "typed-decision-v1"
 
 VERDICTS = ("recommend", "defer", "abstain")
 
+# Declared epistemic value for a row whose hidden state or channel
+# logits were non-finite: the backbone emitted no measurable signal,
+# so uncertainty is unbounded but must stay schema-representable
+# (finite, >= 0). Basis carries the provenance.
+NONFINITE_EPISTEMIC = 1e6
+
 
 @dataclass(frozen=True)
 class ScalarField:
@@ -159,14 +165,37 @@ class TypedDecisionHead(nn.Module):
         Greedy-only by design: sampling a categorical cannot leave the
         schema either, but deterministic decode is the audit-friendly
         default for a decision surface.
+
+        Non-finite states are handled constructively, not post-hoc:
+        argmax over NaN logits silently selects index 0, which would
+        emit an arbitrary ``recommend`` on a state carrying no signal.
+        A row whose hidden state or any channel logits are non-finite
+        decodes to ``abstain`` at declared maximum uncertainty
+        (``NONFINITE_EPISTEMIC``) with ``basis`` recording why — the
+        measured abstain-on-empty pattern applied to unmeasurable
+        input rather than low-confidence input.
         """
+        if not math.isfinite(epistemic_floor) or epistemic_floor < 0:
+            raise ValueError(
+                "epistemic_floor must be finite and non-negative")
         out = self.forward(hidden)
         verdict_idx = out["verdict_logits"].argmax(dim=-1)
         cand_idx = out["candidate_logits"].argmax(dim=-1)
         epistemic = torch.nn.functional.softplus(
             out["epistemic_raw"]).squeeze(-1) + epistemic_floor
+        row_finite = hidden.isfinite().all(dim=-1)
+        for t in (out["verdict_logits"], out["candidate_logits"],
+                  out["epistemic_raw"], *out["field_logits"].values()):
+            row_finite = row_finite & t.isfinite().all(dim=-1)
         decisions = []
         for row in range(hidden.shape[0]):
+            if not bool(row_finite[row]):
+                decisions.append(TypedDecision(
+                    verdict="abstain", candidate_id=None,
+                    fields={spec.name: 0 for spec in self.schema.fields},
+                    epistemic=NONFINITE_EPISTEMIC,
+                    basis="nonfinite_channel_state"))
+                continue
             verdict = VERDICTS[int(verdict_idx[row])]
             candidate = None
             if verdict == "recommend":
