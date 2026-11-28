@@ -34,19 +34,19 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     raw_book = ContactBook(args.db)
     op = Operator(args.kernel_db)
-    bridge = TenantContactBridge(op, raw_book)
-    venture_id = args.venture_id
-    if venture_id is None:
-        row = op.db.execute(
-            "SELECT id FROM ventures WHERE name=?", (args.venture,)
-        ).fetchone()
-        venture_id = row["id"] if row else -1
-    if bridge.tenant_layer_initialized() and venture_id < 0:
-        raise PermissionDenied(
-            "--venture-id or an existing exact Kernel venture is required")
-    book = bridge.scoped_or_legacy(
-        venture_id, args.actor, expected_label=args.venture)
     try:
+        bridge = TenantContactBridge(op, raw_book)
+        venture_id = args.venture_id
+        if venture_id is None:
+            row = op.db.execute(
+                "SELECT id FROM ventures WHERE name=?", (args.venture,)
+            ).fetchone()
+            venture_id = row["id"] if row else -1
+        if bridge.tenant_layer_initialized() and venture_id < 0:
+            raise PermissionDenied(
+                "--venture-id or an existing exact Kernel venture is required")
+        book = bridge.scoped_or_legacy(
+            venture_id, args.actor, expected_label=args.venture)
         out = book.import_csv(
             args.csv, args.venture,
             operator_assertion=args.assert_warm)

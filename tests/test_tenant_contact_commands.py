@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import json
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -191,12 +192,28 @@ def test_import_command_uses_bound_venture_and_actor(tmp_path):
 
 
 def test_tenant_commands_fail_closed_without_contact_binding(tmp_path):
-    kernel, private, _, _ = _files(tmp_path, bind=False)
+    kernel, private, contacts, _ = _files(tmp_path, bind=False)
     with pytest.raises(PermissionDenied, match="active contact"):
         queue_approval_main([
             "--venture", "contact-a", "--kind", "email_send",
             "--db", kernel, "--private", str(private),
             "--sender", "Peterson", "--all"])
+    Path(kernel).unlink()
+    Path(contacts).unlink()
+
+
+def test_import_error_closes_contact_and_kernel_handles(tmp_path):
+    kernel, private, contacts, venture = _files(tmp_path, bind=False)
+    source = tmp_path / "contacts.csv"
+    source.write_text("email,basis\nnew@example.com,inbound_optin\n",
+                      encoding="utf-8")
+    with pytest.raises(PermissionDenied, match="active contact"):
+        import_contacts_main([
+            "--csv", str(source), "--venture", "contact-a",
+            "--venture-id", str(venture), "--db", contacts,
+            "--kernel-db", kernel, "--actor", "operator"])
+    Path(kernel).unlink()
+    Path(contacts).unlink()
 
 
 def test_founder_and_weekly_views_use_scoped_contact_counts(

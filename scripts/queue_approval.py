@@ -156,35 +156,39 @@ def main(argv=None) -> int:
 
     envfile.load(args.env)
     op = Operator(args.db)
-    appr = Approvals(op)
-    vid = _vid(op, args.venture)
     raw_book = ContactBook(os.path.join(args.private, "contacts.sqlite"))
-    book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-        vid, args.requested_by, expected_label=args.venture)
+    try:
+        appr = Approvals(op)
+        vid = _vid(op, args.venture)
+        book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+            vid, args.requested_by, expected_label=args.venture)
 
-    if args.kind == "email_send":
-        out = _queue_sends(args, appr, vid, book)
-    elif args.kind == "page_deploy":
-        out = _queue_deploy(args, appr, vid)
-    elif args.kind in ("quote_issue", "quote_accept"):
-        if not args.payload:
-            ap.error("--payload JSON required for marketplace kinds")
-        payload = json.loads(args.payload)
-        if args.trace_id:
-            payload = attach_trace_id(payload, args.trace_id)
-        item_id = appr.request(vid, args.kind, payload,
-                               args.requested_by)
-        out = {"kind": args.kind, "queued": [{"id": item_id}]}
-    else:  # mail_poll, forms_pull — approving issues the grant
-        grant_payload = {"ttl_seconds": args.grant_ttl}
-        if args.trace_id:
-            grant_payload = attach_trace_id(grant_payload, args.trace_id)
-        item_id = appr.request(vid, args.kind,
-                               grant_payload,
-                               args.requested_by)
-        out = {"kind": args.kind, "queued": [{"id": item_id}]}
-    print(json.dumps(out, indent=1, default=str))
-    return 0
+        if args.kind == "email_send":
+            out = _queue_sends(args, appr, vid, book)
+        elif args.kind == "page_deploy":
+            out = _queue_deploy(args, appr, vid)
+        elif args.kind in ("quote_issue", "quote_accept"):
+            if not args.payload:
+                ap.error("--payload JSON required for marketplace kinds")
+            payload = json.loads(args.payload)
+            if args.trace_id:
+                payload = attach_trace_id(payload, args.trace_id)
+            item_id = appr.request(vid, args.kind, payload,
+                                   args.requested_by)
+            out = {"kind": args.kind, "queued": [{"id": item_id}]}
+        else:  # mail_poll, forms_pull — approving issues the grant
+            grant_payload = {"ttl_seconds": args.grant_ttl}
+            if args.trace_id:
+                grant_payload = attach_trace_id(grant_payload, args.trace_id)
+            item_id = appr.request(vid, args.kind,
+                                   grant_payload,
+                                   args.requested_by)
+            out = {"kind": args.kind, "queued": [{"id": item_id}]}
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    finally:
+        raw_book.close()
+        op.db.close()
 
 
 if __name__ == "__main__":
