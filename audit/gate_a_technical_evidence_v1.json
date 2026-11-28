@@ -1,7 +1,7 @@
 {
   "protocol_id": "gate-a-technical-evidence-v1",
-  "as_of": "2026-11-26T09:19:51.045084+00:00",
-  "source_commit": "b41510564c325bfd17741acb073773912ebaf7fe",
+  "as_of": "2026-11-28T19:01:55+0300",
+  "source_commit": "8497a9cbf01b0d555a619f4f867850f5d22dc276",
   "scope": "synthetic_engineering_evidence_only",
   "controls": [
     {
@@ -30,15 +30,15 @@
     }
   ],
   "source_hashes": {
-    "ops/outcome_orders.py": "fff7973bf7128a82320d87e658d91f7f708a50e256c7dde7f01d823547f96da0",
+    "ops/outcome_orders.py": "ee11d70cfe7b68d733a68357983a23b05d5673bd7e11ad99e15eca3b85bb545a",
     "ops/software_selection.py": "e75ff5b70f41e67e66b4e99c1ade6f4574283870c00424090ff3d85c1264ed17",
     "ops/commercial_readiness.py": "ab89b638b8a47f5a8f9cd6b77b6c7a3c713e5623fe30b00996161feffeaff5ca",
     "audit/minimum_viable_implementation_v1.json": "1a8ac233b19fb97f6473f3b2d6476f28b025312b932349f6f34d247c9a2525cc",
-    "tests/test_outcome_orders.py": "9e2c02cb49faedb200ecd86a06ba3389e13ea76bdd59d4d8e2b418f9dcf994f5",
+    "tests/test_outcome_orders.py": "ff279e7297f051346a137e2073c2713efa45cb6e299fb112f83469f934b2c94c",
     "tests/test_software_selection.py": "2a0325e20ce8f96f29a996cff79b08459a5720ae8dddde6155350aa6b9e4e2be",
     "tests/test_commercial_readiness.py": "d2a627159aefaa884703c683b2288a0a147db390ce501aca36586a9d8e370030",
     "tests/test_minimum_viable_implementation.py": "a00f8a86776667606832bbe336515810c78848f938d4be3f5cddbcd053f8e740",
-    "evaluation/outcome_order_e2e_v2/manifest.json": "6e305d136edb365948b027309070ae8c201573dd1e734b5bfbf162570cb02321",
+    "evaluation/outcome_order_e2e_v2/manifest.json": "4f45f97dee5c53bf7efb3dfb6b3d9edb26026b8441107dd0dd54a405e7680c8e",
     "evaluation/outcome_order_e2e_v2/run-20261112/results.json": "bb6bdf456c5df77e56e709f07a6adf06ced31abb1adc68835f9f98c7b66ee738",
     "evaluation/software_selection_v1/manifest.json": "e6b6c2f256ae0a0d32e3255151efc7c0e4309b0592905d90b836e70b164273e1",
     "evaluation/software_selection_v1/run-20261112/results.json": "946c3e20297843a2339f95e7818122279c78e9c46e7bd6fcc96a5b4029ddcbd3",
@@ -66,8 +66,8 @@
     "expected_test_count": 12,
     "passed_count": 12,
     "exit_code": 0,
-    "duration_seconds": 5.406999999991967,
-    "stdout_sha256": "05b8b9074d583b13a09f3b1444a28377d8a9ef426b82936077935ca3b76eeb47",
+    "duration_seconds": 4.0,
+    "stdout_sha256": "1b2e2db848207470fe9804ae7a9c7155ccebcb7fd949a75ba340852975aa7732",
     "synthetic_only": true,
     "reserved_cases_opened": false
   },
