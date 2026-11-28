@@ -69,58 +69,61 @@ def main(argv=None) -> int:
 
     envfile.load(args.env)   # AEAN_SMTP_*, NETLIFY_AUTH_TOKEN
     op = Operator(args.db)
-    appr = Approvals(op)
-    reg = registry()
-    base_ctx = build_ctx(args)
     raw_book = ContactBook(
         os.path.join(args.private, "contacts.sqlite"))
-    contact_bridge = TenantContactBridge(op, raw_book)
+    try:
+        appr = Approvals(op)
+        reg = registry()
+        base_ctx = build_ctx(args)
+        contact_bridge = TenantContactBridge(op, raw_book)
 
-    # ctx for providers is handed through execute's lambda — the
-    # Approvals executor passes {op, item_id}; we wrap to add ours.
-    def wrap(kind, fn):
-        def inner(payload, _ctx):
-            ctx = dict(base_ctx)
-            if kind == "email_send":
-                item = appr._get(_ctx["item_id"])
-                ctx["contact_book"] = contact_bridge.scoped_or_legacy(
-                    item["venture_id"], "operator",
-                    expected_label=args.venture)
-            return fn(payload, ctx)
-        return inner
-    reg = {kind: wrap(kind, provider)
-           for kind, provider in reg.items()}
+        # ctx for providers is handed through execute's lambda — the
+        # Approvals executor passes {op, item_id}; we wrap to add ours.
+        def wrap(kind, fn):
+            def inner(payload, _ctx):
+                ctx = dict(base_ctx)
+                if kind == "email_send":
+                    item = appr._get(_ctx["item_id"])
+                    ctx["contact_book"] = contact_bridge.scoped_or_legacy(
+                        item["venture_id"], "operator",
+                        expected_label=args.venture)
+                return fn(payload, ctx)
+            return inner
+        reg = {kind: wrap(kind, provider)
+               for kind, provider in reg.items()}
 
-    targets = []
-    if args.item is not None:
-        targets.append(args.item)
-    elif args.all_approved:
-        targets = [r["id"] for r in appr.history(principal_id="operator")
-                   if r["status"] == "approved"]
-    else:
-        sys.exit("pass --item ID or --all-approved")
-    results = []
-    for item_id in targets:
-        results.append(appr.execute(
-            item_id, reg, agent_id="operator"))
+        targets = []
+        if args.item is not None:
+            targets.append(args.item)
+        elif args.all_approved:
+            targets = [r["id"] for r in appr.history(
+                principal_id="operator")
+                       if r["status"] == "approved"]
+        else:
+            sys.exit("pass --item ID or --all-approved")
+        results = []
+        for item_id in targets:
+            results.append(appr.execute(
+                item_id, reg, agent_id="operator"))
 
-    synced = 0
-    if args.venture:
-        path = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
-        if os.path.exists(path):
-            ws = VentureWorkspace(path, venture_id=args.venture)
-            from ops.metrics import sync_send_evidence
-            synced = sync_send_evidence(ws, op)
+        synced = 0
+        if args.venture:
+            path = os.path.join(args.ventures_dir,
+                                f"{args.venture}.jsonl")
+            if os.path.exists(path):
+                ws = VentureWorkspace(path, venture_id=args.venture)
+                from ops.metrics import sync_send_evidence
+                synced = sync_send_evidence(ws, op)
 
-    orphans = appr.orphan_receipts(principal_id="operator")
-    print(json.dumps({"executed": results,
-                      "send_evidence_synced": synced,
-                      "orphan_receipts": orphans},
-                     indent=1, default=str))
-    exit_code = 2 if orphans else 0
-    raw_book.close()
-    op.db.close()
-    return exit_code  # orphan receipt is a release-gate failure
+        orphans = appr.orphan_receipts(principal_id="operator")
+        print(json.dumps({"executed": results,
+                          "send_evidence_synced": synced,
+                          "orphan_receipts": orphans},
+                         indent=1, default=str))
+        return 2 if orphans else 0  # orphan receipt is a release-gate failure
+    finally:
+        raw_book.close()
+        op.db.close()
 
 
 if __name__ == "__main__":

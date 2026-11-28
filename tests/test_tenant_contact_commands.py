@@ -202,6 +202,15 @@ def test_tenant_commands_fail_closed_without_contact_binding(tmp_path):
     Path(contacts).unlink()
 
 
+def test_exec_argument_error_closes_contact_and_kernel_handles(tmp_path):
+    kernel, private, contacts, _ = _files(tmp_path)
+    with pytest.raises(SystemExit, match="--item ID"):
+        approval_exec_main([
+            "--db", kernel, "--private", str(private)])
+    Path(kernel).unlink()
+    Path(contacts).unlink()
+
+
 def test_import_error_closes_contact_and_kernel_handles(tmp_path):
     kernel, private, contacts, venture = _files(tmp_path, bind=False)
     source = tmp_path / "contacts.csv"
