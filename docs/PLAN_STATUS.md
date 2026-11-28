@@ -773,3 +773,7 @@ Same crash-on-one-record class as the poll fixes: `decision_rows` computed `pred
 ## approval-exec: --venture scopes the execution batch (2026-11-28, branch `devin/megaplan-v2`)
 
 Companion to the send-sync venture fix (`9ead8b6`): `approval_exec --all-approved --venture X` previously executed every approved item in the kernel — `--venture` only chose the ledger for evidence sync. On a multi-venture kernel the documented S1 command could run another venture's page_deploy/page_rollback/quote items while syncing only X's sends. The executor now resolves `--venture` to a kernel venture, filters `--all-approved` to that venture, and an explicit `--item` from another venture fails closed before any provider call. Omitting `--venture` preserves the old all-venture mode. `test_all_approved_scopes_to_named_venture` and `test_item_from_other_venture_fails_closed` pin both sides; 17/17 focused tests green `[MEASURED]`.
+
+## queue-approval: unknown venture names fail closed (2026-11-28, branch `devin/megaplan-v2`)
+
+Completes the venture-scope boundary started in `7ec53d3`: `queue_approval --venture <typo>` used to create a new kernel venture silently, then queue approvals under the wrong id — and the now-scoped executor would happily honor that new name. Queueing now requires the exact venture to already exist in the kernel, so a misspelling creates neither a venture nor an approval item. `test_unknown_queue_venture_fails_closed` pins zero ventures/pending items after the typo path; 16/16 file tests green `[MEASURED]`.

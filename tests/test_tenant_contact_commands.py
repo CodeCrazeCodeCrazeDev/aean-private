@@ -392,3 +392,18 @@ def test_item_from_other_venture_fails_closed(tmp_path):
     assert op.db.execute(
         "SELECT count(*) FROM tool_receipts").fetchone()[0] == 0
     op.db.close()
+
+
+def test_unknown_queue_venture_fails_closed(tmp_path):
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    with pytest.raises(SystemExit, match="unknown venture"):
+        queue_approval_main([
+            "--venture", "typo", "--kind", "mail_poll",
+            "--db", kernel, "--private", str(private)])
+
+    op = Operator(kernel)
+    assert op.db.execute(
+        "SELECT count(*) FROM ventures").fetchone()[0] == 0
+    assert Approvals(op).pending(principal_id="operator") == []
+    op.db.close()
