@@ -712,3 +712,12 @@ Same poison-record class as the drop-dir/IMAP fixes (`b069676`, `201711d`), one 
 ## sync-inbound: kernel/contact handles close on every path (2026-11-28, branch `devin/megaplan-v2`)
 
 Same Windows-lifecycle defect as `18f4414`/`2afc076`, on the last unhandled customer-loop command: `sync_inbound` opened the kernel and `contacts.sqlite`, polled channels, printed, and returned without closing either handle — and an early channel/setup exception skipped cleanup entirely. The whole poll is now wrapped in `try/finally`; both stores close on success, channel errors, and binding/setup failures. `test_sync_inbound_closes_kernel_and_contact_handles` proves the files can be unlinked after an in-process run; 11/11 inbound tests green `[MEASURED]`.
+
+## inbound: reply excerpt scrubbed before the committed ledger (2026-11-28, branch `devin/megaplan-v2`)
+
+Same audit pass as the waitlist fixes (`6e58452`): a human-classified reply's ≤280-char excerpt went **verbatim** into the ledger claim — and `data/ventures/*.jsonl` is committed to git, where the PII rule allows aliases + sha256 only. A signature ("call me at +1 555…") or a quoted thread header ("john@x.com wrote:") would have leaked addresses/phones into the repo on the first real reply poll.
+
+| Item | Status | Notes |
+|---|---|---|
+| `ops/inbound.process` | **fixed `[MEASURED]`** | Excerpt now passes through `Redactor(book).scrub` — the same contact-aware + pattern scrub applied before model calls — before entering the claim or the returned outcome. The sender's own address resolves to `<alias>`, known names to `[NAME-n]`, unknown emails/phones/URL-queries to `[EMAIL-n]`/`[PHONE-n]`/`[URLQ-n]`; verbatim text still stored under `data/private/` untouched |
+| Test | **12/12 file green `[MEASURED]`** | `test_reply_excerpt_scrubs_pii_before_ledger` pins: claim carries `<contact-001>` + `[EMAIL-n]`/`[PHONE-n]` tokens, no raw address/phone; private `.txt` store keeps the verbatim body |

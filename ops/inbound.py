@@ -154,6 +154,12 @@ def process(raw: bytes, ctx: dict) -> dict:
 
     excerpt = re.sub(r"\s+", " ", text).strip()[:280]
     _store(private_dir, venture, "inbound-text", text, ".txt")
+    # the ledger is committed — the excerpt gets the same contact-aware
+    # + pattern scrub the model-call path uses so a signature or quoted
+    # header can't carry an address/phone into git. The verbatim text
+    # stays under data/private/ untouched.
+    from .redact import Redactor
+    excerpt, _ = Redactor(book).scrub(excerpt)
     if ws is not None:
         ws.add_evidence(
             f"Reply from {sender['alias']}: {excerpt}",

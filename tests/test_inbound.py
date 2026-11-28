@@ -73,6 +73,30 @@ def test_operator_coding_can_supersede_auto_ingested_reply(env):
     assert comp["n"] == 1 and comp["k"] == 1
 
 
+def test_reply_excerpt_scrubs_pii_before_ledger(env):
+    """A signature or quoted header inside a reply must not carry
+    addresses/phones into the committed ledger — the excerpt gets the
+    same contact-aware + pattern scrub the model-call path uses."""
+    out = inbound.process(make_eml(
+        body="Sure, happy to talk — reach me at friend@x.com or "
+             "+1 555 123 4567.\n\nOn Tue, someone-else@corp.net wrote:"),
+        env)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    # the sender's own address resolves to their ledger alias
+    assert "<contact-001>" in ev["claim"]
+    assert "friend@x.com" not in ev["claim"]
+    assert "someone-else@corp.net" not in ev["claim"]
+    assert "[EMAIL-1]" in ev["claim"] or "[EMAIL-" in ev["claim"]
+    assert "555 123 4567" not in ev["claim"]
+    # verbatim text still lives in the private store untouched
+    private = [os.path.join(dp, f)
+               for dp, _, fs in os.walk(env["private_dir"])
+               for f in fs if f.endswith(".txt")]
+    assert any("friend@x.com" in open(p, encoding="utf-8").read()
+               for p in private)
+
+
 def test_opt_out_suppresses_and_records(env):
     out = inbound.process(make_eml(body="please stop emailing me"),
                           env)
