@@ -78,9 +78,31 @@ def evidence_from_snapshot(ws, snap: dict, claim: str,
     for name, value in (extra_fields or {}).items():
         fields[name] = {"value": value, "basis": "inferred",
                         "known_at": known_at, "source_id": src}
+    prior = _already_ingested(ws, src, snap["body_sha256"])
+    if prior is not None:
+        prior = dict(prior)
+        prior["duplicate"] = True
+        return prior
     return ws.add_evidence(claim=claim, source_id=src,
                            observed_at=observed_at,
                            known_at=known_at, basis=basis, fields=fields)
+
+
+def _already_ingested(ws, src: str, body_sha256: str):
+    """Re-fetching a page whose body hash is unchanged adds no new
+    observation — return the prior event instead of appending a
+    duplicate. Changed content (different sha) is legitimately new
+    evidence; an empty sha cannot prove sameness, so it never dedups."""
+    if not body_sha256:
+        return None
+    for e in ws.events:
+        if e.get("kind") != "evidence":
+            continue
+        f = e.get("fields") or {}
+        if (f.get("final_url", {}).get("value") == src
+                and f.get("body_sha256", {}).get("value") == body_sha256):
+            return e
+    return None
 
 
 # --- Houzz profile parsing ------------------------------------------------

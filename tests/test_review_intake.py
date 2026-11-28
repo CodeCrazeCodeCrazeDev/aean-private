@@ -3,6 +3,38 @@ import pytest
 from aean.memory import VentureWorkspace
 from ops.review_intake import (coding_counts, ingest_reviews,
                                record_coding)
+from ops.web_intake import evidence_from_snapshot
+
+
+def _snap(body_sha256="a" * 64, url="https://example.com/page"):
+    return {"requested_url": url, "final_url": url,
+            "http_status": 200, "body_sha256": body_sha256,
+            "title": "t", "retrieved_at": "2026-11-05T00:00:00+00:00"}
+
+
+def test_web_snapshot_dedups_on_unchanged_body(tmp_path):
+    ws = _ws(tmp_path)
+    ev = evidence_from_snapshot(ws, _snap(), "claim",
+                                observed_at="2026-11-01",
+                                known_at="2026-11-05")
+    again = evidence_from_snapshot(ws, _snap(), "claim",
+                                   observed_at="2026-11-02",
+                                   known_at="2026-11-06")
+    assert again["duplicate"] and again["id"] == ev["id"]
+    assert len([e for e in ws.events if e["kind"] == "evidence"]) == 1
+    # changed content is a new observation; unverifiable content never dedups
+    changed = evidence_from_snapshot(ws, _snap("b" * 64), "claim",
+                                     observed_at="2026-11-03",
+                                     known_at="2026-11-07")
+    empty = evidence_from_snapshot(ws, _snap(""), "claim",
+                                   observed_at="2026-11-04",
+                                   known_at="2026-11-08")
+    empty2 = evidence_from_snapshot(ws, _snap(""), "claim",
+                                    observed_at="2026-11-05",
+                                    known_at="2026-11-09")
+    assert "duplicate" not in changed and "duplicate" not in empty
+    assert "duplicate" not in empty2
+    assert len([e for e in ws.events if e["kind"] == "evidence"]) == 4
 
 
 def _ws(tmp_path):
@@ -22,7 +54,13 @@ def test_ingest_writes_provenance_tagged_evidence(tmp_path):
                          known_at="2026-11-05")
     assert len(evs) == 2
     assert all(e["basis"] == "reported_by_source" for e in evs)
-    assert all(e["consent_basis"] == "public_post" for e in evs)
+    assert all(e["fields"]["consent_basis"]["value"] == "public_post"
+               for e in evs)
+    # the consent basis must persist on the committed event, not only
+    # on the in-memory copy
+    ws2 = VentureWorkspace(str(ws.path), "reply-time")
+    assert all(e["fields"]["consent_basis"]["value"] == "public_post"
+               for e in ws2.events if e["kind"] == "evidence")
     assert evs[0]["fields"]["rating"]["value"] == "5"
     assert evs[1]["fields"]["text"]["source_id"] == "shopify-app-reviews"
     # hash chain still verifies on reload
@@ -32,6 +70,31 @@ def test_ingest_writes_provenance_tagged_evidence(tmp_path):
     counts = coding_counts(evs)
     assert counts["n"] == 2 and counts["mentions_responsiveness"] == 2
     assert counts["basis"] == "inferred"
+
+
+def test_reingest_appends_only_new_reviews(tmp_path):
+    ws = _ws(tmp_path)
+    first = ingest_reviews(ws, [{"text": "fast replies"},
+                                {"text": "meh"}],
+                           source_id="export-1", observed_at="2026-09-30",
+                           known_at="2026-11-05")
+    assert len(first) == 2
+    # re-running the same export appends nothing
+    again = ingest_reviews(ws, [{"text": "fast replies"},
+                                {"text": "meh"}],
+                           source_id="export-1", observed_at="2026-09-30",
+                           known_at="2026-11-05")
+    assert again == []
+    # an updated export appends only the genuinely new review
+    updated = ingest_reviews(ws, [{"text": "fast replies"},
+                                  {"text": "meh"},
+                                  {"text": "new review"}],
+                             source_id="export-1",
+                             observed_at="2026-09-30",
+                             known_at="2026-11-06")
+    assert len(updated) == 1
+    ev = [e for e in ws.events if e["kind"] == "evidence"]
+    assert len(ev) == 3
 
 
 def test_ingest_requires_consent_basis_and_text(tmp_path):
