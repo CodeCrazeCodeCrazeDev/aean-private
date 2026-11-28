@@ -40,11 +40,15 @@ class Belief:
     def update(self, value: float, confidence: float, evidence: str,
                month: int, basis: str = "realized"):
         import math
-        if not (math.isfinite(value) and math.isfinite(confidence)):
+        if not (math.isfinite(value)
+                and math.isfinite(confidence)
+                and 0.0 <= confidence <= 1.0):
             raise ValueError(
-                "belief update needs finite value and confidence -- "
-                "a non-finite value is unmeasurable, not evidence "
-                "(NaN delta would record a fabricated direction)")
+                "belief update needs finite value and confidence in "
+                "[0,1] -- a non-finite value is unmeasurable, not "
+                "evidence (NaN delta would record a fabricated "
+                "direction), and out-of-range confidence is not a "
+                "calibrated claim")
         prev = self.current
         if self.versions:
             delta = value - prev

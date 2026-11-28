@@ -1979,6 +1979,9 @@ def test_belief_update_rejects_nonfinite_value():
     for bad in (float("nan"), float("inf")):
         with _pytest.raises(ValueError):
             bh.update("cash_acc", bad, 0.5, "poison", 1)
+    for bad_conf in (-0.2, 1.5, float("nan")):
+        with _pytest.raises(ValueError):
+            bh.update("cash_acc", 0.7, bad_conf, "poison", 1)
     assert bh.beliefs["cash_acc"].current == 0.8
     assert len(bh.beliefs["cash_acc"].versions) == 1
 
