@@ -124,8 +124,12 @@ class AgentLoop:
         """Move exactly one stage up the ladder. Stages may not be
         skipped — 'thought -> full execution' is structurally denied."""
         r = self.op.db.execute(
-            "SELECT stage FROM action_stages WHERE id=?",
-            (action_id,)).fetchone()
+            "SELECT stage FROM action_stages WHERE id=? AND "
+            "venture_id=?",
+            (action_id, self.vid)).fetchone()
+        if r is None:
+            raise KeyError(f"action {action_id} is not a "
+                           f"venture {self.vid} action")
         i = STAGES.index(r["stage"])
         if i >= len(STAGES) - 1:
             raise RuntimeError(f"action {action_id} already at "
@@ -133,15 +137,20 @@ class AgentLoop:
         nxt = STAGES[i + 1]
         self.op.db.execute(
             "UPDATE action_stages SET stage=?,result=COALESCE(?,result),"
-            "updated_at=? WHERE id=?",
-            (nxt, result, time.time(), action_id))
+            "updated_at=? WHERE id=? AND venture_id=?",
+            (nxt, result, time.time(), action_id, self.vid))
         self.op.db.commit()
         return nxt
 
     def stage_of(self, action_id: int) -> str:
-        return self.op.db.execute(
-            "SELECT stage FROM action_stages WHERE id=?",
-            (action_id,)).fetchone()["stage"]
+        r = self.op.db.execute(
+            "SELECT stage FROM action_stages WHERE id=? AND "
+            "venture_id=?",
+            (action_id, self.vid)).fetchone()
+        if r is None:
+            raise KeyError(f"action {action_id} is not a "
+                           f"venture {self.vid} action")
+        return r["stage"]
 
     # ---------- learning loop: predictions -> calibration ----------
 
@@ -166,12 +175,12 @@ class AgentLoop:
         err = (abs(realized_value - expected_value)
                if realized_value is not None and
                expected_value is not None else None)
-        self.op.db.execute(
+        cur = self.op.db.execute(
             "UPDATE predictions SET realized=?,error=?,resolved_at=?"
-            " WHERE id=?",
-            (realized, err, time.time(), prediction_id))
+            " WHERE id=? AND venture_id=?",
+            (realized, err, time.time(), prediction_id, self.vid))
         self.op.db.commit()
-        return {"error": err}
+        return {"error": err, "resolved": cur.rowcount > 0}
 
     def self_model(self, domain: str | None = None) -> dict:
         """How reliable are our predictions, per domain. This is the

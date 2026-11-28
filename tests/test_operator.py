@@ -850,6 +850,28 @@ def test_progressive_ladder_no_skips(op):
         al.advance(aid, "analyst-1")        # top of ladder
 
 
+def test_agent_loop_venture_scoping(op):
+    from ops import AgentLoop
+    vid_b = op.create_venture("other-venture")
+    al_a = AgentLoop(op, op.vid)
+    al_b = AgentLoop(op, vid_b)
+    aid_b = al_b.begin_action("b action", "act", "analyst-1")
+    pid_b = al_b.predict("ops", "b pred", 0.5, "a")
+    # loop A cannot advance, read, or resolve venture B's rows
+    with pytest.raises(KeyError):
+        al_a.advance(aid_b, "analyst-1")
+    with pytest.raises(KeyError):
+        al_a.stage_of(aid_b)
+    assert al_a.observe_result(pid_b, "y") == {"error": None,
+                                             "resolved": False}
+    # foreign rows untouched; owner loop unaffected
+    assert al_b.stage_of(aid_b) == "intent"
+    row = op.db.execute(
+        "SELECT realized FROM predictions WHERE id=?",
+        (pid_b,)).fetchone()
+    assert row["realized"] is None
+
+
 def test_self_model_and_meta_control(op):
     al = _loop(op)
     pid = al.predict("ops", "x", 0.8, "a")
