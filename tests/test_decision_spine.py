@@ -162,6 +162,27 @@ def test_decision_rows_pairs_proposals_with_results(tmp_path):
     assert rows[pid]["result_basis"] == "reported_by_source"
 
 
+def test_decision_rows_survives_missing_prediction_fields(tmp_path):
+    """A result on a proposal that carries no predicted_value (or a
+    result carrying no metric_value) used to KeyError the whole
+    export — rows now report prediction_error=None instead."""
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    with open(vdir / "bare.jsonl", "w", encoding="utf-8") as f:
+        for e in ({"kind": "venture", "created_at": TODAY},
+                  {"kind": "proposal", "id": "p-nopred",
+                   "metric": "x", "created_at": TODAY},
+                  {"kind": "result", "proposal_id": "p-nopred",
+                   "created_at": TODAY}):
+            f.write(json.dumps(e) + "\n")
+    out = spine.decision_rows(str(vdir))
+    row = next(r for r in out["rows"]
+               if r["proposal_id"] == "p-nopred")
+    assert row["has_result"] is True
+    assert row["realized"] is None
+    assert row["prediction_error"] is None
+
+
 def test_provenance_flows_to_decision_rows(tmp_path):
     vdir, vid, ws, pid = make_venture(tmp_path)
     p2 = ws.draft_experiment(

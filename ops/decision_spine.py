@@ -540,10 +540,16 @@ def decision_rows(ventures_dir: str) -> dict:
                        events, p, seq, genesis_at),
                    "has_result": r is not None}
             if r is not None:
+                realized = r.get("metric_value")
+                predicted = p.get("predicted_value")
                 row.update(
-                    realized=r.get("metric_value"),
-                    prediction_error=round(
-                        r["metric_value"] - p["predicted_value"], 6),
+                    realized=realized,
+                    prediction_error=(round(realized - predicted, 6)
+                                      if isinstance(
+                                          realized, (int, float))
+                                      and isinstance(
+                                          predicted, (int, float))
+                                      else None),
                     observed_at=r.get("observed_at"),
                     known_at=r.get("known_at"),
                     result_basis=r.get("basis"))

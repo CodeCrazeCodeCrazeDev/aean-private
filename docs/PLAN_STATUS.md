@@ -765,3 +765,7 @@ Same audit pass: `no_new_facts` tested `n not in allowed` as a **substring** —
 |---|---|---|
 | `ops/verify_out.py` | **fixed `[MEASURED]`** | `_num_in`/`_url_in` boundary-aware matchers replace raw substring checks |
 | Test | **11/11 file green `[MEASURED]`** | `test_verify_out_number_and_url_substring_boundaries` pins: exact evidence number/url pass; `420`/`42` inside `42000` and `…/report` inside `…/report-full` rejected |
+
+## decision-spine: missing prediction fields crashed the rows export (2026-11-28, branch `devin/megaplan-v2`)
+
+Same crash-on-one-record class as the poll fixes: `decision_rows` computed `prediction_error` via `r["metric_value"] - p["predicted_value"]` — raw bracket access on two optional fields. `has_predicted` exists precisely because proposals may omit `predicted_value`, so a closed result on a no-prediction proposal (or a result lacking `metric_value`) KeyError'd the entire export — the dataset any future learned arm trains on. Now guarded: non-numeric either side reports `prediction_error: None` with `realized` still surfaced. `test_decision_rows_survives_missing_prediction_fields` pins it on a raw ledger; 10/10 file tests green `[MEASURED]`.
