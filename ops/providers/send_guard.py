@@ -153,8 +153,9 @@ def compose(contact_book, to_alias: str, template_id: str,
             in_reply_to: str | None = None) -> dict:
     """Build the approval payload for one send. Raises on any guard
     violation — the request never reaches the queue if the contact is
-    suppressed, the template is unknown, the copy lints, or the daily
-    cap is already spent."""
+    suppressed, the template is unknown, or the copy lints. The daily
+    cap is enforced at execution time: queueing a hash-bound approval is
+    not itself a send and may be intended for a later day."""
     tpl = TEMPLATES.get(template_id)
     if tpl is None:
         raise ValueError(f"unknown template {template_id!r} — "
@@ -163,11 +164,6 @@ def compose(contact_book, to_alias: str, template_id: str,
     if not elig["ok"]:
         raise PermissionError(
             f"{to_alias} not eligible: {elig['reason']}")
-    caps = cap_status(private_dir)
-    if not caps["under_cap"]:
-        raise PermissionError(
-            f"daily send cap reached ({caps['sent_today']}/"
-            f"{caps['cap']}) — wait for tomorrow")
     if not sender or not sender.strip():
         raise ValueError("sender identity is required (no anonymous "
                          "outreach)")

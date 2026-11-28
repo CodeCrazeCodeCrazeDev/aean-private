@@ -85,13 +85,15 @@ def test_compose_rejects_unknown_template_and_contact(book, tmp_path):
                            "peterson", private_dir=str(tmp_path))
 
 
-def test_daily_cap_blocks(book, tmp_path):
+def test_daily_cap_does_not_block_future_approval_composition(book, tmp_path):
+    """Queueing a hash-bound approval for later is not a send. Execution
+    is the boundary that must enforce the daily cap."""
     for _ in range(send_guard.MAX_DAILY_SENDS):
         send_guard.note_send(str(tmp_path))
     assert not send_guard.cap_status(str(tmp_path))["under_cap"]
-    with pytest.raises(PermissionError):
-        send_guard.compose(book, "contact-001", "warm-research-v1",
-                           "peterson", private_dir=str(tmp_path))
+    payload = send_guard.compose(book, "contact-001", "warm-research-v1",
+                                 "peterson", private_dir=str(tmp_path))
+    assert payload["to_alias"] == "contact-001"
 
 
 def test_dry_run_writes_eml_not_sends(book, tmp_path):
