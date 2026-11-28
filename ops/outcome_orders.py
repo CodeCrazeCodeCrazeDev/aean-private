@@ -115,6 +115,12 @@ ACTIVE_ORDER_STATES = {
     "quoted", "authorized", "executing", "review", "paused_evidence_change"
 }
 
+# an outcome can only be observed once delivery exists; pre-delivery and
+# terminal-without-delivery states have nothing to measure
+OUTCOME_RECORDABLE_STATES = {
+    "review", "accepted", "settlement_candidate", "settled", "disputed"
+}
+
 
 def _canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"),
@@ -638,7 +644,10 @@ class OutcomeOrderService:
                        actor: str = "operator") -> dict:
         self.op.require(venture_id, "order:outcome", 1, actor)
         order = self._order(order_id, venture_id)
-        contract = json.loads(order["contract_json"])
+        if order["status"] not in OUTCOME_RECORDABLE_STATES:
+            raise ValueError(
+                f"order in state {order['status']!r} has no delivery to "
+                "record an outcome against")
         package = json.loads(self._package(
             venture_id, order["package_id"], order["package_version"])[0]["contract_json"])
         if metric != package["metric"]:
@@ -663,7 +672,7 @@ class OutcomeOrderService:
                  _canonical(sorted(set(evidence_ids))), time.time()))
             self._replace_dependencies(order_id, "outcome", evidence_ids)
         return {"outcome_id": outcome_id, "order_status": order["status"],
-                "customer_id": contract["customer_id"]}
+                "customer_id": order["customer_id"]}
 
     def propose_settlement(self, order_id: str, venture_id: int, outcome_id: str,
                            *, amount: float, actor: str = "operator") -> dict:
@@ -1076,16 +1085,23 @@ class OutcomeOrderService:
                          consent_ref: str, actor: str) -> dict:
         """Customer or operator withdrawal immediately stops pending work."""
         order = self._order(order_id, venture_id)
-        contract = json.loads(order["contract_json"])
-        if actor not in ("operator", contract["customer_id"]):
+        if order["consent_status"] == "deleted":
+            raise ValueError("order data is deleted")
+        if actor not in ("operator", order["customer_id"]):
             raise PermissionDenied("only the customer or operator may withdraw consent")
         if consent_ref != order["consent_ref"]:
             raise PermissionDenied("consent reference does not match this order")
         if order["consent_status"] == "withdrawn":
             return {"order_id": order_id, "status": order["status"],
                     "replayed": True}
-        target = ("disputed" if order["status"] in
-                  ("accepted", "settlement_candidate", "settled") else "cancelled")
+        if order["status"] in ACTIVE_ORDER_STATES:
+            target = "cancelled"
+        elif order["status"] in ("accepted", "settlement_candidate", "settled"):
+            target = "disputed"
+        else:
+            # already-terminal order: withdrawal is still recorded, but
+            # the terminal status (rejected/refunded/cancelled) is kept
+            target = order["status"]
         now = time.time()
         with self.op._tx("outcome_order_consent_withdrawn", "outcome_order", None,
                          actor, order_id=order_id, consent_ref=consent_ref):
