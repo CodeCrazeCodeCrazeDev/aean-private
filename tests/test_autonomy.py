@@ -66,3 +66,26 @@ def test_self_funding_status_read_only():
     assert st["revenue_minor"] == 0 and st["cost_usd"] == 0.0
     assert st["self_funding_candidate"] is False
     assert st["mutates"] is False
+
+
+def test_evaluate_rejects_nonfinite_and_negative_amounts():
+    """The external-action door must fail closed: NaN sailed past every
+    `>` comparison into 'allow'; a negative amount deflated
+    spent+amount and bypassed budget exhaustion."""
+    op, pol, vid = _setup()
+    pol.grant(vid, "spend", "L3", 1000, actor="operator")
+    assert pol.evaluate(vid, "spend", 500)["decision"] == "allow"
+    for bad in (float("nan"), float("inf"), -50, "500", None):
+        r = pol.evaluate(vid, "spend", bad)
+        assert r["decision"] == "approval_required", bad
+        assert "amount_minor" in r["reason"]
+
+
+def test_evaluate_spend_survives_missing_receipts_table():
+    """A kernel without tool_receipts must not crash the door."""
+    op, pol, vid = _setup()
+    pol.grant(vid, "spend", "L3", 1000, actor="operator")
+    op.db.execute("DROP TABLE IF EXISTS tool_receipts")
+    assert pol.evaluate(vid, "spend", 500)["decision"] == "allow"
+    assert pol.evaluate(vid, "spend", 2000)["decision"] == \
+        "approval_required"

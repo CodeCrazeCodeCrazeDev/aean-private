@@ -1092,3 +1092,17 @@ known class in miniature. `raw_book.close()` moved to `finally`.
 re-audited clean: pending-cap inside `propose`, immutable locked
 eval contracts, held-out reuse prevented across scope, operator-only
 release review covering every frozen case, powered required_n.
+
+## autonomy.evaluate: external-action door now fails closed on bad amounts (2026-11-28, `devin/megaplan-v2`)
+
+The only executor door had two fail-open edges: `NaN > budget` is
+False and `spent + NaN > budget` is False — a non-finite
+amount_minor returned 'allow'; a negative amount deflated
+spent+amount and bypassed budget exhaustion. Both now yield
+approval_required with a named reason. `_spent_minor` also queried
+tool_receipts unconditionally — kernels without the table crashed
+the door; now returns 0 (no receipts = zero measured spend),
+matching self_funding_snapshot's guard. Tests pin NaN/inf/negative/
+non-numeric rejection and the missing-table path. send_guard and the
+rest of autonomy audited clean (atomic state, hash-bound payloads,
+operator-only grant/revoke, advisory-only promotion).

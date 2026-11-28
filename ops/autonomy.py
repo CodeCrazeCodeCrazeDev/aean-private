@@ -24,6 +24,7 @@ self-sustaining claim.
 from __future__ import annotations
 
 import json
+import math
 import time
 
 PROTOCOL = "autonomy-policy-v1"
@@ -152,6 +153,11 @@ class AutonomyPolicy:
             return {"decision": "approval_required",
                     "level": level,
                     "reason": "below L3 bounded-operations threshold"}
+        if not isinstance(amount_minor, (int, float)) \
+                or not math.isfinite(amount_minor) or amount_minor < 0:
+            return {"decision": "approval_required", "level": level,
+                    "reason": "amount_minor is not a finite "
+                              "non-negative number"}
         if amount_minor > grant["budget_minor"]:
             return {"decision": "approval_required", "level": level,
                     "reason": "amount exceeds grant budget_minor"}
@@ -169,6 +175,11 @@ class AutonomyPolicy:
         tool_map = {"spend": None}
         if action_class != "spend":
             return 0  # non-monetary classes track count, not minor units
+        tables = {r[0] for r in self.op.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        if "tool_receipts" not in tables:
+            return 0  # no receipts recorded anywhere -> zero measured
+                      # spend; the grant budget still bounds this action
         row = self.op.db.execute(
             "SELECT COALESCE(SUM(actual_cost),0) s FROM tool_receipts "
             "WHERE venture_id=?", (venture_id,)).fetchone()
