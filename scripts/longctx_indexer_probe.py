@@ -66,7 +66,7 @@ def run_probe(seeds=(11, 23, 37), t=512, n_windows=4):
             for name, block in blocks.items():
                 x = captured[name]
                 h = block.norm1(x)
-                indices, valid = block.indexer(h)
+                indices, valid, _vals = block.indexer(h)
                 dense = block.attn.dense_scores(h, 0)
                 target = torch.softmax(dense.sum(dim=2), dim=-1)
                 agg = dict(trained=0.0, random=0.0, oracle=0.0)

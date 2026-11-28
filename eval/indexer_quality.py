@@ -110,7 +110,7 @@ def measure_seed(seed, train, heldout, evaloffs, t=48, ckpt_template=CKPT_TEMPLA
                 name = f'{section}{i}'
                 x = captured[name]                       # (W,T-1,D)
                 h = block.norm1(x)
-                indices, valid = block.indexer(h)
+                indices, valid, _vals = block.indexer(h)
                 dense = block.attn.dense_scores(h, 0)    # (W,T-1,H,S) causal-masked
                 target = torch.softmax(dense.sum(dim=2), dim=-1)
                 # mean coverage across the batch of windows

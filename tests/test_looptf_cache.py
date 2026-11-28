@@ -39,6 +39,8 @@ PARITY_FLAGS = [
     dict(dca=True, carve=True),
     dict(loop_passes=1, short_convs=True),
     dict(tie_lm_head=False),
+    dict(indexer_gate=True),                  # gate logit bias on both paths
+    dict(indexer_gate=True, short_convs=True),
 ]
 
 
@@ -347,3 +349,30 @@ def test_generate_rejects_negative_temperature():
     with pytest.raises(ValueError, match='temperature'):
         with torch.no_grad():
             m.generate(ids(rows=1, t=4), 3, temperature=-0.5)
+
+
+def test_indexer_gate_flows_main_loss_grad():
+    """indexer_gate exists to train the indexer from the main loss despite
+    discrete top-k selection. Pin the mechanism: every indexer weight
+    carries a nonzero gradient after a forward+sum backward."""
+    m = model(vision=False, indexer_gate=True)
+    m.train()
+    m(ids(rows=2, t=12)).sum().backward()
+    idx_params = [(n, p) for n, p in m.named_parameters()
+                  if 'indexer' in n]
+    assert idx_params and all(
+        p.grad is not None and p.grad.abs().sum() > 0
+        for n, p in idx_params)
+
+
+def test_indexer_gate_off_has_no_gate_term():
+    """With the flag off the block's entry carries gate=None -- no bias may
+    reach the attention scores."""
+    m = model(vision=False, indexer_gate=False)
+    entries = []
+    for blk in m.prelude:
+        if blk.indexer is not None:
+            _, e = blk(torch.randn(1, 8, m.cfg.d_model),
+                       0, None, None, run_indexer=True)
+            entries.append(e)
+    assert entries and all(e['gate'] is None for e in entries)

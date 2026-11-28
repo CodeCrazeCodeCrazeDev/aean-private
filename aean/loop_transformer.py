@@ -85,6 +85,11 @@ class LoopTFConfig:
                                   # reused positions — no pass-1 bank, no window
     damp_gates: bool = True       # False: x1 = h1, x2 = h2 write-through
     indexer_aux: bool = False     # collect indexer distillation loss during training
+    indexer_gate: bool = False    # gradient path through attention: selected
+                                  # keys' logits get log_sigmoid(indexer score)
+                                  # + log 2 (zero at a neutral score), so the
+                                  # indexer trains from the main loss; top-k
+                                  # selection stays discrete, no new params
     # --- donor borrows (default off; all modules always constructed so
     # state dicts and parameter counts are uniform across ablation arms) ---
     embed_norm: bool = False      # Inkling borrow: RMSNorm right after the token
@@ -479,7 +484,7 @@ class LightningIndexer(nn.Module):
         self.last_scores = scores                      # distillation target path
         k_sel = min(self.topk, T)
         vals, idx = scores.topk(k_sel, dim=-1)         # (B,T,K)
-        return idx, torch.isfinite(vals)
+        return idx, torch.isfinite(vals), vals
 
     def step(self, h: torch.Tensor, k_hist: torch.Tensor | None) -> tuple:
         """Single-position indexer step for the incremental cache.
@@ -487,7 +492,8 @@ class LightningIndexer(nn.Module):
         caches every earlier position's indexer key (None before the first).
         Returns (idx (B,1,K), valid (B,1,K), k_all (B,S+1,dim)) — the caller
         stores k_all as the new history. Score math is identical to
-        score_matrix restricted to the last query row."""
+        score_matrix restricted to the last query row. Also returns vals —
+        the selected scores, the indexer_gate gradient path."""
         B = h.shape[0]
         q = self.q(h).view(B, 1, self.h, self.dim)
         w = self.w(h)                                       # (B,1,h)
@@ -498,7 +504,7 @@ class LightningIndexer(nn.Module):
         scores = (F.relu(dots) * w.unsqueeze(-1)).sum(2)    # (B,1,S+1)
         k_sel = min(self.topk, k_all.shape[1])
         vals, idx = scores.topk(k_sel, dim=-1)
-        return idx, torch.isfinite(vals), k_all
+        return idx, torch.isfinite(vals), k_all, vals
 
 
 def causal_depthwise_conv(x: torch.Tensor, conv: nn.Conv1d) -> torch.Tensor:
@@ -604,8 +610,12 @@ class SparseMLA(nn.Module):
         v = self.v_up(c_kv).view(B, S, self.h, self.vd)
         return k, v
 
-    def attend(self, q: torch.Tensor, banks: list) -> torch.Tensor:
-        """One softmax over the concatenated entries of every bank."""
+    def attend(self, q: torch.Tensor, banks: list,
+               gate: torch.Tensor | None = None) -> torch.Tensor:
+        """One softmax over the concatenated entries of every bank.
+        gate (B,T,G) — indexer_gate logit bias on the first bank's G
+        (index-selected) entries; later banks (e.g. the pass-2 window)
+        are ungated."""
         ks, vs, masks = [], [], []
         for k_all, v_all, idx, valid in banks:
             ks.append(_gather_positions(k_all, idx))
@@ -615,6 +625,8 @@ class SparseMLA(nn.Module):
         vcat = torch.cat(vs, dim=2)                    # (B,T,N,H,vd)
         valid = torch.cat(masks, dim=2)                # (B,T,N)
         scores = torch.einsum('bthq,btnhq->bthn', q, kcat) / math.sqrt(self.qk)
+        if gate is not None:
+            scores[:, :, :, :gate.shape[-1]] += gate[:, :, None, :]
         scores = scores.masked_fill(~valid[:, :, None, :], float('-inf'))
         weights = torch.softmax(scores, dim=-1)
         return torch.einsum('bthn,btnhd->bthd', weights, vcat)
@@ -650,14 +662,18 @@ class SparseMLA(nn.Module):
         v = self.v_up(c_sel).view(B, N, self.h, self.vd)
         return k, v
 
-    def attend_rows(self, q: torch.Tensor, banks: list) -> torch.Tensor:
+    def attend_rows(self, q: torch.Tensor, banks: list,
+                    gate: torch.Tensor | None = None) -> torch.Tensor:
         """Single-position attention over pre-gathered banks — attend()
         without the gather step. q (B,1,H,qk); each bank is
-        (k (B,N,H,qk), v (B,N,H,vd), valid (B,N)). Returns (B,1,H,vd)."""
+        (k (B,N,H,qk), v (B,N,H,vd), valid (B,N)). gate (B,1,G) biases
+        the first G (index-selected) positions. Returns (B,1,H,vd)."""
         ks = torch.cat([b[0] for b in banks], dim=1)           # (B,N,H,qk)
         vs = torch.cat([b[1] for b in banks], dim=1)           # (B,N,H,vd)
         valid = torch.cat([b[2] for b in banks], dim=1)        # (B,N)
         scores = torch.einsum('bthq,bnhq->bthn', q, ks) / math.sqrt(self.qk)
+        if gate is not None:
+            scores[:, :, :, :gate.shape[-1]] += gate[:, :, None, :]
         scores = scores.masked_fill(~valid[:, None, None, :], float('-inf'))
         weights = torch.softmax(scores, dim=-1)
         return torch.einsum('bthn,bnhd->bthd', weights, vs)
@@ -812,6 +828,7 @@ class LoopTFBlock(nn.Module):
         self._convs_on = getattr(cfg, 'short_convs', False)
         self._carve_on = getattr(cfg, 'carve', False)
         self.gate_attn = nn.Parameter(torch.ones(1))
+        self._idx_gate_on = getattr(cfg, 'indexer_gate', False)
         self.gate_moe = nn.Parameter(torch.ones(1))
         self.aux_indexer = getattr(cfg, 'indexer_aux', False)
 
@@ -821,12 +838,15 @@ class LoopTFBlock(nn.Module):
                 q_in: torch.Tensor | None = None,
                 kv_in: torch.Tensor | None = None,
                 write_gates: tuple | None = None,
-                pop_out: dict | None = None) -> tuple:
+                pop_out: dict | None = None,
+                gate: torch.Tensor | None = None) -> tuple:
         """indices/valid: sparse key positions for single-bank attention (or
         bank A when bank_a is given). bank_a: (c_kv, k_rope) latents from
-        pass 1; window: (idx, valid) for pass-2 bank B. Returns (x, entry)
-        with entry carrying the indices used and optionally this pass's
-        latents.
+        pass 1; window: (idx, valid) for pass-2 bank B. gate: the
+        index-selected bank's indexer_gate logit bias (B,T,K) — supplied by
+        the leader for follower/pass-2 executions reusing its selection.
+        Returns (x, entry) with entry carrying the indices used and
+        optionally this pass's latents.
 
         q_in/kv_in: DCA-composed replacement inputs for the query and
         KV-latent projections [external-adapted]; the indexer, the
@@ -843,7 +863,14 @@ class LoopTFBlock(nn.Module):
         if run_indexer:
             if self.indexer is None:
                 raise ValueError('run_indexer on a layer without an indexer')
-            indices, valid = self.indexer(h)
+            indices, valid, vals = self.indexer(h)
+            # indexer_gate: the selected scores bias the selected keys'
+            # attention logits — log_sigmoid + log2 is zero at a neutral
+            # score so an untrained indexer does not distort attention —
+            # and gradients flow into the indexer from the main loss even
+            # though the top-k selection itself stays discrete.
+            gate = F.logsigmoid(vals) + math.log(2) \
+                if self._idx_gate_on else None
             # aux_loss is only touched when the indexer runs: pass-2 loop
             # iterations must not wipe the pass-1 losses of the shared
             # loop blocks before indexer_aux_loss() collects them.
@@ -873,7 +900,7 @@ class LoopTFBlock(nn.Module):
         else:
             banks.append((k_new, v_new, indices, valid))
         q = self.attn.project_q(hq, pos)
-        o = self.attn.attend(q, banks)
+        o = self.attn.attend(q, banks, gate=gate)
         B, T, _ = x.shape
         attn_out = self.attn.out(o.reshape(B, T, -1))
         if pop_out is not None and convs:
@@ -901,7 +928,7 @@ class LoopTFBlock(nn.Module):
             pop_out['latents'] = (c_kv.detach(), k_rope.detach())
             if run_indexer:
                 pop_out['idx_k'] = self.indexer.last_k.detach()
-        entry = dict(indices=indices, valid=valid,
+        entry = dict(indices=indices, valid=valid, gate=gate,
                      kv=(c_kv, k_rope) if need_kv else None)
         return x, entry
 
@@ -1125,15 +1152,17 @@ class LoopTransformer(nn.Module):
         for i, block in enumerate(blocks):
             lead = leaders[i]
             fresh = block.indexer is not None
-            idx, valid = (None, None) if fresh else group_cache[lead]
+            idx, valid, gate = (None, None, None) if fresh \
+                else group_cache[lead]
             extra = self._exec_prep(rt)
             xin = x
             x, entry = block(x, pos, idx, valid, run_indexer=fresh,
                              pop_out=None if pop is None
-                             else pop[(pop_key, i)], **extra)
+                             else pop[(pop_key, i)], gate=gate, **extra)
             x = self._exec_close(rt, xin, x)
             if fresh:
-                group_cache[i] = (entry['indices'], entry['valid'])
+                group_cache[i] = (entry['indices'], entry['valid'],
+                                  entry['gate'])
             if detail is not None:
                 detail['layer_passes'] += 1
                 detail['indexer_calls'] += int(fresh)
@@ -1156,9 +1185,10 @@ class LoopTransformer(nn.Module):
             lead = leaders[i]
             fresh = pass1 and block.indexer is not None
             if fresh or pass1:
-                idx, valid = (None, None) if fresh else group_cache[lead]
+                idx, valid, gate = (None, None, None) if fresh \
+                    else group_cache[lead]
             else:
-                idx, valid = stored['indices'][lead]
+                idx, valid, gate = stored['indices'][lead]
             bank_a = None if (pass1 or not two_bank) else stored['latents'][i]
             if not pass1 and attnres:
                 # Kimi-K3 AttnRes adapted to the loop [external]: learned
@@ -1186,13 +1216,14 @@ class LoopTransformer(nn.Module):
                              and self.cfg.loop_passes >= 2,
                              pop_out=None if pop is None
                              else pop[('l1' if pass1 else 'l2', i)],
-                             **extra)
+                             gate=gate, **extra)
             x = self._exec_close(rt, xin, x)
             if pass1:
                 latents[i] = entry['kv']
                 h1[i] = x
                 if fresh:
-                    group_cache[i] = (entry['indices'], entry['valid'])
+                    group_cache[i] = (entry['indices'], entry['valid'],
+                                      entry['gate'])
             if detail is not None:
                 detail['layer_passes'] += 1
                 detail['indexer_calls'] += int(fresh)
@@ -1420,10 +1451,12 @@ class LoopTransformer(nn.Module):
         # indexer: leaders in indexing passes only (pass 2 reuses pass-1
         # selections — zero re-index cost, same as the full forward).
         if pe['is_leader'] and pe['kind'] in ('pre', 'l1', 'cod'):
-            idx, valid, k_all = block.indexer.step(h, c['idx_k'])
+            idx, valid, k_all, vals = block.indexer.step(h, c['idx_k'])
             c['idx_k'] = k_all
-            ctx['idx'][pe['lookup']] = (idx, valid)
-        idx, valid = ctx['idx'][pe['lookup']]
+            gate = F.logsigmoid(vals) + math.log(2) \
+                if getattr(cfg, 'indexer_gate', False) else None
+            ctx['idx'][pe['lookup']] = (idx, valid, gate)
+        idx, valid, gate = ctx['idx'][pe['lookup']]
         extra = self._exec_prep(rt)
         xin = x
         hq = block.norm1(extra['q_in']) if extra.get('q_in') is not None else h
@@ -1449,7 +1482,7 @@ class LoopTransformer(nn.Module):
         else:
             banks.append(self._gather_bank(block.attn, c, idx, valid))
         q = block.attn.project_q(hq, pos)
-        o = block.attn.attend_rows(q, banks)
+        o = block.attn.attend_rows(q, banks, gate=gate)
         attn_out = block.attn.out(o.reshape(B, 1, -1))
         if convs:
             attn_out, c['conv']['attn'] = causal_conv_step(
@@ -1700,8 +1733,8 @@ class LoopTransformer(nn.Module):
     def indexer_aux_loss(self) -> torch.Tensor:
         """Sum of per-leader indexer distillation losses collected during
         the last training forward (empty when indexer_aux=False or eval).
-        Selection is discrete — this auxiliary objective is the indexer's
-        ONLY training signal."""
+        Selection is discrete — with indexer_gate off this auxiliary
+        objective is the indexer's only training signal."""
         losses = [b.aux_loss for sec in (self.prelude, self.loop, self.coda)
                   for b in sec if getattr(b, 'aux_loss', None) is not None]
         if not losses:

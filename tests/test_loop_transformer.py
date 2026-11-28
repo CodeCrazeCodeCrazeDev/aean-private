@@ -93,7 +93,7 @@ def test_indexer_selection_is_causal_and_bounded():
     idxer = LightningIndexer(cfg).eval()
     x = torch.randn(1, 20, cfg.d_model)
     with torch.no_grad():
-        idx, valid = idxer(x)
+        idx, valid, _v = idxer(x)
     t = torch.arange(20)[None, :, None]
     assert (idx[valid] <= t.expand_as(idx)[valid]).all()
     assert valid.any(dim=-1).all()          # every query selects at least itself
@@ -111,8 +111,8 @@ def test_indexer_indices_depend_only_on_prefix():
     b = a.clone()
     b[0, 10:] = torch.randn(6, cfg.d_model)
     with torch.no_grad():
-        ia, va = idxer(a)
-        ib, vb = idxer(b)
+        ia, va, _ = idxer(a)
+        ib, vb, _ = idxer(b)
     # rows before the edit see identical keys, so identical selections
     assert torch.equal(ia[:, :10], ib[:, :10])
     assert torch.equal(va[:, :10], vb[:, :10])
@@ -147,9 +147,9 @@ def test_pass2_uses_two_banks_pass1_and_sections_use_one():
     m = model()
     calls = []
     orig = SparseMLA.attend
-    def spy(self, q, banks):
+    def spy(self, q, banks, **kw):
         calls.append([(b[2].shape[2], b[0].shape[1]) for b in banks])
-        return orig(self, q, banks)
+        return orig(self, q, banks, **kw)
     with patch.object(SparseMLA, 'attend', spy):
         with torch.no_grad():
             m(ids())
@@ -284,7 +284,7 @@ def test_index_reuse_produces_shared_selection_objects():
     leaders = leader_offsets('loop', m.cfg.loop_layers, m.cfg.indexer_group)
     assert sorted(detail['loop_indices'].keys()) == leaders
     for lead in leaders:
-        idx, valid = detail['loop_indices'][lead]
+        idx, valid, _gate = detail['loop_indices'][lead]
         t = torch.arange(16)[None, :, None]
         assert (idx[valid] <= t.expand_as(idx)[valid]).all()
 
@@ -451,9 +451,9 @@ def test_loop1_executes_loop_once():
 def bank_count_trace(m, rows=1, t=12):
     counts = []
     orig = SparseMLA.attend
-    def spy(self, q, banks):
+    def spy(self, q, banks, **kw):
         counts.append(len(banks))
-        return orig(self, q, banks)
+        return orig(self, q, banks, **kw)
     with patch.object(SparseMLA, 'attend', spy):
         with torch.no_grad():
             m(ids(rows=rows, t=t))
