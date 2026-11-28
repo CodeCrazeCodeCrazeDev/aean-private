@@ -96,6 +96,16 @@ def _store(private_dir: str, venture: str, sub: str,
     return path
 
 
+def _already_recorded(ws, source) -> bool:
+    """A reprocessed message (re-dropped .eml, or an IMAP refetch after
+    a crash between evidence append and watermark save) must not append
+    a second reply/opt-out event for the same source — the evidence is
+    idempotent on its mailbox source_id."""
+    src = f"mailbox:{source}"
+    return any(e.get("kind") == "evidence" and e.get("source_id") == src
+               for e in ws.events)
+
+
 def process(raw: bytes, ctx: dict) -> dict:
     """ctx: contact_book, ws (VentureWorkspace), controls (optional
     ops.controls.Controls for injection scan), private_dir, venture,
@@ -124,14 +134,18 @@ def process(raw: bytes, ctx: dict) -> dict:
             book.suppress(frm, "opt_out",
                           detail=f"inbound {source}")
         if sender.get("ok") and ws is not None:
-            ws.add_evidence(
-                f"Opt-out received from {sender['alias']} — "
-                "address suppressed",
-                f"mailbox:{source}", today(), today(),
-                basis="observed",
-                fields={"reply_class": {
-                    "value": "opt_out", "basis": "observed",
-                    "known_at": today(), "source_id": f"mailbox:{source}"}})
+            if _already_recorded(ws, source):
+                out["duplicate"] = True
+            else:
+                ws.add_evidence(
+                    f"Opt-out received from {sender['alias']} — "
+                    "address suppressed",
+                    f"mailbox:{source}", today(), today(),
+                    basis="observed",
+                    fields={"reply_class": {
+                        "value": "opt_out", "basis": "observed",
+                        "known_at": today(),
+                        "source_id": f"mailbox:{source}"}})
         out["action"] = "suppressed"
         return out
 
@@ -161,19 +175,24 @@ def process(raw: bytes, ctx: dict) -> dict:
     from .redact import Redactor
     excerpt, _ = Redactor(book).scrub(excerpt)
     if ws is not None:
-        ws.add_evidence(
-            f"Reply from {sender['alias']}: {excerpt}",
-            f"mailbox:{source}", today(), today(),
-            basis="reported_by_source",
-            fields={"reply_class": {
-                "value": "human", "basis": "observed",
-                "known_at": today(),
-                "source_id": f"mailbox:{source}"},
-                "to_alias": {
-                "value": sender["alias"], "basis": "observed",
-                "known_at": today(),
-                "source_id": f"mailbox:{source}"}})
-    out["action"] = "evidence"
+        if _already_recorded(ws, source):
+            out["action"] = "duplicate"
+        else:
+            ws.add_evidence(
+                f"Reply from {sender['alias']}: {excerpt}",
+                f"mailbox:{source}", today(), today(),
+                basis="reported_by_source",
+                fields={"reply_class": {
+                    "value": "human", "basis": "observed",
+                    "known_at": today(),
+                    "source_id": f"mailbox:{source}"},
+                    "to_alias": {
+                    "value": sender["alias"], "basis": "observed",
+                    "known_at": today(),
+                    "source_id": f"mailbox:{source}"}})
+            out["action"] = "evidence"
+    else:
+        out["action"] = "evidence"
     out["alias"] = sender["alias"]
     out["excerpt"] = excerpt
     return out

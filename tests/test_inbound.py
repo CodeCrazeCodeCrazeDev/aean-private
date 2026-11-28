@@ -53,6 +53,31 @@ def test_classify_human_reply(env):
     assert out["excerpt"].startswith("I'm building")
 
 
+def test_reprocessed_message_cannot_double_count_reply(env):
+    """A message processed twice (re-dropped .eml or IMAP refetch after
+    a crash between append and watermark save) appends evidence once —
+    a second event would join under join_on and inflate reply_rate."""
+    eml = make_eml(body="yes, interested — tell me more")
+    first = inbound.process(eml, env)
+    assert first["action"] == "evidence"
+    second = inbound.process(eml, env)
+    assert second["action"] == "duplicate"
+    ev = [e for e in env["ws"].events if e["kind"] == "evidence"]
+    assert len(ev) == 1
+
+
+def test_reprocessed_opt_out_does_not_duplicate_evidence(env):
+    """Reprocessing an opt-out cannot append a second event: the first
+    run's suppression makes the sender ineligible on the second run."""
+    eml = make_eml(body="please stop emailing me")
+    first = inbound.process(eml, env)
+    assert first["action"] == "suppressed"
+    second = inbound.process(eml, env)
+    assert second["action"] == "suppressed"
+    ev = [e for e in env["ws"].events if e["kind"] == "evidence"]
+    assert len(ev) == 1
+
+
 def test_operator_coding_can_supersede_auto_ingested_reply(env):
     original = inbound.process(make_eml(body="validation eats weekends"),
                                env)
