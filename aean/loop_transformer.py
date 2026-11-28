@@ -118,16 +118,6 @@ class LoopTFConfig:
                                   # read path. Pseudo-query per loop depth, zero
                                   # init -> uniform mixture at start (documented
                                   # interpretation; K3 trains this from scratch).
-    carve: bool = False           # Model-Carving borrow [external]: learnable
-                                  # scalar gate per sublayer output — gate at 0
-                                  # removes the sublayer from the residual
-                                  # stream. Gates init to exactly 1.0 (no RNG
-                                  # consumption -> bitwise init unaffected).
-                                  # Minimal interpretation: fixed L1 pressure
-                                  # toward 0 instead of the paper's adaptive
-                                  # compute-value pressure — the penalty-sweep
-                                  # caveat is acknowledged in the experiment.
-    carve_pressure: float = 1e-3
     short_convs: bool = False     # Inkling borrow: causal depthwise kernel-4
                                   # convs on the branch outputs (attention/MoE)
                                   # and on the KV latent sequence. Interpretation:
@@ -377,7 +367,7 @@ def loop_tf_spec(cfg: LoopTFConfig) -> dict:
             'Local reference implementation; sparse gather is materialized densely — not production kernels.',
             'Learned capability depends on separately trained weights; a new model starts randomly initialized.',
             'Dims the diagram does not pin are design choices; final values require an isoFLOP sweep.',
-            'No incremental decoding cache: generation re-encodes the full sequence per step.',
+            'Incremental decoding cache implemented for inference (prefill/step/generate use_cache=True); it is a reference gather path, not a fused kernel — per-step cost is still Python-loop bound.',
             'Top-k index selection is discrete: the indexer receives NO gradient through attention and needs the auxiliary distillation objective (indexer_distill_loss) — an architectural property, not an implementation bug.',
         ])
     return spec
@@ -486,6 +476,25 @@ class LightningIndexer(nn.Module):
         vals, idx = scores.topk(k_sel, dim=-1)         # (B,T,K)
         return idx, torch.isfinite(vals)
 
+    def step(self, h: torch.Tensor, k_hist: torch.Tensor | None) -> tuple:
+        """Single-position indexer step for the incremental cache.
+        h (B,1,d) is this position's normed block input; k_hist (B,S,dim)
+        caches every earlier position's indexer key (None before the first).
+        Returns (idx (B,1,K), valid (B,1,K), k_all (B,S+1,dim)) — the caller
+        stores k_all as the new history. Score math is identical to
+        score_matrix restricted to the last query row."""
+        B = h.shape[0]
+        q = self.q(h).view(B, 1, self.h, self.dim)
+        w = self.w(h)                                       # (B,1,h)
+        knew = self.k(h)                                    # (B,1,dim)
+        k_all = torch.cat([k_hist, knew], dim=1) \
+            if k_hist is not None else knew                 # (B,S+1,dim)
+        dots = torch.einsum('bqhd,bsd->bqhs', q, k_all)     # (B,1,h,S+1)
+        scores = (F.relu(dots) * w.unsqueeze(-1)).sum(2)    # (B,1,S+1)
+        k_sel = min(self.topk, k_all.shape[1])
+        vals, idx = scores.topk(k_sel, dim=-1)
+        return idx, torch.isfinite(vals), k_all
+
 
 def causal_depthwise_conv(x: torch.Tensor, conv: nn.Conv1d) -> torch.Tensor:
     """x (B,T,C) -> causal depthwise conv: left-pad kernel-1 so position t
@@ -509,6 +518,28 @@ def _gather_positions(tensor: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
     valid positions; masking is the caller's job."""
     bidx = torch.arange(tensor.shape[0], device=tensor.device)[:, None, None]
     return tensor[bidx.expand_as(idx), idx]
+
+
+def rope_at_positions(pos_ids: torch.Tensor, head_dim: int, theta: float,
+                      device) -> tuple:
+    """cos/sin for arbitrary absolute positions — the gathered-key RoPE the
+    incremental cache needs (rope_cache only produces contiguous ranges).
+    pos_ids: (B,N) long -> cos,sin (B,N,head_dim//2)."""
+    inv = 1.0 / theta ** (torch.arange(0, head_dim, 2, device=device).float()
+                         / head_dim)
+    freqs = pos_ids.unsqueeze(-1).float() * inv          # (B,N,Dh/2)
+    return freqs.cos(), freqs.sin()
+
+
+def causal_conv_step(x: torch.Tensor, tail: torch.Tensor,
+                     conv: nn.Conv1d) -> tuple:
+    """Single-position causal depthwise conv, the incremental counterpart of
+    causal_depthwise_conv. x (B,1,C) is the new raw input; tail (B,k-1,C)
+    holds the previous raw inputs (zeros where history is missing — exactly
+    the full conv's left zero-pad). Returns (out (B,1,C), new_tail)."""
+    seq = torch.cat([tail, x], dim=1)                    # (B,k,C)
+    y = conv(seq.transpose(1, 2)).transpose(1, 2)        # (B,1,C)
+    return y, seq[:, 1:]
 
 
 class SparseMLA(nn.Module):
@@ -582,6 +613,49 @@ class SparseMLA(nn.Module):
         scores = scores.masked_fill(~valid[:, :, None, :], float('-inf'))
         weights = torch.softmax(scores, dim=-1)
         return torch.einsum('bthn,btnhd->bthd', weights, vcat)
+
+    def gather_upproject(self, c_kv: torch.Tensor, k_rope: torch.Tensor,
+                         slot_ids: torch.Tensor,
+                         abs_ids: torch.Tensor) -> tuple:
+        """Up-project ONLY the gathered latent positions — the MLA decode
+        trick the incremental cache lives on (the full forward up-projects
+        every position, which is exactly the O(T) work caching avoids).
+        c_kv (B,S,lora), k_rope (B,S,rope_dim); slot_ids/abs_ids (B,1,N)
+        long — slot_ids index the buffer dim, abs_ids are the positions'
+        absolute sequence indices for RoPE (they differ for the pass-2
+        window bank, whose buffer is a rolling slice)."""
+        B = c_kv.shape[0]
+        N = slot_ids.shape[-1]
+        flat = slot_ids.reshape(B, N)
+        cidx = flat.unsqueeze(-1).expand(-1, -1, c_kv.shape[-1])
+        ridx = flat.unsqueeze(-1).expand(-1, -1, k_rope.shape[-1])
+        c_sel = torch.gather(c_kv, 1, cidx)                    # (B,N,lora)
+        r_sel = torch.gather(k_rope, 1, ridx)                  # (B,N,rope)
+        k_nope = self.k_nope_up(c_sel).view(B, N, self.h, self.nope)
+        cos, sin = rope_at_positions(abs_ids.reshape(B, N), self.rope_dim,
+                                     self.theta, c_kv.device)
+        cos = cos.view(B, N, 1, self.rope_dim // 2)
+        sin = sin.view(B, N, 1, self.rope_dim // 2)
+        rr = r_sel.unsqueeze(2)                                # (B,N,1,rope)
+        x1, x2 = rr.chunk(2, dim=-1)                           # (B,N,1,rope/2)
+        kr = torch.cat([x1 * cos - x2 * sin, x2 * cos + x1 * sin],
+                       dim=-1)                                 # (B,N,1,rope)
+        kr = kr.expand(-1, -1, self.h, -1)                     # (B,N,H,rope)
+        k = torch.cat([k_nope, kr], dim=-1)                    # (B,N,H,qk)
+        v = self.v_up(c_sel).view(B, N, self.h, self.vd)
+        return k, v
+
+    def attend_rows(self, q: torch.Tensor, banks: list) -> torch.Tensor:
+        """Single-position attention over pre-gathered banks — attend()
+        without the gather step. q (B,1,H,qk); each bank is
+        (k (B,N,H,qk), v (B,N,H,vd), valid (B,N)). Returns (B,1,H,vd)."""
+        ks = torch.cat([b[0] for b in banks], dim=1)           # (B,N,H,qk)
+        vs = torch.cat([b[1] for b in banks], dim=1)           # (B,N,H,vd)
+        valid = torch.cat([b[2] for b in banks], dim=1)        # (B,N)
+        scores = torch.einsum('bthq,bnhq->bthn', q, ks) / math.sqrt(self.qk)
+        scores = scores.masked_fill(~valid[:, None, None, :], float('-inf'))
+        weights = torch.softmax(scores, dim=-1)
+        return torch.einsum('bthn,bnhd->bthd', weights, vs)
 
     def dense_scores(self, x: torch.Tensor, pos: int = 0) -> torch.Tensor:
         """Full causal q.k logits (B,T,H,S) — the indexer distillation
@@ -870,8 +944,10 @@ class LoopTFVision(nn.Module):
 
 class LoopTransformer(nn.Module):
     """Token/vision embeddings -> prelude -> two-pass damped loop block ->
-    coda -> LM head. Full-sequence forward only; see the module docstring
-    for the cache design this implies but does not implement."""
+    coda -> LM head. forward() is full-sequence; prefill()/step()/
+    generate(use_cache=True) run the incremental two-bank cache — latents
+    only, gathered-then-up-projected, windowed bank B, reused index
+    selections — inference only."""
 
     def __init__(self, cfg: LoopTFConfig):
         super().__init__()
@@ -1077,7 +1153,9 @@ class LoopTransformer(nn.Module):
             extra = self._exec_prep(rt)
             xin = x
             x, entry = block(x, pos, idx, valid, bank_a=bank_a, window=win,
-                             run_indexer=fresh, need_kv=pass1 and two_bank,
+                             run_indexer=fresh,
+                             need_kv=pass1 and two_bank
+                             and self.cfg.loop_passes >= 2,
                              **extra)
             x = self._exec_close(rt, xin, x)
             if pass1:
@@ -1157,6 +1235,298 @@ class LoopTransformer(nn.Module):
             return logits, detail
         return logits
 
+    # --- incremental decoding cache -------------------------------------
+    #
+    # The two-bank design makes caching cheap: every execution stores only
+    # MLA latents (c_kv, k_rope) — prelude/coda/loop-pass-1 keep full
+    # history (sparse indices can point anywhere), loop pass-2 keeps a
+    # rolling window_size slice for bank B while bank A reads pass-1's
+    # latents. Indexer leaders cache their (B,S,indexer_dim) key history;
+    # followers reuse leader selections exactly as the full forward does.
+    # Depth borrows (dca/carve/attnres) are per-position row operations, so
+    # they carry over with (B,1,d) state instead of (B,T,d). Inference only:
+    # generate() falls back to full re-encoding in training mode because
+    # per-token MoE bias updates would otherwise see a different token
+    # count per step.
+
+    def _exec_plan(self) -> dict:
+        """Execution schedule for the cache: pre -> loop pass1 -> loop
+        pass2 (if loop_passes==2) -> coda. Each entry mirrors one
+        LoopTFBlock.forward call; 'e' is the global execution ordinal that
+        indexes dca_b/dca_w/carve_g/carve_c rows exactly as rt['e'] does
+        in the full forward."""
+        plan = {'pre': [], 'l1': [], 'l2': [], 'cod': []}
+        e = 0
+        for kind, sec in (('pre', 'prelude'), ('l1', 'loop'),
+                          ('l2', 'loop'), ('cod', 'coda')):
+            if kind == 'l2' and self.cfg.loop_passes < 2:
+                continue
+            blocks = getattr(self, sec)
+            leaders = self._leader_maps[sec]
+            for i, block in enumerate(blocks):
+                lead = leaders[i]
+                if kind == 'l2':
+                    bank = 'two' if self.cfg.pass2_two_bank else 'fresh'
+                    lookup = ('l1', lead)      # pass-1 indices, always
+                else:
+                    bank = 'single'
+                    lookup = (kind, lead)
+                plan[kind].append(dict(
+                    e=e, kind=kind, layer=i, block=block, leader=lead,
+                    is_leader=block.indexer is not None, bank=bank,
+                    lookup=lookup,
+                    bankA_e=None))
+                e += 1
+        n_pre, n_l1 = len(plan['pre']), len(plan['l1'])
+        for j, pe in enumerate(plan['l2']):
+            if pe['bank'] == 'two':
+                pe['bankA_e'] = n_pre + j       # same layer's pass-1 exec
+        return plan
+
+    def _new_exec_cache(self, pe: dict) -> dict:
+        cfg = self.cfg
+        return dict(kind=pe['kind'], bank=pe['bank'],
+                    c_kv=None, k_rope=None, idx_k=None,
+                    w_c=None, w_r=None, wstart=0,
+                    conv={} if cfg.short_convs else None)
+
+    def _ensure_exec_cache(self, c: dict, B: int) -> None:
+        """Lazy device/dtype-correct allocation — batch size is only known
+        once the first row arrives."""
+        if c['bank'] == 'two' and c['w_c'] is None:
+            dev, dt = self.embed.weight.device, self.embed.weight.dtype
+            W = self.cfg.window_size
+            c['w_c'] = torch.zeros(B, W, self.cfg.kv_lora_rank,
+                                   device=dev, dtype=dt)
+            c['w_r'] = torch.zeros(B, W, self.cfg.qk_rope_dim,
+                                   device=dev, dtype=dt)
+        if c['conv'] is not None and not c['conv']:
+            dev, dt = self.embed.weight.device, self.embed.weight.dtype
+            c['conv'] = {k: torch.zeros(B, 3, w, device=dev, dtype=dt)
+                         for k, w in (('attn', self.cfg.d_model),
+                                      ('moe', self.cfg.d_model),
+                                      ('kv', self.cfg.kv_lora_rank))}
+
+    def reset_cache(self) -> None:
+        """(Re)build the incremental-decoding cache. Inference only."""
+        plan = self._exec_plan()
+        self._plan = plan
+        self._cache = dict(
+            pos=0,
+            execs=[self._new_exec_cache(pe)
+                   for pe in plan['pre'] + plan['l1'] + plan['l2']
+                   + plan['cod']])
+
+    def _win_put(self, c: dict, c_kv: torch.Tensor,
+                 k_rope: torch.Tensor, pos: int) -> None:
+        """Append this position's pass-2 latents to the rolling bank-B
+        window. pos advances by one per row, so at most one column drops."""
+        W = self.cfg.window_size
+        if pos - c['wstart'] >= W:
+            c['w_c'] = torch.cat([c['w_c'][:, 1:], c_kv], dim=1)
+            c['w_r'] = torch.cat([c['w_r'][:, 1:], k_rope], dim=1)
+            c['wstart'] += 1
+        else:
+            col = pos - c['wstart']
+            c['w_c'][:, col:col + 1] = c_kv
+            c['w_r'][:, col:col + 1] = k_rope
+
+    def _gather_bank(self, block: 'SparseMLA', c: dict,
+                     idx: torch.Tensor, valid: torch.Tensor) -> tuple:
+        """Full-history bank: gather this exec's latents at absolute
+        positions idx (which are also the buffer slots)."""
+        k, v = block.gather_upproject(c['c_kv'], c['k_rope'], idx, idx)
+        return k, v, valid.reshape(idx.shape[0], -1)
+
+    def _gather_window(self, block: 'SparseMLA', c: dict,
+                       pos: int, B: int) -> tuple:
+        """Bank B: pass-2 fresh KV inside the causal sliding window —
+        positions pos-W+1..pos mapped into the rolling buffer."""
+        W = self.cfg.window_size
+        dev = c['w_c'].device
+        offs = torch.arange(W, device=dev)
+        raw = pos - (W - 1) + offs                               # (W,)
+        valid = (raw >= 0).view(1, 1, W).expand(B, 1, W)
+        abs_ids = raw.clamp_min(0).view(1, 1, W).expand(B, 1, W)
+        slot = (abs_ids - c['wstart']).clamp(0, W - 1)
+        k, v = block.gather_upproject(c['w_c'], c['w_r'], slot, abs_ids)
+        return k, v, valid.reshape(B, -1)
+
+    def _step_exec(self, pe: dict, x: torch.Tensor, pos: int,
+                   rt, ctx: dict) -> torch.Tensor:
+        """One cached block execution for a single token row (B,1,d)->(B,1,d).
+        Mirrors LoopTFBlock.forward exactly, reading/writing this exec's
+        cache entries; depth-borrow state rides on rt/ctx rows."""
+        cfg = self.cfg
+        block = pe['block']
+        c = self._cache['execs'][pe['e']]
+        B = x.shape[0]
+        self._ensure_exec_cache(c, B)
+        # attnres: pass-2 loop layers read {current stream, same layer's
+        # pass-1 output row} — a per-position mixture, row-safe.
+        if pe['kind'] == 'l2' and getattr(cfg, 'attnres', False):
+            v0, v1 = x, ctx['h1'][pe['layer']]
+            if getattr(cfg, 'attnres_mode', 'k3') == 'dca':
+                qq = self.attnres_wq(x)
+                s0 = (self.attnres_norm(v0) * qq).sum(-1, keepdim=True)
+                s1 = (self.attnres_norm(v1) * qq).sum(-1, keepdim=True)
+            else:
+                q = self.attnres_q[pe['layer']]
+                s0 = (self.attnres_norm(v0) @ q).unsqueeze(-1)
+                s1 = (self.attnres_norm(v1) @ q).unsqueeze(-1)
+            a = torch.softmax(torch.cat([s0, s1], dim=-1), dim=-1)
+            x = a[..., 0:1] * v0 + a[..., 1:2] * v1
+        h = block.norm1(x)
+        # indexer: leaders in indexing passes only (pass 2 reuses pass-1
+        # selections — zero re-index cost, same as the full forward).
+        if pe['is_leader'] and pe['kind'] in ('pre', 'l1', 'cod'):
+            idx, valid, k_all = block.indexer.step(h, c['idx_k'])
+            c['idx_k'] = k_all
+            ctx['idx'][pe['lookup']] = (idx, valid)
+        idx, valid = ctx['idx'][pe['lookup']]
+        extra = self._exec_prep(rt)
+        xin = x
+        hq = block.norm1(extra['q_in']) if extra.get('q_in') is not None else h
+        hkv = block.norm1(extra['kv_in']) if extra.get('kv_in') is not None else h
+        c_kv, k_rope = block.attn.project_kv(hkv)
+        convs = getattr(block, '_convs_on', False)
+        if convs:
+            c_kv, c['conv']['kv'] = causal_conv_step(
+                c_kv, c['conv']['kv'], block.conv_kv)
+        # own latents join the cache BEFORE the gather so self is visible
+        if pe['bank'] == 'two':
+            self._win_put(c, c_kv, k_rope, pos)
+        else:
+            c['c_kv'] = c_kv if c['c_kv'] is None \
+                else torch.cat([c['c_kv'], c_kv], dim=1)
+            c['k_rope'] = k_rope if c['k_rope'] is None \
+                else torch.cat([c['k_rope'], k_rope], dim=1)
+        banks = []
+        if pe['bank'] == 'two':
+            src = self._cache['execs'][pe['bankA_e']]
+            banks.append(self._gather_bank(block.attn, src, idx, valid))
+            banks.append(self._gather_window(block.attn, c, pos, B))
+        else:
+            banks.append(self._gather_bank(block.attn, c, idx, valid))
+        q = block.attn.project_q(hq, pos)
+        o = block.attn.attend_rows(q, banks)
+        attn_out = block.attn.out(o.reshape(B, 1, -1))
+        if convs:
+            attn_out, c['conv']['attn'] = causal_conv_step(
+                attn_out, c['conv']['attn'], block.conv_attn)
+        wg = extra.get('write_gates')
+        if wg is not None:
+            x = x + wg[0] * (_rms_feat(x) / _rms_feat(attn_out)) * attn_out
+        else:
+            x = x + attn_out
+        moe_out = block.moe(block.norm2(x))
+        if convs:
+            moe_out, c['conv']['moe'] = causal_conv_step(
+                moe_out, c['conv']['moe'], block.conv_moe)
+        if wg is not None:
+            x = x + wg[1] * (_rms_feat(x) / _rms_feat(moe_out)) * moe_out
+        else:
+            x = x + moe_out
+        x = self._exec_close(rt, xin, x)
+        if pe['kind'] == 'l1':
+            ctx['h1'][pe['layer']] = x
+        return x
+
+    def _step_row(self, row: torch.Tensor) -> torch.Tensor:
+        """One token position through every execution; returns logits
+        (B,1,V). row is the (already embedded/normalized) d_model input —
+        callers handle embedding lookup so vision rows can ride the same
+        path."""
+        cfg = self.cfg
+        x = row
+        pos = self._cache['pos']
+        rt = self._depth_rt(x)
+        ctx = {'idx': {}, 'h1': {}}
+        for kind in ('pre', 'l1', 'l2', 'cod'):
+            for pe in self._plan[kind]:
+                x = self._step_exec(pe, x, pos, rt, ctx)
+            if kind == 'pre':
+                x0 = x
+            elif kind == 'l1':
+                h1 = x
+                damp = cfg.damp_gates
+                x1, beta1 = self.damp1(x0, h1) if damp else (h1, None)
+                if rt is not None and damp:
+                    for i in range(len(self._plan['pre']),
+                                   len(rt['deltas'])):
+                        rt['deltas'][i] = rt['deltas'][i] * beta1
+                x = x1
+            elif kind == 'l2' and self._plan['l2']:
+                h2 = x
+                if cfg.damp_gates:
+                    x2, beta2 = self.damp2(x1, h2)
+                    if rt is not None:
+                        n = len(self._plan['pre']) + len(self._plan['l1'])
+                        for i in range(n, len(rt['deltas'])):
+                            rt['deltas'][i] = rt['deltas'][i] * beta2
+                    x = x2
+                else:
+                    x = h2
+        x = self.norm(x)
+        if cfg.tie_lm_head:
+            logits = x @ self.embed.weight.transpose(-1, -2)
+        else:
+            logits = self.lm_head(x)
+        self._cache['pos'] += 1
+        return logits
+
+    @torch.no_grad()
+    def prefill(self, input_ids: torch.Tensor,
+                media: dict | None = None) -> torch.Tensor:
+        """Run the prompt through the cache position by position; returns
+        the last position's logits (B,1,V). Vision tokens (when media is
+        given) occupy the leading cache positions, exactly as the full
+        forward lays them out."""
+        if input_ids.ndim != 2 or not input_ids.shape[0] \
+                or not input_ids.shape[1]:
+            raise ValueError('input_ids must have nonempty batch and token dimensions')
+        B = input_ids.shape[0]
+        self.reset_cache()
+        x = self.embed(input_ids)
+        if self.cfg.embed_norm:
+            x = self.embedding_norm(x)
+        if media is not None:
+            if self.vision_tower is None:
+                raise ValueError('media input requires vision=True')
+            vt = self.vision_tokens(media, B)
+            x = torch.cat([vt.to(x.dtype), x], dim=1)
+        if x.shape[1] > self.cfg.max_seq_len:
+            raise ValueError('input exceeds configured context bound')
+        logits = None
+        for t in range(x.shape[1]):
+            logits = self._step_row(x[:, t:t + 1])
+        return logits
+
+    @torch.no_grad()
+    def step(self, token_ids: torch.Tensor) -> torch.Tensor:
+        """One decode step after prefill(): token_ids (B,1) -> next-token
+        logits (B,1,V)."""
+        if getattr(self, '_cache', None) is None:
+            raise RuntimeError('call prefill() before step()')
+        x = self.embed(token_ids)
+        if self.cfg.embed_norm:
+            x = self.embedding_norm(x)
+        return self._step_row(x)
+
+    @torch.no_grad()
+    def _generate_cached(self, input_ids: torch.Tensor,
+                         max_new_tokens: int,
+                         media: dict | None = None) -> torch.Tensor:
+        ids = input_ids
+        logits = self.prefill(input_ids, media)
+        for _ in range(max_new_tokens):
+            if self._cache['pos'] >= self.cfg.max_seq_len:
+                break
+            nxt = logits.argmax(-1)                    # (B,1)
+            ids = torch.cat([ids, nxt], dim=1)
+            logits = self.step(nxt)
+        return ids
+
     def carve_gates(self):
         """All sublayer gates, ordered prelude/loop/coda per block as
         (attn, moe) — Model-Carving probe surface [external]."""
@@ -1194,10 +1564,16 @@ class LoopTransformer(nn.Module):
 
     @torch.no_grad()
     def generate(self, input_ids: torch.Tensor, max_new_tokens: int,
-                 media: dict | None = None) -> torch.Tensor:
-        """Greedy reference decoding: full re-encoding per step. Correct but
-        deliberately unoptimized — the two-bank incremental cache is a
-        documented design item, not implemented machinery."""
+                 media: dict | None = None,
+                 use_cache: bool = True) -> torch.Tensor:
+        """Greedy decoding. use_cache=True (default) runs the incremental
+        two-bank cache — each step costs O((topk+window)·heads) gathers
+        instead of re-encoding the full sequence. The cache is inference
+        only; in training mode generate() falls back to full re-encoding
+        because per-token MoE bias updates would see a different token
+        count per step. use_cache=False forces the reference path."""
+        if use_cache and not self.training:
+            return self._generate_cached(input_ids, max_new_tokens, media)
         ids = input_ids
         for _ in range(max_new_tokens):
             if ids.shape[1] >= self.cfg.max_seq_len:
