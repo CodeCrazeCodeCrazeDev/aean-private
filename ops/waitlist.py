@@ -40,11 +40,11 @@ def _seen(private_dir: str, venture: str) -> dict:
 
 
 def _note_seen(private_dir: str, venture: str, source_id: str,
-               email_sha: str):
+               email_sha: str | None = None):
     seen = _seen(private_dir, venture)
     for key, val in (("source_ids", source_id),
                      ("email_shas", email_sha)):
-        if val not in seen[key]:
+        if val and val not in seen[key]:
             seen[key].append(val)
     path = os.path.join(private_dir, "waitlist", f"{venture}-seen.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -79,7 +79,10 @@ def ingest(sub: dict, ctx: dict) -> dict:
                                       "reason": "no consent",
                                       "source_id": source_id,
                                       "email_sha": sha})
-        _note_seen(private_dir, venture, source_id, sha)
+        # Dedupe this submission only — absence of consent is not a
+        # refusal, so the email must not be blocked from a later
+        # submission that does consent (old exports lack the column).
+        _note_seen(private_dir, venture, source_id)
         return {"action": "quarantined", "reason": "no consent",
                 "source_id": source_id}
     record = {"source_id": source_id,

@@ -126,6 +126,27 @@ def test_waitlist_ingest_dedup_honeypot_noconsent(env):
                 if e["kind"] == "evidence"]) == n_ev
 
 
+def test_no_consent_quarantine_does_not_block_later_consent(env):
+    """Absence of consent is not a refusal: a row quarantined for a
+    missing/empty consent column must not permanently block the email —
+    a later submission that does consent ingests normally."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    r1 = waitlist.ingest({"email": "later@x.com", "consent": "",
+                          "source_id": "old-export:9"}, ctx)
+    assert r1["action"] == "quarantined"
+    # same submission id still dedupes — no re-quarantine spam
+    assert waitlist.ingest(
+        {"email": "later@x.com", "consent": "yes",
+         "source_id": "old-export:9"}, ctx)["action"] == "duplicate"
+    # a NEW submission that does consent must ingest
+    r3 = waitlist.ingest({"email": "later@x.com", "consent": "yes",
+                          "source_id": "form:42"}, ctx)
+    assert r3["action"] == "ingested"
+    ev = env["ws"].events[-1]
+    assert ev["fields"]["waitlist_signup"]["value"] is True
+
+
 def test_waitlist_csv_import(env):
     csv_path = env["tmp"] / "subs.csv"
     csv_path.write_text(
