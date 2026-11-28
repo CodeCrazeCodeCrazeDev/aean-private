@@ -205,6 +205,72 @@ def test_intake_rejects_foreign_doc(tmp_path):
         pass
 
 
+def test_gap_history_is_the_sim_problem_view(tmp_path):
+    """SIM record m_i = (c_i, [(a,o,p)]_j): the recurring problem plus
+    ordered attempts with predicted/observed outcomes."""
+    from ops import SelfImproveLoop
+    op = Operator(str(tmp_path / "ops.db"))
+    loop = SelfImproveLoop(op)
+    gid = loop.record_capability("negotiation", current=0.0, target=1.0)
+    cid = loop.propose(gid, hypothesis="run bounded offer versions",
+                       expected_gain=1.0)
+    loop.report_delta(cid, deltas={"negotiation": 0.0}, collateral={},
+                      notes="no counterparty")
+    h = loop.gap_history("negotiation")
+    assert h["n_attempts"] == 1 and len(h["gaps"]) == 1
+    a = h["attempts"][0]
+    assert a["expected_gain"] == 1.0           # predicted
+    assert a["observed"]["decision"] == "reject"
+    assert a["observed"]["deltas"] == {"negotiation": 0.0}  # observed
+    assert loop.gap_history("nonexistent")["n_attempts"] == 0
+
+
+def test_prediction_calibration_pairs_expected_with_realized(tmp_path):
+    import json as _json
+    op = Operator(str(tmp_path / "ops.db"))
+    from ops import SelfImproveLoop
+    loop = SelfImproveLoop(op)
+    gid = loop.record_capability("sales", current=0.5, target=1.0)
+    cid = loop.propose(gid, hypothesis="h", expected_gain=0.4)
+    op.db.execute(
+        "INSERT INTO delta_reports(candidate_id,deltas,collateral,"
+        "decision,created_at) VALUES(?,?,?,?,?)",
+        (cid, _json.dumps({"sales": 0.1}), "{}", "evaluated", 1.0))
+    op.db.commit()
+    cal = loop.prediction_calibration()
+    assert cal["n"] == 1 and cal["mean_expected"] == 0.4
+    assert cal["mean_realized"] == 0.1
+    assert cal["mean_abs_error"] == 0.3
+    # empty store -> machinery reports n=0, not a fabricated number
+    op2 = Operator(str(tmp_path / "ops2.db"))
+    SelfImproveLoop(op2)
+    assert SelfImproveLoop(op2).prediction_calibration()["n"] == 0
+
+
+def test_intake_never_redrafts_a_rejected_hypothesis(tmp_path):
+    """Anti-repeat: once a drafted hypothesis is rejected, a rerun of
+    the intake must not propose the identical attempt again."""
+    from ops import SelfImproveLoop
+    vd = tmp_path / "ventures"
+    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    doc = scan(vd, None)
+    op = Operator(str(tmp_path / "ops.db"))
+    file_intake(op, doc, max_candidates=8)
+    loop = SelfImproveLoop(op)
+    rows = op.db.execute(
+        "SELECT id, hypothesis FROM improvement_candidates").fetchall()
+    for r in rows:  # reject everything
+        loop.report_delta(r["id"], deltas={}, collateral={},
+                          notes="triage")
+    file_intake(op, doc, max_candidates=8)   # rerun
+    fresh = {r["hypothesis"] for r in op.db.execute(
+        "SELECT hypothesis FROM improvement_candidates WHERE "
+        "status != 'rejected'")}
+    rejected = loop.rejected_hypotheses()
+    assert rejected == {r["hypothesis"] for r in rows}
+    assert not (fresh & rejected)  # no rejected attempt re-drafted
+
+
 def test_every_catalog_capability_has_a_declared_map():
     from ops.entrepreneur_capabilities import capability_catalog
     names = {c["capability"] for c in capability_catalog()}

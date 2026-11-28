@@ -668,3 +668,16 @@ Follow-on from `a2ad4e4`: the first intake drafted candidates for the 3 `human_d
 | Live queue triage | **`[MEASURED]`** | Candidates 4/5/7 (leadership, partnerships, relationships) rejected via `report_delta` with recorded structural reason — reject is a first-class loop outcome, reversible by re-proposal, not deletion. Intake re-run deduped all 17 open gaps (no duplicate pile) and drafted 3 executable replacements: sales (9), delivery_and_quality (10), cash_and_cost_control (11) |
 | Final queue | **8 pending drafts `[MEASURED]`** | negotiation, payment_reconciliation, retention (falsifiers satisfied by the S1 go-live business loop itself — real counterparties/money records) + judgment_under_novel_uncertainty, pricing_and_economics, sales, delivery_and_quality, cash_and_cost_control (first real records producible via existing bounded machinery on operator-approved scoped tasks). All still `proposed` — locked contract + operator approval required before any execution |
 | Test | **11/11 `[MEASURED]`** | `test_unimplemented_capabilities_get_gaps_not_candidates` pins: gap filed, no candidate for `implementation=None` capabilities |
+
+## sim-v1: self-improvement memory retrieval layer (arXiv 2611.18856 pattern) (2026-11-28, branch `devin/megaplan-v2`)
+
+Operator shared *Self-Improvement Memory Enables Continual Recursive Self-Improvement* (arXiv:2611.18856, Google Cloud AI / Penn State) `[external]`: memory belongs on the OPTIMIZER side — problem entries keyed by recurring root cause, attempts carrying rationale + predicted-vs-observed outcomes + context, proposer must cite an existing problem or name a new one, rejected attempts stay in record and are READ before proposing. Reported effect (+2.36 pts paired continuation, p=0.003) is for LLM harness optimization; the *record structure* maps, the effect size does not transfer to AEAN's human-gated capability loop — adopted as design validation, not a performance claim.
+
+Field mapping onto existing tables: `capability_gaps` = SIM problem entries; `improvement_candidates` = attempts (hypothesis=rationale, expected_gain=predicted, falsifiers=pre-registered check); `delta_reports` = observed outcomes; `eval_contracts` = evaluation context. The store existed — the RETRIEVAL half was missing.
+
+| Item | Status | Notes |
+|---|---|---|
+| `SelfImproveLoop.gap_history(cap)` | **new `[MEASURED]`** | SIM problem-entry view: all gaps + ordered attempts with predicted (expected_gain) paired to observed (decision + deltas + collateral). Read-only |
+| `rejected_hypotheses()` + anti-repeat in `file_intake` | **`[MEASURED]`** | Proposer-side discipline: an identical hypothesis already rejected is never re-drafted; drafts against a problem with prior attempts cite the attempt count in the hypothesis |
+| `prediction_calibration()` | **new `[MEASURED]`** | SIM's predicted-vs-observed pairing at the policy level: mean expected_gain vs mean realized delta over attempted candidates — n=0 until experiments run (machinery, not a claim) |
+| Tests | **14/14 `[MEASURED]`** | gap_history view, calibration pairing (n=0 honest on empty store), anti-repeat on rerun (fresh candidates for un-drafted gaps still allowed — only identical rejected text is blocked) |

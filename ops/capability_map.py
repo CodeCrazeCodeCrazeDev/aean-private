@@ -368,6 +368,7 @@ def file_intake(op, doc: dict, max_candidates: int = 8,
         "SELECT DISTINCT g.capability FROM improvement_candidates c "
         "JOIN capability_gaps g ON g.id=c.gap_id "
         "WHERE c.status IN ('proposed','contracted','canary')")}
+    rejected_hyps = loop.rejected_hypotheses()
     filed, skipped, candidates = [], [], []
     order = sorted(doc["capabilities"], key=lambda m: -m["gap_score"])
     for m in order:
@@ -395,8 +396,19 @@ def file_intake(op, doc: dict, max_candidates: int = 8,
                 prior["id"] if prior is not None else None)
             if gap_id is None:
                 continue
+            draft = _candidate_draft(m)
+            if draft["hypothesis"] in rejected_hyps:
+                # SIM anti-repeat: an identical attempt already
+                # rejected — re-drafting it unchanged is noise
+                continue
+            hist = loop.gap_history(m["capability"])
+            if hist["n_attempts"]:
+                draft["hypothesis"] += (
+                    f" (attempt #{hist['n_attempts'] + 1} on this "
+                    f"problem; {hist['n_attempts']} prior attempt(s) "
+                    f"in record)")
             try:
-                cid = loop.propose(gap_id, **_candidate_draft(m))
+                cid = loop.propose(gap_id, **draft)
             except PermissionError:
                 # pending cap reached — stop proposing but keep filing
                 # the remaining gaps; the queue refills on later runs

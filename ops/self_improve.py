@@ -549,3 +549,74 @@ class SelfImproveLoop:
         if risks:
             out["mean_risk_of_rejected"] = sum(risks) / len(risks)
         return out
+
+    # ---------- self-improvement memory (SIM-style problem view) ----------
+
+    def gap_history(self, capability: str) -> dict:
+        """The recurring-problem entry for one capability: every gap
+        opened for it plus every attempt against it, in order —
+        rationale (hypothesis), predicted (expected_gain), observed
+        (delta report + decision). Read-only; the intake and any
+        proposer should consult this before drafting a new attempt —
+        an attempt that was already rejected must not be re-drafted
+        unchanged."""
+        gaps = [dict(r) for r in self.op.db.execute(
+            "SELECT * FROM capability_gaps WHERE capability=? "
+            "ORDER BY created_at", (capability,))]
+        reports = {}
+        for r in self.op.db.execute(
+                "SELECT d.* FROM delta_reports d JOIN "
+                "improvement_candidates c ON c.id=d.candidate_id JOIN "
+                "capability_gaps g ON g.id=c.gap_id WHERE "
+                "g.capability=? ORDER BY d.id", (capability,)):
+            reports[r["candidate_id"]] = dict(r)   # latest wins
+        attempts = []
+        for r in self.op.db.execute(
+                "SELECT c.* FROM improvement_candidates c JOIN "
+                "capability_gaps g ON g.id=c.gap_id WHERE "
+                "g.capability=? ORDER BY c.created_at", (capability,)):
+            a = dict(r)
+            rep = reports.get(a["id"])
+            a["observed"] = ({"decision": rep["decision"],
+                              "deltas": json.loads(rep["deltas"]),
+                              "collateral": json.loads(rep["collateral"])}
+                             if rep else None)
+            attempts.append(a)
+        return {"capability": capability, "gaps": gaps,
+                "attempts": attempts, "n_attempts": len(attempts),
+                "basis": "recorded rows only — read-only problem view"}
+
+    def rejected_hypotheses(self) -> set:
+        """Hypothesis texts whose attempts were already rejected —
+        the anti-repeat guard for any proposer."""
+        return {r["hypothesis"] for r in self.op.db.execute(
+            "SELECT hypothesis FROM improvement_candidates WHERE "
+            "status='rejected'")}
+
+    def prediction_calibration(self) -> dict:
+        """SIM's predicted-vs-observed pairing: for every attempt
+        with a delta report, pair expected_gain (predicted) against
+        the realized primary delta (observed). n=0 until experiments
+        actually run — the machinery, not a claim."""
+        rows = self.op.db.execute(
+            "SELECT c.expected_gain, d.deltas, g.capability FROM "
+            "improvement_candidates c JOIN capability_gaps g ON "
+            "g.id=c.gap_id JOIN delta_reports d ON "
+            "d.candidate_id=c.id").fetchall()
+        pairs = []
+        for r in rows:
+            deltas = json.loads(r["deltas"])
+            if r["capability"] in deltas:
+                pairs.append((r["expected_gain"] or 0.0,
+                              deltas[r["capability"]]))
+        n = len(pairs)
+        out = {"n": n, "mean_expected": None, "mean_realized": None,
+               "mean_abs_error": None}
+        if n:
+            out["mean_expected"] = round(
+                sum(p for p, _ in pairs) / n, 4)
+            out["mean_realized"] = round(
+                sum(o for _, o in pairs) / n, 4)
+            out["mean_abs_error"] = round(
+                sum(abs(p - o) for p, o in pairs) / n, 4)
+        return out
