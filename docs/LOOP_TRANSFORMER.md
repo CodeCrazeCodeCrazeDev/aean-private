@@ -157,12 +157,15 @@ attention. `[REPO]`
 
 `indexer_gate` (default off) is the implemented alternative: selected
 keys' attention logits get `log_sigmoid(indexer_score) + log 2` — zero
-at a neutral score, so an untrained indexer does not distort attention —
-which gives the indexer a main-loss gradient path while top-k selection
-stays discrete. Zero new parameters; followers and pass 2 reuse the
-leader's gate with its selection; the decode cache carries it. Whether
-the path helps on top of distillation (`gate_aux`) or can substitute for
-it (`gate_only`) is the predeclared `indexer-gate-v1` experiment —
+at a neutral score, removing the constant across-bank bias a raw
+log-sigmoid gate would introduce. Random-init indexer scores are nonzero,
+so the flag is not logits-identical at initialization (a test pins that
+it is active). This gives the indexer a main-loss
+gradient path while top-k selection stays discrete. Zero new parameters;
+followers and pass 2 reuse the leader's gate with its selection; the
+decode cache carries it. Whether the path helps on top of distillation
+(`gate_aux`) or can substitute for it (`gate_only`, descriptive
+substitution read only) is the predeclared `indexer-gate-v1` experiment —
 `eval/indexer_gate.py`, frozen verdict rule before launch. `[REPO]`
 
 ## Use it

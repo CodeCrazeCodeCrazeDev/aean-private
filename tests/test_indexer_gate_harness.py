@@ -30,7 +30,11 @@ def test_verdict_supported_when_gate_wins_every_seed(monkeypatch):
     _stub_runs(monkeypatch, _finals(lambda a: 5.0 if a == 'control' else 4.9))
     out = ig.run()
     assert out['borrows']['gate_aux']['verdict'] == 'GATE-SUPPORTED'
-    assert out['borrows']['gate_only']['verdict'] == 'GATE-SUPPORTED'
+    # gate_only is a substitution probe: even a uniform positive sign read
+    # is descriptive evidence, never a SUPPORT verdict.
+    assert out['borrows']['gate_only']['verdict'] == 'DESCRIPTIVE'
+    assert out['borrows']['gate_only']['sign_read'] == 'uniform_positive_above_floor'
+    assert out['borrows']['gate_only']['substitution_holds'] is True
 
 
 def test_verdict_harmed_when_gate_loses_every_seed(monkeypatch):
@@ -66,7 +70,8 @@ def test_substitution_read_is_descriptive_not_support():
             for a in ig.ARMS for s in ig.SEEDS]
     out = ig.summarize(runs)
     g = out['borrows']['gate_only']
-    assert g['verdict'] == 'GATE-NEUTRAL'
+    assert g['verdict'] == 'DESCRIPTIVE'
+    assert g['sign_read'] == 'mixed_or_below_floor'
     assert g['substitution_holds'] is True
     # clearly worse -> substitution fails
     runs2 = [dict(arm=a, seed=s,

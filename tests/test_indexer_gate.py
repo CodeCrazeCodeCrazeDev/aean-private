@@ -73,9 +73,10 @@ def test_gate_adds_no_parameters():
 
 
 def test_gate_is_zero_at_neutral_scores():
-    """log_sigmoid(0) + log2 == 0 — an untrained indexer does not
-    distort attention (its uniform ~0.5 gate is softmax-invariant only
-    WITHIN a bank, and the +log2 offset removes the across-bank bias)."""
+    """log_sigmoid(0) + log2 == 0 at a neutral score: the offset removes
+    the constant across-bank bias a raw log-sigmoid gate would introduce.
+    Random-init indexer scores are nonzero, so neutrality does not mean
+    the flag is logits-identical at initialization."""
     v = torch.zeros(2, 4, 8)
     g = F.logsigmoid(v) + torch.log(torch.tensor(2.0))
     assert g.abs().max().item() < 1e-6

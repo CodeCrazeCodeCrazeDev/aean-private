@@ -461,10 +461,12 @@ class LightningIndexer(nn.Module):
 
     def score_matrix(self, x: torch.Tensor) -> torch.Tensor:
         """Causal-masked index scores (B,T,S), differentiable. Selection
-        itself is discrete — training the indexer requires an auxiliary
-        objective on these scores (see indexer_distill_loss), exactly the
-        problem DSA-style sparse attention solves by distilling the main
-        attention distribution into the indexer."""
+        itself is discrete — by default training the indexer requires an
+        auxiliary objective on these scores (see indexer_distill_loss),
+        exactly the problem DSA-style sparse attention solves by
+        distilling the main attention distribution into the indexer. The
+        optional indexer_gate path instead lets selected score values
+        bias attention logits, opening a main-loss gradient path."""
         B, T, _ = x.shape
         q = self.q(x).view(B, T, self.h, self.dim)
         k = self.k(x)                                  # (B,T,dim)
@@ -866,9 +868,12 @@ class LoopTFBlock(nn.Module):
             indices, valid, vals = self.indexer(h)
             # indexer_gate: the selected scores bias the selected keys'
             # attention logits — log_sigmoid + log2 is zero at a neutral
-            # score so an untrained indexer does not distort attention —
-            # and gradients flow into the indexer from the main loss even
-            # though the top-k selection itself stays discrete.
+            # score, removing the constant across-bank bias a raw
+            # log-sigmoid gate would introduce. Random-init scores are
+            # nonzero, so the flag is not logits-identical at
+            # initialization (pinned by test). Gradients flow into the
+            # indexer from the main loss even though top-k selection
+            # itself stays discrete.
             gate = F.logsigmoid(vals) + math.log(2) \
                 if self._idx_gate_on else None
             # aux_loss is only touched when the indexer runs: pass-2 loop

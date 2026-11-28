@@ -37,7 +37,9 @@ GATE-NEUTRAL otherwise. gate_only uses the same deltas for a
 SUBSTITUTION read (descriptive): holds if every delta > -floor, i.e.
 the gradient path alone stays within the noise band of the aux-trained
 control — equivalence cannot be proven by a sign rule, so this is
-recorded as descriptive evidence, not a SUPPORT verdict.
+recorded as descriptive evidence, not a SUPPORT verdict. Artifact
+schema: gate_only carries verdict='DESCRIPTIVE', the uniform-sign read
+in sign_read, and the noise-band decision in substitution_holds.
 
 Scope (frozen): tiny model, one corpus, 120 steps — the cheap tiny-scale
 version of the mechanism only. A NEUTRAL does not refute donor-scale
@@ -141,13 +143,25 @@ def summarize(runs, seeds=SEEDS, arms=ARMS, floor=DELTA_FLOOR):
         vals = list(deltas.values())
         mean = sum(vals) / len(vals)
         if all(v > 0 for v in vals) and mean >= floor:
-            verdict = 'GATE-SUPPORTED'
+            sign = 'uniform_positive_above_floor'
         elif all(v < 0 for v in vals) and -mean >= floor:
-            verdict = 'GATE-HARMED'
+            sign = 'uniform_negative_above_floor'
         else:
-            verdict = 'GATE-NEUTRAL'
-        entry = dict(deltas_per_seed=deltas, mean_delta=mean, verdict=verdict)
-        if test_arm == 'gate_only':
+            sign = 'mixed_or_below_floor'
+        if test_arm == 'gate_aux':
+            verdict = {
+                'uniform_positive_above_floor': 'GATE-SUPPORTED',
+                'uniform_negative_above_floor': 'GATE-HARMED',
+                'mixed_or_below_floor': 'GATE-NEUTRAL',
+            }[sign]
+            entry = dict(deltas_per_seed=deltas, mean_delta=mean,
+                         verdict=verdict)
+        else:
+            # gate_only is the substitution probe: the frozen protocol
+            # explicitly makes it descriptive, so a uniform positive sign
+            # read must not be relabeled as a SUPPORT verdict here.
+            entry = dict(deltas_per_seed=deltas, mean_delta=mean,
+                         verdict='DESCRIPTIVE', sign_read=sign)
             # substitution read (descriptive): the gradient path alone
             # holds the indexer's training signal if it stays within the
             # noise band of the aux-trained control on every seed.
