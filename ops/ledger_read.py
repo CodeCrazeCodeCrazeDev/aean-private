@@ -170,19 +170,20 @@ class LedgerView:
     def proposals(self) -> list[ProposalView]:
         out = []
         for p in self.by_kind("proposal"):
-            pid = p["id"]
-            reviews = [r for r in self.by_kind("review")
-                       if r.get("proposal_id") == pid]
+            pid = p.get("id")
+
+            def _for(e, _pid=pid):
+                # an id-less proposal must not match an event missing
+                # proposal_id (None == None would attach it wrongly)
+                return _pid is not None and e.get("proposal_id") == _pid
+            reviews = [r for r in self.by_kind("review") if _for(r)]
             review = reviews[-1] if reviews else None
             approved = any(r.get("approved") for r in reviews)
             result = next((r for r in self.by_kind("result")
-                           if r.get("proposal_id") == pid), None)
-            outcomes = [o for o in self.by_kind("outcomes")
-                        if o.get("proposal_id") == pid]
-            artifacts = [a for a in self.by_kind("artifact")
-                         if a.get("proposal_id") == pid]
-            reopened = any(r.get("proposal_id") == pid
-                           for r in self.by_kind("reopen"))
+                           if _for(r)), None)
+            outcomes = [o for o in self.by_kind("outcomes") if _for(o)]
+            artifacts = [a for a in self.by_kind("artifact") if _for(a)]
+            reopened = any(_for(r) for r in self.by_kind("reopen"))
             state = ("reopened" if reopened else
                      "closed" if result else
                      "approved_pending" if approved else

@@ -65,25 +65,26 @@ def tick(ctx: dict) -> dict:
     cards: list[dict] = []
     computed = {}
 
-    props = {p.event["id"]: p for p in ledger.proposals()}
+    props = {p.event.get("id"): p for p in ledger.proposals()}
+
+    def _is_opt_out(e):
+        rc = (e.get("fields") or {}).get("reply_class")
+        return isinstance(rc, dict) and rc.get("value") == "opt_out"
 
     # --- harm signal first: opt-outs recorded as ledger evidence ---
     opt_outs = ctx.get("opt_outs")
     if opt_outs is None:
-        opt_outs = sum(
-            1 for e in ledger.by_kind("evidence")
-            if (e.get("fields") or {}).get("reply_class", {})
-            .get("value") == "opt_out")
+        opt_outs = sum(1 for e in ledger.by_kind("evidence")
+                       if _is_opt_out(e))
     if opt_outs >= 2:
         cards.append(_card(
             "pause_sends", 0, "Pause outreach — harm signal",
             f"{opt_outs} opt-outs recorded in the ledger. Stop "
             "requesting sends until the operator reviews copy and "
             "audience.", suggested_action="pause",
-            evidence_ids=[e["id"] for e in ledger.by_kind("evidence")
-                          if (e.get("fields") or {})
-                          .get("reply_class", {})
-                          .get("value") == "opt_out"]))
+            evidence_ids=[e.get("id") for e
+                          in ledger.by_kind("evidence")
+                          if _is_opt_out(e)]))
 
     if pending:
         cards.append(_card(
@@ -139,8 +140,9 @@ def tick(ctx: dict) -> dict:
         if pv.state == "rejected":
             continue
         if pv.result is not None:
-            val = pv.result["metric_value"]
-            if val < spec.get("weaken_below", -1):
+            val = pv.result.get("metric_value")
+            if (isinstance(val, (int, float))
+                    and val < spec.get("weaken_below", -1)):
                 cards.append(_card(
                     "iterate_or_pivot", 1,
                     f"{spec['id']} closed at {val:.2f} — below "
@@ -184,9 +186,9 @@ def tick(ctx: dict) -> dict:
         if comp is None:
             return False
         pv = props.get(spec["proposal_id"])
-        val = (pv.result["metric_value"] if pv and pv.result
+        val = (pv.result.get("metric_value") if pv and pv.result
                else comp["value"])
-        return (val is not None
+        return (isinstance(val, (int, float))
                 and val >= spec.get("support_above", 1)
                 and (comp["n"] or 0) >= spec.get("min_n", 0))
     if (supported("problem_confirm_rate")
