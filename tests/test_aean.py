@@ -2062,3 +2062,36 @@ def test_mcts_env_substrate_escalates_on_nonfinite_policy():
     assert pr.escalate is True
     import math as _m
     assert _m.isnan(pr.regret_est)  # unmeasurable, not "zero regret"
+
+
+def test_worldsystem_defers_without_touching_env_on_nan_model():
+    """End-to-end pin for the whole nonfinite contract: a model
+    emitting NaN through the composed observe->decide->act loop must
+    produce commit=False and NOT step the real env — even under
+    commit_execute=True and maximally permissive gates."""
+    from aean.worldsystem import WorldSystem
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUnc:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    month0, cash0 = env.state.month, env.state.cash
+    sysm = WorldSystem(NaNUnc())
+    rep = sysm.step(env, candidates=[(10, [0.0] * 4), (1, [0.2] * 4)],
+                    commit_execute=True,
+                    sandbox_kw=dict(n_futures=2, steps=2,
+                                    margin_floor=-1e9,
+                                    uncertainty_ceiling=1e9,
+                                    p_death_ceiling=1e9))
+    assert rep["certificate"].commit is False
+    assert env.state.month == month0 and env.state.cash == cash0
+    assert rep["realized_error_report"] is None

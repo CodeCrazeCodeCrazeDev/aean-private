@@ -1029,3 +1029,7 @@ Last argmax-over-NaN site: `mcts_plan`'s env-substrate rollout consulted `action
 ## aecs + regret_est: NaN can no longer win argmax or report "zero regret" (2026-11-28, branch `devin/megaplan-v2`)
 
 Two residuals of the same class: (a) `aecs.choose` sorted on raw score — a NaN-scored candidate's unordered comparisons could leave it first and return a "chosen" action whose score is unmeasurable (advisory sanitizes the score to null but the action survived). Non-finite scores now map to -inf: they rank below every measurable candidate and yield `no_safe_action` when nothing measurable remains — unmeasurable = unsafe. (b) `regret_est = max(0.0, scores[second]-scores[best])` reported **0.0 — "zero regret if wrong"** — on NaN margins across all three planner functions; now NaN propagates honestly (escalate still fires via the non-finite margin check). 13 focused tests green `[MEASURED]`.
+
+## worldsystem: end-to-end integration pin for the nonfinite contract (2026-11-28, branch `devin/megaplan-v2`)
+
+The individual surfaces were each tested; the composed observe->decide->act loop was not. New test drives a NaN-uncertainty model through `WorldSystem.step` with `commit_execute=True` and maximally permissive gates: certificate refuses, env state untouched (month and cash unchanged), no realized report fabricated. The whole contract verified at the loop level, not just per-module.
