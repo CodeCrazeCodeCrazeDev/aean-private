@@ -47,26 +47,33 @@ def main(argv=None) -> int:
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(
         __file__)))
 
+    opened = []
+
     def brain_factory(arm):
         from ops.brain import BrainClient
         from ops.kernel import Operator
         op = Operator(os.path.join(repo_root,
                                    "data/kernel-beta.sqlite"))
+        opened.append(op)
         return BrainClient(op)          # default backend: local
 
-    from eval.founder_bench import run, verdict
-    report = run(arms, repo_root, brain_factory=brain_factory)
-    report["thresholds"] = THRESHOLDS
-    report["verdict"] = verdict(report["arms"], THRESHOLDS)
-    # summary: which arms may assist which skill
-    report["ship"] = {arm: [s for s, v in vs.items() if v == "pass"]
-                      for arm, vs in report["verdict"].items()}
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=1, default=str)
-    print(json.dumps({"verdict": report["verdict"],
-                      "ship": report["ship"]}, indent=1))
-    print(f"wrote {args.out}")
-    return 0
+    try:
+        from eval.founder_bench import run, verdict
+        report = run(arms, repo_root, brain_factory=brain_factory)
+        report["thresholds"] = THRESHOLDS
+        report["verdict"] = verdict(report["arms"], THRESHOLDS)
+        # summary: which arms may assist which skill
+        report["ship"] = {arm: [s for s, v in vs.items() if v == "pass"]
+                          for arm, vs in report["verdict"].items()}
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=1, default=str)
+        print(json.dumps({"verdict": report["verdict"],
+                          "ship": report["ship"]}, indent=1))
+        print(f"wrote {args.out}")
+        return 0
+    finally:
+        for op in opened:
+            op.db.close()
 
 
 if __name__ == "__main__":

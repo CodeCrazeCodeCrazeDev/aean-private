@@ -128,75 +128,78 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run(args) -> dict | str:
     operator = Operator(args.db)
-    service = OutcomeOrderService(operator)
-    common = {"actor": args.actor}
-    command = args.command
-    if command == "package-publish":
-        return service.publish_package(args.venture, _json_file(args.package), **common)
-    if command == "claim-record":
-        return service.record_claim(args.venture, _json_file(args.claim), **common)
-    if command == "order-create":
-        return service.create_order(
-            args.venture, args.package_id, args.version, args.customer,
-            _json_file(args.terms), idempotency_key=args.idempotency_key, **common)
-    if command == "authorize":
-        return service.authorize_order(
-            args.order, args.venture, review_notes=args.review_notes, **common)
-    if command == "start":
-        return service.start_order(args.order, args.venture, **common)
-    if command == "deliver":
-        return service.record_delivery(
-            args.order, args.venture, _json_file(args.payload),
-            artifact_hash=args.artifact_hash,
-            idempotency_key=args.idempotency_key, **common)
-    if command == "review":
-        return service.review_delivery(
-            args.order, args.venture, reviewer=args.actor, decision=args.decision,
-            receipt_id=args.receipt, evidence_ids=_ids(args.evidence), notes=args.notes)
-    if command == "outcome":
-        return service.record_outcome(
-            args.order, args.venture, metric=args.metric,
-            baseline=json.loads(args.baseline), realized=json.loads(args.realized),
-            observed_at=args.observed_at, evidence_ids=_ids(args.evidence),
-            verification_status="verified_observed", **common)
-    if command == "settlement-propose":
-        return service.propose_settlement(
-            args.order, args.venture, args.outcome, amount=args.amount, **common)
-    if command == "settlement-finalize":
-        return service.finalize_settlement(
-            args.order, args.venture, settlement_id=args.settlement,
-            authorization_ref=args.authorization_ref,
-            idempotency_key=args.idempotency_key,
-            external_receipt_ref=args.external_receipt_ref, **common)
-    if command == "cancel":
-        return service.cancel_order(
-            args.order, args.venture, reason=args.reason,
-            idempotency_key=args.idempotency_key, **common)
-    if command == "dispute-open":
-        return service.open_dispute(
-            args.order, args.venture, reason=args.reason,
-            idempotency_key=args.idempotency_key, **common)
-    if command == "dispute-resolve":
-        return service.resolve_dispute(
-            args.dispute, args.order, args.venture, resolution=args.resolution,
-            decision=args.decision, **common)
-    if command == "refund":
-        return service.record_refund(
-            args.order, args.venture, amount=args.amount, reason=args.reason,
-            authorization_ref=args.authorization_ref,
-            idempotency_key=args.idempotency_key, **common)
-    if command == "claim-delete":
-        return service.delete_claim(
-            args.venture, args.claim, deletion_ref=args.deletion_ref, **common)
-    if command == "order-delete":
-        return service.delete_order_data(
-            args.order, args.venture, deletion_ref=args.deletion_ref, **common)
-    if command == "replay":
-        return service.replay_order(
-            args.order, args.venture, principal_id=args.actor)
-    screen = build_order_screen(
-        service, args.order, args.venture, principal_id=args.actor)
-    return screen if args.format == "json" else render_order_markdown(screen)
+    try:
+        service = OutcomeOrderService(operator)
+        common = {"actor": args.actor}
+        command = args.command
+        if command == "package-publish":
+            return service.publish_package(args.venture, _json_file(args.package), **common)
+        if command == "claim-record":
+            return service.record_claim(args.venture, _json_file(args.claim), **common)
+        if command == "order-create":
+            return service.create_order(
+                args.venture, args.package_id, args.version, args.customer,
+                _json_file(args.terms), idempotency_key=args.idempotency_key, **common)
+        if command == "authorize":
+            return service.authorize_order(
+                args.order, args.venture, review_notes=args.review_notes, **common)
+        if command == "start":
+            return service.start_order(args.order, args.venture, **common)
+        if command == "deliver":
+            return service.record_delivery(
+                args.order, args.venture, _json_file(args.payload),
+                artifact_hash=args.artifact_hash,
+                idempotency_key=args.idempotency_key, **common)
+        if command == "review":
+            return service.review_delivery(
+                args.order, args.venture, reviewer=args.actor, decision=args.decision,
+                receipt_id=args.receipt, evidence_ids=_ids(args.evidence), notes=args.notes)
+        if command == "outcome":
+            return service.record_outcome(
+                args.order, args.venture, metric=args.metric,
+                baseline=json.loads(args.baseline), realized=json.loads(args.realized),
+                observed_at=args.observed_at, evidence_ids=_ids(args.evidence),
+                verification_status="verified_observed", **common)
+        if command == "settlement-propose":
+            return service.propose_settlement(
+                args.order, args.venture, args.outcome, amount=args.amount, **common)
+        if command == "settlement-finalize":
+            return service.finalize_settlement(
+                args.order, args.venture, settlement_id=args.settlement,
+                authorization_ref=args.authorization_ref,
+                idempotency_key=args.idempotency_key,
+                external_receipt_ref=args.external_receipt_ref, **common)
+        if command == "cancel":
+            return service.cancel_order(
+                args.order, args.venture, reason=args.reason,
+                idempotency_key=args.idempotency_key, **common)
+        if command == "dispute-open":
+            return service.open_dispute(
+                args.order, args.venture, reason=args.reason,
+                idempotency_key=args.idempotency_key, **common)
+        if command == "dispute-resolve":
+            return service.resolve_dispute(
+                args.dispute, args.order, args.venture, resolution=args.resolution,
+                decision=args.decision, **common)
+        if command == "refund":
+            return service.record_refund(
+                args.order, args.venture, amount=args.amount, reason=args.reason,
+                authorization_ref=args.authorization_ref,
+                idempotency_key=args.idempotency_key, **common)
+        if command == "claim-delete":
+            return service.delete_claim(
+                args.venture, args.claim, deletion_ref=args.deletion_ref, **common)
+        if command == "order-delete":
+            return service.delete_order_data(
+                args.order, args.venture, deletion_ref=args.deletion_ref, **common)
+        if command == "replay":
+            return service.replay_order(
+                args.order, args.venture, principal_id=args.actor)
+        screen = build_order_screen(
+            service, args.order, args.venture, principal_id=args.actor)
+        return screen if args.format == "json" else render_order_markdown(screen)
+    finally:
+        operator.db.close()
 
 
 def main(argv=None) -> int:

@@ -52,26 +52,29 @@ def main(argv=None) -> int:
     if not os.path.exists(args.db):
         raise SystemExit(f"kernel db not found: {args.db}")
     op = Operator(args.db)
-    row = op.db.execute("SELECT id FROM ventures WHERE name=?",
-                        (args.venture,)).fetchone()
-    if row is None:
-        raise SystemExit(f"venture not found in kernel db: {args.venture}")
+    try:
+        row = op.db.execute("SELECT id FROM ventures WHERE name=?",
+                            (args.venture,)).fetchone()
+        if row is None:
+            raise SystemExit(f"venture not found in kernel db: {args.venture}")
 
-    journal = args.journal or os.path.join(
-        "data", "private", "long_horizon", f"{args.venture}.jsonl")
-    cfg = HorizonConfig(
-        max_steps=args.steps,
-        max_wall_clock_s=args.max_wall_clock_s,
-        journal_path=journal,
-        stop_file=args.stop_file,
-        run_id=args.run_id,
-        resume=args.resume)
-    report = LongHorizonAgentRunner(cfg).run(
-        AgentLoop(op, row["id"]),
-        candidates=_load_candidates(args.candidates_json),
-        context={"uncertainty": args.uncertainty})
-    print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
+        journal = args.journal or os.path.join(
+            "data", "private", "long_horizon", f"{args.venture}.jsonl")
+        cfg = HorizonConfig(
+            max_steps=args.steps,
+            max_wall_clock_s=args.max_wall_clock_s,
+            journal_path=journal,
+            stop_file=args.stop_file,
+            run_id=args.run_id,
+            resume=args.resume)
+        report = LongHorizonAgentRunner(cfg).run(
+            AgentLoop(op, row["id"]),
+            candidates=_load_candidates(args.candidates_json),
+            context={"uncertainty": args.uncertainty})
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0
+    finally:
+        op.db.close()
 
 
 if __name__ == "__main__":

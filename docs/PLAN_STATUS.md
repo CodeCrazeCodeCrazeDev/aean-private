@@ -831,3 +831,7 @@ Two classes on the beta-a release gate. (a) `check_orphans`/`check_ledgers` let 
 ## marketplace-tick / brain-worker / monitor: script-level kernel handles closed (2026-11-28, branch `devin/megaplan-v2`)
 
 Same lifecycle class on three agent-run entry points: `marketplace_tick`, `brain_worker` (`--once` AND the `--watch` daemon's KeyboardInterrupt exit), and `monitor` each opened `Operator(args.db)` and never closed it — including `marketplace_tick`'s `ap.error` early exit on unknown venture. All three now close under `try/finally` (SystemExit-safe). `tests/test_script_handle_cleanup.py` unlinks the db after each main() path; 3/3 green `[MEASURED]`.
+
+## commercial + agent commands: kernel handles closed (2026-11-28, branch `devin/megaplan-v2`)
+
+Second sweep of the same lifecycle class: `entitlement.run`, `outcome_order.run`, `financial_journal.main`, `long_horizon_agent.main`, `improvement_experiment.main`, and both `founder_bench`/`founder_bench_v2` `brain_factory` (one Operator per arm, kept alive by the returned BrainClient) all leaked kernel handles on success and raised paths. Dispatches now run under `try/finally`; the bench factories register each opened Operator in `opened` and close all of them after the run. `test_script_handle_cleanup.py` now covers 7 main() paths (unlink after success AND after raised exits); 7/7 green `[MEASURED]`.

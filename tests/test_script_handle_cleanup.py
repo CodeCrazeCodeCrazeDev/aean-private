@@ -52,3 +52,47 @@ def test_monitor_closes_handle(tmp_path, capsys):
                   "--run-id", "r1"])
     capsys.readouterr()
     (tmp_path / "k.sqlite").unlink()
+
+
+def test_financial_journal_closes_handle(tmp_path, capsys):
+    from scripts import financial_journal
+    kdb, vid = _kernel(tmp_path, venture="v")
+    try:
+        financial_journal.main(["--db", kdb, "verify",
+                                "--venture", str(vid)])
+    except (Exception, SystemExit):
+        pass
+    capsys.readouterr()
+    (tmp_path / "k.sqlite").unlink()
+
+
+def test_entitlement_closes_handle(tmp_path, capsys):
+    from scripts import entitlement
+    kdb, vid = _kernel(tmp_path, venture="v")
+    try:
+        entitlement.main(["access", "--db", kdb, "--venture", str(vid),
+                          "--entitlement", "e-missing"])
+    except (Exception, SystemExit):
+        pass
+    capsys.readouterr()
+    (tmp_path / "k.sqlite").unlink()
+
+
+def test_outcome_order_closes_handle(tmp_path, capsys):
+    from scripts import outcome_order
+    kdb, vid = _kernel(tmp_path, venture="v")
+    try:
+        outcome_order.main(["replay", "--db", kdb,
+                            "--venture", str(vid), "--order", "o-missing"])
+    except (Exception, SystemExit):
+        pass
+    capsys.readouterr()
+    (tmp_path / "k.sqlite").unlink()
+
+
+def test_long_horizon_agent_closes_handle_on_bad_venture(tmp_path):
+    from scripts import long_horizon_agent
+    kdb, _ = _kernel(tmp_path)
+    with pytest.raises(SystemExit):
+        long_horizon_agent.main(["--db", kdb, "--venture", "nope"])
+    (tmp_path / "k.sqlite").unlink()
