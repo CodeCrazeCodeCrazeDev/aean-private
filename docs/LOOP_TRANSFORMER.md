@@ -145,15 +145,25 @@ Each is a design decision, marked in code and reversible:
 ## The indexer training problem (architectural, not a bug)
 
 Top-k selection is discrete: **no gradient reaches the indexer through
-the attention path**. A test pins this so it is never "fixed" by
-accident. The remedy is the one DSA-style sparse attention uses: an
-auxiliary distillation objective pulling the indexer's score
+the attention path** by default. A test pins this so it is never "fixed"
+by accident. The baseline remedy is the one DSA-style sparse attention
+uses: an auxiliary distillation objective pulling the indexer's score
 distribution toward the main attention's head-summed distribution.
 `indexer_distill_loss` implements a simplified version and a test
 verifies it delivers gradient and reduces the loss after one exact
 step. Any training run must include this loss or the indexer stays
 random — and with a random indexer, sparse attention is random-access
 attention. `[REPO]`
+
+`indexer_gate` (default off) is the implemented alternative: selected
+keys' attention logits get `log_sigmoid(indexer_score) + log 2` — zero
+at a neutral score, so an untrained indexer does not distort attention —
+which gives the indexer a main-loss gradient path while top-k selection
+stays discrete. Zero new parameters; followers and pass 2 reuse the
+leader's gate with its selection; the decode cache carries it. Whether
+the path helps on top of distillation (`gate_aux`) or can substitute for
+it (`gate_only`) is the predeclared `indexer-gate-v1` experiment —
+`eval/indexer_gate.py`, frozen verdict rule before launch. `[REPO]`
 
 ## Use it
 
