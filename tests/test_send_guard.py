@@ -3,6 +3,7 @@ the exact approved body; suppression, caps and lint block at compose;
 the executor path resolves alias->address only at send time."""
 import os
 import time
+from unittest.mock import patch
 
 import pytest
 
@@ -105,3 +106,22 @@ def test_smtp_env_absent_is_dry_run(monkeypatch):
               "AEAN_SMTP_PASS", "AEAN_FROM"):
         monkeypatch.delenv(k, raising=False)
     assert smtp_config_from_env() is None
+
+
+@pytest.mark.parametrize("domain", ["example.com", "sub.example.org", "app.test"])
+def test_reserved_recipient_can_preview_but_cannot_send(book, tmp_path, domain):
+    address = f"owner@{domain}"
+    book.add("v", address, "warm_operator", operator_assertion=True)
+    payload = send_guard.compose(book, "contact-002", "warm-research-v1",
+                                 "peterson", private_dir=str(tmp_path))
+    ctx = {"contact_book": book, "private_dir": str(tmp_path)}
+    with patch("ops.providers.email_smtp.smtplib.SMTP") as connect:
+        preview = send_email(payload, ctx)
+        assert preview["dry_run"]
+        ctx["smtp"] = {"host": "smtp.local", "port": 587}
+        result = send_email(payload, ctx)
+        connect.assert_not_called()
+    assert result["status"] == "failed"
+    assert not result["sent"]
+    assert "reserved test domain" in result["reason"]
+    assert send_guard.cap_status(str(tmp_path))["sent_today"] == 0

@@ -71,6 +71,16 @@ def send_email(payload: dict, ctx: dict) -> dict:
                 "reason": f"suppressed/ineligible: {elig['reason']}",
                 "to_alias": alias}
     smtp = ctx.get("smtp")
+    domain = to_email.rpartition("@")[2].lower().rstrip(".")
+    if smtp is not None and (
+        domain.split(".")[-1] in {"example", "test", "invalid", "localhost"}
+        or ".".join(domain.split(".")[-2:]) in {
+            "example.com", "example.net", "example.org"
+        }
+    ):
+        return {"status": "failed",
+                "reason": "recipient uses a reserved test domain",
+                "to_alias": alias, "sent": False}
     from_addr = (smtp or {}).get("from_addr") or \
         os.environ.get("AEAN_FROM") or "aean-beta@localhost"
     msg = _build_message(payload, to_email, from_addr)
