@@ -335,6 +335,29 @@ def report(events: list[dict], venture: str = "aean-beta",
                     replies_7d += 1
                 else:
                     bounces_7d += 1
+    # inbox coverage: an inbound evidence row (bounce or reply) is
+    # proof the mailbox was inspected up to that day — nothing enters
+    # the ledger without ingestion. Silence before the last inbound
+    # row is measured; silence after it is unmeasured. With no inbound
+    # rows at all, "0 replies" carries no information either way.
+    inbound_days = []
+    for event in active:
+        if _field(event, "reply_class") in ("human", "bounce"):
+            d = _event_day(event)
+            if d is not None:
+                inbound_days.append(d)
+    last_inbound = max(inbound_days) if inbound_days else None
+    inbox_coverage = {
+        "last_inbound_evidence_day": (last_inbound.isoformat()
+                                      if last_inbound else None),
+        "days_since_inbound_evidence": ((day - last_inbound).days
+                                        if last_inbound else None),
+        "note": ("inbound evidence is proof of mailbox inspection — "
+                 "reply-silence up to the last inbound day is measured "
+                 "signal; anything after it is an unmeasured window; "
+                 "no inbound rows at all means silence is unmeasured, "
+                 "not evidence of absence"),
+    }
     momentum = {
         "first_evidence_day": min(evidence_days).isoformat()
             if evidence_days else None,
@@ -356,6 +379,7 @@ def report(events: list[dict], venture: str = "aean-beta",
         "venture": venture,
         "as_of": day.isoformat(),
         "momentum": momentum,
+        "inbox_coverage": inbox_coverage,
         "horizon": {
             "contacted_target": CONTACTED_HORIZON,
             "day_target": DAY_HORIZON,

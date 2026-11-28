@@ -550,6 +550,18 @@ def render(doc: dict) -> str:
                 f"{vm.get('replies_last_7d')}, bounces 7d "
                 f"{vm.get('bounces_last_7d')} - quiet ledger is not "
                 "proof nothing happened")
+        cov = vs.get("inbox_coverage") or {}
+        if cov.get("last_inbound_evidence_day"):
+            d = cov.get("days_since_inbound_evidence")
+            lines.append(
+                f"inbox coverage: mailbox inspection proven through "
+                f"{cov['last_inbound_evidence_day']} "
+                f"({d}d ago) - silence up to that day is measured "
+                "signal, not ingestion gap"
+                if d == 0 else
+                f"inbox coverage: last proven mailbox inspection "
+                f"{cov['last_inbound_evidence_day']} ({d}d ago) - "
+                "replies arriving since would be invisible")
     lr = doc.get("learning_readiness") or {}
     if lr.get("available") and lr.get("metrics"):
         ls = lr.get("summary") or {}

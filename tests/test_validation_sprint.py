@@ -259,3 +259,29 @@ def test_momentum_empty_history_is_honest():
     m = doc["momentum"]
     assert m["first_evidence_day"] is None
     assert m["days_since_last_evidence"] is None
+
+
+def test_inbox_coverage_distinguishes_measured_silence_from_unmeasured():
+    """0 replies means nothing if nobody looked at the mailbox. Inbound
+    evidence (a bounce or a reply) is proof the mailbox was inspected
+    up to that day — so coverage separates measured silence (real
+    signal) from an unmeasured window (noise)."""
+    bounce = _evidence("b-c1", {"reply_class": "bounce",
+                                "to_alias": "c1"},
+                       observed_at="2026-11-05")
+    doc = report([
+        _send("c1", day="2026-11-01"),
+        _send("c2", day="2026-11-02"),
+        bounce,
+    ], today="2026-11-10")
+    cov = doc["inbox_coverage"]
+    assert cov["last_inbound_evidence_day"] == "2026-11-05"
+    assert cov["days_since_inbound_evidence"] == 5
+    assert "measured" in cov["note"] or "unmeasured" in cov["note"]
+
+
+def test_inbox_coverage_never_inspected_is_honest():
+    doc = report([_send("c1", day="2026-11-01")], today="2026-11-10")
+    cov = doc["inbox_coverage"]
+    assert cov["last_inbound_evidence_day"] is None
+    assert cov["days_since_inbound_evidence"] is None
