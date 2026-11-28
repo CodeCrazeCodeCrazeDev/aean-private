@@ -389,7 +389,8 @@ def file_intake(op, doc: dict, max_candidates: int = 8,
         if gid is not None:
             loop.diagnose(gid, _missing(m))
         if (len(candidates) < max_candidates
-                and m["capability"] not in pending_caps):
+                and m["capability"] not in pending_caps
+                and m["implementation"] is not None):
             gap_id = gid if gid is not None else (
                 prior["id"] if prior is not None else None)
             if gap_id is None:
@@ -397,7 +398,10 @@ def file_intake(op, doc: dict, max_candidates: int = 8,
             try:
                 cid = loop.propose(gap_id, **_candidate_draft(m))
             except PermissionError:
-                break
+                # pending cap reached — stop proposing but keep filing
+                # the remaining gaps; the queue refills on later runs
+                max_candidates = len(candidates)
+                continue
             candidates.append({"candidate_id": cid,
                                "capability": m["capability"],
                                "status": "proposed"})

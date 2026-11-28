@@ -657,3 +657,14 @@ Audit of the third inbound channel (`ops/waitlist.py`): `ingest` marked `email_s
 ## program-status: Gate-B deploys counted dry-run rehearsals too (2026-11-28, branch `devin/megaplan-v2`)
 
 Same defect class as the sends fix (`5c233f7`), one checklist item over: `landing_deployed` counted `executed` `page_deploy` items regardless of the receipt — but `netlify_api.deploy` returns `dry_run:true` when no token is set (zip written locally, nothing leaves the machine). A rehearsal would flip the gate green with zero real deploys. `_kernel` now classifies deploy receipts via the pending_items→receipt join (`deploy_receipts` = {deployed, dry_run}), the item checks `deployed >= 1`, and rehearsals stay visible in the detail. `test_dry_run_deploy_does_not_satisfy_landing` pins it; 11/11 file tests green `[MEASURED]`.
+
+## capability-map intake triage: un-executable drafts rejected, queue refilled (2026-11-28, branch `devin/megaplan-v2`)
+
+Follow-on from `a2ad4e4`: the first intake drafted candidates for the 3 `human_dependent_unimplemented` capabilities (`implementation=None`) — their falsifiers ("a real-basis ledger row attributable to X") require real counterparties/teams, so no system-executable path could ever satisfy them; they'd sit `proposed` forever clogging the MAX_PENDING=8 cap ahead of executable gaps.
+
+| Item | Status | Notes |
+|---|---|---|
+| `file_intake` fix | **`[MEASURED]`** | `implementation=None` capabilities still get their gap filed (the gap is real) but never a draft candidate; also fixed the pending-cap path — `PermissionError` from `propose` now stops proposing but keeps filing remaining gaps instead of abandoning the scan |
+| Live queue triage | **`[MEASURED]`** | Candidates 4/5/7 (leadership, partnerships, relationships) rejected via `report_delta` with recorded structural reason — reject is a first-class loop outcome, reversible by re-proposal, not deletion. Intake re-run deduped all 17 open gaps (no duplicate pile) and drafted 3 executable replacements: sales (9), delivery_and_quality (10), cash_and_cost_control (11) |
+| Final queue | **8 pending drafts `[MEASURED]`** | negotiation, payment_reconciliation, retention (falsifiers satisfied by the S1 go-live business loop itself — real counterparties/money records) + judgment_under_novel_uncertainty, pricing_and_economics, sales, delivery_and_quality, cash_and_cost_control (first real records producible via existing bounded machinery on operator-approved scoped tasks). All still `proposed` — locked contract + operator approval required before any execution |
+| Test | **11/11 `[MEASURED]`** | `test_unimplemented_capabilities_get_gaps_not_candidates` pins: gap filed, no candidate for `implementation=None` capabilities |

@@ -176,6 +176,26 @@ def test_intake_dedupes_on_rerun(tmp_path):
     assert cand2 <= cand1 + 8  # pending-cap respected
 
 
+def test_unimplemented_capabilities_get_gaps_not_candidates(tmp_path):
+    """implementation=None means nothing to run — the gap is real and
+    filed, but a draft candidate whose falsifier can never be satisfied
+    by a system-executable path would just clog MAX_PENDING."""
+    vd = tmp_path / "ventures"
+    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    doc = scan(vd, None)
+    op = Operator(str(tmp_path / "ops.db"))
+    file_intake(op, doc, max_candidates=20)
+    cand_caps = {r["capability"] for r in op.db.execute(
+        "SELECT DISTINCT g.capability FROM improvement_candidates c "
+        "JOIN capability_gaps g ON g.id=c.gap_id")}
+    gaps = {r["capability"] for r in op.db.execute(
+        "SELECT capability FROM capability_gaps")}
+    assert "leadership_and_team_building" in gaps
+    assert "leadership_and_team_building" not in cand_caps
+    assert "partnerships_and_fundraising" not in cand_caps
+    assert "relationships_and_trust" not in cand_caps
+
+
 def test_intake_rejects_foreign_doc(tmp_path):
     op = Operator(str(tmp_path / "ops.db"))
     try:
