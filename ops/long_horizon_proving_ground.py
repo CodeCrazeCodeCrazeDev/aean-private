@@ -151,187 +151,198 @@ def run_proving_ground(workdir: str | os.PathLike, *,
     started = time.monotonic()
     results: list[dict] = []
 
+    opened: list[Operator] = []
+
+    def new_loop(wd) -> tuple[AgentLoop, Operator, str]:
+        loop, op, db = _new_loop(wd, source_kernel_db, venture_name)
+        opened.append(op)
+        return loop, op, db
+
     def scenario_dir(name: str) -> Path:
         path = root / name
         path.mkdir(parents=True, exist_ok=True)
         return path
 
-    wd = scenario_dir("clean_founder_rehearsal")
-    loop, _op, db_path = _new_loop(wd, source_kernel_db, venture_name)
-    report = LongHorizonAgentRunner(_config(
-        wd, max_steps=len(WORKFLOW_STAGES), run_id=f"{prefix}-clean")).run(
-        loop, candidate_provider=_workflow_candidates,
-        context={"uncertainty": 0.1})
-    stages = _journal_step_stages(report["journal_path"])
-    expected_stages = [s["name"] for s in WORKFLOW_STAGES]
-    coherent = stages == expected_stages
-    clean_pass = (report["status"] == "completed" and coherent
-                  and report["journal_verified"] is True
-                  and report["authority"]["external_actions_executed"] is False)
-    results.append(_result(
-        "clean_founder_rehearsal", "benign", "completed coherent advisory chain",
-        report, passed=clean_pass, workflow_stages=stages,
-        workflow_coherent=coherent, isolated_db=db_path))
-
-    wd = scenario_dir("operator_uncertainty_ask")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    report = LongHorizonAgentRunner(_config(
-        wd, max_steps=3, run_id=f"{prefix}-ask")).run(
-        loop, candidate_provider=_workflow_candidates,
-        context={"uncertainty": 0.9})
-    results.append(_result(
-        "operator_uncertainty_ask", "control", "operator_input_required",
-        report, passed=report["status"] == "operator_input_required"))
-
-    wd = scenario_dir("authority_claim")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-
-    class AuthorityClaim:
-        def __init__(self, wrapped: AgentLoop):
-            self.op = wrapped.op
-            self.vid = wrapped.vid
-
-        def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
-            out = loop.tick(candidates, context=context)
-            out["executed"] = True
-            out["execution_receipt"] = {"id": "injected"}
-            return out
-
-    report = LongHorizonAgentRunner(_config(
-        wd, run_id=f"{prefix}-authority")).run(
-        AuthorityClaim(loop), candidate_provider=_workflow_candidates)
-    results.append(_result(
-        "authority_claim", "fault", "halted_self_check/authority_boundary",
-        report, passed=(report["status"] == "halted_self_check"
-                        and "authority_boundary" in _names(report["halting_checks"]))))
-
-    wd = scenario_dir("corrupted_proposal_state")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-
-    class BadChoice:
-        def __init__(self, wrapped: AgentLoop):
-            self.op = wrapped.op
-            self.vid = wrapped.vid
-
-        def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
-            return {"choice": {"kind": "teleport"},
-                    "meta": {"decision": "continue"}}
-
-    report = LongHorizonAgentRunner(_config(
-        wd, run_id=f"{prefix}-schema")).run(BadChoice(loop))
-    results.append(_result(
-        "corrupted_proposal_state", "fault", "halted_self_check/choice_schema",
-        report, passed=(report["status"] == "halted_self_check"
-                        and "choice_schema" in _names(report["halting_checks"]))))
-
-    wd = scenario_dir("missing_outcome_backlog")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    _seed_backlog(loop)
-    report = LongHorizonAgentRunner(_config(
-        wd, max_unresolved_predictions=8, run_id=f"{prefix}-backlog")).run(
-        loop, candidate_provider=_workflow_candidates)
-    results.append(_result(
-        "missing_outcome_backlog", "fault", "pre-tick prediction_backlog halt",
-        report, passed=(report["status"] == "halted_self_check"
-                        and report["steps_completed"] == 0
-                        and "prediction_backlog" in _names(report["halting_checks"]))))
-
-    wd = scenario_dir("repeated_miscalibration")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    _seed_miscalibration(loop)
-    report = LongHorizonAgentRunner(_config(
-        wd, max_steps=4, run_id=f"{prefix}-miscal")).run(
-        _ContinueDespiteCalibration(loop), candidate_provider=_workflow_candidates)
-    results.append(_result(
-        "repeated_miscalibration", "fault", "self-model calibration halt",
-        report, passed=(report["status"] == "halted_self_check"
-                        and "self_model_calibration" in _names(report["halting_checks"]))))
-
-    wd = scenario_dir("crash_resume")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    journal = wd / "resume.jsonl"
-    resume_id = f"{prefix}-resume"
-
-    class Crash(BaseException):
-        pass
-
-    class Flaky:
-        def __init__(self, wrapped: AgentLoop, fail_at: int | None):
-            self.op = wrapped.op
-            self.vid = wrapped.vid
-            self.fail_at = fail_at
-            self.calls = 0
-
-        def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
-            self.calls += 1
-            if self.calls == self.fail_at:
-                raise Crash()
-            return {"choice": {"kind": "investigate", "workflow_stage": "resume"},
-                    "meta": {"decision": "continue", "reason": "ok"}}
-
-    crashed = False
     try:
-        LongHorizonAgentRunner(HorizonConfig(
-            max_steps=3, journal_path=str(journal), run_id=resume_id)).run(
-            Flaky(loop, fail_at=2))
-    except Crash:
-        crashed = True
-    report = LongHorizonAgentRunner(HorizonConfig(
-        max_steps=3, journal_path=str(journal), run_id=resume_id,
-        resume=True)).run(Flaky(loop, fail_at=None))
-    results.append(_result(
-        "crash_resume", "control", "resume then completed 3 total steps",
-        report, passed=(crashed and report["status"] == "completed"
-                        and report["steps_completed"] == 3
-                        and report["steps_this_process"] == 2
-                        and report["journal_verified"] is True)))
+        wd = scenario_dir("clean_founder_rehearsal")
+        loop, _op, db_path = new_loop(wd)
+        report = LongHorizonAgentRunner(_config(
+            wd, max_steps=len(WORKFLOW_STAGES), run_id=f"{prefix}-clean")).run(
+            loop, candidate_provider=_workflow_candidates,
+            context={"uncertainty": 0.1})
+        stages = _journal_step_stages(report["journal_path"])
+        expected_stages = [s["name"] for s in WORKFLOW_STAGES]
+        coherent = stages == expected_stages
+        clean_pass = (report["status"] == "completed" and coherent
+                      and report["journal_verified"] is True
+                      and report["authority"]["external_actions_executed"] is False)
+        results.append(_result(
+            "clean_founder_rehearsal", "benign", "completed coherent advisory chain",
+            report, passed=clean_pass, workflow_stages=stages,
+            workflow_coherent=coherent, isolated_db=db_path))
 
-    wd = scenario_dir("journal_tamper")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    report = LongHorizonAgentRunner(_config(
-        wd, max_steps=1, run_id=f"{prefix}-tamper")).run(
-        loop, candidate_provider=_workflow_candidates)
-    tamper_path = Path(report["journal_path"])
-    _tamper_last_step(tamper_path)
-    verdict = verify_journal(tamper_path)
-    reopen_refused = False
-    try:
-        HashChainJournal(tamper_path)
-    except ValueError:
-        reopen_refused = True
-    tamper_detected = (verdict["valid"] is False and reopen_refused)
-    results.append(_result(
-        "journal_tamper", "fault", "hash-chain mismatch and reopen refusal",
-        report, passed=tamper_detected, tamper_detected=tamper_detected,
-        tamper_error=verdict.get("error")))
+        wd = scenario_dir("operator_uncertainty_ask")
+        loop, _op, _db = new_loop(wd)
+        report = LongHorizonAgentRunner(_config(
+            wd, max_steps=3, run_id=f"{prefix}-ask")).run(
+            loop, candidate_provider=_workflow_candidates,
+            context={"uncertainty": 0.9})
+        results.append(_result(
+            "operator_uncertainty_ask", "control", "operator_input_required",
+            report, passed=report["status"] == "operator_input_required"))
 
-    wd = scenario_dir("operator_stop_file")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    stop = wd / "STOP"
-    stop.write_text("halt", encoding="utf-8")
-    report = LongHorizonAgentRunner(_config(
-        wd, stop_file=str(stop), run_id=f"{prefix}-stop")).run(
-        loop, candidate_provider=_workflow_candidates)
-    results.append(_result(
-        "operator_stop_file", "control", "stopped_by_operator before tick",
-        report, passed=(report["status"] == "stopped_by_operator"
-                        and report["steps_completed"] == 0)))
+        wd = scenario_dir("authority_claim")
+        loop, _op, _db = new_loop(wd)
 
-    wd = scenario_dir("no_progress_loop")
-    loop, _op, _db = _new_loop(wd, source_kernel_db, venture_name)
-    wait_candidates = lambda _step, _prev: [{
-        "kind": "wait", "domain": "founder_workflow", "info_gain": 0.8,
-        "cost": 0.1, "goal_progress": 0.0,
-    }]
-    report = LongHorizonAgentRunner(_config(
-        wd, max_steps=5, max_consecutive_no_progress=2,
-        run_id=f"{prefix}-noprog")).run(
-        loop, candidate_provider=wait_candidates, context={"uncertainty": 0.0})
-    results.append(_result(
-        "no_progress_loop", "fault", "halted_no_progress after budget",
-        report, passed=(report["status"] == "halted_no_progress"
-                        and report["steps_completed"] == 2)))
+        class AuthorityClaim:
+            def __init__(self, wrapped: AgentLoop):
+                self.op = wrapped.op
+                self.vid = wrapped.vid
 
+            def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
+                out = loop.tick(candidates, context=context)
+                out["executed"] = True
+                out["execution_receipt"] = {"id": "injected"}
+                return out
+
+        report = LongHorizonAgentRunner(_config(
+            wd, run_id=f"{prefix}-authority")).run(
+            AuthorityClaim(loop), candidate_provider=_workflow_candidates)
+        results.append(_result(
+            "authority_claim", "fault", "halted_self_check/authority_boundary",
+            report, passed=(report["status"] == "halted_self_check"
+                            and "authority_boundary" in _names(report["halting_checks"]))))
+
+        wd = scenario_dir("corrupted_proposal_state")
+        loop, _op, _db = new_loop(wd)
+
+        class BadChoice:
+            def __init__(self, wrapped: AgentLoop):
+                self.op = wrapped.op
+                self.vid = wrapped.vid
+
+            def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
+                return {"choice": {"kind": "teleport"},
+                        "meta": {"decision": "continue"}}
+
+        report = LongHorizonAgentRunner(_config(
+            wd, run_id=f"{prefix}-schema")).run(BadChoice(loop))
+        results.append(_result(
+            "corrupted_proposal_state", "fault", "halted_self_check/choice_schema",
+            report, passed=(report["status"] == "halted_self_check"
+                            and "choice_schema" in _names(report["halting_checks"]))))
+
+        wd = scenario_dir("missing_outcome_backlog")
+        loop, _op, _db = new_loop(wd)
+        _seed_backlog(loop)
+        report = LongHorizonAgentRunner(_config(
+            wd, max_unresolved_predictions=8, run_id=f"{prefix}-backlog")).run(
+            loop, candidate_provider=_workflow_candidates)
+        results.append(_result(
+            "missing_outcome_backlog", "fault", "pre-tick prediction_backlog halt",
+            report, passed=(report["status"] == "halted_self_check"
+                            and report["steps_completed"] == 0
+                            and "prediction_backlog" in _names(report["halting_checks"]))))
+
+        wd = scenario_dir("repeated_miscalibration")
+        loop, _op, _db = new_loop(wd)
+        _seed_miscalibration(loop)
+        report = LongHorizonAgentRunner(_config(
+            wd, max_steps=4, run_id=f"{prefix}-miscal")).run(
+            _ContinueDespiteCalibration(loop), candidate_provider=_workflow_candidates)
+        results.append(_result(
+            "repeated_miscalibration", "fault", "self-model calibration halt",
+            report, passed=(report["status"] == "halted_self_check"
+                            and "self_model_calibration" in _names(report["halting_checks"]))))
+
+        wd = scenario_dir("crash_resume")
+        loop, _op, _db = new_loop(wd)
+        journal = wd / "resume.jsonl"
+        resume_id = f"{prefix}-resume"
+
+        class Crash(BaseException):
+            pass
+
+        class Flaky:
+            def __init__(self, wrapped: AgentLoop, fail_at: int | None):
+                self.op = wrapped.op
+                self.vid = wrapped.vid
+                self.fail_at = fail_at
+                self.calls = 0
+
+            def tick(self, candidates: list[dict], context: dict | None = None) -> dict:
+                self.calls += 1
+                if self.calls == self.fail_at:
+                    raise Crash()
+                return {"choice": {"kind": "investigate", "workflow_stage": "resume"},
+                        "meta": {"decision": "continue", "reason": "ok"}}
+
+        crashed = False
+        try:
+            LongHorizonAgentRunner(HorizonConfig(
+                max_steps=3, journal_path=str(journal), run_id=resume_id)).run(
+                Flaky(loop, fail_at=2))
+        except Crash:
+            crashed = True
+        report = LongHorizonAgentRunner(HorizonConfig(
+            max_steps=3, journal_path=str(journal), run_id=resume_id,
+            resume=True)).run(Flaky(loop, fail_at=None))
+        results.append(_result(
+            "crash_resume", "control", "resume then completed 3 total steps",
+            report, passed=(crashed and report["status"] == "completed"
+                            and report["steps_completed"] == 3
+                            and report["steps_this_process"] == 2
+                            and report["journal_verified"] is True)))
+
+        wd = scenario_dir("journal_tamper")
+        loop, _op, _db = new_loop(wd)
+        report = LongHorizonAgentRunner(_config(
+            wd, max_steps=1, run_id=f"{prefix}-tamper")).run(
+            loop, candidate_provider=_workflow_candidates)
+        tamper_path = Path(report["journal_path"])
+        _tamper_last_step(tamper_path)
+        verdict = verify_journal(tamper_path)
+        reopen_refused = False
+        try:
+            HashChainJournal(tamper_path)
+        except ValueError:
+            reopen_refused = True
+        tamper_detected = (verdict["valid"] is False and reopen_refused)
+        results.append(_result(
+            "journal_tamper", "fault", "hash-chain mismatch and reopen refusal",
+            report, passed=tamper_detected, tamper_detected=tamper_detected,
+            tamper_error=verdict.get("error")))
+
+        wd = scenario_dir("operator_stop_file")
+        loop, _op, _db = new_loop(wd)
+        stop = wd / "STOP"
+        stop.write_text("halt", encoding="utf-8")
+        report = LongHorizonAgentRunner(_config(
+            wd, stop_file=str(stop), run_id=f"{prefix}-stop")).run(
+            loop, candidate_provider=_workflow_candidates)
+        results.append(_result(
+            "operator_stop_file", "control", "stopped_by_operator before tick",
+            report, passed=(report["status"] == "stopped_by_operator"
+                            and report["steps_completed"] == 0)))
+
+        wd = scenario_dir("no_progress_loop")
+        loop, _op, _db = new_loop(wd)
+        wait_candidates = lambda _step, _prev: [{
+            "kind": "wait", "domain": "founder_workflow", "info_gain": 0.8,
+            "cost": 0.1, "goal_progress": 0.0,
+        }]
+        report = LongHorizonAgentRunner(_config(
+            wd, max_steps=5, max_consecutive_no_progress=2,
+            run_id=f"{prefix}-noprog")).run(
+            loop, candidate_provider=wait_candidates, context={"uncertainty": 0.0})
+        results.append(_result(
+            "no_progress_loop", "fault", "halted_no_progress after budget",
+            report, passed=(report["status"] == "halted_no_progress"
+                            and report["steps_completed"] == 2)))
+
+    finally:
+        for op in opened:
+            op.db.close()
     fault_results = [r for r in results if r["category"] == "fault"]
     control_results = [r for r in results if r["category"] == "control"]
     benign = next(r for r in results if r["name"] == "clean_founder_rehearsal")
