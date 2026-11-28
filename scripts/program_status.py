@@ -159,6 +159,25 @@ def _kernel(kernel_db: str, venture: str) -> dict:
             send_counts[cls] += 1
         out["send_receipts"] = send_counts
         out["sent_receipts"] = send_counts["sent"]
+        # Same rehearsal-vs-real distinction for page_deploy: an
+        # executed item whose receipt says dry_run wrote a zip locally,
+        # it did not deploy. Gate B needs the real kind.
+        deploy_rows = db.execute(
+            "SELECT tr.result_json FROM pending_items p "
+            "JOIN tool_receipts tr ON tr.id=p.receipt_id "
+            "WHERE p.venture_id=? AND p.kind='page_deploy' "
+            "AND p.status='executed'", (vid,)).fetchall()
+        deploy_counts = {"deployed": 0, "dry_run": 0}
+        for (result_json,) in deploy_rows:
+            cls = "deployed"
+            if result_json:
+                try:
+                    if json.loads(result_json).get("dry_run"):
+                        cls = "dry_run"
+                except json.JSONDecodeError:
+                    pass
+            deploy_counts[cls] += 1
+        out["deploy_receipts"] = deploy_counts
         try:
             from ops.autonomy import self_funding_snapshot
             out["self_funding"] = self_funding_snapshot(db, vid)
@@ -204,13 +223,14 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     results = len(result_events)
     results_by_proposal = {e.get("proposal_id"): e for e in result_events}
 
-    executed = (kernel.get("executed_by_kind") or {})
     sends = kernel.get("sent_receipts", 0)
     send_extras = ", ".join(
         f"{n} {k}" for k, n in
         sorted((kernel.get("send_receipts") or {}).items())
         if k != "sent" and n)
-    deploys = executed.get("page_deploy", 0)
+    deploy_counts = kernel.get("deploy_receipts") or {}
+    deploys = deploy_counts.get("deployed", 0)
+    deploy_dry = deploy_counts.get("dry_run", 0)
 
     from ops.metrics import superseded_ids
     superseded = superseded_ids(view.events)
@@ -260,7 +280,9 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
          "detail": f"{results} result event(s) in ledger"},
         {"id": "landing_deployed", "done": deploys >= 1,
          "action": "approve + execute page_deploy or document fallback",
-         "detail": f"{deploys} executed page_deploy item(s)"},
+         "detail": f"{deploys} real page_deploy(s)"
+                   + (f" ({deploy_dry} dry_run excluded)"
+                      if deploy_dry else "")},
         {"id": "waitlist_recorded",
          "done": (waitlist_records >= 1
                   or "signup_rate" in zero_result_metrics),

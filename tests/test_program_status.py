@@ -203,6 +203,46 @@ def test_zero_metric_results_satisfy_documented_zero_rows(world):
     assert ids["metric_result"]["done"] is True
 
 
+def test_dry_run_deploy_does_not_satisfy_landing(world):
+    """An executed page_deploy whose receipt says dry_run wrote a zip
+    locally — it did not deploy. landing_deployed counts real deploys
+    only, with rehearsals surfaced in the detail."""
+
+    def add_deploy(db, result_json):
+        vid = db.execute(
+            "SELECT id FROM ventures WHERE name='aean-beta'"
+        ).fetchone()[0]
+        rid = db.execute(
+            "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+            "estimated_cost,status,result_json) "
+            "VALUES(0,?,'page_deploy',0.0,'completed',?)",
+            (vid, result_json)).lastrowid
+        db.execute(
+            "INSERT INTO pending_items(venture_id,kind,payload_json,"
+            "payload_hash,requested_by,created_at,status,receipt_id) "
+            "VALUES(?,'page_deploy','{}','h','operator',0.0,"
+            "'executed',?)", (vid, rid))
+
+    db = sqlite3.connect(world["kernel"])
+    add_deploy(db, '{"status":"completed","dry_run":true}')
+    db.commit()
+    db.close()
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    assert ids["landing_deployed"]["done"] is False
+    assert "dry_run" in ids["landing_deployed"]["detail"]
+
+    db = sqlite3.connect(world["kernel"])
+    add_deploy(db, '{"status":"completed","dry_run":false}')
+    db.commit()
+    db.close()
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    assert doc["gate_b"]["kernel"]["deploy_receipts"] == {
+        "deployed": 1, "dry_run": 1}
+    assert ids["landing_deployed"]["done"] is True
+
+
 def test_env_names_never_values(world):
     with open(os.path.join(world["repo"], ".env"), "w") as f:
         f.write("AEAN_SMTP_HOST=smtp.example.com\n"
