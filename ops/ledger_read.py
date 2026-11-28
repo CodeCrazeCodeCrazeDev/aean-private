@@ -96,9 +96,10 @@ def unknown_bases(events: list[dict]) -> list[dict]:
             out.append({"id": e.get("id"), "kind": e.get("kind"),
                         "basis": e["basis"]})
         for name, f in (e.get("fields") or {}).items():
-            if f.get("basis") not in BASES:
+            fb = f.get("basis") if isinstance(f, dict) else None
+            if fb not in BASES:
                 out.append({"id": e.get("id"), "kind": e.get("kind"),
-                            "field": name, "basis": f.get("basis")})
+                            "field": name, "basis": fb})
     return out
 
 
@@ -186,9 +187,11 @@ class LedgerView:
                      "closed" if result else
                      "approved_pending" if approved else
                      "rejected" if reviews else "drafted")
-            err = (round(result["metric_value"]
-                         - p["predicted_value"], 6)
-                   if result else None)
+            mv = result.get("metric_value") if result else None
+            pv = p.get("predicted_value")
+            err = (round(mv - pv, 6)
+                   if isinstance(mv, (int, float))
+                   and isinstance(pv, (int, float)) else None)
             out.append(ProposalView(
                 event=p, state=state, review=review, result=result,
                 outcomes=outcomes, artifacts=artifacts,
@@ -235,12 +238,32 @@ def load(path: str) -> LedgerView:
         return LedgerView(path=path, events=[],
                           chain={"ok": True, "checked": 0},
                           warnings=["ledger file does not exist"])
-    events = parse_events(path)
+    # per-line parse so a truncated/corrupt tail (e.g. crash mid-append)
+    # renders as "chain broken at row N" instead of raising
+    # JSONDecodeError out of every viewer — the contract this module
+    # exists for. parse_events stays strict for raw-bytes replay tests.
+    events, bad_line = [], None
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            if not line.strip():
+                continue
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                bad_line = i + 1
+                break
     warnings = []
     if events and events[0].get("kind") != "venture":
         warnings.append("genesis event is not kind=venture")
+    chain = verify_chain(events)
+    if bad_line is not None:
+        chain = {"ok": False, "checked": chain["checked"],
+                 "bad_index": len(events),
+                 "reason": f"line {bad_line} is not valid JSON "
+                           "(truncated or corrupt write)"}
+        warnings.append(f"ledger truncated at line {bad_line}")
     return LedgerView(path=path, events=events,
-                      chain=verify_chain(events), warnings=warnings)
+                      chain=chain, warnings=warnings)
 
 
 def load_venture(ventures_dir: str, venture_id: str) -> LedgerView:

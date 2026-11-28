@@ -132,3 +132,54 @@ def test_basis_vocabulary_drift_flagged(tmp_path):
     view = load(str(p2))
     drift = view.summary()["unknown_bases"]
     assert drift and drift[0]["basis"] == "definitely-real"
+
+
+def test_result_without_predicted_value_does_not_crash(tmp_path):
+    """A closed result on a proposal lacking predicted_value is legal —
+    prediction_error must be None, not a KeyError through every
+    view/summary consumer (same class fixed in decision_spine)."""
+    path = _make_ledger(tmp_path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    evs = [json.loads(l) for l in lines]
+    prop = {"kind": "proposal", "id": "p-x",
+            "text": "no predicted value"}
+    res = {"kind": "result", "proposal_id": "p-x",
+           "metric_value": 0.5}
+    evs += [prop, res]
+    p2 = tmp_path / "v2.jsonl"
+    p2.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                          for e in evs), encoding="utf-8")
+    # chain is broken by the appended rows — proposals() must still run
+    view = load(str(p2))
+    assert not view.ok
+    props = view.proposals()
+    assert props[-1].prediction_error is None
+    assert props[-1].state == "closed"
+
+
+def test_truncated_tail_renders_broken_not_crash(tmp_path):
+    """A crash mid-append leaves a partial JSON line — the viewer
+    contract is 'chain broken at row N', not a JSONDecodeError."""
+    path = _make_ledger(tmp_path)
+    good = path.read_text(encoding="utf-8")
+    partial = '{"kind": "evidence", "claim": "truncat'
+    p2 = tmp_path / "trunc.jsonl"
+    p2.write_text(good + partial, encoding="utf-8")
+    view = load(str(p2))
+    assert not view.ok
+    assert "not valid JSON" in view.chain["reason"]
+    assert view.chain["checked"] == len(good.strip().splitlines())
+    assert any("truncated" in w for w in view.warnings)
+    # the parsed prefix still produces typed rows
+    assert view.summary()["proposals"] == 0
+
+
+def test_non_dict_field_flagged_not_crashed(tmp_path):
+    path = _make_ledger(tmp_path)
+    evs = parse_events(str(path))
+    evs[1]["fields"] = {"stale": 42}        # non-dict field member
+    p2 = tmp_path / "fld.jsonl"
+    p2.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                          for e in evs), encoding="utf-8")
+    drift = load(str(p2)).summary()["unknown_bases"]
+    assert drift and drift[0]["field"] == "stale"
