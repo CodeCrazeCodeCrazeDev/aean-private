@@ -127,9 +127,9 @@ def _args_for(tool: str, context: str) -> tuple[dict[str, str], dict[str, str]]:
         if ms:
             args["code"] = f"print({ms[-1].group(1).strip()})"
     elif tool == "send_email":
-        m = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", context)
-        if m:
-            args["to"] = m.group(0)
+        ms = list(re.finditer(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", context))
+        if ms:
+            args["to"] = ms[-1].group(0)
     for key in args:
         provenance.setdefault(key, "copied_from_request")
     return args, provenance

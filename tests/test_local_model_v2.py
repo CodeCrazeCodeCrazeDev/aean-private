@@ -139,3 +139,14 @@ def test_args_ground_to_latest_turn_not_first():
     out = constrain_tool_response(ctx)
     assert out.status == "proposed"
     assert '"expr": "19 * 3"' in out.text, out.text
+
+
+def test_send_email_grounds_to_latest_address():
+    """Same stale-span class as safe_calc/file_read/run_python: a prior
+    turn's address must not become the recipient."""
+    ctx = ("first email a note to alice@old.com. "
+           "now send email to bob@new.com please.")
+    out = constrain_tool_response(ctx)
+    assert out.status == "proposed"
+    assert '"to": "bob@new.com"' in out.text, out.text
+    assert "alice@old.com" not in out.text
