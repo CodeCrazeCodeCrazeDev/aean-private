@@ -48,6 +48,8 @@ def _build_message(payload: dict, to_email: str,
     msg["List-Unsubscribe"] = (
         f"<mailto:{from_addr}?subject=STOP%20{payload['to_alias']}>")
     msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    if payload.get("auto_submitted"):
+        msg["Auto-Submitted"] = str(payload["auto_submitted"])
     msg.set_content(payload["body"])
     return msg
 

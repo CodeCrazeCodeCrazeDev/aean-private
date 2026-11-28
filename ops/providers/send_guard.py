@@ -75,6 +75,22 @@ TEMPLATES = {
             "a human reviewed and sent this.\n"
             "Reply STOP and I'll never email you again.\n"),
     },
+    "mailbox-self-test-v1": {
+        "version": 1,
+        "subject": "AEAN mailbox self-test",
+        "auto_submitted": "auto-generated",
+        "body": (
+            "Hi{greeting},\n\n"
+            "This is an operator-approved mailbox self-test from the "
+            "AEAN approval pipeline. No reply is needed.\n\n"
+            "Purpose: verify that the configured sending mailbox can "
+            "submit a real message and that inbound processing can "
+            "observe it. This is not customer outreach.\n\n"
+            "If this message was not expected, ignore it.\n\n"
+            "Thanks,\n{sender}\n\n"
+            "--\nSent with the help of an AI assistant I'm building; "
+            "a human reviewed and sent this.\n"),
+    },
 }
 
 MAX_DAILY_SENDS = 20
@@ -165,8 +181,11 @@ def compose(contact_book, to_alias: str, template_id: str,
     if hits:
         raise ValueError("copylint violations in composed body: "
                          + "; ".join(h["rule"] for h in hits))
-    return {"to_alias": elig["alias"], "to_sha": elig["email_sha"],
-            "subject": tpl["subject"], "body": body,
-            "template_id": template_id,
-            "template_version": tpl["version"],
-            "batch_id": batch_id, "in_reply_to": in_reply_to}
+    payload = {"to_alias": elig["alias"], "to_sha": elig["email_sha"],
+               "subject": tpl["subject"], "body": body,
+               "template_id": template_id,
+               "template_version": tpl["version"],
+               "batch_id": batch_id, "in_reply_to": in_reply_to}
+    if tpl.get("auto_submitted"):
+        payload["auto_submitted"] = tpl["auto_submitted"]
+    return payload

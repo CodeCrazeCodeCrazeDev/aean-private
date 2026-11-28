@@ -99,6 +99,50 @@ def test_queue_approve_and_execute_uses_bound_contact(
     assert op.verify_event_chain()["ok"] is True
 
 
+def test_contacts_db_override_supports_isolated_selftest_book(
+        tmp_path, monkeypatch):
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    private.mkdir()
+    op = Operator(kernel)
+    op.create_venture("aean-beta")
+    op.db.close()
+    isolated = str(tmp_path / "selftest-contacts.sqlite")
+    book = ContactBook(isolated)
+    book.add("aean-beta", "self@example.com", "warm_operator",
+             alias="selftest-001", operator_assertion=True)
+    book.close()
+    for key in ("AEAN_SMTP_HOST", "AEAN_SMTP_USER", "AEAN_SMTP_PASS",
+                "AEAN_FROM"):
+        monkeypatch.delenv(key, raising=False)
+    no_env = str(tmp_path / "no-such.env")
+
+    assert queue_approval_main([
+        "--venture", "aean-beta", "--kind", "email_send",
+        "--db", kernel, "--private", str(private),
+        "--contacts-db", isolated,
+        "--template", "mailbox-self-test-v1",
+        "--sender", "Peterson", "--to", "selftest-001",
+        "--env", no_env]) == 0
+    op = Operator(kernel)
+    pending = Approvals(op).pending(principal_id="operator")
+    assert len(pending) == 1
+    item_id = pending[0]["id"]
+    Approvals(op).decide(item_id, True, decided_by="operator")
+    op.db.close()
+
+    assert approval_exec_main([
+        "--db", kernel, "--item", str(item_id),
+        "--private", str(private), "--contacts-db", isolated,
+        "--env", no_env]) == 0
+    messages = list((private / "outbox").glob("*.eml"))
+    assert len(messages) == 1
+    text = messages[0].read_text(encoding="utf-8")
+    assert "To: self@example.com" in text
+    assert "Auto-Submitted: auto-generated" in text
+    assert not (private / "contacts.sqlite").exists()
+
+
 def test_trace_linked_v2_command_path_syncs_dry_run(
         tmp_path, monkeypatch):
     kernel, private, _, _ = _files(tmp_path)

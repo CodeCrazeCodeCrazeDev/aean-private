@@ -63,6 +63,10 @@ def main(argv=None) -> int:
                     help="ledger venture id for send-evidence sync")
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--contacts-db", default=None,
+                    help="override contact sqlite path (default: "
+                         "<private>/contacts.sqlite); must match the "
+                         "address book used when the item was queued")
     ap.add_argument("--marketplace", default="data/marketplace",
                     help="dir holding the marketplace catalogs")
     ap.add_argument("--env", default=".env")
@@ -95,8 +99,9 @@ def main(argv=None) -> int:
                 ctx = dict(base_ctx)
                 if kind == "email_send":
                     if contact_bridge is None:
-                        raw_book = ContactBook(os.path.join(
-                            args.private, "contacts.sqlite"))
+                        raw_book = ContactBook(
+                            args.contacts_db or os.path.join(
+                                args.private, "contacts.sqlite"))
                         contact_bridge = TenantContactBridge(
                             op, raw_book)
                     item = appr._get(_ctx["item_id"])

@@ -54,6 +54,21 @@ def test_compose_warm_research_v2_asks_for_conversation(book, tmp_path):
     assert "STOP" in p["body"]
 
 
+def test_compose_mailbox_self_test_is_auto_and_not_opt_out(book, tmp_path):
+    p = send_guard.compose(book, "contact-001", "mailbox-self-test-v1",
+                           "peterson", private_dir=str(tmp_path))
+    assert p["template_version"] == 1
+    assert p["auto_submitted"] == "auto-generated"
+    assert "not customer outreach" in p["body"]
+    assert "STOP" not in p["body"]
+
+    out = send_email(p, {"contact_book": book,
+                         "private_dir": str(tmp_path)})
+    assert out["status"] == "completed" and out["dry_run"]
+    text = open(out["eml"], encoding="utf-8").read()
+    assert "Auto-Submitted: auto-generated" in text
+
+
 def test_compose_rejects_suppressed(book, tmp_path):
     book.suppress("friend@x.com", "opt_out")
     with pytest.raises(PermissionError):

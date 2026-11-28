@@ -124,6 +124,10 @@ def main(argv=None) -> int:
     ap.add_argument("--kind", required=True, choices=sorted(KINDS))
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--contacts-db", default=None,
+                    help="override contact sqlite path (default: "
+                         "<private>/contacts.sqlite); useful for isolated "
+                         "operator self-test address books")
     ap.add_argument("--env", default=".env")
     ap.add_argument("--requested-by", default="operator")
     ap.add_argument("--trace-id", default=None,
@@ -165,7 +169,8 @@ def main(argv=None) -> int:
 
         if args.kind == "email_send":
             raw_book = ContactBook(
-                os.path.join(args.private, "contacts.sqlite"))
+                args.contacts_db or os.path.join(
+                    args.private, "contacts.sqlite"))
             book = TenantContactBridge(op, raw_book).scoped_or_legacy(
                 vid, args.requested_by, expected_label=args.venture)
             out = _queue_sends(args, appr, vid, book)
