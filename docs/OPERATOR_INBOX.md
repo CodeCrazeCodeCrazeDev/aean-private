@@ -13,6 +13,19 @@ Sprint measurement live (2026-11-28 evening): `contacted 14/20,
 collecting_evidence` — 20 send receipts minus **5 hard bounces**
 (contact-005, contact-014/015/017/018), all auto-suppressed correctly.
 
+**Daily cap spent — replacement batch waits for tomorrow**
+(2026-11-28 evening): your 4 approved replacement sends (items
+#29–32, batch `public-invite-20261128-replacements`) cannot execute
+today — the cap is exactly 20/20, and execution-time enforcement
+will skip them with `daily_send_cap` no matter when you run the
+executor tonight. They stay `approved` and become executable
+tomorrow; nothing is lost and no action is needed (or you can run
+`approval_exec` tomorrow and they go out with normal spacing).
+Replacement targets checked `[MEASURED]`: contact-022/023/024 are
+personal-pattern (`support.elyra@`, `nick@`, `david@`) — already
+adjusted away from the bouncing pattern; only contact-025 is another
+`press@` address, the one elevated-risk send in the batch.
+
 **Measured bounce pattern** `[MEASURED]`: 4 of 5 bounces are
 `press@<domain>` mailboxes that **do not exist** (DSN 5.1.1/5.1.3 —
 list-quality failure, NOT reputation blocking). 10 of your 25
