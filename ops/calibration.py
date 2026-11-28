@@ -93,7 +93,8 @@ def scan(ventures_dir) -> dict:
                 cls = "forward_window"
             else:
                 cls = "same_day_verification"
-            pair = {"venture": venture, "metric": prop.get("metric"),
+            pair = {"venture": venture, "proposal_id": res.get("proposal_id"),
+                    "metric": prop.get("metric"),
                     "predicted": pred, "realized": real,
                     "proposal_created": prop.get("created_at"),
                     "result_observed_at": res.get("observed_at"),

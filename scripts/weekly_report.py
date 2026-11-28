@@ -126,6 +126,11 @@ def build(args) -> dict:
                                         "data/marketplace"))
         from ops.decision_corpus import collect as _corpus
         corpus = _corpus(args.ventures_dir)
+        try:
+            from ops.calibration import scan as _cal_scan
+            calibration = _cal_scan(args.ventures_dir)
+        except Exception:  # measurement must never crash the report
+            calibration = {"available": False}
         return {"view": view, "registry": registry, "recs": recs,
                 "validation_sprint": validation,
                 "pending": pending, "spend": spend,
@@ -136,6 +141,7 @@ def build(args) -> dict:
                 "economic_evidence": ctx.get("economic_evidence"),
                 "operator_time": ctx.get("operator_time"),
                 "corpus": corpus,
+                "calibration": calibration,
                 "args": args}
     finally:
         if raw_book is not None:
@@ -246,17 +252,35 @@ def render(data: dict) -> str:
                 "scripts/record_operator_time.py is the feed")
     lines += ["", "## Predicted vs realized", ""]
     any_result = False
+    cal = (data.get("calibration") or {})
+    cal_by_proposal = {}
+    if cal.get("available"):
+        for row in cal.get("pairs", ()):
+            if row.get("proposal_id"):
+                cal_by_proposal[row["proposal_id"]] = row.get("classification")
     for p in view.proposals():
         if p.result:
             any_result = True
             realized = p.result.get("metric_value")
             err = (f"{p.prediction_error:+.3f}"
                    if p.prediction_error is not None else "n/a")
+            cls = cal_by_proposal.get(p.event.get("id"))
+            if cls == "same_day_verification":
+                note = (" [same_day_verification — closed within 24h of "
+                        "prediction; not forecasting evidence]")
+            elif cls == "forward_window":
+                note = (" [forward_window — >=24h separation verifiable; "
+                        "a genuine prospective pair]")
+            elif cls == "unverifiable_order":
+                note = (" [unverifiable_order — temporal ordering cannot "
+                        "be established]")
+            else:
+                note = ""
             lines.append(
                 f"- `{p.event.get('id')}` {p.event.get('metric')}: "
                 f"predicted {p.event.get('predicted_value')}, "
                 f"realized {realized if realized is not None else '—'} "
-                f"(err {err})")
+                f"(err {err}){note}")
     if not any_result:
         lines.append("- none yet — no metric has closed")
     lines += ["", "## Approvals", ""]

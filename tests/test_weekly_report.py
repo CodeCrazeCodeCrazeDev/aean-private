@@ -104,3 +104,41 @@ def test_economics_section_absent_without_scan():
                                "venture_id": "v", "business_type": "svc"}])
     md = render(_data(view))
     assert "## Economics" not in md or "unavailable" in md
+
+
+def test_predicted_vs_realized_carries_calibration_class():
+    """A closed prediction must disclose its temporal class in the
+    report, so same-day verifications never read as forecasting
+    evidence where the operator compares predicted vs realized."""
+    view = LedgerView(path="t", chain={"ok": True, "checked": 3},
+                      events=[
+                          {"kind": "venture", "id": "g",
+                           "venture_id": "v", "business_type": "svc"},
+                          {"kind": "proposal", "id": "p-1",
+                           "metric": "reply_rate",
+                           "predicted_value": 0.4},
+                          {"kind": "result", "id": "r1",
+                           "proposal_id": "p-1", "metric_value": 0.5}])
+    d = _data(view)
+    d["calibration"] = {
+        "available": True,
+        "pairs": [{"proposal_id": "p-1", "metric": "reply_rate",
+                   "classification": "same_day_verification"}]}
+    md = render(d)
+    assert "same_day_verification" in md
+    assert "not forecasting evidence" in md or \
+        "forward" in md.lower()
+
+
+def test_predicted_vs_realized_tolerates_missing_calibration():
+    view = LedgerView(path="t", chain={"ok": True, "checked": 3},
+                      events=[
+                          {"kind": "venture", "id": "g",
+                           "venture_id": "v", "business_type": "svc"},
+                          {"kind": "proposal", "id": "p-1",
+                           "metric": "reply_rate",
+                           "predicted_value": 0.4},
+                          {"kind": "result", "id": "r1",
+                           "proposal_id": "p-1", "metric_value": 0.5}])
+    md = render(_data(view))
+    assert "realized 0.5" in md
