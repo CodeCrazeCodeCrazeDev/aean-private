@@ -14,7 +14,9 @@ Counting discipline:
 - append-only corrections are honored through the same ``supersedes``
   exclusion as ``ops.metrics``.
 - when several active reply rows exist for one alias, the latest *coded*
-  row is used and the ambiguity is reported rather than hidden.
+  row is used for contact state and the ambiguity is reported rather than
+  hidden; uncoded rows still count as operator-coding debt even when an
+  earlier coded row exists.
 - commitment fields are reported demand signals, not receipts; this report
   can never establish revenue or payment.
 """
@@ -118,6 +120,7 @@ def _reply_rows(active: list[dict]) -> tuple[dict, list[str]]:
     chosen = {}
     for alias, rows in grouped.items():
         coded = [e for e in rows if _coded(e)]
+        uncoded_rows = [e for e in rows if not _coded(e)]
         use = coded[-1] if coded else rows[-1]
         if len(rows) > 1:
             ambiguous.append(alias)
@@ -126,6 +129,9 @@ def _reply_rows(active: list[dict]) -> tuple[dict, list[str]]:
             "coded": bool(coded),
             "active_reply_rows": len(rows),
             "all_evidence_ids": [e.get("id") for e in rows],
+            "uncoded_reply_rows": len(uncoded_rows),
+            "uncoded_reply_evidence_ids":
+                [e.get("id") for e in uncoded_rows],
         }
     return chosen, ambiguous
 
@@ -175,6 +181,10 @@ def report(events: list[dict], venture: str = "aean-beta",
             "reply_coded": bool(reply and reply["coded"]),
             "reply_without_send": bool(reply and not sent),
             "active_reply_rows": reply["active_reply_rows"] if reply else 0,
+            "uncoded_reply_rows":
+                reply["uncoded_reply_rows"] if reply else 0,
+            "uncoded_reply_evidence_ids":
+                reply["uncoded_reply_evidence_ids"] if reply else [],
             "problem_confirmed": _field(ev, "problem_confirmed"),
             "pilot_optin": _field(ev, "pilot_optin"),
             "interview_completed": _field(ev, "interview_completed"),
@@ -197,7 +207,9 @@ def report(events: list[dict], venture: str = "aean-beta",
 
     contacted_rows = [r for r in rows if r["contacted"]]
     reply_rows = [r for r in contacted_rows if r["replied"]]
-    uncoded = [r for r in reply_rows if not r["reply_coded"]]
+    uncoded_reply_count = sum(r["uncoded_reply_rows"] for r in reply_rows)
+    uncoded_aliases = [r["alias"] for r in reply_rows
+                       if r["uncoded_reply_rows"]]
     without_send = [r for r in rows if r["reply_without_send"]]
     interviews = [r for r in reply_rows if r["interview_completed"] is True]
     problem_interviews = [r for r in interviews
@@ -287,7 +299,7 @@ def report(events: list[dict], venture: str = "aean-beta",
             "contacted_aliases": len(contacted_rows),
             "send_events": dict(send_status_counts),
             "replied_aliases": len(reply_rows),
-            "uncoded_replies": len(uncoded),
+            "uncoded_replies": uncoded_reply_count,
             "reply_without_send_aliases": len(without_send),
             "interviews_completed": len(interviews),
             "problem_confirming_interviews": len(problem_interviews),
@@ -315,7 +327,7 @@ def report(events: list[dict], venture: str = "aean-beta",
         "input_quality": {
             "superseded_evidence_ids": len(metrics.superseded_ids(events)),
             "ambiguous_reply_aliases": ambiguous,
-            "uncoded_reply_aliases": [r["alias"] for r in uncoded],
+            "uncoded_reply_aliases": uncoded_aliases,
             "reply_without_send_aliases": [r["alias"] for r in without_send],
             "ignored_send_evidence_ids": ignored_send_evidence,
             "ignored_reply_evidence_ids": ignored_reply_evidence,

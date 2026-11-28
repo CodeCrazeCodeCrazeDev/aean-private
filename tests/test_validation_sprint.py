@@ -188,3 +188,17 @@ def test_applies_only_to_validation_outreach_registries():
     assert applies(validation) is True
     assert applies(unrelated) is False
     assert applies([]) is False and applies(None) is False
+
+
+def test_uncoded_active_reply_is_not_hidden_by_an_earlier_coded_row():
+    coded = _reply("c01", eid="coded-r1", day="2026-11-02",
+                   problem=True, interview=True)
+    uncoded = _evidence("raw-r2", {
+        "reply_class": "human", "to_alias": "c01"},
+        observed_at="2026-11-03")
+    doc = report([_send("c01"), coded, uncoded], today="2026-11-04")
+    assert doc["counts"]["replied_aliases"] == 1
+    assert doc["counts"]["uncoded_replies"] == 1
+    assert doc["input_quality"]["uncoded_reply_aliases"] == ["c01"]
+    assert doc["contacts"][0]["uncoded_reply_rows"] == 1
+    assert doc["contacts"][0]["uncoded_reply_evidence_ids"] == ["raw-r2"]
