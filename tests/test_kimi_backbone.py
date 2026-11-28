@@ -195,3 +195,22 @@ def test_rotary_preserves_activation_dtype():
     out = rotary(x, cos, sin)
     assert out.dtype == torch.float16
     assert torch.isfinite(out).all()
+
+
+def test_incremental_decode_respects_max_seq_len():
+    """A populated cache must not decode past the configured context
+    bound -- previously pos grew unboundedly and rope positions left
+    the trained range with no error."""
+    cfg = replace(kimi_k3_compact(), max_seq_len=8)
+    m = AEANModel(cfg).eval()
+    ids = torch.randint(0, cfg.vocab_size, (1, 6))
+    with torch.no_grad():
+        cache = m.new_cache(1, ids.device)
+        m.backbone(ids, cache=cache, use_cache=True)          # pos -> 6
+        # pos + 2 == bound exactly: still allowed
+        m.backbone(torch.randint(0, cfg.vocab_size, (1, 2)),
+                   cache=cache, use_cache=True)
+        assert cache.pos == 8
+        with pytest.raises(ValueError, match='context bound'):
+            m.backbone(torch.randint(0, cfg.vocab_size, (1, 1)),
+                       cache=cache, use_cache=True)          # 8 + 1 > 8

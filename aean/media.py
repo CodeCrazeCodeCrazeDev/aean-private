@@ -155,9 +155,13 @@ class MediaStack(nn.Module):
             else:
                 frames = self.image.embed(
                     vid.reshape(B * F_, C, H, W)).flatten(2).mean(-1)
-                pooled = frames.view(B, F_, -1).mean(1)    # (B,D)
-                blocks.append(self.image.pool(
-                    pooled.unsqueeze(1).expand(-1, self.n_tokens, -1)))
+                # (B,F_,D) per-frame vectors -> the attention pool emits
+                # media_tokens DISTINCT tokens over the frame sequence.
+                # The old mean-over-frames + expand fed the pool n_tokens
+                # copies of one vector, so every emitted token was
+                # identical (measured pairwise diff = 0.0) and the whole
+                # temporal dimension was discarded.
+                blocks.append(self.image.pool(frames.view(B, F_, -1)))
         if "audio" in media:
             blocks.append(self.audio(media["audio"]))
         if not blocks:

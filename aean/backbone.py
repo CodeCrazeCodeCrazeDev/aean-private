@@ -162,8 +162,15 @@ class KimiK3Backbone(nn.Module):
             if x.shape[1]+mt.shape[1]>self.cfg.max_seq_len:
                 raise ValueError('tokens plus media exceed configured context bound')
             x=torch.cat([x,mt.to(x.dtype)],dim=1)
-        prev=[];new_entries=[]
         pos=active_cache.pos if active_cache is not None else 0
+        # The configured context bound must hold for incremental decode
+        # too: pos counts every token already processed (prefill + prior
+        # steps), so pos + new tokens is the absolute sequence length.
+        # Without this check a populated cache decodes past max_seq_len
+        # silently -- rope positions leave the trained range with no error.
+        if pos+x.shape[1]>self.cfg.max_seq_len:
+            raise ValueError('sequence exceeds configured context bound')
+        prev=[];new_entries=[]
         k3_res=getattr(self.cfg,'attn_res_mode','add')=='k3'
         if k3_res:
             # Eq.10: sources = embedding + completed block sums + the
