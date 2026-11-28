@@ -108,6 +108,7 @@ def test_model_arm_gated_until_corpus_meets(tmp_path, monkeypatch):
         ctx["corpus"]["gate"]["met"] = True
         ctx["corpus"]["decisions_with_outcomes"] = 500
         ctx["corpus"]["ventures"] = 20
+        ctx["corpus"]["forward_window_outcomes"] = 500
         out2 = spine.run(ctx)
         assert out2["arms"]["model"]["status"] == "ok"
         mc = [c for c in out2["cards"] if c["kind"] == "model_pick"]
@@ -287,3 +288,40 @@ def test_decision_rows_carry_temporal_validity(tmp_path):
     assert rows["p-fwd"]["separation_hours"] >= 24
     assert rows["p-same"]["temporal_class"] == "same_day_verification"
     # rows without results carry no class — nothing to classify
+
+
+def test_model_arm_abstains_without_forward_valid_outcomes(tmp_path):
+    """The corpus gate counts decisions-with-outcomes — but only
+    forward-window rows are temporally valid training signal. A gate
+    met entirely on same-day verifications must not activate learned
+    arms: the declared gate counts activity, this guard counts
+    validity."""
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    called = []
+
+    def scorer(ctx):
+        called.append(1)
+        return [{"kind": "model_pick", "priority": 2,
+                 "title": "t", "detail": "d"}]
+
+    spine.register_model_scorer("dummy2", scorer)
+    try:
+        ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                                  private_dir=str(tmp_path / "nope"))
+        # forge a met gate with zero forward-valid outcomes
+        ctx["corpus"]["gate"]["met"] = True
+        ctx["corpus"]["decisions_with_outcomes"] = 500
+        ctx["corpus"]["ventures"] = 20
+        ctx["corpus"]["forward_window_outcomes"] = 0
+        ctx["corpus"]["same_day_verification_outcomes"] = 500
+        out = spine.run(ctx)
+        assert out["arms"]["model"]["status"] == "abstained"
+        assert called == []
+        assert "forward" in out["arms"]["model"]["detail"].lower()
+
+        # forward-valid rows at the threshold -> scorer speaks
+        ctx["corpus"]["forward_window_outcomes"] = 500
+        out2 = spine.run(ctx)
+        assert out2["arms"]["model"]["status"] == "ok"
+    finally:
+        spine.unregister_model_scorer("dummy2")

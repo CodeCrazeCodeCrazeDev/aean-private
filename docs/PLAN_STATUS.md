@@ -1167,3 +1167,7 @@ outcomes metrics are always declared), skips them in payload fields;
 values at ledger write time so corrupted numbers never enter the
 hash chain. Bool field values no longer masquerade as measurements.
 24/24 belief tests green [MEASURED].
+
+## spine: learned arms cannot activate on temporally invalid evidence (2026-11-28, branch `devin/megaplan-v2`)
+
+The model-arm activation path gated on `corpus.gate.met` — the raw outcome count. Since same-day verifications count toward the declared gate, a corpus could in principle reach 500 outcomes largely on measurement verifications and activate learned arms trained on zero forward-valid signal. The arm now abstains unless `forward_window_outcomes` itself meets the required threshold — strictening only, never widening; the declared gate constants stand untouched. The corpus-gate card now discloses composition (forward-valid vs same-day) wherever the operator reads gate progress. Live impact today: none (gate is 3/500 either way) — the protection is forward-looking, installed before the data exists rather than after a trained model is already poisoned. **13/13 spine tests pass** `[MEASURED]`.

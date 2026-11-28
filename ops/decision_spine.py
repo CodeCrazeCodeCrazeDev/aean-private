@@ -297,6 +297,19 @@ def _arm_model(ctx: dict) -> dict:
                            f"{gate.get('required_decisions_with_outcomes')} "
                            f"outcomes, {corpus.get('ventures')}/"
                            f"{gate.get('required_ventures')} ventures")}
+    # temporal-validity guard: the declared gate counts activity, but
+    # only forward-window rows are valid training signal. A gate met
+    # on same-day measurement verifications must not activate learned
+    # arms — strictening direction, never widening.
+    forward = corpus.get("forward_window_outcomes") or 0
+    required = gate.get("required_decisions_with_outcomes") or 0
+    if forward < required:
+        return {"cards": [], "status": "abstained",
+                "detail": (f"declared gate met but only "
+                           f"{forward}/{required} outcomes are "
+                           "forward-valid; same-day verifications are "
+                           "measurement, not forecasting evidence — "
+                           "learned arms stay abstained")}
     cards, errors = [], []
     for name, fn in _MODEL_SCORERS.items():
         try:
@@ -332,7 +345,13 @@ def _arm_corpus_gate(ctx: dict) -> dict:
         "detail": ("Every closed proposal->result pair is one dated "
                    "decision with an outcome — the dataset any "
                    "venture-native learned arm must train on. Learned "
-                   "arms stay abstained until this gate is met.")}],
+                   "arms stay abstained until this gate is met. "
+                   "Composition: "
+                   f"{corpus.get('forward_window_outcomes', 0)} "
+                   "forward-valid, "
+                   f"{corpus.get('same_day_verification_outcomes', 0)}"
+                   " same-day verification — only forward rows are "
+                   "temporally valid training signal.")}],
         "status": "ok",
         "detail": f"gate met={g['met']}"}
 
