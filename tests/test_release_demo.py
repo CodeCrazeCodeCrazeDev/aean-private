@@ -84,3 +84,21 @@ def test_ledger_check_survives_bad_venture(tmp_path):
     out = check_ledgers(str(tmp_path))
     assert out["broken"]["ok"] is False
     assert out["good"]["ok"] is True
+
+
+def test_brain_jobs_carry_venture_id_into_llm_cost_log(tmp_path):
+    """Cost attribution gap found by economic-evidence-v1: enqueue stores
+    venture_id, but run_pending dropped it before brain.complete, so every
+    async brain job logged llm_calls with venture_id NULL and per-venture
+    economics could never attribute model cost."""
+    op = Operator(str(tmp_path / "k.sqlite"))
+    brain = BrainClient(op, scripts={"draft": "scripted reply"})
+    jid = enqueue(op, "draft", "write something", backend="scripted",
+                  venture_id=7)
+    run_pending(op, brain)
+    row = op.db.execute(
+        "SELECT venture_id FROM llm_calls ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    assert row is not None
+    assert row[0] == 7
+    op.db.close()

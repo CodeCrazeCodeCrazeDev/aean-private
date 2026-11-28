@@ -40,13 +40,14 @@ def run_pending(op, brain, limit: int = 10) -> list[int]:
     result_json inside the same _tx event."""
     init(op)
     rows = op.db.execute(
-        "SELECT id,purpose,prompt,backend FROM brain_jobs "
+        "SELECT id,venture_id,purpose,prompt,backend FROM brain_jobs "
         "WHERE status='queued' ORDER BY id LIMIT ?",
         (limit,)).fetchall()
     done = []
     for r in rows:
         res = brain.complete(r["purpose"], r["prompt"],
-                             backend=r["backend"])
+                             backend=r["backend"],
+                             venture_id=r["venture_id"])
         payload = {"status": res.status, "text": res.text,
                    "model": res.model, "in_tokens": res.in_tokens,
                    "out_tokens": res.out_tokens,
