@@ -168,3 +168,58 @@ def test_validation_sprint_collecting_without_quality_issues_emits_no_card():
                 "validation_sprint": _sprint()})
     assert not [c for c in out["cards"]
                 if c["kind"].startswith("validation_")]
+
+
+def _readiness(metric_state, **kw):
+    m = {"metric": "reply_rate", "state": metric_state, "n": 8,
+         "min_n": 10, "days_to_stop": 5, "predicted_value": 0.2,
+         "n_short_of_power": 2, "stop_after": "2026-01-06",
+         "provisional_value": 0.0, "provisional_error": -0.2}
+    m.update(kw)
+    return {"available": True, "metrics": [m],
+            "nearest_learning_event": m,
+            "summary": {"total": 1, "closed": 0}}
+
+
+def test_learning_card_when_metric_closable():
+    """A metric that is due + reviewed + has a denominator is a learning
+    event one operator command away — the operator should see that at
+    the same priority as other action-ready measurement."""
+    view = _view([])
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
+                "learning_readiness": _readiness("closable_awaiting_operator")})
+    card = next((c for c in out["cards"]
+                 if c["kind"] == "learning_closable"), None)
+    assert card is not None
+    assert card["priority"] == 1
+    assert "reply_rate" in card["title"]
+    assert "venture_metric_close" in card["detail"]
+    assert "never a result" in card["detail"] or "provisional" in card["detail"]
+
+
+def test_learning_early_warning_when_stop_approaching_underpowered():
+    view = _view([])
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
+                "learning_readiness": _readiness("maturing")})
+    card = next((c for c in out["cards"]
+                 if c["kind"] == "learning_window"), None)
+    assert card is not None
+    assert card["priority"] == 2
+    assert "5" in card["detail"]  # days to stop
+
+
+def test_no_learning_card_for_unreviewed_proposals():
+    """blocked_unreviewed is already covered by the review_experiment
+    card — duplicating it as a learning card would be noise."""
+    view = _view([])
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
+                "learning_readiness": _readiness("blocked_unreviewed_proposal")})
+    assert not any(c["kind"].startswith("learning")
+                   for c in out["cards"])
+
+
+def test_no_learning_card_when_maturing_with_time():
+    view = _view([])
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
+                "learning_readiness": _readiness("maturing", days_to_stop=30)})
+    assert not any(c["kind"] == "learning_window" for c in out["cards"])

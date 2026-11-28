@@ -99,6 +99,12 @@ def main(argv=None) -> int:
             op.db.close()
             op = None
         from ops.providers.send_guard import cap_status
+        try:
+            from ops.learning_readiness import scan as _lr_scan
+            ctx["learning_readiness"] = _lr_scan(
+                args.ventures_dir, args.venture)
+        except Exception:  # measurement must never crash the tick
+            pass
         ctx["send_state"] = cap_status(args.private)
         from ops import venture_lifecycle as vl
         ctx["lifecycle"] = vl.project_venture(

@@ -285,6 +285,43 @@ def tick(ctx: dict) -> dict:
                 + ". This is measurement input to the operator's decision, "
                   "not permission to continue, pivot, or claim revenue."))
 
+    # --- learning readiness: metrics approaching closure are
+    # learning events in reach. blocked_unreviewed gets NO card — the
+    # review_experiment card already covers it; duplicating is noise.
+    readiness = ctx.get("learning_readiness") or {}
+    if readiness.get("available"):
+        for m in readiness.get("metrics") or []:
+            state = m.get("state")
+            metric = m.get("metric")
+            if state == "closable_awaiting_operator":
+                err = m.get("provisional_error")
+                cards.append(_card(
+                    "learning_closable", 1,
+                    f"Metric ready to close: {metric}",
+                    f"{metric} is due (n {m.get('n')}/{m.get('min_n')}, "
+                    f"stop {m.get('stop_after') or 'n/a'}) with a reviewed "
+                    "proposal and a denominator — closing it produces a "
+                    "preregistered decision-outcome pair. Run "
+                    "venture_metric_close.py (it writes the result; this "
+                    "card only measures). Provisional error "
+                    + (f"{err:+.2f} " if err is not None else "")
+                    + "is a projection, never a result.",
+                    metric=metric))
+            elif state == "maturing" and \
+                    m.get("days_to_stop") is not None and \
+                    m["days_to_stop"] <= 7 and \
+                    (m.get("n_short_of_power") or 0) > 0:
+                cards.append(_card(
+                    "learning_window", 2,
+                    f"Metric window closing: {metric}",
+                    f"{metric} stops in {m['days_to_stop']} day(s) but is "
+                    f"{m.get('n_short_of_power')} short of power "
+                    f"(n {m.get('n')}/{m.get('min_n')}) — it will close at "
+                    "whatever evidence exists unless the denominator grows. "
+                    "Evidence collection is the operator's call; the "
+                    "measurement layer only reports the window.",
+                    metric=metric))
+
     # --- lifecycle position: the strategic frame for the cards ---
     lc = ctx.get("lifecycle")
     if lc:

@@ -101,6 +101,12 @@ def build(args) -> dict:
                              and os.path.isdir(args.marketplace)
                              else None))
         try:
+            from ops.learning_readiness import scan as _lr_scan
+            ctx["learning_readiness"] = _lr_scan(
+                args.ventures_dir, args.venture)
+        except Exception:  # measurement must never crash the report
+            pass
+        try:
             from ops.economic_evidence import scan as _econ_scan
             model_path = os.path.join(
                 os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
