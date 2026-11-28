@@ -113,6 +113,15 @@ def test_outcome_produces_settlement_compatible_dict():
     assert rec2["settlement_ready"] is False
 
 
+def test_outcome_rejects_negative_owner_minutes():
+    pkgs, wo, o = _world()
+    mo = ManualOutcomeStore(work_orders=wo)
+    wid = o["work_order_id"]
+    _to_accepted(wo, wid)
+    with pytest.raises(ValueError):
+        mo.record_outcome(wid, **GOOD_OUTCOME, owner_minutes=-5.0)
+
+
 def test_outcome_requires_evidence_references():
     pkgs, wo, o = _world()
     mo = ManualOutcomeStore(work_orders=wo)

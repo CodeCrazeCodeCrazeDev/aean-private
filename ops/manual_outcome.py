@@ -161,6 +161,8 @@ class ManualOutcomeStore:
                              "of references")
         if complaints < 0:
             raise ValueError("complaints must be nonnegative")
+        if owner_minutes is not None and not _nonneg(owner_minutes):
+            raise ValueError("owner_minutes must be nonnegative")
         outcome = {"package_id": wo["package_id"],
                    "metric": metric, "baseline": baseline,
                    "realized": realized, "observed_at": observed_at,
