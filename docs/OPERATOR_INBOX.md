@@ -7,13 +7,27 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 **THE LOOP IS LIVE — update 2026-11-28**: you approved and the
 executor sent the first real outreach email to `contact-001` (Jesse
-Meria, `public_invite` basis). Evidence is hash-chained in the
-venture ledger (`40a2c2a`). The reply-poll grants you approved
+Meria, `public_invite` basis), then drove a batch of six more sends
+(`contact-002..007`, kernel items #6–11 — all operator-approved).
+Sprint measurement live: `contacted 7/20, collecting_evidence`.
+Evidence is hash-chained in the venture ledger (`06806f4`, 22 rows
+verified intact). The reply-poll grants you approved
 (`mail_poll`/`forms_pull` items #4/#5) are active in 1-hour windows —
-inbound polling is running and classifying correctly (21 historical
-messages processed, zero spurious ledger entries, all 4 bounces
+inbound polling is running and classifying correctly.
+
+**⚠ BOUNCE — one contact address is dead** (~2 min): the batch send
+to **`satyam@getfoilapp.com`** hard-bounced at 13:43 UTC — "The email
+account that you tried to reach does not exist" (permanent failure,
+not transient). The sprint denominator still counts this send as
+`contacted` (so treat the real reachable count as 6/7 until fixed).
+Two things you can do: (1) correct or drop the contact in
+`data/private/contacts.csv` (or tell me the right address) — the
+machinery does not auto-suppress on bounce yet, so future sends
+would keep hitting the dead address and hurting deliverability;
+(2) no action needed on the ledger — the send receipt is an honest
+record of what happened. The other four bounces in the mailbox were
 traced to the Nov 25–26 `owner@example.com` placeholder test sends,
-not real outreach).
+not real outreach.
 
 **If you have 20 minutes today, do exactly this and nothing else:**
 (1) add 10–20 more warm/public-invite contacts to
