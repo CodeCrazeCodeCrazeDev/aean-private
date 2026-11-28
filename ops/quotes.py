@@ -173,9 +173,20 @@ class QuoteRegistry:
         q = self._quotes.get(quote_id)
         if q is None:
             raise KeyError(f"unknown quote {quote_id!r}")
-        # force expiry check even if caller goes straight to accept
-        self._transition(quote_id, "accepted", by=by,
-                         note="accepted")
+        if q["status"] != "issued" or \
+                q["valid_until"] <= time.time():
+            # terminal or expired: _transition raises the correct
+            # error (marking expired for the issued+expired case)
+            # BEFORE any work order exists — no orphan order
+            self._transition(quote_id, "accepted", by=by,
+                             note="accepted")
+        # Create the pinned work order BEFORE the terminal transition:
+        # quote() re-validates purchasability (stale claims raise) and
+        # is idempotent on wo-from-<quote_id>, so a failure leaves the
+        # quote "issued" and retryable. The previous order (transition
+        # first) stranded the quote 'accepted' with no order when
+        # staleness rejected creation — unrecoverable, since
+        # TRANSITIONS['accepted'] is empty.
         res = self.work_orders.quote(
             q["package_id"], customer=q["customer"], goal=q["goal"],
             acceptance_criteria=q["acceptance_criteria"],
@@ -183,6 +194,8 @@ class QuoteRegistry:
             idempotency_key=f"wo-from-{quote_id}",
             version=q["package_version"], tenant=q["tenant"],
             venture_id=q["venture_id"], by=by)
+        self._transition(quote_id, "accepted", by=by,
+                         note="accepted")
         q["work_order_id"] = res["work_order"]["work_order_id"]
         q["history"][-1]["data"] = {"work_order_id": q["work_order_id"]}
         self._persist()

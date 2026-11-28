@@ -93,6 +93,38 @@ def test_accept_creates_pinned_work_order():
         quotes.decline(qid)
 
 
+def test_accept_stale_package_leaves_quote_retryable():
+    """work_orders.quote re-validates purchasability — if claims went
+    stale between issue and accept, the failure must leave the quote
+    'issued' (retryable), never stranded 'accepted' with no order."""
+    pkgs, wo, quotes = _world()
+    qid = _issue(quotes)["quote"]["quote_id"]
+    # claims invalidated between issuance and acceptance
+    real = pkgs.purchasable
+    pkgs.purchasable = lambda *a, **k: None
+    with pytest.raises(ValueError):
+        quotes.accept(qid)
+    q = quotes.get(qid)
+    assert q["status"] == "issued" and q["work_order_id"] is None
+    assert wo.list() == []
+    # claims refreshed -> the SAME quote converges (idempotent WO key)
+    pkgs.purchasable = real
+    q = quotes.accept(qid)
+    assert q["status"] == "accepted" and q["work_order_id"]
+    assert wo.get(q["work_order_id"])["package_version"] == 1
+
+
+def test_accept_terminal_quote_creates_no_work_order():
+    """A declined/expired quote must raise before any order is made —
+    the WO-first ordering must not leak an orphan 'quoted' order."""
+    pkgs, wo, quotes = _world()
+    qid = _issue(quotes)["quote"]["quote_id"]
+    quotes.decline(qid)
+    with pytest.raises(ValueError):
+        quotes.accept(qid)
+    assert wo.list() == []
+
+
 def test_decline_expire_supersede_are_terminal():
     pkgs, wo, quotes = _world()
     for i, (meth, st) in enumerate(
