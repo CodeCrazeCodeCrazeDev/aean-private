@@ -120,10 +120,21 @@ def stage_beliefs(ws, today: date | None) -> dict:
     a hint for the operator, not a gate."""
     if ws is None:
         return {"skipped": "no --jsonl workspace log given"}
-    table = summarize(metric_stream(ws.events), today=today)
+    # Real ledgers legitimately carry non-numeric payload fields —
+    # author refs, coded reply classes, 'unclear' codings, supersedes
+    # ids. The strict metric_stream default raises on all of them; an
+    # empty declared set skips payload while keeping every numeric obs.
+    # Skipped names stay visible so corrupted numerics can't hide.
+    payload = sorted({
+        name
+        for e in ws.events if e.get("kind") == "evidence"
+        for name, entry in (e.get("fields") or {}).items()
+        if not isinstance(entry.get("value"), (int, float))})
+    table = summarize(metric_stream(ws.events, set()), today=today)
     return {"fields": {name: asdict(s) for name, s in table.items()},
             "shifted": sorted(n for n, s in table.items() if s.shifted),
-            "stale": sorted(n for n, s in table.items() if s.stale)}
+            "stale": sorted(n for n, s in table.items() if s.stale),
+            "non_numeric_fields_skipped": payload}
 
 
 def stage_marketplace(mdir: str) -> dict:

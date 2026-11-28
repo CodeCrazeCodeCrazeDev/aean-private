@@ -181,6 +181,30 @@ class SleepStageTest(unittest.TestCase):
         self.assertEqual(out["shifted"], [])
         self.assertIn("reply_rate", out["stale"])
 
+    def test_stage_beliefs_skips_non_numeric_payload_fields(self):
+        # Coded reply ledgers legitimately mix numeric metrics with
+        # string payload (author refs, 'unclear' codings, supersedes);
+        # the strict metric_stream default would raise, the stage must
+        # skip and report the payload names instead of crashing.
+        ws = SimpleNamespace(events=[
+            {"kind": "evidence", "id": "e1",
+             "observed_at": "2026-01-05", "known_at": "2026-01-06",
+             "fields": {"reply_rate": {"value": 0.2, "basis": "observed",
+                                      "known_at": "2026-01-06",
+                                      "source_id": "src-a"},
+                        "text": {"value": "loved it", "basis": "observed",
+                                 "known_at": "2026-01-06",
+                                 "source_id": "src-a"},
+                        "problem_confirmed": {"value": "unclear",
+                                              "basis": "inferred",
+                                              "known_at": "2026-01-06",
+                                              "source_id": "src-a"}}},
+        ])
+        out = stage_beliefs(ws, date(2026, 4, 1))
+        self.assertEqual(out["fields"]["reply_rate"]["n"], 1)
+        self.assertEqual(out["non_numeric_fields_skipped"],
+                         ["problem_confirmed", "text"])
+
     def test_stage_beliefs_skips_without_workspace(self):
         self.assertIn("skipped", stage_beliefs(None, None))
 
