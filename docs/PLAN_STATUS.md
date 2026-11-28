@@ -1081,3 +1081,14 @@ Two read-only measurements fixing the honest current position:
 - Audited `ops/capability_map.py` (`d0e7233`): ro-handle closed in
   finally, injected op.db in intake, draft-only declarations
   accurate — clean.
+
+## decision_spine: contacts-handle leak closed on the error path (2026-11-28, `devin/megaplan-v2`)
+
+`build_context` opened `ContactBook(contacts_db)` inside the try but
+closed it inline after `book.list()` — an exception in the scoped
+bridge construction or the list call leaked the raw handle. The
+known class in miniature. `raw_book.close()` moved to `finally`.
+`ops/capability_map.file_intake` and `self_improve.SelfImproveLoop`
+re-audited clean: pending-cap inside `propose`, immutable locked
+eval contracts, held-out reuse prevented across scope, operator-only
+release review covering every frozen case, powered required_n.

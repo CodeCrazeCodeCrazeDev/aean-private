@@ -164,6 +164,7 @@ def build_context(ventures_dir: str, venture: str, *,
             ctx["warnings"].append(f"kernel context failed: {e}")
     contacts_db = os.path.join(private_dir, "contacts.sqlite")
     if os.path.exists(contacts_db):
+        raw_book = None
         try:
             from .contacts import ContactBook
             from .tenant_contacts import TenantContactBridge
@@ -175,9 +176,11 @@ def build_context(ventures_dir: str, venture: str, *,
             clist = book.list(venture)
             fctx["contacts"] = {"eligible": sum(
                 1 for c in clist if not c.get("suppressed"))}
-            raw_book.close()
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"contacts context failed: {e}")
+        finally:
+            if raw_book is not None:
+                raw_book.close()
     if op is not None:
         try:
             if vid is not None:
