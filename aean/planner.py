@@ -318,6 +318,8 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
                 break
             disc *= gamma
             o = model(env.obs_tokens().to(_dev(model)))
+            if not o["action_logits"].isfinite().all()                     or not o["action_params"].isfinite().all():
+                return float("nan")
             na = o["action_logits"].argmax(-1).item()
             _, r, done, info = env.step(na, o["action_params"][0, na].tolist())
             total += disc * r

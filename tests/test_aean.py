@@ -2032,3 +2032,28 @@ def test_plan_escalates_on_nonfinite_imagined_policy():
     pr = plan(NaNPolicy(), env, horizon=4,
               escalate_uncertainty=1e9, escalate_margin=-1e9)
     assert pr.escalate is True
+
+
+def test_mcts_env_substrate_escalates_on_nonfinite_policy():
+    """The env-substrate branch also consults the imagined policy;
+    non-finite action head -> NaN rollout score -> escalate."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    pr = mcts_plan(NaNPolicy(), env=env, substrate="env", iterations=12,
+                   horizon=4, escalate_uncertainty=1e9,
+                   escalate_margin=-1e9)
+    assert pr.escalate is True
