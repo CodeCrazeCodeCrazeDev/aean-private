@@ -100,3 +100,44 @@ measured, never assumed.
 3. Whether `ops/brain.py`'s retired `local` backend binds to v1
    when it ships, or the decision surface stays inside the world-
    model path only (recommended: decision path first, brain later).
+
+## Agent input on the open decisions (2026-11-28; recommendations only — the decision stays the operator's)
+
+1. **Protocol id**: stamp `aean-v1` only when a candidate *meets the
+   eval contract*, not at skeleton time. The frozen-protocol
+   convention elsewhere in the repo reserves a protocol id for a
+   declared, measured artifact; naming the untrained skeleton v1
+   would grant protocol status to random weights.
+   `aean-model-v1-skeleton` is already honest. Recommended: name at
+   promotion, not before.
+
+2. **Label source**: the measured answer may be "neither, for this
+   task." `typed-rhi-v1` `[MEASURED]`: rules heldout 1.0, learned
+   typed head 0.667, linear scorer 0.667 — the scripted validator is
+   already perfect on this caseset. Distillation to imitate rules
+   adds inference cost, not capability; dev-split supervision on ~8
+   cases is an overfit/leakage risk against a 6-case heldout. The
+   falsification did its job — the learned decision surface is not
+   justified on procurement. If v1 training proceeds anyway (for the
+   K3/EFM action-ranking seat where learned computation IS
+   measured-justified), scripted-provider labels are the clean
+   source: ground truth by construction, free, and cannot leak.
+   Recommended: do not train the procurement decision head; the
+   open training question belongs to the ranking substrate, not
+   this surface.
+
+3. **Brain binding**: keep the decision surface inside the
+   world-model path (the doc's own recommendation stands). The
+   `local` backend retired on a *measured* capability failure;
+   binding a new unvalidated surface to `ops/brain.py` re-couples an
+   unproven component to the operational seam. Revisit only after
+   the eval contract is met on frozen graders.
+
+Related machinery landed since the spec: non-finite input handling
+is now constructive at every consumer of model outputs —
+`typed_decision` (abstain + `nonfinite_channel_state` basis),
+`sandbox_decide` gates (fail closed), `worldsim`/planner
+(`UnmeasurableFutures` → auditable defer/escalate), `error_engine`
+(flagged record, no EMA poison), `aecs.choose` (non-finite score =
+unsafe), `generate` (stop at bound). The v1 surface inherits all of
+it by construction.
