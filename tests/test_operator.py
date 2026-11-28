@@ -3466,6 +3466,23 @@ def test_agentos_monitor_tick_surfaces_conditions(op):
                aos.get_trace('run-1'))
 
 
+def test_agentos_monitor_tick_venture_scoped(op):
+    """A venture-bound monitor reports only its venture's stalls; the
+    unbound (vid=None) supervisor still sees everything."""
+    from ops.agentos import AgentOS
+    import time as _t
+    other = op.create_venture("foreign")
+    tid_b = op.spawn_task(other, 'y')
+    op.claim_task(tid_b, 'w')
+    op.db.execute("UPDATE tasks SET updated_at=? WHERE id=?",
+                  (_t.time() - 90000, tid_b))
+    op.db.commit()
+    rep_a = AgentOS(op, op.vid).monitor_tick('r')
+    assert 'stalled_tasks' not in {a['kind'] for a in rep_a['alerts']}
+    rep_g = AgentOS(op, None).monitor_tick('r')
+    assert 'stalled_tasks' in {a['kind'] for a in rep_g['alerts']}
+
+
 def test_agentos_heavy_duty_step(op):
     """Heavy-duty mode: checkpoint before, receipt during, monitor
     after — a step leaves a resumable, audited trace at any point."""

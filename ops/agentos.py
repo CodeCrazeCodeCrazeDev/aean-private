@@ -50,18 +50,25 @@ class AgentOS:
 
     # ---------- checkpoints ----------
 
+    def _vscope(self) -> tuple[str, tuple]:
+        """venture-bound runs scope to their venture; an unbound run
+        (vid=None) is the global supervisor and sees everything."""
+        return ((" AND venture_id IS ?", (self.vid,))
+                if self.vid is not None else ("", ()))
+
     def _snapshot(self, run_id: str) -> dict:
         """The resumable state of a run: tasks, open reports, spend."""
+        scope, args = self._vscope()
         tasks = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,status,budget_cap,cost_incurred,"
-            "budget_reserved FROM tasks WHERE venture_id IS ?",
-            (self.vid,)).fetchall()]
+            "budget_reserved FROM tasks WHERE 1=1" + scope,
+            args).fetchall()]
         reports = [dict(r) for r in self.op.db.execute(
             "SELECT id,status,provenance FROM reports "
-            "WHERE venture_id IS ?", (self.vid,)).fetchall()]
+            "WHERE 1=1" + scope, args).fetchall()]
         spend = self.op.db.execute(
             "SELECT COALESCE(SUM(actual_cost),0) s FROM tool_receipts "
-            "WHERE venture_id IS ?", (self.vid,)).fetchone()["s"]
+            "WHERE 1=1" + scope, args).fetchone()["s"]
         return {"run_id": run_id, "venture_id": self.vid,
                 "tasks": tasks, "reports": reports,
                 "total_spend": spend, "ts": time.time()}
@@ -133,11 +140,13 @@ class AgentOS:
         what to do — this reports, it does not act."""
         report = {"run_id": run_id, "ts": time.time(), "alerts": []}
 
+        vscope, vargs = self._vscope()
+
         # 1. stalled kernel tasks (claimed, never completed)
         stale = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,assignee FROM tasks WHERE status='claimed'"
-            " AND updated_at<?",
-            (time.time() - max_claim_age,)).fetchall()]
+            " AND updated_at<?" + vscope,
+            (time.time() - max_claim_age,) + vargs).fetchall()]
         if stale:
             report["alerts"].append(
                 {"kind": "stalled_tasks", "tasks": stale})
@@ -146,8 +155,8 @@ class AgentOS:
         over = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,budget_cap,cost_incurred FROM tasks "
             "WHERE budget_cap IS NOT NULL AND cost_incurred>=budget_cap"
-            " AND status NOT IN ('done','failed','resolved')"
-            " AND venture_id IS ?", (self.vid,)).fetchall()]
+            " AND status NOT IN ('done','failed','resolved')" + vscope,
+            vargs).fetchall()]
         if over:
             report["alerts"].append(
                 {"kind": "budget_saturated", "tasks": over})
@@ -155,8 +164,8 @@ class AgentOS:
         # 3. unverified report backlog aging
         backlog = self.op.db.execute(
             "SELECT COUNT(*) c FROM reports WHERE status='open' AND "
-            "created_at<?",
-            (time.time() - 2 * max_claim_age,)).fetchone()["c"]
+            "created_at<?" + vscope,
+            (time.time() - 2 * max_claim_age,) + vargs).fetchone()["c"]
         if backlog:
             report["alerts"].append(
                 {"kind": "verify_backlog", "count": backlog})
