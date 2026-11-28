@@ -199,7 +199,10 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     try:
         existing=session_summary(op,session_id)['fields']
         if old and old['status']=='confirmed':
-            return dict(session_id=session_id,confirmed=True,summary=session_summary(op,session_id))
+            result=dict(session_id=session_id,confirmed=True,
+                        summary=session_summary(op,session_id))
+            if own: op.db.close()
+            return result
         for key,q in QUESTIONS:
             if key not in existing: collect(key,q)
         if review:
