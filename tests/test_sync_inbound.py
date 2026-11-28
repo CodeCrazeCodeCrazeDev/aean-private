@@ -49,6 +49,24 @@ def test_channel_errors_report_not_crash(tmp_path, monkeypatch, capsys):
     assert out["csv"]["error"].startswith("ValueError")
 
 
+def test_malformed_imap_env_reports_not_crashes(tmp_path, monkeypatch,
+                                              capsys):
+    """A non-numeric AEAN_IMAP_PORT made imap_config_from_env raise
+    ValueError outside any try — killing the whole run before the other
+    channels reported. It must now surface as a channel error."""
+    (tmp_path / "ventures").mkdir()
+    _no_network(monkeypatch)
+    monkeypatch.setenv("AEAN_IMAP_HOST", "mail.x.com")
+    monkeypatch.setenv("AEAN_IMAP_PORT", "not-a-port")
+    monkeypatch.setattr(si, "poll_dropdir", lambda ctx: [])
+    rc = si.main(_args(tmp_path))
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["drop"] == []
+    assert out["imap"]["error"].startswith("config: ValueError")
+    assert out["netlify"]["skipped"]
+
+
 def test_happy_path_channels_report(tmp_path, monkeypatch, capsys):
     (tmp_path / "ventures").mkdir()
     _no_network(monkeypatch)

@@ -721,3 +721,7 @@ Same audit pass as the waitlist fixes (`6e58452`): a human-classified reply's �
 |---|---|---|
 | `ops/inbound.process` | **fixed `[MEASURED]`** | Excerpt now passes through `Redactor(book).scrub` — the same contact-aware + pattern scrub applied before model calls — before entering the claim or the returned outcome. The sender's own address resolves to `<alias>`, known names to `[NAME-n]`, unknown emails/phones/URL-queries to `[EMAIL-n]`/`[PHONE-n]`/`[URLQ-n]`; verbatim text still stored under `data/private/` untouched |
 | Test | **12/12 file green `[MEASURED]`** | `test_reply_excerpt_scrubs_pii_before_ledger` pins: claim carries `<contact-001>` + `[EMAIL-n]`/`[PHONE-n]` tokens, no raw address/phone; private `.txt` store keeps the verbatim body |
+
+## sync-inbound: malformed IMAP env no longer kills the run (2026-11-28, branch `devin/megaplan-v2`)
+
+Adjacent to the channel-error hardening (`75ac899`): `imap_config_from_env()` was called *outside* any try — a non-numeric `AEAN_IMAP_PORT` raised `ValueError` before any channel reported, crashing the whole weekly run. Now the config load itself is wrapped: a malformed env reports `{"error": "config: ValueError: ..."}` on the imap channel while drop/csv/netlify still poll. `test_malformed_imap_env_reports_not_crashes` pins it; 3/3 file tests green `[MEASURED]`.

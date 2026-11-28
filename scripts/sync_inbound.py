@@ -84,9 +84,16 @@ def main(argv=None) -> int:
             out["drop"] = {"error": f"{type(e).__name__}: {e}"}
 
         from ops.providers.mailbox_imap import imap_config_from_env
-        cfg = imap_config_from_env()
+        try:
+            cfg = imap_config_from_env()
+        except Exception as e:
+            # a malformed AEAN_IMAP_* (e.g. non-numeric port) must not
+            # kill the whole run before the other channels report
+            cfg = None
+            out["imap"] = {"error": f"config: {type(e).__name__}: {e}"}
         if cfg is None:
-            out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
+            if out["imap"] is None:
+                out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
         else:
             try:
                 out["imap"] = poll_imap({**ctx, "imap": cfg})
