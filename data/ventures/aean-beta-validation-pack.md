@@ -142,6 +142,19 @@ the same correction path when the mailbox poller has already ingested
 the uncoded reply. Formal metric closure remains a separate
 approval-gated step through `scripts/venture_metric_close.py`.
 
+After any ingest or correction, read the sprint measurement snapshot:
+
+```powershell
+PYTHONPATH=. python scripts/validation_sprint.py --venture aean-beta
+```
+
+It is read-only. It counts distinct contacted aliases, coded replies,
+completed interviews, problem-confirming interviews, pilot opt-ins and
+strong commitments; reports unclear/uncoded inputs; and evaluates the
+20-contact/14-day stop-or-continue screens without deciding for you.
+Commitment amounts are reported demand signals only — they are not
+payment receipts and record no revenue.
+
 ## 4. The only table that matters right now
 
 Fill rows as events happen. Use aliases (`c01`, `c02`, ...), never raw

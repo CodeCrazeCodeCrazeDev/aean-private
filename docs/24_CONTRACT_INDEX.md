@@ -127,6 +127,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | autonomy-policy-v1 | `ops/autonomy.py` | per-action-class operator-granted autonomy envelopes with hard budget caps; self-promotion structurally false and executor wiring remains a separate operator decision |
 | venture-viability-v1 | `ops/venture_viability.py` | read-only venture viability ladder from recorded receipts/outcomes; paid validation and self-funding never inferred |
 | decision-corpus-v1 | `ops/decision_corpus.py` | read-only time-safe count of real dated decisions with outcomes; synthetic/simulated rows excluded |
+| validation-sprint-v1 | `ops/validation_sprint.py` + `scripts/validation_sprint.py` | read-only aean-beta sprint measurement over sent receipts + operator-coded replies; commitment/payment/authority claims structurally false (`test_validation_sprint.py`) |
 
 ## Research-intelligence face
 

@@ -1,0 +1,179 @@
+"""validation-sprint-v1: the operator's validation decision inputs are
+counted conservatively from real send receipts + coded reply evidence."""
+
+import json
+
+from ops.validation_sprint import format_text, load_report, report
+
+
+def _entry(value, basis="observed", source_id="src"):
+    return {"value": value, "basis": basis, "known_at": "2026-11-01",
+            "source_id": source_id}
+
+
+def _evidence(eid, fields, observed_at="2026-11-01", source_id=None):
+    return {"kind": "evidence", "id": eid,
+            "source_id": source_id or eid,
+            "observed_at": observed_at,
+            "known_at": observed_at,
+            "basis": "reported_by_source",
+            "fields": {k: _entry(v, source_id=source_id or eid)
+                       if not isinstance(v, dict) else v
+                       for k, v in fields.items()}}
+
+
+def _send(alias, eid=None, status="sent", day="2026-11-01"):
+    return _evidence(eid or f"send-{alias}", {
+        "send_completed": status, "to_alias": alias}, observed_at=day,
+        source_id=f"kernel-receipt:{alias}")
+
+
+def _reply(alias, eid=None, day="2026-11-02", **kw):
+    fields = {"reply_class": "human", "to_alias": alias,
+              "problem_confirmed": kw.pop("problem", "unclear"),
+              "pilot_optin": kw.pop("pilot", "unclear"),
+              "interview_completed": kw.pop("interview", "unclear"),
+              "commitment_type": kw.pop("commitment", "unclear")}
+    fields.update(kw)
+    return _evidence(eid or f"reply-{alias}", fields, observed_at=day)
+
+
+def test_empty_history_is_not_started_and_read_only():
+    doc = report([], today="2026-11-15")
+    assert doc["counts"]["contacted_aliases"] == 0
+    assert doc["decision_rule"]["recommendation"] == "not_started"
+    assert doc["mutates"] is False and doc["authorizes"] is False
+    assert doc["payment_recorded"] is False
+
+
+def test_dry_run_and_unknown_sends_never_count_as_contacted():
+    doc = report([
+        _send("c01", status="dry_run"),
+        _send("c02", status="unknown"),
+    ], today="2026-11-02")
+    assert doc["counts"]["contacted_aliases"] == 0
+    assert doc["counts"]["send_events"] == {
+        "sent": 0, "dry_run": 1, "unknown": 1}
+    assert doc["decision_rule"]["recommendation"] == "not_started"
+
+
+def test_pre_horizon_counts_coded_reply_and_stays_collecting():
+    doc = report([
+        _send("c01"),
+        _reply("c01", problem=True, interview=True,
+               pilot=False, commitment="verbal_interest",
+               workaround="manual spreadsheets", cost_time="two weekends"),
+    ], today="2026-11-10")
+    c = doc["counts"]
+    assert c["contacted_aliases"] == 1
+    assert c["replied_aliases"] == 1
+    assert c["interviews_completed"] == 1
+    assert c["problem_confirming_interviews"] == 1
+    assert c["problem_interviews_with_cost_or_workaround"] == 1
+    assert c["verbal_interest_only"] == 1
+    assert doc["horizon"]["due"] is False
+    assert doc["decision_rule"]["recommendation"] == "collecting_evidence"
+    assert "collecting_evidence" in format_text(doc)
+
+
+def test_day_horizon_triggers_weak_access_first_without_inventing_demand():
+    doc = report([_send("c01", day="2026-11-01")], today="2026-11-20")
+    rule = doc["decision_rule"]
+    assert doc["horizon"]["due"] is True
+    assert doc["horizon"]["days_since_first_sent"] == 19
+    assert rule["triggered_stop_screens"] == [
+        "weak_access_or_weak_pain", "wrong_problem", "no_demand"]
+    assert rule["recommendation"] == "stop_or_change_segment"
+
+
+def test_continue_signal_requires_three_problem_interviews_and_commitment():
+    events = []
+    for i in (1, 2, 3):
+        alias = f"c{i:02d}"
+        events.append(_send(alias, day="2026-11-01"))
+        events.append(_reply(
+            alias, day="2026-11-03", problem=True, interview=True,
+            pilot=i == 1,
+            commitment="payment_commitment" if i == 1 else "none",
+            commitment_amount=29.0 if i == 1 else None,
+            commitment_currency="USD" if i == 1 else None))
+    doc = report(events, today="2026-11-20")
+    c = doc["counts"]
+    assert c["problem_confirming_interviews"] == 3
+    assert c["strong_commitments_after_problem_confirm"] == 1
+    assert doc["reported_commitment_totals"] == {"USD": 29.0}
+    assert doc["decision_rule"]["continue_signal_met"] is True
+    assert doc["decision_rule"]["recommendation"] == (
+        "continue_signal_only_not_product_market_fit")
+    assert doc["payment_recorded"] is False
+    assert doc["financial_receipt"] is False
+
+
+def test_superseded_reply_is_replaced_by_correction_not_double_counted():
+    old = _reply("c01", eid="old-reply", problem=False,
+                 interview=True, commitment="none")
+    correction = _reply("c01", eid="new-reply", problem=True,
+                        interview=True, commitment="none",
+                        supersedes={"value": "old-reply", "basis": "observed",
+                                    "known_at": "2026-11-04",
+                                    "source_id": "correction"})
+    doc = report([_send("c01"), old, correction], today="2026-11-04")
+    assert doc["counts"]["replied_aliases"] == 1
+    assert doc["counts"]["problem_confirming_interviews"] == 1
+    assert doc["input_quality"]["superseded_evidence_ids"] == 1
+    assert doc["input_quality"]["ambiguous_reply_aliases"] == []
+
+
+def test_multiple_active_replies_use_latest_coded_and_report_ambiguity():
+    first = _reply("c01", eid="r1", day="2026-11-02", problem=False,
+                   interview=True)
+    second = _reply("c01", eid="r2", day="2026-11-03", problem=True,
+                    interview=True)
+    doc = report([_send("c01"), first, second], today="2026-11-04")
+    row = doc["contacts"][0]
+    assert row["reply_evidence_id"] == "r2"
+    assert doc["counts"]["problem_confirming_interviews"] == 1
+    assert doc["input_quality"]["ambiguous_reply_aliases"] == ["c01"]
+
+
+def test_uncoded_and_unclear_replies_are_visible_not_silent_zeroes():
+    uncoded = _evidence("raw-reply", {
+        "reply_class": "human", "to_alias": "c01"})
+    doc = report([_send("c01"), uncoded], today="2026-11-04")
+    c = doc["counts"]
+    assert c["replied_aliases"] == 1
+    assert c["uncoded_replies"] == 1
+    assert c["interviews_completed"] == 0
+    assert doc["input_quality"]["unclear_counts"]["commitment_type"] == 1
+    assert "uncoded" in format_text(doc)
+
+
+def test_reply_without_send_is_excluded_from_funnel_and_flagged():
+    doc = report([
+        _send("c01"),
+        _reply("c01", problem=True, interview=True),
+        _reply("c99", problem=True, interview=True),
+    ], today="2026-11-04")
+    assert doc["counts"]["contacted_aliases"] == 1
+    assert doc["counts"]["problem_confirming_interviews"] == 1
+    assert doc["input_quality"]["reply_without_send_aliases"] == ["c99"]
+
+
+def test_aliasless_send_and_reply_rows_are_reported_not_silently_dropped():
+    send = _evidence("send-no-alias", {"send_completed": "sent"})
+    reply = _evidence("reply-no-alias", {"reply_class": "human"})
+    doc = report([send, reply], today="2026-11-04")
+    iq = doc["input_quality"]
+    assert iq["ignored_send_evidence_ids"] == ["send-no-alias"]
+    assert iq["ignored_reply_evidence_ids"] == ["reply-no-alias"]
+    assert doc["counts"]["contacted_aliases"] == 0
+
+
+def test_load_report_surfaces_broken_chain_without_crashing(tmp_path):
+    path = tmp_path / "v.jsonl"
+    rows = [{"kind": "venture", "id": "g", "venture_id": "v"}, _send("c01")]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows),
+                    encoding="utf-8")
+    doc = load_report(str(tmp_path), "v", today="2026-11-04")
+    assert doc["ledger"]["chain_ok"] is False
+    assert doc["counts"]["contacted_aliases"] == 1
