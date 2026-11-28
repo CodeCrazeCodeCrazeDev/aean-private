@@ -204,3 +204,19 @@ def test_main_smoke(tmp_path, capsys):
     assert rep["protocol"] == "outcome-loop-v1"
     assert rep["recommendation"] == "no_action"
     assert rep["review"]["proposals"][0]["band"] == "confirmed"
+
+
+def test_db_path_closes_kernel_handles(tmp_path):
+    path = str(tmp_path / "w.jsonl")
+    _ws(str(tmp_path))
+    kernel = tmp_path / "kernel.sqlite"
+
+    class A:
+        jsonl = path; db = str(kernel); confirm_tol = 0.10
+        miss_tol = 0.25; apply = False; out = None
+
+    rep = loop_run(A())
+    assert "import" in rep["reconcile"]
+    assert "check" in rep["reconcile"]
+    # On Windows an open SQLite handle makes this unlink fail.
+    kernel.unlink()

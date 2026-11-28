@@ -47,19 +47,22 @@ def linked_kernel_reports(db_path: str, jsonl_path: str,
     Read-only: locators are `path#hash` prefixes on artifacts."""
     from ops import Operator
     op = Operator(db_path)
-    loc = os.path.abspath(jsonl_path) + "#%"
-    out = []
-    for pid in proposal_ids:
-        rows = op.db.execute(
-            "SELECT DISTINCT r.id, r.claim, r.provenance, r.status "
-            "FROM reports r JOIN artifacts a ON a.id IN "
-            "(SELECT value FROM json_each(r.evidence)) "
-            "WHERE a.locator LIKE ? AND a.excerpt LIKE ?",
-            (loc, f"%{pid}%")).fetchall()
-        out += [{"report_id": r["id"], "proposal_id": pid,
-                 "claim": r["claim"], "provenance": r["provenance"],
-                 "status": r["status"]} for r in rows]
-    return out
+    try:
+        loc = os.path.abspath(jsonl_path) + "#%"
+        out = []
+        for pid in proposal_ids:
+            rows = op.db.execute(
+                "SELECT DISTINCT r.id, r.claim, r.provenance, r.status "
+                "FROM reports r JOIN artifacts a ON a.id IN "
+                "(SELECT value FROM json_each(r.evidence)) "
+                "WHERE a.locator LIKE ? AND a.excerpt LIKE ?",
+                (loc, f"%{pid}%")).fetchall()
+            out += [{"report_id": r["id"], "proposal_id": pid,
+                     "claim": r["claim"], "provenance": r["provenance"],
+                     "status": r["status"]} for r in rows]
+        return out
+    finally:
+        op.db.close()
 
 
 def run(args) -> dict:
@@ -88,9 +91,12 @@ def run(args) -> dict:
         from ops.jsonl_bridge import import_venture_workspace, reconcile
         from ops import Operator
         op = Operator(args.db)
-        out["reconcile"] = {
-            "import": import_venture_workspace(op, args.jsonl),
-            "check": reconcile(op, args.jsonl)}
+        try:
+            out["reconcile"] = {
+                "import": import_venture_workspace(op, args.jsonl),
+                "check": reconcile(op, args.jsonl)}
+        finally:
+            op.db.close()
         out["revalidate_reports"] = linked_kernel_reports(
             args.db, args.jsonl, falsified)
     n_recs = len(review["reopen_recommendations"])
