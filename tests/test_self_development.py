@@ -282,3 +282,35 @@ def test_improvement_uninitialized_item(tmp_path):
                 if i["id"] == "improvement-uninitialized")
     assert item["priority"] == "p2"
     assert item["authority"] is False
+
+
+def test_improvement_debt_breakdown_distinguishes_evidence_bootstrap(tmp_path):
+    """The p0 debt signal must say what kind of verdict is blocking the
+    loop: a real-basis-evidence bootstrap placeholder is different from
+    a contracted model/system experiment awaiting measurement."""
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    si = SelfImproveLoop(op)
+    gid = si.record_capability("pricing_and_economics", 0.0, 0.75)
+    si.propose(
+        gid,
+        "Produce the first real-basis record for pricing_and_economics: "
+        "run CommercialCycle on one scoped, operator-approved task",
+        falsifiers="a real-basis ledger row attributable to "
+                   "pricing_and_economics is recorded")
+    op.db.close()
+
+    out = scan(vdir, kernel_db=kdb)
+    review = out["improvement"]["pending_review"]
+    assert review["total"] == 1
+    assert review["evidence_bootstrap"] == 1
+    assert review["missing_eval_contract"] == 1
+    assert review["with_delta_report"] == 0
+    assert review["with_canary_result"] == 0
+    assert review["capabilities"] == ["pricing_and_economics"]
+    item = next(i for i in out["agenda"]
+                if i["id"] == "improvement-debt")
+    assert "evidence-bootstrap" in item["summary"]
+    assert "real customer/operator workflow" in item["what_would_change_it"]

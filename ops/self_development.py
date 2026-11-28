@@ -94,11 +94,56 @@ def _improvement_state(con: sqlite3.Connection | None) -> dict:
             "GROUP BY status"):
         by_status[r[0]] = r[1]
     pending = sum(by_status.get(s, 0) for s in _PENDING)
+    pending_rows = []
+    if pending:
+        contracted = ({"eval_contracts"} <= tables
+                      and {r[0] for r in con.execute(
+                          "SELECT DISTINCT candidate_id FROM eval_contracts")}
+                      or set())
+        delta = ({"delta_reports"} <= tables
+                 and {r[0] for r in con.execute(
+                     "SELECT DISTINCT candidate_id FROM delta_reports")}
+                 or set())
+        canary = ({"canary_results"} <= tables
+                  and {r[0] for r in con.execute(
+                      "SELECT DISTINCT candidate_id FROM canary_results")}
+                  or set())
+        marks = ",".join("?" for _ in _PENDING)
+        for r in con.execute(
+                "SELECT c.id, c.status, c.hypothesis, c.falsifiers, "
+                "g.capability FROM improvement_candidates c LEFT JOIN "
+                "capability_gaps g ON g.id=c.gap_id WHERE c.status IN "
+                f"({marks}) ORDER BY c.id", _PENDING):
+            text = ((r[2] or "") + "\n" + (r[3] or "")).lower()
+            bootstrap = ("produce the first real-basis record" in text
+                         or "real-basis ledger row" in text)
+            pending_rows.append({
+                "id": r[0], "status": r[1], "capability": r[4],
+                "evidence_bootstrap": bootstrap,
+                "missing_eval_contract": r[0] not in contracted,
+                "with_delta_report": r[0] in delta,
+                "with_canary_result": r[0] in canary})
+    review = {
+        "total": len(pending_rows),
+        "evidence_bootstrap": sum(
+            1 for r in pending_rows if r["evidence_bootstrap"]),
+        "missing_eval_contract": sum(
+            1 for r in pending_rows if r["missing_eval_contract"]),
+        "with_delta_report": sum(
+            1 for r in pending_rows if r["with_delta_report"]),
+        "with_canary_result": sum(
+            1 for r in pending_rows if r["with_canary_result"]),
+        "capabilities": sorted({r["capability"] for r in pending_rows
+                                if r["capability"]}),
+        "candidate_ids": [r["id"] for r in pending_rows],
+        "rows": pending_rows,
+    }
     return {"available": True,
             "open_capability_gaps": open_gaps,
             "pending_candidates": pending,
             "pending_cap": _pending_cap(),
-            "candidates_by_status": by_status}
+            "candidates_by_status": by_status,
+            "pending_review": review}
 
 
 def _pending_cap() -> int:
@@ -257,6 +302,31 @@ def _kernel_venture_ids(con) -> dict:
         return {}
 
 
+def _debt_breakdown(review: dict) -> str:
+    if not review.get("total"):
+        return ""
+    parts = []
+    if review.get("evidence_bootstrap"):
+        parts.append(f"{review['evidence_bootstrap']} evidence-bootstrap")
+    if review.get("missing_eval_contract"):
+        parts.append(f"{review['missing_eval_contract']} missing eval contract")
+    if review.get("with_delta_report"):
+        parts.append(f"{review['with_delta_report']} with delta report")
+    if review.get("with_canary_result"):
+        parts.append(f"{review['with_canary_result']} with canary result")
+    return " (" + ", ".join(parts) + ")" if parts else ""
+
+
+def _debt_next_step(review: dict) -> str:
+    base = ("operator verdicts on pending candidates "
+            "(decide/reject/rollback) — never self-resolved")
+    if review.get("evidence_bootstrap"):
+        base += ("; evidence-bootstrap rows need a real customer/operator "
+                 "workflow or operator rejection/reclassification — simulation "
+                 "cannot close them")
+    return base
+
+
 def _agenda(ventures: list[dict], corpus: dict,
             improvement: dict, capabilities: dict,
             marketplace: dict | None = None) -> list[dict]:
@@ -268,13 +338,16 @@ def _agenda(ventures: list[dict], corpus: dict,
     if improvement.get("available"):
         pending = improvement["pending_candidates"]
         cap = improvement["pending_cap"]
+        review = improvement.get("pending_review") or {}
+        breakdown = _debt_breakdown(review)
+        next_step = _debt_next_step(review)
         if pending >= cap:
             items.append({
                 "id": "improvement-debt",
                 "kind": "improvement_debt",
                 "priority": "p0",
                 "summary": (f"{pending} self-improvement candidates "
-                            f"awaiting verdict (cap {cap}) — new "
+                            f"awaiting verdict (cap {cap}){breakdown} — new "
                             "proposals are blocked until the operator "
                             "decides, rejects or rolls back"),
                 "evidence": {"pending_candidates": pending,
@@ -282,10 +355,15 @@ def _agenda(ventures: list[dict], corpus: dict,
                              "open_capability_gaps":
                                  improvement["open_capability_gaps"],
                              "candidates_by_status":
-                                 improvement["candidates_by_status"]},
-                "what_would_change_it":
-                    "operator verdicts on pending candidates "
-                    "(decide/reject/rollback) — never self-resolved",
+                                 improvement["candidates_by_status"],
+                             "pending_review": {
+                                 k: review.get(k) for k in
+                                 ("evidence_bootstrap",
+                                  "missing_eval_contract",
+                                  "with_delta_report",
+                                  "with_canary_result",
+                                  "capabilities", "candidate_ids")}},
+                "what_would_change_it": next_step,
                 "authority": False})
         elif pending > 0:
             items.append({
@@ -293,14 +371,20 @@ def _agenda(ventures: list[dict], corpus: dict,
                 "kind": "improvement_debt",
                 "priority": "p1",
                 "summary": (f"{pending} self-improvement candidates "
-                            "open — decide before the cap stalls "
-                            "the pipeline"),
+                            f"open{breakdown} — decide before the cap "
+                            "stalls the pipeline"),
                 "evidence": {"pending_candidates": pending,
                              "pending_cap": cap,
                              "open_capability_gaps":
-                                 improvement["open_capability_gaps"]},
-                "what_would_change_it":
-                    "operator verdicts on pending candidates",
+                                 improvement["open_capability_gaps"],
+                             "pending_review": {
+                                 k: review.get(k) for k in
+                                 ("evidence_bootstrap",
+                                  "missing_eval_contract",
+                                  "with_delta_report",
+                                  "with_canary_result",
+                                  "capabilities", "candidate_ids")}},
+                "what_would_change_it": next_step,
                 "authority": False})
     elif improvement.get("reason") == "self_improve schema absent":
         items.append({
