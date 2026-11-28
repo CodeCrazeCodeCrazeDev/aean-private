@@ -6,6 +6,7 @@ data/ventures/*
 !data/ventures/*-metrics.json
 !data/founder_bench_v1.json
 !data/founder_bench_v1_qwen_colab.json
+!data/founder_bench_v2.json
 !data/llm_prices.yaml
 __pycache__/
 *.pyc
