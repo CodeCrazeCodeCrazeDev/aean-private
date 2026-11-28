@@ -1041,3 +1041,17 @@ Draft-layer consistency for the same class: greedy `argmax` over NaN logits sile
 ## with_action: out-of-range action_idx rejected at the token boundary (2026-11-28, branch `devin/megaplan-v2`)
 
 Same corruption class at the token-encoding layer: `ACTION_TOKEN_BASE + action_idx` was unchecked — an index >=16 lands in the PARAM_TOKEN_BASE range (the model reads it as a parameter token) and a negative index lands in the state-field band. Silent aliasing = fabricated conditioning. Now `0 <= action_idx < 16` (reserved band) enforced, non-int rejected. Current callers (argmax over the 11-way head, action_grid) can't reach it, but the boundary is cheap insurance for future catalog sources.
+
+## Post-sweep reproduction: forecast baselines unchanged (2026-11-28, `devin/megaplan-v2`)
+
+Re-ran `scripts/forecast_baselines.py` after the nonfinite-hardening
+sweep (worldsim/planner/sandbox/error_engine touched). Means land
+inside the direction file's recorded bands [MEASURED]: neural WM
+mean bin miss 0.297–0.492 vs persistence 0.084–0.166, ridge
+0.112–0.204; neural's only field win remains emergent `churn`
+(citizens condition); the deterministic `month` counter still missed
+>90% by neural. PUCT's ToM advantage still cannot be credited to
+state prediction; the sweep introduced no behavioral drift —
+degradation paths only fire on non-finite input, finite behavior is
+identical. `scripts/device_audit.py`: 91 pre-existing static hits in
+scripts/, zero in every aean/ file touched by the sweep.
