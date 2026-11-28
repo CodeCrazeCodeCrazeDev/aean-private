@@ -314,3 +314,43 @@ def test_improvement_debt_breakdown_distinguishes_evidence_bootstrap(tmp_path):
                 if i["id"] == "improvement-debt")
     assert "evidence-bootstrap" in item["summary"]
     assert "real customer/operator workflow" in item["what_would_change_it"]
+
+
+def test_pending_candidates_carry_upstream_dependency(tmp_path):
+    """Each evidence-bootstrap placeholder must say what business
+    milestone its first real-basis record depends on, and whether live
+    evidence says that milestone is met — 'verdict the candidates' is
+    a different decision when half of them cannot produce evidence
+    before the first customer exists either way."""
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    si = SelfImproveLoop(op)
+    gid = si.record_capability("sales", 0.0, 0.75)
+    si.propose(
+        gid,
+        "Produce the first real-basis record for sales: run "
+        "CommercialCycle on one scoped, operator-approved task",
+        falsifiers="a real-basis ledger row attributable to sales "
+                   "is recorded")
+    gid2 = si.record_capability("cash_and_cost_control", 0.0, 0.75)
+    si.propose(
+        gid2,
+        "Produce the first real-basis record for cash_and_cost_control",
+        falsifiers="a real-basis ledger row attributable to "
+                   "cash_and_cost_control is recorded")
+    op.db.close()
+
+    out = scan(vdir, kernel_db=kdb)
+    rows = out["improvement"]["pending_review"]["rows"]
+    sales = next(r for r in rows if r["capability"] == "sales")
+    assert "upstream_dependency" in sales
+    assert sales["upstream_dependency"]
+    assert sales["upstream_met"] is False  # no customers in fixture
+    cash = next(r for r in rows
+                if r["capability"] == "cash_and_cost_control")
+    assert cash["upstream_dependency"]
+    summary = out["improvement"]["pending_review"]
+    assert "upstream_unmet" in summary
+    assert summary["upstream_unmet"] >= 1

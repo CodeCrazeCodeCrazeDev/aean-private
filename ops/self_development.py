@@ -70,7 +70,8 @@ def _excluded(name: str) -> bool:
                for ex in decision_corpus.EXCLUDE_VENTURES)
 
 
-def _improvement_state(con: sqlite3.Connection | None) -> dict:
+def _improvement_state(con: sqlite3.Connection | None,
+                       milestones=None) -> dict:
     """SelfImproveLoop tables if present in this kernel. Absent
     schema is reported, never assumed empty."""
     if con is None:
@@ -117,12 +118,25 @@ def _improvement_state(con: sqlite3.Connection | None) -> dict:
             text = ((r[2] or "") + "\n" + (r[3] or "")).lower()
             bootstrap = ("produce the first real-basis record" in text
                          or "real-basis ledger row" in text)
-            pending_rows.append({
+            dep = _UPSTREAM_DEPENDENCIES.get(r[4] or "")
+            row = {
                 "id": r[0], "status": r[1], "capability": r[4],
                 "evidence_bootstrap": bootstrap,
                 "missing_eval_contract": r[0] not in contracted,
                 "with_delta_report": r[0] in delta,
-                "with_canary_result": r[0] in canary})
+                "with_canary_result": r[0] in canary}
+            if dep is not None:
+                row["upstream_dependency"] = dep[0]
+                if milestones is not None:
+                    key = dep[1]
+                    val = milestones.get(key)
+                    row["upstream_met"] = (bool(val) if val is not None
+                                           else None)
+                    row["upstream_measurement"] = {
+                        "milestone": key, "measured": val}
+                else:
+                    row["upstream_met"] = None
+            pending_rows.append(row)
     review = {
         "total": len(pending_rows),
         "evidence_bootstrap": sum(
@@ -136,6 +150,11 @@ def _improvement_state(con: sqlite3.Connection | None) -> dict:
         "capabilities": sorted({r["capability"] for r in pending_rows
                                 if r["capability"]}),
         "candidate_ids": [r["id"] for r in pending_rows],
+        "upstream_unmet": sum(
+            1 for r in pending_rows if r.get("upstream_met") is False),
+        "upstream_met_count": sum(
+            1 for r in pending_rows if r.get("upstream_met") is True),
+        "milestones": milestones,
         "rows": pending_rows,
     }
     return {"available": True,
@@ -324,6 +343,23 @@ def _debt_next_step(review: dict) -> str:
         base += ("; evidence-bootstrap rows need a real customer/operator "
                  "workflow or operator rejection/reclassification — simulation "
                  "cannot close them")
+    unmet = review.get("upstream_unmet")
+    met = review.get("upstream_met_count")
+    if unmet or met:
+        met_rows = [r for r in review.get("rows", ())
+                    if r.get("upstream_met") is True]
+        if met_rows:
+            names = ", ".join(r.get("capability") or "?"
+                              for r in met_rows)
+            base += (f"; upstream milestones measured: {met} candidate(s) "
+                     f"have their evidence path OPEN now ({names}) — these "
+                     "can be decided on merit;")
+        if unmet:
+            base += (f" {unmet} depend on business milestones that have not "
+                     "occurred (first customer/payment/delivery/real spend) "
+                     "— rejecting or deferring those as premature is the "
+                     "evidence-consistent verdict, since even perfect "
+                     "execution cannot produce their records yet")
     return base
 
 
@@ -501,6 +537,89 @@ def _agenda(ventures: list[dict], corpus: dict,
     return sorted(items, key=lambda i: order[i["priority"]])
 
 
+# What business milestone must exist before each capability's first
+# real-basis record can occur? Declared per capability — the verdict
+# on an evidence-bootstrap placeholder is a different decision when
+# the upstream milestone has not occurred either way. Values:
+# (human description, measurable milestone key).
+_UPSTREAM_DEPENDENCIES = {
+    "negotiation": ("a counterparty negotiation — the first customer "
+                    "or vendor conversation", "customer_conversation"),
+    "payment_reconciliation": ("a payment — the first paying customer",
+                               "payment"),
+    "retention": ("a customer with elapsed time who can churn or renew",
+                  "payment"),
+    "judgment_under_novel_uncertainty": (
+        "decision records under uncertainty — the venture experiment "
+        "pipeline itself produces these", "decision_records"),
+    "pricing_and_economics": ("a real pricing decision with a "
+                              "counterparty response",
+                              "customer_conversation"),
+    "sales": ("a customer conversation — the first human reply",
+              "customer_conversation"),
+    "delivery_and_quality": ("a delivered order or pilot", "delivery"),
+    "cash_and_cost_control": ("real cost-bearing spend to control",
+                              "real_spend"),
+}
+
+
+def _milestone_facts(root, con) -> dict:
+    """Measure the business milestones upstream of capability evidence.
+    Read-only; absent evidence means unmet, never assumed."""
+    facts = {"customer_conversation": 0, "payment": 0, "delivery": 0,
+             "decision_records": 0, "real_spend": 0.0}
+    import json as _json
+    import os
+    if os.path.isdir(str(root)):
+        for fn in sorted(os.listdir(str(root))):
+            if not fn.endswith(".jsonl"):
+                continue
+            try:
+                with open(os.path.join(str(root), fn),
+                          encoding="utf-8") as f:
+                    rows = [_json.loads(l) for l in f if l.strip()]
+            except (OSError, ValueError):
+                continue
+            proposals = {r.get("id") for r in rows
+                         if r.get("kind") == "proposal"}
+            results = [r for r in rows if r.get("kind") == "result"
+                       and r.get("proposal_id") in proposals]
+            facts["decision_records"] += len(results)
+            for r in rows:
+                if r.get("kind") != "evidence" or r.get("corrected"):
+                    continue
+                fields = r.get("fields") or {}
+                rc = (fields.get("reply_class") or {}).get("value")
+                if rc == "human":
+                    facts["customer_conversation"] += 1
+                for key, cell in fields.items():
+                    kl = str(key).lower()
+                    val = (cell or {}).get("value") if isinstance(
+                        cell, dict) else None
+                    if not val:
+                        continue
+                    if "payment" in kl or kl.startswith("paid"):
+                        facts["payment"] += 1
+                    if "deliver" in kl and "undeliver" not in kl:
+                        facts["delivery"] += 1
+    if con is not None:
+        try:
+            row = con.execute(
+                "SELECT COALESCE(SUM(cost), 0) FROM llm_calls "
+                "WHERE cost IS NOT NULL").fetchone()
+            facts["real_spend"] += float(row[0] or 0.0)
+        except Exception:
+            pass
+        try:
+            row = con.execute(
+                "SELECT COALESCE(SUM(cost), 0) FROM tool_receipts "
+                "WHERE cost IS NOT NULL").fetchone()
+            facts["real_spend"] += float(row[0] or 0.0)
+        except Exception:
+            pass
+    return facts
+
+
 def scan(ventures_dir, kernel_db=None,
          marketplace_dir=None) -> dict:
     """Compose the self-development report. Read-only."""
@@ -510,7 +629,8 @@ def scan(ventures_dir, kernel_db=None,
         corpus = decision_corpus.collect(root)
         vids = _kernel_venture_ids(con)
         ventures = _venture_rows(root, con, vids)
-        improvement = _improvement_state(con)
+        improvement = _improvement_state(
+            con, milestones=_milestone_facts(root, con))
         capabilities = _capability_coverage(root, kernel_db)
         marketplace = (_marketplace_queue(marketplace_dir)
                        if marketplace_dir is not None
