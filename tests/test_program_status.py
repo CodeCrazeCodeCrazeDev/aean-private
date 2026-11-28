@@ -12,7 +12,7 @@ import pytest
 from aean.memory import VentureWorkspace
 from ops.approvals import Approvals
 from ops.kernel import Operator
-from scripts.program_status import build_status, main
+from scripts.program_status import build_status, main, render
 
 
 @pytest.fixture
@@ -142,6 +142,24 @@ def test_cli_json_and_render(world, capsys):
     text = capsys.readouterr().out
     assert "Gate B checklist" in text and "env_credentials" in text
     assert "venture viability: **hypothesis_tested**" in text
+
+
+def test_render_is_deterministically_console_ascii_safe():
+    text = render({
+        "generated_at": "2026-11-28T00:00:00Z",
+        "current_stage": "S1",
+        "stage_status": "blocked_on_operator",
+        "gate_b": {
+            "checklist": [{
+                "id": "contacts", "done": False,
+                "detail": "≥10 warm contacts — add → send • review …",
+                "action": "add ≤20 contacts"}],
+            "next_operator_action": "add ≤20 contacts",
+        },
+    })
+    assert text.isascii()
+    assert ">=10" in text and "->" in text
+    assert "<=20" in text and "..." in text
 
 
 def test_direct_script_invocation_does_not_require_pythonpath(world, tmp_path):

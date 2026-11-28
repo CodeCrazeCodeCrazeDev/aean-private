@@ -42,6 +42,19 @@ EXECUTE_KINDS = ("email_send", "page_deploy", "page_rollback",
 SENDS_TARGET = 10  # Gate B: >=10 approved sends, or fewer if the
                    # warm list is smaller (recorded either way)
 
+_CONSOLE_CHARS = {
+    "—": "-", "–": "-", "→": "->", "←": "<-", "≥": ">=",
+    "≤": "<=", "×": "x", "•": "-", "…": "...", "“": '"',
+    "”": '"', "‘": "'", "’": "'", "\u00a0": " ",
+}
+
+
+def _console_text(text: str) -> str:
+    """Render status on legacy Windows consoles without mojibake."""
+    for src, dst in _CONSOLE_CHARS.items():
+        text = text.replace(src, dst)
+    return text.encode("ascii", "replace").decode("ascii")
+
 
 def _env_names(path: str) -> set[str]:
     names = set()
@@ -387,8 +400,7 @@ def render(doc: dict) -> str:
             f"{g['action_class']}@{g['level']}"
             for g in grants))
     text = "\n".join(lines)
-    return (text.replace("—", "-").replace("–", "-")
-                .replace("→", "->").replace("←", "<-"))
+    return _console_text(text)
 
 
 def main(argv=None) -> int:
