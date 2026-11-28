@@ -58,3 +58,25 @@ def test_merge_equivalence_and_base_untouched(tmp_path):
 def _clone(m):
     import copy
     return copy.deepcopy(m)
+
+
+def test_dict_spec_alpha_and_roundtrip(tmp_path):
+    """{rank, alpha} spec must attach alpha correctly AND survive
+    save/load -- previously alpha was bound to the dict itself
+    (forward crash) and load_adapters silently dropped it to 1.0."""
+    m = _toy()
+    x = torch.randn(2, 8)
+    attach(m, {"2": {"rank": 2, "alpha": 4.0}})
+    for _, mod in m.named_modules():
+        if isinstance(mod, LinearAdapter):
+            assert mod.alpha == 4.0
+            mod.B.data.fill_(0.05)
+    ref = m(x).detach().clone()
+    path = str(tmp_path / "ad.pt")
+    save_adapters(m, path)
+    m2 = _toy()
+    load_adapters(m2, path)
+    for _, mod in m2.named_modules():
+        if isinstance(mod, LinearAdapter):
+            assert mod.alpha == 4.0, f"alpha lost on load: {mod.alpha}"
+    assert torch.equal(m2(x), ref)
