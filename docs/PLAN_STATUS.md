@@ -1121,3 +1121,7 @@ reason. Also re-audited the ops guardrail layer: revenue._amount,
 commercial money()/chained-bounds, entitlements._finite all already
 guard; kernel.execute_tool's _nonnegative predates the class fix.
 Full suite: 2434/2434 green post-sweep [MEASURED].
+
+## learning-readiness: uninstrumented predictions are now visible (2026-11-28, branch `devin/megaplan-v2`)
+
+Audit pass found a new measurement gap class: reply-time and review-gap carry 4 open preregistered predictions (reply_rate 0.2, lost_work_self_report_rate 0.5, google_maps_unanswered_negative_rate 0.75, outreach_reply_rate 0.2) but no metrics registries — the readiness scan reported them as "registry missing", i.e. invisible. Invisible predictions cannot close through the audited path: learning debt, not absence of learning work. The scan now emits `uninstrumented` rows for open proposals on registry-less ledgers (closed ones excluded), and program_status surfaces them across all venture ledgers. Live `[MEASURED]`: exactly those 4. Consequence surfaced in the operator inbox: review-gap's google_maps prediction needs only desktop coding (no customer contact) — a second, lower-friction path to the first forward-window pair alongside reply_rate. **24 focused tests pass** `[MEASURED]`.

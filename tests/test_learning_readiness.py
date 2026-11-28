@@ -156,3 +156,48 @@ def test_stop_rule_text_and_evidence_recency_disclosed(tmp_path):
     assert row["stop_rule"] == \
         "stop after 20 delivered sends or 14 days after last send"
     assert "days_since_last_denominator_evidence" in row
+
+
+def test_uninstrumented_predictions_are_visible_not_hidden(tmp_path):
+    """A ledger with open reviewed predictions but no metrics registry
+    is a measurement gap, not an absence of predictions. The scan must
+    disclose them as uninstrumented — invisible predictions can't
+    close, so they are learning debt."""
+    evs = [{"kind": "venture", "id": "g", "venture_id": "v1",
+            "business_type": "svc"},
+           {"kind": "proposal", "id": "p-open", "metric": "maps_rate",
+            "predicted_value": 0.75,
+            "stop_rule": "operator codes reviews; stop at 20",
+            "created_at": "2026-11-10T10:00:00+00:00"},
+           {"kind": "review", "proposal_id": "p-open",
+            "approved": True, "reviewer": "operator"}]
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    (vdir / "v1.jsonl").write_text(
+        "\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+    # deliberately NO v1-metrics.json
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    assert out["available"] is True
+    rows = [r for r in out["metrics"] if r.get("state") == "uninstrumented"]
+    assert len(rows) == 1
+    assert rows[0]["proposal_id"] == "p-open"
+    assert rows[0]["predicted_value"] == 0.75
+
+
+def test_closed_proposals_not_reported_uninstrumented(tmp_path):
+    evs = [{"kind": "venture", "id": "g", "venture_id": "v1",
+            "business_type": "svc"},
+           {"kind": "proposal", "id": "p-done", "metric": "m",
+            "predicted_value": 0.5,
+            "created_at": "2026-11-10T10:00:00+00:00"},
+           {"kind": "review", "proposal_id": "p-done",
+            "approved": True, "reviewer": "operator"},
+           {"kind": "result", "proposal_id": "p-done",
+            "metric_value": 0.5}]
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    (vdir / "v1.jsonl").write_text(
+        "\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    assert not [r for r in out["metrics"]
+                if r.get("state") == "uninstrumented"]

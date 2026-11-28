@@ -44,8 +44,37 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
            "as_of": day.isoformat(), "mutates": False,
            "authorizes": False, "closes_nothing": True,
            "available": False, "metrics": []}
-    if not registry_path.is_file() or not ledger_path.is_file():
+    if not ledger_path.is_file():
         out["reason"] = "registry or ledger missing"
+        return out
+    if not registry_path.is_file():
+        # a ledger with open predictions but no registry is not an
+        # absence of learning work — it is UNINSTRUMENTED learning
+        # debt: preregistered predictions no measurement can see.
+        events = _load_events(ledger_path)
+        if not events:
+            out["reason"] = "registry or ledger missing"
+            return out
+        results = {e.get("proposal_id") for e in events
+                   if e.get("kind") == "result"}
+        out["available"] = True
+        out["registry_missing"] = True
+        rows = []
+        for e in events:
+            if e.get("kind") != "proposal":
+                continue
+            if e.get("id") in results:
+                continue  # closed — nothing left to instrument
+            rows.append({
+                "metric": e.get("metric"), "proposal_id": e.get("id"),
+                "predicted_value": e.get("predicted_value"),
+                "stop_rule": e.get("stop_rule"),
+                "state": "uninstrumented",
+                "note": "no metrics registry — this prediction is "
+                        "invisible to readiness measurement and can "
+                        "never close through the audited path"})
+        out["metrics"] = rows
+        out["nearest_learning_event"] = None
         return out
     try:
         specs = metrics.load_registry(str(registry_path))

@@ -412,6 +412,24 @@ def build_status(ventures_dir: str = "data/ventures",
         learning = _lr_scan(ventures_dir, venture)
     except Exception:  # read-only status must never crash on learning
         learning = {"available": False}
+    uninstrumented = []
+    try:
+        import glob as _glob
+        from ops.learning_readiness import scan as _lr_scan2
+        for lp in sorted(_glob.glob(
+                os.path.join(ventures_dir, "*.jsonl"))):
+            vname = os.path.basename(lp)[:-6]
+            if vname == venture:
+                continue
+            try:
+                sub = _lr_scan2(ventures_dir, vname)
+            except Exception:
+                continue
+            for m in sub.get("metrics", ()):
+                if m.get("state") == "uninstrumented":
+                    uninstrumented.append(f"{vname}:{m.get('metric')}")
+    except Exception:  # read-only status must never crash on measurement
+        uninstrumented = []
     try:
         from ops.economic_evidence import scan as _econ_scan
         econ = _econ_scan(
@@ -438,6 +456,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "validation_sprint": validation,
         "economic_evidence": econ,
         "learning_readiness": learning,
+        "uninstrumented_predictions": uninstrumented,
         "calibration": calibration,
     }
 
@@ -554,6 +573,13 @@ def render(doc: dict) -> str:
             states = sorted({m.get('state') for m in lr['metrics']})
             txt += f" - states: {', '.join(s for s in states if s)}"
         lines.append(txt)
+    uninst = doc.get("uninstrumented_predictions") or []
+    if uninst:
+        lines.append(
+            f"uninstrumented predictions: {len(uninst)} open "
+            "preregistered prediction(s) have no metrics registry and "
+            "can never close through the audited path - "
+            + ", ".join(uninst))
     ee = doc.get("economic_evidence") or {}
     if ee.get("available"):
         ec = ee.get("status_counts") or {}

@@ -74,6 +74,21 @@ recording path — after a work session, run
 Self-reported, append-only, labelled `reported_by_source`. Until the
 first rows exist, per-customer minute economics stay unmeasurable.
 
+**A second path to the first learning event** (added 2026-11-28,
+~1-2h spread over days): the aean-beta close is gated on replies or
+the stop date — but review-gap's `google_maps_unanswered_negative_rate`
+(pred 0.75, reviewed) needs only DESKTOP coding: the preregistered
+stop rule is "code up to 3 most recent <=2-star reviews from each of
+the 20 most-reviewed plumbing/HVAC businesses in your metro; stop at
+20 businesses or n>=40 coded reviews". No customer contact, no
+emails, no approvals. `data/ventures/review-gap-maps-coding.json` is
+the coding sheet (currently just the example row). Since the
+prediction predates the coding, a close here is genuinely forward-
+window by the mechanical rule — with the standing caveat that some
+reviewed state may predate the prediction (disclosed, not hidden).
+Either close — this or reply_rate — becomes the machine's first
+forward-valid decision-outcome pair.
+
 **If you have 20 minutes today, do exactly this and nothing else:**
 (1) add 10–20 more warm/public-invite contacts to
 `data/private/contacts.csv` and tell me it's done (~10 min) — Jesse
