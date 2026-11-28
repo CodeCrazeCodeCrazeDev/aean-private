@@ -9,8 +9,11 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 executor sent the first real outreach email to `contact-001` (Jesse
 Meria, `public_invite` basis), then drove a batch of six more sends
 (`contact-002..007`, kernel items #6–11 — all operator-approved).
-Sprint measurement live: `contacted 6/20, collecting_evidence`
-(7 receipts minus 1 hard bounce — see below).
+Sprint measurement live (2026-11-28 update): `contacted 12/20,
+collecting_evidence` — 15 send receipts minus **3 hard bounces**
+(contact-005, contact-014, contact-015 — a 20% bounce share that
+suggests list-quality or sender-reputation review is worthwhile when
+you next add contacts).
 Evidence is hash-chained in the venture ledger (23 rows
 verified intact). The reply-poll grants you approved
 (`mail_poll`/`forms_pull` items #4/#5) ran in 1-hour windows —
@@ -32,6 +35,14 @@ a NEW row in `data/private/contacts.csv` — don't edit the suppressed
 one; the ledger evidence refers to contact-005. The other four
 bounces in the mailbox were traced to the Nov 25–26
 `owner@example.com` placeholder test sends, not real outreach.
+
+**New measurement feed (optional, ~10 seconds per work session)**:
+the economics inputs for acquisition/delivery minutes now have a
+recording path — after a work session, run
+`PYTHONPATH=. python scripts/record_operator_time.py --venture aean-beta --activity acquisition --minutes N`
+(activities: acquisition/delivery/review/support/rework/operations).
+Self-reported, append-only, labelled `reported_by_source`. Until the
+first rows exist, per-customer minute economics stay unmeasurable.
 
 **If you have 20 minutes today, do exactly this and nothing else:**
 (1) add 10–20 more warm/public-invite contacts to
@@ -82,14 +93,27 @@ Everything below expands on those steps.
   and approve in the cockpit. Zero-approval fallback: drag any
   `.eml` into `data/private/inbox/aean-beta/` and it ingests on the
   next poll with no grant at all.
-- [ ] **E-1 ledger review decision** (~2 min, not urgent): the kernel
-  approval for batch `b-20261128` exists operationally, but the venture
-  ledger has no `review` event for proposal E-1
-  (`7fa02021953d7d40`) — that's what the `experiments_reviewed`
-  checklist row tracks. Nothing is blocked by this until the
-  14-day metric close; tell me whether the batch approval should
-  stand as E-1's review in substance and I'll record it with
-  attribution, or leave it as-is.
+- [ ] **E-1 ledger review decision** (~2 min — NOW CRITICAL PATH,
+  updated 2026-11-28): the earlier note said nothing was blocked until
+  the 14-day close. That is stale: **reply_rate has reached statistical
+  power (n=15/10)** and the metric close is due NOW — the missing
+  `review` event for proposal E-1 (`7fa02021953d7d40`) is the ONLY
+  remaining gate on the machine's first preregistered
+  decision-outcome pair (and its first-ever forward-window calibration
+  data point — all 3 existing pairs are same-day verifications).
+  Prediction is tracking -0.20 below the 0.20 forecast (0 replies in
+  15 sends), so the close will likely be a falsification — which is
+  the learning the experiment was designed to produce. To review:
+  read the brief with
+  `PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures brief --venture aean-beta --proposal 7fa02021953d7d40`
+  then record your verdict with
+  `PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures review --venture aean-beta --proposal 7fa02021953d7d40 --reviewer operator --approve --budget 0`
+  (or `--reject`). After that, closing is one more command:
+  `PYTHONPATH=. python scripts/venture_metric_close.py --venture aean-beta --metric reply_rate --observed-at <date> --known-at <date>`
+  (dry-run first with `--dry-run`). The same applies to the sibling
+  proposals (problem_confirm_rate `5c4543800bee009b`, pilot_optin_rate
+  `f9380ae70a02a198`, signup_rate `3f07b6fe47d405d5`) — reviewing all
+  four in one sitting unblocks the whole learning pipeline.
 - [x] **Self-improvement pipeline init** — `self_improve` schema
   created on `kernel-beta.sqlite` 2026-11-26 `[REPO]` (additive,
   idempotent). Capability sensing still needs real runs afterward —
