@@ -214,3 +214,17 @@ def test_incremental_decode_respects_max_seq_len():
         with pytest.raises(ValueError, match='context bound'):
             m.backbone(torch.randint(0, cfg.vocab_size, (1, 1)),
                        cache=cache, use_cache=True)          # 8 + 1 > 8
+
+
+def test_generate_stops_gracefully_at_context_bound():
+    """With incremental decode bounded, generate() must stop at
+    max_seq_len and return what it decoded -- not raise mid-loop."""
+    cfg = replace(kimi_k3_compact(), max_seq_len=8)
+    m = AEANModel(cfg).eval()
+    ids = torch.randint(0, cfg.vocab_size, (1, 6))
+    with torch.no_grad():
+        out = m.generate(ids, max_new_tokens=5)
+        assert out.shape[1] <= cfg.max_seq_len
+        # a prompt already at the bound returns unchanged
+        full = torch.randint(0, cfg.vocab_size, (1, 8))
+        assert torch.equal(m.generate(full, max_new_tokens=3), full)
