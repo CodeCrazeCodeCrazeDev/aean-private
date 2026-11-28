@@ -541,6 +541,9 @@ def render(doc: dict) -> str:
             detail = f" - nearest: {near.get('metric')} ({near.get('state')}"
             if near.get("n") is not None:
                 detail += f", n {near.get('n')}/{near.get('min_n')}"
+            if near.get("denominator_unreachable"):
+                detail += (f" ({near.get('denominator_reachable')} "
+                           "reachable)")
             if near.get("days_to_stop") is not None:
                 detail += f", {near.get('days_to_stop')}d to stop"
             if near.get("provisional_error") is not None:

@@ -106,6 +106,39 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
                 row["predicted_value"], (int, float)):
             row["provisional_error"] = round(
                 value - row["predicted_value"], 4)
+        # unreachable-denominator disclosure: send receipts that later
+        # hard-bounced never reached a person. The preregistered
+        # denominator (n) is NEVER rewritten — the reachable count is
+        # close-time interpretation context for the operator only.
+        join_on = spec.get("join_on")
+        if join_on and comp.get("n"):
+            def _key(e):
+                return (e.get("fields") or {}).get(
+                    join_on, {}).get("value")
+            bounced = {(e.get("fields") or {}).get(
+                           join_on, {}).get("value")
+                       for e in events
+                       if e.get("kind") == "evidence"
+                       and (e.get("fields") or {}).get(
+                           "reply_class", {}).get("value") == "bounce"}
+            bounced.discard(None)
+            denom_sel = spec.get("denominator")
+            if denom_sel is not None and bounced:
+                denom_keys = [
+                    _key(e) for e in events
+                    if e.get("kind") == "evidence"
+                    and metrics.match(e, denom_sel)]
+                unreachable = sum(1 for k in denom_keys
+                                  if k in bounced)
+            else:
+                unreachable = 0
+            row["denominator_unreachable"] = unreachable
+            row["denominator_reachable"] = comp["n"] - unreachable
+            row["denominator_note"] = (
+                "preregistered denominator counts send receipts as "
+                "registered; reachable excludes receipts that later "
+                "hard-bounced — interpretation context, not a metric "
+                "change")
         # blocking chain, first blocker first
         if not reviewed:
             row["state"] = "blocked_unreviewed_proposal"

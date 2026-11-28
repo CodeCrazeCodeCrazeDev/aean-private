@@ -108,3 +108,35 @@ def test_missing_stores_report_unavailable(tmp_path):
     out = scan(tmp_path / "nope", "v1", today="2026-11-28")
     assert out["available"] is False
     assert out["mutates"] is False
+
+
+def test_bounced_denominator_is_disclosed_not_rewritten(tmp_path):
+    """Send receipts that later hard-bounced never reached a person.
+    The preregistered denominator must stand unchanged — but the
+    close-time interpretation needs the reachable count disclosed,
+    or a diluted rate will be misread as customer indifference."""
+    specs = _specs()
+    specs[0]["join_on"] = "to_alias"
+    evs = _events(sends=4, review=True)
+    # c3's send hard-bounced: a bounce evidence row joins the alias
+    evs.append({"kind": "evidence", "id": "b0",
+                "fields": {"reply_class": {"value": "bounce"},
+                           "to_alias": {"value": "c3"}}})
+    vdir = _write_venture(tmp_path, evs, specs)
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["n"] == 4  # preregistered denominator unchanged
+    assert row["denominator_unreachable"] == 1
+    assert row["denominator_reachable"] == 3
+    assert "preregistered" in row.get("denominator_note", "")
+
+
+def test_no_bounces_discloses_zero_not_absence(tmp_path):
+    specs = _specs()
+    specs[0]["join_on"] = "to_alias"
+    evs = _events(sends=3, review=True)
+    vdir = _write_venture(tmp_path, evs, specs)
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["denominator_unreachable"] == 0
+    assert row["denominator_reachable"] == 3
