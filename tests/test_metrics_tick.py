@@ -254,3 +254,47 @@ def test_registry_requires_denominator_caveat(tmp_path):
     spec["denominator_caveat"] = "count only"
     path.write_text(json.dumps([spec]), encoding="utf-8")
     assert metrics.load_registry(str(path))[0]["id"] == "signup_rate"
+
+
+def _alias_ev(ws, src, fields):
+    return ws.add_evidence("x", src, TODAY, TODAY,
+                           basis="reported_by_source", fields=fields)
+
+
+def _f(value, src):
+    return {"value": value, "basis": "observed",
+            "known_at": TODAY, "source_id": src}
+
+
+def test_join_on_excludes_orphan_numerator(tmp_path):
+    """join_on declares the numerator event must share a field value
+    with a denominator event -- a 'reply' from an alias that was never
+    sent cannot inflate k (same class fixed in venture_metric_close)."""
+    ws, ev, prop = _ws(tmp_path)
+    for i in range(3):
+        _alias_ev(ws, f"r:{i}", {
+            "send_completed": _f("sent", f"r:{i}"),
+            "to_alias": _f(f"contact-{i}", f"r:{i}")})
+    for i in (0, 1):
+        _alias_ev(ws, f"m:{i}", {
+            "reply_class": _f("human", f"m:{i}"),
+            "to_alias": _f(f"contact-{i}", f"m:{i}")})
+    orphan = _alias_ev(ws, "m:9", {
+        "reply_class": _f("human", "m:9"),
+        "to_alias": _f("contact-9", "m:9")})
+
+    spec = dict(_registry(prop["id"])[0])
+    plain = metrics.compute(ws.events, spec)
+    assert plain["k"] == 3 and plain["n"] == 3  # undeclared: unchanged
+
+    spec["join_on"] = "to_alias"
+    comp = metrics.compute(ws.events, spec)
+    assert comp["k"] == 2 and comp["n"] == 3
+    assert abs(comp["value"] - 2 / 3) < 1e-9
+    assert comp["orphaned_numerator"] == [orphan["id"]]
+
+    # a numerator event missing the join field cannot be verified
+    bare = _alias_ev(ws, "m:10", {"reply_class": _f("human", "m:10")})
+    comp2 = metrics.compute(ws.events, spec)
+    assert comp2["k"] == 2
+    assert bare["id"] in comp2["orphaned_numerator"]

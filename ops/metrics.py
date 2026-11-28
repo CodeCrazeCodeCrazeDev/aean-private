@@ -92,10 +92,23 @@ def compute(events: list[dict], spec: dict) -> dict:
     superseded = superseded_ids(events)
     ev = [e for e in events if e.get("kind") == "evidence"
           and e.get("id") not in superseded]
-    k = sum(1 for e in ev if match(e, spec["numerator"]))
     denom_sel = spec.get("denominator")
-    n = (sum(1 for e in ev if match(e, denom_sel))
-         if denom_sel is not None else None)
+    denom_events = ([e for e in ev if match(e, denom_sel)]
+                    if denom_sel is not None else [])
+    n = len(denom_events) if denom_sel is not None else None
+    num_matches = [e for e in ev if match(e, spec["numerator"])]
+    orphaned = []
+    join_on = spec.get("join_on")
+    if join_on and denom_sel is not None:
+        den_keys = {(e.get("fields") or {}).get(join_on, {}).get("value")
+                    for e in denom_events}
+        joined = []
+        for e in num_matches:
+            key = (e.get("fields") or {}).get(join_on, {}).get("value")
+            (joined if key is not None and key in den_keys
+             else orphaned).append(e)
+        num_matches = joined
+    k = len(num_matches)
     lo, hi = wilson(k, n) if n else (None, None)
     return {"id": spec["id"], "proposal_id": spec["proposal_id"],
             "k": k, "n": n, "value": (k / n if n else None),
@@ -104,8 +117,8 @@ def compute(events: list[dict], spec: dict) -> dict:
             "underpowered": (n is not None
                              and n < spec.get("min_n", 0)),
             "denominator_missing": denom_sel is None,
-            "matched_evidence": [e["id"] for e in ev
-                                 if match(e, spec["numerator"])]}
+            "matched_evidence": [e["id"] for e in num_matches],
+            "orphaned_numerator": [e["id"] for e in orphaned]}
 
 
 def due(spec: dict, comp: dict, today: str) -> bool:
