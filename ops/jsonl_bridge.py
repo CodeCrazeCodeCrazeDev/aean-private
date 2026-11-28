@@ -109,18 +109,31 @@ def import_venture_workspace(kernel: Operator, jsonl_path: str,
 
 def reconcile(kernel: Operator, jsonl_path: str) -> dict:
     """Post-import check: every jsonl hash has an artifact locator and
-    every imported report is still draft (nothing was auto-verified)."""
+    every imported report is still draft (nothing was auto-verified).
+
+    Both checks are scoped to the ledger's own venture: artifacts or
+    reports imported under a DIFFERENT kernel venture must not satisfy
+    -- or fail -- this venture's reconcile."""
     with open(jsonl_path, encoding="utf-8") as f:
         events = [json.loads(l) for l in f if l.strip()]
+    vname = events[0].get("venture_id") if events else None
+    vrow = (kernel.db.execute(
+        "SELECT id FROM ventures WHERE name=?", (vname,)).fetchone()
+        if vname else None)
+    vid = vrow["id"] if vrow else None
     loc_prefix = os.path.abspath(jsonl_path) + "#"
-    have = {r["locator"] for r in kernel.db.execute(
-        "SELECT locator FROM artifacts WHERE locator LIKE ?",
-        (loc_prefix + "%",))}
+    if vid is None:
+        have, verified = set(), 0
+    else:
+        have = {r["locator"] for r in kernel.db.execute(
+            "SELECT locator FROM artifacts WHERE venture_id=? AND "
+            "locator LIKE ?", (vid, loc_prefix + "%"))}
+        verified = kernel.db.execute(
+            "SELECT COUNT(*) c FROM reports WHERE agent_id=? AND "
+            "venture_id=? AND status!='draft'",
+            (IMPORT_AGENT, vid)).fetchone()["c"]
     missing = [e["id"] for e in events
                if loc_prefix + e["hash"] not in have]
-    verified = kernel.db.execute(
-        "SELECT COUNT(*) c FROM reports WHERE agent_id=? AND "
-        "status!='draft'", (IMPORT_AGENT,)).fetchone()["c"]
     chain = kernel.verify_event_chain()
     return {"events": len(events), "missing_artifacts": missing,
             "auto_verified_reports": verified,

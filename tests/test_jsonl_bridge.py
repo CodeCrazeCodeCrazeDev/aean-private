@@ -72,3 +72,28 @@ def test_import_rejects_tampered_log(tmp_path):
     with pytest.raises(ValueError, match="inconsistent"):
         import_venture_workspace(Operator(str(tmp_path / "o.db")),
                                  str(bad))
+
+
+def test_reconcile_is_scoped_to_the_ledgers_venture(tmp_path):
+    """Cross-venture contamination class (same as sync_send_evidence):
+    artifacts imported under a DIFFERENT kernel venture must not
+    satisfy this venture's reconcile."""
+    ws = _workspace(tmp_path)
+    op = Operator(str(tmp_path / "ops.db"))
+    # the file's evidence lands under kernel venture "other"
+    import_venture_workspace(op, ws.path, venture_name="other")
+    rep = reconcile(op, ws.path)
+    assert rep["ok"] is False
+    assert rep["missing_artifacts"]  # v1's own artifacts were never written
+    # and once v1 itself imports, the same check passes
+    import_venture_workspace(op, ws.path)
+    rep2 = reconcile(op, ws.path)
+    assert rep2["ok"] and rep2["missing_artifacts"] == []
+    # a verified report on ANOTHER venture doesn't fail v1's check
+    other_id = op.db.execute(
+        "SELECT id FROM ventures WHERE name='other'").fetchone()["id"]
+    op.db.execute(
+        "UPDATE reports SET status='verified' WHERE venture_id=?",
+        (other_id,))
+    op.db.commit()
+    assert reconcile(op, ws.path)["ok"] is True
