@@ -241,10 +241,11 @@ class VentureWorkspace:
                    and e["proposal_id"] == proposal_id and e["approved"]]
         self._dates(observed_at, known_at)
         if (not reviews or not source_id or not metrics
-                or not all(isinstance(v, (int, float))
+                or not all(type(v) in (int, float)
+                           and math.isfinite(v)
                            for v in metrics.values())):
             raise ValueError("outcomes need prior approval and named "
-                             "numeric metrics")
+                             "finite numeric metrics")
         return self._append("outcomes", proposal_id=proposal_id,
                             metrics=metrics, observed_at=observed_at,
                             known_at=known_at, source_id=source_id,
@@ -498,8 +499,11 @@ class VentureWorkspace:
                          permissions_needed: list | None = None,
                          provenance: dict | None = None) -> dict:
         if (not hypothesis or not metric or not stop_rule or not alternatives
-                or not evidence_ids or not 0 <= predicted_value <= 1
-                or cost_cap < 0
+                or not evidence_ids
+                or type(predicted_value) not in (int, float)
+                or not 0 <= predicted_value <= 1
+                or type(cost_cap) not in (int, float)
+                or not math.isfinite(cost_cap) or cost_cap < 0
                 or not what_would_change or not failure_modes
                 or permissions_needed is None):
             raise ValueError("experiment needs a metric, evidence and bounded plan")
@@ -530,7 +534,10 @@ class VentureWorkspace:
                           acknowledge_stale: bool = False) -> dict:
         proposal = self._find(proposal_id, "proposal")
         if (not reviewer or not isinstance(approve, bool)
-                or approved_budget < 0 or approved_budget > proposal["cost_cap"]
+                or type(approved_budget) not in (int, float)
+                or not math.isfinite(approved_budget)
+                or approved_budget < 0
+                or approved_budget > proposal["cost_cap"]
                 or (not approve and approved_budget != 0)
                 or any(e["kind"] == "review" and e["proposal_id"] == proposal_id
                        for e in self.events)):
@@ -565,7 +572,9 @@ class VentureWorkspace:
         reviews = [e for e in self.events if e["kind"] == "review"
                    and e["proposal_id"] == proposal_id and e["approved"]]
         self._dates(observed_at, known_at)
-        if (not reviews or not source_id or not 0 <= metric_value <= 1
+        if (not reviews or not source_id
+                or type(metric_value) not in (int, float)
+                or not 0 <= metric_value <= 1
                 or date.fromisoformat(observed_at) < date.fromisoformat(
                     proposal["created_at"][:10])
                 or any(e["kind"] == "result" and e["proposal_id"] == proposal_id

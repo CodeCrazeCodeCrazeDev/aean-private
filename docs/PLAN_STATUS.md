@@ -1175,3 +1175,18 @@ The model-arm activation path gated on `corpus.gate.met` — the raw outcome cou
 ## weekly report: corpus composition on the decision surface (2026-11-28, branch `devin/megaplan-v2`)
 
 Surface-consistency audit: the weekly report's S6 corpus section showed the raw count without the forward/same-day split — the one document the operator reads for decisions was the one surface still inflating gate progress. It now carries the composition disclosure wherever the count appears. Temporal-validity disclosure is now consistent across every operator surface: program_status, corpus-gate card, calibration CLI, weekly report, training rows. **8/8 weekly tests pass** `[MEASURED]`.
+
+## ledger write paths: non-finite/bool rejected at preregistration, review, result, outcomes (2026-11-28, `devin/megaplan-v2`)
+
+The class at the metric write boundary — each hole opened a fail-open
+gate downstream: `record_outcomes` admitted NaN metrics into the
+hash chain (isinstance passes NaN); `draft_experiment` let
+`cost_cap=NaN` through (only `< 0` checked) so spend-vs-cap would
+fail open, and `predicted_value=True` passed `0<=v<=1` as a bool
+masquerading as a preregistration; `review_experiment` recorded
+`approved_budget=NaN` (`NaN<0`/`NaN>cap` both False) making every
+budget comparison pass; `record_result` admitted bool metric_value.
+`learning_readiness.provisional_error` guarded so a legacy NaN
+predicted_value yields no error rather than a NaN report field.
+25/25 belief tests + 61 workspace/readiness/lifecycle tests green
+[MEASURED].

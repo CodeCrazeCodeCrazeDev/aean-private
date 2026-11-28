@@ -285,3 +285,54 @@ class NonFiniteGuardTest(unittest.TestCase):
                             observed_at="2026-01-01",
                             known_at="2026-01-02", basis="observed",
                             fields={"m": bad})
+
+    def test_workspace_write_paths_reject_nonfinite(self):
+        """record_outcomes/record_result/draft_experiment are the
+        write boundary for preregistered metrics — a NaN there enters
+        the hash chain and provisional_error/cost gates fail open."""
+        from aean.memory import VentureWorkspace
+        import tempfile, os
+        d = tempfile.mkdtemp()
+        ws = VentureWorkspace(os.path.join(d, "w.jsonl"), "w",
+                              business_type="svc")
+        ev = ws.add_evidence("e", source_id="s",
+                             observed_at="2026-01-01",
+                             known_at="2026-01-02", basis="observed")
+        # draft_experiment: NaN cost_cap must not pass — spend gates
+        # compare cost > cap, and NaN fails that open
+        for bad_cost in (float("nan"), -1.0, "5"):
+            with self.assertRaises((ValueError, TypeError)):
+                ws.draft_experiment(
+                    "h", "m", 0.5, bad_cost, "stop",
+                    ["alt"], [ev["id"]],
+                    what_would_change="x", failure_modes=["f"],
+                    permissions_needed=[])
+        # bool predicted_value is a flag, not a preregistration
+        with self.assertRaises((ValueError, TypeError)):
+            ws.draft_experiment(
+                "h", "m", True, 0.0, "stop", ["alt"], [ev["id"]],
+                what_would_change="x", failure_modes=["f"],
+                permissions_needed=[])
+        prop = ws.draft_experiment(
+            "h", "m", 0.5, 0.0, "stop", ["alt"], [ev["id"]],
+            what_would_change="x", failure_modes=["f"],
+            permissions_needed=[])
+        # review_experiment: NaN approved_budget must not record —
+        # spend gates compare against it and NaN fails open
+        for bad in (float("nan"), float("inf"), -1.0, "5"):
+            with self.assertRaises((ValueError, TypeError)):
+                ws.review_experiment(prop["id"], "op", True,
+                                     approved_budget=bad)
+        ws.review_experiment(prop["id"], "op", True,
+                             approved_budget=0.0)
+        # record_outcomes: NaN/inf/bool metrics rejected at write
+        for bad in (float("nan"), float("inf"), True):
+            with self.assertRaises(ValueError):
+                ws.record_outcomes(
+                    prop["id"], {"bookings": bad}, source_id="s",
+                    observed_at="2026-01-03", known_at="2026-01-03")
+        # record_result: bool metric_value is not a result
+        with self.assertRaises(ValueError):
+            ws.record_result(prop["id"], True, source_id="s",
+                             observed_at="2026-01-03",
+                             known_at="2026-01-03")

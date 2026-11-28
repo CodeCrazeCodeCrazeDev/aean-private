@@ -19,6 +19,7 @@ or provisional value as an outcome.
 from __future__ import annotations
 
 import json
+import math
 from datetime import date
 from pathlib import Path
 
@@ -132,7 +133,8 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
         value = comp.get("value")
         row["provisional_value"] = value
         if value is not None and isinstance(
-                row["predicted_value"], (int, float)):
+                row["predicted_value"], (int, float)) \
+                and math.isfinite(row["predicted_value"]):
             row["provisional_error"] = round(
                 value - row["predicted_value"], 4)
         # protocol-deviation disclosure: the registry due() rule
