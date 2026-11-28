@@ -31,21 +31,24 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     envfile.load(args.env)   # AEAN_REMOTE_LLM, AEAN_LLM_* if opted in
     op = Operator(args.db)
-    brain = BrainClient(op)
-    if args.once:
-        print(run_pending(op, brain, args.limit))
-        return 0
-    if not args.watch:
-        print("pass --once or --watch")
-        return 1
     try:
-        while True:
-            done = run_pending(op, brain, args.limit)
-            if done:
-                print(f"completed {done}", flush=True)
-            time.sleep(args.interval)
-    except KeyboardInterrupt:
-        return 0
+        brain = BrainClient(op)
+        if args.once:
+            print(run_pending(op, brain, args.limit))
+            return 0
+        if not args.watch:
+            print("pass --once or --watch")
+            return 1
+        try:
+            while True:
+                done = run_pending(op, brain, args.limit)
+                if done:
+                    print(f"completed {done}", flush=True)
+                time.sleep(args.interval)
+        except KeyboardInterrupt:
+            return 0
+    finally:
+        op.db.close()
 
 
 if __name__ == "__main__":
