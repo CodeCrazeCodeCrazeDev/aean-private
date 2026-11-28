@@ -740,3 +740,15 @@ The biggest find of the Gate-B audit pass: `venture_viability._kernel_finance` a
 | `ops/autonomy.py` | **fixed `[MEASURED]`** | `self_funding_snapshot` same filter — feeds `program_status --render` + `self_development.scan` |
 | Fixture drift | **repaired** | `test_venture_viability.py` + `test_self_development.py` `commercial_events` schemas now match the real `venture_id NOT NULL` shape |
 | Regression test | **`[MEASURED]`** | `test_payments_do_not_bleed_across_ventures`: two ventures in one kernel — payer reaches `self_funding`, bystander stays `outcome_measured` with `payments_recorded == 0` and `self_funding_candidate False`; 28/28 viability+self-dev+autonomy tests green |
+
+## capability surfaces unified + sft-001 drift root-caused (2026-11-28, branch `devin/megaplan-v2`)
+
+Two loose ends closed.
+
+| Item | Status | Notes |
+|---|---|---|
+| sft-001 byte drift | **root-caused `[MEASURED]`** | Review signed 2026-11-09T14:19Z; file mtime Nov-10 08:21 — regenerated ~18h post-review. `train_evidence_sft.py --n-docs 160 --n-held-out 24` reproduces the current sha `0e0c6913…` **byte-exact** (deterministic seeds): a larger regeneration overwrote the attested 24-doc file. Benign cause, but the real defect is the *path*: the trainer unconditionally `save_corpus()`s over the review-tracked default path — every run silently invalidates the attestation |
+| `train_evidence_sft.py` review-path guard | **added `[MEASURED]`** | Before `save_corpus`, any `--corpus` path named in `data/lm_docs.review.json` refuses overwrite: "refusing to overwrite review-tracked corpus … pass --overwrite-reviewed-corpus and re-review, or point --corpus elsewhere". Verified: default path refuses, `--corpus` elsewhere runs |
+| Disclosure | **agent-caused overwrite** | Verifying the guard's else-branch ran a `--smoke` train that overwrote `data/lm_sft_v1.pt` + `data/evidence_sft_report.json` (gitignored) with smoke values — prior contents gone, regenerable |
+| Capability surfaces unified | **`[MEASURED]`** | `self_development._capability_coverage` now carries the capability-map-v1 measured layer next to declared coverage (`measured.levels` per capability); the agenda item reports both — "3 of 20 human-dependent unimplemented; 5 partial; measured layer: 7/20 have real-basis evidence, 3 outcome-measured". A declared workflow with zero evidence is now visibly a different gap than a measured one |
+| Tests | **30 green `[MEASURED]`** | `test_capability_coverage_carries_measured_layer` pins the unified surface; existing capability/self-dev tests unaffected |

@@ -51,6 +51,10 @@ def main():
                          "0.07 mean loss because that one position is "
                          "diluted ~80:1")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--overwrite-reviewed-corpus", action="store_true",
+                    help="allow regenerating over a corpus path named in "
+                         "data/lm_docs.review.json — new bytes invalidate "
+                         "the recorded attestation and require re-review")
     args = ap.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +66,25 @@ def main():
 
     if args.smoke:
         args.n_docs, args.n_held_out, args.epochs = 10, 2, 1
+
+    # review-path guard: a corpus named in the operator's review record
+    # is an attested artifact — silently regenerating over it was what
+    # drifted sft-001 post-review. Refuse unless explicitly flagged.
+    _review = os.path.join(repo_root, "data", "lm_docs.review.json")
+    _target = os.path.normpath(os.path.join(repo_root, args.corpus))
+    if os.path.isfile(_review) and not args.overwrite_reviewed_corpus:
+        import json as _json
+        _rev_dir = os.path.dirname(_review)
+        for _f in _json.load(open(_review, encoding="utf-8")
+                              ).get("files", []):
+            if (os.path.normpath(os.path.join(_rev_dir, _f["path"]))
+                    == _target):
+                raise SystemExit(
+                    f"refusing to overwrite review-tracked corpus "
+                    f"{_f['path']} (id={_f.get('id')}) — regenerating "
+                    "invalidates the attested bytes; pass "
+                    "--overwrite-reviewed-corpus and re-review, or point "
+                    "--corpus elsewhere")
 
     docs = build_corpus(n_docs=args.n_docs, seed=0)
     held_out = set(d["id"] for d in docs[-args.n_held_out:])

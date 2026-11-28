@@ -173,7 +173,7 @@ def _marketplace_queue(mdir) -> dict:
     return out
 
 
-def _capability_coverage() -> dict:
+def _capability_coverage(ventures_dir=None, kernel_db=None) -> dict:
     from .entrepreneur_capabilities import capability_catalog
     catalog = capability_catalog()
     hist: dict[str, int] = {}
@@ -185,10 +185,28 @@ def _capability_coverage() -> dict:
             unimplemented.append(cap["capability"])
         elif cov == "partial_workflow":
             partial.append(cap["capability"])
-    return {"available": True, "total": len(catalog),
-            "by_coverage": hist,
-            "human_dependent_unimplemented": unimplemented,
-            "partial_workflow": partial}
+    out = {"available": True, "total": len(catalog),
+           "by_coverage": hist,
+           "human_dependent_unimplemented": unimplemented,
+           "partial_workflow": partial}
+    # measured layer (capability-map-v1): declared coverage says what
+    # is built; the measured layer says what real records show. Both
+    # belong in the agenda — a declared workflow with zero evidence is
+    # a different gap than a measured one.
+    try:
+        from .capability_map import scan as _cap_scan
+        m = _cap_scan(ventures_dir or "data/ventures", kernel_db)
+        out["measured"] = {
+            "available": True,
+            "by_level": m["summary"]["by_level"],
+            "measured_n": m["summary"]["measured"],
+            "outcome_measured": m["summary"]["outcome_measured"],
+            "mean_level": m["summary"]["mean_level"],
+            "levels": {c["capability"]: c["level_name"]
+                       for c in m["capabilities"]}}
+    except Exception:  # noqa: BLE001 — declared layer still stands
+        out["measured"] = {"available": False}
+    return out
 
 
 def _venture_rows(ventures_dir: Path, con,
@@ -367,6 +385,11 @@ def _agenda(ventures: list[dict], corpus: dict,
         "authority": False})
 
     unimpl = capabilities.get("human_dependent_unimplemented", [])
+    meas = capabilities.get("measured") or {}
+    meas_txt = (f"; measured layer: {meas['measured_n']}/"
+                f"{capabilities['total']} have real-basis evidence, "
+                f"{meas['outcome_measured']} outcome-measured"
+                if meas.get("available") else "")
     items.append({
         "id": "capability-coverage",
         "kind": "capability_coverage",
@@ -376,11 +399,12 @@ def _agenda(ventures: list[dict], corpus: dict,
                     "capabilities are human-dependent "
                     "unimplemented; "
                     f"{len(capabilities.get('partial_workflow', []))} "
-                    "partial"),
+                    "partial" + meas_txt),
         "evidence": {"by_coverage": capabilities["by_coverage"],
                      "unimplemented": unimpl,
                      "partial": capabilities.get(
-                         "partial_workflow", [])},
+                         "partial_workflow", []),
+                     "measured_levels": meas.get("levels")},
         "what_would_change_it":
             "real counterparties and qualified human assessment — "
             "not a code change this system can make alone",
@@ -403,7 +427,7 @@ def scan(ventures_dir, kernel_db=None,
         vids = _kernel_venture_ids(con)
         ventures = _venture_rows(root, con, vids)
         improvement = _improvement_state(con)
-        capabilities = _capability_coverage()
+        capabilities = _capability_coverage(root, kernel_db)
         marketplace = (_marketplace_queue(marketplace_dir)
                        if marketplace_dir is not None
                        else {"present": False,

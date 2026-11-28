@@ -137,6 +137,21 @@ def test_capability_coverage_counts(tmp_path):
     assert "human assessment" in item["what_would_change_it"]
 
 
+def test_capability_coverage_carries_measured_layer(tmp_path):
+    """Declared coverage and capability-map-v1 measured levels in one
+    surface — a declared workflow with zero evidence is a different
+    gap than a measured one."""
+    out = scan(tmp_path / "empty")
+    meas = out["capabilities"]["measured"]
+    assert meas["available"] is True
+    assert meas["measured_n"] == 0 and meas["outcome_measured"] == 0
+    assert len(meas["levels"]) == 20
+    item = next(i for i in out["agenda"]
+                if i["id"] == "capability-coverage")
+    assert "measured layer" in item["summary"]
+    assert item["evidence"]["measured_levels"] == meas["levels"]
+
+
 def test_corpus_gate_progress(tmp_path):
     vdir = tmp_path / "v"
     vdir.mkdir()
