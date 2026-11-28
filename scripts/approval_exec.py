@@ -30,6 +30,7 @@ from ops.contacts import ContactBook  # noqa: E402
 from ops.kernel import Operator  # noqa: E402
 from ops.tenant_contacts import TenantContactBridge  # noqa: E402
 from ops.providers.email_smtp import smtp_config_from_env, send_email  # noqa: E402
+from ops.providers.send_guard import cap_status  # noqa: E402
 from ops.providers.netlify_api import deploy, rollback  # noqa: E402
 from ops.marketplace_bridge import (quote_issue_exec,  # noqa: E402
                                     quote_accept_exec)
@@ -103,6 +104,20 @@ def main(argv=None) -> int:
             sys.exit("pass --item ID or --all-approved")
         results = []
         for item_id in targets:
+            item = appr._get(item_id)
+            # send spacing (send-guard-v1, MIN_SECONDS_BETWEEN): a live
+            # email_send inside the wait window stays approved and is
+            # reported skipped rather than executed early. Dry-run
+            # exec (smtp unset) does not consume the clock and is not
+            # gated; non-send kinds are never gated.
+            if (item["kind"] == "email_send"
+                    and base_ctx["smtp"] is not None):
+                cap = cap_status(args.private)
+                if cap["wait_seconds"] > 0:
+                    results.append({"item": item_id,
+                                    "skipped": "send_spacing",
+                                    "wait_seconds": cap["wait_seconds"]})
+                    continue
             results.append(appr.execute(
                 item_id, reg, agent_id="operator"))
 

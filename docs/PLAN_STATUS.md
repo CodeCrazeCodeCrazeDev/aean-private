@@ -681,3 +681,12 @@ Field mapping onto existing tables: `capability_gaps` = SIM problem entries; `im
 | `rejected_hypotheses()` + anti-repeat in `file_intake` | **`[MEASURED]`** | Proposer-side discipline: an identical hypothesis already rejected is never re-drafted; drafts against a problem with prior attempts cite the attempt count in the hypothesis |
 | `prediction_calibration()` | **new `[MEASURED]`** | SIM's predicted-vs-observed pairing at the policy level: mean expected_gain vs mean realized delta over attempted candidates — n=0 until experiments run (machinery, not a claim) |
 | Tests | **14/14 `[MEASURED]`** | gap_history view, calibration pairing (n=0 honest on empty store), anti-repeat on rerun (fresh candidates for un-drafted gaps still allowed — only identical rejected text is blocked) |
+
+## approval-exec: send spacing enforced at the execute door (2026-11-28, branch `devin/megaplan-v2`)
+
+Follow-on from the Gate-B send-path audit (`5c233f7`, `070c77c`): `send_guard.MIN_SECONDS_BETWEEN` (60 s, documented in MEGAPLAN WP-B3 and `dataroom/costs-and-budget.md` as "20/day, 60 s spacing") was only ever *measured* — `cap_status` exposed `wait_seconds` to founder-context surfaces, but `compose` checked only `under_cap` and nothing at execute time consulted the clock. An operator running `approval_exec --all-approved` over a queued batch would have fired every send back-to-back.
+
+| Item | Status | Notes |
+|---|---|---|
+| `scripts/approval_exec.py` | **fixed `[MEASURED]`** | Exec loop now checks `cap_status(private)` before each `email_send`: inside the wait window the item is reported `{"skipped": "send_spacing", "wait_seconds": N}` — stays `approved`, no receipt recorded (a non-attempt produces no receipt), re-runnable after the wait. Gate applies only when `smtp` is configured (live path): dry-run rehearsals never consume the clock and are never gated; non-send kinds unaffected |
+| `tests/test_approval_exec_spacing.py` | **new, 11/11 file+send_guard green `[MEASURED]`** | `test_exec_spacing_defers_live_send` pins skip→still-approved→zero receipts; `test_exec_spacing_does_not_gate_dry_run` pins the smtp-absent exemption + dry-run not consuming the daily cap |
