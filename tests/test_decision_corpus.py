@@ -79,3 +79,23 @@ def test_future_dated_outcome_is_ordering_violation(tmp_path):
                basis="reported_by_source")
     out = collect(vdir)
     assert out["ordering_violations"] >= 1
+
+
+def test_outcome_composition_discloses_temporal_validity(tmp_path):
+    """The S6 gate count is declared and stands — but how much of it
+    is genuine forward prediction versus same-day measurement
+    verification must be visible, or measurement verifications
+    silently inflate the learned-model qualification evidence."""
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    ws = _ws(vdir / "alpha.jsonl", "alpha")
+    _decision(ws)
+    out = collect(vdir)
+    assert "forward_window_outcomes" in out
+    assert "same_day_verification_outcomes" in out
+    total = (out["forward_window_outcomes"]
+             + out["same_day_verification_outcomes"])
+    assert total <= out["decisions_with_outcomes"]
+    # the fixture closed same-day: it must not count as forward
+    assert out["forward_window_outcomes"] == 0
+    assert out["same_day_verification_outcomes"] == 1

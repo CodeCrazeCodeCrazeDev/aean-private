@@ -56,6 +56,37 @@ def _venture_excluded(name: str) -> bool:
                for ex in EXCLUDE_VENTURES)
 
 
+def _separation_hours(prop: dict, outcome: dict):
+    """Hours between proposal creation and outcome observation —
+    same logic as calibration-v1. None when either side is absent."""
+    from datetime import datetime, timezone
+
+    def _parse(value):
+        if not value:
+            return None
+        try:
+            text = str(value)
+            if "T" in text:
+                return datetime.fromisoformat(
+                    text.replace("Z", "+00:00"))
+            return datetime.fromisoformat(text[:10]).replace(
+                tzinfo=timezone.utc)
+        except ValueError:
+            return None
+
+    pred = _parse(prop.get("created_at"))
+    obs = (_parse(outcome.get("observed_at"))
+           or _parse(outcome.get("created_at"))
+           or _parse(outcome.get("known_at")))
+    if pred is None or obs is None:
+        return None
+    if pred.tzinfo is None:
+        pred = pred.replace(tzinfo=timezone.utc)
+    if obs.tzinfo is None:
+        obs = obs.replace(tzinfo=timezone.utc)
+    return (obs - pred).total_seconds() / 3600.0
+
+
 def collect(ventures_dir: str | Path,
             *, exclude: tuple = EXCLUDE_VENTURES) -> dict:
     """Count decisions and decisions-with-outcomes across ledgers."""
@@ -64,6 +95,8 @@ def collect(ventures_dir: str | Path,
     excluded: list[str] = []
     ordering_violations = 0
     simulated_records = 0
+    forward_window = 0
+    same_day = 0
 
     for path in sorted(root.glob("*.jsonl")):
         name = path.stem
@@ -92,6 +125,7 @@ def collect(ventures_dir: str | Path,
             prop_day = _day(prop.get("created_at"))
             decisions += 1
             outcome = False
+            outcome_cls = None
             for e in linked:
                 if e.get("kind") not in ("result", "outcomes"):
                     continue
@@ -101,8 +135,17 @@ def collect(ventures_dir: str | Path,
                     ordering_violations += 1
                     continue
                 outcome = True
+                sep = _separation_hours(prop, e)
+                if sep is not None and sep >= 24.0:
+                    outcome_cls = "forward_window"
+                elif outcome_cls != "forward_window":
+                    outcome_cls = "same_day_verification"
             if outcome:
                 with_outcome += 1
+                if outcome_cls == "forward_window":
+                    forward_window += 1
+                else:
+                    same_day += 1
         if decisions or with_outcome:
             per_venture[name] = {"decisions": decisions,
                                  "decisions_with_outcomes": with_outcome}
@@ -127,6 +170,15 @@ def collect(ventures_dir: str | Path,
         "excluded_ledgers": excluded,
         "simulated_records_skipped": simulated_records,
         "ordering_violations": ordering_violations,
+        "forward_window_outcomes": forward_window,
+        "same_day_verification_outcomes": same_day,
+        "outcome_composition_note": (
+            "the gate count is declared and unchanged; the composition "
+            "discloses how much of it is genuine forward prediction "
+            "(>=24h proposal-to-outcome separation) versus same-day "
+            "measurement verification. Only forward-window pairs are "
+            "temporally valid evidence for learned-model "
+            "qualification."),
         "mutates": False,
         "simulated_basis_included": False,
     }
