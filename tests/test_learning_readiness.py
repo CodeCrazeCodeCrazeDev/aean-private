@@ -36,6 +36,7 @@ def _events(pid="p1", sends=0, replies=0, review=False, result=False):
                     "approved": True, "reviewer": "operator"})
     for i in range(sends):
         evs.append({"kind": "evidence", "id": f"s{i}",
+                    "created_at": "2026-11-27T10:00:00+00:00",
                     "fields": {"send_completed": {"value": "sent"},
                                "to_alias": {"value": f"c{i}"}}})
     for i in range(replies):
@@ -140,3 +141,18 @@ def test_no_bounces_discloses_zero_not_absence(tmp_path):
     row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
     assert row["denominator_unreachable"] == 0
     assert row["denominator_reachable"] == 3
+
+
+def test_stop_rule_text_and_evidence_recency_disclosed(tmp_path):
+    """The registry due() rule (power/stop date) is not the proposal's
+    preregistered stop rule. Closing early is the operator's call —
+    but only if they can SEE the literal stop rule text and how fresh
+    the evidence is, so a protocol deviation is made knowingly."""
+    evs = _events(sends=3, review=True)
+    evs[1]["stop_rule"] = "stop after 20 delivered sends or 14 days after last send"
+    vdir = _write_venture(tmp_path, evs, _specs())
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["stop_rule"] == \
+        "stop after 20 delivered sends or 14 days after last send"
+    assert "days_since_last_denominator_evidence" in row

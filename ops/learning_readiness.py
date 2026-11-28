@@ -106,6 +106,31 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
                 row["predicted_value"], (int, float)):
             row["provisional_error"] = round(
                 value - row["predicted_value"], 4)
+        # protocol-deviation disclosure: the registry due() rule
+        # (power/stop date) is not the proposal's preregistered stop
+        # rule. Carry the literal stop-rule text and evidence recency
+        # so an early close is a knowing operator decision, never a
+        # silent one.
+        row["stop_rule"] = proposal.get("stop_rule")
+        denom_sel = spec.get("denominator")
+        if denom_sel is not None:
+            newest = None
+            for e in events:
+                if e.get("kind") != "evidence":
+                    continue
+                if not metrics.match(e, denom_sel):
+                    continue
+                stamp = (e.get("known_at") or
+                         str(e.get("created_at") or "")[:10])
+                if stamp and (newest is None or str(stamp)[:10] >
+                              str(newest)[:10]):
+                    newest = str(stamp)[:10]
+            if newest:
+                try:
+                    row["days_since_last_denominator_evidence"] = (
+                        day - date.fromisoformat(newest)).days
+                except ValueError:
+                    pass
         # unreachable-denominator disclosure: send receipts that later
         # hard-bounced never reached a person. The preregistered
         # denominator (n) is NEVER rewritten — the reachable count is

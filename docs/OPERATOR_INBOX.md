@@ -138,9 +138,23 @@ Everything below expands on those steps.
   `PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures brief --venture aean-beta --proposal 7fa02021953d7d40`
   then record your verdict with
   `PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures review --venture aean-beta --proposal 7fa02021953d7d40 --reviewer operator --approve --budget 0`
-  (or `--reject`). After that, closing is one more command:
+  (or `--reject`). Closing is then one more command —
   `PYTHONPATH=. python scripts/venture_metric_close.py --venture aean-beta --metric reply_rate --observed-at <date> --known-at <date>`
-  (dry-run first with `--dry-run`). The same applies to the sibling
+  (dry-run first with `--dry-run`) — but read the protocol note below
+  before deciding WHEN.
+
+  **Protocol note** (measured 2026-11-28): the registry `due()` rule
+  fires at power (n≥10), but the proposal's literal preregistered
+  stop rule is "stop after 20 delivered sends or 14 days after last
+  send, whichever first" — delivered is 14/20 and sends are still
+  landing (0d since last). Closing now is an early close: permissible
+  as YOUR knowing deviation (the falsification is already
+  near-decisive — Wilson upper 0.168 < predicted 0.20 — and late
+  replies can still arrive), but the append-only result freezes the
+  value at close time. The conservative protocol-compliant path:
+  review now (unblocks everything downstream either way), close when
+  the stop rule triggers. The machine discloses both readings; the
+  timing judgment is yours. The same applies to the sibling
   proposals (problem_confirm_rate `5c4543800bee009b`, pilot_optin_rate
   `f9380ae70a02a198`, signup_rate `3f07b6fe47d405d5`) — reviewing all
   four in one sitting unblocks the whole learning pipeline.
