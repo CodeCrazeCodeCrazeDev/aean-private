@@ -56,3 +56,31 @@ def test_release_gates_on_repo():
     assert ledgers and all(v["ok"] for v in ledgers.values())
     for f in FOCUSED:
         assert os.path.exists(os.path.join(repo, f)), f
+
+
+def test_orphan_check_survives_bad_db(tmp_path):
+    """A corrupt kernel db must fail that db's gate, not crash the
+    whole release report -- and must not leak a handle."""
+    good = str(tmp_path / "good.sqlite")
+    op = Operator(good)
+    op.db.close()
+    bad = tmp_path / "bad.sqlite"
+    bad.write_bytes(b"not a sqlite database")
+    out = check_orphans([good, str(bad)])
+    assert out[good] == []
+    assert "error" in out[str(bad)]
+    bad.unlink()
+
+
+def test_ledger_check_survives_bad_venture(tmp_path):
+    """A broken ledger fails its own gate row without hiding a healthy
+    sibling's result."""
+    from aean.memory import VentureWorkspace
+    VentureWorkspace(str(tmp_path / "good.jsonl"), "good",
+                     business_type="svc")
+    bad = tmp_path / "broken.jsonl"
+    bad.write_text('{"kind":"venture","venture_id":"broken"}\n',
+                   encoding="utf-8")
+    out = check_ledgers(str(tmp_path))
+    assert out["broken"]["ok"] is False
+    assert out["good"]["ok"] is True

@@ -107,6 +107,13 @@ class VerificationError(Exception):
 class Operator:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path)
+        try:
+            self._init()
+        except Exception:
+            self.db.close()
+            raise
+
+    def _init(self):
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
