@@ -815,3 +815,7 @@ Same lifecycle class on the post-outcome command: `outcome_loop --db` opened one
 ## sleep-cycle: run() closes its kernel handle (2026-11-28, branch `devin/megaplan-v2`)
 
 Same lifecycle class on the offline consolidation phase: `sleep_cycle run()` opened `Operator(args.db)` and never closed it — success path and every stage error leaked a Windows file lock. The run body now sits in `try/finally` with `op.db.close()`. `test_run_closes_kernel_handles` unlinks the DB after a full cycle AND after a mid-run `ValueError` (bad `--as-of`); 13/13 file tests green `[MEASURED]`.
+
+## weekly-report + cockpit: tolerant proposals() exposed render-time crashes (2026-11-28, branch `devin/megaplan-v2`)
+
+Follow-through on the ledger_read tolerance fix: once `proposals()` returns views for malformed rows instead of crashing early, its consumers' own assumptions surface. `weekly_report.render` formatted `p.prediction_error:+.3f` (None → TypeError) and bracket-read `result["metric_value"]`/`event["id"]` (KeyError); cockpit's decisions view `e["id"]` dict-comp and audit view `p.event["id"]` both KeyError'd on id-less events — 500s on exactly the corrupt-ledger views the render-don't-crash contract protects. Now: realized shows `—`, error shows `n/a`, all id reads `.get()`. Jinja templates verified safe (missing attrs render empty, never raise). New `tests/test_weekly_report.py` pins both result shapes; 19/19 focused tests green `[MEASURED]`.

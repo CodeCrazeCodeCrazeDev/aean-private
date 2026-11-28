@@ -138,11 +138,14 @@ def render(data: dict) -> str:
     for p in view.proposals():
         if p.result:
             any_result = True
+            realized = p.result.get("metric_value")
+            err = (f"{p.prediction_error:+.3f}"
+                   if p.prediction_error is not None else "n/a")
             lines.append(
-                f"- `{p.event['id']}` {p.event.get('metric')}: "
+                f"- `{p.event.get('id')}` {p.event.get('metric')}: "
                 f"predicted {p.event.get('predicted_value')}, "
-                f"realized {p.result['metric_value']} "
-                f"(err {p.prediction_error:+.3f})")
+                f"realized {realized if realized is not None else '—'} "
+                f"(err {err})")
     if not any_result:
         lines.append("- none yet — no metric has closed")
     lines += ["", "## Approvals", ""]

@@ -327,7 +327,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         view = _load_or_404(vid)
         if view is None or view.venture is None:
             return HTMLResponse("unknown venture", status_code=404)
-        evidence_by_id = {e["id"]: e for e in view.evidence()}
+        evidence_by_id = {e.get("id"): e for e in view.evidence()}
         cards = []
         for p in view.proposals():
             premise = [evidence_by_id[eid] for eid in
@@ -352,7 +352,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         trails = []
         for p in view.proposals():
             trails.append({
-                "proposal_id": p.event["id"],
+                "proposal_id": p.event.get("id"),
                 "evidence_ids": p.event.get("evidence_ids", []),
                 "review": p.review, "result": p.result,
                 "state": p.state})
