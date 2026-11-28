@@ -53,3 +53,12 @@ def test_answer_supported_decimal_not_confused_by_prefix():
     docs = {"a": "the rate is 10.55 per the filing"}
     ok, _ = answer_supported(draft, docs)
     assert not ok
+
+
+def test_extract_arg_quoted_text_takes_last_match():
+    """The quoted fallback had the same stale-span residual: first
+    quoted string in accumulated context grounded 'text' instead of
+    the current instruction's."""
+    ctx = ("remind me the codename is 'project alpha'.\n"
+           "now draft 'project beta' into notes.txt")
+    assert _extract_arg("text", ctx) == "project beta"

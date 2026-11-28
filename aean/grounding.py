@@ -77,8 +77,8 @@ def _extract_arg(arg: str, context: str):
             except (ValueError, SyntaxError):
                 pass
             return "result: " + last[:200]
-        m = _QUOTED_RE.search(context)
-        return m.group(1) if m else None
+        ms = list(_QUOTED_RE.finditer(context))
+        return ms[-1].group(1) if ms else None
     return None
 
 
