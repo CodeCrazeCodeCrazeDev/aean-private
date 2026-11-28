@@ -147,6 +147,11 @@ def test_run_python_jail_and_timeout(tmp_path):
         rp({'code': 'pass', 'cwd': '..'})
     r = rp({'code': 'import os;print(os.getcwd())'})
     assert str(tmp_path) in r['stdout']
+    # a timed-out run must SAY so — returncode None + empty stdout is
+    # indistinguishable from a clean empty run without the flag
+    rp_t = make_run_python(str(tmp_path), timeout=0.5)
+    t = rp_t({'code': 'import time;time.sleep(5)'})
+    assert t.get('timed_out') is True and t['returncode'] is None
 
 
 def test_checkpoint_roundtrip(tmp_path):

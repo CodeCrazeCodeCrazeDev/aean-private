@@ -169,9 +169,18 @@ def make_run_python(root: str, timeout: float = 15.0,
 
     def run_python(args: dict) -> dict:
         cwd = _resolve(args.get("cwd", "."), root)
-        env = {"PATH": os.environ.get("PATH", ""),
-               "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
-               "PYTHONIOENCODING": "utf-8"}
+        # Minimal but WELL-FORMED child env: scrub secrets/PYTHONPATH but
+        # keep the variables Python's own startup resolves. With only
+        # PATH+SYSTEMROOT a Windows child probes missing TEMP/USERPROFILE/
+        # APPDATA paths and spawn latency intermittently exceeded the
+        # timeout under load [MEASURED: stripped env >15s where the same
+        # interpreter with a normal env starts in ~4s].
+        env = {k: os.environ[k] for k in (
+            "PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT",
+            "TEMP", "TMP", "USERPROFILE", "HOMEDRIVE", "HOMEPATH",
+            "APPDATA", "LOCALAPPDATA", "PROGRAMDATA")
+            if k in os.environ}
+        env["PYTHONIOENCODING"] = "utf-8"
         try:
             p = subprocess.run([sys.executable, "-c", args["code"]],
                                cwd=cwd, env=env, timeout=timeout,
@@ -184,7 +193,8 @@ def make_run_python(root: str, timeout: float = 15.0,
                     "cost": 0.0}
         except subprocess.TimeoutExpired:
             return {"returncode": None, "stdout": "", "stderr": "",
-                    "timeout_s": timeout, "cost": 0.0}
+                    "timed_out": True, "timeout_s": timeout,
+                    "cost": 0.0}
     return run_python
 
 
