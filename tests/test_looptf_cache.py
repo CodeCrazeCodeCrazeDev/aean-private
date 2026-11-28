@@ -103,6 +103,107 @@ def test_step_requires_prefill():
             m.step(torch.tensor([[1]]))
 
 
+def test_prefill_populates_from_single_forward():
+    """The populated cache state is what the reference forward computed:
+    window holds the last min(W,T) positions left-aligned with wstart the
+    absolute index of slot 0, leader indexers keep full key history, and
+    prefill logits ARE the forward's last row (same tensor)."""
+    m = model(vision=False, short_convs=True)
+    x = ids(rows=2, t=18)                       # T=18 > window 8: wraparound
+    with torch.no_grad():
+        full = m(x)
+        out = m.prefill(x)
+    assert torch.equal(out[:, 0], full[:, -1])  # literally the same forward
+    cache = m._cache
+    assert cache['pos'] == 18 and cache['batch'] == 2
+    plan_execs = (m._plan['pre'] + m._plan['l1'] + m._plan['l2']
+                  + m._plan['cod'])
+    for pe in plan_execs:
+        c = cache['execs'][pe['e']]
+        if pe['bank'] == 'two':
+            assert c['w_c'].shape[1] == m.cfg.window_size
+            assert c['wstart'] == 18 - m.cfg.window_size
+        else:
+            assert c['c_kv'].shape[1] == 18     # full history
+        if pe['is_leader'] and pe['kind'] != 'l2':
+            assert c['idx_k'].shape[1] == 18    # leaders index; l2 reuses
+        if m.cfg.short_convs:
+            assert c['conv']['kv'].shape == (2, 3, m.cfg.kv_lora_rank)
+
+
+def test_multi_step_parity_against_extended_forwards():
+    """Not just one step: several sequential decode steps each match the
+    full forward rerun on the extended sequence."""
+    m = model(vision=False, dca=True, carve=True)
+    x = ids(rows=1, t=10)
+    with torch.no_grad():
+        logits = m.prefill(x)
+        seq = x
+        for _ in range(3):
+            nxt = logits.argmax(-1)
+            seq = torch.cat([seq, nxt], dim=1)
+            step_logits = m.step(nxt)
+            full = m(seq)
+            assert torch.allclose(step_logits[:, 0], full[:, -1],
+                                  atol=1e-5, rtol=1e-5)
+            logits = step_logits
+
+
+def test_step_input_validation():
+    m = model(vision=False)
+    with torch.no_grad():
+        m.prefill(ids(rows=2, t=5))
+    bad = [
+        torch.tensor([1]),                       # 1-D
+        torch.tensor([[1, 2], [3, 4]]),          # multi-token row
+        torch.tensor([[1]]),                     # batch mismatch
+    ]
+    for tok in bad:
+        with pytest.raises(ValueError):
+            with torch.no_grad():
+                m.step(tok)
+
+
+def test_prefill_step_refused_in_training_mode():
+    """The cache skips training-side updates (router bias, aux losses) —
+    running it under train() would silently corrupt paired experiments."""
+    m = model(vision=False)
+    m.train()
+    with pytest.raises(RuntimeError, match='inference-only'):
+        with torch.no_grad():
+            m.prefill(ids(rows=1, t=4))
+    m.eval()
+    with torch.no_grad():
+        m.prefill(ids(rows=1, t=4))
+    m.train()
+    with pytest.raises(RuntimeError, match='inference-only'):
+        with torch.no_grad():
+            m.step(torch.tensor([[1]]))
+
+
+def test_generate_eos_stops_early_and_matches_reference():
+    """eos_token_id halts once every row emits it (token kept); both
+    decode paths truncate identically."""
+    m = model(vision=False)
+    x = ids(rows=1, t=5)
+    with torch.no_grad():
+        eos = int(m.generate(x, 1)[0, -1])        # force a known eos
+        cached = m.generate(x, 10, eos_token_id=eos)
+        ref = m.generate(x, 10, use_cache=False, eos_token_id=eos)
+    assert torch.equal(cached, ref)
+    assert cached.shape[1] <= 6                  # stopped right after eos
+    assert int(cached[0, -1]) == eos
+
+
+def test_generate_without_eos_unchanged():
+    m = model(vision=False)
+    x = ids(rows=1, t=5)
+    with torch.no_grad():
+        a = m.generate(x, 6, eos_token_id=None)
+        b = m.generate(x, 6)
+    assert torch.equal(a, b)
+
+
 def test_step_respects_max_seq_len():
     """A populated cache must not decode past the configured context
     bound — the same guard KimiK3Backbone.forward carries. Without it a

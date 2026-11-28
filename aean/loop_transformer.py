@@ -367,7 +367,7 @@ def loop_tf_spec(cfg: LoopTFConfig) -> dict:
             'Local reference implementation; sparse gather is materialized densely — not production kernels.',
             'Learned capability depends on separately trained weights; a new model starts randomly initialized.',
             'Dims the diagram does not pin are design choices; final values require an isoFLOP sweep.',
-            'Incremental decoding cache implemented for inference (prefill/step/generate use_cache=True); it is a reference gather path, not a fused kernel — per-step cost is still Python-loop bound.',
+            'Incremental decoding cache implemented for inference (prefill/step/generate use_cache=True): prefill populates bank state from one ordinary forward, steps decode per token through a reference gather path — not a fused kernel, per-step cost is Python-loop bound.',
             'Top-k index selection is discrete: the indexer receives NO gradient through attention and needs the auxiliary distillation objective (indexer_distill_loss) — an architectural property, not an implementation bug.',
         ])
     return spec
@@ -1113,16 +1113,20 @@ class LoopTransformer(nn.Module):
 
     # --- section runners ---
 
-    def _run_section(self, blocks, x, section, pos, detail, rt=None):
+    def _run_section(self, blocks, x, section, pos, detail, rt=None,
+                     pop=None):
         group_cache = {}
         leaders = self._leader_maps[section]
+        pop_key = {'prelude': 'pre', 'coda': 'cod'}[section]
         for i, block in enumerate(blocks):
             lead = leaders[i]
             fresh = block.indexer is not None
             idx, valid = (None, None) if fresh else group_cache[lead]
             extra = self._exec_prep(rt)
             xin = x
-            x, entry = block(x, pos, idx, valid, run_indexer=fresh, **extra)
+            x, entry = block(x, pos, idx, valid, run_indexer=fresh,
+                             pop_out=None if pop is None
+                             else pop[(pop_key, i)], **extra)
             x = self._exec_close(rt, xin, x)
             if fresh:
                 group_cache[i] = (entry['indices'], entry['valid'])
@@ -1132,7 +1136,7 @@ class LoopTransformer(nn.Module):
         return x
 
     def _run_loop(self, x, pos, pass1: bool, stored: dict | None, detail,
-                  rt=None):
+                  rt=None, pop=None):
         leaders = self._leader_maps['loop']
         latents = {}
         group_cache = {}
@@ -1176,6 +1180,8 @@ class LoopTransformer(nn.Module):
                              run_indexer=fresh,
                              need_kv=pass1 and two_bank
                              and self.cfg.loop_passes >= 2,
+                             pop_out=None if pop is None
+                             else pop[('l1' if pass1 else 'l2', i)],
                              **extra)
             x = self._exec_close(rt, xin, x)
             if pass1:
@@ -1194,7 +1200,10 @@ class LoopTransformer(nn.Module):
     # --- top-level ---
 
     def forward(self, input_ids: torch.Tensor, media: dict | None = None,
-                return_detail: bool = False):
+                return_detail: bool = False, pop_outs: dict | None = None):
+        """pop_outs: internal decode-cache populate hook (prefill) — a dict
+        keyed (exec-kind, layer) filled with the per-execution tensors the
+        incremental cache stores. Bookkeeping only; identical output."""
         if input_ids.ndim != 2 or not input_ids.shape[0] or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
         x = self.embed(input_ids)
@@ -1210,11 +1219,13 @@ class LoopTransformer(nn.Module):
         detail = dict(layer_passes=0, indexer_calls=0) if return_detail else None
         pos = 0
         rt = self._depth_rt(x)
-        x = self._run_section(self.prelude, x, 'prelude', pos, detail, rt)
+        x = self._run_section(self.prelude, x, 'prelude', pos, detail, rt,
+                              pop=pop_outs)
         x0 = x
         damp = self.cfg.damp_gates
         n_pre = len(rt['deltas']) if rt is not None else 0
-        h1, stored = self._run_loop(x0, pos, pass1=True, stored=None, detail=detail, rt=rt)
+        h1, stored = self._run_loop(x0, pos, pass1=True, stored=None,
+                                    detail=detail, rt=rt, pop=pop_outs)
         x1, beta1 = self.damp1(x0, h1) if damp else (h1, None)
         if rt is not None and damp:
             # x1 = x0 + beta1*(h1 - x0) and h1 - x0 IS the sum of the pass-1
@@ -1225,14 +1236,16 @@ class LoopTransformer(nn.Module):
                 rt['deltas'][i] = rt['deltas'][i] * beta1
         if self.cfg.loop_passes >= 2:
             n_pre = len(rt['deltas']) if rt is not None else 0
-            h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored, detail=detail, rt=rt)
+            h2, _ = self._run_loop(x1, pos, pass1=False, stored=stored,
+                                   detail=detail, rt=rt, pop=pop_outs)
             x2, beta2 = self.damp2(x1, h2) if damp else (h2, None)
             if rt is not None and damp:
                 for i in range(n_pre, len(rt['deltas'])):
                     rt['deltas'][i] = rt['deltas'][i] * beta2
         else:
             x2, beta2 = x1, None
-        x = self._run_section(self.coda, x2, 'coda', pos, detail, rt)
+        x = self._run_section(self.coda, x2, 'coda', pos, detail, rt,
+                              pop=pop_outs)
         x = self.norm(x)
         if (self.training and getattr(self.cfg, 'mtp', False) and media is None and input_ids.shape[1] >= 3):
             h = F.silu(self.mtp_proj(x))
@@ -1264,10 +1277,13 @@ class LoopTransformer(nn.Module):
     # latents. Indexer leaders cache their (B,S,indexer_dim) key history;
     # followers reuse leader selections exactly as the full forward does.
     # Depth borrows (dca/carve/attnres) are per-position row operations, so
-    # they carry over with (B,1,d) state instead of (B,T,d). Inference only:
-    # generate() falls back to full re-encoding in training mode because
-    # per-token MoE bias updates would otherwise see a different token
-    # count per step.
+    # they carry over with (B,1,d) state instead of (B,T,d). prefill() does
+    # not step the prompt position-by-position: it runs one ordinary
+    # forward with pop_out hooks armed, so cached state is exactly the
+    # tensors the reference path computes — parity by construction, robust
+    # to future forward-math changes. Inference only: generate() falls back
+    # to full re-encoding in training mode because per-token MoE bias
+    # updates would otherwise see a different token count per step.
 
     def _exec_plan(self) -> dict:
         """Execution schedule for the cache: pre -> loop pass1 -> loop
@@ -1498,29 +1514,59 @@ class LoopTransformer(nn.Module):
     @torch.no_grad()
     def prefill(self, input_ids: torch.Tensor,
                 media: dict | None = None) -> torch.Tensor:
-        """Run the prompt through the cache position by position; returns
-        the last position's logits (B,1,V). Vision tokens (when media is
-        given) occupy the leading cache positions, exactly as the full
-        forward lays them out."""
+        """Run the prompt through ONE ordinary forward — the vectorized
+        path, not per-position steps — while each block execution stashes
+        the tensors the cache needs. Correct by construction: the cached
+        state is literally what the reference forward computes, so parity
+        cannot drift when new flags change forward math. Returns the last
+        position's logits (B,1,V). Vision tokens (when media is given)
+        occupy the leading cache positions, exactly as the forward lays
+        them out."""
         if input_ids.ndim != 2 or not input_ids.shape[0] \
                 or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
-        B = input_ids.shape[0]
+        if self.training:
+            raise RuntimeError('prefill/step are inference-only — the cache '
+                               'does not run training-side updates (router '
+                               'bias, aux losses); eval() first')
         self.reset_cache()
-        x = self.embed(input_ids)
-        if self.cfg.embed_norm:
-            x = self.embedding_norm(x)
-        if media is not None:
-            if self.vision_tower is None:
-                raise ValueError('media input requires vision=True')
-            vt = self.vision_tokens(media, B)
-            x = torch.cat([vt.to(x.dtype), x], dim=1)
-        if x.shape[1] > self.cfg.max_seq_len:
-            raise ValueError('input exceeds configured context bound')
-        logits = None
-        for t in range(x.shape[1]):
-            logits = self._step_row(x[:, t:t + 1])
-        return logits
+        execs = self._plan['pre'] + self._plan['l1'] + self._plan['l2'] \
+            + self._plan['cod']
+        bags = {(pe['kind'], pe['layer']): {} for pe in execs}
+        logits = self.forward(input_ids, media=media, pop_outs=bags)
+        T = logits.shape[1]                     # laid-out length incl. vision
+        W = self.cfg.window_size
+        for pe in execs:
+            c = self._cache['execs'][pe['e']]
+            bag = bags[(pe['kind'], pe['layer'])]
+            c_kv, k_rope = bag['latents']
+            B = c_kv.shape[0]
+            if pe['bank'] == 'two':
+                # rolling bank-B window: last min(W,T) positions,
+                # left-aligned; wstart = absolute position of slot 0.
+                keep = min(W, T)
+                c['w_c'] = c_kv.new_zeros(B, W, c_kv.shape[-1])
+                c['w_r'] = k_rope.new_zeros(B, W, k_rope.shape[-1])
+                c['w_c'][:, :keep] = c_kv[:, -keep:]
+                c['w_r'][:, :keep] = k_rope[:, -keep:]
+                c['wstart'] = T - keep
+            else:
+                c['c_kv'], c['k_rope'] = c_kv, k_rope
+            if 'idx_k' in bag:
+                c['idx_k'] = bag['idx_k']
+            if c['conv'] is not None:
+                tails = bag.get('tails', {})
+                for key, width in (('attn', self.cfg.d_model),
+                                   ('moe', self.cfg.d_model),
+                                   ('kv', self.cfg.kv_lora_rank)):
+                    t = c_kv.new_zeros(B, 3, width)
+                    raw = tails.get(key)
+                    if raw is not None:
+                        t[:, -min(3, raw.shape[1]):] = raw[:, -3:]
+                    c['conv'][key] = t
+        self._cache['pos'] = T                  # total positions incl. vision
+        self._cache['batch'] = input_ids.shape[0]
+        return logits[:, -1:]
 
     @torch.no_grad()
     def step(self, token_ids: torch.Tensor) -> torch.Tensor:
@@ -1528,6 +1574,13 @@ class LoopTransformer(nn.Module):
         logits (B,1,V)."""
         if getattr(self, '_cache', None) is None:
             raise RuntimeError('call prefill() before step()')
+        if self.training:
+            raise RuntimeError('prefill/step are inference-only — eval() first')
+        if token_ids.ndim != 2 or token_ids.shape[1] != 1 \
+                or not token_ids.shape[0]:
+            raise ValueError('token_ids must be (B,1) — one token per step')
+        if self._cache.get('batch', token_ids.shape[0]) != token_ids.shape[0]:
+            raise ValueError('token batch does not match the prefilled cache')
         # same guard the KimiK3 backbone carries: pos counts every token
         # already processed, so pos + new tokens is the absolute sequence
         # length — without this a manual decode loop runs rope positions
@@ -1542,7 +1595,8 @@ class LoopTransformer(nn.Module):
     @torch.no_grad()
     def _generate_cached(self, input_ids: torch.Tensor,
                          max_new_tokens: int,
-                         media: dict | None = None) -> torch.Tensor:
+                         media: dict | None = None,
+                         eos_token_id: int | None = None) -> torch.Tensor:
         ids = input_ids
         logits = self.prefill(input_ids, media)
         for _ in range(max_new_tokens):
@@ -1550,6 +1604,9 @@ class LoopTransformer(nn.Module):
                 break
             nxt = logits.argmax(-1)                    # (B,1)
             ids = torch.cat([ids, nxt], dim=1)
+            if eos_token_id is not None \
+                    and bool((nxt == eos_token_id).all()):
+                break
             logits = self.step(nxt)
         return ids
 
@@ -1591,21 +1648,28 @@ class LoopTransformer(nn.Module):
     @torch.no_grad()
     def generate(self, input_ids: torch.Tensor, max_new_tokens: int,
                  media: dict | None = None,
-                 use_cache: bool = True) -> torch.Tensor:
+                 use_cache: bool = True,
+                 eos_token_id: int | None = None) -> torch.Tensor:
         """Greedy decoding. use_cache=True (default) runs the incremental
         two-bank cache — each step costs O((topk+window)·heads) gathers
         instead of re-encoding the full sequence. The cache is inference
         only; in training mode generate() falls back to full re-encoding
         because per-token MoE bias updates would see a different token
-        count per step. use_cache=False forces the reference path."""
+        count per step. use_cache=False forces the reference path.
+        eos_token_id: stop early once every row emits it (the eos token is
+        kept in the output)."""
         if use_cache and not self.training:
-            return self._generate_cached(input_ids, max_new_tokens, media)
+            return self._generate_cached(input_ids, max_new_tokens, media,
+                                         eos_token_id)
         ids = input_ids
         for _ in range(max_new_tokens):
             if ids.shape[1] >= self.cfg.max_seq_len:
                 break
             logits = self(ids, media=media)[:, -1]
-            ids = torch.cat([ids, logits.argmax(-1, keepdim=True)], dim=1)
+            nxt = logits.argmax(-1, keepdim=True)
+            ids = torch.cat([ids, nxt], dim=1)
+            if eos_token_id is not None and bool((nxt == eos_token_id).all()):
+                break
         return ids
 
     def indexer_aux_loss(self) -> torch.Tensor:

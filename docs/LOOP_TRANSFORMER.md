@@ -184,21 +184,27 @@ with torch.no_grad():
 ```
 
 `loop_tf_10b()` is description-only: constructing it allocates tens of
-GB. `model.generate()` now decodes incrementally by default:
-`prefill()` runs the full network once over the prompt (prelude, both
-loop passes, coda) retaining pass-1 MLA latents as bank A, rolling
-bank-B KV windows and indexer selections, then `step()` decodes one
-token per call — O(T) attention work per token instead of
-re-encoding O(T²). The cached path reproduces the reference forward's
-logits to float-reassociation level (~1e-6 max abs diff) under every
-config flag `[MEASURED]` (`tests/test_looptf_cache.py`), and cached
-greedy decoding returns identical token ids to the reference path.
-`generate(..., use_cache=False)` keeps the re-encoding decoder, and
-training mode always takes it — per-token MoE `router_bias` updates
-would see a different token count under cached stepping, so the
-reference path preserves pairing semantics exactly. The cache is
-inference-only state (plain attributes, zero added parameters —
-state_dict invariant, pinned by test).
+GB. `model.generate()` decodes incrementally by default:
+`prefill()` runs ONE ordinary forward over the prompt with populate
+hooks armed — each block execution stashes the latents the cache needs
+(pass-1 MLA latents become bank A, last-W latents fill the rolling
+bank-B windows, leader indexers stash their key history, conv tails
+their last-3 raw inputs), so cached state is exactly what the reference
+forward computes — parity by construction, robust to future
+forward-math changes. `step()` then decodes one token per call —
+O(topk+window) attention work instead of re-encoding O(T²).
+Step-vs-fullforward logits match to float-reassociation level (~1e-6)
+under every config flag `[MEASURED]`, cached greedy tokens are
+identical to the reference decoder, and the tiny preset generates
+~1.6x faster end-to-end at T=36 `[MEASURED]` — the gap grows with
+sequence length (reference decode is O(T^3) total). `generate(...,
+use_cache=False)` keeps the re-encoding decoder and training mode
+always takes it — per-token MoE `router_bias` updates would see a
+different token count under cached stepping, so the reference path
+preserves pairing semantics exactly; `prefill()`/`step()` refuse to run
+under `train()`. `eos_token_id` stops generation once every row emits
+it. The cache is inference-only state (plain attributes, zero added
+parameters — state_dict invariant, pinned by test).
 
 ## What the tests pin `[MEASURED]`
 
@@ -214,17 +220,22 @@ expert; exact match between the analytical parameter estimator and the
 instantiated tiny model; greedy generation determinism; no-network
 forward; config validation before any weight allocation.
 
-`tests/test_looptf_cache.py` (22 cases): prefill/step logits equal the
-full-sequence forward's last rows across every flag combination
-(defaults, `loop_passes=1`, single-bank, no damp gates, embnorm, short
-convs, attnres/DCA/carve and combinations, untied head, ViT prefix,
-window-wraparound at T>window_size); cached greedy generation returns
-identical token ids to the reference decoder; the cache adds zero
-parameters to the state dict (frozen-harness pairing safety); the
-cache execution plan's e-indexing matches the `rt['e']` convention so
-dca/carve rows line up; `loop_passes=1` writes no bank-A latents;
-training-mode generate refuses the cache; dead config surface removed
-(duplicate `carve` field, never-read `carve_pressure`).
+`tests/test_looptf_cache.py` (30 cases): step-vs-fullforward logits
+parity across every flag combination (defaults, `loop_passes=1`,
+single-bank, no damp gates, embnorm, short convs, attnres/DCA/carve and
+combinations, untied head, ViT prefix, window-wraparound at
+T>window_size) plus multi-horizon stepping; prefill logits are
+bitwise-identical to the forward's last row (prefill IS the forward);
+populated-cache structure pins (window left-alignment, wstart, leader
+key history, conv tails); cached greedy generation returns identical
+token ids to the reference decoder; eos early-stop truncates both
+paths identically; the cache adds zero parameters to the state dict
+(frozen-harness pairing safety); the cache execution plan's
+e-indexing matches the `rt['e']` convention so dca/carve rows line
+up; `loop_passes=1` writes no bank-A latents; step input validation
+(shape, batch, context bound); training-mode prefill/step refused;
+dead config surface removed (duplicate `carve` field, never-read
+`carve_pressure`).
 
 ## Evidence experiment: loop-ablation-v1 — verdict LOOP-NEUTRAL `[MEASURED]`
 
