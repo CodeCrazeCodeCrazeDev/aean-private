@@ -9,11 +9,28 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 executor sent the first real outreach email to `contact-001` (Jesse
 Meria, `public_invite` basis), then drove a batch of six more sends
 (`contact-002..007`, kernel items #6–11 — all operator-approved).
-Sprint measurement live (2026-11-28 update): `contacted 12/20,
-collecting_evidence` — 15 send receipts minus **3 hard bounces**
-(contact-005, contact-014, contact-015 — a 20% bounce share that
-suggests list-quality or sender-reputation review is worthwhile when
-you next add contacts).
+Sprint measurement live (2026-11-28 evening): `contacted 14/20,
+collecting_evidence` — 20 send receipts minus **5 hard bounces**
+(contact-005, contact-014/015/017/018), all auto-suppressed correctly.
+
+**Measured bounce pattern** `[MEASURED]`: 4 of 5 bounces are
+`press@<domain>` mailboxes that **do not exist** (DSN 5.1.1/5.1.3 —
+list-quality failure, NOT reputation blocking). 10 of your 25
+contacts are `press@` addresses — the press-page sourcing method is
+yielding invalid mailboxes at a very high rate, and every bounce
+still costs sender reputation with Google. Options when you next
+add contacts: (a) prefer the patterns that have not bounced —
+personal-name (`satyam@`-style — though that one bounced too),
+`hello@`, `hey@`, founder direct addresses; (b) treat press-page
+emails as unverified until the first send, accepting bounces as the
+verification cost; (c) verify addresses before importing (any
+method you trust). Zero replies in 20 sends so far — reply_rate is
+tracking -0.20 against the 0.20 prediction, which is exactly the
+falsification signal the experiment exists to produce. One
+interpretation caveat for the close: some non-bouncing `press@`
+sends may land in unmonitored mailboxes (accept-but-never-read),
+so the effective reached-humans denominator may be lower than the
+measured one.
 Evidence is hash-chained in the venture ledger (23 rows
 verified intact). The reply-poll grants you approved
 (`mail_poll`/`forms_pull` items #4/#5) ran in 1-hour windows —
