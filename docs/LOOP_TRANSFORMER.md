@@ -175,11 +175,19 @@ by protocol**, not a SUPPORT verdict: its paired deltas are mixed
 (+0.072/+0.074/−0.093), and the substitution read fails because the
 seed-37 regression exceeds the 0.02-nat floor. The endpoint evidence
 therefore does not establish that the gradient path can replace
-distillation, and it does not identify the mechanism behind the
-gate-plus-aux regression. Because random-init indexer scores are nonzero,
-both gate arms also start from an actively perturbed attention operator
-rather than an init-neutral toggle. Keep the flag off by default; any
-future use belongs behind an explicit experiment. `[MEASURED]`
+distillation. The mechanism behind the gate-plus-aux regression was
+then identified by a follow-up diagnosis probe (seed 11, bitwise CE
+replication, `scripts/indexer_gate_diagnosis.py`): the two objectives
+are *literally gradient-opposed* (cos −0.40 per leader) and the aux
+gradient is ~80× larger, so the gate's signal never lands; gate_aux
+converges to the best *imitator* of the attention distribution (KL 0.043
+vs control 0.149) but the worst top-k *coverage* (0.692 vs gate_only
+0.702). Imitation and selection-utility are different score semantics —
+the signals are alternatives, not additives. Because random-init indexer
+scores are nonzero, both gate arms also start from an actively perturbed
+attention operator rather than an init-neutral toggle. Keep the flag off
+by default; any future use belongs behind an explicit experiment.
+`[MEASURED]`
 
 ## Use it
 
