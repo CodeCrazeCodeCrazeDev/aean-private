@@ -403,6 +403,11 @@ def build_status(ventures_dir: str = "data/ventures",
     except Exception:  # read-only status must never crash on measurement
         validation = {"available": False}
     try:
+        from ops.calibration import scan as _cal_scan
+        calibration = _cal_scan(ventures_dir)
+    except Exception:  # read-only status must never crash on calibration
+        calibration = {"available": False}
+    try:
         from ops.learning_readiness import scan as _lr_scan
         learning = _lr_scan(ventures_dir, venture)
     except Exception:  # read-only status must never crash on learning
@@ -433,6 +438,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "validation_sprint": validation,
         "economic_evidence": econ,
         "learning_readiness": learning,
+        "calibration": calibration,
     }
 
 
@@ -478,6 +484,14 @@ def render(doc: dict) -> str:
             f"with outcomes across {dc.get('ventures')}/"
             f"{g.get('required_ventures')} ventures "
             f"(S6 gate {'MET' if g.get('met') else 'not met'})")
+        cal = doc.get("calibration") or {}
+        if cal.get("available"):
+            cs = cal.get("summary") or {}
+            lines.append(
+                f"calibration: {cs.get('forward_window', 0)}/"
+                f"{cs.get('total', 0)} pairs have a verifiable forward "
+                f"window - the rest are same-day measurement "
+                "verifications, not forecasting evidence")
     k = doc.get("gate_b", {}).get("kernel") or {}
     sf = k.get("self_funding") or {}
     if sf.get("protocol_id"):
