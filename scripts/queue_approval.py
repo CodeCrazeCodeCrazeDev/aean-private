@@ -156,14 +156,16 @@ def main(argv=None) -> int:
 
     envfile.load(args.env)
     op = Operator(args.db)
-    raw_book = ContactBook(os.path.join(args.private, "contacts.sqlite"))
+    raw_book = None
     try:
         appr = Approvals(op)
         vid = _vid(op, args.venture)
-        book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-            vid, args.requested_by, expected_label=args.venture)
 
         if args.kind == "email_send":
+            raw_book = ContactBook(
+                os.path.join(args.private, "contacts.sqlite"))
+            book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+                vid, args.requested_by, expected_label=args.venture)
             out = _queue_sends(args, appr, vid, book)
         elif args.kind == "page_deploy":
             out = _queue_deploy(args, appr, vid)
@@ -187,7 +189,8 @@ def main(argv=None) -> int:
         print(json.dumps(out, indent=1, default=str))
         return 0
     finally:
-        raw_book.close()
+        if raw_book is not None:
+            raw_book.close()
         op.db.close()
 
 

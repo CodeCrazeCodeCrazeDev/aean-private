@@ -202,6 +202,19 @@ def test_tenant_commands_fail_closed_without_contact_binding(tmp_path):
     Path(contacts).unlink()
 
 
+def test_non_contact_approval_kind_does_not_require_contact_binding(
+        tmp_path):
+    kernel, private, _, _ = _files(tmp_path, bind=False)
+    assert queue_approval_main([
+        "--venture", "contact-a", "--kind", "mail_poll",
+        "--db", kernel, "--private", str(private)]) == 0
+    op = Operator(kernel)
+    pending = Approvals(op).pending(principal_id="operator")
+    assert len(pending) == 1
+    assert pending[0]["kind"] == "mail_poll"
+    op.db.close()
+
+
 def test_exec_argument_error_closes_contact_and_kernel_handles(tmp_path):
     kernel, private, contacts, _ = _files(tmp_path)
     with pytest.raises(SystemExit, match="--item ID"):
