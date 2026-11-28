@@ -8,9 +8,18 @@ import scripts.sync_inbound as si
 from ops.providers import mailbox_imap
 
 
-def _args(tmp_path, extra=()):
+def _args(tmp_path, extra=(), seed=True):
     private = tmp_path / "private"
     private.mkdir(exist_ok=True)
+    if seed:
+        # sync_inbound fails closed on unknown ventures (a851024) —
+        # the fixture kernel must already hold venture "v".
+        from ops.kernel import Operator
+        op = Operator(str(tmp_path / "k.sqlite"))
+        try:
+            op.create_venture("v")
+        finally:
+            op.db.close()
     return (["--venture", "v", "--db", str(tmp_path / "k.sqlite"),
              "--ventures-dir", str(tmp_path / "ventures"),
              "--private", str(private),
@@ -80,3 +89,21 @@ def test_happy_path_channels_report(tmp_path, monkeypatch, capsys):
     assert out["imap"]["skipped"]
     assert out["netlify"]["skipped"]
     assert out["csv"] is None
+
+
+def test_unknown_venture_fails_closed(tmp_path, monkeypatch, capsys):
+    """a851024: a misspelled venture must exit without polling or
+    creating a kernel venture row."""
+    import sqlite3
+    (tmp_path / "ventures").mkdir()
+    _no_network(monkeypatch)
+    monkeypatch.setattr(si, "poll_dropdir", lambda ctx: [])
+    argv = _args(tmp_path, seed=False)
+    with pytest.raises(SystemExit, match="unknown venture"):
+        si.main(argv)
+    db = sqlite3.connect(str(tmp_path / "k.sqlite"))
+    try:
+        rows = db.execute("SELECT COUNT(*) FROM ventures").fetchone()
+    finally:
+        db.close()
+    assert rows[0] == 0
