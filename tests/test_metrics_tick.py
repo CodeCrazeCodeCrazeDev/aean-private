@@ -167,6 +167,33 @@ def test_sync_send_evidence_scopes_to_ledger_venture(tmp_path):
         "contact-001"]
 
 
+def test_sync_send_evidence_excludes_mailbox_selftest(tmp_path):
+    """Operational self-test receipts prove mailbox plumbing only; they
+    must never enter the customer-validation denominator when a later
+    approval execution syncs venture send evidence."""
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    reg = {"email_send": lambda p, _c: {
+        "status": "completed", "dry_run": False, "sent": True,
+        "to_alias": p["to_alias"]}}
+    for alias, template in (("contact-001", "warm-research-v2"),
+                            ("selftest-001", "mailbox-self-test-v1")):
+        item = appr.request(
+            vid, "email_send",
+            {"to_alias": alias, "subject": "s", "body": "b",
+             "template_id": template,
+             "auto_submitted": ("auto-generated" if "selftest" in template
+                                else None)},
+            requested_by="system")
+        appr.decide(item, True, decided_by="operator")
+        assert appr.execute(item, reg)["status"] == "executed"
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+    synced = [e for e in ws.events
+              if e.get("source_id", "").startswith("kernel-receipt:")]
+    assert [e["fields"]["to_alias"]["value"] for e in synced] == [
+        "contact-001"]
+
+
 def test_no_receipt_without_approval(tmp_path):
     op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
     item = appr.request(vid, "email_send",

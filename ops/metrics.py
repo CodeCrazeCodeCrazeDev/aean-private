@@ -170,7 +170,9 @@ def sync_send_evidence(ws, op) -> int:
     """Executed email_send receipts -> ledger evidence, idempotent by
     source_id. The receipt's status becomes the field value:
     'sent' / 'dry_run' / 'unknown' — only 'sent' feeds rate
-    denominators, so a dry run can never inflate a metric."""
+    denominators, so a dry run can never inflate a metric. Automated
+    mailbox self-test receipts are operational evidence and stay out of
+    the customer-validation ledger entirely."""
     ledger_sources = {e.get("source_id") for e in ws.events
                       if e.get("kind") == "evidence"}
     venture = op.db.execute(
@@ -191,6 +193,10 @@ def sync_send_evidence(ws, op) -> int:
         if src in ledger_sources:
             continue
         payload = json.loads(r["payload_json"])
+        if (payload.get("auto_submitted")
+                or str(payload.get("template_id") or "").startswith(
+                    "mailbox-self-test-")):
+            continue
         alias = payload.get("to_alias", "unknown")
         status = op.db.execute(
             "SELECT result_json FROM tool_receipts WHERE id=?",
