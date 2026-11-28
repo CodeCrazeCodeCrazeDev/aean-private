@@ -210,31 +210,51 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
         if k != "sent" and n)
     deploys = executed.get("page_deploy", 0)
 
+    from ops.metrics import superseded_ids
+    superseded = superseded_ids(view.events)
+    live_evidence = [
+        e for e in view.events if e.get("kind") == "evidence"
+        and e.get("id") not in superseded]
+    reply_records = sum(
+        1 for e in live_evidence
+        if (e.get("fields") or {}).get("reply_class") is not None)
+    waitlist_records = sum(
+        1 for e in live_evidence
+        if (e.get("fields") or {}).get("waitlist_signup") is not None)
+    eligible = contacts.get("eligible", 0)
+    send_target = min(SENDS_TARGET, eligible)
+
     checklist = [
         {"id": "env_credentials", "done": not env_missing,
          "action": "fill .env (mailbox + Netlify)",
          "detail": f"missing: {', '.join(env_missing)}" if env_missing
          else "all required keys present"},
-        {"id": "contacts", "done": contacts.get("eligible", 0) >= 1,
+        {"id": "contacts", "done": eligible >= 1,
          "action": "add warm contacts to data/private/contacts.csv",
-         "detail": f"{contacts.get('eligible', 0)} eligible / "
+         "detail": f"{eligible} eligible / "
                    f"{contacts.get('total', 0)} total"},
         {"id": "experiments_reviewed", "done": reviewed and bool(proposals),
          "action": "approve at least one experiment (E-1 is sufficient)",
          "detail": f"proposal states: {states or 'none'}"},
-        {"id": "landing_deployed", "done": deploys >= 1,
-         "action": "approve + execute page_deploy",
-         "detail": f"{deploys} executed page_deploy item(s)"},
-        {"id": "sends_executed", "done": sends >= 1,
+        {"id": "sends_executed",
+         "done": send_target > 0 and sends >= send_target,
          "action": "approve + execute email_send items",
-         "detail": f"{sends} sent receipts"
+         "detail": f"{sends}/{send_target} sent receipts"
                    + (f" ({send_extras} excluded)" if send_extras else "")
-                   + " (Gate B target >=10 or smaller warm list, "
-                     "recorded)"},
+                   + f" (target min({SENDS_TARGET}, eligible contacts))"},
+        {"id": "inbound_recorded", "done": reply_records >= 1,
+         "action": "ingest/classify replies or record a documented zero",
+         "detail": f"{reply_records} reply-class evidence event(s)"},
         {"id": "metric_result", "done": results >= 1,
          "action": "close a preregistered metric "
                    "(venture_metric_close.py)",
          "detail": f"{results} result event(s) in ledger"},
+        {"id": "landing_deployed", "done": deploys >= 1,
+         "action": "approve + execute page_deploy or document fallback",
+         "detail": f"{deploys} executed page_deploy item(s)"},
+        {"id": "waitlist_recorded", "done": waitlist_records >= 1,
+         "action": "ingest waitlist opt-ins or record a documented zero",
+         "detail": f"{waitlist_records} waitlist evidence event(s)"},
     ]
     next_action = next((c["action"] for c in checklist if not c["done"]),
                        None)

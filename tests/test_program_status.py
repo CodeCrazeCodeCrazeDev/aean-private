@@ -12,7 +12,8 @@ import pytest
 from aean.memory import VentureWorkspace
 from ops.approvals import Approvals
 from ops.kernel import Operator
-from scripts.program_status import build_status, main, render
+from scripts.program_status import (
+    REQUIRED_ENV, build_status, main, render)
 
 
 @pytest.fixture
@@ -95,8 +96,11 @@ def test_gate_b_checklist_reflects_real_state(world):
     assert ids["experiments_reviewed"]["done"] is True
     assert ids["landing_deployed"]["done"] is False
     assert ids["sends_executed"]["done"] is False
+    assert ids["inbound_recorded"]["done"] is False
+    assert ids["waitlist_recorded"]["done"] is False
     assert ids["metric_result"]["done"] is False
-    assert gb["next_operator_action"]
+    assert ids["sends_executed"]["detail"].startswith("0/1 sent receipts")
+    assert gb["next_operator_action"] == "fill .env (mailbox + Netlify)"
     assert gb["chain_ok"] is True
     # kernel side: one pending item, zero executed
     assert gb["kernel"]["pending"] == {"pending": 1}
@@ -138,6 +142,40 @@ def test_dry_run_receipts_do_not_count_as_sent(world):
     assert doc["gate_b"]["kernel"]["sent_receipts"] == 1
     assert ids["sends_executed"]["done"] is True
     assert "dry_run" in ids["sends_executed"]["detail"]
+
+
+def test_send_target_scales_with_the_eligible_warm_list(world):
+    contacts = sqlite3.connect(
+        os.path.join(world["private"], "contacts.sqlite"))
+    for i in range(2, 6):
+        contacts.execute(
+            "INSERT INTO contacts VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (i, "aean-beta", f"contact-{i:03d}",
+             f"c{i}@example.com", f"sha{i}", "warm_operator",
+             None, None, None, 0.0))
+    contacts.commit()
+    contacts.close()
+
+    kernel = sqlite3.connect(world["kernel"])
+    vid = kernel.execute(
+        "SELECT id FROM ventures WHERE name='aean-beta'").fetchone()[0]
+    kernel.execute(
+        "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+        "estimated_cost,status,result_json) VALUES(0,?,'email_send',"
+        "0.0,'completed','{\"dry_run\":false}')", (vid,))
+    kernel.commit()
+    kernel.close()
+    Path(world["repo"], ".env").write_text(
+        "\n".join(f"{key}=present" for key in REQUIRED_ENV),
+        encoding="utf-8")
+
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    item = ids["sends_executed"]
+    assert item["done"] is False
+    assert item["detail"].startswith("1/5 sent receipts")
+    assert doc["gate_b"]["next_operator_action"].startswith(
+        "approve + execute email_send")
 
 
 def test_env_names_never_values(world):
