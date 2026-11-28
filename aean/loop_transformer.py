@@ -459,6 +459,7 @@ class LightningIndexer(nn.Module):
         B, T, _ = x.shape
         q = self.q(x).view(B, T, self.h, self.dim)
         k = self.k(x)                                  # (B,T,dim)
+        self.last_k = k                                # cache populate hook
         w = self.w(x)                                  # (B,T,h)
         scores = x.new_zeros(B, T, T)
         kt = k.transpose(-1, -2)                       # (B,dim,T)
@@ -815,7 +816,8 @@ class LoopTFBlock(nn.Module):
                 run_indexer: bool = False, need_kv: bool = False,
                 q_in: torch.Tensor | None = None,
                 kv_in: torch.Tensor | None = None,
-                write_gates: tuple | None = None) -> tuple:
+                write_gates: tuple | None = None,
+                pop_out: dict | None = None) -> tuple:
         """indices/valid: sparse key positions for single-bank attention (or
         bank A when bank_a is given). bank_a: (c_kv, k_rope) latents from
         pass 1; window: (idx, valid) for pass-2 bank B. Returns (x, entry)
@@ -826,7 +828,11 @@ class LoopTFBlock(nn.Module):
         KV-latent projections [external-adapted]; the indexer, the
         distillation target and the MoE input keep reading the plain stream.
         write_gates: (g_attn, g_moe) scalar Model-Carving write gates —
-        writes become z += g*(rms(z)/rms(y))*y instead of z += y."""
+        writes become z += g*(rms(z)/rms(y))*y instead of z += y.
+        pop_out: decode-cache populate hook — when a dict is passed the
+        block records the tensors the incremental cache needs (post-conv
+        latents, leader indexer keys, raw conv tails). Bookkeeping only:
+        no math changes."""
         h = self.norm1(x)
         hq = self.norm1(q_in) if q_in is not None else h
         hkv = self.norm1(kv_in) if kv_in is not None else h
@@ -845,10 +851,14 @@ class LoopTFBlock(nn.Module):
                 self.aux_loss = None
         convs = getattr(self, '_convs_on', False)
         c_kv, k_rope = self.attn.project_kv(hkv)
+        if pop_out is not None and convs:
+            pop_out['tails'] = {}
         if convs:
             # Inkling-interpreted: the MLA latent IS the KV — convolve it before
             # upprojection. Bank-A pass-1 latents were already convolved when
             # computed in pass 1, so they are reused as-is.
+            if pop_out is not None:
+                pop_out['tails']['kv'] = c_kv[:, -3:].detach()
             c_kv = causal_depthwise_conv(c_kv, self.conv_kv)
         k_new, v_new = self.attn.upproject(c_kv, k_rope, pos)
         banks = []
@@ -862,6 +872,8 @@ class LoopTFBlock(nn.Module):
         o = self.attn.attend(q, banks)
         B, T, _ = x.shape
         attn_out = self.attn.out(o.reshape(B, T, -1))
+        if pop_out is not None and convs:
+            pop_out['tails']['attn'] = attn_out[:, -3:].detach()
         if convs:
             attn_out = causal_depthwise_conv(attn_out, self.conv_attn)
         if write_gates is not None:
@@ -871,12 +883,20 @@ class LoopTFBlock(nn.Module):
         else:
             x = x + attn_out
         moe_out = self.moe(self.norm2(x))
+        if pop_out is not None and convs:
+            pop_out['tails']['moe'] = moe_out[:, -3:].detach()
         if convs:
             moe_out = causal_depthwise_conv(moe_out, self.conv_moe)
         if write_gates is not None:
             x = x + write_gates[1] * (_rms_feat(x) / _rms_feat(moe_out)) * moe_out
         else:
             x = x + moe_out
+        if pop_out is not None:
+            # the incremental cache stores post-conv latents — the same
+            # tensors bank A reuses — plus leader indexer key history.
+            pop_out['latents'] = (c_kv.detach(), k_rope.detach())
+            if run_indexer:
+                pop_out['idx_k'] = self.indexer.last_k.detach()
         entry = dict(indices=indices, valid=valid,
                      kv=(c_kv, k_rope) if need_kv else None)
         return x, entry
@@ -1508,6 +1528,12 @@ class LoopTransformer(nn.Module):
         logits (B,1,V)."""
         if getattr(self, '_cache', None) is None:
             raise RuntimeError('call prefill() before step()')
+        # same guard the KimiK3 backbone carries: pos counts every token
+        # already processed, so pos + new tokens is the absolute sequence
+        # length — without this a manual decode loop runs rope positions
+        # past the trained bound silently (generate() breaks instead).
+        if self._cache['pos'] + token_ids.shape[1] > self.cfg.max_seq_len:
+            raise ValueError('sequence exceeds configured context bound')
         x = self.embed(token_ids)
         if self.cfg.embed_norm:
             x = self.embedding_norm(x)

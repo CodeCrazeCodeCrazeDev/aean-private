@@ -103,6 +103,21 @@ def test_step_requires_prefill():
             m.step(torch.tensor([[1]]))
 
 
+def test_step_respects_max_seq_len():
+    """A populated cache must not decode past the configured context
+    bound — the same guard KimiK3Backbone.forward carries. Without it a
+    manual prefill/step loop runs rope positions beyond the trained
+    range with no error (generate()'s own loop breaks instead)."""
+    m = model(vision=False, max_seq_len=8)
+    x = ids(rows=1, t=6)
+    with torch.no_grad():
+        m.prefill(x)                                  # pos -> 6
+        m.step(torch.tensor([[1]]))                   # 6+1 <= 8 -> pos 7
+        m.step(torch.tensor([[1]]))                   # 7+1 <= 8 -> pos 8
+        with pytest.raises(ValueError, match='context bound'):
+            m.step(torch.tensor([[1]]))               # 8+1 > 8
+
+
 def test_generate_in_training_mode_uses_reference_path():
     """The cache is inference-only: a training-mode generate must take the
     re-encoding path (per-token MoE bias updates would see a different
