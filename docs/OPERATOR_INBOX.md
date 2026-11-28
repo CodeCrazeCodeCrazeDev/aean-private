@@ -9,29 +9,29 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 executor sent the first real outreach email to `contact-001` (Jesse
 Meria, `public_invite` basis), then drove a batch of six more sends
 (`contact-002..007`, kernel items #6–11 — all operator-approved).
-Sprint measurement live: `contacted 7/20, collecting_evidence`.
-Evidence is hash-chained in the venture ledger (`06806f4`, 22 rows
+Sprint measurement live: `contacted 6/20, collecting_evidence`
+(7 receipts minus 1 hard bounce — see below).
+Evidence is hash-chained in the venture ledger (23 rows
 verified intact). The reply-poll grants you approved
-(`mail_poll`/`forms_pull` items #4/#5) are active in 1-hour windows —
-inbound polling is running and classifying correctly.
+(`mail_poll`/`forms_pull` items #4/#5) ran in 1-hour windows —
+inbound polling classified correctly all day. **A fresh `mail_poll`
+approval is queued as item #12** — approve it in the cockpit whenever
+you want the next polling window.
 
-**⚠ BOUNCE — one contact address is dead** (~2 min): the batch send
-to **`satyam@getfoilapp.com`** hard-bounced at 13:43 UTC — "The email
-account that you tried to reach does not exist" (permanent failure,
-not transient). The sprint denominator still counts this send as
-`contacted` (so treat the real reachable count as 6/7 until fixed).
-Two things you can do: (1) correct or drop the contact in
-`data/private/contacts.csv` (or tell me the right address) — hard
-bounces now auto-suppress (added 2026-11-28: DSN `5.x`/`Action:failed`
-and mailer-daemon "failed permanently" text both suppress the
-recipient and record a `reply_class=bounce` ledger event; 4.x
-transient never suppresses), but this one already passed the
-watermark, so drop the bounce `.eml` into
-`data/private/inbox/aean-beta/` to re-run it through the new path,
-or just fix the CSV; (2) no action needed on the ledger — the send
-receipt is an honest record of what happened. The other four bounces in the mailbox were
-traced to the Nov 25–26 `owner@example.com` placeholder test sends,
-not real outreach.
+**BOUNCE HANDLED — one contact address was dead** (informational;
+optional ~2 min): the batch send to **`satyam@getfoilapp.com`**
+(= `contact-005`) hard-bounced at 13:43 UTC — "account does not
+exist" (permanent). **Already resolved 2026-11-28**: the stored
+bounce `.eml` was re-dropped through the new auto-suppression path —
+the address is suppressed (future batches protected), honest
+`reply_class=bounce` evidence is hash-chained in the ledger
+(`fa32cc2`), and the sprint measurement now reads correctly:
+**`contacted 6/20` (7 send receipts, 1 hard bounce disclosed)**.
+Optional: if you have a corrected address for this person, add it as
+a NEW row in `data/private/contacts.csv` — don't edit the suppressed
+one; the ledger evidence refers to contact-005. The other four
+bounces in the mailbox were traced to the Nov 25–26
+`owner@example.com` placeholder test sends, not real outreach.
 
 **If you have 20 minutes today, do exactly this and nothing else:**
 (1) add 10–20 more warm/public-invite contacts to
