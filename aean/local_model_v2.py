@@ -76,18 +76,24 @@ def _requested_tool(context: str) -> str | None:
             return None
         if "safe_calc" in executed and "draft" in low:
             return "draft_write"
+    # Selection sees only the current instruction — the text after the
+    # last executed marker. Prior turns' tool phrases are requests already
+    # answered; scanning the full accumulated context re-proposes the
+    # earliest one (same stale-span class as the arg grounding).
+    current = context[results[-1].end():] if results else context
+    cur_low = current.lower()
     positions: list[tuple[int, str]] = []
     for tool, phrases in _TOOL_WORDS.items():
         for phrase in phrases:
-            pos = low.find(phrase)
+            pos = cur_low.find(phrase)
             if pos >= 0:
                 positions.append((pos, tool))
                 break
     if positions:
         return min(positions)[1]
-    if "read" in low and _PATH.search(context):
+    if "read" in cur_low and _PATH.search(current):
         return "file_read"
-    if _EXPR.search(context):
+    if _EXPR.search(current):
         return "safe_calc"
     return None
 
