@@ -137,10 +137,28 @@ def _kernel(kernel_db: str, venture: str) -> dict:
                 f" AND tr.tool IN ({marks}) AND NOT EXISTS ("
                 "SELECT 1 FROM pending_items p WHERE p.receipt_id=tr.id"
                 " AND p.status='executed')", (vid, *EXECUTE_KINDS))]
-        out["sent_receipts"] = db.execute(
-            "SELECT COUNT(*) FROM tool_receipts WHERE venture_id=?"
+        # Same sent/dry_run/unknown classification as
+        # ops.metrics.sync_send_evidence: a completed dry-run receipt
+        # is a rehearsal, not a send, and must not satisfy Gate B.
+        send_rows = db.execute(
+            "SELECT result_json FROM tool_receipts WHERE venture_id=?"
             " AND tool='email_send' AND status='completed'",
-            (vid,)).fetchone()[0]
+            (vid,)).fetchall()
+        send_counts = {"sent": 0, "dry_run": 0, "unknown": 0}
+        for (result_json,) in send_rows:
+            cls = "sent"
+            if result_json:
+                try:
+                    res = json.loads(result_json)
+                    if res.get("dry_run"):
+                        cls = "dry_run"
+                    elif res.get("status") == "unknown":
+                        cls = "unknown"
+                except json.JSONDecodeError:
+                    pass
+            send_counts[cls] += 1
+        out["send_receipts"] = send_counts
+        out["sent_receipts"] = send_counts["sent"]
         try:
             from ops.autonomy import self_funding_snapshot
             out["self_funding"] = self_funding_snapshot(db, vid)
@@ -186,6 +204,10 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
 
     executed = (kernel.get("executed_by_kind") or {})
     sends = kernel.get("sent_receipts", 0)
+    send_extras = ", ".join(
+        f"{n} {k}" for k, n in
+        sorted((kernel.get("send_receipts") or {}).items())
+        if k != "sent" and n)
     deploys = executed.get("page_deploy", 0)
 
     checklist = [
@@ -205,8 +227,10 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
          "detail": f"{deploys} executed page_deploy item(s)"},
         {"id": "sends_executed", "done": sends >= 1,
          "action": "approve + execute email_send items",
-         "detail": f"{sends} sent receipts (Gate B target >=10 or "
-                   "smaller warm list, recorded)"},
+         "detail": f"{sends} sent receipts"
+                   + (f" ({send_extras} excluded)" if send_extras else "")
+                   + " (Gate B target >=10 or smaller warm list, "
+                     "recorded)"},
         {"id": "metric_result", "done": results >= 1,
          "action": "close a preregistered metric "
                    "(venture_metric_close.py)",

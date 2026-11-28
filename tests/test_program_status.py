@@ -103,6 +103,43 @@ def test_gate_b_checklist_reflects_real_state(world):
     assert gb["kernel"]["orphan_receipts"] == []
 
 
+def test_dry_run_receipts_do_not_count_as_sent(world):
+    """A completed dry-run receipt is a rehearsal, not a send — the
+    Gate-B sends check mirrors sync_send_evidence's sent/dry_run/
+    unknown classification and only 'sent' satisfies it."""
+    db = sqlite3.connect(world["kernel"])
+    vid = db.execute(
+        "SELECT id FROM ventures WHERE name='aean-beta'").fetchone()[0]
+
+    def insert_receipt(result_json):
+        db.execute(
+            "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+            "estimated_cost,status,result_json) "
+            "VALUES(0,?,'email_send',0.0,'completed',?)",
+            (vid, result_json))
+
+    insert_receipt('{"status":"completed","dry_run":true}')
+    insert_receipt('{"status":"unknown"}')
+    db.commit()
+    db.close()
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    assert doc["gate_b"]["kernel"]["sent_receipts"] == 0
+    assert ids["sends_executed"]["done"] is False
+
+    db = sqlite3.connect(world["kernel"])
+    insert_receipt('{"status":"completed","dry_run":false}')
+    db.commit()
+    db.close()
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    assert doc["gate_b"]["kernel"]["send_receipts"] == {
+        "sent": 1, "dry_run": 1, "unknown": 1}
+    assert doc["gate_b"]["kernel"]["sent_receipts"] == 1
+    assert ids["sends_executed"]["done"] is True
+    assert "dry_run" in ids["sends_executed"]["detail"]
+
+
 def test_env_names_never_values(world):
     with open(os.path.join(world["repo"], ".env"), "w") as f:
         f.write("AEAN_SMTP_HOST=smtp.example.com\n"

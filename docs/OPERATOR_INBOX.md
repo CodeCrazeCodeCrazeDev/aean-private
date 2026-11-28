@@ -42,7 +42,12 @@ machinery is built; the only gate left is these operator inputs.
   statement, E-1 only for the first outreach motion, and each exact email
   batch. E-2..E-4 and landing work are optional later measurements, not
   prerequisites for direct customer conversations. `mail_poll` and
-  `forms_pull` grants already pending as items #1/#2.
+  `forms_pull` grants already pending as items #1/#2 — **update
+  2026-11-28: both kernel `pending_items` now read `status=expired`
+  (7-day TTL lapsed); re-queue them with
+  `PYTHONPATH=. python scripts/queue_approval.py --venture aean-beta
+  --kind mail_poll` (and `--kind forms_pull`) when you sit down to
+  approve, or the reply-poll/INGEST path can't run after E-1 sends.**
 - [x] **Self-improvement pipeline init** — `self_improve` schema
   created on `kernel-beta.sqlite` 2026-11-26 `[REPO]` (additive,
   idempotent). Capability sensing still needs real runs afterward —
@@ -120,4 +125,6 @@ machinery is built; the only gate left is these operator inputs.
 
 ## Corpus-review refresh (blocks the extended-LM-base experiment)
 
-- [ ] **Re-review `evidence_sft_corpus.jsonl` (~5 min)**: `data/lm_docs.review.json` fails closed — sft-001 bytes changed post-review (`0e0c6913…` now vs `083873aa…` recorded). Either re-sign the review over current bytes, or supply an edgar-001-only review (its hash still verifies). This unblocks a stage0 steps-ladder run (300→1k/3k) that tests whether the measured copy ceiling is a base-training deficit vs a 2M-params deficit — the open question PLAN_STATUS's induction probe narrowed to "the circuit never formed."
+- [ ] **Re-review `evidence_sft_corpus.jsonl` (~5 min)**: `data/lm_docs.review.json` fails closed — sft-001 bytes changed post-review (`0e0c6913…` now vs `083873aa…` recorded). New helper does the bookkeeping: read the file, then run
+  `PYTHONPATH=. python -B scripts/corpus_review_refresh.py --manifest data/lm_docs.review.json --attest "operator re-review 2026-11-28: <what you checked>"`
+  It updates the stale sha, refreshes `reviewed_at`/`valid_until`, records your attest text as `review.source`, and re-validates through the real gate before finishing. Checked mode (no `--attest`) shows per-file MATCH/STALE without writing. This unblocks a stage0 steps-ladder run (300→1k/3k) that tests whether the measured copy ceiling is a base-training deficit vs a 2M-params deficit — the open question PLAN_STATUS's induction probe narrowed to "the circuit never formed."
