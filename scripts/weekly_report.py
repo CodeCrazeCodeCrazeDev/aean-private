@@ -182,6 +182,16 @@ def render(data: dict) -> str:
                   + f"; recommendation: {rule['recommendation']}",
                   "- payment recorded: false — commitments are demand "
                   "signals, not receipts"]
+        mm = sprint.get("momentum") or {}
+        if mm.get("days_since_last_evidence") is not None:
+            lines.append(
+                f"- momentum: last evidence "
+                f"{mm['days_since_last_evidence']}d ago "
+                f"({mm.get('last_evidence_day')}); sends 7d "
+                f"{mm.get('sends_last_7d')}, human replies 7d "
+                f"{mm.get('replies_last_7d')}, bounces 7d "
+                f"{mm.get('bounces_last_7d')} — quiet ledger is not "
+                "proof nothing happened")
         quality = []
         if sc["uncoded_replies"]:
             quality.append(f"uncoded replies {sc['uncoded_replies']}")

@@ -310,10 +310,52 @@ def report(events: list[dict], venture: str = "aean-beta",
         if _field(e, "reply_class") == "human"
         and not isinstance(_field(e, "to_alias"), str)]
 
+    # momentum: evidence-accumulation facts reconstructed from ledger
+    # dates. Facts only — the ledger going quiet is not proof nothing
+    # happened (the operator may not have ingested), and accumulation
+    # is not proof of progress (evidence can be negative).
+    evidence_days = []
+    sends_7d = replies_7d = bounces_7d = 0
+    for event in active:
+        d = _event_day(event)
+        if d is None:
+            continue
+        is_send = _field(event, "send_completed") in \
+            {"sent", "dry_run", "unknown"}
+        is_reply = _field(event, "reply_class") in ("human", "bounce")
+        if not (is_send or is_reply):
+            continue
+        evidence_days.append(d)
+        age = (day - d).days
+        if 0 <= age < 7:
+            if is_send and _field(event, "send_completed") == "sent":
+                sends_7d += 1
+            if is_reply:
+                if _field(event, "reply_class") == "human":
+                    replies_7d += 1
+                else:
+                    bounces_7d += 1
+    momentum = {
+        "first_evidence_day": min(evidence_days).isoformat()
+            if evidence_days else None,
+        "last_evidence_day": max(evidence_days).isoformat()
+            if evidence_days else None,
+        "days_since_last_evidence": (day - max(evidence_days)).days
+            if evidence_days else None,
+        "sends_last_7d": sends_7d,
+        "replies_last_7d": replies_7d,
+        "bounces_last_7d": bounces_7d,
+        "as_of": day.isoformat(),
+        "note": "accumulation facts only — no new ledger evidence is "
+                "not proof nothing happened (replies may be uningested), "
+                "and accumulation is not proof of progress",
+    }
+
     return {
         "protocol_id": PROTOCOL,
         "venture": venture,
         "as_of": day.isoformat(),
+        "momentum": momentum,
         "horizon": {
             "contacted_target": CONTACTED_HORIZON,
             "day_target": DAY_HORIZON,

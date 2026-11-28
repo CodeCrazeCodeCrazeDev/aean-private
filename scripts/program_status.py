@@ -501,6 +501,16 @@ def render(doc: dict) -> str:
             f"{vc.get('interviews_completed')} interviews - "
             f"{vr.get('recommendation')} "
             f"(horizon due: {vh.get('due')}; payment recorded: false)")
+        vm = vs.get("momentum") or {}
+        if vm.get("days_since_last_evidence") is not None:
+            lines.append(
+                f"validation momentum: last evidence "
+                f"{vm['days_since_last_evidence']}d ago "
+                f"({vm.get('last_evidence_day')}), sends 7d "
+                f"{vm.get('sends_last_7d')}, human replies 7d "
+                f"{vm.get('replies_last_7d')}, bounces 7d "
+                f"{vm.get('bounces_last_7d')} - quiet ledger is not "
+                "proof nothing happened")
     ee = doc.get("economic_evidence") or {}
     if ee.get("available"):
         ec = ee.get("status_counts") or {}

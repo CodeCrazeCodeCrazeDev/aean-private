@@ -233,3 +233,29 @@ def test_bounce_without_send_is_input_quality_not_funnel_evidence():
     assert doc["counts"]["hard_bounce_aliases"] == 0
     assert doc["counts"]["contacted_aliases"] == 0
     assert doc["input_quality"]["bounce_without_send_aliases"] == ["c99"]
+
+
+def test_momentum_reports_accumulation_facts_without_verdict():
+    """The funnel is a snapshot; the operator also needs to know whether
+    evidence is accumulating or the pipeline has gone quiet. Momentum is
+    reconstructed from append-only ledger dates — facts only, since no
+    new ledger evidence is not proof that nothing happened."""
+    doc = report([
+        _send("c1", day="2026-11-01"),
+        _send("c2", day="2026-11-05"),
+        _reply("c1", day="2026-11-04"),
+    ], today="2026-11-10")
+    m = doc["momentum"]
+    assert m["first_evidence_day"] == "2026-11-01"
+    assert m["last_evidence_day"] == "2026-11-05"
+    assert m["days_since_last_evidence"] == 5
+    assert m["sends_last_7d"] >= 1
+    assert m["as_of"] == "2026-11-10"
+    assert "not proof" in m["note"]
+
+
+def test_momentum_empty_history_is_honest():
+    doc = report([], today="2026-11-15")
+    m = doc["momentum"]
+    assert m["first_evidence_day"] is None
+    assert m["days_since_last_evidence"] is None
