@@ -5,13 +5,27 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**THE LOOP IS LIVE — update 2026-11-28**: you approved and the
+executor sent the first real outreach email to `contact-001` (Jesse
+Meria, `public_invite` basis). Evidence is hash-chained in the
+venture ledger (`40a2c2a`). The reply-poll grants you approved
+(`mail_poll`/`forms_pull` items #4/#5) are active in 1-hour windows —
+inbound polling is running and classifying correctly (21 historical
+messages processed, zero spurious ledger entries, all 4 bounces
+traced to the Nov 25–26 `owner@example.com` placeholder test sends,
+not real outreach).
+
 **If you have 20 minutes today, do exactly this and nothing else:**
-(1) open `data/ventures/aean-beta-validation-pack.md` (~5 min),
-(2) add 10–20 warm contacts to `data/private/contacts.csv` and tell
-me it's done (~10 min), (3) run `python scripts/serve_cockpit.py`
-and approve the E-1 outreach motion on `/approvals` (~5 min).
-Everything below expands on those three steps. The agent-side
-machinery is built; the only gate left is these operator inputs.
+(1) add 10–20 more warm/public-invite contacts to
+`data/private/contacts.csv` and tell me it's done (~10 min) — Jesse
+is 1 of the 20-contact horizon; the sprint measurement needs the
+rest, (2) when you want continued reply-polling after a grant window
+lapses, re-approve the re-queued `mail_poll` item in the cockpit
+(~1 min each time — or drop a `.eml` into `data/private/inbox/
+aean-beta/`, which needs no grant), (3) skim
+`data/ventures/aean-beta-validation-pack.md` (~5 min) so the
+interview script is familiar if Jesse replies.
+Everything below expands on those steps.
 
 ## Now — S1 go-live inputs (~60 min total, unblocks the real loop)
 
@@ -41,13 +55,23 @@ machinery is built; the only gate left is these operator inputs.
   `scripts/approval_exec.py` executes. Review: positioning
   statement, E-1 only for the first outreach motion, and each exact email
   batch. E-2..E-4 and landing work are optional later measurements, not
-  prerequisites for direct customer conversations. `mail_poll` and
-  `forms_pull` grants already pending as items #1/#2 — **update
-  2026-11-28: both kernel `pending_items` now read `status=expired`
-  (7-day TTL lapsed); re-queue them with
-  `PYTHONPATH=. python scripts/queue_approval.py --venture aean-beta
-  --kind mail_poll` (and `--kind forms_pull`) when you sit down to
-  approve, or the reply-poll/INGEST path can't run after E-1 sends.**
+  prerequisites for direct customer conversations. **Update
+  2026-11-28: `mail_poll`/`forms_pull` re-queued as items #4/#5, you
+  approved them, grants executed — polling is live.** Grants are
+  1-hour windows by design; when one lapses and you want more
+  polling, tell me (or re-queue yourself with `PYTHONPATH=. python
+  scripts/queue_approval.py --venture aean-beta --kind mail_poll`)
+  and approve in the cockpit. Zero-approval fallback: drag any
+  `.eml` into `data/private/inbox/aean-beta/` and it ingests on the
+  next poll with no grant at all.
+- [ ] **E-1 ledger review decision** (~2 min, not urgent): the kernel
+  approval for batch `b-20261128` exists operationally, but the venture
+  ledger has no `review` event for proposal E-1
+  (`7fa02021953d7d40`) — that's what the `experiments_reviewed`
+  checklist row tracks. Nothing is blocked by this until the
+  14-day metric close; tell me whether the batch approval should
+  stand as E-1's review in substance and I'll record it with
+  attribution, or leave it as-is.
 - [x] **Self-improvement pipeline init** — `self_improve` schema
   created on `kernel-beta.sqlite` 2026-11-26 `[REPO]` (additive,
   idempotent). Capability sensing still needs real runs afterward —
