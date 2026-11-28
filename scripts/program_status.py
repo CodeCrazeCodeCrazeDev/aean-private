@@ -403,6 +403,11 @@ def build_status(ventures_dir: str = "data/ventures",
     except Exception:  # read-only status must never crash on measurement
         validation = {"available": False}
     try:
+        from ops.learning_readiness import scan as _lr_scan
+        learning = _lr_scan(ventures_dir, venture)
+    except Exception:  # read-only status must never crash on learning
+        learning = {"available": False}
+    try:
         from ops.economic_evidence import scan as _econ_scan
         econ = _econ_scan(
             os.path.join(repo_root, "data", "economics",
@@ -427,6 +432,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "venture_viability": viability,
         "validation_sprint": validation,
         "economic_evidence": econ,
+        "learning_readiness": learning,
     }
 
 
@@ -511,6 +517,26 @@ def render(doc: dict) -> str:
                 f"{vm.get('replies_last_7d')}, bounces 7d "
                 f"{vm.get('bounces_last_7d')} - quiet ledger is not "
                 "proof nothing happened")
+    lr = doc.get("learning_readiness") or {}
+    if lr.get("available") and lr.get("metrics"):
+        ls = lr.get("summary") or {}
+        near = lr.get("nearest_learning_event")
+        txt = (f"learning readiness: {ls.get('closed', 0)}/"
+               f"{ls.get('total', 0)} metrics closed")
+        if near:
+            detail = f" - nearest: {near.get('metric')} ({near.get('state')}"
+            if near.get("n") is not None:
+                detail += f", n {near.get('n')}/{near.get('min_n')}"
+            if near.get("days_to_stop") is not None:
+                detail += f", {near.get('days_to_stop')}d to stop"
+            if near.get("provisional_error") is not None:
+                detail += f", provisional err "
+                detail += f"{near['provisional_error']:+.2f}"
+            txt += detail + ")" 
+        else:
+            states = sorted({m.get('state') for m in lr['metrics']})
+            txt += f" - states: {', '.join(s for s in states if s)}"
+        lines.append(txt)
     ee = doc.get("economic_evidence") or {}
     if ee.get("available"):
         ec = ee.get("status_counts") or {}

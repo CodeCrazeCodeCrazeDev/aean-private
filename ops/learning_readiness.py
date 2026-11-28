@@ -1,0 +1,142 @@
+"""learning-readiness-v1 — how close is each preregistered prediction to
+becoming a decision-outcome pair.
+
+The machine's learning loop (predict -> act -> measure -> compare ->
+revise) is blocked at *compare* until metrics close. Closure is
+operator-gated by design. What the machine CAN measure read-only is the
+distance to learning for every preregistered prediction:
+
+- evidence maturity: n/min_n now, or days until stop_after
+- provisional value and prediction error if the metric closed today —
+  labelled provisional, never a result
+- the blocking chain in order: proposal unreviewed -> not due ->
+  no denominator -> closable-but-awaiting-operator
+
+Never closes a metric, never writes a result, never counts a simulated
+or provisional value as an outcome.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+from ops import metrics
+
+CONTRACT = "learning-readiness-v1"
+
+
+def _load_events(path: Path) -> list[dict]:
+    try:
+        with path.open(encoding="utf-8") as handle:
+            return [json.loads(line) for line in handle if line.strip()]
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
+    root = Path(ventures_dir)
+    registry_path = root / f"{venture}-metrics.json"
+    ledger_path = root / f"{venture}.jsonl"
+    day = date.fromisoformat(str(today)[:10]) if today else date.today()
+    out = {"contract": CONTRACT, "venture": venture,
+           "as_of": day.isoformat(), "mutates": False,
+           "authorizes": False, "closes_nothing": True,
+           "available": False, "metrics": []}
+    if not registry_path.is_file() or not ledger_path.is_file():
+        out["reason"] = "registry or ledger missing"
+        return out
+    try:
+        specs = metrics.load_registry(str(registry_path))
+    except Exception as exc:
+        out["reason"] = f"registry unreadable: {type(exc).__name__}"
+        return out
+    events = _load_events(ledger_path)
+    proposals = {e.get("id"): e for e in events
+                 if e.get("kind") == "proposal"}
+    results = {e.get("proposal_id") for e in events
+               if e.get("kind") == "result"}
+    approved = {e.get("proposal_id") for e in events
+                if e.get("kind") == "review" and e.get("approved")}
+    out["available"] = True
+
+    rows = []
+    for spec in specs:
+        pid = spec.get("proposal_id")
+        proposal = proposals.get(pid)
+        comp = metrics.compute(events, spec)
+        row = {"metric": spec.get("id"), "proposal_id": pid,
+               "min_n": spec.get("min_n"),
+               "stop_after": spec.get("stop_after"),
+               "n": comp.get("n"), "k": comp.get("k"),
+               "denominator_missing": comp.get("denominator_missing")}
+        if pid in results:
+            row["state"] = "closed"
+            rows.append(row)
+            continue
+        if proposal is None:
+            row["state"] = "no_proposal"
+            rows.append(row)
+            continue
+        row["predicted_value"] = proposal.get("predicted_value")
+        reviewed = pid in approved
+        row["proposal_reviewed"] = reviewed
+        # evidence maturity
+        n = comp.get("n")
+        min_n = spec.get("min_n") or 0
+        stop = spec.get("stop_after")
+        days_to_stop = None
+        if stop:
+            try:
+                days_to_stop = (date.fromisoformat(str(stop)[:10])
+                                - day).days
+            except ValueError:
+                pass
+        n_short = (max(0, min_n - n)
+                   if n is not None and n < min_n else 0)
+        is_due = metrics.due(spec, comp, day.isoformat())
+        row["due"] = is_due
+        row["n_short_of_power"] = n_short
+        row["days_to_stop"] = days_to_stop
+        # provisional value — explicitly NOT a result
+        value = comp.get("value")
+        row["provisional_value"] = value
+        if value is not None and isinstance(
+                row["predicted_value"], (int, float)):
+            row["provisional_error"] = round(
+                value - row["predicted_value"], 4)
+        # blocking chain, first blocker first
+        if not reviewed:
+            row["state"] = "blocked_unreviewed_proposal"
+        elif not is_due:
+            row["state"] = "maturing"
+        elif value is None:
+            row["state"] = "blocked_no_denominator"
+        else:
+            row["state"] = "closable_awaiting_operator"
+        rows.append(row)
+
+    order = {"closable_awaiting_operator": 0, "maturing": 1,
+             "blocked_no_denominator": 2, "blocked_unreviewed_proposal": 3,
+             "no_proposal": 4, "closed": 5}
+    rows.sort(key=lambda r: (order.get(r["state"], 9),
+                             r.get("days_to_stop") if
+                             r.get("days_to_stop") is not None else 9999))
+    out["metrics"] = rows
+    nearest = next((r for r in rows if r["state"] in
+                    ("closable_awaiting_operator", "maturing",
+                     "blocked_unreviewed_proposal")), None)
+    out["nearest_learning_event"] = nearest
+    out["summary"] = {
+        "total": len(rows),
+        "closed": sum(1 for r in rows if r["state"] == "closed"),
+        "closable_awaiting_operator": sum(
+            1 for r in rows if r["state"] == "closable_awaiting_operator"),
+        "maturing": sum(1 for r in rows if r["state"] == "maturing"),
+        "blocked_unreviewed_proposal": sum(
+            1 for r in rows if r["state"] == "blocked_unreviewed_proposal"),
+    }
+    out["note"] = ("provisional values are current-evidence projections, "
+                   "not results; closure stays operator-gated")
+    return out
