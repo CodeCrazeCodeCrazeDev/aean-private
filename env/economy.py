@@ -14,6 +14,7 @@ policy improves (self-play).
 
 import copy
 import math
+import numbers
 import random
 from dataclasses import dataclass, field
 
@@ -218,9 +219,24 @@ class EconomyEnv:
         the runway floor are rejected, not penalized. Death-by-suicide is a
         constraint violation, not a bad strategy."""
         s = self.state
+        p = (list(params) + [0.0] * 4)[:4]
+        if (isinstance(action, bool)
+                or not isinstance(action, numbers.Real)
+                or not float(action).is_integer()
+                or not 0 <= action <= 10
+                or any(isinstance(v, bool)
+                       or not isinstance(v, numbers.Real)
+                       or not math.isfinite(v) or v < 0 for v in p)):
+            # A corrupted action is a constraint violation too: a NaN
+            # param poisons cash permanently (post_cash comparison
+            # fails open), a negative spend fraction mints money
+            # (cash -= cash * -x), an out-of-range action silently
+            # advances the world as a no-op. Same semantics as the
+            # survival gate — forced WAIT, never applied.
+            return True
         if action in (1, 2, 3, 6):                        # BUILD/BUY/HIRE/SPEND
-            post_cash = s.cash - (s.cash * params[0] if action in (1, 2, 6)
-                                  else s.team * params[0] * self.cfg.salary_per_head * 6)
+            post_cash = s.cash - (s.cash * p[0] if action in (1, 2, 6)
+                                  else s.team * p[0] * self.cfg.salary_per_head * 6)
             burn = self._burn()
             return post_cash < burn * self.cfg.runway_floor_months
         return False

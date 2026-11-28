@@ -1129,3 +1129,19 @@ Audit pass found a new measurement gap class: reply-time and review-gap carry 4 
 ## import-maps-coding-v1: the desktop-coding path is now friction-bridged (2026-11-28, branch `devin/megaplan-v2`)
 
 The second path to the first forward-window pair (review-gap's google_maps_unanswered_negative_rate, pred 0.75) required the operator to code reviews into a JSON sheet — but the sheet was orphaned from the ledger: no way for coded rows to become hash-chained evidence. `scripts/import_maps_coding.py` closes that gap: one evidence event per coded business with per-field provenance, sha256 business keys instead of names (names stay in the operator's sheet; the committed ledger carries only auditable aliases), idempotent re-import, placeholder/invalid-row skipping, dry-run verified to leave the ledger byte-identical. The bridge NEVER closes the metric — closure remains the operator's separate gated act through venture_cycle result. Live dry-run `[MEASURED]`: placeholder row correctly skipped, ledger untouched. Inbox updated with the 3-step workflow. **5/5 bridge tests pass** `[MEASURED]`.
+
+## env._gated: corrupted input gated to forced WAIT (2026-11-28, `devin/megaplan-v2`)
+
+The survival hard-gate compared `post_cash < floor` — three input-
+corruption holes of the same class: NaN params fail the comparison
+open (post_cash=NaN < floor is False -> gate passes -> cash=NaN
+permanently); a negative spend fraction MINTED money
+(cash -= cash * -0.5 adds half the balance) and silently laid off
+team without FIRE's reputation cost; an out-of-range action_idx
+silently advanced the world as a no-op. `_gated` now treats
+corrupted input as a constraint violation identical to suicidal
+spend: non-finite/negative/non-numeric params, non-integral or
+out-of-range action -> forced WAIT, gated=True on the trace. Both
+call sites inherit it (env.step's own check and WorldSystem.step's
+pre-probe check -> WAIT prediction registered, honest defer).
+12/12 env/gate tests green [MEASURED].

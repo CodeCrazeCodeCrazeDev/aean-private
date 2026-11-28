@@ -3,6 +3,7 @@ or PYTHONPATH=. python tests/test_aean.py
 """
 
 import copy
+import math
 import os
 import random
 
@@ -2162,3 +2163,38 @@ def test_puct_escalates_on_nonfinite_policy_head():
                     escalate_uncertainty=1e9, escalate_margin=-1e9)
     assert res.escalate is True
     assert "non-finite" in res.escalate_reason
+
+
+def test_env_gate_rejects_corrupted_actions_and_params():
+    """The survival gate compared post_cash < floor — NaN params fail
+    open (NaN < x is False) and negative spend fractions MINTED money
+    (cash -= cash * -x). Corrupted input is a constraint violation:
+    forced WAIT, never applied. A WAIT month still burns normally —
+    the pin is gated=True + action 10 + finite cash."""
+    for bad_a, bad_p in [(6, [float("nan"), 0, 0, 0]),
+                         (6, [float("inf"), 0, 0, 0]),
+                         (6, [-0.5, 0, 0, 0]),       # minted cash
+                         (1, [-0.5, 0, 0, 0]),
+                         (3, [-0.5, 0, 0, 0]),       # silent layoffs
+                         (5, [float("nan"), 0, 0, 0]),
+                         (7, [-1, 0, 0, 0]),
+                         (25, [0, 0, 0, 0]),         # silent no-op
+                         (-1, [0, 0, 0, 0]),
+                         (6, ["x", 0, 0, 0]),
+                         (6, [True, 0, 0, 0])]:
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        env.state.cash = 5.0
+        _, _, _, info = env.step(bad_a, bad_p)
+        rec = env.trace[-1]
+        assert info["gated"] is True, (bad_a, bad_p)
+        assert rec["action"] == 10          # forced WAIT
+        assert rec["gated"] is True
+        assert math.isfinite(env.state.cash)
+    # legitimate actions are unaffected
+    env = EconomyEnv(EconomyConfig(seed=3))
+    env.reset()
+    _, _, _, info = env.step(0, [0.5] * 4)
+    assert info["gated"] is False and env.trace[-1]["action"] == 0
+    _, _, _, info = env.step(10, [0] * 4)
+    assert info["gated"] is False and env.trace[-1]["action"] == 10
