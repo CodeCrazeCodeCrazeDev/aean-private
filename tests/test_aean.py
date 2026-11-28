@@ -1942,3 +1942,27 @@ def test_error_engine_unmeasurable_prediction_does_not_poison_emas():
     rec2 = engine.register_prediction(2, 10, good)
     rep2 = engine.observe_realized(rec2, real0)
     assert rep2["field_errors"]
+
+
+def test_mcts_escalates_on_nonfinite_uncertainty():
+    """The escalate flag is the plan-level defer signal; NaN fails
+    every > comparison and would read as a confident plan, skipping
+    the sibling-adapter consult. Unmeasurable must escalate."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUnc:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    pr = mcts_plan(NaNUnc(), obs=obs, iterations=12, horizon=4,
+                   escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert pr.escalate is True
+    assert "non-finite" in pr.escalate_reason

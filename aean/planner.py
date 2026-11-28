@@ -320,10 +320,16 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
     best, second = order[0], order[1]
     margin = scores[best] - scores[second]
     escalate, why = False, ""
-    if uncertainty > escalate_uncertainty:
-        escalate, why = True, f"uncertainty {uncertainty:.2f}"
-    elif margin < escalate_margin:
-        escalate, why = True, f"margin {margin:.4f}"
+    # Non-finite gate quantities are unmeasurable, not passed: NaN
+    # fails every > comparison, which would read as a confident plan.
+    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+        escalate, why = (True, f"uncertainty {uncertainty:.2f}"
+                         if math.isfinite(uncertainty) else
+                         "uncertainty non-finite")
+    elif not math.isfinite(margin) or margin < escalate_margin:
+        escalate, why = (True, f"margin {margin:.4f}"
+                         if math.isfinite(margin) else
+                         "margin non-finite")
 
     a, p = cands[best]
     return PlanResult(
