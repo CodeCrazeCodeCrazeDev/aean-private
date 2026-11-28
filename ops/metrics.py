@@ -21,7 +21,10 @@ result, so the registry can never write around the operator.
 A null denominator is legal: E-4 (signup rate) has no visit
 denominator on the Netlify free tier — compute reports the numerator
 count with ``denominator_missing`` so the caveat is structural, not
-an afterthought.
+an afterthought. Evidence carrying a ``supersedes`` field is the
+append-only correction mechanism: the referenced earlier evidence id is
+excluded from selector counting, so corrected coding does not double
+count a contact.
 """
 from __future__ import annotations
 
@@ -74,8 +77,21 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, mid - half), min(1.0, mid + half))
 
 
+def superseded_ids(events: list[dict]) -> set:
+    out = set()
+    for event in events:
+        if event.get("kind") != "evidence":
+            continue
+        sup = (event.get("fields") or {}).get("supersedes")
+        if sup is not None and isinstance(sup.get("value"), str):
+            out.add(sup["value"])
+    return out
+
+
 def compute(events: list[dict], spec: dict) -> dict:
-    ev = [e for e in events if e.get("kind") == "evidence"]
+    superseded = superseded_ids(events)
+    ev = [e for e in events if e.get("kind") == "evidence"
+          and e.get("id") not in superseded]
     k = sum(1 for e in ev if match(e, spec["numerator"]))
     denom_sel = spec.get("denominator")
     n = (sum(1 for e in ev if match(e, denom_sel))

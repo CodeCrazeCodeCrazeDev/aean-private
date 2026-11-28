@@ -101,6 +101,44 @@ PYTHONPATH=. python scripts/approval_exec.py --db data/kernel-beta.sqlite `
 If any contact says stop, opt them out immediately and do not contact them
 again. Do not use scraped or purchased lists for this test.
 
+### Recording replies into the evidence ledger
+
+Keep raw reply text and notes under `data/private/`. When a reply arrives,
+create or append to `data/private/validation-replies.txt` using one
+pipe-delimited row per contacted alias. The summary and notes must be
+de-identified; do not paste names, email addresses or phone numbers:
+
+```text
+r001 | deidentified reply summary | contact=c01 | problem=yes | pilot=unclear | interview=no | commitment=none | workaround=manual spreadsheets | cost_time=two weekends | notes=deidentified note
+```
+
+`problem`, `pilot` and `interview` accept `yes`, `no` or `unclear`;
+`commitment` accepts `none`, `verbal_interest`, `scheduled_paid_start`,
+`deposit_commitment`, `payment_commitment` or `unclear`. These are
+operator codings, not model inference. `commitment` is only a reported
+commitment signal; it is not a payment receipt and records no money.
+Preview first, then
+append:
+
+```powershell
+python scripts/ingest_validation_replies.py --venture aean-beta `
+  --replies data/private/validation-replies.txt --dry-run
+python scripts/ingest_validation_replies.py --venture aean-beta `
+  --replies data/private/validation-replies.txt
+```
+
+The script emits `pack_rows` you can paste into the table below. Dry-run
+uses a temporary ledger copy, so its metric preview is projected and the
+real ledger is untouched. The write path adds registry-compatible evidence
+fields for `reply_rate`,
+`problem_confirm_rate` and `pilot_optin_rate`. If you miscoded a row,
+add a correction with a fresh source id and pass `--correct`; the ledger
+stays append-only, and the correction supersedes the earlier coded
+evidence in metric counting instead of double-counting the contact. Use
+the same correction path when the mailbox poller has already ingested
+the uncoded reply. Formal metric closure remains a separate
+approval-gated step through `scripts/venture_metric_close.py`.
+
 ## 4. The only table that matters right now
 
 Fill rows as events happen. Use aliases (`c01`, `c02`, ...), never raw

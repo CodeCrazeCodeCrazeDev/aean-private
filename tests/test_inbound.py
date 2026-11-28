@@ -12,6 +12,8 @@ from ops.contacts import ContactBook
 from ops import inbound
 from ops.controls import Controls
 from ops.kernel import Operator
+from ops import metrics
+from scripts.ingest_validation_replies import ingest
 
 
 def make_eml(frm="friend@x.com", to="me@aean.dev",
@@ -45,8 +47,29 @@ def test_classify_human_reply(env):
     assert ev["kind"] == "evidence" and "contact-001" in ev["claim"]
     assert "friend@x.com" not in ev["claim"]       # no PII in ledger
     assert ev["fields"]["reply_class"]["value"] == "human"
+    assert ev["fields"]["to_alias"]["value"] == "contact-001"
     # verbatim stored privately, not in the ledger claim
     assert out["excerpt"].startswith("I'm building")
+
+
+def test_operator_coding_can_supersede_auto_ingested_reply(env):
+    original = inbound.process(make_eml(body="validation eats weekends"),
+                               env)
+    assert original["action"] == "evidence"
+    rec = {"source_id": "coded-r1", "summary": "costly repeated workflow",
+           "contact_alias": "contact-001", "problem_confirmed": True,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "verbal_interest", "amount": None,
+           "currency": None, "workaround": "", "cost_time": "",
+           "notes": ""}
+    out = ingest(env["ws"], [rec], "2026-01-01", "2026-01-01",
+                 correct=True)
+    assert len(out["appended"]) == 1
+    comp = metrics.compute(env["ws"].events, {
+        "id": "reply_rate", "proposal_id": "p",
+        "numerator": {"field": "reply_class", "value": "human"},
+        "denominator": {"field": "reply_class", "value": "human"}})
+    assert comp["n"] == 1 and comp["k"] == 1
 
 
 def test_opt_out_suppresses_and_records(env):

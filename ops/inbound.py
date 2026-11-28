@@ -162,6 +162,10 @@ def process(raw: bytes, ctx: dict) -> dict:
             fields={"reply_class": {
                 "value": "human", "basis": "observed",
                 "known_at": today(),
+                "source_id": f"mailbox:{source}"},
+                "to_alias": {
+                "value": sender["alias"], "basis": "observed",
+                "known_at": today(),
                 "source_id": f"mailbox:{source}"}})
     out["action"] = "evidence"
     out["alias"] = sender["alias"]
