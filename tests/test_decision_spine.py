@@ -247,3 +247,43 @@ def test_validation_sprint_flows_through_shared_founder_context(tmp_path):
     assert ctx["founder_ctx"]["validation_sprint"] is sprint
     out = spine.run(ctx)
     assert any(c["kind"] == "validation_uncoded" for c in out["cards"])
+
+
+def test_decision_rows_carry_temporal_validity(tmp_path):
+    """decision_rows is the raw material for any future learned arm.
+    A same-day measurement verification is NOT a forward prediction —
+    if rows do not carry their temporal class, training on them
+    teaches the model that measuring present reality is forecasting.
+    Disclosure, not exclusion: the eligibility decision stays
+    downstream, but it must be enforceable."""
+    import json
+    from ops.decision_spine import decision_rows
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    evs = [
+        {"kind": "venture", "id": "g", "venture_id": "v1",
+         "business_type": "svc", "created_at": "2026-11-01T00:00:00+00:00"},
+        {"kind": "proposal", "id": "p-fwd", "metric": "m",
+         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
+         "created_at": "2026-11-01T10:00:00+00:00"},
+        {"kind": "review", "proposal_id": "p-fwd", "approved": True,
+         "reviewer": "op"},
+        {"kind": "result", "proposal_id": "p-fwd", "metric_value": 0.4,
+         "observed_at": "2026-11-20", "created_at": "2026-11-20T10:00:00+00:00"},
+        {"kind": "proposal", "id": "p-same", "metric": "m2",
+         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
+         "created_at": "2026-11-21T10:00:00+00:00"},
+        {"kind": "review", "proposal_id": "p-same", "approved": True,
+         "reviewer": "op"},
+        {"kind": "result", "proposal_id": "p-same", "metric_value": 0.5,
+         "observed_at": "2026-11-21", "created_at": "2026-11-21T11:00:00+00:00"},
+    ]
+    # hash-chain fields are not needed for decision_rows parsing
+    (vdir / "v1.jsonl").write_text(
+        "\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+    out = decision_rows(str(vdir))
+    rows = {r["proposal_id"]: r for r in out["rows"]}
+    assert rows["p-fwd"]["temporal_class"] == "forward_window"
+    assert rows["p-fwd"]["separation_hours"] >= 24
+    assert rows["p-same"]["temporal_class"] == "same_day_verification"
+    # rows without results carry no class — nothing to classify

@@ -557,6 +557,13 @@ def decision_rows(ventures_dir: str) -> dict:
             if r is not None:
                 realized = r.get("metric_value")
                 predicted = p.get("predicted_value")
+                sep = decision_corpus._separation_hours(p, r)
+                if sep is None:
+                    temporal = "unverifiable_order"
+                elif sep >= 24.0:
+                    temporal = "forward_window"
+                else:
+                    temporal = "same_day_verification"
                 row.update(
                     realized=realized,
                     prediction_error=(round(realized - predicted, 6)
@@ -567,10 +574,20 @@ def decision_rows(ventures_dir: str) -> dict:
                                       else None),
                     observed_at=r.get("observed_at"),
                     known_at=r.get("known_at"),
-                    result_basis=r.get("basis"))
+                    result_basis=r.get("basis"),
+                    separation_hours=(round(sep, 2)
+                                      if sep is not None else None),
+                    temporal_class=temporal)
             rows.append(row)
     return {"protocol": PROTOCOL, "count": len(rows), "rows": rows,
             "feature_spec": FEATURE_SPEC,
             "note": "raw dated decision records; learned-arm training "
-                    "eligibility stays gated by decision-corpus-v1",
+                    "eligibility stays gated by decision-corpus-v1. "
+                    "Rows with results carry temporal_class "
+                    "(forward_window | same_day_verification | "
+                    "unverifiable_order): only forward_window rows are "
+                    "temporally valid training signal — same-day "
+                    "verifications measure present reality, not "
+                    "forecasts, and must not enter fit data as if "
+                    "predictions",
             "mutates": False}
