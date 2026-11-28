@@ -1966,3 +1966,18 @@ def test_mcts_escalates_on_nonfinite_uncertainty():
                    escalate_uncertainty=1e9, escalate_margin=-1e9)
     assert pr.escalate is True
     assert "non-finite" in pr.escalate_reason
+
+
+def test_belief_update_rejects_nonfinite_value():
+    """NaN value -> delta NaN -> 'down' (fabricated direction) and
+    current=NaN corrupts every later delta in the versioned audit
+    trail. Unmeasurable must be rejected, not recorded as evidence."""
+    import pytest as _pytest
+    from aean.memory import BeliefHistory
+    bh = BeliefHistory()
+    bh.update("cash_acc", 0.8, 0.5, "seed", 0)
+    for bad in (float("nan"), float("inf")):
+        with _pytest.raises(ValueError):
+            bh.update("cash_acc", bad, 0.5, "poison", 1)
+    assert bh.beliefs["cash_acc"].current == 0.8
+    assert len(bh.beliefs["cash_acc"].versions) == 1
