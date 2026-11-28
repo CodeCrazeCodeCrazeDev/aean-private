@@ -23,6 +23,13 @@ Card kinds, in priority order:
                      p1 when the top band is p0, else p2
                      (emitted only when ctx["self_development"] is
                      supplied)
+  validation_uncoded operator-coded reply evidence is missing — p1
+                     (emitted only when ctx["validation_sprint"] is
+                     supplied)
+  validation_input_quality ambiguous/orphaned validation evidence — p2
+  validation_horizon the validation sprint horizon is due — p1;
+                     measurement for the operator's stop/continue
+                     decision, never the decision itself
 """
 from __future__ import annotations
 
@@ -55,6 +62,8 @@ def tick(ctx: dict) -> dict:
       selection_followups - ops.selection_closeout.followups_due()
                      output (optional); non-empty emits one
                      followup_due card
+      validation_sprint - validation-sprint-v1 report dict (optional);
+                     emits measurement-quality and horizon cards
     """
     import time
     ledger = ctx["ledger"]
@@ -209,6 +218,68 @@ def tick(ctx: dict) -> dict:
             "zero sends recorded. E-1 (reply rate) is the cheapest "
             "falsification on the board.",
             suggested_kind="email_send"))
+
+    # --- validation sprint measurement quality / horizon ---
+    sprint = ctx.get("validation_sprint") or {}
+    if sprint:
+        counts = sprint.get("counts") or {}
+        quality = sprint.get("input_quality") or {}
+        horizon = sprint.get("horizon") or {}
+        rule = sprint.get("decision_rule") or {}
+
+        uncoded = counts.get("uncoded_replies") or 0
+        if uncoded:
+            aliases = quality.get("uncoded_reply_aliases") or []
+            cards.append(_card(
+                "validation_uncoded", 1,
+                f"Code {uncoded} validation reply/replies",
+                "Human replies are in the ledger but lack operator-coded "
+                "problem/pilot/interview/commitment fields, so the sprint "
+                "measurement cannot count them honestly. Code them through "
+                "the validation-pack ingest/correction workflow; the system "
+                "does not infer customer content."
+                + (" Aliases: " + ",".join(aliases) if aliases else ""),
+                aliases=aliases))
+
+        anomalies = []
+        if quality.get("reply_without_send_aliases"):
+            anomalies.append(
+                "reply without sent receipt: "
+                + ",".join(quality["reply_without_send_aliases"]))
+        if quality.get("ambiguous_reply_aliases"):
+            anomalies.append(
+                "multiple active reply rows: "
+                + ",".join(quality["ambiguous_reply_aliases"]))
+        ignored = ((quality.get("ignored_send_evidence_ids") or [])
+                   + (quality.get("ignored_reply_evidence_ids") or []))
+        if ignored:
+            anomalies.append(
+                f"{len(ignored)} evidence row(s) missing a usable alias")
+        if anomalies:
+            cards.append(_card(
+                "validation_input_quality", 2,
+                "Validation evidence needs operator repair",
+                "; ".join(anomalies)
+                + ". Append-only corrections may supersede bad rows; "
+                  "the measurement layer does not edit or delete history."))
+
+        if horizon.get("due"):
+            unclear = quality.get("unclear_counts") or {}
+            unclear_txt = "; ".join(
+                f"{k}={v}" for k, v in sorted(unclear.items()) if v)
+            cards.append(_card(
+                "validation_horizon", 1,
+                "Validation horizon due — operator stop/continue review",
+                f"contacted {counts.get('contacted_aliases', 0)}/"
+                f"{horizon.get('contacted_target')}; "
+                f"{counts.get('interviews_completed', 0)} interviews, "
+                f"{counts.get('problem_confirming_interviews', 0)} "
+                "problem-positive; recommendation "
+                f"{rule.get('recommendation')}; triggered screens: "
+                f"{', '.join(rule.get('triggered_stop_screens') or []) or 'none'}"
+                + (f"; unclear fields: {unclear_txt}" if unclear_txt else "")
+                + ". This is measurement input to the operator's decision, "
+                  "not permission to continue, pivot, or claim revenue."))
 
     # --- lifecycle position: the strategic frame for the cards ---
     lc = ctx.get("lifecycle")

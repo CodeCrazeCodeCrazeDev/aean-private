@@ -153,7 +153,11 @@ completed interviews, problem-confirming interviews, pilot opt-ins and
 strong commitments; reports unclear/uncoded inputs; and evaluates the
 20-contact/14-day stop-or-continue screens without deciding for you.
 Commitment amounts are reported demand signals only — they are not
-payment receipts and record no revenue.
+payment receipts and record no revenue. The same snapshot is composed
+into `scripts/program_status.py --render`, cockpit `/program`,
+`scripts/weekly_report.py`, `scripts/founder_tick.py`, and the
+decision-spine card context; those surfaces remain read-only and still
+leave stop/continue/pivot decisions to the operator.
 
 ## 4. The only table that matters right now
 

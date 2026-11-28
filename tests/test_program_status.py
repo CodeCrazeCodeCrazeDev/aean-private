@@ -316,3 +316,44 @@ def test_direct_script_invocation_does_not_require_pythonpath(world, tmp_path):
         timeout=30)
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["protocol_id"] == "program-status-v1"
+
+
+def test_validation_sprint_summary_in_status_and_render(world):
+    ledger = Path(world["ventures"], "aean-beta.jsonl")
+    ws = VentureWorkspace(str(ledger), "aean-beta", business_type="svc")
+    proposals = {e["metric"]: e for e in ws.events
+                 if e.get("kind") == "proposal"}
+    today = date.today().isoformat()
+
+    def f(value):
+        return {"value": value, "basis": "observed",
+                "known_at": today, "source_id": "receipt:1"}
+
+    ws.add_evidence("send", "receipt:1", today, today, basis="observed",
+                    fields={"send_completed": f("sent"),
+                            "to_alias": f("contact-001")})
+    Path(world["ventures"], "aean-beta-metrics.json").write_text(
+        json.dumps([{"id": "reply_rate",
+                     "proposal_id": proposals["reply_rate"]["id"],
+                     "numerator": {"field": "reply_class",
+                                   "value": "human"},
+                     "denominator": {"field": "send_completed",
+                                     "value": "sent"},
+                     "support_above": 0.3, "weaken_below": 0.05,
+                     "min_n": 10, "stop_after": "2099-01-01"}]),
+        encoding="utf-8")
+
+    doc = _status(world)
+    sprint = doc["validation_sprint"]
+    assert sprint["protocol_id"] == "validation-sprint-v1"
+    assert sprint["counts"]["contacted_aliases"] == 1
+    assert sprint["counts"]["replied_aliases"] == 0
+    assert sprint["payment_recorded"] is False
+    text = render(doc)
+    assert "validation sprint: 1/20 contacted" in text
+    assert "payment recorded: false" in text
+
+
+def test_validation_sprint_unavailable_for_unrelated_registry(world):
+    doc = _status(world)
+    assert doc["validation_sprint"] == {"available": False}

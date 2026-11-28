@@ -54,6 +54,11 @@ def main(argv=None) -> int:
                 if os.path.exists(registry_path) else [])
 
     ctx = {"ledger": view, "registry": registry}
+    if registry:
+        from ops.validation_sprint import applies, report
+        if applies(registry):
+            ctx["validation_sprint"] = report(view.events,
+                                              venture=args.venture)
     op, vid = None, None
     raw_book = None
     try:

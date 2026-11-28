@@ -25,6 +25,11 @@ def build(args) -> dict:
         args.ventures_dir, f"{args.venture}-metrics.json")
     registry = (load_registry(registry_path)
                 if os.path.exists(registry_path) else [])
+    validation = None
+    if registry:
+        from ops.validation_sprint import applies, report
+        if applies(registry):
+            validation = report(view.events, venture=args.venture)
     pending, spend, op_minutes = [], 0.0, 0.0
     op, vid = None, None
     raw_book = None
@@ -48,6 +53,8 @@ def build(args) -> dict:
                     "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
                 spend = r["s"] or 0.0
         ctx = {"ledger": view, "registry": registry, "pending": pending}
+        if validation:
+            ctx["validation_sprint"] = validation
         contacts_db = os.path.join(args.private, "contacts.sqlite")
         if os.path.exists(contacts_db):
             from ops.contacts import ContactBook
@@ -98,6 +105,7 @@ def build(args) -> dict:
         from ops.decision_corpus import collect as _corpus
         corpus = _corpus(args.ventures_dir)
         return {"view": view, "registry": registry, "recs": recs,
+                "validation_sprint": validation,
                 "pending": pending, "spend": spend,
                 "op_minutes": op_minutes,
                 "contacts": ctx.get("contacts", {}),
@@ -133,6 +141,41 @@ def render(data: dict) -> str:
             + (" — denominator caveat: count only"
                if comp["denominator_missing"] else "")
             + (" — underpowered" if comp["underpowered"] else ""))
+    sprint = data.get("validation_sprint")
+    if sprint:
+        sc = sprint["counts"]
+        hz = sprint["horizon"]
+        rule = sprint["decision_rule"]
+        iq = sprint["input_quality"]
+        lines += ["", "## Validation sprint", "",
+                  f"- contacted {sc['contacted_aliases']}/"
+                  f"{hz['contacted_target']}; replies "
+                  f"{sc['replied_aliases']}; interviews "
+                  f"{sc['interviews_completed']}; problem-positive "
+                  f"interviews {sc['problem_confirming_interviews']}; "
+                  "strong commitments after problem confirmation "
+                  f"{sc['strong_commitments_after_problem_confirm']}",
+                  f"- horizon due: {hz['due']}"
+                  + (f" ({', '.join(hz['reasons'])})"
+                     if hz["reasons"] else "")
+                  + f"; recommendation: {rule['recommendation']}",
+                  "- payment recorded: false — commitments are demand "
+                  "signals, not receipts"]
+        quality = []
+        if sc["uncoded_replies"]:
+            quality.append(f"uncoded replies {sc['uncoded_replies']}")
+        if iq["reply_without_send_aliases"]:
+            quality.append("reply without send: "
+                           + ",".join(iq["reply_without_send_aliases"]))
+        if iq["ambiguous_reply_aliases"]:
+            quality.append("ambiguous active replies: "
+                           + ",".join(iq["ambiguous_reply_aliases"]))
+        unclear = iq["unclear_counts"]
+        if any(unclear.values()):
+            quality.append("unclear fields: " + ", ".join(
+                f"{k}={v}" for k, v in sorted(unclear.items()) if v))
+        if quality:
+            lines.append("- input quality: " + "; ".join(quality))
     lines += ["", "## Predicted vs realized", ""]
     any_result = False
     for p in view.proposals():

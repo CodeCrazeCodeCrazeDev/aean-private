@@ -30,6 +30,19 @@ it authorizes nothing.</p>
 &nbsp;·&nbsp; kernel: {{ doc.gate_b.kernel.get("pending", {}) }} pending
 &nbsp;·&nbsp; orphan receipts: {{ doc.gate_b.kernel.get("orphan_receipts", []) | length }}</p>
 
+{% set vs = doc.validation_sprint %}
+{% if vs and vs.protocol_id %}
+<h2>Validation sprint</h2>
+<p>{{ vs.counts.contacted_aliases }}/{{ vs.horizon.contacted_target }} contacted
+&nbsp;·&nbsp; {{ vs.counts.replied_aliases }} replies
+&nbsp;·&nbsp; {{ vs.counts.interviews_completed }} interviews
+&nbsp;·&nbsp; {{ vs.counts.problem_confirming_interviews }} problem-positive interviews
+&nbsp;·&nbsp; horizon due: {{ vs.horizon.due }}</p>
+<p class="small">recommendation: <strong>{{ vs.decision_rule.recommendation }}</strong>
+&nbsp;·&nbsp; payment recorded: false — commitment fields are demand signals, not receipts
+{% if vs.counts.uncoded_replies %}&nbsp;·&nbsp; <span class="badge bad">{{ vs.counts.uncoded_replies }} uncoded reply(s)</span>{% endif %}</p>
+{% endif %}
+
 <h2>Gate A</h2>
 {% if doc.gate_a.control_count %}
 <p>{{ doc.gate_a.satisfied }}/{{ doc.gate_a.control_count }} satisfied

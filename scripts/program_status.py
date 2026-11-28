@@ -391,6 +391,17 @@ def build_status(ventures_dir: str = "data/ventures",
         viability = _viability(ventures_dir, venture, kernel_db=kernel_db)
     except Exception:  # read-only status must never crash on viability
         viability = {"available": False}
+    try:
+        from ops.metrics import load_registry
+        from ops.validation_sprint import applies, load_report
+        registry_path = os.path.join(
+            ventures_dir, f"{venture}-metrics.json")
+        registry = (load_registry(registry_path)
+                    if os.path.exists(registry_path) else [])
+        validation = (load_report(ventures_dir, venture)
+                      if applies(registry) else {"available": False})
+    except Exception:  # read-only status must never crash on measurement
+        validation = {"available": False}
     return {
         "protocol_id": PROTOCOL_ID,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
@@ -406,6 +417,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "decision_corpus": corpus,
         "self_development": self_dev,
         "venture_viability": viability,
+        "validation_sprint": validation,
     }
 
 
@@ -465,6 +477,18 @@ def render(doc: dict) -> str:
             f"venture viability: **{vb['stage']}** "
             f"(next: {vb.get('next_stage') or 'complete'} - "
             f"{vb.get('blocking_gap') or 'none'})")
+    vs = doc.get("validation_sprint") or {}
+    if vs.get("protocol_id"):
+        vc = vs.get("counts") or {}
+        vh = vs.get("horizon") or {}
+        vr = vs.get("decision_rule") or {}
+        lines.append(
+            f"validation sprint: {vc.get('contacted_aliases')}/"
+            f"{vh.get('contacted_target')} contacted, "
+            f"{vc.get('replied_aliases')} replies, "
+            f"{vc.get('interviews_completed')} interviews - "
+            f"{vr.get('recommendation')} "
+            f"(horizon due: {vh.get('due')}; payment recorded: false)")
     sd = doc.get("self_development") or {}
     agenda = sd.get("agenda") or []
     if agenda:

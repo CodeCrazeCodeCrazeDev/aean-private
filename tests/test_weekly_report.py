@@ -41,3 +41,29 @@ def test_result_with_value_renders_error():
                            "proposal_id": "p-1", "metric_value": 0.5}])
     md = render(_data(view))
     assert "realized 0.5" in md and "(err +0.100)" in md
+
+
+def test_validation_sprint_section_renders_counts_and_quality():
+    view = LedgerView(path="t", chain={"ok": True, "checked": 1},
+                      events=[{"kind": "venture", "id": "g",
+                               "venture_id": "v", "business_type": "svc"}])
+    d = _data(view)
+    d["validation_sprint"] = {
+        "counts": {"contacted_aliases": 3, "replied_aliases": 1,
+                   "uncoded_replies": 1, "interviews_completed": 0,
+                   "problem_confirming_interviews": 0,
+                   "strong_commitments_after_problem_confirm": 0},
+        "horizon": {"contacted_target": 20, "due": False,
+                    "reasons": []},
+        "decision_rule": {"recommendation": "collecting_evidence"},
+        "input_quality": {"reply_without_send_aliases": ["c99"],
+                          "ambiguous_reply_aliases": [],
+                          "unclear_counts": {"commitment_type": 1}}}
+    md = render(d)
+    assert "## Validation sprint" in md
+    assert "contacted 3/20" in md
+    assert "recommendation: collecting_evidence" in md
+    assert "uncoded replies 1" in md
+    assert "reply without send: c99" in md
+    assert "commitment_type=1" in md
+    assert "payment recorded: false" in md

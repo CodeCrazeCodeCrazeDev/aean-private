@@ -34,6 +34,19 @@ STRONG_COMMITMENTS = frozenset(
     {"scheduled_paid_start", "deposit_commitment", "payment_commitment"})
 CODED_FIELDS = ("problem_confirmed", "pilot_optin", "interview_completed",
                 "commitment_type")
+SPRINT_FIELDS = frozenset(CODED_FIELDS + ("reply_class", "send_completed"))
+
+
+def applies(registry: list[dict] | None) -> bool:
+    """Whether a metric registry declares the outreach/validation evidence
+    vocabulary this sprint scores. Registries with unrelated metrics must not
+    acquire a misleading 20-contact/14-day interpretation."""
+    for spec in registry or []:
+        for selector in (spec.get("numerator"), spec.get("denominator")):
+            if (isinstance(selector, dict)
+                    and selector.get("field") in SPRINT_FIELDS):
+                return True
+    return False
 
 
 def _parse_day(value):

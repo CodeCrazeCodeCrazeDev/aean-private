@@ -219,3 +219,31 @@ def test_missing_ledger_is_safe(tmp_path):
     assert out["cards"]  # corpus_gate still reports
     assert all(s["status"] in ("ok", "abstained", "error")
                for s in out["arms"].values())
+
+
+def test_validation_sprint_flows_through_shared_founder_context(tmp_path):
+    vdir, vid, ws, pid = make_venture(tmp_path)
+    ws.add_evidence(
+        claim="send", source_id="receipt:1", observed_at=TODAY,
+        known_at=TODAY, basis="observed",
+        fields={"send_completed": _field("sent", TODAY),
+                "to_alias": _field("c01", TODAY)})
+    ws.add_evidence(
+        claim="reply", source_id="mail:1", observed_at=TODAY,
+        known_at=TODAY, basis="reported_by_source",
+        fields={"reply_class": _field("human", TODAY),
+                "to_alias": _field("c01", TODAY)})
+    (vdir / f"{vid}-metrics.json").write_text(json.dumps([{
+        "id": "reply_rate", "proposal_id": pid,
+        "numerator": {"field": "reply_class", "value": "human"},
+        "denominator": {"field": "send_completed", "value": "sent"},
+        "support_above": 0.3, "weaken_below": 0.05, "min_n": 10,
+        "stop_after": "2099-01-01"}]), encoding="utf-8")
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    sprint = ctx["validation_sprint"]
+    assert sprint["counts"]["contacted_aliases"] == 1
+    assert sprint["counts"]["uncoded_replies"] == 1
+    assert ctx["founder_ctx"]["validation_sprint"] is sprint
+    out = spine.run(ctx)
+    assert any(c["kind"] == "validation_uncoded" for c in out["cards"])

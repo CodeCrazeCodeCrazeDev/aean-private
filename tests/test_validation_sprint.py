@@ -3,7 +3,7 @@ counted conservatively from real send receipts + coded reply evidence."""
 
 import json
 
-from ops.validation_sprint import format_text, load_report, report
+from ops.validation_sprint import applies, format_text, load_report, report
 
 
 def _entry(value, basis="observed", source_id="src"):
@@ -177,3 +177,14 @@ def test_load_report_surfaces_broken_chain_without_crashing(tmp_path):
     doc = load_report(str(tmp_path), "v", today="2026-11-04")
     assert doc["ledger"]["chain_ok"] is False
     assert doc["counts"]["contacted_aliases"] == 1
+
+
+def test_applies_only_to_validation_outreach_registries():
+    validation = [{"numerator": {"field": "reply_class", "value": "human"},
+                   "denominator": {"field": "send_completed",
+                                   "value": "sent"}}]
+    unrelated = [{"numerator": {"field": "signup_rate", "value": True},
+                  "denominator": None}]
+    assert applies(validation) is True
+    assert applies(unrelated) is False
+    assert applies([]) is False and applies(None) is False

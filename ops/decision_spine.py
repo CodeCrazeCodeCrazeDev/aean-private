@@ -116,6 +116,16 @@ def build_context(ventures_dir: str, venture: str, *,
         ventures_dir, f"{venture}-metrics.json")
     if os.path.exists(rpath):
         ctx["registry"] = load_registry(rpath)
+    ctx["validation_sprint"] = None
+    if ctx["registry"]:
+        try:
+            from .validation_sprint import applies, report
+            if applies(ctx["registry"]):
+                ctx["validation_sprint"] = report(
+                    ledger.events, venture=venture, today=today)
+        except Exception as e:  # noqa: BLE001
+            ctx["warnings"].append(
+                f"validation sprint failed: {str(e)[:160]}")
 
     if ledger.events and ledger.events[0].get("kind") == "venture":
         try:
@@ -135,6 +145,8 @@ def build_context(ventures_dir: str, venture: str, *,
     # founder_tick ctx — same assembly scripts/founder_tick.py performs
     fctx = {"ledger": ledger, "registry": ctx["registry"],
             "today": today}
+    if ctx.get("validation_sprint"):
+        fctx["validation_sprint"] = ctx["validation_sprint"]
     op = vid = None
     if kernel_db and os.path.exists(kernel_db):
         try:
