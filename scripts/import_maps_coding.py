@@ -60,7 +60,7 @@ def import_sheet(ventures_dir, venture: str, sheet_path,
         coded = row.get("negatives_coded")
         unanswered = row.get("unanswered")
         url = row.get("profile_url") or ""
-        if (not isinstance(coded, int) or not isinstance(unanswered, int)
+        if (type(coded) is not int or type(unanswered) is not int
                 or coded < 0 or unanswered < 0 or unanswered > coded
                 or not url):
             out["skipped_invalid"] += 1
