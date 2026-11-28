@@ -5,6 +5,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -176,6 +177,30 @@ def test_send_target_scales_with_the_eligible_warm_list(world):
     assert item["detail"].startswith("1/5 sent receipts")
     assert doc["gate_b"]["next_operator_action"].startswith(
         "approve + execute email_send")
+
+
+def test_zero_metric_results_satisfy_documented_zero_rows(world):
+    ledger = Path(world["ventures"], "aean-beta.jsonl")
+    ws = VentureWorkspace(str(ledger), "aean-beta", business_type="svc")
+    proposals = {e["metric"]: e for e in ws.events
+                 if e.get("kind") == "proposal"}
+    today = date.today().isoformat()
+    ws.record_result(proposals["reply_rate"]["id"], 0.0,
+                     source_id="metric-close:reply_rate",
+                     observed_at=today, known_at=today)
+    ws.review_experiment(proposals["signup_rate"]["id"], "operator",
+                         approve=True, approved_budget=0.0)
+    ws.record_result(proposals["signup_rate"]["id"], 0.0,
+                     source_id="metric-close:signup_rate",
+                     observed_at=today, known_at=today)
+
+    doc = _status(world)
+    ids = {c["id"]: c for c in doc["gate_b"]["checklist"]}
+    assert ids["inbound_recorded"]["done"] is True
+    assert "reply_rate zero result" in ids["inbound_recorded"]["detail"]
+    assert ids["waitlist_recorded"]["done"] is True
+    assert "signup_rate zero result" in ids["waitlist_recorded"]["detail"]
+    assert ids["metric_result"]["done"] is True
 
 
 def test_env_names_never_values(world):

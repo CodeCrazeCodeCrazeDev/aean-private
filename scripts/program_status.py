@@ -200,7 +200,9 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
         any(r.get("approved") for r in view.by_kind("review")
             if r.get("proposal_id") == p.event["id"])
         for p in proposals) if proposals else False
-    results = len(view.by_kind("result"))
+    result_events = view.by_kind("result")
+    results = len(result_events)
+    results_by_proposal = {e.get("proposal_id"): e for e in result_events}
 
     executed = (kernel.get("executed_by_kind") or {})
     sends = kernel.get("sent_receipts", 0)
@@ -221,6 +223,10 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     waitlist_records = sum(
         1 for e in live_evidence
         if (e.get("fields") or {}).get("waitlist_signup") is not None)
+    zero_result_metrics = {
+        p.event.get("metric") for p in proposals
+        if (results_by_proposal.get(p.event["id"]) or {})
+        .get("metric_value") == 0}
     eligible = contacts.get("eligible", 0)
     send_target = min(SENDS_TARGET, eligible)
 
@@ -242,9 +248,12 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
          "detail": f"{sends}/{send_target} sent receipts"
                    + (f" ({send_extras} excluded)" if send_extras else "")
                    + f" (target min({SENDS_TARGET}, eligible contacts))"},
-        {"id": "inbound_recorded", "done": reply_records >= 1,
-         "action": "ingest/classify replies or record a documented zero",
-         "detail": f"{reply_records} reply-class evidence event(s)"},
+        {"id": "inbound_recorded",
+         "done": reply_records >= 1 or "reply_rate" in zero_result_metrics,
+         "action": "ingest/classify replies or close reply_rate at zero",
+         "detail": f"{reply_records} reply-class evidence event(s)"
+                   + ("; reply_rate zero result"
+                      if "reply_rate" in zero_result_metrics else "")},
         {"id": "metric_result", "done": results >= 1,
          "action": "close a preregistered metric "
                    "(venture_metric_close.py)",
@@ -252,9 +261,13 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
         {"id": "landing_deployed", "done": deploys >= 1,
          "action": "approve + execute page_deploy or document fallback",
          "detail": f"{deploys} executed page_deploy item(s)"},
-        {"id": "waitlist_recorded", "done": waitlist_records >= 1,
-         "action": "ingest waitlist opt-ins or record a documented zero",
-         "detail": f"{waitlist_records} waitlist evidence event(s)"},
+        {"id": "waitlist_recorded",
+         "done": (waitlist_records >= 1
+                  or "signup_rate" in zero_result_metrics),
+         "action": "ingest waitlist opt-ins or close signup_rate at zero",
+         "detail": f"{waitlist_records} waitlist evidence event(s)"
+                   + ("; signup_rate zero result"
+                      if "signup_rate" in zero_result_metrics else "")},
     ]
     next_action = next((c["action"] for c in checklist if not c["done"]),
                        None)
