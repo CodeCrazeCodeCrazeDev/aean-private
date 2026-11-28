@@ -23,6 +23,8 @@ import sqlite3
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
 PROTOCOL_ID = "program-status-v1"
 DEFAULT_VENTURE = "aean-beta"
 
@@ -287,10 +289,16 @@ def build_status(ventures_dir: str = "data/ventures",
         corpus = {"available": False}
     try:
         from ops.self_development import scan as _self_dev
-        self_dev = _self_dev(ventures_dir, kernel_db=kernel_db,
-                             marketplace_dir="data/marketplace")
+        self_dev = _self_dev(
+            ventures_dir, kernel_db=kernel_db,
+            marketplace_dir=os.path.join(repo_root, "data", "marketplace"))
     except Exception:  # read-only status must never crash on scan
         self_dev = {"available": False}
+    try:
+        from ops.venture_viability import evaluate as _viability
+        viability = _viability(ventures_dir, venture, kernel_db=kernel_db)
+    except Exception:  # read-only status must never crash on viability
+        viability = {"available": False}
     return {
         "protocol_id": PROTOCOL_ID,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
@@ -305,13 +313,14 @@ def build_status(ventures_dir: str = "data/ventures",
         "mandate": mandate,
         "decision_corpus": corpus,
         "self_development": self_dev,
+        "venture_viability": viability,
     }
 
 
 def render(doc: dict) -> str:
     gb = doc["gate_b"]
     lines = [
-        f"AEAN program status — {doc['generated_at']}",
+        f"AEAN program status - {doc['generated_at']}",
         f"stage: {doc['current_stage']} ({doc['stage_status']})",
         "",
         "Gate B checklist (aean-beta):",
@@ -328,7 +337,7 @@ def render(doc: dict) -> str:
         lines.append(
             f"Gate A: {ga.get('satisfied')}/{ga.get('control_count')} "
             f"satisfied, {ga.get('blocked')} blocked, "
-            f"{ga.get('awaiting_review')} awaiting review — "
+            f"{ga.get('awaiting_review')} awaiting review - "
             f"{ga.get('overall_status')}")
     m = doc.get("mandate") or {}
     if m.get("mandate", {}).get("valid"):
@@ -356,18 +365,14 @@ def render(doc: dict) -> str:
         lines.append(
             f"self-funding: net {sf.get('net_minor', 0)} minor "
             f"(revenue {sf.get('revenue_minor', 0)} vs cost "
-            f"${sf.get('cost_usd', 0):.2f}) — "
+            f"${sf.get('cost_usd', 0):.2f}) - "
             f"{'CANDIDATE' if sf.get('self_funding_candidate') else 'not self-funding'}")
-    try:
-        from ops.venture_viability import evaluate as _viab
-        vb = _viab("data/ventures", "aean-beta",
-                   kernel_db="data/kernel-beta.sqlite")
+    vb = doc.get("venture_viability") or {}
+    if vb.get("protocol_id"):
         lines.append(
             f"venture viability: **{vb['stage']}** "
-            f"(next: {vb.get('next_stage') or 'complete'} — "
+            f"(next: {vb.get('next_stage') or 'complete'} - "
             f"{vb.get('blocking_gap') or 'none'})")
-    except Exception:
-        pass
     sd = doc.get("self_development") or {}
     agenda = sd.get("agenda") or []
     if agenda:
@@ -381,7 +386,9 @@ def render(doc: dict) -> str:
         lines.append("autonomy grants: " + ", ".join(
             f"{g['action_class']}@{g['level']}"
             for g in grants))
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    return (text.replace("—", "-").replace("–", "-")
+                .replace("→", "->").replace("←", "<-"))
 
 
 def main(argv=None) -> int:

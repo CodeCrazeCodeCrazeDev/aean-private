@@ -3,6 +3,9 @@ never values; kernel db opened mode=ro; no writes anywhere."""
 import json
 import os
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -78,6 +81,8 @@ def test_read_only_flags_and_stage(world):
     assert doc["mutates"] is False and doc["authorizes"] is False
     assert doc["current_stage"] == "S1"
     assert doc["stage_status"] == "blocked_on_operator"
+    assert doc["venture_viability"]["venture"] == "aean-beta"
+    assert doc["venture_viability"]["stage"] == "hypothesis_tested"
 
 
 def test_gate_b_checklist_reflects_real_state(world):
@@ -136,3 +141,20 @@ def test_cli_json_and_render(world, capsys):
     assert rc == 0
     text = capsys.readouterr().out
     assert "Gate B checklist" in text and "env_credentials" in text
+    assert "venture viability: **hypothesis_tested**" in text
+
+
+def test_direct_script_invocation_does_not_require_pythonpath(world, tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts" / "program_status.py"
+    env = dict(os.environ)
+    env.pop("PYTHONPATH", None)
+    proc = subprocess.run(
+        [sys.executable, str(script),
+         "--ventures-dir", world["ventures"],
+         "--private-dir", world["private"],
+         "--kernel-db", world["kernel"],
+         "--repo-root", world["repo"]],
+        cwd=str(tmp_path), env=env, capture_output=True, text=True,
+        timeout=30)
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(proc.stdout)["protocol_id"] == "program-status-v1"
