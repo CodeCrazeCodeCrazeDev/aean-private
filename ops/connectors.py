@@ -269,6 +269,8 @@ class ConnectorRegistry:
         reasons = []
         if e["state"] not in INVOCABLE:
             reasons.append("not_listed")
+        if tool and tool not in spec["tools"]:
+            reasons.append("tool_not_declared")
         if spec["autonomy_ceiling"] < floor:
             reasons.append("ceiling_below_floor")
         for t in tools:
