@@ -203,8 +203,16 @@ always takes it — per-token MoE `router_bias` updates would see a
 different token count under cached stepping, so the reference path
 preserves pairing semantics exactly; `prefill()`/`step()` refuse to run
 under `train()`. `eos_token_id` stops generation once every row emits
-it. The cache is inference-only state (plain attributes, zero added
-parameters — state_dict invariant, pinned by test).
+it; `temperature>0` samples `softmax(logits/T)` (0/None = greedy,
+identical on both paths). Honest regime caveat `[MEASURED]`: per-step
+Python dispatch makes the cache marginally *slower* than re-encoding
+below ~20-30 decode tokens on this box (crossover measured by the
+second-agent verification at ~24 tokens, 2.4x win at n=96) —
+`use_cache` is a knob, not a universal default win. A stale-device
+cache (model moved after prefill) fails loudly at `step()` rather than
+gathering across devices. The cache is inference-only state (plain
+attributes, zero added parameters — state_dict invariant, pinned by
+test).
 
 ## What the tests pin `[MEASURED]`
 
@@ -220,7 +228,7 @@ expert; exact match between the analytical parameter estimator and the
 instantiated tiny model; greedy generation determinism; no-network
 forward; config validation before any weight allocation.
 
-`tests/test_looptf_cache.py` (30 cases): step-vs-fullforward logits
+`tests/test_looptf_cache.py` (32 cases): step-vs-fullforward logits
 parity across every flag combination (defaults, `loop_passes=1`,
 single-bank, no damp gates, embnorm, short convs, attnres/DCA/carve and
 combinations, untied head, ViT prefix, window-wraparound at
@@ -228,14 +236,15 @@ T>window_size) plus multi-horizon stepping; prefill logits are
 bitwise-identical to the forward's last row (prefill IS the forward);
 populated-cache structure pins (window left-alignment, wstart, leader
 key history, conv tails); cached greedy generation returns identical
-token ids to the reference decoder; eos early-stop truncates both
-paths identically; the cache adds zero parameters to the state dict
-(frozen-harness pairing safety); the cache execution plan's
-e-indexing matches the `rt['e']` convention so dca/carve rows line
-up; `loop_passes=1` writes no bank-A latents; step input validation
-(shape, batch, context bound); training-mode prefill/step refused;
-dead config surface removed (duplicate `carve` field, never-read
-`carve_pressure`).
+token ids to the reference decoder; eos early-stop and temperature
+sampling semantics verified on both paths (greedy stays bitwise);
+stale-device cache rejected; the cache adds zero parameters to the
+state dict (frozen-harness pairing safety); the cache execution
+plan's e-indexing matches the `rt['e']` convention so dca/carve rows
+line up; `loop_passes=1` writes no bank-A latents; step input
+validation (shape, batch, context bound); training-mode prefill/step
+refused; dead config surface removed (duplicate `carve` field,
+never-read `carve_pressure`).
 
 ## Evidence experiment: loop-ablation-v1 — verdict LOOP-NEUTRAL `[MEASURED]`
 

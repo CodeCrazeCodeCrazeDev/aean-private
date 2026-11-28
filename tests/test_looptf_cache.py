@@ -204,6 +204,47 @@ def test_generate_without_eos_unchanged():
     assert torch.equal(a, b)
 
 
+def test_step_rejects_moved_model_cache():
+    """A cache populated on one device is stale after model.to() — step
+    must fail loudly rather than gather across devices."""
+    m = model(vision=False)
+    with torch.no_grad():
+        m.prefill(ids(rows=1, t=5))
+    m._cache['device'] = torch.device('meta')   # simulate a post-move stale cache
+    with pytest.raises(RuntimeError, match='moved devices'):
+        with torch.no_grad():
+            m.step(torch.tensor([[1]]))
+
+
+def test_generate_temperature_zero_is_greedy():
+    """temperature=None and temperature=0 both mean argmax — identical
+    output on both decode paths."""
+    m = model(vision=False)
+    x = ids(rows=1, t=5)
+    with torch.no_grad():
+        base = m.generate(x, 6)
+        for kw in (dict(temperature=0.0), dict(temperature=None)):
+            assert torch.equal(m.generate(x, 6, **kw), base)
+            assert torch.equal(m.generate(x, 6, use_cache=False, **kw), base)
+
+
+def test_generate_temperature_samples_valid_ids():
+    """temperature>0 samples softmax(logits/T): prompt prefix preserved,
+    ids in range, deterministic under a fixed seed."""
+    m = model(vision=False)
+    x = ids(rows=2, t=5)
+    with torch.no_grad():
+        torch.manual_seed(7)
+        a = m.generate(x, 6, temperature=1.0)
+        torch.manual_seed(7)
+        b = m.generate(x, 6, temperature=1.0)
+        c = m.generate(x, 6, temperature=1.0, use_cache=False)
+    assert torch.equal(a, b)                       # same seed, same draw
+    assert torch.equal(a[:, :5], x)                # prompt prefix intact
+    assert c.shape == a.shape
+    assert int(a[:, 5:].min()) >= 0 and int(a[:, 5:].max()) < m.cfg.vocab_size
+
+
 def test_step_respects_max_seq_len():
     """A populated cache must not decode past the configured context
     bound — the same guard KimiK3Backbone.forward carries. Without it a

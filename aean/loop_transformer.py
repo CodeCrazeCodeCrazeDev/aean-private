@@ -1348,7 +1348,7 @@ class LoopTransformer(nn.Module):
         plan = self._exec_plan()
         self._plan = plan
         self._cache = dict(
-            pos=0,
+            pos=0, device=self.embed.weight.device,
             execs=[self._new_exec_cache(pe)
                    for pe in plan['pre'] + plan['l1'] + plan['l2']
                    + plan['cod']])
@@ -1581,6 +1581,9 @@ class LoopTransformer(nn.Module):
             raise ValueError('token_ids must be (B,1) — one token per step')
         if self._cache.get('batch', token_ids.shape[0]) != token_ids.shape[0]:
             raise ValueError('token batch does not match the prefilled cache')
+        if self._cache.get('device') != self.embed.weight.device:
+            raise RuntimeError('model moved devices since the cache was '
+                               'populated — reset_cache() and prefill() again')
         # same guard the KimiK3 backbone carries: pos counts every token
         # already processed, so pos + new tokens is the absolute sequence
         # length — without this a manual decode loop runs rope positions
@@ -1592,17 +1595,29 @@ class LoopTransformer(nn.Module):
             x = self.embedding_norm(x)
         return self._step_row(x)
 
+    @staticmethod
+    def _pick_next(logits_row: torch.Tensor,
+                   temperature: float | None) -> torch.Tensor:
+        """logits_row (B,V) -> (B,1) token ids. temperature None/0 = greedy
+        argmax — bitwise identical between decode paths; >0 samples
+        softmax(logits/T) via torch.multinomial (consumes RNG)."""
+        if temperature:
+            probs = torch.softmax(logits_row / temperature, -1)
+            return torch.multinomial(probs, 1)
+        return logits_row.argmax(-1, keepdim=True)
+
     @torch.no_grad()
     def _generate_cached(self, input_ids: torch.Tensor,
                          max_new_tokens: int,
                          media: dict | None = None,
-                         eos_token_id: int | None = None) -> torch.Tensor:
+                         eos_token_id: int | None = None,
+                         temperature: float | None = None) -> torch.Tensor:
         ids = input_ids
         logits = self.prefill(input_ids, media)
         for _ in range(max_new_tokens):
             if self._cache['pos'] >= self.cfg.max_seq_len:
                 break
-            nxt = logits.argmax(-1)                    # (B,1)
+            nxt = self._pick_next(logits[:, -1], temperature)
             ids = torch.cat([ids, nxt], dim=1)
             if eos_token_id is not None \
                     and bool((nxt == eos_token_id).all()):
@@ -1649,24 +1664,28 @@ class LoopTransformer(nn.Module):
     def generate(self, input_ids: torch.Tensor, max_new_tokens: int,
                  media: dict | None = None,
                  use_cache: bool = True,
-                 eos_token_id: int | None = None) -> torch.Tensor:
-        """Greedy decoding. use_cache=True (default) runs the incremental
+                 eos_token_id: int | None = None,
+                 temperature: float | None = None) -> torch.Tensor:
+        """Decoding. use_cache=True (default) runs the incremental
         two-bank cache — each step costs O((topk+window)·heads) gathers
-        instead of re-encoding the full sequence. The cache is inference
-        only; in training mode generate() falls back to full re-encoding
-        because per-token MoE bias updates would see a different token
-        count per step. use_cache=False forces the reference path.
-        eos_token_id: stop early once every row emits it (the eos token is
-        kept in the output)."""
+        instead of re-encoding the full sequence; it wins clearly on
+        longer decodes but is overhead-bound below ~20-30 new tokens on
+        this box, where use_cache=False can be marginally faster
+        `[MEASURED]`. The cache is inference only; in training mode
+        generate() falls back to full re-encoding because per-token MoE
+        bias updates would see a different token count per step.
+        temperature: None/0 = greedy argmax (identical on both paths);
+        >0 samples softmax(logits/T). eos_token_id: stop early once
+        every row emits it (the eos token is kept in the output)."""
         if use_cache and not self.training:
             return self._generate_cached(input_ids, max_new_tokens, media,
-                                         eos_token_id)
+                                         eos_token_id, temperature)
         ids = input_ids
         for _ in range(max_new_tokens):
             if ids.shape[1] >= self.cfg.max_seq_len:
                 break
             logits = self(ids, media=media)[:, -1]
-            nxt = logits.argmax(-1, keepdim=True)
+            nxt = self._pick_next(logits, temperature)
             ids = torch.cat([ids, nxt], dim=1)
             if eos_token_id is not None and bool((nxt == eos_token_id).all()):
                 break
