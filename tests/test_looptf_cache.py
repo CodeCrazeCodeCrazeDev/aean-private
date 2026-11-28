@@ -329,3 +329,21 @@ def test_config_has_no_dead_carve_knobs():
     names = [f.name for f in fields(LoopTFConfig)]
     assert names.count('carve') == 1
     assert 'carve_pressure' not in names
+
+
+def test_config_rejects_bad_mode_enums():
+    """router_mode/attnres_mode were unvalidated: a typo silently fell
+    back to the default branch (getattr(...) == 'quantile' -> False).
+    Validation now rejects unknown modes before weight allocation."""
+    for bad in (dict(router_mode='typo'), dict(attnres_mode='typo')):
+        with pytest.raises(ValueError):
+            model(vision=False, **bad)
+    m = model(vision=False, router_mode='quantile', attnres_mode='dca')
+    assert m is not None
+
+
+def test_generate_rejects_negative_temperature():
+    m = model(vision=False)
+    with pytest.raises(ValueError, match='temperature'):
+        with torch.no_grad():
+            m.generate(ids(rows=1, t=4), 3, temperature=-0.5)

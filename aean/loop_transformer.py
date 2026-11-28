@@ -328,6 +328,10 @@ def loop_tf_spec(cfg: LoopTFConfig) -> dict:
         raise ValueError('loop_passes must be 2 (the diagrammed architecture) or 1 (ablation)')
     if cfg.init_scheme not in ('pytorch', 'scaled'):
         raise ValueError("init_scheme must be 'pytorch' or 'scaled'")
+    if cfg.router_mode not in ('bias_update', 'quantile'):
+        raise ValueError("router_mode must be 'bias_update' or 'quantile'")
+    if cfg.attnres_mode not in ('k3', 'dca'):
+        raise ValueError("attnres_mode must be 'k3' or 'dca'")
     stored = cfg.prelude_layers + cfg.loop_layers + cfg.coda_layers
     effective = cfg.prelude_layers + cfg.loop_passes * cfg.loop_layers + cfg.coda_layers
     leaders = {s: leader_offsets(s, n, cfg.indexer_group)
@@ -1677,6 +1681,8 @@ class LoopTransformer(nn.Module):
         temperature: None/0 = greedy argmax (identical on both paths);
         >0 samples softmax(logits/T). eos_token_id: stop early once
         every row emits it (the eos token is kept in the output)."""
+        if temperature is not None and temperature < 0:
+            raise ValueError('temperature must be >= 0')
         if use_cache and not self.training:
             return self._generate_cached(input_ids, max_new_tokens, media,
                                          eos_token_id, temperature)

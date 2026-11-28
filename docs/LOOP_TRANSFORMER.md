@@ -228,7 +228,7 @@ expert; exact match between the analytical parameter estimator and the
 instantiated tiny model; greedy generation determinism; no-network
 forward; config validation before any weight allocation.
 
-`tests/test_looptf_cache.py` (32 cases): step-vs-fullforward logits
+`tests/test_looptf_cache.py` (34 cases): step-vs-fullforward logits
 parity across every flag combination (defaults, `loop_passes=1`,
 single-bank, no damp gates, embnorm, short convs, attnres/DCA/carve and
 combinations, untied head, ViT prefix, window-wraparound at
@@ -328,6 +328,10 @@ replication of the v1 training freeze, whose harness pins it explicitly.
 - Reference implementation: the sparse gather is materialized densely,
   so memory is quadratic in sequence length at large T — the opposite
   of the architecture's purpose. Production sparse kernels are `[NOT RUN]`.
+- The carve write rescale `rms(z)/rms(y)` has no epsilon — a near-zero
+  branch output would produce an unbounded write. It is part of the
+  measured BORROW-SUPPORTED (+0.170) mechanism and trained fine at tiny
+  scale, but it is a real numerical edge to watch at scale.
 - Learned capability is zero: weights are random until a training run
   exists, and no training data, budget, or measured baseline exists for
   this architecture. Nothing here is evidence that looping, two-bank
