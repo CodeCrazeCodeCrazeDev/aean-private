@@ -101,6 +101,14 @@ PYTHONPATH=. python scripts/approval_exec.py --db data/kernel-beta.sqlite `
 If any contact says stop, opt them out immediately and do not contact them
 again. Do not use scraped or purchased lists for this test.
 
+### Discovering more contacts and preparing replies
+
+Run `python scripts/discover_outreach_contacts.py --venture aean-beta --query "solo founder available for interviews bootstrapping" --limit 20` from the checkout that holds your contact database. You can also pass specific first-party interview pages with repeatable `--url` options. The search provider can be unavailable. The command reports deferred sources and writes any candidates to a private review CSV.
+
+Read each source and confirm the invitation covers this research request. Keep only qualifying rows, enter real names where known, and rename the reviewed CSV column `proposed_basis` to `basis`. Then import the reviewed file and queue the eligible new recipients with explicit `--to` arguments and the E-1 trace ID. Candidate rows never import or queue themselves.
+
+To prepare acknowledgments for new human replies, run `python scripts/sync_inbound.py --venture aean-beta --reply-drafts-sender "peterson"`. IMAP still requires an active operator-approved `mail_poll` grant. A draft is queued only if the sender remains eligible and the inbound message replies to a recorded live send for that contact in this venture. The draft uses a fixed acknowledgment and the original thread. Review each item in the cockpit before execution.
+
 ### Recording replies into the evidence ledger
 
 Keep raw reply text and notes under `data/private/`. When a reply arrives,

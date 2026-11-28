@@ -773,3 +773,9 @@ Same crash-on-one-record class as the poll fixes: `decision_rows` computed `pred
 ## approval-exec: --venture scopes the execution batch (2026-11-28, branch `devin/megaplan-v2`)
 
 Companion to the send-sync venture fix (`9ead8b6`): `approval_exec --all-approved --venture X` previously executed every approved item in the kernel — `--venture` only chose the ledger for evidence sync. On a multi-venture kernel the documented S1 command could run another venture's page_deploy/page_rollback/quote items while syncing only X's sends. The executor now resolves `--venture` to a kernel venture, filters `--all-approved` to that venture, and an explicit `--item` from another venture fails closed before any provider call. Omitting `--venture` preserves the old all-venture mode. `test_all_approved_scopes_to_named_venture` and `test_item_from_other_venture_fails_closed` pin both sides; 17/17 focused tests green `[MEASURED]`.
+
+
+## S1 outreach workflow
+
+- `scripts/discover_outreach_contacts.py` proposes interview contacts from bounded public reads and writes a private review CSV. Existing and suppressed contacts are filtered using the local contact book. An operator verifies the audience and invitation before import.
+- `scripts/sync_inbound.py --reply-drafts-sender` can queue a threaded acknowledgment for a human reply tied to a live send receipt. [MEASURED] Fixture tests verify suppression, receipt matching, duplicate draft prevention, and pending approval state. [NOT RUN] Live search, polling, or delivery with this change.

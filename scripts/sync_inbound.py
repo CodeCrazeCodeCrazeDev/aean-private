@@ -54,6 +54,7 @@ def main(argv=None) -> int:
     ap.add_argument("--csv", help="Netlify submissions CSV fallback")
     ap.add_argument("--env", default=".env")
     ap.add_argument("--actor", default="operator")
+    ap.add_argument("--reply-drafts-sender", help="queue acknowledgements for matched live threads")
     args = ap.parse_args(argv)
 
     envfile.load(args.env)
@@ -124,6 +125,14 @@ def main(argv=None) -> int:
                 out["csv"] = import_csv(args.csv, ctx)
             except Exception as e:
                 out["csv"] = {"error": f"{type(e).__name__}: {e}"}
+        if args.reply_drafts_sender:
+            from ops.approvals import Approvals
+            from ops.outreach import queue_replies
+            outcomes = [row for channel in (out["drop"], out["imap"])
+                        if isinstance(channel, list) for row in channel]
+            out["reply_drafts"] = queue_replies(
+                Approvals(op), vid, book, outcomes, args.reply_drafts_sender,
+                args.private, args.actor)
         print(json.dumps(out, indent=1, default=str))
         return 0
     finally:

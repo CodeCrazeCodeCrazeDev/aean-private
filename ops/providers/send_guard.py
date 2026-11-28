@@ -62,6 +62,16 @@ TEMPLATES = {
             "a human reviewed and sent this.\n"
             "Reply STOP and I'll never email you again.\n"),
     },
+    "inbound-ack-v1": {
+        "version": 1,
+        "subject": "Re: quick question about validating your idea",
+        "body": (
+            "Hi{greeting},\n\n"
+            "Thanks for getting back to me and taking the time to reply.\n\n"
+            "Best,\n{sender}\n\n"
+            "--\nDrafted with AI assistance and reviewed by a human.\n"
+            "Reply STOP and I'll never email you again.\n"),
+    },
     "warm-followup-v1": {
         "version": 1,
         "subject": "re: validating your idea",
@@ -143,6 +153,8 @@ def compose(contact_book, to_alias: str, template_id: str,
     if tpl is None:
         raise ValueError(f"unknown template {template_id!r} — "
                          f"known: {sorted(TEMPLATES)}")
+    if template_id == "inbound-ack-v1" and not in_reply_to:
+        raise ValueError("inbound acknowledgement requires a reply message ID")
     elig = contact_book.eligibility(to_alias)
     if not elig["ok"]:
         raise PermissionError(
