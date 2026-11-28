@@ -70,20 +70,27 @@ def main(argv=None) -> int:
 
     envfile.load(args.env)   # AEAN_SMTP_*, NETLIFY_AUTH_TOKEN
     op = Operator(args.db)
-    raw_book = ContactBook(
-        os.path.join(args.private, "contacts.sqlite"))
+    raw_book = None
+    contact_bridge = None
     try:
         appr = Approvals(op)
         reg = registry()
         base_ctx = build_ctx(args)
-        contact_bridge = TenantContactBridge(op, raw_book)
 
         # ctx for providers is handed through execute's lambda — the
         # Approvals executor passes {op, item_id}; we wrap to add ours.
+        # The private contact store is opened lazily: non-email kinds
+        # must not depend on, or create, contacts.sqlite.
         def wrap(kind, fn):
             def inner(payload, _ctx):
+                nonlocal raw_book, contact_bridge
                 ctx = dict(base_ctx)
                 if kind == "email_send":
+                    if contact_bridge is None:
+                        raw_book = ContactBook(os.path.join(
+                            args.private, "contacts.sqlite"))
+                        contact_bridge = TenantContactBridge(
+                            op, raw_book)
                     item = appr._get(_ctx["item_id"])
                     ctx["contact_book"] = contact_bridge.scoped_or_legacy(
                         item["venture_id"], "operator",
@@ -137,7 +144,8 @@ def main(argv=None) -> int:
                          indent=1, default=str))
         return 2 if orphans else 0  # orphan receipt is a release-gate failure
     finally:
-        raw_book.close()
+        if raw_book is not None:
+            raw_book.close()
         op.db.close()
 
 

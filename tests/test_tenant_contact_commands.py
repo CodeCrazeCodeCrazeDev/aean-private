@@ -215,6 +215,31 @@ def test_non_contact_approval_kind_does_not_require_contact_binding(
     op.db.close()
 
 
+def test_non_contact_exec_does_not_require_contact_store(
+        tmp_path, monkeypatch, capsys):
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    op = Operator(kernel)
+    venture = op.create_venture("contact-a")
+    approvals = Approvals(op)
+    item_id = approvals.request(
+        venture, "page_rollback",
+        {"site_id": "site-1", "deploy_id": "deploy-1"},
+        requested_by="operator")
+    approvals.decide(item_id, True, decided_by="operator")
+    op.db.close()
+    monkeypatch.delenv("NETLIFY_AUTH_TOKEN", raising=False)
+
+    assert approval_exec_main([
+        "--db", kernel, "--item", str(item_id),
+        "--private", str(private),
+        "--env", str(tmp_path / "no-such.env")]) == 0
+    assert not (private / "contacts.sqlite").exists()
+    result = json.loads(capsys.readouterr().out)["executed"][0]
+    assert result["status"] == "executed"
+    assert result["result"]["dry_run"] is True
+
+
 def test_empty_email_batch_returns_nonzero(tmp_path, capsys):
     kernel, private, contacts, _ = _files(tmp_path)
     book = ContactBook(contacts)
