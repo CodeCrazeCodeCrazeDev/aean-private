@@ -96,3 +96,27 @@ def test_long_horizon_agent_closes_handle_on_bad_venture(tmp_path):
     with pytest.raises(SystemExit):
         long_horizon_agent.main(["--db", kdb, "--venture", "nope"])
     (tmp_path / "k.sqlite").unlink()
+
+
+def test_venture_cycle_reconcile_closes_handle(tmp_path, capsys):
+    """--kernel-db reconcile opened an inline Operator that was never
+    closed -- after EVERY successful venture_cycle command."""
+    from scripts import venture_cycle
+    kdb = str(tmp_path / "k.sqlite")
+    rc = venture_cycle.main([
+        "--dir", str(tmp_path / "ventures"), "--kernel-db", kdb,
+        "init", "--venture", "v", "--business-type", "service"])
+    assert rc == 0
+    capsys.readouterr()
+    (tmp_path / "k.sqlite").unlink()
+
+
+def test_tenant_access_closes_handle(tmp_path, capsys):
+    from scripts import tenant_access
+    kdb, _ = _kernel(tmp_path)
+    try:
+        tenant_access.main(["--db", kdb, "verify"])
+    except (Exception, SystemExit):
+        pass
+    capsys.readouterr()
+    (tmp_path / "k.sqlite").unlink()

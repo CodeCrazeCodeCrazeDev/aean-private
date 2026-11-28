@@ -52,10 +52,13 @@ def main() -> int:
     if args.file:
         from ops import Operator
         op = Operator(args.ops_db or args.kernel_db)
-        out = file_intake(op, doc,
-                          max_candidates=args.max_candidates,
-                          vid=args.venture_id)
-        print("\nintake:", json.dumps(out, indent=2))
+        try:
+            out = file_intake(op, doc,
+                              max_candidates=args.max_candidates,
+                              vid=args.venture_id)
+            print("\nintake:", json.dumps(out, indent=2))
+        finally:
+            op.db.close()
     return 0
 
 

@@ -71,44 +71,48 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
-    access = TenantAccess(Operator(args.db))
-    if args.command == "org-create":
-        result = access.create_organization(
-            args.org, args.name, args.owner, idempotency_key=args.key)
-    elif args.command == "member-add":
-        result = access.add_member(
-            args.org, args.principal, args.role, expires_at=args.expires_at,
-            idempotency_key=args.key)
-    elif args.command == "member-role":
-        result = access.change_role(
-            args.org, args.principal, args.role, idempotency_key=args.key)
-    elif args.command == "member-revoke":
-        result = access.revoke_member(
-            args.org, args.principal, idempotency_key=args.key)
-    elif args.command == "policy-set":
-        result = access.set_policy(
-            args.org, args.action, args.level, data_class=args.data_class,
-            idempotency_key=args.key)
-    elif args.command == "venture-bind":
-        result = access.bind_venture(
-            args.org, args.venture, idempotency_key=args.key)
-    elif args.command == "venture-release":
-        result = access.release_venture(
-            args.org, args.venture, idempotency_key=args.key)
-    elif args.command == "org-status":
-        result = access.set_organization_status(
-            args.org, args.status, idempotency_key=args.key)
-    elif args.command == "mode":
-        result = access.set_enforcement_mode(args.value)
-    elif args.command == "decision":
-        result = access.decision(
-            args.venture, args.principal, args.action, args.needed)
-    elif args.command == "org-show":
-        result = access.organization_view(args.org, args.principal)
-    else:
-        result = access.verify()
-    print(json.dumps(result, sort_keys=True, indent=2))
-    return 0
+    op = Operator(args.db)
+    try:
+        access = TenantAccess(op)
+        if args.command == "org-create":
+            result = access.create_organization(
+                args.org, args.name, args.owner, idempotency_key=args.key)
+        elif args.command == "member-add":
+            result = access.add_member(
+                args.org, args.principal, args.role, expires_at=args.expires_at,
+                idempotency_key=args.key)
+        elif args.command == "member-role":
+            result = access.change_role(
+                args.org, args.principal, args.role, idempotency_key=args.key)
+        elif args.command == "member-revoke":
+            result = access.revoke_member(
+                args.org, args.principal, idempotency_key=args.key)
+        elif args.command == "policy-set":
+            result = access.set_policy(
+                args.org, args.action, args.level, data_class=args.data_class,
+                idempotency_key=args.key)
+        elif args.command == "venture-bind":
+            result = access.bind_venture(
+                args.org, args.venture, idempotency_key=args.key)
+        elif args.command == "venture-release":
+            result = access.release_venture(
+                args.org, args.venture, idempotency_key=args.key)
+        elif args.command == "org-status":
+            result = access.set_organization_status(
+                args.org, args.status, idempotency_key=args.key)
+        elif args.command == "mode":
+            result = access.set_enforcement_mode(args.value)
+        elif args.command == "decision":
+            result = access.decision(
+                args.venture, args.principal, args.action, args.needed)
+        elif args.command == "org-show":
+            result = access.organization_view(args.org, args.principal)
+        else:
+            result = access.verify()
+        print(json.dumps(result, sort_keys=True, indent=2))
+        return 0
+    finally:
+        op.db.close()
 
 
 if __name__ == "__main__":

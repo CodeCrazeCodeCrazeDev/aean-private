@@ -245,8 +245,13 @@ def main(argv=None):
         if args.kernel_db:
             from ops import Operator
             from ops.jsonl_bridge import import_venture_workspace
-            print(json.dumps({"kernel_import": import_venture_workspace(
-                Operator(args.kernel_db), _ws(args).path)}, indent=2))
+            op = Operator(args.kernel_db)
+            try:
+                print(json.dumps({"kernel_import":
+                                  import_venture_workspace(
+                                      op, _ws(args).path)}, indent=2))
+            finally:
+                op.db.close()
     except ValueError as e:
         print(f"rejected: {e}", file=sys.stderr)
         return 1

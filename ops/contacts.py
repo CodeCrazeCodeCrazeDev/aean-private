@@ -75,8 +75,12 @@ class ContactBook:
                     exist_ok=True)
         self.path = path
         self.db = sqlite3.connect(path)
-        self.db.row_factory = sqlite3.Row
-        self.db.executescript(SCHEMA)
+        try:
+            self.db.row_factory = sqlite3.Row
+            self.db.executescript(SCHEMA)
+        except Exception:
+            self.db.close()
+            raise
 
     def close(self):
         self.db.close()
