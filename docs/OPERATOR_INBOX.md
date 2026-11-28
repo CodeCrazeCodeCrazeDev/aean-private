@@ -82,7 +82,15 @@ stop rule is "code up to 3 most recent <=2-star reviews from each of
 the 20 most-reviewed plumbing/HVAC businesses in your metro; stop at
 20 businesses or n>=40 coded reviews". No customer contact, no
 emails, no approvals. `data/ventures/review-gap-maps-coding.json` is
-the coding sheet (currently just the example row). Since the
+the coding sheet (currently just the example row). Workflow: (1) add
+one row per business — name, profile URL, negatives coded, unanswered
+count; (2) bridge it into the ledger with
+`PYTHONPATH=. python scripts/import_maps_coding.py --observed-at <date> --known-at <date> --dry-run`
+then without `--dry-run` (idempotent, aliased — business names stay
+in your sheet, only sha keys enter the ledger); (3) when the stop
+rule is met, record the result through the venture_cycle `result`
+command for proposal `google_maps_unanswered_negative_rate` — the
+bridge never closes anything. Since the
 prediction predates the coding, a close here is genuinely forward-
 window by the mechanical rule — with the standing caveat that some
 reviewed state may predate the prediction (disclosed, not hidden).
