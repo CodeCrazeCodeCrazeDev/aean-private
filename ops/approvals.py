@@ -264,10 +264,14 @@ class Approvals:
             principal_id, "approval")
         scope_sql, scope_args = self._scope_sql(visible)
         scope_sql = scope_sql.replace("venture_id", "tr.venture_id")
+        # 'failed' counts as approved-path too: execute() stamps the
+        # receipt_id on the item even when the provider result failed —
+        # flagging those as orphans would cry-wolf the release gate on
+        # every expected failure.
         rows = self.op.db.execute(
             "SELECT tr.id FROM tool_receipts tr WHERE tr.tool IN "
             f"({','.join('?' * len(kinds))}) AND NOT EXISTS ("
             "SELECT 1 FROM pending_items p WHERE p.receipt_id=tr.id "
-            "AND p.status='executed')" + scope_sql,
+            "AND p.status IN ('executed','failed'))" + scope_sql,
             (*kinds, *scope_args)).fetchall()
         return [r["id"] for r in rows]

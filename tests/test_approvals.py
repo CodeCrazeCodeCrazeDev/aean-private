@@ -117,6 +117,20 @@ def test_receipts_without_approval_are_orphans(env):
         "SELECT id FROM tool_receipts").fetchone()["id"]]
 
 
+def test_failed_execution_receipt_is_not_orphan(env):
+    """execute() stamps receipt_id on the item even when the provider
+    returns status=failed — that receipt came through the approval
+    chain, so it must not trip the no-unapproved-action audit."""
+    appr, reg = env["appr"], dict(env["reg"])
+    reg["email_send"] = lambda payload, ctx: {"status": "failed",
+                                             "error": "smtp down"}
+    iid = appr.request(env["vid"], "email_send", {"x": 1}, "agent")
+    appr.decide(iid, True)
+    out = appr.execute(iid, reg)
+    assert out["status"] == "failed" and out["receipt_id"]
+    assert appr.orphan_receipts() == []
+
+
 def test_event_chain_still_verifies(env):
     iid = env["appr"].request(env["vid"], "email_send", {"x": 1},
                              "agent")
