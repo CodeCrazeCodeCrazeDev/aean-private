@@ -131,9 +131,10 @@ Everything below expands on those steps.
   remaining gate on the machine's first preregistered
   decision-outcome pair (and its first-ever forward-window calibration
   data point — all 3 existing pairs are same-day verifications).
-  Prediction is tracking -0.20 below the 0.20 forecast (0 replies in
-  15 sends), so the close will likely be a falsification — which is
-  the learning the experiment was designed to produce. To review:
+  Prediction is tracking -0.20 below the 0.20 forecast (0 human
+  replies in 20 send receipts / 14 reachable), so the close will
+  likely be a falsification — which is the learning the experiment
+  was designed to produce. To review:
   read the brief with
   `PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures brief --venture aean-beta --proposal 7fa02021953d7d40`
   then record your verdict with
@@ -151,7 +152,15 @@ Everything below expands on those steps.
   as YOUR knowing deviation (the falsification is already
   near-decisive — Wilson upper 0.168 < predicted 0.20 — and late
   replies can still arrive), but the append-only result freezes the
-  value at close time. The conservative protocol-compliant path:
+  value at close time. Denominator sensitivity `[MEASURED]`:
+  0.168 is the registered-receipts reading (n=19, k=0); on the
+  reachable-only reading (n=14 — excluding the 5 bounced receipts
+  that never reached a person) the Wilson upper is **0.215, NOT
+  below the prediction** — the falsification is decisive only under
+  the preregistered denominator. The 4 approved replacement sends
+  (executable after 00:00 UTC) push both readings further down, so
+  waiting for the stop rule hardens the evidence whichever
+  denominator you weight. The conservative protocol-compliant path:
   review now (unblocks everything downstream either way), close when
   the stop rule triggers. The machine discloses both readings; the
   timing judgment is yours. The same applies to the sibling
