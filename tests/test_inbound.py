@@ -126,6 +126,32 @@ def test_dropdir_moves_processed(env, tmp_path):
     assert sorted(os.listdir(done)) == ["a.eml", "b.eml"]
 
 
+def test_dropdir_quarantines_poison_file(env, monkeypatch):
+    """A file that crashes process() must not wedge the drop-dir:
+    quarantine its bytes, record the failure, keep moving files."""
+    d = os.path.join(env["private_dir"], "inbox", "v")
+    os.makedirs(d)
+    open(os.path.join(d, "bad.eml"), "wb").write(b"not an email")
+    open(os.path.join(d, "good.eml"), "wb").write(
+        make_eml(body="still gets through"))
+    real = inbound.process
+
+    def boom(raw, ctx):
+        if raw == b"not an email":
+            raise RuntimeError("poison")
+        return real(raw, ctx)
+
+    monkeypatch.setattr(inbound, "process", boom)
+    out = inbound.poll_dropdir(env)
+    # sorted order: bad.eml first — the poison must not block good.eml
+    assert [o["action"] for o in out] == ["quarantined", "evidence"]
+    assert "processing error" in out[0]["reason"]
+    q = os.path.join(env["private_dir"], "quarantine", "v")
+    assert len(os.listdir(q)) == 1
+    done = os.path.join(env["private_dir"], "inbox-processed", "v")
+    assert sorted(os.listdir(done)) == ["bad.eml", "good.eml"]
+
+
 def test_imap_requires_mail_poll_grant(env):
     env["vid"] = env["op"].create_venture("v")
     with pytest.raises(Exception):

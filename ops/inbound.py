@@ -191,9 +191,25 @@ def poll_dropdir(ctx: dict) -> list[dict]:
     for name in sorted(os.listdir(d)):
         if not name.endswith(".eml"):
             continue
-        raw = open(os.path.join(d, name), "rb").read()
-        out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
-        os.replace(os.path.join(d, name), os.path.join(done, name))
+        src = os.path.join(d, name)
+        raw = None
+        try:
+            raw = open(src, "rb").read()
+            out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
+        except Exception as exc:
+            # One poison file must not wedge the drop-dir: record the
+            # failure, quarantine the bytes, keep moving.
+            rec = {"kind": "error", "action": "quarantined",
+                   "reason": f"processing error: {type(exc).__name__}",
+                   "source": f"drop:{name}"}
+            if raw is not None:
+                rec["path"] = _store(ctx["private_dir"], ctx["venture"],
+                                     "quarantine", raw, ".eml")
+            out.append(rec)
+        try:
+            os.replace(src, os.path.join(done, name))
+        except OSError:
+            pass  # file vanished mid-poll — nothing left to move
     return out
 
 

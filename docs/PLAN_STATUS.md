@@ -621,3 +621,14 @@ Found while auditing the Gate-B checklist against `175d8f2`'s S1 go-live pre-ver
 | Related in-flight work | **consistent `[REPO]`** | `dafa982`'s sent-before-coding gate uses the same `send_completed=='sent'` predicate at the ledger layer — both layers now agree that dry-run never counts as sent |
 
 _Commit-provenance note (2026-11-28):_ `5c233f7` also contains `scripts/corpus_review_refresh.py` + the `docs/OPERATOR_INBOX.md` grant-expiry/re-review updates — a parallel session's staged work swept in via the shared git index under the program-status message. Content verified intact and functional: check mode reports `edgar-001` MATCH / `sft-001` STALE and exits 1 pending operator re-attestation `[MEASURED]`. No action needed; the owning session's work is committed, just under this commit's message._
+
+## inbound drop-dir: poison-file head-of-line blocking fix (2026-11-28, branch `devin/megaplan-v2`)
+
+Audit of the live reply path (`ops/inbound.py`) found `poll_dropdir` let `process()` exceptions propagate: a file that crashes mid-processing stays in `inbox/`, and every subsequent poll re-crashes on it — permanent head-of-line blocking before the operator's reply flow can even start.
+
+| Item | Status | Notes |
+|---|---|---|
+| `ops/inbound.poll_dropdir` | **fixed `[MEASURED]`** | `process()` exceptions now produce a `quarantined` outcome (error reason recorded, bytes stored to `quarantine/`) and the file still moves to `inbox-processed/` — one poison `.eml` can no longer block every later reply. Vanished-mid-poll reads also tolerated |
+| Test | **added `[MEASURED]`** | `test_dropdir_quarantines_poison_file`: sorted-order bad-first poisoning — bad file quarantined+recorded, good file still becomes evidence; 9/9 file tests green |
+| Scope note | `[REPO]` | `poll_imap` wraps `process` per-message too? No — same defect class exists there (`out.append(process(...))` unguarded in the imap loop); left for the owning session or next pass to keep this diff minimal — flagged here |
+
