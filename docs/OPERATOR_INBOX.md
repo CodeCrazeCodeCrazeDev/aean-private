@@ -21,11 +21,15 @@ account that you tried to reach does not exist" (permanent failure,
 not transient). The sprint denominator still counts this send as
 `contacted` (so treat the real reachable count as 6/7 until fixed).
 Two things you can do: (1) correct or drop the contact in
-`data/private/contacts.csv` (or tell me the right address) — the
-machinery does not auto-suppress on bounce yet, so future sends
-would keep hitting the dead address and hurting deliverability;
-(2) no action needed on the ledger — the send receipt is an honest
-record of what happened. The other four bounces in the mailbox were
+`data/private/contacts.csv` (or tell me the right address) — hard
+bounces now auto-suppress (added 2026-11-28: DSN `5.x`/`Action:failed`
+and mailer-daemon "failed permanently" text both suppress the
+recipient and record a `reply_class=bounce` ledger event; 4.x
+transient never suppresses), but this one already passed the
+watermark, so drop the bounce `.eml` into
+`data/private/inbox/aean-beta/` to re-run it through the new path,
+or just fix the CSV; (2) no action needed on the ledger — the send
+receipt is an honest record of what happened. The other four bounces in the mailbox were
 traced to the Nov 25–26 `owner@example.com` placeholder test sends,
 not real outreach.
 

@@ -78,6 +78,59 @@ def test_reprocessed_opt_out_does_not_duplicate_evidence(env):
     assert len(ev) == 1
 
 
+def make_dsn_bounce(addr="friend@x.com", status="5.1.1"):
+    return (b"From: MAILER-DAEMON@mx.example\r\n"
+            b"To: me@aean.dev\r\nSubject: Delivery Status\r\n"
+            b"Content-Type: multipart/report; "
+            b"report-type=delivery-status; boundary=B\r\n\r\n"
+            b"--B\r\nContent-Type: text/plain\r\n\r\n"
+            b"delivery failed\r\n"
+            b"--B\r\nContent-Type: message/delivery-status\r\n\r\n"
+            b"Reporting-MTA: dns; mx.example\r\n\r\n"
+            b"Final-Recipient: rfc822; " + addr.encode() + b"\r\n"
+            b"Action: failed\r\nStatus: " + status.encode() + b"\r\n"
+            b"--B--\r\n")
+
+
+def make_text_bounce(addr="friend@x.com"):
+    return ("From: mailer-daemon@googlemail.com\r\n"
+            "To: me@aean.dev\r\nSubject: Delivery Status "
+            "Notification (Failure)\r\nMessage-ID: <b1@x>\r\n\r\n"
+            "Delivery to the following recipient failed permanently:\n"
+            f"\n     {addr}\n\n"
+            "The email account that you tried to reach does not "
+            "exist.").encode()
+
+
+def test_hard_bounce_dsn_suppresses_and_records(env):
+    out = inbound.process(make_dsn_bounce(), env)
+    assert out["action"] == "suppressed"
+    assert out["suppressed"] == ["friend@x.com"]
+    assert env["contact_book"].is_suppressed("friend@x.com")
+    ev = env["ws"].events[-1]
+    assert ev["fields"]["reply_class"]["value"] == "bounce"
+    assert ev["fields"]["to_alias"]["value"] == "contact-001"
+
+
+def test_hard_bounce_text_suppresses_dead_address(env):
+    out = inbound.process(make_text_bounce(), env)
+    assert out["action"] == "suppressed"
+    assert env["contact_book"].is_suppressed("friend@x.com")
+
+
+def test_soft_bounce_never_suppresses(env):
+    out = inbound.process(make_dsn_bounce(status="4.2.0"), env)
+    assert out["action"] == "none"
+    assert not env["contact_book"].is_suppressed("friend@x.com")
+
+
+def test_reprocessed_bounce_does_not_duplicate_evidence(env):
+    inbound.process(make_dsn_bounce(), env)
+    inbound.process(make_dsn_bounce(), env)
+    ev = [e for e in env["ws"].events if e["kind"] == "evidence"]
+    assert len(ev) == 1
+
+
 def test_operator_coding_can_supersede_auto_ingested_reply(env):
     original = inbound.process(make_eml(body="validation eats weekends"),
                                env)

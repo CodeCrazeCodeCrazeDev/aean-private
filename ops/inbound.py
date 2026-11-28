@@ -96,6 +96,44 @@ def _store(private_dir: str, venture: str, sub: str,
     return path
 
 
+PERMANENT_FAIL = re.compile(
+    r"(failed permanently|does not exist|no such user|user unknown|"
+    r"mailbox (not found|unavailable)|address rejected|"
+    r"recipient address rejected|5\.1\.[0-9]|\b550\b)", re.I)
+RECIPIENT_FIELD = re.compile(
+    r"(?:Final-Recipient:\s*rfc822;\s*|failed permanently:?\s*\n?\s*)"
+    r"([^\s<>()]+@[^\s<>()]+)", re.I)
+
+
+def _failed_recipients(msg, text: str) -> list:
+    """Bounced recipients whose failure is permanent (5.x / 'does not
+    exist' class). DSN parts are authoritative; plain mailer-daemon
+    text falls back to explicit recipient fields near a permanent
+    marker. Transient (4.x / 'try again') never lands here — a soft
+    bounce must not suppress a live address."""
+    out = []
+    for part in msg.walk():
+        if part.get_content_type() != "message/delivery-status":
+            continue
+        blocks = part.get_payload()
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks[1:]:  # blocks[0] is per-message fields
+            action = str(block.get("Action", "")).lower()
+            status = str(block.get("Status", ""))
+            fr = str(block.get("Final-Recipient", ""))
+            addr = fr.split(";")[-1].strip()
+            permanent = status.startswith("5.") or (
+                "failed" in action and not status.startswith("4."))
+            if addr and "@" in addr and permanent:
+                out.append({"email": addr.lower(), "permanent": True})
+    if not out and PERMANENT_FAIL.search(text):
+        for addr in RECIPIENT_FIELD.findall(text):
+            out.append({"email": addr.lower().rstrip(".,;"),
+                        "permanent": True})
+    return out
+
+
 def _already_recorded(ws, source) -> bool:
     """A reprocessed message (re-dropped .eml, or an IMAP refetch after
     a crash between evidence append and watermark save) must not append
@@ -125,7 +163,32 @@ def process(raw: bytes, ctx: dict) -> dict:
            "raw": raw_path}
 
     if kind in ("bounce", "auto"):
-        out["action"] = "none"
+        suppressed = []
+        if kind == "bounce":
+            for r in _failed_recipients(msg, text):
+                addr = r["email"]
+                sender = book.eligibility(addr)
+                book.suppress(addr, "bounce",
+                              detail=f"inbound {source}")
+                suppressed.append(addr)
+                if sender.get("ok") and ws is not None and \
+                        not _already_recorded(ws, source):
+                    ws.add_evidence(
+                        f"Hard bounce: send to {sender['alias']} "
+                        "undeliverable — address suppressed",
+                        f"mailbox:{source}", today(), today(),
+                        basis="observed",
+                        fields={"reply_class": {
+                            "value": "bounce", "basis": "observed",
+                            "known_at": today(),
+                            "source_id": f"mailbox:{source}"},
+                            "to_alias": {
+                            "value": sender["alias"], "basis": "observed",
+                            "known_at": today(),
+                            "source_id": f"mailbox:{source}"}})
+        out["action"] = "suppressed" if suppressed else "none"
+        if suppressed:
+            out["suppressed"] = suppressed
         return out
 
     sender = book.eligibility(frm) if frm else {"ok": False}
