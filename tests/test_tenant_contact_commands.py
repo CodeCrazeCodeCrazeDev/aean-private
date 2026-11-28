@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import json
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -94,6 +96,65 @@ def test_queue_approve_and_execute_uses_bound_contact(
     row = Approvals(op)._get(item_id)
     assert row["status"] == "executed"
     assert op.verify_event_chain()["ok"] is True
+
+
+def test_trace_linked_v2_command_path_syncs_dry_run(
+        tmp_path, monkeypatch):
+    kernel, private, _, _ = _files(tmp_path)
+    for key in ("AEAN_SMTP_HOST", "AEAN_SMTP_USER", "AEAN_SMTP_PASS",
+                "AEAN_FROM"):
+        monkeypatch.delenv(key, raising=False)
+    no_env = str(tmp_path / "no-such.env")
+    ventures = tmp_path / "ventures"
+    ventures.mkdir()
+    ledger = ventures / "contact-a.jsonl"
+    ws = VentureWorkspace(str(ledger), "contact-a",
+                          business_type="service")
+    today = date.today().isoformat()
+    ev = ws.add_evidence(
+        "operator selected segment", "operator-decision",
+        today, today, basis="reported_by_source")
+    proposal = ws.draft_experiment(
+        hypothesis="warm SMBs will discuss the workflow",
+        metric="positive_reply", predicted_value=0.2, cost_cap=0.0,
+        stop_rule="stop after one rehearsal send",
+        alternatives=["do_not_send"], evidence_ids=[ev["id"]],
+        what_would_change="reply evidence",
+        failure_modes=["irrelevant personalization"],
+        permissions_needed=["operator_approval"])
+
+    assert queue_approval_main([
+        "--venture", "contact-a", "--kind", "email_send",
+        "--db", kernel, "--private", str(private),
+        "--sender", "Peterson", "--all",
+        "--template", "warm-research-v2",
+        "--trace-id", proposal["id"], "--env", no_env]) == 0
+
+    op = Operator(kernel)
+    approvals = Approvals(op)
+    pending = approvals.pending(principal_id="operator")
+    assert len(pending) == 1
+    payload = json.loads(pending[0]["payload_json"])
+    assert payload["trace_id"] == proposal["id"]
+    item_id = pending[0]["id"]
+    approvals.decide(item_id, True, decided_by="operator")
+    op.db.close()
+
+    assert approval_exec_main([
+        "--db", kernel, "--item", str(item_id),
+        "--venture", "contact-a", "--ventures-dir", str(ventures),
+        "--private", str(private), "--env", no_env]) == 0
+    assert len(list((private / "outbox").glob("*.eml"))) == 1
+
+    synced = VentureWorkspace(str(ledger), "contact-a",
+                              business_type="service").events
+    send_evidence = [
+        e for e in synced if e.get("kind") == "evidence"
+        and (e.get("fields") or {}).get("send_completed")]
+    assert len(send_evidence) == 1
+    assert send_evidence[0]["fields"]["send_completed"]["value"] == \
+        "dry_run"
+    assert send_evidence[0]["source_id"].startswith("kernel-receipt:")
 
 
 def test_import_command_uses_bound_venture_and_actor(tmp_path):
