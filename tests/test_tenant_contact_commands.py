@@ -329,3 +329,66 @@ def test_weekly_report_error_closes_contact_and_kernel_handles(tmp_path):
         weekly_report_build(args)
     Path(kernel).unlink()
     Path(contacts).unlink()
+
+
+def test_all_approved_scopes_to_named_venture(
+        tmp_path, monkeypatch, capsys):
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    op = Operator(kernel)
+    vid = op.create_venture("v")
+    other = op.create_venture("other")
+    approvals = Approvals(op)
+    item_v = approvals.request(
+        vid, "page_rollback",
+        {"site_id": "s", "deploy_id": "v-deploy"},
+        requested_by="operator")
+    item_other = approvals.request(
+        other, "page_rollback",
+        {"site_id": "s", "deploy_id": "other-deploy"},
+        requested_by="operator")
+    approvals.decide(item_v, True, decided_by="operator")
+    approvals.decide(item_other, True, decided_by="operator")
+    op.db.close()
+    monkeypatch.delenv("NETLIFY_AUTH_TOKEN", raising=False)
+
+    assert approval_exec_main([
+        "--db", kernel, "--all-approved", "--venture", "v",
+        "--private", str(private),
+        "--env", str(tmp_path / "no-such.env")]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert [r["id"] for r in out["executed"]] == [item_v]
+
+    op = Operator(kernel)
+    approvals = Approvals(op)
+    assert approvals._get(item_v)["status"] == "executed"
+    assert approvals._get(item_other)["status"] == "approved"
+    op.db.close()
+
+
+def test_item_from_other_venture_fails_closed(tmp_path):
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    op = Operator(kernel)
+    op.create_venture("v")
+    other = op.create_venture("other")
+    approvals = Approvals(op)
+    item = approvals.request(
+        other, "page_rollback",
+        {"site_id": "s", "deploy_id": "other-deploy"},
+        requested_by="operator")
+    approvals.decide(item, True, decided_by="operator")
+    op.db.close()
+
+    with pytest.raises(SystemExit, match="does not belong"):
+        approval_exec_main([
+            "--db", kernel, "--item", str(item), "--venture", "v",
+            "--private", str(private),
+            "--env", str(tmp_path / "no-such.env")])
+
+    op = Operator(kernel)
+    approvals = Approvals(op)
+    assert approvals._get(item)["status"] == "approved"
+    assert op.db.execute(
+        "SELECT count(*) FROM tool_receipts").fetchone()[0] == 0
+    op.db.close()

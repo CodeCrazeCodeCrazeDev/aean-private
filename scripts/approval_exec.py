@@ -76,6 +76,14 @@ def main(argv=None) -> int:
         appr = Approvals(op)
         reg = registry()
         base_ctx = build_ctx(args)
+        scope_vid = None
+        if args.venture:
+            row = op.db.execute(
+                "SELECT id FROM ventures WHERE name=?",
+                (args.venture,)).fetchone()
+            if row is None:
+                sys.exit(f"venture {args.venture} not found in kernel")
+            scope_vid = row["id"]
 
         # ctx for providers is handed through execute's lambda — the
         # Approvals executor passes {op, item_id}; we wrap to add ours.
@@ -106,12 +114,17 @@ def main(argv=None) -> int:
         elif args.all_approved:
             targets = [r["id"] for r in appr.history(
                 principal_id="operator")
-                       if r["status"] == "approved"]
+                       if r["status"] == "approved"
+                       and (scope_vid is None
+                            or r["venture_id"] == scope_vid)]
         else:
             sys.exit("pass --item ID or --all-approved")
         results = []
         for item_id in targets:
             item = appr._get(item_id)
+            if scope_vid is not None and item["venture_id"] != scope_vid:
+                sys.exit(f"item {item_id} does not belong to venture "
+                         f"{args.venture}")
             # send spacing (send-guard-v1, MIN_SECONDS_BETWEEN): a live
             # email_send inside the wait window stays approved and is
             # reported skipped rather than executed early. Dry-run
