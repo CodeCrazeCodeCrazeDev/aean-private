@@ -18,11 +18,13 @@ lands in /approvals with a payload hash binding the exact payload.
         --kind forms_pull
 
 email_send items: send_guard.compose runs first -- suppressed
-contacts, unknown templates, lint hits, or a spent daily cap abort
-the request before it reaches the queue. Identical pending payloads
-dedupe inside Approvals.request, so re-running is safe. When supplied,
---trace-id must name a proposal event in --ventures-dir/<venture>.jsonl;
-a mistyped id fails closed instead of creating an orphan approval.
+contacts, unknown templates, or lint hits abort the request before it
+reaches the queue. The daily cap is enforced at execution time, so
+future-day approvals can be prepared even after today's sends are spent.
+Identical pending payloads dedupe inside Approvals.request, so re-running
+is safe. When supplied, --trace-id must name a proposal event in
+--ventures-dir/<venture>.jsonl; a mistyped id fails closed instead of
+creating an orphan approval.
 """
 
 import argparse
