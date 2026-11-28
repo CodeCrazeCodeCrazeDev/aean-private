@@ -482,9 +482,12 @@ def render(doc: dict) -> str:
         vc = vs.get("counts") or {}
         vh = vs.get("horizon") or {}
         vr = vs.get("decision_rule") or {}
+        bounce_txt = (
+            f" ({vc.get('hard_bounce_aliases')} hard bounce(s) excluded)"
+            if vc.get("hard_bounce_aliases") else "")
         lines.append(
             f"validation sprint: {vc.get('contacted_aliases')}/"
-            f"{vh.get('contacted_target')} contacted, "
+            f"{vh.get('contacted_target')} contacted{bounce_txt}, "
             f"{vc.get('replied_aliases')} replies, "
             f"{vc.get('interviews_completed')} interviews - "
             f"{vr.get('recommendation')} "

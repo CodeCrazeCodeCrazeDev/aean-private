@@ -9,8 +9,10 @@ stop/pivot decision for the operator.
 
 Counting discipline:
 
-- ``send_completed=sent`` counts a contacted alias; ``dry_run`` and
-  ``unknown`` never count.
+- ``send_completed=sent`` counts a send receipt; ``dry_run`` and
+  ``unknown`` never count. A hard-bounce evidence row removes that alias
+  from the contacted horizon count, while the receipt stays visible.
+  Absence of bounce evidence is not proof of delivery.
 - append-only corrections are honored through the same ``supersedes``
   exclusion as ``ops.metrics``.
 - when several active reply rows exist for one alias, the latest *coded*
@@ -136,6 +138,21 @@ def _reply_rows(active: list[dict]) -> tuple[dict, list[str]]:
     return chosen, ambiguous
 
 
+def _bounce_rows(active: list[dict]) -> dict:
+    """Hard-bounce evidence by alias. inbound-v1 writes reply_class=bounce
+    only for permanent failures; an alias with no send receipt is input
+    quality, not funnel evidence."""
+    by_alias: dict[str, list[dict]] = {}
+    for event in active:
+        if _field(event, "reply_class") != "bounce":
+            continue
+        alias = _field(event, "to_alias")
+        if not isinstance(alias, str) or not alias:
+            continue
+        by_alias.setdefault(alias, []).append(event)
+    return by_alias
+
+
 def _money_totals(rows: list[dict]) -> dict:
     totals: dict[str, float] = {}
     for row in rows:
@@ -155,10 +172,11 @@ def report(events: list[dict], venture: str = "aean-beta",
     active = _active_evidence(events)
     sends = _send_rows(active)
     replies, ambiguous = _reply_rows(active)
+    bounces = _bounce_rows(active)
 
     send_status_counts = {"sent": 0, "dry_run": 0, "unknown": 0}
     rows = []
-    aliases = sorted(set(sends) | set(replies))
+    aliases = sorted(set(sends) | set(replies) | set(bounces))
     for alias in aliases:
         send_rows = sends.get(alias, [])
         for sr in send_rows:
@@ -167,10 +185,16 @@ def report(events: list[dict], venture: str = "aean-beta",
         sent = bool(sent_rows)
         sent_dates = [s["date"] for s in sent_rows if s["date"]]
         reply = replies.get(alias)
+        bounce_rows = bounces.get(alias, [])
+        bounced = bool(bounce_rows)
         ev = reply["event"] if reply else {}
         row = {
             "alias": alias,
-            "contacted": sent,
+            "send_receipt": sent,
+            "bounced": bounced,
+            "contacted": sent and not bounced,
+            "bounce_evidence_ids": [e.get("id") for e in bounce_rows],
+            "bounce_without_send": bool(bounce_rows and not sent),
             "send_count": len(sent_rows),
             "first_sent": min(sent_dates).isoformat() if sent_dates else None,
             "last_sent": max(sent_dates).isoformat() if sent_dates else None,
@@ -211,6 +235,9 @@ def report(events: list[dict], venture: str = "aean-beta",
     uncoded_aliases = [r["alias"] for r in reply_rows
                        if r["uncoded_reply_rows"]]
     without_send = [r for r in rows if r["reply_without_send"]]
+    send_receipt_rows = [r for r in rows if r["send_receipt"]]
+    hard_bounce_rows = [r for r in send_receipt_rows if r["bounced"]]
+    bounce_without_send = [r for r in rows if r["bounce_without_send"]]
     interviews = [r for r in reply_rows if r["interview_completed"] is True]
     problem_interviews = [r for r in interviews
                           if r["problem_confirmed"] is True]
@@ -297,6 +324,8 @@ def report(events: list[dict], venture: str = "aean-beta",
         },
         "counts": {
             "contacted_aliases": len(contacted_rows),
+            "send_receipt_aliases": len(send_receipt_rows),
+            "hard_bounce_aliases": len(hard_bounce_rows),
             "send_events": dict(send_status_counts),
             "replied_aliases": len(reply_rows),
             "uncoded_replies": uncoded_reply_count,
@@ -329,6 +358,8 @@ def report(events: list[dict], venture: str = "aean-beta",
             "ambiguous_reply_aliases": ambiguous,
             "uncoded_reply_aliases": uncoded_aliases,
             "reply_without_send_aliases": [r["alias"] for r in without_send],
+            "bounce_without_send_aliases":
+                [r["alias"] for r in bounce_without_send],
             "ignored_send_evidence_ids": ignored_send_evidence,
             "ignored_reply_evidence_ids": ignored_reply_evidence,
             "unclear_counts": unclear_counts,
@@ -339,7 +370,8 @@ def report(events: list[dict], venture: str = "aean-beta",
         "mutates": False,
         "authorizes": False,
         "decides_for_operator": False,
-        "basis": "operator-coded ledger evidence and executed send receipts only",
+        "basis": "operator-coded ledger evidence, executed send receipts, "
+                 "and hard-bounce evidence only",
     }
 
 
@@ -362,7 +394,11 @@ def format_text(doc: dict) -> str:
         f"validation sprint ({doc['protocol_id']}) — {doc['venture']} "
         f"as of {doc['as_of']}",
         f"contacted {counts['contacted_aliases']}/"
-        f"{horizon['contacted_target']}; replies {counts['replied_aliases']}; "
+        f"{horizon['contacted_target']} "
+        f"({counts['send_receipt_aliases']} send receipts, "
+        f"{counts['hard_bounce_aliases']} hard bounce"
+        f"{'s' if counts['hard_bounce_aliases'] != 1 else ''}); "
+        f"replies {counts['replied_aliases']}; "
         f"interviews {counts['interviews_completed']}; "
         f"problem-positive interviews {counts['problem_confirming_interviews']}; "
         f"strong commitments after problem confirmation "
@@ -383,6 +419,9 @@ def format_text(doc: dict) -> str:
     if iq["reply_without_send_aliases"]:
         quality.append("reply without send: "
                        + ",".join(iq["reply_without_send_aliases"]))
+    if iq["bounce_without_send_aliases"]:
+        quality.append("bounce without send: "
+                       + ",".join(iq["bounce_without_send_aliases"]))
     unclear = iq["unclear_counts"]
     if any(unclear.values()):
         quality.append("unclear fields: " + ", ".join(

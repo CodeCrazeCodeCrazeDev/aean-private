@@ -246,6 +246,10 @@ def tick(ctx: dict) -> dict:
             anomalies.append(
                 "reply without sent receipt: "
                 + ",".join(quality["reply_without_send_aliases"]))
+        if quality.get("bounce_without_send_aliases"):
+            anomalies.append(
+                "bounce without sent receipt: "
+                + ",".join(quality["bounce_without_send_aliases"]))
         if quality.get("ambiguous_reply_aliases"):
             anomalies.append(
                 "multiple active reply rows: "

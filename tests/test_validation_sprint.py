@@ -202,3 +202,34 @@ def test_uncoded_active_reply_is_not_hidden_by_an_earlier_coded_row():
     assert doc["input_quality"]["uncoded_reply_aliases"] == ["c01"]
     assert doc["contacts"][0]["uncoded_reply_rows"] == 1
     assert doc["contacts"][0]["uncoded_reply_evidence_ids"] == ["raw-r2"]
+
+
+def test_hard_bounce_is_not_counted_as_contacted_but_send_receipt_stays_visible():
+    bounce = _evidence("bounce-c01", {
+        "reply_class": "bounce", "to_alias": "c01"},
+        observed_at="2026-11-02")
+    doc = report([
+        _send("c01", day="2026-11-01"),
+        _send("c02", day="2026-11-03"),
+        bounce,
+    ], today="2026-11-04")
+    c = doc["counts"]
+    assert c["send_receipt_aliases"] == 2
+    assert c["hard_bounce_aliases"] == 1
+    assert c["contacted_aliases"] == 1
+    rows = {r["alias"]: r for r in doc["contacts"]}
+    assert rows["c01"]["send_receipt"] is True
+    assert rows["c01"]["bounced"] is True
+    assert rows["c01"]["contacted"] is False
+    assert rows["c02"]["contacted"] is True
+    assert doc["horizon"]["first_sent"] == "2026-11-03"
+    assert "1 hard bounce" in format_text(doc)
+
+
+def test_bounce_without_send_is_input_quality_not_funnel_evidence():
+    bounce = _evidence("bounce-c99", {
+        "reply_class": "bounce", "to_alias": "c99"})
+    doc = report([bounce], today="2026-11-04")
+    assert doc["counts"]["hard_bounce_aliases"] == 0
+    assert doc["counts"]["contacted_aliases"] == 0
+    assert doc["input_quality"]["bounce_without_send_aliases"] == ["c99"]

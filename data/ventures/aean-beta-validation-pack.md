@@ -148,10 +148,12 @@ After any ingest or correction, read the sprint measurement snapshot:
 PYTHONPATH=. python scripts/validation_sprint.py --venture aean-beta
 ```
 
-It is read-only. It counts distinct contacted aliases, coded replies,
-completed interviews, problem-confirming interviews, pilot opt-ins and
-strong commitments; reports unclear/uncoded inputs; and evaluates the
-20-contact/14-day stop-or-continue screens without deciding for you.
+It is read-only. It counts distinct contacted aliases (send receipts
+minus hard-bounce evidence; absence of a bounce is not proof of
+delivery), coded replies, completed interviews, problem-confirming
+interviews, pilot opt-ins and strong commitments; reports
+unclear/uncoded inputs; and evaluates the 20-contact/14-day
+stop-or-continue screens without deciding for you.
 Commitment amounts are reported demand signals only — they are not
 payment receipts and record no revenue. The same snapshot is composed
 into `scripts/program_status.py --render`, cockpit `/program`,

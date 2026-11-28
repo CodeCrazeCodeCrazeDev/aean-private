@@ -147,9 +147,12 @@ def render(data: dict) -> str:
         hz = sprint["horizon"]
         rule = sprint["decision_rule"]
         iq = sprint["input_quality"]
+        bounce_txt = (
+            f" ({sc.get('hard_bounce_aliases')} hard bounce(s) excluded)"
+            if sc.get("hard_bounce_aliases") else "")
         lines += ["", "## Validation sprint", "",
                   f"- contacted {sc['contacted_aliases']}/"
-                  f"{hz['contacted_target']}; replies "
+                  f"{hz['contacted_target']}{bounce_txt}; replies "
                   f"{sc['replied_aliases']}; interviews "
                   f"{sc['interviews_completed']}; problem-positive "
                   f"interviews {sc['problem_confirming_interviews']}; "

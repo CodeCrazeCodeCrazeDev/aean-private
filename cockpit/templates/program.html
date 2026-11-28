@@ -34,6 +34,7 @@ it authorizes nothing.</p>
 {% if vs and vs.protocol_id %}
 <h2>Validation sprint</h2>
 <p>{{ vs.counts.contacted_aliases }}/{{ vs.horizon.contacted_target }} contacted
+{% if vs.counts.hard_bounce_aliases %}<span class="badge bad">{{ vs.counts.hard_bounce_aliases }} hard bounce(s) excluded</span>{% endif %}
 &nbsp;·&nbsp; {{ vs.counts.replied_aliases }} replies
 &nbsp;·&nbsp; {{ vs.counts.interviews_completed }} interviews
 &nbsp;·&nbsp; {{ vs.counts.problem_confirming_interviews }} problem-positive interviews
