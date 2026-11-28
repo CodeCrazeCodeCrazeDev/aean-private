@@ -128,3 +128,14 @@ def test_currency_is_part_of_claim_value():
          "b.md": "The authorized budget is USD 0."})
     assert out.status == "abstain"
     assert out.audit["verification"] == "conflict"
+
+
+def test_args_ground_to_latest_turn_not_first():
+    """In multi-turn context the arg must come from the CURRENT request,
+    not the earliest one -- first-match copied stale values with
+    'copied_from_request' provenance."""
+    ctx = ("compute 2 + 2 for me. [tool safe_calc executed] "
+           "{'result': 4.0}\nnow compute 19 * 3 for me.")
+    out = constrain_tool_response(ctx)
+    assert out.status == "proposed"
+    assert '"expr": "19 * 3"' in out.text, out.text

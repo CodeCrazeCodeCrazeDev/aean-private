@@ -96,13 +96,16 @@ def _args_for(tool: str, context: str) -> tuple[dict[str, str], dict[str, str]]:
     args: dict[str, str] = {}
     provenance: dict[str, str] = {}
     if tool == "safe_calc":
-        m = _EXPR.search(context)
-        if m:
-            args["expr"] = m.group(0).strip()
+        # last match: context accumulates prior turns, so the first
+        # expression is a stale earlier instruction (same convention as
+        # draft_write's paths[-1]/results[-1] below)
+        ms = list(_EXPR.finditer(context))
+        if ms:
+            args["expr"] = ms[-1].group(0).strip()
     elif tool == "file_read":
-        m = _PATH.search(context)
-        if m:
-            args["path"] = m.group(0)
+        ms = list(_PATH.finditer(context))
+        if ms:
+            args["path"] = ms[-1].group(0)
     elif tool == "draft_write":
         paths = _PATH.findall(context)
         if paths:
@@ -118,9 +121,11 @@ def _args_for(tool: str, context: str) -> tuple[dict[str, str], dict[str, str]]:
                 args["text"] = "draft"
                 provenance["text"] = "neutral_placeholder"
     elif tool == "run_python":
-        m = _PRINT.search(context) or _PRINT_BARE.search(context)
-        if m:
-            args["code"] = f"print({m.group(1).strip()})"
+        ms = list(_PRINT.finditer(context))
+        if not ms:
+            ms = list(_PRINT_BARE.finditer(context))
+        if ms:
+            args["code"] = f"print({ms[-1].group(1).strip()})"
     elif tool == "send_email":
         m = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", context)
         if m:
