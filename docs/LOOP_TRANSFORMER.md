@@ -167,12 +167,19 @@ decode cache carries it.
 
 The predeclared `indexer-gate-v1` experiment measured both questions at
 tiny scale (`eval/indexer_gate.py`, `data/indexer_gate.json`, frozen
-verdict rule before launch): **gate_aux is GATE-HARMED** — stacking the
+verdict rule before launch): **gate_aux is GATE-HARMED** — adding the
 gradient path on top of distillation loses to distillation alone on
-every seed (mean −0.046 nats), so the two signals compete rather than
-add; **gate_only is NEUTRAL** (2/3 seeds better, one bad regression,
-substitution read fails) — the gradient path is a viable alternative
-signal, not an additive upgrade at this scale. `[MEASURED]`
+every seed (−0.041/−0.006/−0.090 nats, mean −0.046), so this exact
+stacked configuration should not be adopted. **gate_only is descriptive
+by protocol**, not a SUPPORT verdict: its paired deltas are mixed
+(+0.072/+0.074/−0.093), and the substitution read fails because the
+seed-37 regression exceeds the 0.02-nat floor. The endpoint evidence
+therefore does not establish that the gradient path can replace
+distillation, and it does not identify the mechanism behind the
+gate-plus-aux regression. Because random-init indexer scores are nonzero,
+both gate arms also start from an actively perturbed attention operator
+rather than an init-neutral toggle. Keep the flag off by default; any
+future use belongs behind an explicit experiment. `[MEASURED]`
 
 ## Use it
 
