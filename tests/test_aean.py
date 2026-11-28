@@ -1981,3 +1981,54 @@ def test_belief_update_rejects_nonfinite_value():
             bh.update("cash_acc", bad, 0.5, "poison", 1)
     assert bh.beliefs["cash_acc"].current == 0.8
     assert len(bh.beliefs["cash_acc"].versions) == 1
+
+
+def test_mcts_escalates_on_nonfinite_imagined_policy():
+    """NaN action_logits inside wm_rollout fabricates action-0 futures
+    that LOOK finite — UnmeasurableFutures converts the rollout to a
+    NaN score, and the non-finite margin escalates."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    pr = mcts_plan(NaNPolicy(), obs=obs, iterations=12, horizon=4,
+                   depth=2, escalate_uncertainty=1e9,
+                   escalate_margin=-1e9)
+    assert pr.escalate is True
+
+
+def test_plan_escalates_on_nonfinite_imagined_policy():
+    """plan()'s env rollouts consult the imagined policy each step;
+    a non-finite action head makes that candidate's rollout
+    unmeasurable -> NaN score -> escalate, not a confident action-0
+    plan."""
+    from aean.planner import plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    pr = plan(NaNPolicy(), env, horizon=4,
+              escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert pr.escalate is True

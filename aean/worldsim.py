@@ -22,13 +22,7 @@ import torch
 from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD,
                          valuation_formula)
 from .planner import decode_state
-
-
-class UnmeasurableFutures(RuntimeError):
-    """The world model emitted non-finite logits — no plausible next
-    state exists to sample. The honest result is "futures
-    unmeasurable" (upstream gates refuse), never a fabricated state
-    from argmax-over-NaN or a bare multinomial crash."""
+from .worldstate import UnmeasurableFutures  # noqa: F401  (re-export)
 
 
 # per-field sampling weight at each imagined step: slow fields evolve on

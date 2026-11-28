@@ -64,6 +64,7 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
     for a, p in cands:
         env.restore(copy.deepcopy(snap))
         total, disc, done = 0.0, 1.0, False
+        bad = False
         _, r, done, info = env.step(a, list(p))
         total += disc * r
         for _ in range(horizon - 1):
@@ -72,10 +73,16 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
             disc *= gamma
             o = model(env.obs_tokens().to(_dev(model)))
             with torch.no_grad():
+                if not o["action_logits"].isfinite().all()                         or not o["action_params"].isfinite().all():
+                    bad = True
+                    break
                 na = o["action_logits"].argmax(-1).item()
                 np_ = o["action_params"][0, na].tolist()
             _, r, done, info = env.step(na, np_)
             total += disc * r
+        if bad:
+            scores.append(float("nan"))
+            continue
         # terminal estimate from the value head
         with torch.no_grad():
             v_end = model(env.obs_tokens().to(_dev(model)))["value"].item()
@@ -87,10 +94,14 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
     best, second = order[0], order[1]
     margin = scores[best] - scores[second]
     escalate, why = False, ""
-    if uncertainty > escalate_uncertainty:
-        escalate, why = True, f"uncertainty {uncertainty:.2f} > {escalate_uncertainty}"
-    elif margin < escalate_margin:
-        escalate, why = True, f"decision margin {margin:.4f} < {escalate_margin}"
+    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+        escalate, why = (True, f"uncertainty {uncertainty:.2f} > {escalate_uncertainty}"
+                         if math.isfinite(uncertainty) else
+                         "uncertainty non-finite")
+    elif not math.isfinite(margin) or margin < escalate_margin:
+        escalate, why = (True, f"decision margin {margin:.4f} < {escalate_margin}"
+                         if math.isfinite(margin) else
+                         "decision margin non-finite")
 
     a, p = cands[best]
     return PlanResult(
@@ -118,6 +129,9 @@ def wm_step(model, obs: torch.Tensor, action_idx: int,
     tokens, value, dead, predicted reward (learned reward head)."""
     with torch.no_grad():
         out = model(with_action(obs, action_idx, params))
+    if not out["wm_logits"].isfinite().all():
+        raise UnmeasurableFutures(
+            "non-finite wm_logits — cannot imagine a next state")
     bins = out["wm_logits"][0].argmax(-1)                   # (F,) predicted bins
     nxt = (torch.arange(N_STATE_FIELDS, device=obs.device)
            * BINS_PER_FIELD + bins).unsqueeze(0)            # (1,F) tokens
@@ -128,7 +142,7 @@ def wm_step(model, obs: torch.Tensor, action_idx: int,
 # approximate un-binning: field f's bin b decodes to (b+0.5)/BINS * scale
 # scales come from the world-state schema -- one source of truth so the
 # token layout and its decode can never drift apart
-from .worldstate import FIELD_SCHEMA
+from .worldstate import FIELD_SCHEMA, UnmeasurableFutures
 FIELD_SCALES = [scale for _, _, _, scale in FIELD_SCHEMA]
 
 
@@ -236,7 +250,15 @@ def wm_rollout(model, obs: torch.Tensor, first_action: int,
             break
         with torch.no_grad():
             o = model(nxt)
+            if not o["action_logits"].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_logits — cannot imagine a "
+                    "policy for this state")
             a = o["action_logits"].argmax(-1).item()
+            if not o["action_params"][0, a].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_params — cannot imagine "
+                    "parameters for this action")
             ap = o["action_params"][0, a].tolist()
         cur = nxt
         nxt, _, dead, _ = wm_step(model, cur, a, ap)
@@ -280,8 +302,13 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
     def rollout(ci):
         a, p = cands[ci]
         if substrate == "worldmodel":
-            return wm_rollout(model, obs, a, p, horizon, gamma,
-                              reward=reward, depth=depth)
+            try:
+                return wm_rollout(model, obs, a, p, horizon, gamma,
+                                  reward=reward, depth=depth)
+            except UnmeasurableFutures:
+                # no measurable rollout exists for this candidate --
+                # the NaN score escalates below, never a confident pick
+                return float("nan")
         env.restore(copy.deepcopy(snap))
         total, disc, done = 0.0, 1.0, False
         _, r, done, info = env.step(a, list(p))

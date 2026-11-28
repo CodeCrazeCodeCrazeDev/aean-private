@@ -204,3 +204,10 @@ class WorldState:
             ws.global_state[field_name] = value
         ws.basis = "counterfactual"
         return ws
+
+
+class UnmeasurableFutures(RuntimeError):
+    """The world model emitted non-finite logits — no plausible next
+    state exists to imagine. The honest result is "futures
+    unmeasurable" (upstream gates refuse/escalate), never a fabricated
+    state from argmax-over-NaN or a bare multinomial crash."""
