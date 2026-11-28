@@ -847,3 +847,7 @@ Final sweep of the Operator/ContactBook lifecycle class across scripts/: `ventur
 ## ingest-replies: outcomes recording is idempotent too (2026-11-28, branch `devin/megaplan-v2`)
 
 Idempotency class on the legacy reply-ingest: reply evidence deduped on `source_id`, but `record_outcomes` ran unconditionally — a re-run appended a SECOND identical `outcomes` event for the same proposal+metric+source, misrepresenting one observation as two. Now deduped on (proposal, source_id, metric); a re-run reports `outcome already recorded for this source`. `test_rerun_does_not_duplicate_outcome_events` pins single-outcome and single-reply-evidence after two runs; new `tests/test_ingest_replies.py` green `[MEASURED]`.
+
+## marketplace-bridge: proposal-side _world leaked the kernel handle (2026-11-28, branch `devin/megaplan-v2`)
+
+Inside-the-abi complement to the script-level handle sweep: `_world(dir, db_path)` opens `Operator(db_path)` when given — and the proposal-side callers (`propose_quote`, `propose_quote_accept`, `tick_marketplace`) discarded it unclosed, while the exec-side providers already used `_close` in `finally`. `tick_marketplace` was the amplifier: one leaked handle for the scan plus **one per card** via `propose_quote`'s own `_world` — an agent_loop calling it with `db_path` (as `scripts/marketplace_tick.py` does) locked the kernel file per proposal filed. All three now run under try/finally `_close`. Two unlink-proves-closed regressions in `test_marketplace_bridge.py`; 9/9 file tests green `[MEASURED]`.

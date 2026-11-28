@@ -106,18 +106,21 @@ def propose_quote(appr: Approvals, venture_id: int, fields: dict,
     missing = [k for k in _QUOTE_FIELDS if not fields.get(k)]
     if missing:
         raise ValueError(f"quote fields missing: {missing}")
-    _, _, pkgs, _, _, _, _, _ = _world(marketplace_dir, db_path)
-    if pkgs.purchasable(fields["package_id"],
-                        fields.get("version")) is None:
-        raise ValueError(
-            f"package {fields['package_id']!r} is not purchasable "
-            "(not listed or evidence invalidated)")
-    payload = {k: fields[k] for k in _QUOTE_FIELDS
-               if k in fields}
-    payload.update({k: fields[k] for k in _QUOTE_OPTIONAL
-                    if k in fields})
-    return appr.request(venture_id, "quote_issue", payload,
-                        requested_by)
+    op, _, pkgs, _, _, _, _, _ = _world(marketplace_dir, db_path)
+    try:
+        if pkgs.purchasable(fields["package_id"],
+                            fields.get("version")) is None:
+            raise ValueError(
+                f"package {fields['package_id']!r} is not purchasable "
+                "(not listed or evidence invalidated)")
+        payload = {k: fields[k] for k in _QUOTE_FIELDS
+                   if k in fields}
+        payload.update({k: fields[k] for k in _QUOTE_OPTIONAL
+                        if k in fields})
+        return appr.request(venture_id, "quote_issue", payload,
+                            requested_by)
+    finally:
+        _close(op)
 
 
 def propose_quote_accept(appr: Approvals, venture_id: int,
@@ -127,14 +130,17 @@ def propose_quote_accept(appr: Approvals, venture_id: int,
                          db_path: str | None = None) -> int:
     """File a quote_accept approval request — approval creates the
     pinned work order via QuoteRegistry.accept."""
-    _, _, _, _, quotes, _, _, _ = _world(marketplace_dir, db_path)
-    q = quotes.get(quote_id)
-    if q is None or q["status"] != "issued":
-        raise ValueError(
-            f"quote {quote_id!r} missing or not issued "
-            f"(status={q and q['status']})")
-    return appr.request(venture_id, "quote_accept",
-                        {"quote_id": quote_id}, requested_by)
+    op, _, _, _, quotes, _, _, _ = _world(marketplace_dir, db_path)
+    try:
+        q = quotes.get(quote_id)
+        if q is None or q["status"] != "issued":
+            raise ValueError(
+                f"quote {quote_id!r} missing or not issued "
+                f"(status={q and q['status']})")
+        return appr.request(venture_id, "quote_accept",
+                            {"quote_id": quote_id}, requested_by)
+    finally:
+        _close(op)
 
 
 def pending_marketplace(appr: Approvals,
@@ -226,23 +232,28 @@ def tick_marketplace(appr: Approvals, venture_id: int,
     and scan_for_proposals suppresses live quotes, so repeated ticks
     never spam the queue. The only effect is pending_items rows; nothing
     reaches a provider without operator approval + approval_exec."""
-    _, _, pkgs, _, quotes, _, _, _ = _world(marketplace_dir, db_path)
-    cards = scan_for_proposals(pkgs, quotes, customers)
-    filed, failed = [], []
-    for c in cards[:max_new]:
-        fields = _quote_fields(pkgs, c)
-        try:
-            item = propose_quote(appr, venture_id, fields,
-                                 requested_by=requested_by,
-                                 marketplace_dir=marketplace_dir,
-                                 db_path=db_path)
-            filed.append({"item": item,
-                          "package_id": c["package_id"],
-                          "customer": c["customer"]})
-        except Exception as e:  # noqa: BLE001 — one bad card must not
-            failed.append({"card": c, "error": str(e)[:200]})  # kill tick
-    return {"scanned": len(cards), "filed": filed, "failed": failed,
-            "capped": max(0, len(cards) - max_new)}
+    op, _, pkgs, _, quotes, _, _, _ = _world(marketplace_dir, db_path)
+    try:
+        cards = scan_for_proposals(pkgs, quotes, customers)
+        filed, failed = [], []
+        for c in cards[:max_new]:
+            fields = _quote_fields(pkgs, c)
+            try:
+                item = propose_quote(appr, venture_id, fields,
+                                     requested_by=requested_by,
+                                     marketplace_dir=marketplace_dir,
+                                     db_path=db_path)
+                filed.append({"item": item,
+                              "package_id": c["package_id"],
+                              "customer": c["customer"]})
+            except Exception as e:  # noqa: BLE001 — one bad card must
+                # not kill the tick
+                failed.append({"card": c, "error": str(e)[:200]})
+        return {"scanned": len(cards), "filed": filed,
+                "failed": failed,
+                "capped": max(0, len(cards) - max_new)}
+    finally:
+        _close(op)
 
 
 # ---------- execution side (operator approved -> executor runs) ----------
