@@ -171,23 +171,41 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
 
     commit = True
     reasons = []
+    # Non-finite gate quantities are unmeasurable, not passed: every
+    # gate below is a > comparison, so NaN would fail OPEN (NaN > x is
+    # False). A broken model state must refuse, never clear gates.
     if len(candidates) < 2:
         commit = False
         reasons.append("no counterfactual candidate to compare")
-    if margin <= margin_floor:
+    if not math.isfinite(margin) or margin <= margin_floor:
         commit = False
-        reasons.append(f"margin {margin:.4f} <= {margin_floor}")
-    if uncertainty > uncertainty_ceiling:
+        reasons.append(f"margin {margin:.4f} <= {margin_floor}"
+                       if math.isfinite(margin) else
+                       "margin non-finite -- futures unmeasurable")
+    if not math.isfinite(uncertainty) or uncertainty > uncertainty_ceiling:
         commit = False
-        reasons.append(f"uncertainty {uncertainty:.3f} > {uncertainty_ceiling}")
-    if stats[best]["p_death"] > p_death_ceiling:
+        reasons.append(
+            f"uncertainty {uncertainty:.3f} > {uncertainty_ceiling}"
+            if math.isfinite(uncertainty) else
+            "uncertainty non-finite -- model uncertainty unmeasurable")
+    if not math.isfinite(stats[best]["p_death"]) \
+            or stats[best]["p_death"] > p_death_ceiling:
         commit = False
-        reasons.append(f"simulated P(death) {stats[best]['p_death']:.2f}"
-                       f" > {p_death_ceiling}")
-    if epistemic_ceiling is not None and epistemic > epistemic_ceiling:
+        reasons.append(
+            f"simulated P(death) {stats[best]['p_death']:.2f}"
+            f" > {p_death_ceiling}"
+            if math.isfinite(stats[best]["p_death"]) else
+            "simulated P(death) non-finite -- futures unmeasurable")
+    if epistemic_ceiling is not None and (
+            not math.isfinite(epistemic)
+            or epistemic > epistemic_ceiling):
         commit = False
-        reasons.append(f"epistemic {epistemic:.3f} > {epistemic_ceiling}"
-                       " -- model disagreement, gather data or escalate")
+        reasons.append(
+            f"epistemic {epistemic:.3f} > {epistemic_ceiling}"
+            " -- model disagreement, gather data or escalate"
+            if math.isfinite(epistemic) else
+            "epistemic non-finite -- disagreement unmeasurable,"
+            " gather data or escalate")
     if ood_score is not None and ood_weight > 0:
         reasons.append(f"ood_score {ood_score:.3f} raised uncertainty by"
                        f" {ood_weight * (1.0 - float(ood_score)):.3f}"

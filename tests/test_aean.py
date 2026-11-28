@@ -1799,3 +1799,59 @@ def test_reopen_on_delayed_outcome():
     from aean.memory import VentureWorkspace as VW
     ws2 = VW(os.path.join(os.path.dirname(ws.path), "r.jsonl"),
              "v", "service") if hasattr(ws, 'path') else None
+
+
+def test_sandbox_defers_on_nonfinite_gate_quantities():
+    """Every commit gate is a > comparison, so a NaN quantity would
+    fail OPEN: NaN > ceiling is False, the gate is skipped, and a
+    model emitting NaN uncertainty/margin would 'clear gates'. An
+    unmeasurable quantity must refuse, never pass silently."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUncertainty:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNUncertainty(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9)
+    assert cert.commit is False
+    assert "non-finite" in cert.reason or "unmeasurable" in cert.reason
+
+
+def test_sandbox_defers_on_nonfinite_epistemic_when_gated():
+    """NaN ensemble disagreement must trip the epistemic gate, not
+    slide past the > comparison."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNEnsemble:
+        """Futures stay finite (wm_logits clean); the ensemble heads
+        emit NaN so disagreement is unmeasurable."""
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["wm_ensemble"] = torch.full_like(
+                out["wm_ensemble"], float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNEnsemble(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9, epistemic_ceiling=1e9)
+    assert cert.commit is False
