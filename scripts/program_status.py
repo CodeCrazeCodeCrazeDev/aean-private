@@ -402,6 +402,14 @@ def build_status(ventures_dir: str = "data/ventures",
                       if applies(registry) else {"available": False})
     except Exception:  # read-only status must never crash on measurement
         validation = {"available": False}
+    try:
+        from ops.economic_evidence import scan as _econ_scan
+        econ = _econ_scan(
+            os.path.join(repo_root, "data", "economics",
+                         "software_selection_economic_model_v1.json"),
+            kernel_db=kernel_db, ventures_dir=ventures_dir)
+    except Exception:  # read-only status must never crash on economics
+        econ = {"available": False}
     return {
         "protocol_id": PROTOCOL_ID,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
@@ -418,6 +426,7 @@ def build_status(ventures_dir: str = "data/ventures",
         "self_development": self_dev,
         "venture_viability": viability,
         "validation_sprint": validation,
+        "economic_evidence": econ,
     }
 
 
@@ -492,6 +501,16 @@ def render(doc: dict) -> str:
             f"{vc.get('interviews_completed')} interviews - "
             f"{vr.get('recommendation')} "
             f"(horizon due: {vh.get('due')}; payment recorded: false)")
+    ee = doc.get("economic_evidence") or {}
+    if ee.get("available"):
+        ec = ee.get("status_counts") or {}
+        lines.append(
+            f"economic evidence: {ec.get('measurable_now', 0)}/"
+            f"{ee.get('input_count')} inputs measurable-now "
+            f"({ec.get('blocked', 0)} blocked, "
+            f"{ec.get('partial_measurement_active', 0)} partial, "
+            f"{ec.get('infrastructure_gap', 0)} infrastructure gap) - "
+            "upgrades operator-gated")
     sd = doc.get("self_development") or {}
     agenda = sd.get("agenda") or []
     if agenda:
