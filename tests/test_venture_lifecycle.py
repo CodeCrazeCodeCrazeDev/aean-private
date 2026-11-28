@@ -147,6 +147,23 @@ def test_overdue_predictions_flagged_in_validate(tmp_path):
     assert sig["overdue_metrics"] == ["overdue_m"]  # closed one is paired
 
 
+def test_idless_proposal_survives_validate_signals(tmp_path):
+    """validate signals build by_id from proposal events — an id-less
+    event (from the tolerant ledger parse) must not KeyError the
+    whole projection."""
+    ws, prop, art = _full_venture(tmp_path)
+    evs = [json.loads(l) for l in
+           (tmp_path / "v1.jsonl").read_text(
+               encoding="utf-8").splitlines()]
+    evs.append({"kind": "proposal", "text": "no id"})
+    (tmp_path / "v1.jsonl").write_text(
+        "".join(json.dumps(e, sort_keys=True) + "\n" for e in evs),
+        encoding="utf-8")
+    doc = vl.project_venture(str(tmp_path), "v1")
+    sig = doc["stages"]["validate"]["signals"]
+    assert sig["proposals"] >= 2
+
+
 def test_kernel_oversight_records_evidence_manage(tmp_path):
     ws, prop, art = _full_venture(tmp_path)
     db = tmp_path / "k.sqlite"

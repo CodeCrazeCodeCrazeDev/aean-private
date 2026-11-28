@@ -213,7 +213,8 @@ def _validate_signals(view: ledger_read.LedgerView,
         import time
         from ops import metrics as _metrics
         today = today or time.strftime("%Y-%m-%d", time.gmtime())
-        by_id = {p.event["id"]: p for p in props}
+        by_id = {p.event["id"]: p for p in props
+                 if p.event.get("id") is not None}
         out["registry_specs"] = len(registry_specs)
         overdue = []
         for spec in registry_specs:
