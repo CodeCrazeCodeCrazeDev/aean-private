@@ -27,6 +27,7 @@ Read-only: no writes, no verdicts about skill at small n.
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -102,8 +103,10 @@ def scan(ventures_dir) -> dict:
                                          if sep is not None else None),
                     "classification": cls}
             if isinstance(pred, (int, float)) and not isinstance(pred, bool) \
+                    and math.isfinite(pred) \
                     and isinstance(real, (int, float)) \
-                    and not isinstance(real, bool):
+                    and not isinstance(real, bool) \
+                    and math.isfinite(real):
                 pair["signed_error"] = round(real - pred, 4)
                 pair["abs_error"] = round(abs(real - pred), 4)
             pairs.append(pair)

@@ -87,3 +87,20 @@ def test_empty_dir_reports_unavailable_or_empty(tmp_path):
     out = scan(tmp_path / "nope")
     assert out["available"] is False
     assert out["mutates"] is False
+
+
+def test_nonfinite_pairs_excluded_from_error_stats(tmp_path):
+    _write(tmp_path, "v1", _pair(pred=float("nan"), real=0.6))
+    _write(tmp_path, "v2", _pair(pid="p2", pred=0.5,
+                                 real=float("inf")))
+    _write(tmp_path, "v3", _pair(pid="p3", pred=0.5, real=0.9))
+    out = scan(tmp_path / "ventures")
+    s = out["summary"]
+    # non-finite values carry no error — excluded, never averaged in
+    for p in out["pairs"]:
+        assert ("abs_error" in p) == (p["proposal_id"] == "p3")
+    assert s["mae_same_day_verification"] == 0.4  # v3 only, not NaN
+    import math as _m
+    for k, v in s.items():
+        if k.startswith("mae_") and v is not None:
+            assert _m.isfinite(v)
