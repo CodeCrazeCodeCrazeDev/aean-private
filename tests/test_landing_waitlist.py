@@ -173,3 +173,50 @@ def test_forms_pull_requires_grant(env):
     # with a grant but no token -> empty, no crash
     op.grant(vid, "forms_pull", 1, "operator")
     assert waitlist.poll_netlify(ctx) == []
+
+
+def test_suppressed_submission_does_not_poison_poll(env, monkeypatch):
+    """A suppressed email resubmitting used to raise PermissionError
+    out of ingest -> the poll died mid-list and the un-marked row
+    crashed every later poll. Now it quarantines and the poll moves."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    env["book"].add("v", "gone@x.com", "inbound_optin")
+    env["book"].suppress("gone@x.com", "opt_out")
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v",
+           "op": op, "vid": vid,
+           "netlify": {"site_id": "s"}}
+    op.grant(vid, "forms_pull", 1, "operator")
+    subs = [
+        {"email": "gone@x.com", "consent": "yes",
+         "source_id": "netlify-form:1"},
+        {"email": "new@x.com", "consent": "yes",
+         "source_id": "netlify-form:2"}]
+    monkeypatch.setattr(netlify_api, "list_submissions",
+                        lambda *a, **k: subs)
+    out = waitlist.poll_netlify(ctx)
+    assert [r["action"] for r in out] == ["suppressed", "ingested"]
+    # a second poll yields the same outcomes — no re-crash, no dupes
+    out2 = waitlist.poll_netlify(ctx)
+    assert [r["action"] for r in out2] == ["duplicate", "duplicate"]
+
+
+def test_known_contact_signup_records_evidence(env):
+    """An email already in the book via another path (import/outreach)
+    that consents on the form is a new signup act — evidence must be
+    recorded under the existing alias, not dropped as 'duplicate'."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    env["book"].add("v", "imported@x.com", "inbound_optin")
+    r = waitlist.ingest({"email": "imported@x.com", "consent": "yes",
+                         "source_id": "netlify-form:7"}, ctx)
+    assert r["action"] == "ingested"
+    assert r["existing_contact"] is True and r["alias"] == "contact-001"
+    ev = env["ws"].events[-1]
+    assert ev["fields"]["waitlist_signup"]["value"] is True
+    assert "contact-001" in ev["claim"]
+    # a resubmission of the same email is still deduped
+    assert waitlist.ingest({"email": "imported@x.com", "consent": "yes",
+                            "source_id": "netlify-form:8"},
+                           ctx)["action"] == "duplicate"

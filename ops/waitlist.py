@@ -54,6 +54,18 @@ def _note_seen(private_dir: str, venture: str, source_id: str,
     os.replace(tmp, path)
 
 
+def _signup_evidence(ws, alias: str, source_id: str):
+    from .inbound import today
+    ws.add_evidence(
+        f"Waitlist opt-in from {alias} via {source_id}",
+        f"waitlist:{source_id}", today(), today(),
+        basis="reported_by_source",
+        fields={"waitlist_signup": {
+            "value": True, "basis": "reported_by_source",
+            "known_at": today(),
+            "source_id": f"waitlist:{source_id}"}})
+
+
 def ingest(sub: dict, ctx: dict) -> dict:
     """ctx: contact_book, ws (VentureWorkspace|None), private_dir,
     venture. Returns a typed outcome."""
@@ -85,6 +97,17 @@ def ingest(sub: dict, ctx: dict) -> dict:
         _note_seen(private_dir, venture, source_id)
         return {"action": "quarantined", "reason": "no consent",
                 "source_id": source_id}
+    if book.is_suppressed(email):
+        _store(private_dir, venture, {"quarantined": True,
+                                      "reason": "suppressed",
+                                      "source_id": source_id,
+                                      "email_sha": sha})
+        # Dedupe this submission only — book.add would raise
+        # PermissionError, which crashed ingest mid-poll and poisoned
+        # every later poll on the same row. Suppression is mutable;
+        # a fresh submission after deliberate removal should ingest.
+        _note_seen(private_dir, venture, source_id)
+        return {"action": "suppressed", "source_id": source_id}
     record = {"source_id": source_id,
               "submitted_at": sub.get("submitted_at"),
               "email": email, "name": sub.get("name"),
@@ -96,19 +119,21 @@ def ingest(sub: dict, ctx: dict) -> dict:
                        proof_ref=f"waitlist:{source_id}")
         alias = row["alias"]
     except ValueError as e:
+        existing = book._resolve(email)
+        if existing is None:
+            _note_seen(private_dir, venture, source_id, sha)
+            return {"action": "duplicate", "reason": str(e),
+                    "source_id": source_id}
+        # Email known via another path (import/outreach) but never
+        # waitlist-ingested — this consented submission is still a
+        # signup; record the evidence under the existing alias.
+        if ws is not None:
+            _signup_evidence(ws, existing["alias"], source_id)
         _note_seen(private_dir, venture, source_id, sha)
-        return {"action": "duplicate", "reason": str(e),
-                "source_id": source_id}
+        return {"action": "ingested", "existing_contact": True,
+                "alias": existing["alias"], "source_id": source_id}
     if ws is not None:
-        from .inbound import today
-        ws.add_evidence(
-            f"Waitlist opt-in from {alias} via {source_id}",
-            f"waitlist:{source_id}", today(), today(),
-            basis="reported_by_source",
-            fields={"waitlist_signup": {
-                "value": True, "basis": "reported_by_source",
-                "known_at": today(),
-                "source_id": f"waitlist:{source_id}"}})
+        _signup_evidence(ws, alias, source_id)
     _note_seen(private_dir, venture, source_id, sha)
     return {"action": "ingested", "alias": alias,
             "source_id": source_id}
