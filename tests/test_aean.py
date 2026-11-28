@@ -1912,3 +1912,33 @@ def test_sandbox_defers_on_nonfinite_imagined_policy():
                           margin_floor=-1e9, uncertainty_ceiling=1e9,
                           p_death_ceiling=1e9)
     assert cert.commit is False
+
+
+def test_error_engine_unmeasurable_prediction_does_not_poison_emas():
+    """NaN pred_probs must not fabricate bins or poison the error/
+    calibration EMAs — abs(NaN) would leave them NaN forever. The
+    record is flagged, kept for audit pairing, and excluded from EMA
+    updates; the realized observation is still recorded."""
+    from aean.error_engine import ErrorEngine
+    engine = ErrorEngine()
+    # seed both EMAs with one healthy pair first
+    good = torch.full((16, 16), 1 / 16)
+    rec0 = engine.register_prediction(0, 10, good)
+    real0 = torch.arange(16).unsqueeze(0) * 16 + 1
+    engine.observe_realized(rec0, real0)
+    err_before = list(engine.field_err_ema)
+    cal_before = list(engine.field_cal_err)
+    # now the unmeasurable prediction + a realized observation
+    bad = torch.full((16, 16), float("nan"))
+    rec1 = engine.register_prediction(1, 10, bad)
+    assert rec1.unmeasurable is True
+    assert rec1.pred_bins == [-1] * 16
+    rep = engine.observe_realized(rec1, real0)
+    assert rep["unmeasurable_prediction"] is True
+    assert rec1.realized_bins == [1] * 16
+    assert engine.field_err_ema == err_before
+    assert engine.field_cal_err == cal_before
+    # and the engine still functions after the poisoned input
+    rec2 = engine.register_prediction(2, 10, good)
+    rep2 = engine.observe_realized(rec2, real0)
+    assert rep2["field_errors"]

@@ -111,11 +111,14 @@ class WorldSystem:
                     action, params, new_obs, device=obs.device)
                 realized_report["temporal_consistency"] = \
                     self._last_temporal
-            self.beliefs.update(
-                "world_model_cash_accuracy",
-                1.0 - min(1.0, realized_report["field_errors"]["cash"] / 8),
-                confidence=0.5, month=month, basis="environment_realized",
-                evidence=f"observed {realized_report['worst_field']} err")
+            if not realized_report.get("unmeasurable_prediction"):
+                self.beliefs.update(
+                    "world_model_cash_accuracy",
+                    1.0 - min(
+                        1.0, realized_report["field_errors"]["cash"] / 8),
+                    confidence=0.5, month=month,
+                    basis="environment_realized",
+                    evidence=f"observed {realized_report['worst_field']} err")
 
         report = {
             "month": month, "basis": "mixed",
