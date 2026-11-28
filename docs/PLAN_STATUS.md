@@ -725,3 +725,7 @@ Same audit pass as the waitlist fixes (`6e58452`): a human-classified reply's �
 ## sync-inbound: malformed IMAP env no longer kills the run (2026-11-28, branch `devin/megaplan-v2`)
 
 Adjacent to the channel-error hardening (`75ac899`): `imap_config_from_env()` was called *outside* any try — a non-numeric `AEAN_IMAP_PORT` raised `ValueError` before any channel reported, crashing the whole weekly run. Now the config load itself is wrapped: a malformed env reports `{"error": "config: ValueError: ..."}` on the imap channel while drop/csv/netlify still poll. `test_malformed_imap_env_reports_not_crashes` pins it; 3/3 file tests green `[MEASURED]`.
+
+## founder-tick/weekly-report: handles close on contact-binding failures (2026-11-28, branch `devin/megaplan-v2`)
+
+Last two customer-loop surfaces with the same lifecycle defect: both commands closed `contacts.sqlite` and the kernel only on the happy path, so a `scoped_or_legacy` denial (unbound venture) or an approval-read failure left both SQLite handles open — the same pattern that caused `WinError 32` tempdir cleanup failures. Each now wraps the read in `try/finally`, still closes the stores at the original point on success, and closes them on every failure path too. `test_founder_tick_error_closes_contact_and_kernel_handles` and `test_weekly_report_error_closes_contact_and_kernel_handles` unlink both DBs after an in-process denial; 13/13 file tests green `[MEASURED]`.

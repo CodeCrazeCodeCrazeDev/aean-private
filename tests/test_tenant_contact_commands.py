@@ -298,3 +298,34 @@ def test_founder_and_weekly_views_use_scoped_contact_counts(
         private=str(private), marketplace=str(marketplace)))
     assert report["contacts"] == {
         "total": 1, "eligible": 1, "suppressed": 0}
+
+
+def test_founder_tick_error_closes_contact_and_kernel_handles(tmp_path):
+    kernel, private, contacts, _ = _files(tmp_path, bind=False)
+    ventures = tmp_path / "ventures"
+    ventures.mkdir()
+    VentureWorkspace(
+        str(ventures / "contact-a.jsonl"), "contact-a",
+        business_type="service")
+    with pytest.raises(PermissionDenied, match="active contact"):
+        founder_tick_main([
+            "--venture", "contact-a", "--ventures-dir", str(ventures),
+            "--db", kernel, "--private", str(private)])
+    Path(kernel).unlink()
+    Path(contacts).unlink()
+
+
+def test_weekly_report_error_closes_contact_and_kernel_handles(tmp_path):
+    kernel, private, contacts, _ = _files(tmp_path, bind=False)
+    ventures = tmp_path / "ventures"
+    ventures.mkdir()
+    VentureWorkspace(
+        str(ventures / "contact-a.jsonl"), "contact-a",
+        business_type="service")
+    args = SimpleNamespace(
+        venture="contact-a", ventures_dir=str(ventures), db=kernel,
+        private=str(private), marketplace=str(tmp_path / "marketplace"))
+    with pytest.raises(PermissionDenied, match="active contact"):
+        weekly_report_build(args)
+    Path(kernel).unlink()
+    Path(contacts).unlink()

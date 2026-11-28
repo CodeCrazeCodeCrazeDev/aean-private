@@ -27,81 +27,89 @@ def build(args) -> dict:
                 if os.path.exists(registry_path) else [])
     pending, spend, op_minutes = [], 0.0, 0.0
     op, vid = None, None
-    if args.db and os.path.exists(args.db):
-        from ops.kernel import Operator
-        from ops.approvals import Approvals
-        op = Operator(args.db)
-        row = op.db.execute(
-            "SELECT id FROM ventures WHERE name=?",
-            (args.venture,)).fetchone()
-        if row:
-            vid = row["id"]
-            appr = Approvals(op)
-            pending = appr.pending(vid, principal_id="operator")
-            hist = appr.history(vid, principal_id="operator")
-            op_minutes = round(sum(
-                (h["decision_seconds"] or 0) for h in hist) / 60, 1)
-            r = op.db.execute(
-                "SELECT COALESCE(SUM(actual_cost),0) s FROM "
-                "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
-            spend = r["s"] or 0.0
-    ctx = {"ledger": view, "registry": registry, "pending": pending}
-    contacts_db = os.path.join(args.private, "contacts.sqlite")
-    if os.path.exists(contacts_db):
-        from ops.contacts import ContactBook
-        raw_book = ContactBook(contacts_db)
-        book = raw_book
+    raw_book = None
+    try:
+        if args.db and os.path.exists(args.db):
+            from ops.kernel import Operator
+            from ops.approvals import Approvals
+            op = Operator(args.db)
+            row = op.db.execute(
+                "SELECT id FROM ventures WHERE name=?",
+                (args.venture,)).fetchone()
+            if row:
+                vid = row["id"]
+                appr = Approvals(op)
+                pending = appr.pending(vid, principal_id="operator")
+                hist = appr.history(vid, principal_id="operator")
+                op_minutes = round(sum(
+                    (h["decision_seconds"] or 0) for h in hist) / 60, 1)
+                r = op.db.execute(
+                    "SELECT COALESCE(SUM(actual_cost),0) s FROM "
+                    "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
+                spend = r["s"] or 0.0
+        ctx = {"ledger": view, "registry": registry, "pending": pending}
+        contacts_db = os.path.join(args.private, "contacts.sqlite")
+        if os.path.exists(contacts_db):
+            from ops.contacts import ContactBook
+            raw_book = ContactBook(contacts_db)
+            book = raw_book
+            if op is not None:
+                from ops.tenant_contacts import TenantContactBridge
+                book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+                    vid if vid is not None else -1, "operator",
+                    expected_label=args.venture)
+            contacts = book.list(args.venture)
+            ctx["contacts"] = {
+                "total": len(contacts),
+                "eligible": sum(1 for c in contacts
+                                if not c.get("suppressed")),
+                "suppressed": sum(1 for c in contacts
+                                  if c.get("suppressed"))}
+            raw_book.close()
+            raw_book = None
         if op is not None:
-            from ops.tenant_contacts import TenantContactBridge
-            book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-                vid if vid is not None else -1, "operator",
-                expected_label=args.venture)
-        contacts = book.list(args.venture)
-        ctx["contacts"] = {
-            "total": len(contacts),
-            "eligible": sum(1 for c in contacts
-                            if not c.get("suppressed")),
-            "suppressed": sum(1 for c in contacts
-                              if c.get("suppressed"))}
-        raw_book.close()
-    if op is not None:
-        if vid is not None:
-            from ops.selection_closeout import followups_due
-            ctx["selection_followups"] = followups_due(op, vid)
-        op.db.close()
-    from ops import venture_lifecycle as vl
-    lifecycle = vl.project_venture(
-        args.ventures_dir, args.venture,
-        kernel_db=(args.db if args.db and os.path.exists(args.db)
-                   else None),
-        marketplace_dir=(args.marketplace
-                         if getattr(args, "marketplace", None)
-                         and os.path.isdir(args.marketplace) else None))
-    ctx["lifecycle"] = lifecycle
-    from ops.self_development import scan as _self_dev
-    ctx["self_development"] = _self_dev(
-        args.ventures_dir,
-        kernel_db=(args.db if args.db and os.path.exists(args.db)
-                   else None),
-        marketplace_dir=(getattr(args, "marketplace", None)
-                         if getattr(args, "marketplace", None)
-                         and os.path.isdir(args.marketplace)
-                         else None))
-    recs = tick(ctx)
-    from scripts.sleep_cycle import stage_marketplace
-    mkt = stage_marketplace(getattr(args, "marketplace",
-                                    "data/marketplace"))
-    from ops.decision_corpus import collect as _corpus
-    corpus = _corpus(args.ventures_dir)
-    return {"view": view, "registry": registry, "recs": recs,
-            "pending": pending, "spend": spend,
-            "op_minutes": op_minutes,
-            "contacts": ctx.get("contacts", {}),
-            "marketplace": mkt, "lifecycle": lifecycle,
-            "self_development": ctx.get("self_development"),
-            "corpus": corpus,
-            "args": args}
-
+            if vid is not None:
+                from ops.selection_closeout import followups_due
+                ctx["selection_followups"] = followups_due(op, vid)
+            op.db.close()
+            op = None
+        from ops import venture_lifecycle as vl
+        lifecycle = vl.project_venture(
+            args.ventures_dir, args.venture,
+            kernel_db=(args.db if args.db and os.path.exists(args.db)
+                       else None),
+            marketplace_dir=(args.marketplace
+                             if getattr(args, "marketplace", None)
+                             and os.path.isdir(args.marketplace) else None))
+        ctx["lifecycle"] = lifecycle
+        from ops.self_development import scan as _self_dev
+        ctx["self_development"] = _self_dev(
+            args.ventures_dir,
+            kernel_db=(args.db if args.db and os.path.exists(args.db)
+                       else None),
+            marketplace_dir=(getattr(args, "marketplace", None)
+                             if getattr(args, "marketplace", None)
+                             and os.path.isdir(args.marketplace)
+                             else None))
+        recs = tick(ctx)
+        from scripts.sleep_cycle import stage_marketplace
+        mkt = stage_marketplace(getattr(args, "marketplace",
+                                        "data/marketplace"))
+        from ops.decision_corpus import collect as _corpus
+        corpus = _corpus(args.ventures_dir)
+        return {"view": view, "registry": registry, "recs": recs,
+                "pending": pending, "spend": spend,
+                "op_minutes": op_minutes,
+                "contacts": ctx.get("contacts", {}),
+                "marketplace": mkt, "lifecycle": lifecycle,
+                "self_development": ctx.get("self_development"),
+                "corpus": corpus,
+                "args": args}
+    finally:
+        if raw_book is not None:
+            raw_book.close()
+        if op is not None:
+            op.db.close()
 
 def render(data: dict) -> str:
     view, recs = data["view"], data["recs"]
