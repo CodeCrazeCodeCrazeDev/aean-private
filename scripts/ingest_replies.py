@@ -127,14 +127,23 @@ def main(argv=None):
                "predicted": prop["predicted_value"],
                "realized": value, "delta": delta}
         if value is not None and not args.dry_run:
-            try:
-                out = ws.record_outcomes(
-                    prop["id"], {metric: value},
-                    f"{args.venture}-ingest-{args.observed_at}",
-                    args.observed_at, args.known_at)
-                row["outcome_event"] = out["id"]
-            except ValueError as e:
-                row["outcome_error"] = str(e)
+            sid = f"{args.venture}-ingest-{args.observed_at}"
+            dupe = any(
+                e.get("kind") == "outcomes"
+                and e.get("proposal_id") == prop["id"]
+                and e.get("source_id") == sid
+                and metric in (e.get("metrics") or {})
+                for e in ws.events)
+            if dupe:
+                row["note"] = "outcome already recorded for this source"
+            else:
+                try:
+                    out = ws.record_outcomes(
+                        prop["id"], {metric: value}, sid,
+                        args.observed_at, args.known_at)
+                    row["outcome_event"] = out["id"]
+                except ValueError as e:
+                    row["outcome_error"] = str(e)
         rows.append(row)
 
     report = {

@@ -843,3 +843,7 @@ Final sweep of the Operator/ContactBook lifecycle class across scripts/: `ventur
 ## long-horizon-proving-ground: scenario Operators closed (2026-11-28, branch `devin/megaplan-v2`)
 
 `run_proving_ground` opened one kernel Operator per scenario (~10 per call) and closed none — each scenario's kernel stayed locked past its use, and the final op survived the call entirely (broken tmp-path cleanup on Windows). A tracked `new_loop` helper registers each Operator and a try/finally closes all of them after the scenario matrix, on success or fault. 2/2 file tests green `[MEASURED]`.
+
+## ingest-replies: outcomes recording is idempotent too (2026-11-28, branch `devin/megaplan-v2`)
+
+Idempotency class on the legacy reply-ingest: reply evidence deduped on `source_id`, but `record_outcomes` ran unconditionally — a re-run appended a SECOND identical `outcomes` event for the same proposal+metric+source, misrepresenting one observation as two. Now deduped on (proposal, source_id, metric); a re-run reports `outcome already recorded for this source`. `test_rerun_does_not_duplicate_outcome_events` pins single-outcome and single-reply-evidence after two runs; new `tests/test_ingest_replies.py` green `[MEASURED]`.
