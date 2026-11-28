@@ -6,6 +6,7 @@ In production the corpus is market data, filings, regulatory text; the
 escalate callable is AEAN-Scale or a frontier API.
 """
 
+import hashlib
 import math
 import re
 from collections import Counter
@@ -18,7 +19,12 @@ def _tokens(text: str) -> list:
 def _hash_vec(text: str, dim: int = 2048) -> dict:
     v = Counter()
     for w in _tokens(text):
-        v[hash(w) % dim] += 1.0
+        # hash() is salted per process (PYTHONHASHSEED): vectors built
+        # in one run are incomparable with a corpus hashed in another.
+        # A stable digest keeps buckets reproducible across restarts.
+        h = int.from_bytes(hashlib.sha256(w.encode()).digest()[:8],
+                           "little")
+        v[h % dim] += 1.0
     return v
 
 

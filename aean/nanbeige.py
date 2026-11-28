@@ -348,7 +348,8 @@ class AEANHFModel(nn.Module):
                 self.action_param_head(last)).view(-1, *self._ap_shape()),
             "value": self.value_head(last).squeeze(-1),
             "regret": self.regret_head(last).squeeze(-1),
-            "uncertainty": F.softplus(self.calibration_head(last)).squeeze(-1),
+            "uncertainty": (F.softplus(self.calibration_head(last))
+                            + 1e-4).squeeze(-1),
             "death_logits": self.death_head(last),                      # (B,K)
             "reward_pred": self.reward_head(last).squeeze(-1),
             "wm_logits": wm_logits,                                    # (B,F,bins)

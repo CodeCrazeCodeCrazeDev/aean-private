@@ -109,7 +109,9 @@ class Rope2D(nn.Module):
                          -1).reshape(self.max_hw, self.max_hw, -1)
 
     def get_freqs(self, grid_thws, device):
-        if not hasattr(self, 'freqs'):
+        # non-persistent buffers do not move with model.to(device) --
+        # recompute when the cached freqs are on a stale device
+        if not hasattr(self, 'freqs') or self.freqs.device != device:
             self.register_buffer('freqs', self._precompute(device),
                                  persistent=False)
         return torch.cat([self.freqs[:h, :w].reshape(-1, self.dim // 2)
