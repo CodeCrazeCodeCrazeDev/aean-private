@@ -785,3 +785,13 @@ Same handle class fixed across report commands: the GET `/approvals` view ran `p
 ## approvals: failed executions cried wolf on the orphan audit (2026-11-28, branch `devin/megaplan-v2`)
 
 `orphan_receipts()` — the release-gate/x3-eval query proving "no unapproved external action" — joined receipts only to `status='executed'` items. `execute()` stamps `receipt_id` even when the provider returns `{"status": "failed"}`, so every approved-but-failed send/deploy landed on the orphan list. Two harms: the release gate trips on expected receipts, and a non-empty list trains the operator to ignore the audit — the exact place a real unauthorized receipt would hide. Both `executed` and `failed` are produced exclusively by the approval execute path, so the join now accepts both; receipts with no pending_item link remain orphans. `test_failed_execution_receipt_is_not_orphan` pins it; 26/26 focused tests green `[MEASURED]`.
+
+## capability-map: falsifier reachability fix — business-loop matchers (2026-11-28, branch `devin/megaplan-v2`)
+
+Audit of the 8 pending draft candidates found a falsifiability defect: negotiation, payment_reconciliation, retention, sales, delivery_and_quality, customer_support, judgment_under_novel_uncertainty had empty declared matchers — their intake falsifiers ("a real-basis row attributable to X") could never be satisfied by ANY record the map reads, so the drafts were unverifiable by construction.
+
+| Item | Status | Notes |
+|---|---|---|
+| `commercial_kinds` matcher | **new `[MEASURED]`** | `commercial_events` rows counted per declared kind (acceptance→sales, payment/refund→payment_reconciliation, delivery→delivery_and_quality, support→customer_support, followup→retention); `commercial_offers`→negotiation+pricing, `unit_economics`/`cashflow_checks`→pricing/cash, `attacks`→judgment_under_novel_uncertainty. Absent tables read as zero — falsifiers stay honestly open until the business loop writes real rows, which is exactly what S1 go-live produces |
+| Live scan | **unchanged `[MEASURED]`** | 7/20 measured, same levels — no commercial tables exist yet, and the map correctly does not credit machinery that hasn't run |
+| Tests | **15/15 `[MEASURED]`** | `test_commercial_event_kinds_evidence_the_business_loop` pins kind-filtered attribution + absent-table zero + kernel rows alone capping at level 2 |

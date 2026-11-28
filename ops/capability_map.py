@@ -71,6 +71,11 @@ TARGET_LEVEL = len(LEVELS) - 1  # 4
 #   proposal_field proposal rows whose named field parses non-empty
 #   kernel_events  kernel events rows of these kinds
 #   kernel_tables  kernel tables counted by row total
+#   commercial_kinds  commercial_events rows with kind in the set
+#                     (CommercialCycle tables only exist once a real
+#                     case runs — absent table counts as zero, so the
+#                     falsifier stays open until real business records
+#                     land)
 # Under-attribution is deliberate: a capability with no declared
 # matcher reports no_evidence, which the intake turns into a gap.
 EVIDENCE_MAP = {
@@ -88,20 +93,28 @@ EVIDENCE_MAP = {
          "kernel_events": {"experiment_recorded"}},
     "pricing_and_economics":
         {"artifact_types": {"finance_plan"},
-         "kernel_tables": {"spend_ledger", "spend_caps"}},
-    "negotiation": {},
+         "kernel_tables": {"commercial_offers", "unit_economics",
+                          "spend_ledger", "spend_caps"}},
+    "negotiation":
+        {"kernel_tables": {"commercial_offers"}},
     "sales":
-        {"artifact_types": {"outreach"}},
-    "payment_reconciliation": {},
+        {"artifact_types": {"outreach"},
+         "commercial_kinds": {"acceptance"}},
+    "payment_reconciliation":
+        {"commercial_kinds": {"payment", "refund"}},
     "delivery_and_quality":
-        {"artifact_types": {"product_spec"}},
+        {"artifact_types": {"product_spec"},
+         "commercial_kinds": {"delivery"}},
     "customer_support":
         {"metric_subs": ("review_unanswered",),
+         "commercial_kinds": {"support"},
          "kernel_tables": {"customer_events"}},
-    "retention": {},
+    "retention":
+        {"commercial_kinds": {"followup"}},
     "cash_and_cost_control":
         {"artifact_types": {"finance_plan"},
-         "kernel_tables": {"spend_ledger", "spend_caps"}},
+         "kernel_tables": {"cashflow_checks", "spend_ledger",
+                          "spend_caps"}},
     "resource_allocation":
         {"proposal_field": "alternatives"},
     "strategy_and_pivot":
@@ -110,7 +123,8 @@ EVIDENCE_MAP = {
         {"kinds": {"result", "outcomes"}},
     "leadership_and_team_building": {},
     "partnerships_and_fundraising": {},
-    "judgment_under_novel_uncertainty": {},
+    "judgment_under_novel_uncertainty":
+        {"kernel_tables": {"attacks"}},
     "ethical_and_operational_risk":
         {"kernel_events": {"approval_requested", "approval_expired",
                            "approval_granted", "approval_denied"},
@@ -122,6 +136,8 @@ _KERNEL_TABLES = {t for s in EVIDENCE_MAP.values()
                   for t in s.get("kernel_tables", ())}
 _KERNEL_EVENTS = {k for s in EVIDENCE_MAP.values()
                   for k in s.get("kernel_events", ())}
+_COMMERCIAL_KINDS = {k for s in EVIDENCE_MAP.values()
+                     for k in s.get("commercial_kinds", ())}
 
 
 def _parse(text):
@@ -176,7 +192,7 @@ def _ro_connection(kernel_db):
 
 
 def _kernel_counts(con) -> dict:
-    counts = {"tables": {}, "events": {}}
+    counts = {"tables": {}, "events": {}, "commercial": {}}
     if con is None:
         return counts
     try:
@@ -190,6 +206,11 @@ def _kernel_counts(con) -> dict:
                 counts["events"][k] = con.execute(
                     "SELECT COUNT(*) c FROM events WHERE kind=?",
                     (k,)).fetchone()["c"]
+        if "commercial_events" in tables:
+            for k in _COMMERCIAL_KINDS:
+                counts["commercial"][k] = con.execute(
+                    "SELECT COUNT(*) c FROM commercial_events WHERE "
+                    "kind=?", (k,)).fetchone()["c"]
     except sqlite3.Error:
         pass
     return counts
@@ -245,6 +266,8 @@ def measure_capability(cap: dict, ledgers: dict,
                for t in spec.get("kernel_tables", ()))
     real += sum(kernel["events"].get(k, 0)
                 for k in spec.get("kernel_events", ()))
+    real += sum(kernel["commercial"].get(k, 0)
+                for k in spec.get("commercial_kinds", ()))
     draft, has_outcome, reviewed = 0, False, False
     for rows in ledgers.values():
         a = _attribute(rows, spec)

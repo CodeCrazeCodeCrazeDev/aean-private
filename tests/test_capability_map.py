@@ -271,6 +271,31 @@ def test_intake_never_redrafts_a_rejected_hypothesis(tmp_path):
     assert not (fresh & rejected)  # no rejected attempt re-drafted
 
 
+def test_commercial_event_kinds_evidence_the_business_loop(tmp_path):
+    """The falsifiers for sales/payment/delivery/retention become
+    reachable when CommercialCycle writes real rows — the kind-filtered
+    matcher must see them, and absent tables must read as zero."""
+    kd = tmp_path / "k.sqlite"
+    con = sqlite3.connect(kd)
+    con.execute("CREATE TABLE commercial_events"
+                "(id INTEGER PRIMARY KEY, kind TEXT)")
+    con.execute("INSERT INTO commercial_events(kind) VALUES "
+                "('acceptance'),('payment'),('delivery'),"
+                "('support'),('followup')")
+    con.commit()
+    con.close()
+    doc = scan(tmp_path / "ventures", kd)
+    assert _cap(doc, "sales")["evidence_n"] == 1
+    assert _cap(doc, "payment_reconciliation")["evidence_n"] == 1
+    assert _cap(doc, "delivery_and_quality")["evidence_n"] == 1
+    assert _cap(doc, "customer_support")["evidence_n"] == 1
+    assert _cap(doc, "retention")["evidence_n"] == 1
+    # commercial_offers absent -> negotiation's falsifier stays open
+    assert _cap(doc, "negotiation")["level"] == 0
+    for m in doc["capabilities"]:
+        assert m["level"] <= 2  # kernel rows alone can't review/outcome
+
+
 def test_every_catalog_capability_has_a_declared_map():
     from ops.entrepreneur_capabilities import capability_catalog
     names = {c["capability"] for c in capability_catalog()}
