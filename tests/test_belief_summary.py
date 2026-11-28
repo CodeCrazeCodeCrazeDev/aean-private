@@ -211,3 +211,77 @@ class SleepStageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NonFiniteGuardTest(unittest.TestCase):
+    """A NaN/inf observation is a corrupted measurement, not a value:
+    it poisons EWMA/slope forever and copysign() in the CUSUM fires a
+    FABRICATED shift flag. The stream layer must reject it on declared
+    metrics, skip it in payload fields, and summarize() must drop
+    direct-Obs NaNs rather than poison the estimators."""
+
+    def _ev(self, fields, kind="evidence", metric="m"):
+        if kind == "evidence":
+            return {"kind": "evidence", "id": "e1",
+                    "observed_at": "2026-01-01",
+                    "fields": {n: {"value": v, "basis": "observed",
+                                   "known_at": "2026-01-02",
+                                   "source_id": "s"}
+                               for n, v in fields.items()}}
+        if kind == "result":
+            return {"kind": "result", "id": "r1", "metric": metric,
+                    "metric_value": fields,
+                    "observed_at": "2026-01-01", "basis": "observed"}
+        return {"kind": "outcomes", "id": "o1", "metrics": fields,
+                "observed_at": "2026-01-01", "basis": "observed"}
+
+    def test_nan_declared_metric_raises(self):
+        for bad in (float("nan"), float("inf"), -float("inf"), True):
+            with self.assertRaises(ValueError):
+                metric_stream([self._ev({"m": bad})],
+                              metric_names={"m"})
+
+    def test_nan_strict_mode_raises(self):
+        with self.assertRaises(ValueError):
+            metric_stream([self._ev({"any_field": float("nan")})])
+
+    def test_nan_payload_field_skipped(self):
+        s = metric_stream(
+            [self._ev({"note": float("nan"), "m": 1.0})],
+            metric_names={"m"})
+        self.assertEqual([o.field for o in s], ["m"])
+
+    def test_nan_result_and_outcome_raise(self):
+        with self.assertRaises(ValueError):
+            metric_stream([self._ev(float("nan"), kind="result")])
+        with self.assertRaises(ValueError):
+            metric_stream([self._ev({"bookings": float("inf")},
+                                    kind="outcomes")])
+
+    def test_summarize_drops_nonfinite_obs(self):
+        series = _series("m", [0.5] * 5)
+        series.append(Obs(field="m", observed_at="2026-02-20",
+                          value=float("nan"), basis="observed",
+                          source_id="bad", seq=99))
+        s = summarize(series)["m"]
+        self.assertEqual(s.n, 5)
+        self.assertAlmostEqual(s.persist, 0.5)
+        self.assertFalse(s.shifted)
+
+    def test_all_nonfinite_field_absent(self):
+        s = summarize(_series("m", [float("nan"), float("inf")]))
+        self.assertNotIn("m", s)
+
+    def test_add_evidence_rejects_nonfinite_field_value(self):
+        from aean.memory import VentureWorkspace
+        import tempfile, os
+        d = tempfile.mkdtemp()
+        ws = VentureWorkspace(os.path.join(d, "v.jsonl"), "v",
+                              business_type="svc")
+        bad = {"value": float("nan"), "basis": "observed",
+               "known_at": "2026-01-02", "source_id": "s"}
+        with self.assertRaises(ValueError):
+            ws.add_evidence("c", source_id="s",
+                            observed_at="2026-01-01",
+                            known_at="2026-01-02", basis="observed",
+                            fields={"m": bad})

@@ -13,6 +13,7 @@ env state; retrieval handles semantic recall).
 
 import hashlib
 import json
+import math
 import time
 from datetime import date, datetime, timezone
 from dataclasses import dataclass, field, asdict
@@ -187,6 +188,11 @@ class VentureWorkspace:
                 raise ValueError("each evidence field needs provenance")
             if entry["basis"] not in self.EVIDENCE_BASIS or not entry["source_id"]:
                 raise ValueError("invalid field provenance")
+            if isinstance(entry["value"], float) \
+                    and not math.isfinite(entry["value"]):
+                raise ValueError("evidence field value must be "
+                                 "finite — NaN/inf is a corrupted "
+                                 "measurement, not a value")
             self._dates(observed_at, entry["known_at"])
         return self._append("evidence", claim=claim, source_id=source_id,
                             observed_at=observed_at, known_at=known_at,

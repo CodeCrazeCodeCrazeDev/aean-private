@@ -71,6 +71,14 @@ class BeliefSummary:
     sources: int = 0
 
 
+def _is_finite_num(v) -> bool:
+    """A dated observation must be a finite real number — NaN/inf is a
+    corrupted measurement, not a value (it poisons EWMA/slope forever
+    and copysign fires a fabricated shift flag), and a bool is a flag,
+    not a measurement."""
+    return type(v) in (int, float) and math.isfinite(v)
+
+
 def _ewma(values: list[float], alpha: float) -> float:
     m = values[0]
     for v in values[1:]:
@@ -133,7 +141,12 @@ def summarize(observations: list[Obs], today: "date | None" = None,
         by_field.setdefault(o.field, []).append(o)
     out = {}
     for name, obs in by_field.items():
-        obs = sorted(obs, key=lambda o: (o.observed_at, o.seq))
+        # a non-finite observation is not an observation: drop it here
+        # too so a direct-Obs caller cannot poison the estimators
+        obs = sorted((o for o in obs if math.isfinite(o.value)),
+                     key=lambda o: (o.observed_at, o.seq))
+        if not obs:
+            continue
         days0 = date.fromisoformat(obs[0].observed_at)
         days = [(date.fromisoformat(o.observed_at) - days0).days
                 for o in obs]
@@ -186,7 +199,7 @@ def metric_stream(events: list[dict],
         if kind == "evidence":
             for name, entry in (e.get("fields") or {}).items():
                 v = entry.get("value")
-                if not isinstance(v, (int, float)):
+                if not _is_finite_num(v):
                     if metric_names is not None and \
                             name not in metric_names:
                         continue
@@ -198,6 +211,11 @@ def metric_stream(events: list[dict],
                     value=float(v), basis=entry["basis"],
                     source_id=entry.get("source_id", ""), seq=seq))
         elif kind == "result":
+            if not _is_finite_num(e.get("metric_value")):
+                raise ValueError(
+                    f"result metric {e.get('metric')!r} has "
+                    f"non-finite value {e.get('metric_value')!r} "
+                    f"(event {e.get('id')})")
             stream.append(Obs(
                 field=e["metric"], observed_at=e["observed_at"],
                 value=float(e["metric_value"]),
@@ -205,6 +223,10 @@ def metric_stream(events: list[dict],
                 source_id=e.get("source_id", ""), seq=seq))
         elif kind == "outcomes":
             for name, v in e.get("metrics", {}).items():
+                if not _is_finite_num(v):
+                    raise ValueError(
+                        f"outcome metric {name!r} has non-finite "
+                        f"value {v!r} (event {e.get('id')})")
                 stream.append(Obs(
                     field=name, observed_at=e["observed_at"],
                     value=float(v),

@@ -1153,3 +1153,17 @@ pre-probe check -> WAIT prediction registered, honest defer).
 ## decision-rows: training surface now carries temporal validity (2026-11-28, branch `devin/megaplan-v2`)
 
 The audit question "does anything consume the first forward pair when it lands" exposed the reverse risk: `decision_rows` — the raw material for any future venture-native learned arm — paired proposals with results and computed prediction_error targets WITHOUT temporal validity marking. Same-day measurement verifications would have entered future fit data identically to genuine forecasts, teaching any learned arm that measuring present reality is prediction — the exact temporal-validity failure the direction file forbids. Every row with a result now carries `separation_hours` and `temporal_class` (same classification logic as calibration-v1 and corpus composition — one rule, three surfaces, consistent by construction). The note names the rule: only forward_window rows are valid training signal. Disclosure not exclusion — eligibility stays downstream but is now enforceable. Live `[MEASURED]`: all 3 existing rows marked same_day_verification. **12 spine + 15 rehearsal/calibration/corpus tests pass** `[MEASURED]`.
+
+## belief layer: non-finite observations rejected at every boundary (2026-11-28, `devin/megaplan-v2`)
+
+The same corruption class at the venture-evidence layer — and worse
+than an EWMA poison: `_cusum` on a NaN residual hits `pstdev→NaN`
+-> `ref>1e-12` False -> `copysign(h+allowance+1, NaN)` fires a
+FABRICATED shift flag. Boundaries closed: `metric_stream` raises on
+non-finite values in strict mode and declared metrics (result and
+outcomes metrics are always declared), skips them in payload fields;
+`summarize` drops non-finite direct-Obs (n counts measured only);
+`VentureWorkspace.add_evidence` rejects non-finite float field
+values at ledger write time so corrupted numbers never enter the
+hash chain. Bool field values no longer masquerade as measurements.
+24/24 belief tests green [MEASURED].
