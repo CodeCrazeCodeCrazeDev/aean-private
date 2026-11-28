@@ -125,6 +125,17 @@ Everything below expands on those steps.
 
 ## Optional
 
+- [ ] **PII guardrail question — `review-gap-send-kit.md`** (~2 min):
+  the committed file carries real business names + phone numbers,
+  which is what makes it usable — but it sits in `data/ventures/`
+  where the megaplan rule says committed files carry aliases+sha256
+  only. These are public business lines, not personal data, so this
+  may be a rule-interpretation call rather than a leak. Options:
+  (a) I move it under `data/private/` (kit still works, rule
+  restored, `data/ventures/` keeps the alias/summary versions), or
+  (b) you record a disposition that publicly-listed business contact
+  details are acceptable in committed venture files and I update
+  the rule text to say so. Your call — I didn't touch the file.
 - [ ] **Ledger hygiene — 3 duplicate research-evidence events**
   (~3 min, cosmetic): the Nov-11 public-research ingest wrote three
   claims twice. Duplicates to mark: `34c30ba47b0bebe5` (dup of
