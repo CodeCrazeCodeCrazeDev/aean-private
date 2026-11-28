@@ -30,7 +30,9 @@ def generate(model, input_ids: torch.Tensor, max_new_tokens: int = 16,
                     use_cache=True)
         logits = out["logits"][:, -1]
         for _ in range(max_new_tokens):
-            if cache.pos >= model.cfg.max_seq_len:
+            # cache-less stub models (new_cache -> None) have no pos
+            # counter to bound — the check applies to real caches only
+            if cache is not None and cache.pos >= model.cfg.max_seq_len:
                 break                       # bound reached -- stop, don't raise
             nxt = _sample(logits, temperature)
             ids = torch.cat([ids, nxt], dim=1)
