@@ -138,6 +138,12 @@ def main(argv=None) -> int:
             if (item["kind"] == "email_send"
                     and base_ctx["smtp"] is not None):
                 cap = cap_status(args.private)
+                if not cap["under_cap"]:
+                    results.append({"item": item_id,
+                                    "skipped": "daily_send_cap",
+                                    "sent_today": cap["sent_today"],
+                                    "cap": cap["cap"]})
+                    continue
                 if cap["wait_seconds"] > 0:
                     results.append({"item": item_id,
                                     "skipped": "send_spacing",

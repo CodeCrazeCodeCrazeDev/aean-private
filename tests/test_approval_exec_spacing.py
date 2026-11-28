@@ -86,3 +86,37 @@ def test_exec_spacing_does_not_gate_dry_run(tmp_path, monkeypatch,
     assert Approvals(op)._get(item_id)["status"] == "executed"
     # the rehearsal never reached the live path -> no second cap tick
     assert send_guard.sends_today(str(private)) == 1
+
+
+def test_exec_daily_cap_defers_live_send(tmp_path, monkeypatch, capsys):
+    """The queue-time cap is not enough: once the day's live-send count
+    is spent, execution must leave the approved item untouched instead
+    of relying on the operator to count batch size manually."""
+    kernel = str(tmp_path / "kernel.sqlite")
+    private = tmp_path / "private"
+    private.mkdir()
+    item_id = _approved_send(kernel)
+
+    for _ in range(send_guard.MAX_DAILY_SENDS):
+        send_guard.note_send(str(private), now=time.time() - 120)
+    calls = []
+    monkeypatch.setattr(approval_exec, "smtp_config_from_env",
+                        lambda: {"host": "h", "port": 587})
+    monkeypatch.setattr(
+        approval_exec, "send_email",
+        lambda payload, ctx: calls.append(payload) or {
+            "status": "completed", "sent": True})
+
+    assert approval_exec_main([
+        "--db", kernel, "--item", str(item_id),
+        "--private", str(private),
+        "--env", str(tmp_path / "no.env")]) == 0
+    r = json.loads(capsys.readouterr().out)["executed"][0]
+    assert r["skipped"] == "daily_send_cap"
+    assert r["sent_today"] == send_guard.MAX_DAILY_SENDS
+    assert calls == []
+
+    op = Operator(kernel)
+    assert Approvals(op)._get(item_id)["status"] == "approved"
+    assert op.db.execute(
+        "SELECT count(*) FROM tool_receipts").fetchone()[0] == 0
