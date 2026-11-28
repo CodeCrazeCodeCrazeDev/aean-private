@@ -97,7 +97,10 @@ class AgentLoop:
         if not scored:
             return {"kind": "abstain", "reason": "no candidates"}
         best = scored[0]
-        if best["value"] <= 0 and best["kind"] not in ("ask", "wait"):
+        # candidates are described by "kind" (canonical) or the older
+        # "action" field — either names the chosen move
+        kind = best.get("kind") or best.get("action")
+        if best["value"] <= 0 and kind not in ("ask", "wait"):
             return {"kind": "abstain",
                     "reason": f"best value {best['value']:.2f} <= 0",
                     "ranked": scored}

@@ -1219,6 +1219,20 @@ def test_outcome_attribution(op):
     assert r2["cause"] == "model_error"     # beyond bands
 
 
+def test_executive_tick_kind_keyed_and_negative_action(op):
+    ec = _ec(op)
+    ec.compile_goal("test", metrics=["m"])
+    # canonical kind-keyed candidates drive the verdict
+    out = ec.tick({"candidates": [
+        {"kind": "investigate", "info_gain": 0.9, "cost": 0.1}]})
+    assert out["verdict"] == "investigate"
+    # action-keyed candidates must not crash choose's ask/wait
+    # exemption when every value is non-positive
+    out = ec.tick({"candidates": [
+        {"action": "delegate", "goal_progress": 0.0, "cost": 1.0}]})
+    assert out["verdict"] == "abstain"
+
+
 def test_executive_tick_routes(op):
     ec = _ec(op)
     ec.compile_goal("test", metrics=["m"])
