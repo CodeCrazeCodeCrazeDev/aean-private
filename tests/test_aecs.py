@@ -134,3 +134,19 @@ def test_advisory_rejects_non_dict_and_is_deterministic():
     rec = choose([ActionCandidate("a", expected_value=1.0)])
     assert advisory(rec)["choose_receipt_sha256"] == \
         advisory(rec)["choose_receipt_sha256"]
+
+
+def test_choose_treats_nonfinite_score_as_unsafe():
+    """NaN score sorts arbitrarily and could otherwise WIN argmax; an
+    unmeasurable score is unsafe — ranks below finite candidates and
+    yields no_safe_action when nothing measurable remains."""
+    import math
+    safe = ActionCandidate("safe", expected_value=100.0)
+    broken = ActionCandidate("broken",
+                             expected_value=float("nan"))
+    rec = choose([safe, broken], lam=1.0, beta=1.0)
+    assert rec["action"] == "safe"
+    rec2 = choose([broken], lam=1.0, beta=1.0)
+    assert rec2["action"] is None and rec2["reason"] == "no_safe_action"
+    # and the raw score never reaches the receipt as a confident number
+    assert not math.isfinite(rec2["ranking"][0]["score"])

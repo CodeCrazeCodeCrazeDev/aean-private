@@ -2060,3 +2060,5 @@ def test_mcts_env_substrate_escalates_on_nonfinite_policy():
                    horizon=4, escalate_uncertainty=1e9,
                    escalate_margin=-1e9)
     assert pr.escalate is True
+    import math as _m
+    assert _m.isnan(pr.regret_est)  # unmeasurable, not "zero regret"

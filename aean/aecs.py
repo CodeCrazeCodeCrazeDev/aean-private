@@ -86,7 +86,14 @@ def choose(candidates: list[ActionCandidate],
     """AECS argmax. Returns the winning candidate plus the full scored
     ranking as an auditable receipt (deterministic tie-break by input
     order, matching the kernel's determinism requirements)."""
-    scored = [(c.score(lam, beta), i, c) for i, c in enumerate(candidates)]
+    # a non-finite score is unmeasurable, never argmax-able: it sorts
+    # below every finite candidate (NaN comparisons are unordered and
+    # could otherwise win by accident) and yields no_safe_action when
+    # nothing measurable remains.
+    scored = [((c.score(lam, beta)), i, c)
+              for i, c in enumerate(candidates)]
+    scored = [(s if math.isfinite(s) else -math.inf, i, c)
+              for s, i, c in scored]
     scored.sort(key=lambda t: (-t[0], t[1]))
     if not scored or scored[0][0] == -math.inf:
         return {"action": None, "reason": "no_safe_action",

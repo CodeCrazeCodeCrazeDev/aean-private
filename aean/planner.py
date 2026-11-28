@@ -107,7 +107,10 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
     return PlanResult(
         action_idx=a, params=list(p), scores=scores,
         belief_mean=beliefs_mean, belief_var=beliefs_var,
-        value=scores[best], regret_est=max(0.0, scores[second] - scores[best]),
+        value=scores[best],
+        regret_est=(max(0.0, scores[second] - scores[best])
+                    if math.isfinite(scores[best]) and
+                    math.isfinite(scores[second]) else float("nan")),
         uncertainty=uncertainty, escalate=escalate, escalate_reason=why)
 
 
@@ -364,7 +367,10 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
     return PlanResult(
         action_idx=a, params=list(p), scores=scores,
         belief_mean=beliefs_mean, belief_var=beliefs_var,
-        value=scores[best], regret_est=max(0.0, scores[second] - scores[best]),
+        value=scores[best],
+        regret_est=(max(0.0, scores[second] - scores[best])
+                    if math.isfinite(scores[best]) and
+                    math.isfinite(scores[second]) else float("nan")),
         uncertainty=uncertainty, escalate=escalate, escalate_reason=why)
 
 
@@ -505,7 +511,10 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         action_idx=a, params=list(params), scores=scores,
         belief_mean=root_out["belief_mean"][0].tolist(),
         belief_var=root_out["belief_logvar"][0].exp().tolist(),
-        value=scores[best], regret_est=max(0.0, scores[second] - scores[best]),
+        value=scores[best],
+        regret_est=(max(0.0, scores[second] - scores[best])
+                    if math.isfinite(scores[best]) and
+                    math.isfinite(scores[second]) else float("nan")),
         uncertainty=uncertainty, escalate=esc, escalate_reason=why)
 
 
