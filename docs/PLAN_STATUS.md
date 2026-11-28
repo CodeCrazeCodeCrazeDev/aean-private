@@ -777,3 +777,7 @@ Companion to the send-sync venture fix (`9ead8b6`): `approval_exec --all-approve
 ## queue-approval: unknown venture names fail closed (2026-11-28, branch `devin/megaplan-v2`)
 
 Completes the venture-scope boundary started in `7ec53d3`: `queue_approval --venture <typo>` used to create a new kernel venture silently, then queue approvals under the wrong id — and the now-scoped executor would happily honor that new name. Queueing now requires the exact venture to already exist in the kernel, so a misspelling creates neither a venture nor an approval item. `test_unknown_queue_venture_fails_closed` pins zero ventures/pending items after the typo path; 16/16 file tests green `[MEASURED]`.
+
+## cockpit: approvals view leaked kernel handle on load error (2026-11-28, branch `devin/megaplan-v2`)
+
+Same handle class fixed across report commands: the GET `/approvals` view ran `pending()`/`history()`/`db.close()` unguarded — an exception inside either read left the kernel SQLite handle open (Windows file lock, stale WAL readers). `/software-selection`, `/orders`, and `_marketplace_snapshot` already close in `finally`; `/approvals` was the only unprotected route. Now wrapped in try/finally. `test_approvals_view_error_closes_kernel_handle` fails `pending()` via monkeypatch and unlinks the kernel file to prove the handle released; 14/14 cockpit tests green `[MEASURED]`.

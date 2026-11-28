@@ -401,9 +401,11 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             return templates.TemplateResponse(
                 request, "approvals.html", ctx(
                     request, no_db=True, pending=[], history=[]))
-        pending = appr.pending(principal_id=sess["u"])
-        history = appr.history(limit=50, principal_id=sess["u"])
-        appr.op.db.close()
+        try:
+            pending = appr.pending(principal_id=sess["u"])
+            history = appr.history(limit=50, principal_id=sess["u"])
+        finally:
+            appr.op.db.close()
         for row in pending:
             row["payload"] = json.loads(row["payload_json"])
         return templates.TemplateResponse(

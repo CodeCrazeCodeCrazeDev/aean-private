@@ -158,6 +158,27 @@ def test_approvals_route_decides_not_executes(client, env, tmp_path):
     op.db.close()
 
 
+def test_approvals_view_error_closes_kernel_handle(env, tmp_path,
+                                                   monkeypatch):
+    """A failure inside pending()/history() must still release the
+    kernel handle — an open SQLite handle on Windows locks the file."""
+    from ops.approvals import Approvals
+    from ops.kernel import Operator
+    kdb = tmp_path / "k.sqlite"
+    Operator(str(kdb)).db.close()
+    app = create_app(CockpitSettings(
+        ventures_dir=env["ventures"], private_dir=env["private"],
+        kernel_db=str(kdb)))
+    c = TestClient(app, raise_server_exceptions=False)
+    c.post("/login", data={"passphrase": "correct horse",
+                           "passphrase2": "correct horse"})
+    monkeypatch.setattr(
+        Approvals, "pending",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert c.get("/approvals").status_code == 500
+    kdb.unlink()
+
+
 def test_marketplace_page(env, tmp_path):
     mkt = tmp_path / "mkt"
     mkt.mkdir()
