@@ -630,5 +630,5 @@ Audit of the live reply path (`ops/inbound.py`) found `poll_dropdir` let `proces
 |---|---|---|
 | `ops/inbound.poll_dropdir` | **fixed `[MEASURED]`** | `process()` exceptions now produce a `quarantined` outcome (error reason recorded, bytes stored to `quarantine/`) and the file still moves to `inbox-processed/` — one poison `.eml` can no longer block every later reply. Vanished-mid-poll reads also tolerated |
 | Test | **added `[MEASURED]`** | `test_dropdir_quarantines_poison_file`: sorted-order bad-first poisoning — bad file quarantined+recorded, good file still becomes evidence; 9/9 file tests green |
-| Scope note | `[REPO]` | `poll_imap` wraps `process` per-message too? No — same defect class exists there (`out.append(process(...))` unguarded in the imap loop); left for the owning session or next pass to keep this diff minimal — flagged here |
+| Scope note | **then fixed same day `[MEASURED]`** | `poll_imap` had the same unguarded `process()` loop — and worse: the watermark saves only after the whole batch, so a mid-list crash re-fetches everything and **re-appends every earlier message's evidence on every retry**. Fixed with the same quarantine-and-continue pattern (watermark still advances); `test_imap_poison_quarantined_and_watermark_advances` pins it |
 

@@ -158,3 +158,33 @@ def test_imap_requires_mail_poll_grant(env):
         inbound.poll_imap({**env, "imap": {"host": "x"},
                            "state_path": os.path.join(
                                env["private_dir"], "s.json")})
+
+
+def test_imap_poison_quarantined_and_watermark_advances(env, monkeypatch):
+    """A message that crashes process() must not wedge the IMAP
+    watermark — otherwise the next poll re-fetches the whole batch and
+    re-appends every earlier message's evidence each retry."""
+    env["vid"] = env["op"].create_venture("v")
+    env["op"].grant(env["vid"], "mail_poll", 1, "operator")
+    state_path = os.path.join(env["private_dir"], "imap-state.json")
+    from ops.providers import mailbox_imap
+    monkeypatch.setattr(
+        mailbox_imap, "fetch_new",
+        lambda cfg, watermark=0: (
+            [(1, b"poison bytes"), (2, make_eml(body="a real reply"))],
+            2))
+    real = inbound.process
+
+    def boom(raw, ctx):
+        if raw == b"poison bytes":
+            raise RuntimeError("poison")
+        return real(raw, ctx)
+
+    monkeypatch.setattr(inbound, "process", boom)
+    out = inbound.poll_imap({**env, "imap": {"host": "x"},
+                             "state_path": state_path})
+    assert [o["action"] for o in out] == ["quarantined", "evidence"]
+    assert "processing error" in out[0]["reason"]
+    assert json.load(open(state_path))["watermark"] == 2
+    q = os.path.join(env["private_dir"], "quarantine", "v")
+    assert len(os.listdir(q)) == 1

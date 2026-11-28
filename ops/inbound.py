@@ -228,7 +228,21 @@ def poll_imap(ctx: dict) -> list[dict]:
     msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
     out = []
     for uid, raw in msgs:
-        out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+        try:
+            out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+        except Exception as exc:
+            # A crashy message must not wedge the watermark — an
+            # unprocessed poison uid re-fetches the whole batch next
+            # poll and re-appends every earlier message's evidence.
+            rec = {"kind": "error", "action": "quarantined",
+                   "reason": f"processing error: {type(exc).__name__}",
+                   "source": f"imap:{uid}"}
+            try:
+                rec["path"] = _store(ctx["private_dir"], ctx["venture"],
+                                     "quarantine", raw, ".eml")
+            except Exception:
+                pass  # outcome record still lands; raw stays unretryable
+            out.append(rec)
     state["watermark"] = watermark
     _save_state(state_path, state)
     return out
