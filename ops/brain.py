@@ -6,7 +6,7 @@ backends:
   scripted — deterministic replies from a dict; tests and the demo
       replay use it. No model loads.
   local    — RETIRED pending AEAN model v1 (the Qwen backbone
-      program was removed by operator decision, 2026-11-27). The
+      program was removed by operator decision, 2026-11-26). The
       seam stays: set AEAN_BRAIN_LOCAL_MODEL to a configured local
       checkpoint when the own model ships; until then every local
       call refuses.
