@@ -137,6 +137,14 @@ def _kernel_facts(con) -> dict:
         facts["llm_rows"] = q("SELECT COUNT(*) FROM llm_calls")
         facts["llm_unattributed"] = q(
             "SELECT COUNT(*) FROM llm_calls WHERE venture_id IS NULL")
+        facts["llm_costly"] = q(
+            "SELECT COUNT(*) FROM llm_calls WHERE cost_usd > 0")
+        facts["llm_costly_unattributed"] = q(
+            "SELECT COUNT(*) FROM llm_calls WHERE cost_usd > 0 "
+            "AND venture_id IS NULL")
+        facts["llm_zero_unattributed"] = q(
+            "SELECT COUNT(*) FROM llm_calls WHERE cost_usd = 0 "
+            "AND venture_id IS NULL")
     else:
         facts["llm_spend_total"] = facts["llm_rows"] = 0
         facts["llm_unattributed"] = 0
@@ -234,13 +242,23 @@ def scan(model_path, *, kernel_db=None, ventures_dir="data/ventures") -> dict:
     lf = _ledger_facts(ventures_dir)
 
     gaps = []
+    notes = []
     if kf.get("available"):
-        if kf.get("llm_rows") and \
-                kf.get("llm_unattributed") == kf.get("llm_rows"):
+        # The economics-relevant defect is COSTLY rows without venture
+        # attribution. Zero-cost unattributed rows (observed live: bench
+        # artifacts predating the scratch-db isolation) cannot distort
+        # money at $0 — they are data hygiene, not a measurement gap.
+        if kf.get("llm_costly_unattributed"):
             gaps.append(
-                "llm_calls: every row has venture_id NULL — model cost "
-                "cannot be attributed per venture, so cost inputs stay "
-                "unmeasurable per business even after customers exist")
+                f"llm_calls: {kf['llm_costly_unattributed']} cost-bearing "
+                "row(s) have venture_id NULL — that spend cannot be "
+                "attributed per venture")
+        if kf.get("llm_zero_unattributed"):
+            notes.append(
+                f"llm_calls: {kf['llm_zero_unattributed']} zero-cost "
+                "unattributed row(s) — bench artifacts predating "
+                "scratch-db isolation; harmless at $0, append-only "
+                "history is not rewritten")
     if not kf.get("available") or not kf.get("operator_time_rows"):
         gaps.append(
             "operator minutes: no time rows recorded yet — "
@@ -323,6 +341,7 @@ def scan(model_path, *, kernel_db=None, ventures_dir="data/ventures") -> dict:
         "inputs": inputs,
         "live_evidence": {"kernel": kf, "ledgers": lf},
         "infrastructure_gaps": gaps,
+        "data_quality_notes": notes,
         "upgrading_inputs_is": "an operator decision — this scan never "
                                "rewrites economic inputs or receipts",
     }

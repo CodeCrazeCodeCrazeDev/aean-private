@@ -78,7 +78,7 @@ def test_missing_rule_is_scan_error_not_silent_skip(tmp_path):
 
 def test_unattributed_llm_cost_is_infrastructure_gap(tmp_path):
     model = _write_model(tmp_path)
-    db = _kernel(tmp_path, rows=[(None, 0.0), (None, 0.0)])
+    db = _kernel(tmp_path, rows=[(None, 2.0), (None, 1.5)])
     out = scan(model, kernel_db=db, ventures_dir=tmp_path)
     assert any("venture_id NULL" in g
                for g in out["infrastructure_gaps"])
@@ -148,3 +148,25 @@ def test_scan_is_read_only_on_kernel(tmp_path):
     before = db.read_bytes()
     scan(model, kernel_db=db, ventures_dir=tmp_path)
     assert db.read_bytes() == before
+
+
+def test_zero_cost_rows_are_not_cost_attribution_gap(tmp_path):
+    """After the brain_jobs/bench isolation fix, the old gap message
+    conflated two different things: a missing attribution PATH (fixed)
+    and zero-cost bench artifacts (harmless to economics at $0). The
+    economics-relevant defect is COSTLY rows without attribution."""
+    model = _write_model(tmp_path)
+    db = _kernel(tmp_path, rows=[(None, 0.0), (None, 0.0), (None, 0.0)])
+    out = scan(model, kernel_db=db, ventures_dir=tmp_path)
+    assert not any("venture_id NULL" in g and "cost" in g.lower()
+                   for g in out["infrastructure_gaps"])
+
+
+def test_costly_unattributed_rows_are_the_real_gap(tmp_path):
+    model = _write_model(tmp_path)
+    db = _kernel(tmp_path, rows=[(None, 4.25), (1, 1.0)])
+    out = scan(model, kernel_db=db, ventures_dir=tmp_path)
+    assert any("venture_id NULL" in g for g in out["infrastructure_gaps"])
+    # and the attributed portion is disclosed as measurement-active
+    fixed = out["inputs"]["fixed_cost_per_month"]
+    assert fixed["measurement"]["kernel_recorded_spend_usd"] == 5.25
