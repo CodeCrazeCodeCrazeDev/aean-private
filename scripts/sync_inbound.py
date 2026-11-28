@@ -58,65 +58,71 @@ def main(argv=None) -> int:
 
     envfile.load(args.env)
     op = Operator(args.db)
-    ledger = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
-    ws = VentureWorkspace(ledger, venture_id=args.venture) \
-        if os.path.exists(ledger) else None
-    vid = _vid(op, args.venture)
-    raw_book = ContactBook(
-        os.path.join(args.private, "contacts.sqlite"))
-    book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-        vid, args.actor, expected_label=args.venture)
-    ctx = {"op": op, "vid": vid,
-           "venture": args.venture,
-           "contact_book": book,
-           "ws": ws, "private_dir": args.private,
-           "controls": Controls(op),
-           "state_path": os.path.join(
-               args.private, f"imap-state-{args.venture}.json")}
-
-    out = {"venture": args.venture, "drop": None, "imap": None,
-           "netlify": None, "csv": None}
+    raw_book = None
     try:
-        out["drop"] = poll_dropdir(ctx)
-    except Exception as e:
-        out["drop"] = {"error": f"{type(e).__name__}: {e}"}
+        ledger = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
+        ws = VentureWorkspace(ledger, venture_id=args.venture) \
+            if os.path.exists(ledger) else None
+        vid = _vid(op, args.venture)
+        raw_book = ContactBook(
+            os.path.join(args.private, "contacts.sqlite"))
+        book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+            vid, args.actor, expected_label=args.venture)
+        ctx = {"op": op, "vid": vid,
+               "venture": args.venture,
+               "contact_book": book,
+               "ws": ws, "private_dir": args.private,
+               "controls": Controls(op),
+               "state_path": os.path.join(
+                   args.private, f"imap-state-{args.venture}.json")}
 
-    from ops.providers.mailbox_imap import imap_config_from_env
-    cfg = imap_config_from_env()
-    if cfg is None:
-        out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
-    else:
+        out = {"venture": args.venture, "drop": None, "imap": None,
+               "netlify": None, "csv": None}
         try:
-            out["imap"] = poll_imap({**ctx, "imap": cfg})
-        except PermissionDenied as e:
-            out["imap"] = {"skipped": str(e)}
+            out["drop"] = poll_dropdir(ctx)
         except Exception as e:
-            out["imap"] = {"error": f"{type(e).__name__}: {e}"}
+            out["drop"] = {"error": f"{type(e).__name__}: {e}"}
 
-    site_id = os.environ.get("NETLIFY_SITE_ID", "")
-    if not site_id or not os.environ.get("NETLIFY_AUTH_TOKEN"):
-        out["netlify"] = {"skipped":
-                          "NETLIFY_SITE_ID/NETLIFY_AUTH_TOKEN "
-                          "not configured"}
-    else:
-        try:
-            out["netlify"] = poll_netlify(
-                {**ctx, "netlify": {
-                    "site_id": site_id,
-                    "form_name": os.environ.get("NETLIFY_FORM_NAME",
-                                                "waitlist")}})
-        except PermissionDenied as e:
-            out["netlify"] = {"skipped": str(e)}
-        except Exception as e:
-            out["netlify"] = {"error": f"{type(e).__name__}: {e}"}
+        from ops.providers.mailbox_imap import imap_config_from_env
+        cfg = imap_config_from_env()
+        if cfg is None:
+            out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
+        else:
+            try:
+                out["imap"] = poll_imap({**ctx, "imap": cfg})
+            except PermissionDenied as e:
+                out["imap"] = {"skipped": str(e)}
+            except Exception as e:
+                out["imap"] = {"error": f"{type(e).__name__}: {e}"}
 
-    if args.csv:
-        try:
-            out["csv"] = import_csv(args.csv, ctx)
-        except Exception as e:
-            out["csv"] = {"error": f"{type(e).__name__}: {e}"}
-    print(json.dumps(out, indent=1, default=str))
-    return 0
+        site_id = os.environ.get("NETLIFY_SITE_ID", "")
+        if not site_id or not os.environ.get("NETLIFY_AUTH_TOKEN"):
+            out["netlify"] = {"skipped":
+                              "NETLIFY_SITE_ID/NETLIFY_AUTH_TOKEN "
+                              "not configured"}
+        else:
+            try:
+                out["netlify"] = poll_netlify(
+                    {**ctx, "netlify": {
+                        "site_id": site_id,
+                        "form_name": os.environ.get("NETLIFY_FORM_NAME",
+                                                    "waitlist")}})
+            except PermissionDenied as e:
+                out["netlify"] = {"skipped": str(e)}
+            except Exception as e:
+                out["netlify"] = {"error": f"{type(e).__name__}: {e}"}
+
+        if args.csv:
+            try:
+                out["csv"] = import_csv(args.csv, ctx)
+            except Exception as e:
+                out["csv"] = {"error": f"{type(e).__name__}: {e}"}
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    finally:
+        if raw_book is not None:
+            raw_book.close()
+        op.db.close()
 
 
 if __name__ == "__main__":

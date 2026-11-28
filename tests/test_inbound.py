@@ -14,6 +14,7 @@ from ops.controls import Controls
 from ops.kernel import Operator
 from ops import metrics
 from scripts.ingest_validation_replies import ingest
+from scripts.sync_inbound import main as sync_inbound_main
 
 
 def make_eml(frm="friend@x.com", to="me@aean.dev",
@@ -188,3 +189,28 @@ def test_imap_poison_quarantined_and_watermark_advances(env, monkeypatch):
     assert json.load(open(state_path))["watermark"] == 2
     q = os.path.join(env["private_dir"], "quarantine", "v")
     assert len(os.listdir(q)) == 1
+
+
+def test_sync_inbound_closes_kernel_and_contact_handles(
+        tmp_path, monkeypatch, capsys):
+    kernel = tmp_path / "kernel.sqlite"
+    private = tmp_path / "private"
+    private.mkdir()
+    contacts = private / "contacts.sqlite"
+    ContactBook(str(contacts)).close()
+    ventures = tmp_path / "ventures"
+    ventures.mkdir()
+    for key in ("AEAN_IMAP_HOST", "NETLIFY_SITE_ID",
+                "NETLIFY_AUTH_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+
+    assert sync_inbound_main([
+        "--venture", "v", "--db", str(kernel),
+        "--ventures-dir", str(ventures), "--private", str(private),
+        "--env", str(tmp_path / "no-such.env")]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["imap"]["skipped"].startswith("AEAN_IMAP")
+
+    # On Windows an open SQLite handle makes these unlinks fail.
+    kernel.unlink()
+    contacts.unlink()
