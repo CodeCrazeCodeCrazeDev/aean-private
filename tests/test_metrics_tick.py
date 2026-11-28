@@ -146,6 +146,27 @@ def test_execute_then_sync_marks_dry_run_not_sent(tmp_path):
     assert appr.orphan_receipts() == []
 
 
+def test_sync_send_evidence_scopes_to_ledger_venture(tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    book.add("v", "other@x.com", "inbound_optin")
+    other_vid = op.create_venture("other")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+
+    for item_vid, alias in ((vid, "contact-001"),
+                            (other_vid, "contact-002")):
+        item = appr.request(item_vid, "email_send",
+                            {"to_alias": alias, "subject": "s",
+                             "body": "b"}, requested_by="system")
+        appr.decide(item, True, decided_by="operator")
+        assert appr.execute(item, reg)["status"] == "executed"
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+    synced = [e for e in ws.events
+              if e.get("source_id", "").startswith("kernel-receipt:")]
+    assert [e["fields"]["to_alias"]["value"] for e in synced] == [
+        "contact-001"]
+
+
 def test_no_receipt_without_approval(tmp_path):
     op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
     item = appr.request(vid, "email_send",

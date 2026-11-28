@@ -160,11 +160,18 @@ def sync_send_evidence(ws, op) -> int:
     denominators, so a dry run can never inflate a metric."""
     ledger_sources = {e.get("source_id") for e in ws.events
                       if e.get("kind") == "evidence"}
+    venture = op.db.execute(
+        "SELECT id FROM ventures WHERE name=?",
+        (ws.venture_id,)).fetchone()
+    if venture is None:
+        return 0
     rows = op.db.execute(
         "SELECT p.id AS item_id, p.payload_json, tr.id AS receipt_id "
         "FROM pending_items p JOIN tool_receipts tr "
         "ON tr.id=p.receipt_id WHERE p.kind='email_send' "
-        "AND p.status='executed' ORDER BY tr.id").fetchall()
+        "AND p.status='executed' AND p.venture_id=? "
+        "AND tr.venture_id=p.venture_id ORDER BY tr.id",
+        (venture["id"],)).fetchall()
     added = 0
     for r in rows:
         src = f"kernel-receipt:{r['receipt_id']}"
