@@ -2132,3 +2132,33 @@ def test_with_action_rejects_out_of_range_action_idx():
             with_action(obs, bad, [0.2] * 4)
     out = with_action(obs, 5, [0.2] * 4)
     assert out.shape[1] == 21
+
+
+def test_puct_escalates_on_nonfinite_policy_head():
+    """NaN action_logits: softmax gives NaN priors -> NaN PUCT keys ->
+    max() picks dict-order-first (a silent action-0 bias) while finite
+    backups could still fake a confident score. NaN value/reward
+    backups poison W the same way. The gate must escalate, never
+    report a confident fabricated arm."""
+    from aean.planner import puct_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = torch.full_like(
+                out["action_logits"], float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=3))
+    env.reset()
+    res = puct_plan(NaNPolicy(), env.obs_tokens(),
+                    candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                    n_sims=4, depth=1,
+                    escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert res.escalate is True
+    assert "non-finite" in res.escalate_reason

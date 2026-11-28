@@ -1106,3 +1106,18 @@ matching self_funding_snapshot's guard. Tests pin NaN/inf/negative/
 non-numeric rejection and the missing-table path. send_guard and the
 rest of autonomy audited clean (atomic state, hash-bound payloads,
 operator-only grant/revoke, advisory-only promotion).
+
+## puct_plan: last unguarded escalate + NaN-prior fabrication closed (2026-11-28, `devin/megaplan-v2`)
+
+The third planner — missed by the earlier sweep — had both holes:
+(1) `uncertainty > floor` and `margin <= floor` comparisons let NaN
+read as a confident plan (esc=False); (2) NaN action_logits gave
+NaN softmax priors -> NaN PUCT selection keys -> max() picks
+dict-order-first: a silent action-0 bias that finite backups could
+still present as confident. Now: non-finite prior norm seeds
+W=NaN (the whole search state stays unmeasurable), and the gate
+escalates on non-finite uncertainty OR score/margin with a named
+reason. Also re-audited the ops guardrail layer: revenue._amount,
+commercial money()/chained-bounds, entitlements._finite all already
+guard; kernel.execute_tool's _nonnegative predates the class fix.
+Full suite: 2434/2434 green post-sweep [MEASURED].

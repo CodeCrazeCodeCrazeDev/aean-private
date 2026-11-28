@@ -447,6 +447,12 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         prior = torch.softmax(out["action_logits"][0], -1)
         weights = [prior[a].item() / counts[a] for a, _ in candidates]
         norm = sum(weights)
+        if not math.isfinite(norm) or norm <= 0:
+            # unmeasurable policy head — the search cannot price these
+            # edges; seed NaN so every score stays unmeasurable and the
+            # escalate gate fires instead of picking dict-order-first
+            return {i: {"N": 0, "W": float("nan"), "prior": 0.0}
+                    for i in range(len(candidates))}
         return {i: {"N": 0, "W": 0.0, "prior": weights[i] / norm}
                 for i in range(len(candidates))}
 
@@ -501,11 +507,17 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
                    reverse=True)
     best, second = order[0], (order[1] if len(order) > 1 else order[0])
     margin = scores[best] - scores[second]
-    esc, why = (True, f"uncertainty {uncertainty:.2f}") \
-        if uncertainty > escalate_uncertainty else (
-        (True, f"visit margin {visits[best] - visits[second]}")
-        if visits[best] - visits[second] < 2 or margin <= escalate_margin
-        else (False, ""))
+    # Non-finite gate quantities are unmeasurable, not passed: NaN
+    # fails every > comparison, which would read as a confident plan.
+    esc, why = False, ""
+    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+        esc, why = (True, f"uncertainty {uncertainty:.2f}"
+                    if math.isfinite(uncertainty) else
+                    "uncertainty non-finite")
+    elif not math.isfinite(scores[best]) or not math.isfinite(margin):
+        esc, why = True, "score/margin non-finite"
+    elif visits[best] - visits[second] < 2 or margin <= escalate_margin:
+        esc, why = True, f"visit margin {visits[best] - visits[second]}"
     a, params = candidates[best]
     return PlanResult(
         action_idx=a, params=list(params), scores=scores,
