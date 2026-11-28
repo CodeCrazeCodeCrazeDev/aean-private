@@ -238,6 +238,24 @@ class Venture:
             "WHEN 'same_day' THEN 1 ELSE 2 END, created_at",
             (self.vid, status))]
 
+    def _event_venture(self, e: dict) -> int | None:
+        """Resolve a denial event's owning venture via its entity —
+        the global event log is not venture-scoped, so a per-venture
+        drain must attribute each row before queueing it."""
+        if e["entity"] == "venture":
+            return e["entity_id"]
+        if e["entity"] == "task":
+            t = self.op.db.execute(
+                "SELECT venture_id FROM tasks WHERE id=?",
+                (e["entity_id"],)).fetchone()
+            return t["venture_id"] if t else None
+        if e["entity"] == "report":
+            r = self.op.db.execute(
+                "SELECT venture_id FROM reports WHERE id=?",
+                (e["entity_id"],)).fetchone()
+            return r["venture_id"] if r else None
+        return None
+
     def drain_escalations(self) -> int:
         """Sweep permission_denied / budget_denied / rejected-verification
         events into the queue — one place for the human to look.
@@ -249,6 +267,10 @@ class Venture:
         n = 0
         for e in self.op.event_log():
             if e["kind"] not in kinds:
+                continue
+            # a denial belonging to another venture must not enter
+            # this queue; unattributable events stay global-only
+            if self._event_venture(e) != self.vid:
                 continue
             exists = self.op.db.execute(
                 "SELECT 1 FROM escalations WHERE kind=? AND ref_id=?",

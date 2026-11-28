@@ -524,6 +524,24 @@ def test_escalation_drain(op):
     assert v.drain_escalations() == 0              # idempotent
 
 
+def test_escalation_drain_is_venture_scoped(op):
+    """Denial events are global (event_log has no venture filter);
+    a per-venture drain must not absorb another venture's denials."""
+    from ops import Venture
+    a_vid, b_vid = op.vid, op.create_venture("other-venture")
+    va, vb = Venture(op, a_vid), Venture(op, b_vid)
+    # venture B earns a permission denial and a self-verify denial
+    with pytest.raises(PermissionDenied):
+        op.require(b_vid, "send_message", 1, "rogue-b")
+    rid_b = op.submit_report(b_vid, "r1", "x", "observed")
+    with pytest.raises(VerificationError):
+        op.verify_report(rid_b, "r1", "supported")
+    # draining A must not queue B's denials; draining B gets both
+    assert va.drain_escalations() == 0
+    assert vb.drain_escalations() == 2
+    assert va.escalation_queue() == []
+
+
 def test_opportunity_threads_to_outcome_report(op):
     from ops import Venture
     v = Venture(op, op.vid)
