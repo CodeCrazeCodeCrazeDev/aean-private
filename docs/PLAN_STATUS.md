@@ -1037,3 +1037,7 @@ The individual surfaces were each tested; the composed observe->decide->act loop
 ## generate: non-finite logits stop generation, not fabricate token 0 (2026-11-28, branch `devin/megaplan-v2`)
 
 Draft-layer consistency for the same class: greedy `argmax` over NaN logits silently picked token 0 for every remaining step — fabricated output into the draft stream. `_sample` consumers now stop at the bound (the file's own convention for `max_seq_len`: stop, don't raise); truncated output flows to the existing draft verify/fallback machinery rather than index-0 spam. Class is now closed at every consumer of model outputs in aean/: decision surface, commit gate, simulation, proposers, calibration, beliefs, scoring, generation. 12 nonfinite tests + worldsystem integration pin `[MEASURED]`.
+
+## with_action: out-of-range action_idx rejected at the token boundary (2026-11-28, branch `devin/megaplan-v2`)
+
+Same corruption class at the token-encoding layer: `ACTION_TOKEN_BASE + action_idx` was unchecked — an index >=16 lands in the PARAM_TOKEN_BASE range (the model reads it as a parameter token) and a negative index lands in the state-field band. Silent aliasing = fabricated conditioning. Now `0 <= action_idx < 16` (reserved band) enforced, non-int rejected. Current callers (argmax over the 11-way head, action_grid) can't reach it, but the boundary is cheap insurance for future catalog sources.

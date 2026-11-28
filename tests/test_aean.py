@@ -2118,3 +2118,17 @@ def test_generate_stops_on_nonfinite_logits():
     ids = torch.randint(0, 256, (1, 8))
     out = generate(NaNLogits(), ids, max_new_tokens=16, temperature=0)
     assert out.shape[1] == 8   # nothing fabricated past the prompt
+
+
+def test_with_action_rejects_out_of_range_action_idx():
+    """ACTION_TOKEN_BASE + idx lands inside the reserved 16-slot band;
+    an out-of-range index aliases into the state-field or param-token
+    ranges — silent schema corruption. Rejected at the boundary."""
+    import pytest as _pytest
+    from env.economy import with_action
+    obs = torch.randint(0, 256, (1, 16))
+    for bad in (-1, 16, 25, 1.5):
+        with _pytest.raises(ValueError):
+            with_action(obs, bad, [0.2] * 4)
+    out = with_action(obs, 5, [0.2] * 4)
+    assert out.shape[1] == 21

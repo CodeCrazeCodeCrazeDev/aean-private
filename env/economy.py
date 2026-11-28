@@ -61,6 +61,11 @@ def with_action(obs: torch.Tensor, action_idx: int,
     Continuous-input variant (float obs, e.g. RankerCont): the action is
     appended as a normalized scalar plus the raw params -- the same
     conditioning information, in the feature dtype the model consumes."""
+    if not isinstance(action_idx, int) or isinstance(action_idx, bool)             or not 0 <= action_idx < 16:
+        raise ValueError(
+            f"action_idx {action_idx!r} outside the reserved action-token "
+            "range [0,16) -- out-of-range indices silently alias into "
+            "the state-field or param-token ranges")
     p = (list(params or []) + [0.0] * 4)[:4]
     if obs.dtype != torch.long:
         app = torch.tensor([[action_idx / 10.0] + p] * obs.shape[0],
