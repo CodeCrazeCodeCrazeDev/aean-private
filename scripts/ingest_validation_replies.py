@@ -15,8 +15,10 @@ none, verbal_interest, scheduled_paid_start, deposit_commitment,
 payment_commitment or unclear. Optional key=value fields: amount=29,
 currency=USD, workaround=..., cost_time=..., notes=... . Text fields
 must be de-identified and are capped before they enter the committed
-ledger. Use a fresh source-id and --correct to supersede an earlier
-coding for the same contact.
+ledger. A first-time contact alias must already have a sent
+send_completed receipt; dry-run sends do not qualify. Use a fresh
+source-id and --correct to supersede an earlier coding for the same
+contact.
 
     python scripts/ingest_validation_replies.py --venture aean-beta \
         --replies data/private/validation-replies.txt --dry-run
@@ -207,6 +209,22 @@ def _reply_evidence(ws: VentureWorkspace) -> list[dict]:
             .get("value") == "human"]
 
 
+def _sent_aliases(ws: VentureWorkspace) -> set[str]:
+    """Aliases that have a real send receipt — dry runs do not qualify."""
+    out = set()
+    for event in ws.events:
+        if event.get("kind") != "evidence":
+            continue
+        fields = event.get("fields") or {}
+        sent = (fields.get("send_completed") or {}).get("value")
+        if sent != "sent":
+            continue
+        alias = (fields.get("to_alias") or {}).get("value")
+        if isinstance(alias, str):
+            out.add(alias)
+    return out
+
+
 def ingest(ws: VentureWorkspace, replies: list[dict], observed_at: str,
            known_at: str, correct: bool = False,
            dry_run: bool = False) -> dict:
@@ -217,11 +235,18 @@ def ingest(ws: VentureWorkspace, replies: list[dict], observed_at: str,
         alias = ((e.get("fields") or {}).get("to_alias") or {}).get("value")
         if alias:
             existing_by_alias[alias] = e
+    sent_aliases = _sent_aliases(ws)
     appended, skipped, rows = [], [], []
     seen_sources, seen_aliases = set(), set()
     for rec in replies:
         alias = rec["contact_alias"]
         prior = existing_by_alias.get(alias)
+        if alias not in sent_aliases and prior is None:
+            skipped.append({"source_id": rec["source_id"],
+                            "contact_alias": alias,
+                            "reason": "contact has no sent send_completed "
+                                      "evidence"})
+            continue
         if rec["source_id"] in existing_sources or rec["source_id"] in seen_sources:
             skipped.append({"source_id": rec["source_id"],
                             "reason": "duplicate source_id"})

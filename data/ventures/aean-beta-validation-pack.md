@@ -129,7 +129,10 @@ python scripts/ingest_validation_replies.py --venture aean-beta `
 
 The script emits `pack_rows` you can paste into the table below. Dry-run
 uses a temporary ledger copy, so its metric preview is projected and the
-real ledger is untouched. The write path adds registry-compatible evidence
+real ledger is untouched. A first-time coded reply is accepted only for
+an alias that already has a real `send_completed` receipt; dry-run sends
+do not qualify, which prevents a typo from inflating the reply numerator.
+The write path adds registry-compatible evidence
 fields for `reply_rate`,
 `problem_confirm_rate` and `pilot_optin_rate`. If you miscoded a row,
 add a correction with a fresh source id and pass `--correct`; the ledger

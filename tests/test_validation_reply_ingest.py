@@ -28,9 +28,13 @@ def _send(ws, alias, n):
     src = f"send-{alias}"
     ws.add_evidence(f"send to {alias}", src, TODAY, TODAY,
                     basis="observed",
-                    fields={"send_completed": {
-                        "value": "sent", "basis": "observed",
-                        "known_at": TODAY, "source_id": src}})
+                    fields={
+                        "send_completed": {
+                            "value": "sent", "basis": "observed",
+                            "known_at": TODAY, "source_id": src},
+                        "to_alias": {
+                            "value": alias, "basis": "observed",
+                            "known_at": TODAY, "source_id": src}})
 
 
 def test_parse_operator_codings_and_optional_table_fields(tmp_path):
@@ -109,8 +113,33 @@ def test_ingest_appends_registry_compatible_evidence(tmp_path):
         assert comp["k"] == (2 if metric == "reply_rate" else 1)
 
 
+def test_ingest_requires_a_real_send_for_the_coded_alias(tmp_path):
+    ws = _workspace(tmp_path)
+    _send(ws, "c01", 1)
+    ws.add_evidence("rehearsal send to c02", "send-c02", TODAY, TODAY,
+                    basis="observed",
+                    fields={
+                        "send_completed": {
+                            "value": "dry_run", "basis": "observed",
+                            "known_at": TODAY, "source_id": "send-c02"},
+                        "to_alias": {
+                            "value": "c02", "basis": "observed",
+                            "known_at": TODAY, "source_id": "send-c02"}})
+    row = {"source_id": "r1", "summary": "deidentified reply",
+           "contact_alias": "c02", "problem_confirmed": True,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "none", "amount": None, "currency": None,
+           "workaround": "", "cost_time": "", "notes": ""}
+    out = ingest(ws, [row], TODAY, TODAY)
+    assert out["appended"] == []
+    assert out["skipped"][0]["contact_alias"] == "c02"
+    assert "send_completed" in out["skipped"][0]["reason"]
+    assert len(ws.events) == 3
+
+
 def test_correction_supersedes_prior_coding_without_double_counting(tmp_path):
     ws = _workspace(tmp_path)
+    _send(ws, "c01", 1)
     base = {"source_id": "r1", "summary": "initial coding",
             "contact_alias": "c01", "problem_confirmed": True,
             "pilot_optin": False, "interview_completed": True,
@@ -123,7 +152,7 @@ def test_correction_supersedes_prior_coding_without_double_counting(tmp_path):
                       summary="corrected coding",
                       problem_confirmed=False)
     out = ingest(ws, [correction], TODAY, TODAY, correct=False)
-    assert len(ws.events) == 2 and out["skipped"]
+    assert len(ws.events) == 3 and out["skipped"]
 
     out = ingest(ws, [correction], TODAY, TODAY, correct=True)
     assert len(out["appended"]) == 1
