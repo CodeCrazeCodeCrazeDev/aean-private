@@ -778,6 +778,21 @@ def test_sensor_poll_diffs_files(tmp_path, op):
     assert len(s.pending()) == 2
 
 
+def test_sensor_resolve_scoped_to_venture(tmp_path, op):
+    """A Sensor must not triage another venture's signal rows."""
+    from ops import Sensor
+    other = op.create_venture("other-signals")
+    sa = Sensor(op, op.vid, str(tmp_path))
+    (tmp_path / "x.txt").write_text("v")
+    sa.poll()
+    foreign_id = sa.pending()[0]["id"]
+    sb = Sensor(op, other, str(tmp_path))
+    with pytest.raises(PermissionError):
+        sb.resolve_signal(foreign_id, "noise")
+    with pytest.raises(ValueError):
+        sa.resolve_signal(999999, "noise")
+
+
 def test_voi_status_defaults_and_override(op):
     from ops import ResearchEngine
     re = ResearchEngine(op, op.vid)

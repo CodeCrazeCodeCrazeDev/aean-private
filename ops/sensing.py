@@ -98,6 +98,13 @@ class Sensor:
         research contract) or -> noise."""
         if status not in ("triaged", "noise", "promoted"):
             raise ValueError("status must be triaged|noise|promoted")
+        owner = self.op.db.execute(
+            "SELECT venture_id FROM signals WHERE id=?",
+            (signal_id,)).fetchone()
+        if owner is None:
+            raise ValueError("unknown signal")
+        if owner["venture_id"] != self.vid:
+            raise PermissionError("signal belongs to another venture")
         self.op.db.execute(
             "UPDATE signals SET status=? WHERE id=?",
             (status, signal_id))
