@@ -161,6 +161,19 @@ def test_sigreg_prefers_gaussian_over_collapsed():
     assert good < 0.2 * bad
 
 
+def test_sigreg_is_nonnegative_on_gaussian_input():
+    """The Epps-Pulley statistic is a squared MODULUS distance -- the
+    complex square x^2-y^2 (the previous bug) dropped imaginary-part
+    error and scored NEGATIVE (-2e-4 measured) on the N(0,1) target
+    itself, pushing training away from isotropy."""
+    from aean.jepa import SIGReg
+    sr = SIGReg(32, n_dirs=64, seed=0)
+    g = torch.Generator().manual_seed(1)
+    for _ in range(8):
+        v = sr(torch.randn(256, 32, generator=g)).item()
+        assert v >= 0.0, f"SIGReg must be >= 0, got {v}"
+
+
 def test_pair_free_recovers_rotation_without_pairs():
     rng = np.random.default_rng(7)
     # skewed + anisotropic data: rotation is identifiable from
