@@ -632,3 +632,7 @@ Audit of the live reply path (`ops/inbound.py`) found `poll_dropdir` let `proces
 | Test | **added `[MEASURED]`** | `test_dropdir_quarantines_poison_file`: sorted-order bad-first poisoning — bad file quarantined+recorded, good file still becomes evidence; 9/9 file tests green |
 | Scope note | **then fixed same day `[MEASURED]`** | `poll_imap` had the same unguarded `process()` loop — and worse: the watermark saves only after the whole batch, so a mid-list crash re-fetches everything and **re-appends every earlier message's evidence on every retry**. Fixed with the same quarantine-and-continue pattern (watermark still advances); `test_imap_poison_quarantined_and_watermark_advances` pins it |
 
+
+## sync_inbound: channel-level error reporting (2026-11-28, branch `devin/megaplan-v2`)
+
+Follow-on from the poll-layer poison fixes (`b069676`, `201711d`): `sync_inbound.py` is the operator's weekly "poll everything authorized" runner, but the IMAP channel only caught `PermissionDenied` — a network/SSL failure crashed the whole run before netlify/csv ever polled, and the drop/csv channels had no error path at all. Now every channel reports `{"error": "<Type>: <msg>"}` the way netlify already did. `tests/test_sync_inbound.py` (2 tests) pins: all channels failing simultaneously → rc 0 + per-channel error JSON `[MEASURED]`.

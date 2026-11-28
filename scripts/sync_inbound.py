@@ -76,7 +76,10 @@ def main(argv=None) -> int:
 
     out = {"venture": args.venture, "drop": None, "imap": None,
            "netlify": None, "csv": None}
-    out["drop"] = poll_dropdir(ctx)
+    try:
+        out["drop"] = poll_dropdir(ctx)
+    except Exception as e:
+        out["drop"] = {"error": f"{type(e).__name__}: {e}"}
 
     from ops.providers.mailbox_imap import imap_config_from_env
     cfg = imap_config_from_env()
@@ -87,6 +90,8 @@ def main(argv=None) -> int:
             out["imap"] = poll_imap({**ctx, "imap": cfg})
         except PermissionDenied as e:
             out["imap"] = {"skipped": str(e)}
+        except Exception as e:
+            out["imap"] = {"error": f"{type(e).__name__}: {e}"}
 
     site_id = os.environ.get("NETLIFY_SITE_ID", "")
     if not site_id or not os.environ.get("NETLIFY_AUTH_TOKEN"):
@@ -106,7 +111,10 @@ def main(argv=None) -> int:
             out["netlify"] = {"error": f"{type(e).__name__}: {e}"}
 
     if args.csv:
-        out["csv"] = import_csv(args.csv, ctx)
+        try:
+            out["csv"] = import_csv(args.csv, ctx)
+        except Exception as e:
+            out["csv"] = {"error": f"{type(e).__name__}: {e}"}
     print(json.dumps(out, indent=1, default=str))
     return 0
 
