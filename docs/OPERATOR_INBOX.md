@@ -121,6 +121,18 @@ Everything below expands on those steps.
 
 ## Optional
 
+- [ ] **Ledger hygiene — 3 duplicate research-evidence events**
+  (~3 min, cosmetic): the Nov-11 public-research ingest wrote three
+  claims twice. Duplicates to mark: `34c30ba47b0bebe5` (dup of
+  `862b70e56f3216c0`), `e9354bfb3193d4b6` (dup of
+  `4440f189e686862f`), `51cdd79c7fafea64` (dup of
+  `707c750b4589eee1`) — same source + same claim text, re-run
+  appends. They feed no metric numerator — impact is readability
+  only. If you want them marked:
+  `PYTHONPATH=. python scripts/venture_cycle.py correct --venture
+  aean-beta --evidence <dup-id> --reason "duplicate of <kept-id>
+  (same source+claim, re-run append)"` per pair. I did not write the
+  corrections — ledger mutations stay your call.
 - [ ] **Colab eval cells** — CANCELLED: the whole `qwen_colab_*`
   runner family was removed with the Qwen program (operator
   decision 2026-11-26). The external-eval path is parked until
