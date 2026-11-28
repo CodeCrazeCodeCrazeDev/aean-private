@@ -348,13 +348,21 @@ def render(data: dict) -> str:
     corpus = data.get("corpus") or {}
     if corpus:
         g = corpus.get("gate", {})
+        comp = ""
+        if "forward_window_outcomes" in corpus:
+            comp = (f" — composition: "
+                    f"{corpus.get('forward_window_outcomes', 0)} "
+                    "forward-valid, "
+                    f"{corpus.get('same_day_verification_outcomes', 0)}"
+                    " same-day verification; only forward rows are "
+                    "temporally valid training signal")
         lines += ["", "## Decision corpus (S6 gate)", "",
                   f"- {corpus.get('decisions_with_outcomes', 0)} "
                   f"decisions with outcomes across "
                   f"{corpus.get('ventures', 0)} ventures "
                   f"(gate: {g.get('required_decisions_with_outcomes')} "
                   f"/ {g.get('required_ventures')}; "
-                  f"met: {g.get('met')})", ""]
+                  f"met: {g.get('met')})" + comp, ""]
     lines += ["", "## Operator load & spend", "",
               f"- operator decision time: {data['op_minutes']} min "
               "(decide() calls)",

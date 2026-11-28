@@ -142,3 +142,25 @@ def test_predicted_vs_realized_tolerates_missing_calibration():
                            "proposal_id": "p-1", "metric_value": 0.5}])
     md = render(_data(view))
     assert "realized 0.5" in md
+
+
+def test_corpus_section_discloses_forward_composition():
+    """The weekly report is where gate progress is read — showing the
+    raw count without the forward/same-day split inflates progress
+    toward learned-model qualification on the operator's decision
+    surface."""
+    view = LedgerView(path="t", chain={"ok": True, "checked": 1},
+                      events=[{"kind": "venture", "id": "g",
+                               "venture_id": "v", "business_type": "svc"}])
+    d = _data(view)
+    d["corpus"] = {
+        "decisions_with_outcomes": 3, "ventures": 3,
+        "forward_window_outcomes": 0,
+        "same_day_verification_outcomes": 3,
+        "gate": {"required_decisions_with_outcomes": 500,
+                 "required_ventures": 20, "met": False}}
+    md = render(d)
+    assert "forward" in md.lower()
+    assert "same-day" in md or "same_day" in md
+    # the honest zero must be visible, not hidden
+    assert "0" in md
