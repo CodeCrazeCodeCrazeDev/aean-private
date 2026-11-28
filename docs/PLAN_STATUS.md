@@ -1055,3 +1055,29 @@ state prediction; the sweep introduced no behavioral drift —
 degradation paths only fire on non-finite input, finite behavior is
 identical. `scripts/device_audit.py`: 91 pre-existing static hits in
 scripts/, zero in every aean/ file touched by the sweep.
+
+## Measured state check: entry gate + capability map (2026-11-28, `devin/megaplan-v2`)
+
+Two read-only measurements fixing the honest current position:
+
+- **Larger-model entry gate** [MEASURED]: `decision_rows(data/ventures)`
+  = **11 real dated decision rows across 4 ventures** vs the
+  decision-rule requirement of >=500 rows across >=20 ventures
+  (2.2% / 20%). The learned-core scale gate is nowhere near met;
+  "next version" work stays at deterministic-operator +
+  statistical-belief scale. Only operator-authorized real venture
+  cycles accumulate these rows.
+- **Capability map** [MEASURED]: `capability-map-v1` scan over real-
+  basis venture/kernel records — 6/20 capabilities measured, mean
+  level 1.35. Level-4 (outcome-measured): customer_understanding,
+  customer_support, learning_from_outcomes. Level-0/1 gaps:
+  negotiation, payment_reconciliation, retention,
+  leadership_and_team_building, partnerships_and_fundraising,
+  judgment_under_novel_uncertainty, ethical_and_operational_risk,
+  relationships_and_trust.
+- Gate-0 audit confirmed: every named defect (sandbox candidate
+  identity, WAIT-attribution, SEC ingestion x6, Tier-3 append-only/
+  horizon discipline) is already fixed and test-pinned in-tree.
+- Audited `ops/capability_map.py` (`d0e7233`): ro-handle closed in
+  finally, injected op.db in intake, draft-only declarations
+  accurate — clean.
