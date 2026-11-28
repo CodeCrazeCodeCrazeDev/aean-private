@@ -258,3 +258,27 @@ def test_stage_marketplace_health(tmp_path):
     out2 = stage_marketplace(str(mdir))
     assert out2["listed_with_stale_deps"]
     assert out2["claims_invalidating"] >= 1
+
+
+def test_run_closes_kernel_handles(tmp_path):
+    """Same lifecycle class as the operator commands: sleep_cycle run()
+    opened the kernel and never closed it -- an open SQLite handle makes
+    this unlink fail on Windows, including on the raised-error path."""
+    jsonl = _workspace(tmp_path)
+    kernel = tmp_path / "kernel.sqlite"
+    report = sleep_run(_args(
+        tmp_path, jsonl=jsonl,
+        marketplace=str(tmp_path / "absent-mkt"),
+        ventures_dir=str(tmp_path / "absent-ventures")))
+    assert report["protocol"] == "sleep-cycle-v1"
+    kernel.unlink()
+
+    kernel2 = tmp_path / "kernel2.sqlite"
+    try:
+        sleep_run(_args(tmp_path, db=str(kernel2), jsonl=jsonl,
+                        as_of="not-a-date",
+                        marketplace=str(tmp_path / "absent-mkt"),
+                        ventures_dir=str(tmp_path / "absent-ventures")))
+    except Exception:
+        pass
+    kernel2.unlink()

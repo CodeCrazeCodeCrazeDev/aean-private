@@ -811,3 +811,7 @@ Same crash-class sweep into the recommendation layer: (1) `pv.result["metric_val
 ## outcome-loop: --db path closes both kernel handles (2026-11-28, branch `devin/megaplan-v2`)
 
 Same lifecycle class on the post-outcome command: `outcome_loop --db` opened one kernel handle for reconcile and a second inside `linked_kernel_reports`, and closed neither — including on import/reconcile exceptions. Both paths now use `try/finally`; a real `--db` run still reconciles normally and leaves the DB unlinkable on Windows. `test_db_path_closes_kernel_handles` pins it; 11/11 file tests green `[MEASURED]`.
+
+## sleep-cycle: run() closes its kernel handle (2026-11-28, branch `devin/megaplan-v2`)
+
+Same lifecycle class on the offline consolidation phase: `sleep_cycle run()` opened `Operator(args.db)` and never closed it — success path and every stage error leaked a Windows file lock. The run body now sits in `try/finally` with `op.db.close()`. `test_run_closes_kernel_handles` unlinks the DB after a full cycle AND after a mid-run `ValueError` (bad `--as-of`); 13/13 file tests green `[MEASURED]`.

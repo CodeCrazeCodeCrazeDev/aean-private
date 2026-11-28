@@ -335,98 +335,101 @@ def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
 
 def run(args) -> dict:
     op = Operator(args.db)
-    ws, ws_report = None, None
-    if args.jsonl:
-        from aean.memory import VentureWorkspace
-        ws = VentureWorkspace(args.jsonl,
-                              venture_id=json.loads(open(
-                                  args.jsonl, encoding="utf-8")
-                                  .readline())["venture_id"])
-        ws_report = ws.report()
-    rec = stage_reconcile(op, args.jsonl, args.venture)
-    vid = _venture_id(op, args.venture, args.venture_id)
-    if vid is None and rec.get("import"):
-        vid = rec["import"]["venture_id"]
-    as_of = (datetime.fromisoformat(args.as_of).timestamp()
-             if args.as_of else None)
-    beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
-                     else date.today())
-    report = {
-        "protocol": PROTOCOL, "venture": args.venture,
-        "venture_id": vid,
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "stages": {
-            "reconcile": rec,
-            "attribute": stage_attribute(op, vid, ws_report),
-            "outcome": stage_outcome(ws),
-            "beliefs": stage_beliefs(ws, beliefs_today),
-            "marketplace": stage_marketplace(
-                getattr(args, "marketplace", "data/marketplace")),
-            "consolidate": stage_consolidate(op, vid,
-                                             args.max_clusters),
-            "rebuild": stage_rebuild(op, vid, as_of,
-                                     args.dataset_dir),
-            "candidate": stage_candidate(args.candidate, args.smoke),
-            "self_development": stage_self_development(
-                getattr(args, "ventures_dir", "data/ventures"),
-                args.db,
-                getattr(args, "marketplace", "data/marketplace")),
-            "prune": stage_prune(MemorySystem(op, vid)),
-        },
-        "external_actions": 0,
-    }
-    reasons = []
-    if rec.get("ok") is False:
-        reasons.append("reconcile check failed")
-    oc = report["stages"]["outcome"]
-    if oc.get("reopen_recommendations"):
-        reasons.append("reopen recommended: " + ", ".join(
-            r["proposal_id"] for r in oc["reopen_recommendations"]))
-    if oc.get("awaiting_outcome"):
-        reasons.append("approved proposals awaiting outcome: "
-                       + ", ".join(p["proposal_id"]
-                                   for p in oc["awaiting_outcome"]))
-    bel = report["stages"]["beliefs"]
-    if bel.get("shifted"):
-        reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
-    if bel.get("stale"):
-        reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
-    mkt = report["stages"]["marketplace"]
-    if mkt.get("claims_invalidating"):
-        reasons.append(f"marketplace: {mkt['claims_invalidating']} "
-                       "invalidating claims")
-    if mkt.get("listed_with_stale_deps"):
-        reasons.append("marketplace: listed packages with stale "
-                       "evidence deps: " + ", ".join(
-                           p["package"]
-                           for p in mkt["listed_with_stale_deps"]))
-    if mkt.get("errors"):
-        reasons.append("marketplace catalog errors")
-    cons = report["stages"]["consolidate"]
-    if not cons["fidelity_ok"]:
-        reasons.append("consolidation fidelity failure")
-    integ = report["stages"]["prune"]["integrity"]
-    if integ["contradicted_open"]:
-        reasons.append("open contradictions: "
-                       + str(integ["contradicted_open"]))
-    cand = report["stages"]["candidate"]
-    if cand.get("returncode", 0) != 0:
-        reasons.append("candidate run failed")
-    sd = report["stages"]["self_development"]
-    for item in sd.get("agenda", []):
-        if item.get("priority") == "p0":
-            reasons.append("self-development p0: " + item["id"])
-    if reasons:
-        report["recommendation"] = "operator_review"
-        report["reasons"] = reasons
-    elif args.candidate:
-        report["recommendation"] = ("operator_review: candidate arm "
-                                    "completed; see eval_track report")
-        report["reasons"] = []
-    else:
-        report["recommendation"] = "no_action"
-        report["reasons"] = []
-    return report
+    try:
+        ws, ws_report = None, None
+        if args.jsonl:
+            from aean.memory import VentureWorkspace
+            ws = VentureWorkspace(args.jsonl,
+                                  venture_id=json.loads(open(
+                                      args.jsonl, encoding="utf-8")
+                                      .readline())["venture_id"])
+            ws_report = ws.report()
+        rec = stage_reconcile(op, args.jsonl, args.venture)
+        vid = _venture_id(op, args.venture, args.venture_id)
+        if vid is None and rec.get("import"):
+            vid = rec["import"]["venture_id"]
+        as_of = (datetime.fromisoformat(args.as_of).timestamp()
+                 if args.as_of else None)
+        beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
+                         else date.today())
+        report = {
+            "protocol": PROTOCOL, "venture": args.venture,
+            "venture_id": vid,
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "stages": {
+                "reconcile": rec,
+                "attribute": stage_attribute(op, vid, ws_report),
+                "outcome": stage_outcome(ws),
+                "beliefs": stage_beliefs(ws, beliefs_today),
+                "marketplace": stage_marketplace(
+                    getattr(args, "marketplace", "data/marketplace")),
+                "consolidate": stage_consolidate(op, vid,
+                                                 args.max_clusters),
+                "rebuild": stage_rebuild(op, vid, as_of,
+                                         args.dataset_dir),
+                "candidate": stage_candidate(args.candidate, args.smoke),
+                "self_development": stage_self_development(
+                    getattr(args, "ventures_dir", "data/ventures"),
+                    args.db,
+                    getattr(args, "marketplace", "data/marketplace")),
+                "prune": stage_prune(MemorySystem(op, vid)),
+            },
+            "external_actions": 0,
+        }
+        reasons = []
+        if rec.get("ok") is False:
+            reasons.append("reconcile check failed")
+        oc = report["stages"]["outcome"]
+        if oc.get("reopen_recommendations"):
+            reasons.append("reopen recommended: " + ", ".join(
+                r["proposal_id"] for r in oc["reopen_recommendations"]))
+        if oc.get("awaiting_outcome"):
+            reasons.append("approved proposals awaiting outcome: "
+                           + ", ".join(p["proposal_id"]
+                                       for p in oc["awaiting_outcome"]))
+        bel = report["stages"]["beliefs"]
+        if bel.get("shifted"):
+            reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
+        if bel.get("stale"):
+            reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
+        mkt = report["stages"]["marketplace"]
+        if mkt.get("claims_invalidating"):
+            reasons.append(f"marketplace: {mkt['claims_invalidating']} "
+                           "invalidating claims")
+        if mkt.get("listed_with_stale_deps"):
+            reasons.append("marketplace: listed packages with stale "
+                           "evidence deps: " + ", ".join(
+                               p["package"]
+                               for p in mkt["listed_with_stale_deps"]))
+        if mkt.get("errors"):
+            reasons.append("marketplace catalog errors")
+        cons = report["stages"]["consolidate"]
+        if not cons["fidelity_ok"]:
+            reasons.append("consolidation fidelity failure")
+        integ = report["stages"]["prune"]["integrity"]
+        if integ["contradicted_open"]:
+            reasons.append("open contradictions: "
+                           + str(integ["contradicted_open"]))
+        cand = report["stages"]["candidate"]
+        if cand.get("returncode", 0) != 0:
+            reasons.append("candidate run failed")
+        sd = report["stages"]["self_development"]
+        for item in sd.get("agenda", []):
+            if item.get("priority") == "p0":
+                reasons.append("self-development p0: " + item["id"])
+        if reasons:
+            report["recommendation"] = "operator_review"
+            report["reasons"] = reasons
+        elif args.candidate:
+            report["recommendation"] = ("operator_review: candidate arm "
+                                        "completed; see eval_track report")
+            report["reasons"] = []
+        else:
+            report["recommendation"] = "no_action"
+            report["reasons"] = []
+        return report
+    finally:
+        op.db.close()
 
 
 def main(argv=None) -> int:
