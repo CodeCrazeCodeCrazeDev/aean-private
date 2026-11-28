@@ -2,6 +2,8 @@
 import datetime
 import json
 
+import pytest
+
 from aean.memory import VentureWorkspace
 from scripts import venture_metric_close as vmc
 
@@ -132,3 +134,31 @@ def test_no_registry_rejects_unsupported_metric(tmp_path, capsys):
         "--observed-at", TODAY, "--known-at", TODAY]) == 1
     out = json.loads(capsys.readouterr().out)
     assert "unsupported outreach metric" in out["error"]
+
+
+def test_orphan_reply_cannot_inflate_reply_rate(tmp_path, capsys):
+    """A reply keyed outreach-N with no outreach-N-send is not a
+    contacted alias -- it must not enter the numerator (and must be
+    disclosed in provenance), else k can exceed n / overstate."""
+    ws = _venture(tmp_path, "reply-time")
+    prop = _proposal(ws)
+    for i in (1, 2, 3):
+        ws.add_evidence("send", f"outreach-{i}-send", TODAY, TODAY,
+                        basis="observed")
+    ws.add_evidence("reply", "outreach-1", TODAY, TODAY,
+                    basis="reported_by_source")
+    ws.add_evidence("reply", "outreach-2", TODAY, TODAY,
+                    basis="reported_by_source")
+    ws.add_evidence("reply", "outreach-4", TODAY, TODAY,
+                    basis="reported_by_source")
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    assert vmc.main([
+        "--venture", "reply-time", "--metric", "reply_rate",
+        "--ventures-dir", str(tmp_path),
+        "--observed-at", TODAY, "--known-at", TODAY]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["k"] == 2 and out["n"] == 3
+    assert out["value"] == pytest.approx(2 / 3)
+    assert "no matching send" in out["provenance"]
+    assert "'4'" in out["provenance"]

@@ -147,11 +147,16 @@ def _close_outreach(args, ws: VentureWorkspace, recs: list[dict]) -> int:
             print(json.dumps({"error": "no outreach-N-send evidence "
                                        "records found"}, indent=1))
             return 1
-        k, n = len(replies), len(sends)
+        replied = sorted(set(replies) & set(sends), key=int)
+        orphans = sorted(set(replies) - set(sends), key=int)
+        k, n = len(replied), len(sends)
         provenance = (f"{k} replies / {n} sends from ledger "
                       f"outreach-* records: sends "
                       f"{sorted(sends, key=int)}, replies "
-                      f"{sorted(replies, key=int)}")
+                      f"{replied}")
+        if orphans:
+            provenance += (f"; excluded {len(orphans)} reply record(s) "
+                           f"with no matching send: {orphans}")
     else:
         if not replies:
             print(json.dumps({"error": "no outreach-N reply records "
