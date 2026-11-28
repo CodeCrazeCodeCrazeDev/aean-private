@@ -187,6 +187,8 @@ def main(argv=None) -> int:
                                    args.requested_by)
             out = {"kind": args.kind, "queued": [{"id": item_id}]}
         print(json.dumps(out, indent=1, default=str))
+        if args.kind == "email_send" and not out["queued"]:
+            return 2
         return 0
     finally:
         if raw_book is not None:

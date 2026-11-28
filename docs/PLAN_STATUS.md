@@ -690,3 +690,7 @@ Follow-on from the Gate-B send-path audit (`5c233f7`, `070c77c`): `send_guard.MI
 |---|---|---|
 | `scripts/approval_exec.py` | **fixed `[MEASURED]`** | Exec loop now checks `cap_status(private)` before each `email_send`: inside the wait window the item is reported `{"skipped": "send_spacing", "wait_seconds": N}` — stays `approved`, no receipt recorded (a non-attempt produces no receipt), re-runnable after the wait. Gate applies only when `smtp` is configured (live path): dry-run rehearsals never consume the clock and are never gated; non-send kinds unaffected |
 | `tests/test_approval_exec_spacing.py` | **new, 11/11 file+send_guard green `[MEASURED]`** | `test_exec_spacing_defers_live_send` pins skip→still-approved→zero receipts; `test_exec_spacing_does_not_gate_dry_run` pins the smtp-absent exemption + dry-run not consuming the daily cap |
+
+## queue-approval: empty email batches now fail visibly (2026-11-28, branch `devin/megaplan-v2`)
+
+Follow-on from the trace-id hardening (`1a4eabf`): `queue_approval --kind email_send --all` printed `queued: []` and exited `0` when the contact book had zero eligible recipients (fresh import not run yet, or every contact suppressed). An automation/cockpit shell checking only the exit code would report the batch as queued. The command still emits the same `queued`/`skipped` JSON report, but a zero-result `email_send` batch now exits `2`; non-send kinds are unchanged. `test_empty_email_batch_returns_nonzero` pins the suppressed-contact path; 10/10 file tests green `[MEASURED]`.

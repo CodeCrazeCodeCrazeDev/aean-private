@@ -215,6 +215,20 @@ def test_non_contact_approval_kind_does_not_require_contact_binding(
     op.db.close()
 
 
+def test_empty_email_batch_returns_nonzero(tmp_path, capsys):
+    kernel, private, contacts, _ = _files(tmp_path)
+    book = ContactBook(contacts)
+    book.suppress("owner@example.com", "opt_out")
+    book.close()
+
+    assert queue_approval_main([
+        "--venture", "contact-a", "--kind", "email_send",
+        "--db", kernel, "--private", str(private),
+        "--sender", "Peterson", "--all"]) == 2
+    out = json.loads(capsys.readouterr().out)
+    assert out["queued"] == []
+
+
 def test_exec_argument_error_closes_contact_and_kernel_handles(tmp_path):
     kernel, private, contacts, _ = _files(tmp_path)
     with pytest.raises(SystemExit, match="--item ID"):
