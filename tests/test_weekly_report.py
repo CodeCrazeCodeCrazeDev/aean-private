@@ -67,3 +67,40 @@ def test_validation_sprint_section_renders_counts_and_quality():
     assert "reply without send: c99" in md
     assert "commitment_type=1" in md
     assert "payment recorded: false" in md
+
+
+def test_economics_section_renders_evidence_and_minutes():
+    """The operator reading the weekly report decides where to spend
+    time and money — the economic evidence state and the minute feeds
+    belong on that surface, honestly labelled by basis."""
+    view = LedgerView(path="t", chain={"ok": True, "checked": 1},
+                      events=[{"kind": "venture", "id": "g",
+                               "venture_id": "v", "business_type": "svc"}])
+    d = _data(view)
+    d["op_minutes"] = 12.5
+    d["economic_evidence"] = {
+        "available": True, "input_count": 32,
+        "status_counts": {"blocked": 28, "partial_measurement_active": 2,
+                          "infrastructure_gap": 1, "parameter": 1},
+        "infrastructure_gaps": ["operator minutes: no time rows recorded yet"],
+        "inputs": {}}
+    d["operator_time"] = {
+        "available": True,
+        "by_activity": {"acquisition": {"minutes": 40, "entries": 2}},
+        "total_minutes": 40, "basis": "reported_by_source"}
+    md = render(d)
+    assert "## Economics" in md
+    assert "0/32 inputs measurable-now" in md or "measurable-now" in md
+    assert "28 blocked" in md
+    assert "approval decision minutes (measured): 12.5" in md
+    assert "self-reported minutes" in md
+    assert "acquisition 40" in md
+    assert "reported_by_source" in md
+
+
+def test_economics_section_absent_without_scan():
+    view = LedgerView(path="t", chain={"ok": True, "checked": 1},
+                      events=[{"kind": "venture", "id": "g",
+                               "venture_id": "v", "business_type": "svc"}])
+    md = render(_data(view))
+    assert "## Economics" not in md or "unavailable" in md

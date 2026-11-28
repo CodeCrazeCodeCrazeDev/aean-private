@@ -44,6 +44,17 @@ it authorizes nothing.</p>
 {% if vs.counts.uncoded_replies %}&nbsp;·&nbsp; <span class="badge bad">{{ vs.counts.uncoded_replies }} uncoded reply(s)</span>{% endif %}</p>
 {% endif %}
 
+{% set ee = doc.economic_evidence %}
+{% if ee and ee.available %}
+<h2>Economics</h2>
+<p>{{ ee.status_counts.get('measurable_now', 0) }}/{{ ee.input_count }} inputs measurable-now
+&nbsp;·&nbsp; {{ ee.status_counts.get('blocked', 0) }} blocked
+&nbsp;·&nbsp; {{ ee.status_counts.get('partial_measurement_active', 0) }} partial measurement
+{% if ee.status_counts.get('infrastructure_gap') %}&nbsp;·&nbsp; <span class="badge bad">{{ ee.status_counts.get('infrastructure_gap') }} infrastructure gap(s)</span>{% endif %}</p>
+<p class="small">upgrades operator-gated — the scan is read-only and never rewrites inputs or receipts
+{% for gap in ee.infrastructure_gaps %}<br>gap: {{ gap }}{% endfor %}</p>
+{% endif %}
+
 <h2>Gate A</h2>
 {% if doc.gate_a.control_count %}
 <p>{{ doc.gate_a.satisfied }}/{{ doc.gate_a.control_count }} satisfied

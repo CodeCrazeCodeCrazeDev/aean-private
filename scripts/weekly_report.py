@@ -78,6 +78,8 @@ def build(args) -> dict:
             if vid is not None:
                 from ops.selection_closeout import followups_due
                 ctx["selection_followups"] = followups_due(op, vid)
+            from ops.operator_time import totals as _time_totals
+            ctx["operator_time"] = _time_totals(op, vid)
             op.db.close()
             op = None
         from ops import venture_lifecycle as vl
@@ -98,6 +100,20 @@ def build(args) -> dict:
                              if getattr(args, "marketplace", None)
                              and os.path.isdir(args.marketplace)
                              else None))
+        try:
+            from ops.economic_evidence import scan as _econ_scan
+            model_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                "data", "economics",
+                "software_selection_economic_model_v1.json")
+            if os.path.exists(model_path):
+                ctx["economic_evidence"] = _econ_scan(
+                    model_path,
+                    kernel_db=(args.db if args.db and os.path.exists(args.db)
+                               else None),
+                    ventures_dir=args.ventures_dir)
+        except Exception:  # measurement must never crash the report
+            pass
         recs = tick(ctx)
         from scripts.sleep_cycle import stage_marketplace
         mkt = stage_marketplace(getattr(args, "marketplace",
@@ -111,6 +127,8 @@ def build(args) -> dict:
                 "contacts": ctx.get("contacts", {}),
                 "marketplace": mkt, "lifecycle": lifecycle,
                 "self_development": ctx.get("self_development"),
+                "economic_evidence": ctx.get("economic_evidence"),
+                "operator_time": ctx.get("operator_time"),
                 "corpus": corpus,
                 "args": args}
     finally:
@@ -179,6 +197,37 @@ def render(data: dict) -> str:
                 f"{k}={v}" for k, v in sorted(unclear.items()) if v))
         if quality:
             lines.append("- input quality: " + "; ".join(quality))
+    ee = data.get("economic_evidence") or {}
+    ot = data.get("operator_time") or {}
+    if ee.get("available") or ot.get("available"):
+        lines += ["", "## Economics", ""]
+    if ee.get("available"):
+        ec = ee.get("status_counts") or {}
+        lines.append(
+            f"- economic inputs measurable-now: "
+            f"{ec.get('measurable_now', 0)}/{ee.get('input_count')} "
+            f"({ec.get('blocked', 0)} blocked, "
+            f"{ec.get('partial_measurement_active', 0)} partial, "
+            f"{ec.get('infrastructure_gap', 0)} infrastructure gap) — "
+            "upgrades operator-gated, scan is read-only")
+        if ee.get("infrastructure_gaps"):
+            lines.append("- measurement gaps: " + "; ".join(
+                g[:90] for g in ee["infrastructure_gaps"]))
+    if data.get("op_minutes"):
+        lines.append(
+            f"- approval decision minutes (measured): "
+            f"{data['op_minutes']}")
+    if ot.get("available"):
+        if ot.get("by_activity"):
+            bits = ", ".join(
+                f"{k} {int(round(v['minutes']))}"
+                for k, v in sorted(ot["by_activity"].items()))
+            lines.append(
+                f"- self-reported minutes ({ot.get('basis')}): {bits}")
+        else:
+            lines.append(
+                "- self-reported minutes: none recorded yet — "
+                "scripts/record_operator_time.py is the feed")
     lines += ["", "## Predicted vs realized", ""]
     any_result = False
     for p in view.proposals():
