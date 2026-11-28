@@ -1033,3 +1033,7 @@ Two residuals of the same class: (a) `aecs.choose` sorted on raw score — a NaN
 ## worldsystem: end-to-end integration pin for the nonfinite contract (2026-11-28, branch `devin/megaplan-v2`)
 
 The individual surfaces were each tested; the composed observe->decide->act loop was not. New test drives a NaN-uncertainty model through `WorldSystem.step` with `commit_execute=True` and maximally permissive gates: certificate refuses, env state untouched (month and cash unchanged), no realized report fabricated. The whole contract verified at the loop level, not just per-module.
+
+## generate: non-finite logits stop generation, not fabricate token 0 (2026-11-28, branch `devin/megaplan-v2`)
+
+Draft-layer consistency for the same class: greedy `argmax` over NaN logits silently picked token 0 for every remaining step — fabricated output into the draft stream. `_sample` consumers now stop at the bound (the file's own convention for `max_seq_len`: stop, don't raise); truncated output flows to the existing draft verify/fallback machinery rather than index-0 spam. Class is now closed at every consumer of model outputs in aean/: decision surface, commit gate, simulation, proposers, calibration, beliefs, scoring, generation. 12 nonfinite tests + worldsystem integration pin `[MEASURED]`.

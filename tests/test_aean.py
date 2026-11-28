@@ -2095,3 +2095,26 @@ def test_worldsystem_defers_without_touching_env_on_nan_model():
     assert rep["certificate"].commit is False
     assert env.state.month == month0 and env.state.cash == cash0
     assert rep["realized_error_report"] is None
+
+
+def test_generate_stops_on_nonfinite_logits():
+    """Greedy argmax over NaN logits silently picks token 0 forever —
+    fabrication into the draft stream. Generation stops at the bound
+    instead (the file's own convention: stop, don't raise)."""
+    from aean.generate import generate
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNLogits:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["logits"] = out["logits"].clone()
+            out["logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    ids = torch.randint(0, 256, (1, 8))
+    out = generate(NaNLogits(), ids, max_new_tokens=16, temperature=0)
+    assert out.shape[1] == 8   # nothing fabricated past the prompt
