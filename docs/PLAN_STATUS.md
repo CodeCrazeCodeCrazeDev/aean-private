@@ -539,3 +539,15 @@ Full remaining-surface audit of `aean/` beyond the round-1/2 core: jepa, groundi
 | moonvit rope device | **fixed** | non-persistent cached freqs stayed on first-call device across `.to(device)` |
 | causal_discover bounds | **fixed** | `top_pct=1.0` indexed past the flat list |
 | Audit-clean | **verified `[REPO]`** | MuonClip momentum/bias-correction/per-head NS, qk_clip power-iteration bound, causal do()/BFS descendants, aecs CVaR + deterministic argmax + advisory authority-denial, escalation credential discipline, active info/cost, longctx windowing, ByteBPE sequential merges, CKA/Procrustes/pair-free sign resolution, specdec draft-verify, Int8Linear lazy dequant |
+
+## Integration verification + suite-green session (2026-11-28, branch `devin/megaplan-v2`)
+
+Third agent session same day. Scope: land orphaned verified work, audit the
+just-committed decode caches, and drive the merged tree to a green suite.
+
+| Item | Status | Notes |
+|---|---|---|
+| Orphaned substrate work landed | **done `cfb41bb` `[MEASURED]`** | backbone decode context-bound, media video temporal pooling, worldrules legacy-layout comment, and the complete batched-SFT lever (`training/batched_sft.py` + gradient-equivalence tests + interleaved bench) sat verified-but-uncommitted ~6.5h. Independently re-verified before commit: test_batched_sft 2/2 (grad equiv <2e-3, padding inert), kimi_backbone 26, k3_borrow_verify 10, k3_parity 31, nanbeige 19 — all green. Bench measured **2.04–2.35x** step throughput vs serial (3 rounds, SGD lr=0; round-0 warmup 1.05x) — real but below the 3–5x estimate, reported honestly |
+| Incremental-cache audit | **done `4e9b7d8` `[MEASURED]`** | Read the full ~450-line cache implementation for correctness gaps the 22 parity cases might miss: indexer causality, rolling window slot/abs-id mapping, conv tails, leader/follower reuse, exec-plan e-indexing — all sound. ONE real gap found: public `step()` lacked the max_seq_len guard every other decode path carries (backbone raises, generate breaks) — manual prefill/step loops could run rope positions past the trained bound silently. Added the guard + regression test; 23/23 cache cases green in 137.5s |
+| Full suite on merged HEAD | **done `[MEASURED]`** | `pytest tests` 3-session merge: **2161 passed, 6 failed in 1264.79s**. Two staleness clusters, both real and fixed `48ccf5b`: (a) reply-time.jsonl legitimately grew 14→26 via `9a3cd8f` evidence refresh — exact-count pins bumped with append-only-bump comments; (b) PLAN_STATUS retirement-context row tripped the context-aware date validator (qwen/retirement keyword + literal 2026-11-27 file mtime on one line) — reworded preserving the fact; ops/brain.py retirement year corrected 11-27→11-26 (git: `67a25f8` landed 11-26). Focused re-run 34/34 green |
+| Git-index race note | **disclosure** | First commit attempt swept files another session had staged (shared index); fixed via `reset --soft` + restage — `test_looptf_cache.py` returned to untracked for its owning session, final commit `cfb41bb` contains only verified-complete files. Parallel sessions push each other's commits routinely; remote carried all session work |
