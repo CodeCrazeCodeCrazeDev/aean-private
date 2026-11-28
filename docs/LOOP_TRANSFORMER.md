@@ -163,10 +163,16 @@ so the flag is not logits-identical at initialization (a test pins that
 it is active). This gives the indexer a main-loss
 gradient path while top-k selection stays discrete. Zero new parameters;
 followers and pass 2 reuse the leader's gate with its selection; the
-decode cache carries it. Whether the path helps on top of distillation
-(`gate_aux`) or can substitute for it (`gate_only`, descriptive
-substitution read only) is the predeclared `indexer-gate-v1` experiment —
-`eval/indexer_gate.py`, frozen verdict rule before launch. `[REPO]`
+decode cache carries it.
+
+The predeclared `indexer-gate-v1` experiment measured both questions at
+tiny scale (`eval/indexer_gate.py`, `data/indexer_gate.json`, frozen
+verdict rule before launch): **gate_aux is GATE-HARMED** — stacking the
+gradient path on top of distillation loses to distillation alone on
+every seed (mean −0.046 nats), so the two signals compete rather than
+add; **gate_only is NEUTRAL** (2/3 seeds better, one bad regression,
+substitution read fails) — the gradient path is a viable alternative
+signal, not an additive upgrade at this scale. `[MEASURED]`
 
 ## Use it
 
