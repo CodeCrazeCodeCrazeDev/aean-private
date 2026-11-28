@@ -1190,3 +1190,13 @@ budget comparison pass; `record_result` admitted bool metric_value.
 predicted_value yields no error rather than a NaN report field.
 25/25 belief tests + 61 workspace/readiness/lifecycle tests green
 [MEASURED].
+
+2026-11-28 inbox-coverage measurement (`e0886ea`): `validation_sprint`
+report now carries `inbox_coverage` — an inbound evidence row (bounce
+or reply) is proof the mailbox was inspected up to that day, so
+reply-silence up to the last inbound day is measured signal and
+anything after it an unmeasured window. Live: inspection proven
+through 2026-11-28 (0d ago) — the sprint's 0 replies is real signal,
+not an ingestion gap. Surfaced on `program_status`; operator inbox
+updated with the interpretation change. 19/19 validation-sprint +
+40/40 focused tests green [MEASURED].

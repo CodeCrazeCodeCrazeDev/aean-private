@@ -5,6 +5,17 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**Inbox coverage measured (2026-11-28)** `[MEASURED]`: the
+reply-silence is real signal, not an ingestion artifact. Inbound
+polling ran all day and the last proven mailbox inspection is today
+(`days_since_inbound_evidence: 0`) — any reply in the polled mailbox
+would have been ingested and hash-chained. Remaining honest caveats:
+non-bouncing `press@` sends may land in never-read mailboxes
+(effective reach lower than measured), and coverage proves the
+polled mailbox only. `program_status` now carries the coverage line;
+if it ever shows a positive day count, treat silence after that date
+as unmeasured until polling resumes.
+
 **THE LOOP IS LIVE — update 2026-11-28**: you approved and the
 executor sent the first real outreach email to `contact-001` (Jesse
 Meria, `public_invite` basis), then drove a batch of six more sends
