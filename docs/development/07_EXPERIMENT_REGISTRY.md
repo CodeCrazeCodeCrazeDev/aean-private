@@ -68,3 +68,5 @@ Five pre-existing failures cleared and no new failure ID remained. Three ranker 
 Both follow-up runs retain the same failure and setup-error IDs as `20dd1c5`. The five added tests cover venture and agent scope, audit rollback, SQLite reopen, legacy state isolation and tenant policy. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The limited-stage receipt binding at `a0ce93c` passed 305 focused tests. Its full offline run recorded 2,330 passed, 43 failed, 8 skipped and 4 setup errors in 89.60 seconds. Both new cases passed. The failure and setup-error IDs matched the previous remediation run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
+
+The observe-stage report binding at `d94d586` passed 325 focused tests. The full offline run recorded 2,331 passed, 43 failed, 8 skipped and 4 setup errors in 91.07 seconds. The failure and setup-error IDs match the previous published run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
