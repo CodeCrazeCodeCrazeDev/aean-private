@@ -152,3 +152,35 @@ def test_challenge_uses_the_selected_candidate_and_its_constraints():
         assert core.tick({"candidates": [candidate]})["verdict"] == "blocked"
     finally:
         operator.db.close()
+
+
+def test_executive_objectives_and_beliefs_are_bound_to_venture():
+    import pytest
+    from ops.executive import SCHEMA
+
+    operator = Operator(":memory:")
+    try:
+        first_id = operator.create_venture("first")
+        second_id = operator.create_venture("second")
+        operator.db.executescript(SCHEMA)
+        operator.db.execute("INSERT INTO objectives(text) VALUES('legacy objective')")
+        operator.db.execute(
+            "INSERT INTO belief_ledger(claim,last_verified) VALUES('legacy belief',0)")
+        operator.db.commit()
+
+        first = ExecutiveCore(operator, first_id)
+        second = ExecutiveCore(operator, second_id)
+        oid = first.compile_goal("first objective", metrics=["demand"])
+        first.record_belief("first belief", 0.5)
+        second.compile_goal("second objective", metrics=["demand"])
+        second.record_belief("second belief", 0.5)
+        assert first.goal(oid)["venture_id"] == first_id
+        with pytest.raises(KeyError):
+            second.goal(oid)
+        assert [row["id"] for row in first.tick({})["stages"][0]["active"]] == [oid]
+        assert [row["claim"] for row in first.stale_beliefs(older_than=0)] == ["first belief"]
+        legacy = ExecutiveCore(operator)
+        assert [row["text"] for row in legacy.tick({})["stages"][0]["active"]] == ["legacy objective"]
+        assert [row["claim"] for row in legacy.stale_beliefs(older_than=0)] == ["legacy belief"]
+    finally:
+        operator.db.close()

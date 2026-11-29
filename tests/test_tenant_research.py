@@ -227,3 +227,25 @@ def test_revocation_is_immediate_and_read_audits_contain_no_claim_data():
         assert set(payload) == {"action_class", "org_id", "role"}
         assert "do not copy" not in row["data"]
     assert op.verify_event_chain()["ok"] is True
+
+
+def test_executive_record_access_uses_kernel_research_policy():
+    from ops.executive import ExecutiveCore
+
+    op, _, venture, _ = protected_world()
+    try:
+        owner = ExecutiveCore(op, venture, principal_id="alice")
+        reader = ExecutiveCore(op, venture, principal_id="reader-a")
+        foreign = ExecutiveCore(op, venture, principal_id="bob")
+        objective = owner.compile_goal("synthetic objective", metrics=["demand"])
+        owner.record_belief("synthetic belief", 0.7)
+        assert reader.goal(objective)["venture_id"] == venture
+        assert len(reader.stale_beliefs(older_than=0)) == 1
+        with pytest.raises(PermissionDenied):
+            reader.record_belief("insufficient write authority", 0.7)
+        with pytest.raises(PermissionDenied):
+            foreign.goal(objective)
+        with pytest.raises(PermissionDenied):
+            foreign.tick({})
+    finally:
+        op.db.close()

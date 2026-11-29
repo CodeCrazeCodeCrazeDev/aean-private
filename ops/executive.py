@@ -80,11 +80,26 @@ ATTRIBUTION_CLASSES = ["plan_quality", "luck", "env_change",
 
 
 class ExecutiveCore:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None, *, principal_id=None):
         self.op = op
         self.venture_id = venture_id
+        self.principal_id = principal_id
         op.db.executescript(SCHEMA)
-        op.db.commit()
+        with op.db:
+            op.db.execute("BEGIN IMMEDIATE")
+            for table in ("objectives", "belief_ledger"):
+                if "venture_id" not in {row["name"] for row in
+                                        op.db.execute(f"PRAGMA table_info({table})")}:
+                    op.db.execute(f"ALTER TABLE {table} ADD COLUMN venture_id INTEGER")
+
+    def _authorize_records(self, *, write: bool = False) -> None:
+        if self.venture_id is None:
+            return
+        if write:
+            self.op.require_tenant_access(
+                self.venture_id, self.principal_id, "research:write", 1)
+        else:
+            self.op.require_tenant_read(self.venture_id, self.principal_id, "research")
 
     # ---------------- goal compiler ----------------
     def compile_goal(self, text: str, outcome: str = "",
@@ -99,11 +114,12 @@ class ExecutiveCore:
         if not metrics:
             raise ValueError("objective requires >=1 measurable "
                              "metric — drift prevention")
+        self._authorize_records(write=True)
         cur = self.op.db.execute(
-            "INSERT INTO objectives(text,outcome,metrics,constraints,"
+            "INSERT INTO objectives(venture_id,text,outcome,metrics,constraints,"
             "non_goals,eval_criteria,budget,authority_level,status,"
-            "created_at) VALUES(?,?,?,?,?,?,?,?,'active',?)",
-            (text, outcome, json.dumps(metrics),
+            "created_at) VALUES(?,?,?,?,?,?,?,?,?,'active',?)",
+            (self.venture_id, text, outcome, json.dumps(metrics),
              json.dumps(constraints or []),
              json.dumps(non_goals or []),
              json.dumps(eval_criteria or []), budget,
@@ -112,8 +128,10 @@ class ExecutiveCore:
         return cur.lastrowid
 
     def goal(self, oid: int) -> dict:
+        self._authorize_records()
         r = self.op.db.execute(
-            "SELECT * FROM objectives WHERE id=?", (oid,)).fetchone()
+            "SELECT * FROM objectives WHERE id=? AND venture_id IS ?",
+            (oid, self.venture_id)).fetchone()
         if not r:
             raise KeyError(oid)
         d = dict(r)
@@ -303,20 +321,23 @@ class ExecutiveCore:
                       contradictions: list | None = None,
                       assumptions: list | None = None,
                       origin: str = "") -> int:
+        self._authorize_records(write=True)
         cur = self.op.db.execute(
-            "INSERT INTO belief_ledger(claim,confidence,evidence,"
+            "INSERT INTO belief_ledger(venture_id,claim,confidence,evidence,"
             "contradictions,assumptions,origin,last_verified,status)"
-            " VALUES(?,?,?,?,?,?,?,'open')",
-            (claim, confidence, json.dumps(evidence or []),
+            " VALUES(?,?,?,?,?,?,?,?,'open')",
+            (self.venture_id, claim, confidence, json.dumps(evidence or []),
              json.dumps(contradictions or []),
              json.dumps(assumptions or []), origin, time.time()))
         self.op.db.commit()
         return cur.lastrowid
 
     def stale_beliefs(self, older_than: float = 86400.0) -> list[dict]:
+        self._authorize_records()
         rows = self.op.db.execute(
             "SELECT * FROM belief_ledger WHERE status='open' AND "
-            "last_verified<?", (time.time() - older_than,)).fetchall()
+            "venture_id IS ? AND last_verified<?",
+            (self.venture_id, time.time() - older_than)).fetchall()
         return [dict(r) for r in rows]
 
     # ---------------- outcome attribution ----------------
@@ -364,13 +385,15 @@ class ExecutiveCore:
         execute -> attribute. The executive doesn't perform each —
         it routes to the owning subsystem and keeps the contract."""
         from .agent_loop import AgentLoop
-        al = AgentLoop(self.op, venture_id=self.venture_id or 0)
+        self._authorize_records()
+        al = AgentLoop(self.op, venture_id=self.venture_id or 0,
+                       principal_id=self.principal_id)
         out = {"stages": []}
 
         # 1. goal state
         goals = self.op.db.execute(
-            "SELECT id,text,status FROM objectives WHERE status="
-            "'active'").fetchall()
+            "SELECT id,text,status FROM objectives WHERE status='active' "
+            "AND venture_id IS ?", (self.venture_id,)).fetchall()
         out["stages"].append({"stage": "goals",
                               "active": [dict(g) for g in goals]})
 
