@@ -30,6 +30,87 @@ import torch
 from .worldsim import UnmeasurableFutures, simulate_futures
 
 
+def _positive_int(value, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
+def _nonnegative_int(value, name: str, *, allow_none: bool = False):
+    if value is None and allow_none:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def _finite_number(value, name: str) -> float:
+    if (isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise ValueError(f"{name} must be finite")
+    return float(value)
+
+
+def _validate_candidates(candidates):
+    if not isinstance(candidates, (list, tuple)) or not candidates:
+        raise ValueError("candidates must be a nonempty list")
+    normalized = []
+    for i, candidate in enumerate(candidates):
+        if (not isinstance(candidate, (list, tuple))
+                or len(candidate) != 2):
+            raise ValueError(f"candidate {i} must be an (action, params) pair")
+        action, params = candidate
+        if (isinstance(action, bool) or not isinstance(action, int)
+                or not 0 <= action < 16):
+            raise ValueError(
+                f"candidate {i} action must be an integer in [0,16)")
+        if not isinstance(params, (list, tuple)) or len(params) > 4:
+            raise ValueError(
+                f"candidate {i} params must be a list of at most four values")
+        clean = []
+        for value in params:
+            if (isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or not 0 <= value <= 1):
+                raise ValueError(
+                    f"candidate {i} params must be finite values in [0,1]")
+            clean.append(float(value))
+        normalized.append((action, clean))
+    return normalized
+
+
+def _validate_obs(obs: torch.Tensor) -> None:
+    if (not isinstance(obs, torch.Tensor) or obs.ndim != 2
+            or obs.shape[0] < 1 or obs.shape[1] < 1):
+        raise ValueError("obs must be a nonempty 2-D tensor")
+    if obs.is_floating_point():
+        if not torch.isfinite(obs).all():
+            raise ValueError("obs contains non-finite values")
+    elif obs.dtype == torch.bool or (obs < 0).any():
+        raise ValueError("obs token ids must be nonnegative integers")
+
+
+def _checked_sim_result(res: dict) -> dict:
+    if not isinstance(res, dict):
+        raise UnmeasurableFutures("future simulator returned a non-dict result")
+    out = {}
+    for key in ("mean_value", "std_value", "p_death", "spread"):
+        value = res.get(key)
+        if (isinstance(value, bool)
+                or not isinstance(value, (int, float))):
+            raise UnmeasurableFutures(
+                f"future simulator returned malformed {key}")
+        out[key] = value if math.isfinite(value) else float("nan")
+    futures = res.get("futures")
+    if not isinstance(futures, list):
+        raise UnmeasurableFutures(
+            "future simulator returned malformed futures")
+    out["futures"] = futures
+    return out
+
+
 @dataclass
 class DecisionCertificate:
     """What the sandbox emits -- the auditable record of a simulated
@@ -70,9 +151,21 @@ def stakes_estimate(obs: torch.Tensor) -> float:
     budget. Irreversibility proxied by runway: short runway + any spend
     is a decision where being wrong kills you."""
     from .planner import decode_state
-    d = decode_state(obs)
-    runway_mo = d[0] / max(d[7], 1e-3)
-    runway_risk = 1.0 - min(1.0, runway_mo / 12.0)
+    try:
+        d = decode_state(obs)
+        cash, burn = d[0], d[7]
+        if (isinstance(cash, bool) or isinstance(burn, bool)
+                or not isinstance(cash, (int, float))
+                or not isinstance(burn, (int, float))
+                or not math.isfinite(cash) or not math.isfinite(burn)):
+            raise ValueError("non-finite stake inputs")
+        runway_mo = cash / max(burn, 1e-3)
+        runway_risk = 1.0 - min(1.0, runway_mo / 12.0)
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+        raise ValueError("stakes estimate is unmeasurable") from exc
+    if (not math.isfinite(runway_risk)
+            or not 0.0 <= runway_risk <= 1.0):
+        raise ValueError("stakes estimate is unmeasurable")
     return runway_risk
 
 
@@ -83,6 +176,10 @@ def adaptive_budget(obs: torch.Tensor,
     CHOICE: stakes buy MORE FUTURES, not deeper futures -- measured
     fidelity decorrelates after ~1 imagined step, so deeper imagination
     is noise; more parallel futures is signal."""
+    base_futures = _positive_int(base_futures, "base_futures")
+    max_futures = _positive_int(max_futures, "max_futures")
+    if max_futures < base_futures:
+        raise ValueError("max_futures must be >= base_futures")
     s = stakes_estimate(obs)
     return int(round(base_futures + (max_futures - base_futures) * s))
 
@@ -127,8 +224,31 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
     regime-fragile (scripts/temporal_gate_probe.py), so it nudges the
     existing uncertainty gate instead of deciding alone.
     """
-    if not candidates or n_futures < 1 or steps < 1:
-        raise ValueError("candidates, n_futures and steps must be nonempty")
+    if not callable(model):
+        raise ValueError("model must be callable")
+    _validate_obs(obs)
+    candidates = _validate_candidates(candidates)
+    n_futures = _positive_int(n_futures, "n_futures")
+    steps = _positive_int(steps, "steps")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    temperature = _finite_number(temperature, "temperature")
+    if temperature < 0:
+        raise ValueError("temperature must be nonnegative")
+    _finite_number(margin_floor, "margin_floor")
+    _finite_number(uncertainty_ceiling, "uncertainty_ceiling")
+    _finite_number(p_death_ceiling, "p_death_ceiling")
+    if epistemic_ceiling is not None:
+        _finite_number(epistemic_ceiling, "epistemic_ceiling")
+    if not isinstance(auto_budget, bool):
+        raise ValueError("auto_budget must be boolean")
+    if ood_score is not None:
+        ood_score = _finite_number(ood_score, "ood_score")
+        if not -1.0 <= ood_score <= 1.0:
+            raise ValueError("ood_score must be in [-1,1]")
+    ood_weight = _finite_number(ood_weight, "ood_weight")
+    if ood_weight < 0:
+        raise ValueError("ood_weight must be nonnegative")
+    seed = _nonnegative_int(seed, "seed")
     if auto_budget:
         n_futures = adaptive_budget(obs, base_futures=n_futures)
     stats = {}
@@ -136,10 +256,11 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
         unc_head = model(obs)["uncertainty"].item()
     for i, (a, p) in enumerate(candidates):
         try:
-            res = simulate_futures(model, obs, a, p,
-                                   n_futures=n_futures, steps=steps,
-                                   depth=depth,
-                                   temperature=temperature, seed=seed)
+            res = _checked_sim_result(
+                simulate_futures(model, obs, a, p,
+                                 n_futures=n_futures, steps=steps,
+                                 depth=depth,
+                                 temperature=temperature, seed=seed))
         except UnmeasurableFutures:
             # No plausible futures exist for this action — record NaN
             # stats so the fail-closed gates refuse with an auditable
@@ -181,6 +302,20 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
 
     commit = True
     reasons = []
+    if (not math.isfinite(epistemic) or epistemic < 0
+            or not math.isfinite(aleatoric) or aleatoric < 0):
+        commit = False
+        reasons.append("ensemble uncertainty unmeasurable")
+    if chan is not None and (not math.isfinite(chan)
+                             or not -1.0 <= chan <= 1.0):
+        commit = False
+        reasons.append("channel consistency unmeasurable")
+    try:
+        stakes = stakes_estimate(obs)
+    except ValueError:
+        stakes = float("nan")
+        commit = False
+        reasons.append("stakes estimate unmeasurable")
     # Non-finite gate quantities are unmeasurable, not passed: every
     # gate below is a > comparison, so NaN would fail OPEN (NaN > x is
     # False). A broken model state must refuse, never clear gates.
@@ -229,7 +364,7 @@ def sandbox_decide(model, obs: torch.Tensor, candidates: list,
         p_death=stats[best]["p_death"], margin=margin,
         uncertainty=uncertainty, n_futures=n_futures, depth=depth,
         epistemic=epistemic, aleatoric=aleatoric,
-        stakes=stakes_estimate(obs), candidate_index=best,
+        stakes=stakes, candidate_index=best,
         channel_consistency=chan, ood_score=ood_score,
         per_action={i: {k: v for k, v in st.items() if k != "futures"}
                     for i, st in stats.items()})
@@ -254,6 +389,14 @@ def calibrate_thresholds(model, env, candidates, n_states: int = 8,
     import copy
     import random
     from env.generation import sample_axes
+    if not callable(model):
+        raise ValueError("model must be callable")
+    candidates = _validate_candidates(candidates)
+    n_states = _positive_int(n_states, "n_states")
+    n_futures = _positive_int(n_futures, "n_futures")
+    steps = _positive_int(steps, "steps")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    seed = _nonnegative_int(seed, "seed")
     rng = random.Random(seed)
     unc_samples, mar_samples = [], []
     for _ in range(n_states):
