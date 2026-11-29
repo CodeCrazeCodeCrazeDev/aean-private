@@ -94,3 +94,18 @@ def test_unknown_domain_status_abstains_and_invalid_shape_fails():
                 "kind": "business_gate", "result": None}})
     finally:
         operator.db.close()
+
+
+def test_negative_candidate_preserves_agent_loop_abstention():
+    operator, core = make_core()
+    try:
+        result = core.tick({"candidates": [
+            {"kind": "act", "action": "test", "cost": 1.0},
+        ]})
+        decision_stage = result["stages"][-1]
+        assert decision_stage["kind"] == "abstain"
+        assert result["verdict"] == "abstain"
+        assert result["decision_envelope"]["disposition"] == "abstain"
+        assert result["action_authorized"] is False
+    finally:
+        operator.db.close()

@@ -400,7 +400,10 @@ class ExecutiveCore:
         if cands:
             choice = al.choose(cands)
             out["stages"].append({"stage": "decide", **choice})
-            out["verdict"] = choice["action"]
+            if choice.get("kind") == "abstain":
+                out["verdict"] = "abstain"
+            else:
+                out["verdict"] = choice["action"]
         else:
             out["verdict"] = "no_candidates"
         return self._finalize_decision(out)
