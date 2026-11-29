@@ -24,6 +24,24 @@ Sprint measurement live (2026-11-28 evening): `contacted 14/20,
 collecting_evidence` — 20 send receipts minus **5 hard bounces**
 (contact-005, contact-014/015/017/018), all auto-suppressed correctly.
 
+**Stop-rule arithmetic** `[MEASURED]` (2026-11-29): the experiment
+ends at **20 contacted or 2026-12-12** (14 days from the first send),
+whichever comes first. Contacted is now 14. The remaining book can
+add at most 6 more attempts (contact-020/021 unsent + the 4 approved
+replacements) — so 20 contacted is reachable ONLY if all 6 deliver
+with zero further bounces; the likelier outcome is 17–19 contacted
+and the **calendar horizon binds**. If you want the contacted-count
+screen to bind instead, the book needs new rows before ~Dec 5
+(import is idempotent — drop rows in `data/private/contacts.csv`
+and re-run the import command from the pack; note the 6 rows
+currently in that CSV are the original source rows, already in the
+book — the warm-contacts item below is still entirely open). One
+interpretation caveat for the Dec-12 read: the pack's screens were
+written for **warm** contacts ("fewer than 5 of 20 warm contacts
+agree to talk"); the live book is 100% `public_invite`, a colder
+channel — how to read the thresholds against it is your call, but
+it should be a conscious one, not a default.
+
 **Replacement batch executable NOW** (2026-11-29 morning): the UTC
 cap reset overnight (0/20 used) — your 4 approved replacement sends
 (items #29–32, batch `public-invite-20261128-replacements`) will go
