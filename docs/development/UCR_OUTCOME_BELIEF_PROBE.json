@@ -1,0 +1,70 @@
+{
+  "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04",
+  "provenance": "synthetic fixture",
+  "held_out_quality_measured": false,
+  "full_lifecycle_confirmation": false,
+  "replay_equal": true,
+  "checkpoint": {
+    "protocol": "ucr-proposal-resume-v1",
+    "venture": "acme",
+    "proposal_id": "b525ea6400fb0d75",
+    "mutates": false,
+    "authorizes": false,
+    "references": {
+      "proposal": "b525ea6400fb0d75",
+      "evidence": [
+        "c3e62a3d8a10c72e"
+      ],
+      "review": "52818d10cd474109",
+      "approval": 1,
+      "receipt": 1,
+      "result": "36fe113f0d22f6ea"
+    },
+    "prediction_error": 0.3,
+    "belief_update": {
+      "status": "projected",
+      "metric": "m",
+      "result_id": "36fe113f0d22f6ea",
+      "before": {
+        "field": "m",
+        "n": 1,
+        "persist": 0.2,
+        "ewma": 0.2,
+        "delta_per_day": 0.0,
+        "residual_std": 0.0,
+        "cusum_pos": 0.0,
+        "cusum_neg": 0.0,
+        "shifted": false,
+        "last_observed_at": "2026-11-29",
+        "stale_days": 0,
+        "stale": false,
+        "bases": {
+          "observed": 1
+        },
+        "basis": "observed",
+        "sources": 1
+      },
+      "after": {
+        "field": "m",
+        "n": 2,
+        "persist": 0.8,
+        "ewma": 0.38,
+        "delta_per_day": 0.0,
+        "residual_std": 0.0,
+        "cusum_pos": 0.0,
+        "cusum_neg": 0.0,
+        "shifted": false,
+        "last_observed_at": "2026-11-29",
+        "stale_days": 0,
+        "stale": false,
+        "bases": {
+          "observed": 1,
+          "reported_by_source": 1
+        },
+        "basis": "mixed",
+        "sources": 1
+      }
+    },
+    "state": "outcome_attributed"
+  }
+}

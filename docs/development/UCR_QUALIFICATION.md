@@ -75,3 +75,9 @@ New entries into the AgentLoop `limited` stage require independently recorded co
 New observation transitions verify an independently reviewed kernel report linked to the exact task and completed receipt. This provides one SQLite-local path from completion evidence to observed evidence. Expansion authority, canonical JSONL outcome linkage, learning attribution, and complete lifecycle confirmation remain open. [Observation evidence](10_CONFIRMED_REMEDIATION.md)
 
 Expansion records now require a fresh action-specific kernel receipt after observation and revalidate the original reviewed report. The implementation verifies a completed transition on the record side. UCR still lacks an integrated pre-execution expansion policy, outcome-to-learning linkage and the frozen 20-case confirmation. [Expansion evidence](10_CONFIRMED_REMEDIATION.md)
+
+## Attributed outcome projection
+
+The proposal checkpoint now emits a read-only before-and-after summary for the exact result it attributes to a recorded action. It filters historical input to dated empirical evidence known by the proposal date and excludes corrected sources and later evidence. It applies the existing persistence, EWMA and ridge-summary code with the result's known date as the replay clock. Unknown execution, dry runs, simulated results and metric mismatches prevent the update. The [synthetic probe](UCR_OUTCOME_BELIEF_PROBE.json) replayed identically. Persistence moved from 0.2 to 0.8 and EWMA from 0.2 to 0.38 with one newly included observation.
+
+This is a derived view of authoritative ledger evidence. It makes no persistent write, changes no decision defaults or weights, and cannot establish improved decision quality. Wiring a validated outcome projection into future decisions, the pre-execution expansion guard and the frozen end-to-end confirmation remain open.
