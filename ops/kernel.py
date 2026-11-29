@@ -260,6 +260,18 @@ class Operator:
 
     @staticmethod
     def _hash(*parts) -> str:
+        """Canonical multi-part hash for report/request binding.
+
+        The legacy pipe-joined form was ambiguous ('a|b','c' equaled
+        'a','b|c') and truncated to 96 bits. New rows use full-length
+        JSON canonicalization; `_legacy_hash` remains only so old rows can
+        be recognized during evidence migration checks."""
+        return hashlib.sha256(json.dumps(
+            list(parts), separators=(",", ":"),
+            allow_nan=False).encode()).hexdigest()
+
+    @staticmethod
+    def _legacy_hash(*parts) -> str:
         return hashlib.sha256(
             "|".join(str(p) for p in parts).encode()).hexdigest()[:24]
 
@@ -286,8 +298,10 @@ class Operator:
                        agent_id: str | None = None) -> int:
         """Store the underlying material a report cites. The verifier
         reaches THIS, not the claim text."""
+        self.require_active_venture(venture_id)
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
+        self._past_time(observed_at, 'artifact observed_at')
         ch = self._hash(content) if content is not None else None
         with self._tx("artifact_stored", "artifact", None, agent_id,
                       source_id=source_id):
@@ -324,6 +338,15 @@ class Operator:
 
     # ---------- ventures & tasks ----------
 
+    def require_active_venture(self, venture_id: int) -> None:
+        row = self.db.execute(
+            "SELECT status FROM ventures WHERE id=?",
+            (venture_id,)).fetchone()
+        if row is None:
+            raise ValueError("unknown venture")
+        if row["status"] != "active":
+            raise PermissionDenied("venture is no longer active")
+
     def create_venture(self, name: str) -> int:
         with self._tx("venture_created", "venture", None, name=name):
             cur = self.db.execute(
@@ -340,6 +363,7 @@ class Operator:
         """budget_cap: NULL = uncapped, 0 = strict zero spend.
         depends_on/parent_id must be tasks in THIS venture — a foreign
         task id is an ownership violation, not a typo."""
+        self.require_active_venture(venture_id)
         if budget_cap is not None:
             self._nonnegative(budget_cap, 'budget cap')
         for ref in (depends_on or []) + ([parent_id] if parent_id
@@ -502,8 +526,11 @@ class Operator:
                       known_at: float | None = None,
                       task_id: int | None = None,
                       opportunity_id: int | None = None) -> int:
+        self.require_active_venture(venture_id)
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
+        self._probability(confidence)
+        self._past_time(known_at, 'report known_at')
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
         with self._tx("report_submitted", "report", None, agent_id,
@@ -518,6 +545,8 @@ class Operator:
                        task_id=None, opportunity_id=None):
         """Insert inside the caller's audit transaction; never commits alone."""
         if provenance not in PROVENANCE: raise ValueError('invalid provenance')
+        self._probability(confidence)
+        self._past_time(known_at, 'report known_at')
         if task_id is not None:
             owner=self.db.execute('SELECT venture_id FROM tasks WHERE id=?',(task_id,)).fetchone()
             if owner is None: raise ValueError('unknown report task')
@@ -733,6 +762,20 @@ class Operator:
     def _nonnegative(value, name):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError(f'{name} must be finite and nonnegative')
+
+    @staticmethod
+    def _probability(value, name='confidence'):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError(f'{name} must be a finite probability in [0,1]')
+
+    @staticmethod
+    def _past_time(value, name):
+        if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value > time.time()):
+            raise ValueError(f'{name} must be finite and not in the future')
 
     def execute_tool(self, task_id: int, venture_id: int, agent_id: str,
                      tool_name: str, args: dict, fn,
@@ -963,6 +1006,7 @@ class Operator:
 
     def grant(self, venture_id: int, action_class: str, level: int,
               granted_by: str, *, expires_at: float | None = None) -> None:
+        self.require_active_venture(venture_id)
         # authority must resolve to a real principal: the human
         # operator or a registered agent — not a bare label.
         if granted_by != "operator":

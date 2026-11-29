@@ -165,7 +165,10 @@ def test_rebuild_is_time_safe(tmp_path):
     op.submit_report(vid, "a", "past claim", "observed",
                      known_at=time.time() - 1000)
     future = op.submit_report(vid, "a", "future claim", "observed",
-                              known_at=time.time() + 10**7)
+                              known_at=time.time() - 1000)
+    op.db.execute("UPDATE reports SET known_at=? WHERE id=?",
+                  (time.time() + 10**7, future))
+    op.db.commit()
     op.db.close()
     reb = stage_rebuild(Operator(op_path), vid, None,
                         str(tmp_path / "ds"))

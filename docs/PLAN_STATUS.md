@@ -1200,3 +1200,35 @@ through 2026-11-28 (0d ago) — the sprint's 0 replies is real signal,
 not an ingestion gap. Surfaced on `program_status`; operator inbox
 updated with the interpretation change. 19/19 validation-sprint +
 40/40 focused tests green [MEASURED].
+
+## architecture hardening tranche: fail-closed evidence, research and draft adapters (2026-11-29, branch `devin/megaplan-v2`)
+
+Targeted audit tranche for the owner's architecture-hardening objective. This is a verified first tranche, **not** completion of the requested 100-weakness/200-improvement inventory. Twenty-five concrete weaknesses were fixed with regression coverage:
+
+1. research retrieval queried a nonexistent `research_runs` web schema;
+2. web-source counts were not scoped to the current contract;
+3. missing optional web tables and partially corrupted web schemas were indistinguishable;
+4. broad exception handling could turn schema corruption into a clean empty research stage;
+5. claim-link comparison tallies leaked evidence across contracts;
+6. verification counts did not follow contract claim links;
+7. unverified-draft counts were venture-global rather than contract-scoped;
+8. workflow arithmetic used `eval`, exposing object-graph traversal even with empty builtins;
+9. arithmetic accepted unbounded intermediate/results, nonfinite floats and complex values;
+10. contradiction follow-up contracts duplicated on every scan;
+11. claim-link edges duplicated on repeated writes;
+12. kernel multipart hashes were pipe-delimited, truncated and delimiter-colliding;
+13. kernel write paths accepted unknown ventures;
+14. kernel write paths accepted inactive ventures;
+15. report confidence accepted NaN, booleans and values outside [0,1];
+16. report/artifact times accepted NaN and future timestamps;
+17. evidence-version checks needed canonical/legacy hash compatibility during migration;
+18. adapter path containment followed textual paths rather than symlink/junction-resolved paths;
+19. Windows path case normalization was missing in root containment;
+20. CRM/support artifact names allowed path traversal outside typed directories;
+21. CRM/support drafts could overwrite prior drafts;
+22. draft text accepted non-text/empty/oversized payloads;
+23. contact-bearing drafts were not confined to `data/private`;
+24. CRM drafts accepted raw contact identifiers instead of private aliases;
+25. finance snapshots trusted venture JSONL without checking genesis, event-id binding and the hash chain, and latest metrics lacked explicit basis labels.
+
+Validation `[MEASURED]`: focused operator/adapter/evidence/research/architecture sweep **353 passed, 1 skipped in 43.21s**; `python -m scripts.full_system_architecture verify` returned `valid:true` with external actions still unauthorized; `python -m scripts.contract_coverage verify` returned all declared paths present and all audit contracts indexed; constrained full suite **2478 passed, 1 skipped in 2236.36s** (`OMP/MKL/OPENBLAS=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, `-p pytest_timeout`, `--timeout 900`). The full-suite run printed a Windows access-violation trace inside the optional `transformers -> sklearn -> pandas -> pyarrow` import chain, yet the process continued and pytest exited 0; this remains an environment/runtime warning, not evidence of external business capability. `[NOT RUN]` remaining: the explicit 100-weakness/200-improvement inventory, selective broad-exception audit, canonical ownership of duplicate schema families, and the operator-input S1/S2 real-world gates.

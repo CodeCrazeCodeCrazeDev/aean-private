@@ -163,6 +163,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | founderbench-colab-runner | RETIRED 2026-11-26 | Colab bench bundle removed with the Qwen program; `eval/founder_bench.py` + `scripts/founder_bench.py` keep the arm definitions and predeclared thresholds |
 | founderbench-colab-result | `data/founder_bench_v1_qwen_colab.json` | 136 real LLM calls on T4, `completed:68` per arm; ship = S3 only for both arms — assist stays off S1/S2/S4/S5 |
 | aean-model-v1-spec | `docs/87_AEAN_MODEL_V1_SPEC.md` | PROPOSED own-backbone design: K3 stack + typed-decision head; eval contract = beat rules arm on frozen graders before any assist role `[NOT RUN]` |
+| operational-inventory-v1 | `audit/operational_inventory_v1.json` | artifact-only operational import/inventory receipt; the generating script is not present in the tree, so this is historical evidence, not a runnable verifier |
+| research-freeze-v1 | `audit/research_freeze_v1.json` | artifact-only research-freeze receipt and reactivation gate; the generating script is not present in the tree, so this is historical evidence, not a runnable verifier |
 
 ## Invariants held everywhere
 

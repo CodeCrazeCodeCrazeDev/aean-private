@@ -216,6 +216,16 @@ class ResearchEngine:
             tier = self.EVIDENCE_TIER.get(prov, "empirical")
         if tier not in self.TIER_RANK:
             raise ValueError(f"tier must be one of {list(self.TIER_RANK)}")
+        existing = self.op.db.execute(
+            "SELECT id,tier FROM claim_links WHERE hypothesis_id=? "
+            "AND report_id=? AND direction=?",
+            (hypothesis_id, report_id, direction)).fetchone()
+        if existing:
+            if existing["tier"] != tier:
+                raise ValueError(
+                    "claim link already exists with a different evidence "
+                    "tier; correct the edge instead of duplicating it")
+            return existing["id"]
         cur = self.op.db.execute(
             "INSERT INTO claim_links(hypothesis_id,report_id,direction,"
             "tier,created_at) VALUES(?,?,?,?,?)",
@@ -484,13 +494,19 @@ class ResearchEngine:
             both = {l["direction"] for l in links}
             if len(both) < 2:
                 continue
-            cid = self.open_contract(
-                f"why does evidence disagree on: {h['statement']}",
+            question = f"why does evidence disagree on: {h['statement']}"
+            existing = self.op.db.execute(
+                "SELECT id FROM research_contracts WHERE parent_id=? "
+                "AND question=? ORDER BY id LIMIT 1",
+                (contract_id, question)).fetchone()
+            cid = (existing["id"] if existing else self.open_contract(
+                question,
                 decision="resolve the contradiction",
                 falsifiers="one side's evidence is unreliable",
-                parent_id=contract_id)
+                parent_id=contract_id))
             children.append({"hypothesis_id": h["id"],
-                             "child_contract": cid})
+                             "child_contract": cid,
+                             "reused_existing": existing is not None})
         return children
 
     # ---------- staleness cascade ----------

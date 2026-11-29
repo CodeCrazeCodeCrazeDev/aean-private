@@ -446,6 +446,16 @@ def test_adapter_draft_write(tmp_path):
     assert res["bytes"] == 5 and (tmp_path / "d.txt").exists()
 
 
+def test_adapter_draft_write_bounds_text_before_writing(tmp_path):
+    from ops import make_draft_write
+    dw = make_draft_write(str(tmp_path))
+    with pytest.raises(ValueError):
+        dw({"path": "huge.txt", "text": "x" * 20_001})
+    assert not (tmp_path / "huge.txt").exists()
+    with pytest.raises(ValueError):
+        dw({"path": "typed.txt", "text": 123})
+
+
 def test_founder_loop_step(tmp_path):
     from ops import (Operator, Venture, FounderLoop, make_file_read,
                      make_check_fn)
@@ -643,6 +653,47 @@ def test_safe_calc_via_gateway(op):
     # code injection denied by the AST whitelist
     with pytest.raises(ValueError):
         safe_calc({"expr": "__import__('os').system('x')"})
+
+
+def test_kernel_multipart_hash_is_canonical_and_unambiguous(op):
+    assert op._hash("a|b", "c") != op._hash("a", "b|c")
+    assert len(op._hash("x")) == 64
+
+
+def test_kernel_rejects_nonfinite_confidence_and_future_evidence_times(op):
+    future = 4_000_000_000.0
+    for kwargs in ({"confidence": float("nan")}, {"confidence": 1.5},
+                   {"known_at": float("nan")}, {"known_at": future}):
+        with pytest.raises(ValueError):
+            op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                             **kwargs)
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "source", observed_at=float("nan"),
+                          agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "source", observed_at=future,
+                          agent_id="analyst-1")
+
+
+def test_kernel_writes_require_existing_active_venture(op):
+    missing = 999
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.spawn_task(missing, "research")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.store_artifact(missing, "source", content="x",
+                          agent_id="analyst-1")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.submit_report(missing, "analyst-1", "claim", "observed")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.grant(missing, "research:write", 1, "operator")
+
+
+def test_safe_calc_rejects_nonfinite_complex_and_oversized_results():
+    from ops import safe_calc
+    for expr in ("1e308*1e308", "(-1)**0.5",
+                 "999999**200*999999**200"):
+        with pytest.raises(ValueError):
+            safe_calc({"expr": expr})
 
 
 # ---------- research OS extensions ----------
@@ -4110,3 +4161,148 @@ def test_citizen_step0_gate_routes_once(op):
     cit = [0.5] * 15 + [0.0, 0.0, 0.8]
     assert citizens_live(cit) is True
     assert gated_policy(cit, lambda o: 7, lambda o: 9) == 9
+
+
+def test_research_workflow_calculate_uses_bounded_ast_not_eval(op):
+    """A hostile expression must be rejected by the same safe_calc
+    whitelist as tool execution — eval with empty builtins still exposes
+    object-graph traversal and unbounded arithmetic."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, 1)
+    cid = r.open_contract('q', 'd')
+    hostile = "().__class__.__base__.__subclasses__()"
+    out = find_compare_calculate_verify(
+        r, cid, numbers={'attack': hostile, 'overflow': '999999**1000'})
+    calc = out['stages']['calculate']['computed']
+    assert 'subclasses' not in str(calc['attack'])
+    assert str(calc['attack']).startswith('error:')
+    assert str(calc['overflow']).startswith('error:') or calc['overflow'] == '?'
+
+
+def test_research_workflow_scopes_web_compare_and_verify_to_contract(op):
+    """The workflow must read the real web_runs/web_sources schema and
+    keep one contract's evidence separate from another contract's."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    from ops.web_research import ensure_schema
+    ensure_schema(op)
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    other = r.open_contract('other question', 'other decision')
+
+    own_h = r.add_hypothesis(cid, 'own hypothesis')
+    other_h = r.add_hypothesis(other, 'foreign hypothesis')
+    own_report = op.submit_report(op.vid, 'analyst-1', 'own evidence',
+                                  'reported_by_source')
+    foreign_report = op.submit_report(op.vid, 'retriever-1',
+                                      'foreign evidence',
+                                      'reported_by_source')
+    r.link_evidence(own_h, own_report, 'supports')
+    r.link_evidence(other_h, foreign_report, 'opposes')
+
+    now = 1700000000.0
+    run_id = op.db.execute(
+        "INSERT INTO web_runs(venture_id,contract_id,status,started_at)"
+        " VALUES(?,?,?,?)", (op.vid, cid, 'completed', now)).lastrowid
+    op.db.execute(
+        "INSERT INTO web_sources(run_id,venture_id,report_id,"
+        "requested_url,status,retrieved_at) VALUES(?,?,?,?,?,?)",
+        (run_id, op.vid, own_report, 'https://example.test/a',
+         'retrieved', now))
+    foreign_run = op.db.execute(
+        "INSERT INTO web_runs(venture_id,contract_id,status,started_at)"
+        " VALUES(?,?,?,?)", (op.vid, other, 'completed', now)).lastrowid
+    op.db.execute(
+        "INSERT INTO web_sources(run_id,venture_id,report_id,"
+        "requested_url,status,retrieved_at) VALUES(?,?,?,?,?,?)",
+        (foreign_run, op.vid, foreign_report, 'https://example.test/b',
+         'retrieved', now))
+    op.db.commit()
+    op.verify_report(own_report, 'verifier-1', 'supported')
+    op.verify_report(foreign_report, 'verifier-1', 'supported')
+
+    out = find_compare_calculate_verify(r, cid)
+    assert out['stages']['find'] == {'sources': 1, 'retrieved': 1}
+    assert out['stages']['compare']['links'] == {'supports': 1}
+    assert out['stages']['verify']['outcomes'] == {'supported': 1}
+
+
+def test_research_workflow_verify_uses_contract_claim_links_without_web(op):
+    """Verification belongs to evidence linked into the contract. It must
+    not depend on the optional web-retrieval tables or leak in another
+    contract's verified reports."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    other = r.open_contract('other question', 'other decision')
+    own_h = r.add_hypothesis(cid, 'own hypothesis')
+    other_h = r.add_hypothesis(other, 'foreign hypothesis')
+    own_report = op.submit_report(op.vid, 'analyst-1', 'own evidence',
+                                  'reported_by_source')
+    draft_report = op.submit_report(op.vid, 'analyst-1', 'draft evidence',
+                                    'reported_by_source')
+    foreign_report = op.submit_report(op.vid, 'retriever-1',
+                                      'foreign evidence',
+                                      'reported_by_source')
+    r.link_evidence(own_h, own_report, 'supports')
+    r.link_evidence(own_h, draft_report, 'opposes')
+    r.link_evidence(other_h, foreign_report, 'supports')
+    op.verify_report(own_report, 'verifier-1', 'supported')
+    op.verify_report(foreign_report, 'verifier-1', 'supported')
+
+    out = find_compare_calculate_verify(r, cid)
+    assert out['stages']['find']['note'] == 'no retrieval performed'
+    assert out['stages']['verify']['outcomes'] == {'supported': 1}
+    assert out['stages']['verify']['unverified_drafts'] == 1
+
+
+def test_research_workflow_marks_partial_web_schema_as_error(op):
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    op.db.execute(
+        "CREATE TABLE web_runs(id INTEGER PRIMARY KEY, contract_id INTEGER)")
+    op.db.commit()
+    out = find_compare_calculate_verify(r, cid)
+    assert 'error' in out['stages']['find']
+    assert out['stages']['find'].get('note') != 'no retrieval performed'
+    assert out['verdict'] == 'workflow_error'
+
+
+def test_claim_link_edges_are_idempotent(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'X helps')
+    rid = op.submit_report(op.vid, 'analyst-1', 'evidence', 'observed')
+    first = re.link_evidence(h, rid, 'supports')
+    second = re.link_evidence(h, rid, 'supports')
+    assert second == first
+    count = op.db.execute(
+        "SELECT COUNT(*) c FROM claim_links WHERE hypothesis_id=? "
+        "AND report_id=? AND direction='supports'", (h, rid)).fetchone()['c']
+    assert count == 1
+
+
+def test_contradiction_child_contract_is_idempotent(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'X helps')
+    r1 = op.submit_report(op.vid, 'analyst-1', 'yes', 'observed')
+    r2 = op.submit_report(op.vid, 'retriever-1', 'no', 'observed')
+    re.link_evidence(h, r1, 'supports')
+    re.link_evidence(h, r2, 'opposes')
+    op.verify_report(r1, 'verifier-1', 'supported')
+    op.verify_report(r2, 'verifier-1', 'supported')
+    first = re.spawn_contradiction_questions(cid)
+    second = re.spawn_contradiction_questions(cid)
+    assert len(first) == len(second) == 1
+    assert first[0]['child_contract'] == second[0]['child_contract']
+    rows = op.db.execute(
+        "SELECT COUNT(*) c FROM research_contracts WHERE parent_id=?",
+        (cid,)).fetchone()['c']
+    assert rows == 1
