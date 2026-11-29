@@ -24,6 +24,7 @@ label. The verdict is recorded as-is — a tie does not beat rules.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 
@@ -58,19 +59,23 @@ def features(case: dict, prod: dict) -> list:
     need_i = req.get("required_integrations") or []
     allow = req.get("license_allowlist") or []
     lic = (prod.get("license") or {})
+    def _num(v):
+        return (isinstance(v, (int, float))
+                and not isinstance(v, bool) and math.isfinite(v))
+
     prices = sorted(
         (p.get("price_monthly") or {}).get("value")
         for p in case["catalog"]
-        if isinstance((p.get("price_monthly") or {}).get("value"),
-                      (int, float)))
+        if _num((p.get("price_monthly") or {}).get("value")))
     rank = (prices.index(price) / max(1, len(prices) - 1)
-            if isinstance(price, (int, float)) and price in prices
+            if _num(price) and price in prices
             else 1.0)
     return [
         1.0,
-        min(price / budget, 2.0) if isinstance(price, (int, float))
-        else 2.0,
-        0.0 if isinstance(price, (int, float)) else 1.0,
+        (min(price / budget, 2.0)
+         if _num(price) and _num(budget) and budget > 0
+         else 2.0),
+        0.0 if _num(price) else 1.0,
         float(bool(((prod.get("price_monthly") or {})
                     .get("evidence") or {}).get("verified", True))),
         float(lic.get("value") in allow),

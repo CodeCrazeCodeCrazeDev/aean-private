@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 from typing import Any, Mapping
@@ -157,7 +158,7 @@ def validate_bundle(data: Mapping[str, Any]) -> dict[str, Any]:
     for name in ("employee_count", "annual_turnover_kes"):
         value = facts.get(name)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or \
-                value < 0:
+                not math.isfinite(value) or value < 0:
             data_blockers.append(f"data_role_brief.operator_facts.{name}")
     if set(data_role.get("review_questions", [])) != DATA_ROLE_QUESTIONS:
         errors.append("data-role professional-review questions are incomplete")

@@ -47,6 +47,7 @@ channel.
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -129,7 +130,9 @@ def stage_beliefs(ws, today: date | None) -> dict:
         name
         for e in ws.events if e.get("kind") == "evidence"
         for name, entry in (e.get("fields") or {}).items()
-        if not isinstance(entry.get("value"), (int, float))})
+        if not isinstance(entry.get("value"), (int, float))
+        or isinstance(entry.get("value"), bool)
+        or not math.isfinite(entry.get("value"))})
     table = summarize(metric_stream(ws.events, set()), today=today)
     return {"fields": {name: asdict(s) for name, s in table.items()},
             "shifted": sorted(n for n, s in table.items() if s.shifted),

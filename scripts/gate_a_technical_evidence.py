@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -265,7 +266,7 @@ def validate_receipt(data: Mapping[str, Any]) -> dict[str, Any]:
         errors.append("test run must remain synthetic and exclude reserved cases")
     duration = run.get("duration_seconds")
     if isinstance(duration, bool) or not isinstance(duration, (int, float)) or \
-            duration < 0:
+            not math.isfinite(duration) or duration < 0:
         errors.append("test duration is invalid")
     if not isinstance(run.get("stdout_sha256"), str) or not re.fullmatch(
             r"[0-9a-f]{64}", run.get("stdout_sha256", "")):
