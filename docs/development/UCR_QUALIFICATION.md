@@ -34,3 +34,9 @@ Next justified boundary is a resume contract using existing stores and explicit 
 ## Paired advisory probe
 
 On two independent synthetic ledger fixtures using the exact same context for plain Founder Tick and the spine, the spine replayed identically twice and kept both ledgers byte-identical. Founder Tick emitted no cards in these fixtures. The spine emitted three cards per fixture, including a prediction-miss reopen on the resolved case. The model slot abstained in both. This illustrates additional advisory coverage and supplies no held-out quality or crash-equivalence evidence. [Probe receipt](UCR_ADVISORY_REPLAY.json)
+
+## Proposal checkpoint increment
+
+The local operator CLI now offers an opt-in [read-only proposal checkpoint](UCR_RESUME_CONTRACT.md). It reconstructs progress from existing durable records and requires a scoped, completed receipt before attributing a result. Twenty checkpoint scenarios and two restart regressions exercise this boundary. A synthetic crash after a mock effect leaves a running receipt and produces an operator reconciliation checkpoint on restart.
+
+This increment gives restart and failure-isolation evidence for the proposal checkpoint. The full cognitive cycle, 20 integrated lifecycle cases, complete stage coverage, automatic outcome-to-belief integration, and cross-store recovery equivalence remain unresolved. UCR's verdict remains **FAILED / REPRODUCE_AND_REPAIR**. Rules and persistence remain the operating defaults.

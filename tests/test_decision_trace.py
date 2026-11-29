@@ -2,6 +2,7 @@
 the kernel — explicit keys only, never inferred, read-only."""
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -197,3 +198,163 @@ def test_render_lists_traces(world):
     assert "acme" in text
     assert prop["id"][:12] in text
     assert "no_approval_link" in text
+
+
+@pytest.mark.parametrize(("scenario", "expected"), [
+    ("unknown_proposal", "proposal_missing"),
+    ("missing_ledger", "ledger_unavailable_or_invalid"),
+    ("invalid_chain", "ledger_unavailable_or_invalid"),
+    ("missing_evidence", "evidence_missing"),
+    ("draft", "awaiting_ledger_review"),
+    ("rejected_review", "review_rejected"),
+    ("corrected", "evidence_requires_review"),
+    ("missing_kernel", "kernel_unavailable_or_invalid"),
+    ("unknown_venture", "kernel_venture_unresolved"),
+    ("no_request", "awaiting_approval_request"),
+    ("pending", "awaiting_operator_decision"),
+    ("rejected_approval", "approval_rejected"),
+    ("expired", "approval_expired"),
+    ("approved", "execution_requires_reconciliation"),
+    ("failed", "execution_requires_reconciliation"),
+    ("duplicate_request", "approval_requires_reconciliation"),
+    ("wrong_venture", "awaiting_approval_request"),
+    ("invalid_receipt", "execution_requires_reconciliation"),
+    ("no_result", "awaiting_outcome"),
+    ("result", "outcome_attributed"),
+])
+def test_resume_checkpoint_cases(world, scenario, expected):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, op, approvals = world["ws"], world["op"], world["appr"]
+    venture, db = "acme", world["db"]
+    proposal = _draft(ws)
+    tid = proposal["id"]
+    if scenario == "missing_evidence":
+        draft = {key: value for key, value in proposal.items()
+                 if key not in ("id", "hash", "previous_hash", "kind", "created_at")}
+        tid = ws._append("proposal", **{**draft, "evidence_ids": []})["id"]
+    if scenario == "unknown_proposal":
+        tid = "missing"
+    if scenario == "missing_ledger":
+        venture = "absent"
+    if scenario == "invalid_chain":
+        with open(ws.path, "a") as file:
+            file.write("{\n")
+    if scenario not in {"missing_evidence", "unknown_proposal",
+                        "missing_ledger", "invalid_chain", "draft"}:
+        ws.review_experiment(tid, "operator", scenario != "rejected_review")
+    if scenario == "corrected":
+        ws._append("correction", evidence_id=proposal["evidence_ids"][0])
+    if scenario == "missing_kernel":
+        db = db.with_name("missing.sqlite")
+    if scenario == "unknown_venture":
+        op.db.execute("UPDATE ventures SET name='other' WHERE id=?", (world["vid"],))
+        op.db.commit()
+
+    if scenario in {"pending", "rejected_approval", "expired", "approved",
+                    "failed", "duplicate_request", "wrong_venture",
+                    "invalid_receipt", "no_result", "result"}:
+        vid = world["vid"]
+        if scenario == "wrong_venture":
+            vid = op.create_venture("other")
+        payload = attach_trace_id({"fixture": 1}, tid)
+        request = approvals.request(vid, "email_send", payload, "agent")
+        if scenario == "duplicate_request":
+            approvals.request(vid, "email_send",
+                              attach_trace_id({"fixture": 2}, tid), "agent")
+        if scenario == "expired":
+            approvals._expire(request)
+        if scenario in {"rejected_approval", "approved", "failed",
+                        "invalid_receipt", "no_result", "result"}:
+            approvals.decide(request, scenario != "rejected_approval",
+                             decided_by="operator")
+        if scenario in {"failed", "invalid_receipt", "no_result", "result"}:
+            provider = world["provider"]
+            if scenario == "failed":
+                provider = lambda payload, context: {"status": "failed", "cost": 0.0}
+            approvals.execute(request, {"email_send": provider})
+        if scenario == "invalid_receipt":
+            op.db.execute("UPDATE tool_receipts SET status='interrupted'")
+            op.db.commit()
+        if scenario == "result":
+            ws.record_result(tid, 1.0, "fixture", _today(), _today())
+
+    ledger_contents = Path(ws.path).read_bytes()
+    approvals_before = op.db.execute("SELECT * FROM pending_items ORDER BY id").fetchall()
+    receipts_before = op.db.execute("SELECT * FROM tool_receipts ORDER BY id").fetchall()
+    first = resume_checkpoint(world["vdir"], db, venture, tid)
+    assert first["state"] == expected
+    assert first == resume_checkpoint(world["vdir"], db, venture, tid)
+    assert first["mutates"] is False and first["authorizes"] is False
+    assert Path(ws.path).read_bytes() == ledger_contents
+    assert op.db.execute("SELECT * FROM pending_items ORDER BY id").fetchall() == approvals_before
+    assert op.db.execute("SELECT * FROM tool_receipts ORDER BY id").fetchall() == receipts_before
+    if scenario == "wrong_venture":
+        assert "approval" not in first["references"]
+    if scenario == "result":
+        assert first["prediction_error"] == 0.5
+
+
+def test_resume_checkpoint_process_restart(world):
+    import subprocess
+    import sys
+
+    ws, op, approvals = world["ws"], world["op"], world["appr"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    command = [sys.executable, "scripts/decision_trace.py",
+               "--ventures-dir", str(world["vdir"]), "--db", str(world["db"]),
+               "--venture", "acme", "--resume-proposal", tid]
+
+    def read_after_restart():
+        return json.loads(subprocess.check_output(command, text=True))
+
+    before = read_after_restart()
+    assert before == read_after_restart()
+    assert before["state"] == "execution_requires_reconciliation"
+    approvals.execute(request, {"email_send": world["provider"]})
+    after = read_after_restart()
+    assert after == read_after_restart()
+    assert after["state"] == "awaiting_outcome"
+    op.db.close()
+
+
+def test_resume_checkpoint_after_process_dies_during_mock_execution(world, tmp_path):
+    import subprocess
+    import sys
+
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals = world["ws"], world["appr"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    marker = tmp_path / "mock-effect"
+    process = subprocess.run([
+        sys.executable, "-c", """
+import os
+import sys
+from pathlib import Path
+from ops.approvals import Approvals
+from ops.kernel import Operator
+
+def fixture_provider(payload, context):
+    with Path(sys.argv[3]).open("x") as output:
+        output.write("synthetic effect")
+    os._exit(42)
+
+Approvals(Operator(sys.argv[1])).execute(
+    int(sys.argv[2]), {"email_send": fixture_provider})
+""", str(world["db"]), str(request), str(marker),
+    ], check=False)
+    assert process.returncode == 42 and marker.read_text() == "synthetic effect"
+    first = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    assert first["state"] == "execution_requires_reconciliation"
+    assert first == resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    receipts = world["op"].db.execute("SELECT status FROM tool_receipts").fetchall()
+    assert [row["status"] for row in receipts] == ["running"]

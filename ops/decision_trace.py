@@ -37,6 +37,7 @@ constructed.
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import date, datetime
 from pathlib import Path
@@ -326,3 +327,136 @@ def render(report: Mapping[str, Any]) -> str:
             gaps = ",".join(trace["gaps"]) or "complete-chain-so-far"
             lines.append(f"    {trace['trace_id'][:12]} {gaps}")
     return "\n".join(lines)
+
+
+def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
+                      venture: str, proposal_id: str) -> dict:
+    """Replay one proposal's operator checkpoint from its durable records."""
+    from contextlib import closing
+    from datetime import timezone
+
+    from .approvals import payload_hash
+    from .ledger_read import load_venture
+
+    report = {"protocol": "ucr-proposal-resume-v1", "venture": venture,
+              "proposal_id": proposal_id, "mutates": False,
+              "authorizes": False, "references": {}}
+
+    def checkpoint(state: str) -> dict:
+        return {**report, "state": state}
+
+    try:
+        ledger = load_venture(str(ventures_dir), venture)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return checkpoint("ledger_unavailable_or_invalid")
+    if not ledger.ok or ledger.venture_id != venture:
+        return checkpoint("ledger_unavailable_or_invalid")
+
+    indexed = {event["id"]: (index, event)
+               for index, event in enumerate(ledger.events)}
+    if proposal_id not in indexed or indexed[proposal_id][1]["kind"] != "proposal":
+        return checkpoint("proposal_missing")
+    position, proposal = indexed[proposal_id]
+    report["references"]["proposal"] = proposal_id
+    evidence_ids = proposal.get("evidence_ids")
+    if not isinstance(evidence_ids, list) or not all(
+            isinstance(key, str) for key in evidence_ids):
+        return checkpoint("evidence_missing")
+    premises = [indexed.get(key) for key in evidence_ids]
+    if (not premises or any(
+            entry is None or entry[0] >= position or entry[1]["kind"] != "evidence"
+            for entry in premises)):
+        return checkpoint("evidence_missing")
+    if not any(entry[1].get("basis") in ("observed", "reported_by_source")
+               for entry in premises):
+        return checkpoint("evidence_missing")
+    report["references"]["evidence"] = [entry[1]["id"] for entry in premises]
+
+    later = ledger.events[position + 1:]
+    if any(e["kind"] == "correction"
+           and e.get("evidence_id") in report["references"]["evidence"] for e in later):
+        return checkpoint("evidence_requires_review")
+    linked = [e for e in later if e.get("proposal_id") == proposal_id]
+    reviews = [e for e in linked if e["kind"] == "review"]
+    if not reviews:
+        return checkpoint("awaiting_ledger_review")
+    if len(reviews) != 1:
+        return checkpoint("review_requires_reconciliation")
+    review = reviews[0]
+    report["references"]["review"] = review["id"]
+    if review.get("approved") is not True:
+        return checkpoint("review_rejected")
+
+    try:
+        uri = Path(kernel_db).resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=1.0)) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN")
+            ventures = conn.execute("SELECT id FROM ventures WHERE name=?",
+                                    (venture,)).fetchall()
+            if len(ventures) != 1:
+                return checkpoint("kernel_venture_unresolved")
+            vid = ventures[0]["id"]
+            approvals = [
+                (row, payload) for row in conn.execute(
+                    "SELECT * FROM pending_items WHERE venture_id=? ORDER BY id", (vid,))
+                if isinstance(payload := json.loads(row["payload_json"]), dict)
+                and trace_key(payload) == proposal_id
+            ]
+            if not approvals:
+                return checkpoint("awaiting_approval_request")
+            if len(approvals) != 1:
+                return checkpoint("approval_requires_reconciliation")
+            item, payload = approvals[0]
+            report["references"]["approval"] = item["id"]
+            if payload_hash(payload) != item["payload_hash"]:
+                return checkpoint("approval_requires_reconciliation")
+            status = item["status"]
+            if status in ("rejected", "expired"):
+                return checkpoint("approval_" + status)
+            if status == "pending":
+                return checkpoint("awaiting_operator_decision")
+            if status != "executed":
+                return checkpoint("execution_requires_reconciliation")
+
+            receipt = conn.execute(
+                "SELECT r.id, r.completed_at, t.payload FROM tool_receipts r "
+                "JOIN tasks t ON t.id=r.task_id AND t.venture_id=r.venture_id "
+                "WHERE r.id=? AND r.task_id=? AND r.venture_id=? "
+                "AND r.tool=? AND r.idempotency_key=? "
+                "AND r.status='completed' AND r.completed_at IS NOT NULL",
+                (item["receipt_id"], item["task_id"], vid, item["kind"],
+                 f"approval-{item['id']}")).fetchone()
+            if not receipt or json.loads(receipt["payload"]) != {"approval_id": item["id"]}:
+                return checkpoint("execution_requires_reconciliation")
+    except (OSError, sqlite3.Error, ValueError, TypeError):
+        return checkpoint("kernel_unavailable_or_invalid")
+
+    report["references"]["receipt"] = receipt["id"]
+    results = [e for e in linked if e["kind"] == "result"]
+    if not results:
+        return checkpoint("awaiting_outcome")
+    if len(results) != 1:
+        return checkpoint("outcome_requires_reconciliation")
+    result = results[0]
+    try:
+        completed = datetime.fromtimestamp(receipt["completed_at"], timezone.utc)
+        recorded = datetime.fromisoformat(result["created_at"])
+        observed = date.fromisoformat(result["observed_at"])
+        known = date.fromisoformat(result["known_at"])
+        if recorded < completed or not completed.date() <= observed <= known <= recorded.date():
+            return checkpoint("outcome_requires_reconciliation")
+        if indexed[result["id"]][0] <= indexed[review["id"]][0]:
+            return checkpoint("outcome_requires_reconciliation")
+        measured, predicted = result["metric_value"], proposal["predicted_value"]
+        if not all(type(value) in (int, float) and math.isfinite(value)
+                   for value in (measured, predicted)):
+            return checkpoint("outcome_requires_reconciliation")
+        error = round(measured - predicted, 6)
+        if not math.isfinite(error):
+            return checkpoint("outcome_requires_reconciliation")
+    except (KeyError, TypeError, ValueError, OverflowError, OSError):
+        return checkpoint("outcome_requires_reconciliation")
+    report["references"]["result"] = result["id"]
+    report["prediction_error"] = error
+    return checkpoint("outcome_attributed")

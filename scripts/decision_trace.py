@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ops.decision_trace import collect, render  # noqa: E402
+from ops.decision_trace import collect, render, resume_checkpoint  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -21,7 +21,16 @@ def main(argv=None) -> int:
     ap.add_argument("--venture", default=None,
                     help="restrict output to one venture")
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--resume-proposal", help="read one proposal checkpoint")
     args = ap.parse_args(argv)
+
+    if args.resume_proposal:
+        if not args.venture or args.render:
+            ap.error("--resume-proposal requires --venture and JSON output")
+        report = resume_checkpoint(args.ventures_dir, args.db,
+                                   args.venture, args.resume_proposal)
+        print(json.dumps(report, indent=1))
+        return 0
 
     report = collect(args.ventures_dir,
                      args.db if os.path.exists(args.db) else None)
