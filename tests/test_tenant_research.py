@@ -249,3 +249,21 @@ def test_executive_record_access_uses_kernel_research_policy():
             foreign.tick({})
     finally:
         op.db.close()
+
+
+def test_transactional_report_snapshot_preserves_policy_and_transaction():
+    op, _, venture, _ = protected_world()
+    try:
+        report = reviewed_report(op, venture, "alice", "source-a",
+                                 "verifier-a", "transaction fixture")
+        op.db.execute("BEGIN IMMEDIATE")
+        assert report_snapshot(op, report, venture, principal_id="alice",
+                               audit_access=False)["id"] == report
+        assert op.db.in_transaction
+        with pytest.raises(PermissionError):
+            report_snapshot(op, report, venture, principal_id="bob",
+                            audit_access=False)
+        assert op.db.in_transaction
+        op.db.rollback()
+    finally:
+        op.db.close()
