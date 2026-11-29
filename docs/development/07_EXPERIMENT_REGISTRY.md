@@ -59,3 +59,10 @@ The same offline selection on Linux CPU yielded the following results. Failure I
 | `20dd1c5` sparse indexer parity repair | 2323 | 43 | 8 | 4 |
 
 Five pre-existing failures cleared and no new failure ID remained. Three ranker exact-equality failures still reproduced. A probe measured a maximum difference of `1.1920928955078125e-07` for identical rows in each ranker with MKLDNN enabled and disabled. The exact assertions remain in place. Existing frozen-contract disagreements require audited source/receipt recovery. The referenced model checkpoints, snapshots, and controlled data artifacts were absent from the reviewed clean checkout. Nothing in this series establishes a green mandatory baseline, and no test was discarded as obsolete.
+
+| Follow-up source commit | Passed | Failed | Skipped | Setup errors |
+|---|---:|---:|---:|---:|
+| `ae14797` scoped stage updates | 2326 | 43 | 8 | 4 |
+| `d8bd15e` scoped Executive records | 2328 | 43 | 8 | 4 |
+
+Both follow-up runs retain the same failure and setup-error IDs as `20dd1c5`. The five added tests cover venture and agent scope, audit rollback, SQLite reopen, legacy state isolation and tenant policy. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)

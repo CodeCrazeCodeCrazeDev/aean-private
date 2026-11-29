@@ -159,7 +159,7 @@
       "id": "FIX-04",
       "kind": "engineering_requirement",
       "requirement": "Require typed stage evidence",
-      "status": "open",
+      "status": "partial",
       "evidence": "10_CONFIRMED_REMEDIATION.md",
       "progression_authorized": false
     },
@@ -199,7 +199,7 @@
       "id": "FIX-09",
       "kind": "engineering_requirement",
       "requirement": "Establish objective and belief ownership",
-      "status": "open",
+      "status": "partial",
       "evidence": "10_CONFIRMED_REMEDIATION.md",
       "progression_authorized": false
     },

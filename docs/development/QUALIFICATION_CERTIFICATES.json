@@ -12,7 +12,7 @@
         "automatic outcome-to-learning integration"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "AST": {
       "status": "NOT_RUN",
@@ -22,7 +22,7 @@
         "full passing mandatory baseline"
       ],
       "report": "AST_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "ECA": {
       "status": "BLOCKED_EXTERNAL",
@@ -34,7 +34,7 @@
         "observed outcome"
       ],
       "report": "ECA_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "NBI": {
       "status": "NOT_RUN",
@@ -44,7 +44,7 @@
         "qualified provider decision"
       ],
       "report": "NBI_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "WMI": {
       "status": "NOT_RUN",
@@ -54,7 +54,7 @@
         "held-out action-sensitive comparisons"
       ],
       "report": "WMI_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "CSI": {
       "status": "NOT_RUN",
@@ -64,7 +64,7 @@
         "three improvement cycles"
       ],
       "report": "CSI_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     },
     "EEI": {
       "status": "NOT_RUN",
@@ -74,7 +74,7 @@
         "participant-level evidence"
       ],
       "report": "EEI_QUALIFICATION.md",
-      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+      "source_commit": "d8bd15e646011766a437f5dfb5b9340a72652a31"
     }
   },
   "authority_granted": false

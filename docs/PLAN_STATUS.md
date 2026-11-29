@@ -783,3 +783,5 @@ Companion to the send-sync venture fix (`9ead8b6`): `approval_exec --all-approve
 ## Master program remediation
 
 The dedicated remediation line integrates the Constitution, governance CI, the read-only store bridge and the frozen master supply-network study. Executive and AgentLoop advisory repairs and the Loop indexer parity patch are locally tested. Full UCR qualification is still failed, and the 20 confirmation cases are frozen for a future run. See the [remediation status](development/00_MASTER_PROGRAM_STATUS.md).
+
+The remediation branch also guards AgentLoop stage updates against stale replay and separates Executive objectives and beliefs by venture. Typed commitment evidence and a unified state owner remain open.

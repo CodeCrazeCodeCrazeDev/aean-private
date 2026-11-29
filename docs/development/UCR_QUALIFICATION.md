@@ -63,3 +63,9 @@ flowchart LR
 Full lifecycle execution traces remain unavailable because the unified write-side runtime and recovery protocol have yet to qualify. The [earlier checkpoint tests](UCR_RESUME_CONTRACT.md) remain separate evidence.
 
 [Existing synthetic trace](UCR_EXISTING_TRACE.json) and [recovery results](UCR_RECOVERY_RESULTS.json) reproduce the prior seven-stage boundary on the current source. They cover two restart cases, including a mock process exit after the provider fixture recorded an effect. No full-lifecycle confirmation is inferred.
+
+## Scoped state follow-up
+
+The AgentLoop now rejects foreign or stale stage updates and records each accepted transition atomically with its audit event. Reopening SQLite preserves the latest stage, and a synthetic audit interruption leaves the prior stage intact. Executive objectives and beliefs now have explicit venture ownership. Older rows stay in the unscoped view. This reduces risk in the current runtime without claiming a complete lifecycle. The frozen confirmation cases remain unrun, and the qualification and progression decisions remain unchanged. [Defect evidence](10_CONFIRMED_REMEDIATION.md)
+
+The state ownership boundary follows `ops/store_consistency.py`: the kernel owns SQLite authorization and receipts, the venture workspace owns JSONL proposal and outcome history, and the decision spine derives forecasts and cards from that history. Executive stage records are advisory and carry no receipt authority. `ops/goals.py::GoalEngine.require_execution` retains enforcement of the goal contract for authorized execution. `ops/decision_spine.py::collect_beliefs` derives statistical summaries; Executive claim records remain separate. Unifying the references and the result-to-belief transition requires an end-to-end confirmation run against the frozen scenarios.
