@@ -1,0 +1,48 @@
+# Experiment and regression registry
+
+## Clean regression runs
+
+Linux x86-64 with Python 3.12.14, PyTorch 2.14.1 CPU and a 32 GiB memory cgroup. The intended CPU-only Windows laptop remained unmeasured. Clean baseline worktrees had no untracked fixtures supplied. The full available offline selection used this command on each commit.
+
+```sh
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=. \
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests \
+  -m 'not live and not network' -q -p pytest_timeout -p pytest_asyncio.plugin \
+  -p no:cacheprovider --timeout 900 --tb=short
+```
+
+| Commit | Passed | Failed | Skipped | Setup errors | Wall seconds |
+|---|---:|---:|---:|---:|---:|
+| Codex `91a115320864af0857b5e7578bfd7ec5ece8121a` | 2226 | 48 | 8 | 4 | 99.19 |
+| Master `d59412b7f539b69845e685332a513acc19bbb973` | 1762 | 46 | 2 | 4 | 69.68 |
+| Review source `c125c49e2d43e2a0d73441aedddd148cbfd6906f` | 2227 | 48 | 8 | 4 | 94.34 |
+
+See [sanitized failed test IDs and aggregate skip counts](07_REGRESSION_RESULTS.json) for comparison. The candidate adds one passing test, with the same 48 failures and four setup-error test IDs as the Codex baseline. Failures include missing corpora and checkpoints, Gate A and pilot contract/hash integrity failures and cache-parity assertions. Missing fixtures do not establish algorithm failure. The full selection provides no passing branch verdict. Live or network-marked tests were excluded by selection. Setup errors remain separate from failed assertions.
+
+The first abstention patch caused two additional failures. It assumed a discriminator was always present in pre-existing candidates and changed the frozen status map. The revised fix preserves legacy action-only candidates and the existing fallback. The final targeted suite exercised both paths and preserved the frozen contract.
+
+```sh
+python -m pytest -q -p no:cacheprovider \
+  tests/test_executive_decision_envelope.py tests/test_decision_envelope.py \
+  tests/test_operator.py::test_executive_tick_routes tests/test_decision_spine.py \
+  tests/test_decision_trace.py tests/test_recovery.py tests/test_evidence_chain.py \
+  tests/test_tenant_access.py tests/test_sleep_cycle.py tests/test_outcome_loop.py
+```
+
+## Evidence available for reuse
+
+| Experiment | Evidence and result | Qualification boundary |
+|---|---|---|
+| Negative candidate abstention | Baseline test reproduces KeyError. Final focused suite 116 passed. | UCR defect repaired. Whole-cycle gate failed. |
+| Synthetic proposal to receipt and outcome | `tests/test_decision_trace.py::test_full_chain_reaches_receipt_and_outcome`. Seven explicit correlation stages. | Manual assembly and a mock. No complete runtime replay. |
+| Backup and repeat reconciliation | `tests/test_recovery.py` and `tests/test_sleep_cycle.py` focused coverage. | Individual mechanics only. |
+| Rules and learned policies | `audit/aean_eb_v1.json`, `scripts/canonical_verdict_v2.py`, `docs/MEGAPLAN_V2.md`. Rules plus value-of-information stayed default. | The clean contract verifier flagged missing artifacts. No new matched rerun. |
+| Economic forecasting | `audit/econ_wm_baseline_v1.json` and `audit/research_freeze_v1.json`. Persistence remains default. | Historical simulation. Real-business attribution/calibration open. |
+| FounderBench and RHI | `data/founder_bench_v1_qwen_colab.json`, `evaluation/rhi002` to `evaluation/rhi005`. S3 only for the two Qwen arms in FounderBench. | Historical real weights under controlled evaluation. No live pilot evidence. |
+| Tiny Loop reference | `python scripts/loop_tf_info.py --smoke --tokens 8`. Finite output at 20.4 ms, 244,244 KiB process peak RSS. | Random reference, one repeat, no quality result. |
+| Ecosystem supply | Master `evaluation/eco_supply_v1/results.json`. Selected conventional optimization. | Simulated. EEI gate not evaluated. |
+| Gate A and software-selection pilot | `audit/gate_a_status_v1.json`, `evaluation/selection_pilot_001`. Zero consent in tracked status. | External prerequisite open. No economic outcome. |
+
+No normalization of the master intelligence scorecard was frozen. No aggregate score or intelligence improvement claim follows from these runs. Independent review is pending.
+
+Additional focused evidence. The feature branch's long-horizon, self-development, commercial-readiness, software-selection, tenant research, entrepreneurial contract and economic-world-model suites passed 69 tests. The master branch's Constitution, supply-network and store-bridge suites passed 54 tests. Long-horizon crash resume covers that bounded runner; it omits the independent approval/receipt and learning path of UCR.

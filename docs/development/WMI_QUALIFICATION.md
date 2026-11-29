@@ -1,0 +1,7 @@
+# WMI-1 qualification
+
+**NOT_RUN. Progression ineligible pending the provider decision and ECA contracts.** Evidence commit `91a115320864af0857b5e7578bfd7ec5ece8121a`; integration candidate `c125c49e2d43e2a0d73441aedddd148cbfd6906f`.
+
+`belief/summary.py` supplies persistence, EWMA, ridge deltas and stale/shift flags to the decision spine. The structured environment and `ops/economic_model.py` supply simulated and assumption-bound economic projections. Tests cover shift and statistical wiring. In `audit/econ_wm_baseline_v1.json`, one-step mean bin miss was 0.08–0.14 for persistence, 0.10–0.20 for ridge and 0.30–0.49 for neural forecasting. `audit/research_freeze_v1.json` records losses versus persistence on 17–19 of 19 fields by regime. These are historical research findings. The clean suite did not recreate all checkpoint-dependent evidence.
+
+Retain persistence and rules. Required acceptance is frozen horizon-specific forecasts, checked time splits, measured calibration, multi-step and shift tests, documented counterfactual assumptions, matched planning comparisons and bounded fallback. Proper scores, coverage, action-ranking uncertainty and reliable imagination horizon remain unqualified. Next test is a preregistered paired action-effect candidate against empirical baselines, followed by a paired policy test only if the forecast clears the declared statistical threshold. Generalization to commercial decisions remains unmeasured.

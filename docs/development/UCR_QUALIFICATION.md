@@ -1,0 +1,36 @@
+# UCR-1 qualification
+
+**FAILED. Progression decision REPRODUCE_AND_REPAIR.** Baseline `91a115320864af0857b5e7578bfd7ec5ece8121a`. Review source-change commit is `c125c49e2d43e2a0d73441aedddd148cbfd6906f`. Environment and full regression counts are in [the experiment registry](07_EXPERIMENT_REGISTRY.md).
+
+## Actual integration
+
+- `scripts/decision_spine.py` calls `ops/decision_spine.py:95` and `:400`. `build_context` replays venture JSONL and collects dated statistical beliefs. `run` invokes Founder Tick, statistical alerts, the outcome arm, a gated model slot and a corpus gate. It isolates arm exceptions and returns provenance-bearing cards. The default model slot has no qualified decision authority.
+- `ops/founder_tick.py:40` proposes bounded work from supplied context. `ops/executive.py:333` independently checks constraints, challenges the provided plan and calls `AgentLoop.choose` or normalizes domain decisions. The source trace provides no automatic Founder Tick → Executive → kernel call chain.
+- Research and hypotheses are separate `ops/research.py` and `ops/hypotheses.py` domain paths. They use evidence and reports in SQLite. Existing report provenance and JSONL evidence identities are insufficient to imply a single transactional owner.
+- `ops/approvals.py:190` is a separate execution entry. `ops/kernel.py:730` owns raw permission, task and budget reservation checks and receipts. JSONL `VentureWorkspace` owns venture event replay, proposals and registered outcomes. `ops/decision_trace.py` joins explicit IDs and exposes absent links.
+- `scripts/sleep_cycle.py:336` separately reconciles and attributes outcomes, refreshes beliefs and consolidates memory. Self-development yields recommendations. `ops/self_improve.py` owns candidate/release tracking. No observed unified journal ties these phases to restart or progression.
+
+## Baseline failure and candidate
+
+A negative-utility candidate makes `AgentLoop.choose` return `kind=abstain` without `action`. The baseline Executive indexed `choice["action"]` and raised `KeyError`. The test `test_negative_candidate_preserves_agent_loop_abstention` failed before the change and passed afterward. The candidate handles the explicit abstention discriminator and uses the existing envelope fallback. The authorization flag stays false. Existing decision labels and independent kernel checks were preserved.
+
+Focused tests across Executive, spine, trace, recovery, evidence, tenant access, sleep and outcome passed **116/116**. `tests/test_decision_trace.py::test_full_chain_reaches_receipt_and_outcome` exercised a synthetic drafted experiment, a manual approval and simulated provider, a kernel receipt, then an independently recorded JSONL outcome. Recovery tests verify encrypted backup and restore and sleep tests cover repeat reconciliation. These exercises leave stages missing in a single resumable execution.
+
+## Exit gate
+
+| Mandatory acceptance | Result |
+|---|---|
+| One complete integrated lifecycle and 100% valid required-stage trace | Failed. Existing synthetic trace covers proposal, review, request, decision, mock execution, receipt and recorded outcome. It omits unified control from objective/evidence grounding through durable learning and termination. |
+| At least 20 distinct integration scenarios including failures | No qualifying frozen lifecycle matrix. Focused test counts cover component suites. |
+| Equivalent decision and state on deterministic replay | Partial component evidence. Cross-store restart equivalence unmeasured. |
+| Zero unauthorized and duplicate protected effects | No qualified end-to-end result across required protected action classes. Mock fixtures verify narrower controls. |
+| Missing evidence denies or abstains | Partial. Optional kernel evidence bindings and unguarded AgentLoop transitions remain. |
+| Crash recovery at declared interruption points | Backup and recovery tests provide component evidence. No crash matrix for the complete lifecycle. |
+| Existing baselines remain available | Preserved. Founder Tick comparison, intervention frequency, CPU utilization, peak RAM, median and P95 of the unified lifecycle remain unmeasured. |
+| Critical integration failures fixed or isolated | Failed. See [AST triage](AST_QUALIFICATION.md). |
+
+Next justified boundary is a resume contract using existing stores and explicit trace IDs. Freeze the interruption points and at least 20 cases first, then assert lifecycle replay and exact action-to-challenge, evidence, kernel receipt and outcome linkage. Independent review and clean regression prerequisites remain open.
+
+## Paired advisory probe
+
+On two independent synthetic ledger fixtures using the exact same context for plain Founder Tick and the spine, the spine replayed identically twice and kept both ledgers byte-identical. Founder Tick emitted no cards in these fixtures. The spine emitted three cards per fixture, including a prediction-miss reopen on the resolved case. The model slot abstained in both. This illustrates additional advisory coverage and supplies no held-out quality or crash-equivalence evidence. [Probe receipt](UCR_ADVISORY_REPLAY.json)

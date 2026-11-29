@@ -1,0 +1,14 @@
+# Program transition record
+
+| From | To | Progression decision | Evidence and next dependency |
+|---|---|---|---|
+| Reconciliation | UCR | Eligible and evaluated | Both pinned branches tested. Candidate fixes one UCR defect. |
+| UCR | AST | REPRODUCE_AND_REPAIR | Frozen complete lifecycle, 20 end-to-end cases, mandatory trace and crash equivalence remain open. |
+| AST | ECA | Ineligible | UCR gate first, then independently qualified pilot authority and reliability. |
+| ECA | Real customer pilot | BLOCKED_EXTERNAL | Operator scope, review, consent and approved baseline still required. |
+| ECA contracts and AST | NBI | Ineligible | Historical measurements preserved and tiny probe recorded. |
+| NBI and ECA contracts | WMI | Ineligible | Persistence and existing rules retained. |
+| UCR, AST and measurement | CSI | Ineligible | No promotion or deployment requested. |
+| Prior capabilities and real evidence | EEI | Ineligible | Existing conventional optimizer retained for research baseline. |
+
+The branch reconciliation is a review proposal. Execution authority remains with the independent kernel. No program has a passing qualification certificate from this audit.

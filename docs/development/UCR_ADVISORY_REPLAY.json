@@ -1,0 +1,36 @@
+{
+  "source_commit": "c125c49e2d43e2a0d73441aedddd148cbfd6906f",
+  "fixture": "tests/test_decision_spine.py::make_venture",
+  "classification": "synthetic matched advisory outputs only",
+  "fixture_count": 2,
+  "quality_measured": false,
+  "integrated_recovery_measured": false,
+  "cases": [
+    {
+      "fixture_has_result": false,
+      "founder_card_kinds": [],
+      "spine_card_kinds": [
+        "belief_stale",
+        "belief_stale",
+        "corpus_gate"
+      ],
+      "spine_replay_equal": true,
+      "ledger_unchanged": true,
+      "spine_model_status": "abstained",
+      "external_actions": 0
+    },
+    {
+      "fixture_has_result": true,
+      "founder_card_kinds": [],
+      "spine_card_kinds": [
+        "reopen_prediction_miss",
+        "belief_stale",
+        "corpus_gate"
+      ],
+      "spine_replay_equal": true,
+      "ledger_unchanged": true,
+      "spine_model_status": "abstained",
+      "external_actions": 0
+    }
+  ]
+}
