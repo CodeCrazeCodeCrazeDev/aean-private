@@ -480,12 +480,17 @@ class LightningIndexer(nn.Module):
         causal = torch.full((T, T), float('-inf'), device=x.device).triu(1)
         return scores + causal
 
+    def _select(self, scores: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        # Stable ordering uses earlier positions to break exact ties. topk
+        # alone can pick different keys for a padded row and its short prefix.
+        width = min(self.topk, scores.shape[-1])
+        indices = scores.argsort(dim=-1, descending=True, stable=True)[..., :width]
+        return scores.gather(-1, indices), indices
+
     def forward(self, x: torch.Tensor) -> tuple:
-        B, T, _ = x.shape
         scores = self.score_matrix(x)
         self.last_scores = scores                      # distillation target path
-        k_sel = min(self.topk, T)
-        vals, idx = scores.topk(k_sel, dim=-1)         # (B,T,K)
+        vals, idx = self._select(scores)               # (B,T,K)
         return idx, torch.isfinite(vals), vals
 
     def step(self, h: torch.Tensor, k_hist: torch.Tensor | None) -> tuple:
@@ -504,8 +509,7 @@ class LightningIndexer(nn.Module):
             if k_hist is not None else knew                 # (B,S+1,dim)
         dots = torch.einsum('bqhd,bsd->bqhs', q, k_all)     # (B,1,h,S+1)
         scores = (F.relu(dots) * w.unsqueeze(-1)).sum(2)    # (B,1,S+1)
-        k_sel = min(self.topk, k_all.shape[1])
-        vals, idx = scores.topk(k_sel, dim=-1)
+        vals, idx = self._select(scores)
         return idx, torch.isfinite(vals), k_all, vals
 
 

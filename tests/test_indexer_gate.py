@@ -115,3 +115,22 @@ def test_cached_decode_parity_with_gate():
             want = m(cur)[:, -1:, :]
             assert (want - step).abs().max().item() < 1e-5
             last = step
+
+
+def test_indexer_breaks_score_ties_by_earlier_position_across_prefix_lengths():
+    from aean.loop_transformer import LightningIndexer
+
+    cfg = replace(loop_tf_tiny(), indexer_topk=2)
+    indexer = LightningIndexer(cfg)
+    with torch.no_grad():
+        indexer.w.weight.zero_()
+        inputs = torch.ones(2, 6, cfg.d_model)
+        full, valid, _ = indexer(inputs)
+        assert not valid[:, 0, 1].any()
+        _, _, history, _ = indexer.step(inputs[:, :1], None)
+        for position in range(1, inputs.shape[1]):
+            chosen, flags, history, _ = indexer.step(
+                inputs[:, position:position + 1], history)
+            assert flags.all()
+            assert chosen[:, 0].tolist() == [[0, 1], [0, 1]]
+            assert torch.equal(chosen[:, 0], full[:, position])
