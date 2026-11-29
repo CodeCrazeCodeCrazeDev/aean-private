@@ -12,3 +12,5 @@
 | Prior capabilities and real evidence | EEI | Ineligible | Existing conventional optimizer retained for research baseline. |
 
 The branch reconciliation is a review proposal. Execution authority remains with the independent kernel. No program has a passing qualification certificate from this audit.
+
+The remediation branch imported the selected governance and ecosystem baseline and tested the advisory hardening batch. The 20-case lifecycle confirmation manifest was frozen. Its confirmation tests remain **NOT_RUN**. UCR remains **FAILED**, AST remains ineligible, and independent Gate A review and consenting participation remain external dependencies.

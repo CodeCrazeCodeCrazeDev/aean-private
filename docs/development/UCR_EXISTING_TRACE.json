@@ -1,0 +1,46 @@
+{
+  "protocol": "ucr-existing-proposal-trace-v1",
+  "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672",
+  "basis": "synthetic fixture",
+  "full_lifecycle_confirmation": false,
+  "trace": {
+    "trace_id": "18f8b0143c0029e6",
+    "simulated_basis": false,
+    "metric": "m",
+    "hypothesis": "h",
+    "stages": {
+      "proposal": {
+        "present": true,
+        "event_id": "18f8b0143c0029e6"
+      },
+      "review": {
+        "present": true,
+        "count": 1
+      },
+      "approval_request": {
+        "present": true,
+        "count": 1,
+        "link": "explicit_trace_key"
+      },
+      "operator_decision": {
+        "present": true,
+        "count": 1
+      },
+      "execution": {
+        "present": true,
+        "count": 1
+      },
+      "receipt": {
+        "present": true,
+        "count": 1
+      },
+      "outcome": {
+        "present": true,
+        "count": 1
+      }
+    },
+    "gaps": [],
+    "reopened": false
+  },
+  "scope": "Existing operator-assembled proposal-to-outcome trace. Objective, candidate lifecycle and learning stages are outside this measured slice."
+}

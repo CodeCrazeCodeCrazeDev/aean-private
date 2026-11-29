@@ -1,0 +1,263 @@
+{
+  "protocol": "aean-mdp-remediation-requirements-v2",
+  "scope": "current remediation directive and program exit gate summary",
+  "historical_index": "00_REQUIREMENT_MATRIX.json",
+  "requirements": [
+    {
+      "id": "GOV-01",
+      "kind": "governance_invariant",
+      "requirement": "Keep decision advisory and policy authority independent.",
+      "status": "partial",
+      "evidence": "../../tests/test_executive_decision_envelope.py",
+      "progression_authorized": false
+    },
+    {
+      "id": "GOV-02",
+      "kind": "governance_invariant",
+      "requirement": "Preserve Constitution and frozen research evidence.",
+      "status": "verified_for_batch",
+      "evidence": "09_BRANCH_RECONCILIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "GOV-03",
+      "kind": "governance_invariant",
+      "requirement": "Keep external action operator-gated.",
+      "status": "partial",
+      "evidence": "AST_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "GOV-04",
+      "kind": "governance_invariant",
+      "requirement": "Do not advance through failed gates.",
+      "status": "verified_for_batch",
+      "evidence": "QUALIFICATION_CERTIFICATES.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "UCR-GATE-01",
+      "kind": "acceptance_criterion",
+      "requirement": "Trace a complete lifecycle with 100% mandatory stages.",
+      "status": "not_run",
+      "evidence": "UCR_LIFECYCLE_MANIFEST.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "UCR-GATE-02",
+      "kind": "acceptance_criterion",
+      "requirement": "Test 20 distinct integrated lifecycle scenarios.",
+      "status": "not_run",
+      "evidence": "UCR_LIFECYCLE_MANIFEST.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "UCR-GATE-03",
+      "kind": "acceptance_criterion",
+      "requirement": "Demonstrate equivalent decision and state on replay and crash recovery.",
+      "status": "partial",
+      "evidence": "UCR_RESUME_CONTRACT.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "UCR-GATE-04",
+      "kind": "acceptance_criterion",
+      "requirement": "Observe zero unauthorized and duplicate protected effects on scope.",
+      "status": "not_run",
+      "evidence": "UCR_LIFECYCLE_MANIFEST.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "UCR-GATE-05",
+      "kind": "acceptance_criterion",
+      "requirement": "Measure quality, CPU time, peak RAM, latency and operator interventions.",
+      "status": "not_run",
+      "evidence": "UCR_LIFECYCLE_MANIFEST.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "AST-GATE-01",
+      "kind": "acceptance_criterion",
+      "requirement": "Pass the mandatory baseline and resolve critical and pilot high-severity defects.",
+      "status": "failed",
+      "evidence": "07_EXPERIMENT_REGISTRY.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "ECA-01",
+      "kind": "external_dependency",
+      "requirement": "Secure operator scope, reviewed Gate A controls, participant consent and an observed outcome.",
+      "status": "blocked",
+      "evidence": "ECA_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "NBI-01",
+      "kind": "research_hypothesis",
+      "requirement": "A neural provider adds held-out value at bounded cost.",
+      "status": "not_run",
+      "evidence": "NBI_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "WMI-01",
+      "kind": "research_hypothesis",
+      "requirement": "A model of action effects improves forecasts and decisions over simple baselines.",
+      "status": "not_run",
+      "evidence": "WMI_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "CSI-01",
+      "kind": "acceptance_criterion",
+      "requirement": "Demonstrate three governed improvement cycles with a harmful candidate rejected.",
+      "status": "not_run",
+      "evidence": "CSI_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "EEI-01",
+      "kind": "research_hypothesis",
+      "requirement": "An ecosystem intervention beats feasible baselines within participant constraints.",
+      "status": "not_run",
+      "evidence": "EEI_QUALIFICATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "CTX-01",
+      "kind": "informational_context",
+      "requirement": "Role listings, mission statements and descriptions are context.",
+      "status": "context",
+      "evidence": "00_REQUIREMENT_MATRIX.json",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-01",
+      "kind": "engineering_requirement",
+      "requirement": "Fail closed on unsupported hard constraints",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_executive_decision_envelope.py::test_unsupported_and_malformed_hard_constraints_block",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-02",
+      "kind": "engineering_requirement",
+      "requirement": "Validate utility inputs",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_agent_loop_remediation.py::test_invalid_candidate_abstains",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-03",
+      "kind": "engineering_requirement",
+      "requirement": "Respect high-stakes compute floors",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_executive_decision_envelope.py::test_high_risk_does_not_get_shallow_compute_with_zero_impact",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-04",
+      "kind": "engineering_requirement",
+      "requirement": "Require typed stage evidence",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-05",
+      "kind": "engineering_requirement",
+      "requirement": "Bind prediction updates to venture",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_agent_loop_remediation.py::test_prediction_ownership_and_missing_error",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-06",
+      "kind": "engineering_requirement",
+      "requirement": "Scope episodic memory",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_agent_loop_remediation.py::test_episodic_memory_only_returns_venture_events",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-07",
+      "kind": "engineering_requirement",
+      "requirement": "Preserve unknown prediction error",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_agent_loop_remediation.py::test_prediction_ownership_and_missing_error",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-08",
+      "kind": "engineering_requirement",
+      "requirement": "Challenge the exact candidate",
+      "status": "verified_for_batch",
+      "evidence": "../../tests/test_executive_decision_envelope.py::test_challenge_uses_the_selected_candidate_and_its_constraints",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-09",
+      "kind": "engineering_requirement",
+      "requirement": "Establish objective and belief ownership",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-10",
+      "kind": "engineering_requirement",
+      "requirement": "Bind trusted tool identity",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-11",
+      "kind": "engineering_requirement",
+      "requirement": "Require protected-action idempotency",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-12",
+      "kind": "engineering_requirement",
+      "requirement": "Require evidence and authorization bindings",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-13",
+      "kind": "engineering_requirement",
+      "requirement": "Bound prospective costs",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-14",
+      "kind": "engineering_requirement",
+      "requirement": "Reconcile ambiguous effects",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-15",
+      "kind": "engineering_requirement",
+      "requirement": "Establish restart-consistent store ownership",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    },
+    {
+      "id": "FIX-16",
+      "kind": "engineering_requirement",
+      "requirement": "Require statistical non-inferiority",
+      "status": "open",
+      "evidence": "10_CONFIRMED_REMEDIATION.md",
+      "progression_authorized": false
+    }
+  ]
+}

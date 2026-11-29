@@ -779,3 +779,7 @@ Companion to the send-sync venture fix (`9ead8b6`): `approval_exec --all-approve
 
 - `scripts/discover_outreach_contacts.py` proposes interview contacts from bounded public reads and writes a private review CSV. Existing and suppressed contacts are filtered using the local contact book. An operator verifies the audience and invitation before import.
 - `scripts/sync_inbound.py --reply-drafts-sender` can queue a threaded acknowledgment for a human reply tied to a live send receipt. [MEASURED] Fixture tests verify suppression, receipt matching, duplicate draft prevention, and pending approval state. [NOT RUN] Live search, polling, or delivery with this change.
+
+## Master program remediation
+
+The dedicated remediation line integrates the Constitution, governance CI, the read-only store bridge and the frozen master supply-network study. Executive and AgentLoop advisory repairs and the Loop indexer parity patch are locally tested. Full UCR qualification is still failed, and the 20 confirmation cases are frozen for a future run. See the [remediation status](development/00_MASTER_PROGRAM_STATUS.md).

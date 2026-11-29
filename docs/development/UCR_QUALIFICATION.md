@@ -40,3 +40,26 @@ On two independent synthetic ledger fixtures using the exact same context for pl
 The local operator CLI now offers an opt-in [read-only proposal checkpoint](UCR_RESUME_CONTRACT.md). It reconstructs progress from existing durable records and requires a scoped, completed receipt before attributing a result. Twenty checkpoint scenarios and two restart regressions exercise this boundary. A synthetic crash after a mock effect leaves a running receipt and produces an operator reconciliation checkpoint on restart.
 
 This increment gives restart and failure-isolation evidence for the proposal checkpoint. The full cognitive cycle, 20 integrated lifecycle cases, complete stage coverage, automatic outcome-to-belief integration, and cross-store recovery equivalence remain unresolved. UCR's verdict remains **FAILED / REPRODUCE_AND_REPAIR**. Rules and persistence remain the operating defaults.
+
+## Remediation batch
+
+The [defect register](10_CONFIRMED_REMEDIATION.md) records implemented advisory, uncertainty and venture scoping repairs. The [confirmation manifest](UCR_LIFECYCLE_MANIFEST.json) freezes 20 end-to-end cases and the required stages. Confirmation is **NOT_RUN**. The current call graph still reaches independent approval and execution through operator-mediated handoffs.
+
+```mermaid
+flowchart LR
+  J["Verified venture JSONL"] --> S["Decision spine"]
+  S --> F["Founder Tick and statistical beliefs"]
+  S --> D["Advisory cards"]
+  E["Executive"] --> A["AgentLoop scoring"]
+  A --> C["Exact candidate constraints and challenge"]
+  C --> V["Decision envelope"]
+  D -. "operator handoff" .-> K["Kernel approval and receipt"]
+  V -. "operator handoff" .-> K
+  J --> R["Read-only proposal checkpoint"]
+  K --> R
+  J --> O["Separate outcome and sleep paths"]
+```
+
+Full lifecycle execution traces remain unavailable because the unified write-side runtime and recovery protocol have yet to qualify. The [earlier checkpoint tests](UCR_RESUME_CONTRACT.md) remain separate evidence.
+
+[Existing synthetic trace](UCR_EXISTING_TRACE.json) and [recovery results](UCR_RECOVERY_RESULTS.json) reproduce the prior seven-stage boundary on the current source. They cover two restart cases, including a mock process exit after the provider fixture recorded an effect. No full-lifecycle confirmation is inferred.

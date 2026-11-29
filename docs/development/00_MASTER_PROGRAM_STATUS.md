@@ -55,3 +55,7 @@ Solid arrows denote source-traced calls and reads, which have focused runtime ev
 | [EEI](EEI_QUALIFICATION.md) | NOT_RUN | Master supply-network simulation retains conventional optimizer. |
 
 [Requirement matrix](00_REQUIREMENT_MATRIX.json) · [Experiment registry](07_EXPERIMENT_REGISTRY.md) · [Transition record](08_PROGRAM_TRANSITION_RECORD.md).
+
+## Remediation increment
+
+The dedicated remediation branch now contains the selected master governance and ecosystem batch and a tested Executive/AgentLoop repair batch. The current [typed requirements register](00_REQUIREMENT_MATRIX_V2.json) separates requirements, acceptance, research, governance, context and external inputs. The older line index remains available for provenance. See the [reconciliation record](09_BRANCH_RECONCILIATION.md), [defect register](10_CONFIRMED_REMEDIATION.md), and [machine-readable decisions](QUALIFICATION_CERTIFICATES.json).

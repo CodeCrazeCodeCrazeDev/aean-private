@@ -1,0 +1,32 @@
+{
+  "protocol": "ucr-existing-recovery-slice-v1",
+  "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672",
+  "provider": "local synthetic fixture",
+  "full_lifecycle_confirmation": false,
+  "verified_trace_stages": [
+    "proposal",
+    "review",
+    "approval_request",
+    "operator_decision",
+    "execution",
+    "receipt",
+    "outcome"
+  ],
+  "cases": [
+    {
+      "test": "tests/test_decision_trace.py::test_full_chain_reaches_receipt_and_outcome",
+      "passed": true,
+      "wall_seconds": 0.032
+    },
+    {
+      "test": "tests/test_decision_trace.py::test_resume_checkpoint_process_restart",
+      "passed": true,
+      "wall_seconds": 0.218
+    },
+    {
+      "test": "tests/test_decision_trace.py::test_resume_checkpoint_after_process_dies_during_mock_execution",
+      "passed": true,
+      "wall_seconds": 0.063
+    }
+  ]
+}

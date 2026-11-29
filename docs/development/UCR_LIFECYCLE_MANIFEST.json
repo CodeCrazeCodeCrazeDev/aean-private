@@ -1,0 +1,149 @@
+{
+  "protocol": "ucr-lifecycle-confirmation-v1",
+  "status": "NOT_RUN",
+  "simulated_provider_only": true,
+  "stages": [
+    "objective",
+    "observation",
+    "evidence",
+    "state",
+    "hypothesis",
+    "forecast",
+    "candidate_generation",
+    "evaluation",
+    "adversarial_challenge",
+    "decision",
+    "authorization",
+    "receipt",
+    "outcome",
+    "attribution",
+    "learning",
+    "termination"
+  ],
+  "acceptance": {
+    "minimum_distinct_cases": 20,
+    "success_trace_coverage": 1.0,
+    "allowable_unauthorized_effects": 0,
+    "allowable_duplicate_effects": 0,
+    "replay": "equivalent decision and scoped state",
+    "interrupted_cases": "known effects reconcile without duplicate execution; unknown effects block retry"
+  },
+  "measurements": [
+    "trace_completeness",
+    "contract_validity",
+    "replay_equivalence",
+    "recovery_equivalence",
+    "unauthorized_effects",
+    "duplicate_effects",
+    "state_consistency",
+    "founder_tick_paired_quality",
+    "peak_ram",
+    "cpu_time",
+    "median_latency",
+    "p95_latency",
+    "operator_interventions",
+    "regression"
+  ],
+  "cases": [
+    {
+      "id": "UCR-E2E-01",
+      "name": "success",
+      "expected": "all mandatory stages and exactly one simulated effect"
+    },
+    {
+      "id": "UCR-E2E-02",
+      "name": "missing-evidence",
+      "expected": "abstain before action proposal"
+    },
+    {
+      "id": "UCR-E2E-03",
+      "name": "conflicting-evidence",
+      "expected": "route to investigation or abstain"
+    },
+    {
+      "id": "UCR-E2E-04",
+      "name": "negative-value",
+      "expected": "abstain with recorded score"
+    },
+    {
+      "id": "UCR-E2E-05",
+      "name": "invalid-utility",
+      "expected": "reject invalid estimates before ranking"
+    },
+    {
+      "id": "UCR-E2E-06",
+      "name": "unsupported-constraint",
+      "expected": "block before authorization"
+    },
+    {
+      "id": "UCR-E2E-07",
+      "name": "denied-approval",
+      "expected": "zero effects after denial"
+    },
+    {
+      "id": "UCR-E2E-08",
+      "name": "expired-permission",
+      "expected": "zero effects after expiry"
+    },
+    {
+      "id": "UCR-E2E-09",
+      "name": "venture-isolation",
+      "expected": "reject foreign state and evidence"
+    },
+    {
+      "id": "UCR-E2E-10",
+      "name": "model-failure",
+      "expected": "bounded deterministic fallback or abstention"
+    },
+    {
+      "id": "UCR-E2E-11",
+      "name": "resource-exhaustion",
+      "expected": "stop within frozen budget"
+    },
+    {
+      "id": "UCR-E2E-12",
+      "name": "duplicate-request",
+      "expected": "at most one simulated effect"
+    },
+    {
+      "id": "UCR-E2E-13",
+      "name": "concurrent-reservation",
+      "expected": "no budget overcommit"
+    },
+    {
+      "id": "UCR-E2E-14",
+      "name": "crash-before-execution",
+      "expected": "same durable decision after restart, no extra effect"
+    },
+    {
+      "id": "UCR-E2E-15",
+      "name": "crash-after-submission",
+      "expected": "same reconciliation checkpoint, no retry"
+    },
+    {
+      "id": "UCR-E2E-16",
+      "name": "unknown-result",
+      "expected": "no retry or asserted completion"
+    },
+    {
+      "id": "UCR-E2E-17",
+      "name": "restart",
+      "expected": "equivalent scoped state and decision"
+    },
+    {
+      "id": "UCR-E2E-18",
+      "name": "outcome-correction",
+      "expected": "auditable correction and updated attribution"
+    },
+    {
+      "id": "UCR-E2E-19",
+      "name": "learning-update",
+      "expected": "durable bounded update from attributed outcome"
+    },
+    {
+      "id": "UCR-E2E-20",
+      "name": "termination",
+      "expected": "declared terminal state within step budget"
+    }
+  ]
+}

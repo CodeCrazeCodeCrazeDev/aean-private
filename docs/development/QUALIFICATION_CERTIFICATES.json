@@ -1,0 +1,81 @@
+{
+  "protocol": "aean-mdp-remediation-v1",
+  "baseline_commit": "2e5435f2edb0153ee2892849a01b4ff02b193f81",
+  "certificates": {
+    "UCR": {
+      "status": "FAILED",
+      "progression": "REPRODUCE_AND_REPAIR",
+      "blockers": [
+        "full lifecycle trace",
+        "end-to-end recovery equivalence",
+        "typed transition evidence",
+        "automatic outcome-to-learning integration"
+      ],
+      "report": "UCR_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "AST": {
+      "status": "NOT_RUN",
+      "progression": "UCR_REQUIRED",
+      "blockers": [
+        "protected-action authority and provider contracts",
+        "full passing mandatory baseline"
+      ],
+      "report": "AST_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "ECA": {
+      "status": "BLOCKED_EXTERNAL",
+      "progression": "AST_AND_EXTERNAL_EVIDENCE_REQUIRED",
+      "blockers": [
+        "operator scope",
+        "independent Gate A review",
+        "participant consent",
+        "observed outcome"
+      ],
+      "report": "ECA_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "NBI": {
+      "status": "NOT_RUN",
+      "progression": "AST_AND_ECA_CONTRACTS_REQUIRED",
+      "blockers": [
+        "clean neural baseline",
+        "qualified provider decision"
+      ],
+      "report": "NBI_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "WMI": {
+      "status": "NOT_RUN",
+      "progression": "NBI_AND_ECA_CONTRACTS_REQUIRED",
+      "blockers": [
+        "calibration",
+        "held-out action-sensitive comparisons"
+      ],
+      "report": "WMI_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "CSI": {
+      "status": "NOT_RUN",
+      "progression": "QUALIFIED_RUNTIME_AND_SECURITY_REQUIRED",
+      "blockers": [
+        "fresh withheld evaluation",
+        "three improvement cycles"
+      ],
+      "report": "CSI_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    },
+    "EEI": {
+      "status": "NOT_RUN",
+      "progression": "PRIOR_GATES_AND_REAL_EVIDENCE_REQUIRED",
+      "blockers": [
+        "qualified pilot evidence",
+        "participant-level evidence"
+      ],
+      "report": "EEI_QUALIFICATION.md",
+      "source_commit": "20dd1c5a7f1b6df43eabda384782a49fee96c672"
+    }
+  },
+  "authority_granted": false
+}

@@ -169,3 +169,9 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Stale/conflicting/deleted evidence invalidates dependents
   (claim-graph-v1) and blocks purchasability/quotes/execution.
 - Simulated/synthetic fixtures never mix with real venture records.
+
+## Constitution and remediation
+
+- [AEAN Constitution and capability evidence](AEAN_CONSTITUTION.md)
+- [Read-only cross-store bridge](85_STORE_BRIDGE_V1.md)
+- [UCR lifecycle confirmation manifest](development/UCR_LIFECYCLE_MANIFEST.json)
