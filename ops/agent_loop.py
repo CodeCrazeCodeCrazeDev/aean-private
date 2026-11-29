@@ -67,7 +67,7 @@ class AgentLoop:
         benefits = ("goal_progress", "info_gain", "option_value", "learning_value")
         costs = ("cost", "risk", "irreversibility")
         kind = c.get("kind", c.get("action"))
-        if kind not in ACTIONS:
+        if kind not in (*ACTIONS, "marketplace_proposal"):
             raise ValueError("unknown candidate kind")
         if "action" in c and (not isinstance(c["action"], str) or not c["action"].strip()):
             raise ValueError("candidate action must be nonempty text")
