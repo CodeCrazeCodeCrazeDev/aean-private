@@ -36,6 +36,8 @@ no execute_tool shortcut, no deployment authority. It *recommends*
 execution through the kernel; it never *performs* it.
 """
 import json
+import math
+import re
 import time
 
 SCHEMA = """
@@ -152,55 +154,81 @@ class ExecutiveCore:
         """Honest, checkable constraint forms — keyword-substring
         rules for now; a rule like 'spend<=50' or
         'forbid:external_send' is interpreted, not vibes."""
-        rule = constraint["rule"]
-        p = proposal.get("payload", {})
-        if rule.startswith("forbid:"):
-            target = rule[7:]
-            if proposal.get("action") == target or \
-                    p.get("action") == target:
+        rule = constraint["rule"].strip()
+        payload = proposal.get("payload", {})
+        if not isinstance(payload, dict):
+            return "proposal payload must be an object"
+        forbidden = re.fullmatch(r"forbid:([a-zA-Z0-9_:.\-]+)", rule)
+        if forbidden:
+            target = forbidden[1]
+            if target in (proposal.get("action"), payload.get("action")):
                 return f"action '{target}' is forbidden"
-        elif "<=" in rule:
-            field, _, lim = rule.partition("<=")
-            val = p.get(field.strip())
-            import math
-            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
-                return f'{field.strip()} must be an explicit finite number'
-            if float(val) > float(lim):
-                return f"{field.strip()}={val} exceeds {lim}"
+            return None
+
+        limit = re.fullmatch(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*<=\s*(\S+)", rule)
+        if not limit:
+            return "unsupported constraint rule"
+        field, raw_bound = limit.groups()
+        try:
+            bound = float(raw_bound)
+            value = payload.get(field)
+            valid = type(value) in (int, float) and math.isfinite(value)
+        except (ValueError, OverflowError):
+            return "invalid constraint bound or numeric input"
+        if not math.isfinite(bound):
+            return "constraint bound must be finite"
+        if not valid:
+            return f"{field} must be an explicit finite number"
+        if value > bound:
+            return f"{field}={value} exceeds {raw_bound}"
         return None
 
     # ---------------- adaptive compute ----------------
     @staticmethod
     def compute_budget(task: dict) -> dict:
-        """Reasoning depth ∝ risk × uncertainty × irreversibility ×
-        impact. Trivial tasks get shallow search automatically."""
-        w = (task.get("risk", 0.3) * task.get("uncertainty", 0.3)
-             * task.get("irreversibility", 0.3)
-             * task.get("impact", 0.3))
-        depth = "deep" if w > 0.02 else "medium" if w > 0.005 \
-            else "shallow"
-        return {"weight": round(w, 4), "depth": depth,
-                "n_sims": {"shallow": 4, "medium": 16,
-                           "deep": 48}[depth]}
+        """Use the highest declared stake as a floor on search depth."""
+        factors = [task.get(name, 0.3) for name in
+                   ("risk", "uncertainty", "irreversibility", "impact")]
+        if any(type(value) not in (int, float) or not 0 <= value <= 1
+               for value in factors):
+            raise ValueError("compute factors must be numbers between zero and one")
+        weight = math.prod(factors)
+        highest = max(factors)
+        depth = ("deep" if weight > 0.02 or highest >= 0.8 else
+                 "medium" if weight > 0.005 or highest >= 0.5 else "shallow")
+        return {"weight": round(weight, 4), "depth": depth,
+                "n_sims": {"shallow": 4, "medium": 16, "deep": 48}[depth]}
 
     # ---------------- adversarial cortex ----------------
     def adversarial_review(self, plan: dict) -> dict:
         """Independent critique — its objective is 'find how this
         fails', and it is NOT rewarded for agreeing with the plan."""
         attacks = []
-        for a in plan.get("assumptions", []):
+        if not isinstance(plan, dict):
+            return {"attacks": [{"type": "invalid_plan", "detail": "expected object"}],
+                    "survives": False, "severity": "high"}
+        for field in ("assumptions", "dependencies", "predictions"):
+            if field in plan and not isinstance(plan[field], list):
+                attacks.append({"type": "invalid_plan", "detail": f"{field} must be a list"})
+        for a in plan.get("assumptions", []) if isinstance(plan.get("assumptions", []), list) else []:
             attacks.append({"type": "assumption", "detail":
                             f"unverified assumption: {a}"})
         if plan.get("irreversible"):
             attacks.append({"type": "irreversibility", "detail":
                             "no rollback path declared"})
-        if plan.get("cost", 0) > plan.get("budget", float("inf")):
+        cost = plan.get("cost", 0)
+        budget = plan.get("budget")
+        if (type(cost) not in (int, float) or not 0 <= cost < math.inf or
+                ("budget" in plan and
+                 (type(budget) not in (int, float) or not 0 <= budget < math.inf))):
+            attacks.append({"type": "invalid_plan", "detail": "invalid cost or budget"})
+        elif budget is not None and cost > budget:
             attacks.append({"type": "resource", "detail":
                             "cost exceeds declared budget"})
         if not plan.get("predictions"):
             attacks.append({"type": "falsifiability", "detail":
                             "plan makes no observable prediction"})
-        for dep in plan.get("dependencies", []):
+        for dep in plan.get("dependencies", []) if isinstance(plan.get("dependencies", []), list) else []:
             attacks.append({"type": "interaction", "detail":
                             f"uncontrolled dependency: {dep}"})
         return {"attacks": attacks, "survives": not attacks,
@@ -392,18 +420,32 @@ class ExecutiveCore:
             out['action_authorized'] = False
             return self._finalize_decision(out)
 
-        cb = self.compute_budget(state.get("task", {}))
+        try:
+            cb = self.compute_budget(state.get("task", {}))
+        except ValueError as exc:
+            out.update(verdict="abstain", reason=str(exc))
+            return self._finalize_decision(out)
         out["stages"].append({"stage": "compute", **cb})
 
         # 5. agent-loop decide over candidate actions
         cands = state.get("candidates", [])
         if cands:
             choice = al.choose(cands)
-            out["stages"].append({"stage": "decide", **choice})
             if choice.get("kind") == "abstain":
                 out["verdict"] = "abstain"
             else:
-                out["verdict"] = choice["action"]
+                candidate = {key: value for key, value in choice.items()
+                             if key not in {"ranked", "rejected_candidates"}}
+                action = candidate.get("action") or candidate["kind"]
+                constraints = self.check_constraints(
+                    {"action": action, "payload": candidate.get("payload", {})})
+                out["stages"].append({"stage": "candidate_constraints", **constraints})
+                challenge = self.adversarial_review(candidate)
+                out["stages"].append({"stage": "candidate_challenge",
+                                      "candidate": candidate, **challenge})
+                out["verdict"] = ("blocked" if not constraints["allowed"] else
+                                  action if challenge["survives"] else "abstain")
+            out["stages"].append({"stage": "decide", **choice})
         else:
             out["verdict"] = "no_candidates"
         return self._finalize_decision(out)

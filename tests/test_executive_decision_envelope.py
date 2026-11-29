@@ -109,3 +109,46 @@ def test_negative_candidate_preserves_agent_loop_abstention():
         assert result["action_authorized"] is False
     finally:
         operator.db.close()
+
+
+def test_unsupported_and_malformed_hard_constraints_block():
+    for rule in ("cost >= 5", "cost<=nan", "cost<=junk", "forbid:"):
+        operator, core = make_core()
+        try:
+            core.add_constraint("security", rule, hard=True)
+            result = core.tick({"proposal": {"payload": {"cost": 0}}})
+            assert result["verdict"] == "blocked", rule
+            assert result["action_authorized"] is False
+        finally:
+            operator.db.close()
+
+
+def test_high_risk_does_not_get_shallow_compute_with_zero_impact():
+    assert ExecutiveCore.compute_budget({"risk": 1.0, "impact": 0.0})["depth"] == "deep"
+
+
+def test_compute_rejects_nonfinite_and_out_of_range_stakes():
+    import pytest
+
+    for value in (float("nan"), float("inf"), -0.1, 1.1, True):
+        with pytest.raises(ValueError):
+            ExecutiveCore.compute_budget({"risk": value})
+
+
+def test_challenge_uses_the_selected_candidate_and_its_constraints():
+    operator, core = make_core()
+    try:
+        candidate = {"kind": "investigate", "action": "lookup", "info_gain": 1.0,
+                     "cost": 0.0, "assumptions": ["unverified"], "predictions": ["p"]}
+        result = core.tick({"plan": {"predictions": ["benign"]},
+                            "candidates": [candidate]})
+        challenge = next(s for s in result["stages"]
+                         if s["stage"] == "candidate_challenge")
+        assert challenge["candidate"]["action"] == "lookup"
+        assert challenge["candidate"]["assumptions"] == ["unverified"]
+        assert not challenge["survives"]
+        assert result["verdict"] == "abstain"
+        core.add_constraint("security", "forbid:lookup", hard=True)
+        assert core.tick({"candidates": [candidate]})["verdict"] == "blocked"
+    finally:
+        operator.db.close()

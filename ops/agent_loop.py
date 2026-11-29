@@ -19,6 +19,7 @@ never reach grant(); only execute_tool() sees the outside world.
 from __future__ import annotations
 
 import json
+import math
 import time
 
 LOOP_SCHEMA = """
@@ -63,22 +64,41 @@ class AgentLoop:
               - cost - risk - irreversibility - uncertainty.
         All inputs are explicit [EST] fields on the candidate —
         the equation ranks, it does not certify."""
-        pen = self._uncertainty_penalty(c.get("domain", "general"))
-        return (c.get("goal_progress", 0.0)
-                + c.get("info_gain", 0.0)
-                + c.get("option_value", 0.0)
-                + c.get("learning_value", 0.0)
-                - c.get("cost", 0.0)
-                - c.get("risk", 0.0)
-                - c.get("irreversibility", 0.0)
-                - pen)
+        benefits = ("goal_progress", "info_gain", "option_value", "learning_value")
+        costs = ("cost", "risk", "irreversibility")
+        kind = c.get("kind", c.get("action"))
+        if kind not in ACTIONS:
+            raise ValueError("unknown candidate kind")
+        if "action" in c and (not isinstance(c["action"], str) or not c["action"].strip()):
+            raise ValueError("candidate action must be nonempty text")
+        if kind not in ("wait", "ask", "abstain") and (
+                "cost" not in c or not any(key in c for key in benefits)):
+            raise ValueError("candidate requires explicit cost and a benefit estimate")
+        if kind == "act" and not all(key in c for key in costs):
+            raise ValueError("acting requires explicit risk and irreversibility")
+
+        estimates = {key: c.get(key, 0.0) for key in benefits + costs}
+        try:
+            if any(type(value) not in (int, float) or not math.isfinite(value)
+                   for value in estimates.values()):
+                raise ValueError("utility estimates must be finite numbers")
+            if any(estimates[key] < 0 for key in costs):
+                raise ValueError("utility costs must be nonnegative")
+            value = (sum(estimates[k] for k in benefits)
+                     - sum(estimates[k] for k in costs)
+                     - self._uncertainty_penalty(c.get("domain", "general")))
+            if not math.isfinite(value):
+                raise ValueError("utility total must be finite")
+        except OverflowError as exc:
+            raise ValueError("utility estimates exceed numeric bounds") from exc
+        return value
 
     def _uncertainty_penalty(self, domain: str) -> float:
         """Self-model feeds the decision: domains where our
         predictions have been badly calibrated get a bigger penalty
         — we trust ourselves less where we've been wrong."""
         r = self.op.db.execute(
-            "SELECT AVG(ABS(error)) AS e, COUNT(*) AS n FROM "
+            "SELECT AVG(ABS(error)) AS e, COUNT(error) AS n FROM "
             "predictions WHERE venture_id=? AND domain=? AND "
             "realized IS NOT NULL",
             (self.vid, domain)).fetchone()
@@ -91,17 +111,25 @@ class AgentLoop:
     def choose(self, candidates: list[dict]) -> dict:
         """Score every candidate; the winner may be ABSTAIN — a
         negative best score means no action is worth taking."""
-        scored = sorted(
-            ({**c, "value": self.score_action(c)} for c in candidates),
-            key=lambda c: -c["value"])
+        scored = []
+        rejected = 0
+        for candidate in candidates:
+            try:
+                if not isinstance(candidate, dict):
+                    raise ValueError("candidate must be an object")
+                scored.append({**candidate, "value": self.score_action(candidate)})
+            except ValueError:
+                rejected += 1
         if not scored:
-            return {"kind": "abstain", "reason": "no candidates"}
+            return {"kind": "abstain", "reason": "no valid candidates",
+                    "rejected_candidates": rejected}
+        scored.sort(key=lambda c: -c["value"])
         best = scored[0]
-        if best["value"] <= 0 and best["kind"] not in ("ask", "wait"):
+        if best["value"] <= 0 and best.get("kind", best.get("action")) not in ("ask", "wait"):
             return {"kind": "abstain",
                     "reason": f"best value {best['value']:.2f} <= 0",
-                    "ranked": scored}
-        return {**best, "ranked": scored}
+                    "ranked": scored, "rejected_candidates": rejected}
+        return {**best, "ranked": scored, "rejected_candidates": rejected}
 
     # ---------- execution loop: progressive commitment ----------
 
@@ -166,11 +194,17 @@ class AgentLoop:
         err = (abs(realized_value - expected_value)
                if realized_value is not None and
                expected_value is not None else None)
-        self.op.db.execute(
-            "UPDATE predictions SET realized=?,error=?,resolved_at=?"
-            " WHERE id=?",
-            (realized, err, time.time(), prediction_id))
-        self.op.db.commit()
+        if err is not None and not math.isfinite(err):
+            raise ValueError("prediction error must be finite")
+        self.op.require_tenant_access(self.vid, self.principal_id,
+                                      "research:write", 1)
+        with self.op.db:
+            updated = self.op.db.execute(
+                "UPDATE predictions SET realized=?,error=?,resolved_at=?"
+                " WHERE id=? AND venture_id=?",
+                (realized, err, time.time(), prediction_id, self.vid))
+            if updated.rowcount != 1:
+                raise LookupError("prediction not found in venture")
         return {"error": err}
 
     def self_model(self, domain: str | None = None) -> dict:
@@ -196,7 +230,11 @@ class AgentLoop:
         """Episodic = event log; semantic = committed pool;
         procedural = winning patterns. Unified but never flattened —
         each entry keeps its provenance."""
-        episodic = self.op.event_log()[-20:]
+        self.op.require_tenant_read(self.vid, self.principal_id, "research")
+        episodic = [dict(row) for row in self.op.db.execute(
+            "SELECT * FROM events WHERE entity='venture' AND entity_id=?"
+            " ORDER BY id DESC LIMIT 20", (self.vid,))]
+        episodic.reverse()
         semantic = [{"claim": r.claim, "prov": r.provenance,
                      "status": r.status}
                     for r in self.op.read_pool(
