@@ -152,7 +152,8 @@ class AgentLoop:
 
     def advance(self, action_id: int, agent_id: str, *,
                 expected_stage: str, result: str,
-                approval_id: int | None = None) -> str:
+                approval_id: int | None = None,
+                observation_report_id: int | None = None) -> str:
         """Record one administrative step with an explicit prior state.
 
         A note is a caller assertion. Entry into limited records an
@@ -176,12 +177,17 @@ class AgentLoop:
         next_stage = STAGES[STAGES.index(expected_stage) + 1]
         if next_stage != "limited" and approval_id is not None:
             raise ValueError("approval evidence applies only to entry into limited")
+        if next_stage != "observe" and observation_report_id is not None:
+            raise ValueError("observation evidence applies only to entry into observe")
         with self.op._tx("agent_action_stage_advanced", "action_stage", action_id,
                          agent_id, venture_id=self.vid, approval_id=approval_id,
+                         observation_report_id=observation_report_id,
                          previous_stage=expected_stage, next_stage=next_stage):
             self.op.db.execute("BEGIN IMMEDIATE")
             if next_stage == "limited":
                 self._require_limited_execution(action_id, approval_id)
+            if next_stage == "observe":
+                self._require_observation(action_id, observation_report_id)
             updated = self.op.db.execute(
                 "UPDATE action_stages SET stage=?,result=?,updated_at=? "
                 "WHERE id=? AND venture_id=? AND agent_id=? AND stage=?",
@@ -191,7 +197,7 @@ class AgentLoop:
                 raise RuntimeError("action stage changed")
         return next_stage
 
-    def _require_limited_execution(self, action_id: int, approval_id: int | None) -> None:
+    def _require_limited_execution(self, action_id: int, approval_id: int | None):
         from .approvals import payload_hash
 
         if type(approval_id) is not int or approval_id <= 0:
@@ -201,7 +207,8 @@ class AgentLoop:
         ).fetchone():
             raise PermissionError("approval records unavailable")
         row = self.op.db.execute(
-            "SELECT p.payload_json,p.payload_hash,r.result_json,t.payload AS task_payload "
+            "SELECT p.payload_json,p.payload_hash,r.result_json,r.task_id,r.completed_at,"
+            "t.payload AS task_payload "
             "FROM pending_items p JOIN tool_receipts r ON r.id=p.receipt_id "
             "JOIN tasks t ON t.id=p.task_id AND t.id=r.task_id "
             "WHERE p.id=? AND p.venture_id=? AND r.venture_id=p.venture_id "
@@ -220,10 +227,41 @@ class AgentLoop:
                         and json.loads(row["task_payload"]) == {"approval_id": approval_id}
                         and result.get("status") == "completed"
                         and result.get("dry_run", False) is False):
-                    return
+                    return row
             except (TypeError, ValueError, AttributeError):
                 pass
         raise PermissionError("approval lacks completed evidence for this action")
+
+    def _require_observation(self, action_id: int, report_id: int | None) -> None:
+        from .evidence_guard import report_snapshot
+
+        if type(report_id) is not int or report_id <= 0:
+            raise PermissionError("observe requires an independently reviewed report")
+        event = self.op.db.execute(
+            "SELECT data FROM events WHERE kind='agent_action_stage_advanced' "
+            "AND entity='action_stage' AND entity_id=? ORDER BY id DESC LIMIT 1",
+            (action_id,)).fetchone()
+        if not event:
+            raise PermissionError("action has no recorded limited transition")
+        binding = json.loads(event["data"])
+        if binding.get("next_stage") != "limited" or binding.get("venture_id") != self.vid:
+            raise PermissionError("action has no recorded limited transition")
+        receipt = self._require_limited_execution(action_id, binding.get("approval_id"))
+        report = self.op.db.execute(
+            "SELECT task_id,created_at,known_at FROM reports WHERE id=? AND venture_id=?",
+            (report_id, self.vid)).fetchone()
+        if (not report or report["task_id"] != receipt["task_id"]
+                or report["known_at"] is None
+                or not receipt["completed_at"] <= report["known_at"] <= time.time()
+                or report["created_at"] < receipt["completed_at"]):
+            raise PermissionError("report must describe the completed action task")
+        # The surrounding transaction records the report reference in
+        # the transition audit event. Standalone read logging commits.
+        reviewed = report_snapshot(self.op, report_id, self.vid,
+                                   principal_id=self.principal_id,
+                                   audit_access=False)
+        if not reviewed["artifact_ids"]:
+            raise PermissionError("observed outcome requires source artifacts")
 
     def stage_of(self, action_id: int) -> str:
         self.op.require_tenant_read(self.vid, self.principal_id, "research")

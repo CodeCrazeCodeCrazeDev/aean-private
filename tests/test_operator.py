@@ -1,4 +1,5 @@
 import json
+import time
 import pytest
 
 from ops import (Operator, BudgetExceeded, PermissionDenied,
@@ -864,6 +865,29 @@ def test_progressive_ladder_no_skips(op):
                 al.advance(other, "analyst-1", expected_stage=previous,
                            result="note", approval_id=item)
             evidence = {"approval_id": item}
+        if expected == "observe":
+            with pytest.raises(PermissionError):
+                al.advance(aid, "analyst-1", expected_stage=previous, result="note")
+            task_id = approvals._get(item)["task_id"]
+            artifact = op.store_artifact(op.vid, "fixture", content="synthetic outcome")
+            report = op.submit_report(op.vid, "analyst-1", "synthetic outcome",
+                                      "observed", evidence=[artifact],
+                                      known_at=time.time(), task_id=task_id)
+            op.register_agent("outcome-verifier", "verifier")
+            with pytest.raises(PermissionError):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", observation_report_id=report)
+            op.verify_report(report, "outcome-verifier", "supported")
+            unrelated = op.submit_report(
+                op.vid, "analyst-1", "unrelated outcome", "observed",
+                evidence=[artifact], known_at=time.time(),
+                task_id=op.spawn_task(op.vid, "unrelated"))
+            op.verify_report(unrelated, "outcome-verifier", "supported")
+            with pytest.raises(PermissionError, match="completed action task"):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", observation_report_id=unrelated)
+            assert al.stage_of(aid) == "limited"
+            evidence = {"observation_report_id": report}
         assert al.advance(aid, "analyst-1", expected_stage=previous,
                           result=f"synthetic {previous} record", **evidence) == expected
         assert al.stage_of(aid) == expected
