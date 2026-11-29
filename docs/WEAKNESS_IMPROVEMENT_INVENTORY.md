@@ -1,0 +1,212 @@
+# Weakness & Improvement Inventory — consolidated (2026-11-29)
+
+Owner ask: a 100-weakness / 200-improvement inventory for the
+economic-ecosystem-architect program. This document consolidates the
+weakness items found and fixed across the `devin/megaplan-v2` tranche
+record (`docs/PLAN_STATUS.md`) into a single numbered ledger, plus the
+open items and the improvement registry.
+
+Honesty rules applied: an item counts as a *weakness* only where a
+recorded defect or fail-open was identified; each fixed item cites its
+tranche (verification ran with that tranche's suite, `[MEASURED]` there
+— not re-run for this document). An item counts as an *improvement*
+only where a capability or measurement surface was added beyond pure
+defect repair. This ledger does not claim the 100/200 targets are met;
+Section D states the residual gap.
+
+## Counts
+
+| Class | Count | Basis |
+|---|---|---|
+| Weaknesses fixed (verified) | 93 | Section A, tranche-sourced |
+| Weaknesses open / documented-not-fixed | 14 | Section B |
+| Improvements shipped (bounded registry) | 34 | Section C |
+
+## A. Weaknesses — fixed (verified)
+
+### A1. Architecture hardening tranche 1 — evidence, research, draft adapters (25)
+
+Source: PLAN_STATUS "architecture hardening tranche" (2026-11-29), commit `7e73573`. `[MEASURED]` 353 + 2478 tests.
+
+1. W-001 research retrieval queried a nonexistent `research_runs` web schema.
+2. W-002 web-source counts were not scoped to the current contract.
+3. W-003 missing optional web tables and partially corrupted web schemas were indistinguishable.
+4. W-004 broad exception handling could turn schema corruption into a clean empty research stage.
+5. W-005 claim-link comparison tallies leaked evidence across contracts.
+6. W-006 verification counts did not follow contract claim links.
+7. W-007 unverified-draft counts were venture-global rather than contract-scoped.
+8. W-008 workflow arithmetic used `eval`, exposing object-graph traversal even with empty builtins.
+9. W-009 arithmetic accepted unbounded intermediate/results, nonfinite floats and complex values.
+10. W-010 contradiction follow-up contracts duplicated on every scan.
+11. W-011 claim-link edges duplicated on repeated writes.
+12. W-012 kernel multipart hashes were pipe-delimited, truncated and delimiter-colliding.
+13. W-013 kernel write paths accepted unknown ventures.
+14. W-014 kernel write paths accepted inactive ventures.
+15. W-015 report confidence accepted NaN, booleans and values outside [0,1].
+16. W-016 report/artifact times accepted NaN and future timestamps.
+17. W-017 evidence-version checks needed canonical/legacy hash compatibility during migration.
+18. W-018 adapter path containment followed textual paths rather than symlink/junction-resolved paths.
+19. W-019 Windows path case normalization was missing in root containment.
+20. W-020 CRM/support artifact names allowed path traversal outside typed directories.
+21. W-021 CRM/support drafts could overwrite prior drafts.
+22. W-022 draft text accepted non-text/empty/oversized payloads.
+23. W-023 contact-bearing drafts were not confined to `data/private`.
+24. W-024 CRM drafts accepted raw contact identifiers instead of private aliases.
+25. W-025 finance snapshots trusted venture JSONL without checking genesis, event-id binding and the hash chain; latest metrics lacked explicit basis labels.
+
+### A2. Architecture hardening tranche 2 — kernel/adapter boundaries (13)
+
+Source: PLAN_STATUS "architecture hardening tranche 2" (2026-11-29), commit `1837429` (provenance disclosed). `[MEASURED]` 385 + 354 + 70 tests.
+
+26. W-026 kernel venture/task/report/tool boundaries accepted malformed identifiers, booleans, NaN/inf, negative values, invalid probabilities, future timestamps.
+27. W-027 task payloads/dependencies/evidence/tool-args/receipts used noncanonical JSON — request hashes were ambiguous via noncanonical numeric forms.
+28. W-028 task dependencies/parent references accepted non-positive, duplicate or cross-venture task ids; report references were unscoped.
+29. W-029 report authors/claim text/confidence/`known_at`/evidence-list shape unvalidated; one report could support and oppose the same hypothesis.
+30. W-030 tool calls accepted empty tool/agent names, non-dict args, non-callable functions, nonfinite/negative est. cost, empty idempotency keys.
+31. W-031 late tool completion after operator reconciliation double-settled; completed-after-revocation/cancellation was hidden.
+32. W-032 permission action classes and levels unvalidated.
+33. W-033 research contract questions/decisions accepted empty text; priority/uncertainty unbounded/unscoped.
+34. W-034 Gate-2 adapters did not validate file-read confidence; empty/non-text/oversized Python reached subprocess execution.
+35. W-035 analytics snapshots were not venture-bound — an unscoped adapter could read cross-venture.
+36. W-036 commercial evidence verification lacked canonical/legacy hash compatibility while requiring ownership/commit/provenance checks.
+37. W-037 evidence bindings accepted non-positive/duplicate ids, expired bindings, wrong venture, post-execution binding.
+38. W-038 `WorldSystem.step` provenance was not executable documentation — `synthetic_economy`/`ground_truth:false` now pinned; docstring states ledger-update (not neural-weight) semantics.
+
+### A3. Architecture hardening tranche 3 — sandbox inputs (13)
+
+Source: PLAN_STATUS "architecture hardening tranche 3" (2026-11-29), commit `16fe9d1`. `[MEASURED]` 43 + 78 + 1 tests.
+
+39. W-039 `sandbox_decide` accepted non-callable models, malformed/non-finite observations and malformed candidate pairs.
+40. W-040 candidate action ids accepted bools and out-of-range indices — aliased into state/param tokens.
+41. W-041 candidate params accepted negative/non-numeric/oversized/NaN values — silently clamped into a differently priced action.
+42. W-042 `n_futures`/`steps`/`depth`/`seed` unchecked — malformed budgets spent compute before failing.
+43. W-043 `temperature`/`auto_budget`/`ood_score`/`ood_weight` unchecked — OOD>1 reduced uncertainty; negative/NaN weight disabled the feature.
+44. W-044 gate thresholds (`margin_floor`, `uncertainty_ceiling`, `p_death_ceiling`, `epistemic_ceiling`) accepted NaN/inf — every comparison passed.
+45. W-045 malformed simulator results crashed or contaminated ordering instead of deferring unmeasurable.
+46. W-046 non-finite/negative ensemble epistemic/aleatoric passed when no epistemic ceiling configured.
+47. W-047 channel-consistency output was not validated as a finite cosine-range score.
+48. W-048 `stakes_estimate` clamped undecoded/unvalidated cash/burn inputs; certificate recomputed instead of using the checked value.
+49. W-049 `adaptive_budget` spent on corrupted stakes without validating base/max ordering.
+50. W-050 `imagine_future`/`simulate_futures` skipped validation for direct callers (only via `sandbox_decide`).
+51. W-051 `calibrate_thresholds` mutated the supplied env through exploratory resets/steps without validating candidates/controls.
+
+### A4. Nonfinite/corrupted-input class (24)
+
+Source: PLAN_STATUS "Nonfinite/corrupted-input class — closed across the tree" + session commits (`7b67264`, `72b81ac`, `925c382`, `3255c48`, `1c8d6aa`, `079de54`, `05bddc5`, `7d3aeec`, `466dc93`, `c17cc8f`, `cecb2bf`, `468dcfb`).
+
+52. W-052 `ops/calibration` — NaN prediction/result pairs produced `mae=NaN` in the operator summary.
+53. W-053 `belief/forecaster.featurize` — NaN params from `collect_pairs` poisoned `XᵀX` → `argmax` ranked NaN max → every field predicted the NaN column.
+54. W-054 `awi/decide._predict_cash_path` — corrupted transition bins wrapped into wrong one-hot slots → propagated as fact through the spend-safety veto.
+55. W-055 `ops/controls.spend/refund(NaN)` — `NaN <= 0` False → NaN into the money ledger.
+56. W-056 `ops/controls.set_cap(NaN)` — `NaN < 0` False → permanently uncapped scope.
+57. W-057 `spend_ledger` NULL rows — SQLite stores NaN as NULL; `SUM` skipped → silent under-count = fabricated headroom (now `COUNT(amount) != COUNT(*)` → deny).
+58. W-058 `vendor_validate` — verified-evidence NaN price could sort first as `recommended`; NaN budget unflagged.
+59. W-059 `founder_tick` — NaN metric suppressed the `iterate_or_pivot` warning; bool/NaN counted as design-partner support.
+60. W-060 `package_search` — NaN `max_price` made every package pass the budget filter.
+61. W-061 `ledger_read` — NaN pairs → `err=NaN` in the ProposalView.
+62. W-062 `autonomy`/`venture_viability` — `int(NaN)` receipt amounts crashed the self-funding snapshot.
+63. W-063 `validation_sprint` — NaN commitment amounts poisoned currency totals.
+64. W-064 `eval/baselines.puct_guarded` v2/v3 — `unc > ceiling` with NaN → widest search space (inverse of gate intent); NaN doubt now = maximum doubt → rules defer.
+65. W-065 `training/pipeline.stage4_refresh` — NaN model loss → `NaN > threshold` False → `shift=False` (reported healthy on a broken model); all-masked pairs → `mean()` of empty.
+66. W-066 `env._gated` — NaN params bypassed the survival gate → `cash = NaN` permanent state corruption.
+67. W-067 `env._gated` — negative spend params minted money (`cash -= cash*(-0.5)`); HIRE silently shrank team bypassing FIRE's penalty and salary-gate.
+68. W-068 `env._gated` — out-of-range action ids fell through every branch → silently advanced the world while recording a fabricated action.
+69. W-069 `belief/metric_stream` — NaN/inf/bool values admitted; a NaN residual fired a *fabricated* CUSUM `shifted` flag (`copysign` on NaN).
+70. W-070 `belief/summarize` — NaN `Obs` poisoned EWMA estimators permanently.
+71. W-071 `VentureWorkspace.add_evidence` — non-finite float fields entered the hash chain at write time.
+72. W-072 `draft_experiment` — `cost_cap=NaN` passed (`<0` only checks negativity) → every spend-vs-cap check failed open; `predicted_value=True` passed `0<=v<=1`.
+73. W-073 `review_experiment` — `approved_budget=NaN` recorded → budget comparisons failed open.
+74. W-074 `record_outcomes`/`record_result` — NaN metric / bool values admitted into the ledger.
+75. W-075 `learning_readiness` — NaN `predicted_value` → `provisional_error=NaN` in the operator-facing report.
+
+### A5. Broad-exception audit — silent swallows (7)
+
+Source: PLAN_STATUS "broad-exception audit" (2026-11-29), commits `704849a`, `a1d2fa5`. `[MEASURED]` 385 + 18 tests.
+
+76. W-076 `self_development._milestone_facts` — swallowed query masked `SUM(cost)` over nonexistent columns → `real_spend` silently zero forever.
+77. W-077 `self_improve.research_debt.n()` — fabricated 0 hid debt on present-but-malformed tables.
+78. W-078 `agentos.monitor_tick` — a deployed-but-broken watcher silently vanished → fabricated clean report.
+79. W-079 `goals.generate_candidates` — a broken scanner's signal silently unproposed (broken integrity audit could hide contradictions).
+80. W-080 `venture_decision_report` — unreadable pending-approval queue rendered as "no pending approvals"; broken catalog scan rendered absent.
+81. W-081 `weekly_report` — failed `learning_readiness`/`economic_evidence` measurements vanished from output.
+82. W-082 `entrepreneur.burn_check` — NULL `spend_ledger` rows under-counted burn → `verdict:"ok"` on an unreadable ledger.
+
+### A6. Scripts + operator-surface holes (9)
+
+Source: commits `7d3aeec`, `468dcfb`, PLAN_STATUS single-commit entries (`decision_spine` contacts leak, `autonomy.evaluate`, `puct_plan`, `learning-readiness`, `generate`, `with_action`, `aecs`/`regret_est`, `planner` NaN).
+
+83. W-083 `gate_a_review_inputs`/`gate_a_technical_evidence` — `value < 0` let NaN pass fact/duration validation.
+84. W-084 `review_reply_time` — NaN/bool numeric fields entered the operator log.
+85. W-085 `sleep_cycle` — skip count under-reported vs the downstream `metric_stream` contract.
+86. W-086 `typed_decision_rhi` — `nan in prices` identity-matched a corrupted rank; `min(nan/budget, 2.0)` put NaN into the decision feature vector; `budget=0` crashed.
+87. W-087 `import_maps_coding` — `isinstance(True, int)` admitted bool `true` as count 1.
+88. W-088 `decision_spine` + Operator/ContactBook handle-leak class — open db handles leaked across close paths in ~20 scripts/ops surfaces (sleep_cycle, marketplace_tick, brain_worker, monitor, entitlement, outcome_order, financial_journal, long_horizon_agent, improvement_experiment, founder_bench, venture_cycle, tenant_access, capability_map, demo_rehearse, ranker_v2/v3, research_demo, proving_ground) + mid-init leaks in `Operator.__init__`/`ContactBook.__init__`.
+89. W-089 `autonomy.evaluate` — external-action door failed open on bad amounts.
+90. W-090 `puct_plan` — unguarded escalate + NaN-prior fabrication on the search boundary.
+91. W-091 `generate`/`with_action` — non-finite logits fabricated token 0; out-of-range `action_idx` aliased at the token boundary; `aecs`/`regret_est` let NaN win argmax / report "zero regret"; `planner` NaN branch.
+92. W-092 metric-integrity class — orphan replies in legacy close, registry `join_on` ambiguity, send-evidence scoping, reconcile venture scoping.
+93. W-093 idempotency/render-don't-crash — `ingest_replies` outcome dedup; `release_check` per-item gate failures.
+
+## B. Weaknesses — open / documented-not-fixed
+
+Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
+
+- O-1 carve `rms(z)/rms(y)` write rescale has no eps — near-zero branch output → unbounded write. Part of the measured +0.170 BORROW-SUPPORTED mechanism; flagged in limitations (documented-not-fixed).
+- O-2 discrete top-k has no attention gradient — aux distillation is the documented remedy (by design).
+- O-3 two-bank overlap reads twice (diagrammed semantics; by design).
+- O-4 O(T²) indexer scoring + dense-materialized gather — reference kernels; production kernels out of scope.
+- O-5 MTP is training-signal only — no speculative decode.
+- O-6 single decode cache per model instance — no concurrent decode sessions (reference).
+- O-7 `canonical_ownership_complete:false` — `business_state` has no authoritative unified owner; forecast artifacts have no canonical versioned owner; observation/capability ownership partial. Architecture-scale ownership decision → operator.
+- O-8 `docs/disk-inventory.md` — untracked scratch files (`probe_batchint.py`, `prof_fb.py`) await operator disposition; no deletion without it.
+- O-9 pyarrow import-chain access-violation during full suite — environment/runtime issue (pytest exits 0); not a repo fix.
+- O-10 Gate-3 "defer under shift" not met — uncertainty head lags ~5 steps; unmarked-dynamics-shift detectability stays below |d|~1 under rules (outcome-side control is the declared bound).
+- O-11 PUCT underperforms rules under citizen demand (0.06 vs 0.38) — measured limitation, not a defect; the policy still deploys rules-first gating.
+- O-12 forecast isolation: neural WM loses to persistence/ridge on most fields (mean bin miss 0.30–0.49 vs 0.08–0.20) — scale decision evidence-gated.
+- O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
+- O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
+
+## C. Improvements shipped — bounded registry (34)
+
+Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
+
+- I-1 `canonical-ownership-v1` protocol: read-only ownership registry + drift checks over fragmented stores (`ops/canonical_ownership.py`, 53 tests).
+- I-2 `temporal_class` on decision rows: forward-window predictions vs same-day verifications stay out of fit data.
+- I-3 `inbox_coverage`: `last_inbound_evidence_day`/`days_since_inbound_evidence` — measured silence vs unmeasured mailbox gaps separated.
+- I-4 `acknowledge_stale` review-CLI flag: corrected premises can be consciously re-read without stale-wall (API existed, CLI missing).
+- I-5 live-ledger review+close rehearsal: `forward_window` confirmed zero-friction end-to-end.
+- I-6 `import-maps-coding-v1` bridge: desktop-coding path friction-bridged.
+- I-7 maps-close rehearsal: desktop path pre-verified end-to-end.
+- I-8 weekly report: corpus composition surfaced on the decision surface.
+- I-9 `program_status`: measured vs unmeasured mailbox silence surfaced.
+- I-10 decision-rows temporal validity on the training surface.
+- I-11 spine learned arms cannot activate on temporally invalid evidence.
+- I-12 `learning_readiness` uninstrumented predictions now visible.
+- I-13 `gate2_registry` accepts explicit `venture_id`; analytics snapshots venture-bound.
+- I-14 canonical JSON event payloads (`_canonical_json`, `allow_nan=False`, sort_keys) at every kernel event write.
+- I-15 `MAX_TOOL_RESULT_BYTES` bound on tool receipts.
+- I-16 `_probability`/`_past_time`/`_nonempty_text`/`require_active_venture` kernel validators.
+- I-17 `evidence_guard` shared canonical+legacy hash helpers.
+- I-18 canonical multi-part hash (JSON, full-length) replacing pipe-delimited truncated hashes, with legacy-hash recognition for migration.
+- I-19 `watcher_error` alert kind — a deployed-but-broken monitor watcher is now operator-visible.
+- I-20 unreadable-marker convention (`available:false` + `unreadable`) reaching report data.
+- I-21 loop_transformer `generate()` temperature sampling with seed determinism (temp-0 bitwise parity pinned).
+- I-22 stale-device cache detection — moved-model `step()` fails loudly instead of a cryptic cross-device gather.
+- I-23 enum-field validation (`router_mode`/`attnres_mode`) before weight allocation — a typo no longer silently defaults.
+- I-24 short-decode crossover caveat documented — `use_cache` is a knob, not a universal win (`[MEASURED]` slower < ~24 tokens on this box).
+- I-25 parallel-verification decode path in loop_transformer (measured, documented).
+- I-26 `SelfImproveLoop` release-eval/release-version tables (meta-improvement substrate).
+- I-27 `ordering hazard` disclosure discipline — duplicate-correction/E-1 stale-wall interaction documented in OPERATOR_INBOX.
+- I-28 `run_python` input bounds (non-text/empty/oversized code rejected before subprocess).
+- I-29 `require_active_venture` at every kernel write path.
+- I-30 venture-scoped `analytics_snapshot` adapter.
+- I-31 `gate_a` validation hardening (review facts + technical-evidence duration).
+- I-32 hash-chained `DecisionLedger` with `verify_chain()` (pre-chain records reported, not failed).
+- I-33 `AuthorizationLedger` receipt_id requirement for lockout tiers — a bare flag can no longer unlock `commit_contract`.
+- I-34 `import ops` lazy exports — 19.7s → 0.01s `[MEASURED]`.
+
+## D. Residual gap — what this inventory does and does not establish
+
+- The fixed-weakness count (93) is enumerated and tranche-verified; it approaches but does not reach 100 distinct weaknesses. The gap is real auditing work, not padding: further tranches continue the defect-class method (each class sweep has so far surfaced real defects, including two silent measurement-zero defects this session).
+- The improvement registry (34) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
