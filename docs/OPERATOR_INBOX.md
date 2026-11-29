@@ -213,6 +213,17 @@ Everything below expands on those steps.
   (dry-run first with `--dry-run`) — but read the protocol note below
   before deciding WHEN.
 
+  **End-to-end rehearsal on the REAL ledger** `[MEASURED]` 2026-11-29:
+  the exact sequence above was run against a scratch copy of the live
+  42-row ledger. Close correctly REFUSES without the review (nothing
+  written); review writes clean (`stale_premise: false` — the one
+  ledger correction doesn't touch E-1's premises); close then succeeds
+  and the calibration scan classifies the pair **forward_window**
+  (412h separation, predicted 0.20 / realized 0.0 / signed error
+  −0.20). Zero friction anywhere in the chain — the two commands
+  are the whole job. Current n=19 (not 15 — text below predates the
+  last batch).
+
   **Protocol note** (measured 2026-11-28): the registry `due()` rule
   fires at power (n≥10), but the proposal's literal preregistered
   stop rule is "stop after 20 delivered sends or 14 days after last
