@@ -420,7 +420,8 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
                 return checkpoint("execution_requires_reconciliation")
 
             receipt = conn.execute(
-                "SELECT r.id, r.completed_at, t.payload FROM tool_receipts r "
+                "SELECT r.id, r.completed_at, r.result_json, t.payload "
+                "FROM tool_receipts r "
                 "JOIN tasks t ON t.id=r.task_id AND t.venture_id=r.venture_id "
                 "WHERE r.id=? AND r.task_id=? AND r.venture_id=? "
                 "AND r.tool=? AND r.idempotency_key=? "
@@ -428,6 +429,10 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
                 (item["receipt_id"], item["task_id"], vid, item["kind"],
                  f"approval-{item['id']}")).fetchone()
             if not receipt or json.loads(receipt["payload"]) != {"approval_id": item["id"]}:
+                return checkpoint("execution_requires_reconciliation")
+            effect = json.loads(receipt["result_json"] or "null")
+            if (not isinstance(effect, dict) or effect.get("status") != "completed"
+                    or effect.get("dry_run", False) is not False):
                 return checkpoint("execution_requires_reconciliation")
     except (OSError, sqlite3.Error, ValueError, TypeError):
         return checkpoint("kernel_unavailable_or_invalid")
@@ -448,8 +453,13 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
             return checkpoint("outcome_requires_reconciliation")
         if indexed[result["id"]][0] <= indexed[review["id"]][0]:
             return checkpoint("outcome_requires_reconciliation")
+        metric = proposal["metric"]
+        if (not isinstance(metric, str) or not metric or result.get("metric") != metric
+                or result.get("basis") not in ("observed", "reported_by_source")
+                or not isinstance(result.get("source_id"), str) or not result["source_id"]):
+            return checkpoint("outcome_requires_reconciliation")
         measured, predicted = result["metric_value"], proposal["predicted_value"]
-        if not all(type(value) in (int, float) and math.isfinite(value)
+        if not all(type(value) in (int, float) and 0 <= value <= 1
                    for value in (measured, predicted)):
             return checkpoint("outcome_requires_reconciliation")
         error = round(measured - predicted, 6)
@@ -459,4 +469,42 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
         return checkpoint("outcome_requires_reconciliation")
     report["references"]["result"] = result["id"]
     report["prediction_error"] = error
+    try:
+        report["belief_update"] = _outcome_belief_update(
+            ledger.events, position, proposal, result, known)
+    except (KeyError, TypeError, ValueError, OverflowError):
+        report["belief_update"] = {"status": "historical_evidence_requires_reconciliation"}
     return checkpoint("outcome_attributed")
+
+
+def _outcome_belief_update(events, proposal_position, proposal, result, known):
+    """Project one attributable empirical delta using the existing estimator."""
+    from dataclasses import asdict
+
+    from belief.summary import metric_stream, summarize
+
+    metric = proposal["metric"]
+    proposal_day = date.fromisoformat(proposal["created_at"][:10])
+    corrected = {event.get("evidence_id") for event in events
+                 if event.get("kind") == "correction"}
+    historical = []
+    for event in events[:proposal_position]:
+        if event["kind"] != "evidence" or event["id"] in corrected:
+            continue
+        entry = event.get("fields", {}).get(metric)
+        if not entry or entry.get("basis") not in ("observed", "reported_by_source"):
+            continue
+        observed_day = date.fromisoformat(event["observed_at"])
+        known_day = date.fromisoformat(entry["known_at"])
+        if not observed_day <= known_day <= proposal_day:
+            continue
+        value = entry["value"]
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("historical metric must be finite")
+        historical.append({**event, "fields": {metric: entry}})
+    before = summarize(metric_stream(historical), today=known).get(metric)
+    after = summarize(metric_stream([*historical, result]), today=known)[metric]
+    return {"status": "projected", "metric": metric,
+            "result_id": result["id"],
+            "before": asdict(before) if before is not None else None,
+            "after": asdict(after)}

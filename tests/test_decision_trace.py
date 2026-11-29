@@ -293,6 +293,10 @@ def test_resume_checkpoint_cases(world, scenario, expected):
         assert "approval" not in first["references"]
     if scenario == "result":
         assert first["prediction_error"] == 0.5
+        update = first["belief_update"]
+        assert update["before"] is None
+        assert update["after"]["n"] == 1
+        assert update["after"]["persist"] == 1.0
 
 
 def test_resume_checkpoint_process_restart(world):
@@ -358,3 +362,84 @@ Approvals(Operator(sys.argv[1])).execute(
     assert first == resume_checkpoint(world["vdir"], world["db"], "acme", tid)
     receipts = world["op"].db.execute("SELECT status FROM tool_receipts").fetchall()
     assert [row["status"] for row in receipts] == ["running"]
+
+
+def test_attributed_result_projects_only_known_empirical_history(world):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals = world["ws"], world["appr"]
+    today = _today()
+
+    def evidence(value, basis="observed"):
+        return ws.add_evidence(
+            "fixture", "source", today, today, basis, fields={
+                "m": {"value": value, "basis": basis, "known_at": today,
+                      "source_id": "source"}
+            })
+
+    evidence(0.2)
+    amended = evidence(0.9)
+    evidence(0.8, "simulated")
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    ws.correct_evidence(amended["id"], "fixture correction")
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    approvals.execute(request, {"email_send": world["provider"]})
+    outcome = ws.record_result(tid, 0.8, "fixture", today, today)
+    evidence(0.7)
+
+    report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    update = report["belief_update"]
+    assert report["state"] == "outcome_attributed"
+    assert update["result_id"] == outcome["id"]
+    assert update["before"]["n"] == 1
+    assert update["before"]["persist"] == 0.2
+    assert update["after"]["n"] == 2
+    assert update["after"]["persist"] == 0.8
+    assert update["after"]["ewma"] == 0.38
+    assert report == resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+
+
+@pytest.mark.parametrize("effect", [
+    {"status": "unknown", "cost": 0.0},
+    {"status": "completed", "dry_run": True, "cost": 0.0},
+])
+def test_nonexecuting_receipts_cannot_update_beliefs(world, effect):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals = world["ws"], world["appr"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    approvals.execute(request, {"email_send": lambda payload, context: effect})
+    ws.record_result(tid, 0.8, "fixture", _today(), _today())
+
+    report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    assert report["state"] == "execution_requires_reconciliation"
+    assert "belief_update" not in report
+
+
+@pytest.mark.parametrize(("metric", "basis"), [
+    ("different_metric", "observed"),
+    ("m", "simulated"),
+])
+def test_unattributable_outcome_cannot_update_beliefs(world, metric, basis):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals = world["ws"], world["appr"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    approvals.execute(request, {"email_send": world["provider"]})
+    ws._append("result", proposal_id=tid, metric=metric, metric_value=0.8,
+               observed_at=_today(), known_at=_today(), source_id="fixture",
+               basis=basis)
+    report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    assert report["state"] == "outcome_requires_reconciliation"
+    assert "belief_update" not in report
