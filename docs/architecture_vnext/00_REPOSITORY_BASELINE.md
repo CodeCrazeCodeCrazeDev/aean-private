@@ -76,6 +76,19 @@ Codex-only commits absent from this branch include:
 
 Origin/master-only material absent from this branch includes the AEAN constitution/governance CI, store bridge, supply-network experiment and related tests/docs. This slice must be reconciled deliberately rather than overwritten or silently ignored. `[REPO]`
 
+### 2.2A Post-baseline branch discovery: `origin/codex/mdp-remediation`
+
+After the baseline commit, the dedicated remediation branch was inspected at `8e97847`. This does not change the branch-absence facts above, but it materially changes the migration path:
+
+- `HEAD` vs `origin/codex/mdp-remediation`: **142 current-branch-only / 23 remediation-only commits** after patch-equivalent commits are excluded. `[MEASURED]`
+- `origin/master` vs `origin/codex/mdp-remediation`: **20 / 254 by ancestry**. This is not a content-identity claim because the donor branch states that integration used selected content rather than a merge. `[MEASURED]`
+- The donor reconciliation record says integration commit `90d1562` selected master's Constitution, governance CI, read-only store bridge, supply-network experiment and compatible environment exports while retaining the feature decision spine, trace checkpoint, independent kernel, self-improvement code and Qwen retirement. `[REPO]`
+- For the key master-selected files inspected here (`scripts/aean_constitution.py`, `scripts/store_bridge.py`, `ops/store_bridge.py`, `docs/AEAN_CONSTITUTION.md`, `audit/aean_constitution_v1.json`, `audit/store_bridge_v1.json`, constitution/store-bridge tests and `evaluation/eco_supply_v1/results.json`), master and donor blob IDs were byte-identical. `[MEASURED]`
+- Donor qualification artifacts report that UCR remains **FAILED / REPRODUCE_AND_REPAIR**, with focused remediation suites eventually passing 339 tests. That is donor-recorded evidence `[REPO]`; it was not independently rerun here `[NOT RUN]`.
+- The 23 remediation-only commits include exact-selected-candidate challenge, stricter AgentLoop utility validation, venture-scoped stage/objective/belief handling, recorded completion evidence for limited/observe/expand transitions, transactional evidence-guard checks, sparse-indexer tie stabilization, reserved-domain SMTP protection, and extensive UCR/AST qualification artifacts. `[REPO]`
+
+Consequently, direct application of the 20 master commits is no longer the smallest justified reconciliation path. The lower-risk path is to treat `origin/codex/mdp-remediation` as a donor series, compare its 23 unique commits against current-branch equivalents, and cherry-pick or reapply them in dependency order only after the dirty tree is stabilized. The in-flight uncommitted UCR patch overlaps the same Executive/AgentLoop surfaces and must not be promoted as a competing partial remediation without an explicit donor comparison. `[REPO]`
+
 ### 2.3 Dirty working tree at baseline
 
 The working tree was dirty before this baseline document and remained dirty at finalization. Nothing in the dirty tree is treated as qualified. At initial inspection it contained 20 modified files with approximately 413 insertions and 87 deletions, plus two root-level probe scripts and one untracked boundary test. During verification, several of those changes were committed by concurrent Devin work; at finalization the remaining non-baseline dirty set was approximately 18 modified files with 547 insertions and 117 deletions plus eight unrelated untracked files. `[MEASURED]`
@@ -483,30 +496,38 @@ A baseline failure in a frozen suite is a stop-and-ask condition, not a reason t
 
 ### Step 1 — reconcile branches without destructive merge
 
-1. Produce a branch reconciliation plan for the 20 origin/master-only commits and 2 Codex-only commits.
-2. Prefer cherry-pick or merge-review work packages with tests, never overwrite `devin/megaplan-v2`.
-3. Reconcile constitution/store-bridge semantics with canonical ownership docs.
-4. Qualify the reconciliation through architecture, constitution, store-bridge and focused integration tests.
+1. Stabilize the dirty tree first: split neural/planner probes, UCR runtime work and documentation into separate candidate commits or explicitly quarantine them. Do not commit a mixed-scope bundle.
+2. Use `origin/codex/mdp-remediation` as the donor series rather than re-solving master reconciliation from scratch. Compare its 23 patch-unique commits against current-branch equivalents.
+3. Reconcile in dependency-order batches:
+   - outreach safety (`d3d04ac`, `91a1153`) after confirming no overlap with current outbound workflow state;
+   - master governance/store-bridge/ecosystem content (`90d1562`) and its constitution/store-bridge tests;
+   - UCR qualification artifacts and checkpoint increments (`047c50d`, `2e5435f`, `1223cdc`, `e472285` and evidence-only successors);
+   - core Executive/AgentLoop remediation (`c125c49`, `689533c`, `7e3559a`, `20dd1c5`, `ae14797`, `d8bd15e`, `a0ce93c`, `1620f4e`, `2f0f8e1`, `d94d586`, `119a737`).
+4. After each batch, run its focused tests and the constitution/store-bridge verifiers when present. Never overwrite `devin/megaplan-v2` or protected history.
+5. Verify that master-selected file blobs remain byte-identical unless a deliberate divergence is justified and documented.
 
 ### Step 2 — implement the smallest justified core-integration improvement
 
-The smallest justified improvement is **not** a new model. It is a read/write contract layer that makes lifecycle correlation explicit while preserving existing authorities:
+The smallest justified improvement is **not** a new model. Before adding any new lifecycle runtime, incorporate or consciously reject the donor remediation that already repairs Executive/AgentLoop ownership, abstention, evidence binding and stage-transition defects. The in-flight `ops/cognitive_runtime.py` candidate may then be evaluated as a thin lifecycle integration layer, not as a substitute for those prerequisite repairs.
 
-- introduce a versioned lifecycle correlation identifier or journal contract only where existing proposal/approval/outcome IDs already exist;
-- keep venture JSONL and kernel SQLite authoritative in their current domains;
+Any accepted lifecycle layer must:
+
+- use existing venture JSONL and kernel SQLite owners rather than creating a third source of truth;
 - expose missing links rather than fabricating them;
-- prove replay and restart behavior on one bounded synthetic venture lifecycle;
-- do not grant any new execution authority.
+- prove replay and restart behavior on bounded synthetic venture lifecycles;
+- keep synthetic evidence explicitly labelled and outside real venture records;
+- preserve independent operator/kernel authorization;
+- grant no new execution authority.
 
-Before implementation, reproduce current trace gaps in a failing focused test.
+Before implementation, reproduce current trace gaps in failing focused tests and freeze the comparison baseline.
 
 ### Step 3 — UCR-1 reproduce and repair
 
-1. Reproduce the abstention/envelope defect and trace gaps in isolated tests.
-2. Freeze a small scenario matrix before repair.
-3. Implement minimal repairs in existing Executive/AgentLoop/Decision Spine contracts.
-4. Run focused UCR/security/recovery suites.
-5. Only after green focused evidence, expand toward the frozen 20-scenario matrix.
+1. Preserve the donor UCR verdict: **FAILED / REPRODUCE_AND_REPAIR** until contrary evidence exists.
+2. Import or recreate the donor frozen lifecycle/confirmation matrix before expanding implementation. A handful of happy-path tests is insufficient.
+3. Implement minimal repairs in existing Executive/AgentLoop/Decision Spine contracts first; then evaluate the thin UCR runtime candidate against those contracts.
+4. Run focused UCR/security/recovery suites plus deterministic replay and crash-interruption cases.
+5. Only after green focused evidence, expand toward the frozen 20-scenario matrix and matched deterministic baselines.
 
 ### Step 4 — unified economic state
 

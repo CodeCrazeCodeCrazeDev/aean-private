@@ -13,7 +13,44 @@
       "evidence": "MEASURED"
     },
     "moving_tree": true,
-    "verification_caveat": "verification ran while concurrent hardening changes were present in the worktree; results are not clean-single-commit qualification evidence"
+    "verification_caveat": "verification ran while concurrent hardening changes were present in the worktree; results are not clean-single-commit qualification evidence",
+    "post_baseline_branch_discovery": {
+      "branch": "origin/codex/mdp-remediation",
+      "inspected_tip": "8e97847",
+      "head_vs_donor_patch_unique": {
+        "current_branch_only": 142,
+        "donor_only": 23,
+        "evidence": "MEASURED"
+      },
+      "master_vs_donor_ancestry": {
+        "master_only": 20,
+        "donor_only": 254,
+        "evidence": "MEASURED",
+        "note": "ancestry only; donor integration used selected content, not a merge"
+      },
+      "master_selected_blob_identity": {
+        "checked_files": [
+          "scripts/aean_constitution.py",
+          "scripts/store_bridge.py",
+          "ops/store_bridge.py",
+          "docs/AEAN_CONSTITUTION.md",
+          "audit/aean_constitution_v1.json",
+          "audit/store_bridge_v1.json",
+          "tests/test_aean_constitution.py",
+          "tests/test_store_bridge.py",
+          "evaluation/eco_supply_v1/results.json"
+        ],
+        "result": "byte_identical_for_checked_files",
+        "evidence": "MEASURED"
+      },
+      "donor_reported_evidence": {
+        "ucr_status": "FAILED_REPRODUCE_AND_REPAIR",
+        "focused_remediation_suite_reported_passed": 339,
+        "evidence": "REPO",
+        "independently_rerun_here": "NOT_RUN"
+      },
+      "migration_implication": "use donor remediation series as reconciliation input after stabilizing dirty tree; do not re-solve master slice or promote overlapping in-flight partial fixes without comparison"
+    }
   },
   "artifacts": {
     "baseline_markdown": "docs/architecture_vnext/00_REPOSITORY_BASELINE.md",
@@ -81,6 +118,16 @@
     "constitution_and_store_bridge_verifiers": {
       "status": "NOT_RUN",
       "reason": "scripts/aean_constitution.py, scripts/store_bridge.py, ops/store_bridge.py and docs/AEAN_CONSTITUTION.md are absent on this branch",
+      "evidence": "MEASURED"
+    },
+    "ucr_inflight_tests_latest": {
+      "command": "python -m pytest tests/test_cognitive_runtime.py tests/test_ucr_audit_findings.py -q -p pytest_timeout --timeout 180",
+      "passed": 16,
+      "failed": 0,
+      "duration_seconds": 110.68,
+      "moving_tree": true,
+      "files_changed_during_or_after_run": true,
+      "clean_commit_qualification": false,
       "evidence": "MEASURED"
     }
   },
