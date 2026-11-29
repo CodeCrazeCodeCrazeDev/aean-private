@@ -138,6 +138,9 @@ def main(argv=None):
     g.add_argument("--approve", action="store_true")
     g.add_argument("--reject", action="store_true")
     p.add_argument("--budget", type=float, default=0.0)
+    p.add_argument("--acknowledge-stale", action="store_true",
+                   help="confirm you re-read the brief after premise "
+                        "evidence was corrected post-drafting")
 
     p = sub.add_parser("artifact")
     p.add_argument("--venture", required=True)
@@ -221,7 +224,8 @@ def main(argv=None):
                 monthly_burn=args.burn), indent=2))
         elif args.cmd == "review":
             _emit(_ws(args).review_experiment(
-                args.proposal, args.reviewer, args.approve, args.budget))
+                args.proposal, args.reviewer, args.approve, args.budget,
+                acknowledge_stale=args.acknowledge_stale))
         elif args.cmd == "artifact":
             content = args.content
             if args.content_file:
