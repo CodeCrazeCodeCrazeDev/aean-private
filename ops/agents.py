@@ -16,6 +16,7 @@ Hardened contracts:
 """
 from __future__ import annotations
 
+import math
 import time
 from typing import Callable
 
@@ -87,7 +88,12 @@ class VerifierAgent:
             return "insufficient_evidence"
         if any(a["content_hash"] is None for a in artifacts):
             return "insufficient_evidence"
-        if row["known_at"] is None or not (0.0 <= row["confidence"] <= 1.0):
+        ka, conf = row["known_at"], row["confidence"]
+        if (not isinstance(ka, (int, float)) or isinstance(ka, bool)
+                or not math.isfinite(ka)
+                or not isinstance(conf, (int, float))
+                or isinstance(conf, bool)
+                or not (0.0 <= conf <= 1.0)):
             return "insufficient_evidence"
         return "supported"
 

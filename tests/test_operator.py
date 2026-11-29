@@ -4544,3 +4544,19 @@ def test_burn_check_null_amount_is_unreadable_not_low_burn(op):
     op.db.commit()
     r = eng.burn_check('v1', capital=100.0)
     assert r['verdict'] == 'ok' and r['burn_fraction'] == 0.4
+
+
+def test_verifier_rejects_corrupted_known_at_and_confidence(op):
+    """A NaN/string/bool known_at or confidence must not verify —
+    corrupted metadata is insufficient_evidence, never supported."""
+    from ops.agents import VerifierAgent
+    va = VerifierAgent(op)
+    art = [{"content_hash": "h"}]
+    base = {"provenance": "observed", "content_hash": "h",
+            "known_at": 100.0, "confidence": 0.9}
+    assert va._default_check(base, art) == "supported"
+    for ka, cf in [(float('nan'), .9), ("2026-01-01", .9), (True, .9),
+                   (100.0, float('nan')), (100.0, True),
+                   (100.0, "high")]:
+        row = dict(base, known_at=ka, confidence=cf)
+        assert va._default_check(row, art) == "insufficient_evidence"
