@@ -4468,3 +4468,56 @@ def test_execute_tool_rejects_malformed_boundary_before_reservation(op):
         "SELECT budget_reserved,cost_incurred FROM tasks WHERE id=?",
         (tid,)).fetchone()
     assert row["budget_reserved"] == row["cost_incurred"] == 0
+
+
+def test_agentos_watcher_error_disclosed_not_silent(op):
+    """A deployed-but-broken watcher must surface as watcher_error —
+    a silently missing alert fabricates a clean monitor report."""
+    from ops.agentos import AgentOS
+    import ops.hive as hv
+    aos = AgentOS(op, op.vid)
+    orig = hv.Hive.blocked_tasks
+    hv.Hive.blocked_tasks = lambda self: 1 / 0
+    try:
+        rep = aos.monitor_tick('we')
+    finally:
+        hv.Hive.blocked_tasks = orig
+    errs = [a for a in rep['alerts'] if a['kind'] == 'watcher_error']
+    assert errs and errs[0]['watcher'] == 'hive_blocked'
+
+
+def test_agentos_undeployed_subsystem_skips_without_noise(op):
+    """Missing subsystems (no table) are an honest skip — no
+    watcher_error noise on a fresh kernel db."""
+    from ops.agentos import AgentOS
+    rep = AgentOS(op, op.vid).monitor_tick('clean')
+    assert 'watcher_error' not in {a['kind'] for a in rep['alerts']}
+
+
+def test_goals_broken_scanner_proposes_repair_objective(op):
+    """A scanner that exists but errors becomes its own objective —
+    silently skipping would hide the failure it exists to report."""
+    from ops.goals import GoalEngine
+    import ops.selfmodel as sm
+    orig = sm.SelfModel.improvement_targets
+    sm.SelfModel.improvement_targets = lambda self: 1 / 0
+    try:
+        cands = GoalEngine(op).generate_candidates()
+    finally:
+        sm.SelfModel.improvement_targets = orig
+    assert any(c['objective'] == 'capability-gap scan unreadable'
+               for c in cands)
+
+
+def test_research_debt_missing_table_zero_but_broken_raises(op):
+    """Absent table = honest 0; a present-but-malformed table must
+    propagate — a fabricated 0 would hide real debt."""
+    import pytest as _pt
+    from ops.self_improve import SelfImproveLoop
+    loop = SelfImproveLoop(op, op.vid)
+    out = loop.research_debt()
+    assert out['unresolved_attacks'] == 0  # attacks absent -> honest 0
+    op.db.execute("CREATE TABLE attacks(wrong TEXT)")
+    op.db.commit()
+    with _pt.raises(Exception):
+        loop.research_debt()

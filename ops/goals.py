@@ -435,6 +435,11 @@ class GoalEngine:
           - unresolved contradictions (MemorySystem audit)
         Every candidate carries its provenance."""
         cands = []
+        # Absent subsystem (ImportError) = honest skip; a subsystem
+        # that exists but errors must surface as its own objective —
+        # silently skipping would hide exactly the signal the goal
+        # exists to report (e.g. a broken integrity audit hiding
+        # contradictions).
         try:
             from .selfmodel import SelfModel
             for t in SelfModel(self.op).improvement_targets()[:3]:
@@ -444,8 +449,12 @@ class GoalEngine:
                                   t["capability"],
                                   "source": "capability_gap",
                                   "expected_value": 0.4})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "capability-gap scan unreadable",
+                          "source": "capability_gap",
+                          "expected_value": 0.5})
         try:
             from .discovery import DiscoveryEngine
             debt = DiscoveryEngine(self.op).research_debt()
@@ -454,8 +463,12 @@ class GoalEngine:
                               + d.get("hypothesis", "?"),
                               "source": "research_debt",
                               "expected_value": 0.3})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "research-debt scan unreadable",
+                          "source": "research_debt",
+                          "expected_value": 0.4})
         try:
             from .memory import MemorySystem
             aud = MemorySystem(self.op).integrity_audit()
@@ -464,8 +477,13 @@ class GoalEngine:
                               "contradictions",
                               "source": "contradiction",
                               "expected_value": 0.5})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "memory integrity audit "
+                          "unreadable",
+                          "source": "contradiction",
+                          "expected_value": 0.6})
         return cands
 
     # ---------------- evolution ----------------

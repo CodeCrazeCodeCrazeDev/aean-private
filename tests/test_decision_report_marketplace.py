@@ -68,3 +68,27 @@ def test_load_ledger_uses_shared_id_bound_chain_check(tmp_path):
                     encoding="utf-8")
     recs, ok = load_ledger(str(path))
     assert ok is False
+
+
+def test_unreadable_approval_queue_discloses(tmp_path):
+    """A kernel db that exists but cannot be read must surface as
+    'unreadable' — pending approvals may never render as absent."""
+    kdb = tmp_path / "k.db"
+    kdb.write_bytes(b"not a sqlite database")
+    lines = marketplace_lines(str(tmp_path / "absent"), str(kdb), "v")
+    text = "\n".join(lines)
+    assert "Marketplace & approvals" in text
+    assert "pending approvals unreadable" in text
+
+
+def test_broken_catalog_scan_discloses(tmp_path, monkeypatch):
+    """A catalog dir that exists but whose scan raises must also say
+    unreadable instead of rendering a clean empty section."""
+    mdir = tmp_path / "mkt"
+    mdir.mkdir()
+    import scripts.sleep_cycle as sc
+    monkeypatch.setattr(sc, "stage_marketplace",
+                        lambda *a, **k: 1 / 0)
+    lines = marketplace_lines(str(mdir), str(tmp_path / "no.db"), "v")
+    text = "\n".join(lines)
+    assert "catalog scan unreadable" in text

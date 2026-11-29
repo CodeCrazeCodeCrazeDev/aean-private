@@ -33,27 +33,27 @@ def load_ledger(path):
 
 
 def _pending_marketplace(db_path: str, venture: str) -> list:
-    """Pending approval items for the venture — read-only."""
+    """Pending approval items for the venture — read-only. A missing
+    db or unknown venture is an honest empty list; a store that
+    exists but errors must propagate — pending approvals may never
+    render as absent just because the queue is unreadable."""
     import os
     if not db_path or not os.path.exists(db_path):
         return []
+    from ops.kernel import Operator
+    op = Operator(db_path)
     try:
-        from ops.kernel import Operator
-        op = Operator(db_path)
-        try:
-            row = op.db.execute(
-                "SELECT id FROM ventures WHERE name=?",
-                (venture,)).fetchone()
-            if row is None:
-                return []
-            return [dict(r) for r in op.db.execute(
-                "SELECT id,kind,requested_by FROM pending_items "
-                "WHERE venture_id=? AND status='pending' "
-                "ORDER BY id", (row["id"],))]
-        finally:
-            op.db.close()
-    except Exception:
-        return []
+        row = op.db.execute(
+            "SELECT id FROM ventures WHERE name=?",
+            (venture,)).fetchone()
+        if row is None:
+            return []
+        return [dict(r) for r in op.db.execute(
+            "SELECT id,kind,requested_by FROM pending_items "
+            "WHERE venture_id=? AND status='pending' "
+            "ORDER BY id", (row["id"],))]
+    finally:
+        op.db.close()
 
 
 def marketplace_lines(mdir: str, db_path: str,
@@ -63,14 +63,22 @@ def marketplace_lines(mdir: str, db_path: str,
     show, so ventures without a marketplace see no change."""
     import os
     health = None
+    health_error = None
     try:
         if os.path.isdir(mdir):
             from scripts.sleep_cycle import stage_marketplace
             health = stage_marketplace(mdir)
-    except Exception:
+    except Exception as e:
         health = None
-    pending = _pending_marketplace(db_path, venture)
-    if (health is None or not health.get("present")) and not pending:
+        health_error = str(e)[:160]
+    pending_error = None
+    try:
+        pending = _pending_marketplace(db_path, venture)
+    except Exception as e:
+        pending = None
+        pending_error = str(e)[:160]
+    if (health is None or not health.get("present")) and not pending \
+            and pending_error is None and health_error is None:
         return []
     L = ["", "## Marketplace & approvals", ""]
     if health and health.get("present"):
@@ -97,6 +105,10 @@ def marketplace_lines(mdir: str, db_path: str,
     if pending:
         L.append("- pending approvals: " + ", ".join(
             f"#{i['id']} {i['kind']}" for i in pending))
+    if pending_error is not None:
+        L.append(f"- pending approvals unreadable: {pending_error}")
+    if health_error is not None:
+        L.append(f"- catalog scan unreadable: {health_error}")
     return L
 
 

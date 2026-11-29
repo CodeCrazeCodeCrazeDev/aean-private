@@ -354,3 +354,36 @@ def test_pending_candidates_carry_upstream_dependency(tmp_path):
     summary = out["improvement"]["pending_review"]
     assert "upstream_unmet" in summary
     assert summary["upstream_unmet"] >= 1
+
+
+def test_real_spend_counts_actual_cost_columns(tmp_path):
+    """real_spend must read the schema's actual columns (llm_calls.
+    cost_usd, tool_receipts.actual_cost). A SUM over a nonexistent
+    'cost' column silently zeroed real spend — exactly the
+    under-count the broad except was hiding."""
+    from ops.self_development import _milestone_facts
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    vid = op.create_venture("vx")
+    op.db.execute(
+        "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+        "estimated_cost,actual_cost,status,started_at) "
+        "VALUES(1,?,'t',5.0,7.5,'done',0)", (vid,))
+    op.db.commit()
+    facts = _milestone_facts(tmp_path / "v", op.db)
+    assert facts["real_spend"] == 7.5
+    op.db.close()
+
+
+def test_real_spend_missing_tables_is_honest_zero(tmp_path):
+    """A kernel db without cost tables is an honest zero, not an
+    error — absent evidence means unmet, never assumed."""
+    from ops.self_development import _milestone_facts
+    kdb = tmp_path / "k.sqlite"
+    op = Operator(str(kdb))
+    op.create_venture("vx")
+    op.db.execute("DROP TABLE tool_receipts")
+    op.db.commit()
+    facts = _milestone_facts(tmp_path / "v", op.db)
+    assert facts["real_spend"] == 0.0
+    op.db.close()

@@ -100,12 +100,16 @@ def build(args) -> dict:
                              if getattr(args, "marketplace", None)
                              and os.path.isdir(args.marketplace)
                              else None))
+        # Measurement must never crash the report — and an unreadable
+        # measurement must never render as absent. `available: False`
+        # plus an `unreadable` note keeps the failure visible.
         try:
             from ops.learning_readiness import scan as _lr_scan
             ctx["learning_readiness"] = _lr_scan(
                 args.ventures_dir, args.venture)
-        except Exception:  # measurement must never crash the report
-            pass
+        except Exception as e:
+            ctx["learning_readiness"] = {
+                "available": False, "unreadable": str(e)[:160]}
         try:
             from ops.economic_evidence import scan as _econ_scan
             model_path = os.path.join(
@@ -118,8 +122,9 @@ def build(args) -> dict:
                     kernel_db=(args.db if args.db and os.path.exists(args.db)
                                else None),
                     ventures_dir=args.ventures_dir)
-        except Exception:  # measurement must never crash the report
-            pass
+        except Exception as e:
+            ctx["economic_evidence"] = {
+                "available": False, "unreadable": str(e)[:160]}
         recs = tick(ctx)
         from scripts.sleep_cycle import stage_marketplace
         mkt = stage_marketplace(getattr(args, "marketplace",
@@ -138,6 +143,7 @@ def build(args) -> dict:
                 "contacts": ctx.get("contacts", {}),
                 "marketplace": mkt, "lifecycle": lifecycle,
                 "self_development": ctx.get("self_development"),
+                "learning_readiness": ctx.get("learning_readiness"),
                 "economic_evidence": ctx.get("economic_evidence"),
                 "operator_time": ctx.get("operator_time"),
                 "corpus": corpus,

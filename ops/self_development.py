@@ -603,20 +603,19 @@ def _milestone_facts(root, con) -> dict:
                     if "deliver" in kl and "undeliver" not in kl:
                         facts["delivery"] += 1
     if con is not None:
-        try:
+        # Absent cost tables = honest zero spend; a table that exists
+        # but errors must surface loudly rather than under-count
+        # real_spend (silent under-count == fabricated headroom).
+        tables = {r[0] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        for table, col in (("llm_calls", "cost_usd"),
+                           ("tool_receipts", "actual_cost")):
+            if table not in tables:
+                continue
             row = con.execute(
-                "SELECT COALESCE(SUM(cost), 0) FROM llm_calls "
-                "WHERE cost IS NOT NULL").fetchone()
+                f"SELECT COALESCE(SUM({col}), 0) FROM {table} "
+                f"WHERE {col} IS NOT NULL").fetchone()
             facts["real_spend"] += float(row[0] or 0.0)
-        except Exception:
-            pass
-        try:
-            row = con.execute(
-                "SELECT COALESCE(SUM(cost), 0) FROM tool_receipts "
-                "WHERE cost IS NOT NULL").fetchone()
-            facts["real_spend"] += float(row[0] or 0.0)
-        except Exception:
-            pass
     return facts
 
 

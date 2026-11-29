@@ -516,20 +516,26 @@ class SelfImproveLoop:
         are counted when present, absent otherwise."""
         tables = {r["name"] for r in self.op.db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'")}
-        def n(q):
-            try:
-                return self.op.db.execute(q).fetchone()["n"]
-            except Exception:
+        def n(table, q):
+            # Absent table = honest zero (subsystem not deployed); a
+            # present table that errors must propagate — a fabricated
+            # 0 would silently under-report real debt.
+            if table not in tables:
                 return 0
+            return self.op.db.execute(q).fetchone()["n"]
         return {"hypotheses_total": n(
+                    "hypotheses",
                     "SELECT COUNT(*) AS n FROM hypotheses"),
                 "unverified_reports": n(
+                    "reports",
                     "SELECT COUNT(*) AS n FROM reports WHERE "
                     "status='draft'"),
                 "open_gaps": n(
+                    "capability_gaps",
                     "SELECT COUNT(*) AS n FROM capability_gaps WHERE "
                     "status='open'"),
                 "unresolved_attacks": n(
+                    "attacks",
                     "SELECT COUNT(*) AS n FROM attacks WHERE "
                     "status='unresolved' AND hypothesis_id IS NOT NULL")}
 

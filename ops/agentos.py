@@ -170,15 +170,29 @@ class AgentOS:
             report["alerts"].append(
                 {"kind": "verify_backlog", "count": backlog})
 
-        # 4. subsystem watchers that exist and can run against this db
+        # 4. subsystem watchers that exist and can run against this db.
+        # A subsystem that is not deployed (missing module/table) is an
+        # honest skip; one that IS deployed but errors must surface as
+        # unreadable — a silently missing alert fabricates a clean
+        # report.
+        def _watcher_error(name, e):
+            msg = str(e)[:160]
+            if "no such table" in msg.lower():
+                return
+            report["alerts"].append(
+                {"kind": "watcher_error", "watcher": name,
+                 "error": msg})
+
         try:
             from .hive import Hive
             blocked = Hive(self.op, self.vid).blocked_tasks()
             if blocked:
                 report["alerts"].append(
                     {"kind": "hive_blocked", "count": len(blocked)})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("hive_blocked", e)
         try:
             from .web_research import stale_sources
             stale_src = stale_sources(self.op, source_age)
@@ -186,8 +200,10 @@ class AgentOS:
                 report["alerts"].append(
                     {"kind": "stale_sources",
                      "count": len(stale_src)})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("stale_sources", e)
         try:
             debt = self.op.db.execute(
                 "SELECT COUNT(*) c FROM improvement_candidates WHERE "
@@ -197,8 +213,10 @@ class AgentOS:
             if debt >= SelfImproveLoop.MAX_PENDING:
                 report["alerts"].append(
                     {"kind": "improvement_debt", "count": debt})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("improvement_debt", e)
 
         if run_id:
             self.trace(run_id, len(self.get_trace(run_id)),
