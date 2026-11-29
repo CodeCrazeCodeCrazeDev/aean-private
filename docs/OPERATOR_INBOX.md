@@ -24,14 +24,24 @@ Sprint measurement live (2026-11-28 evening): `contacted 14/20,
 collecting_evidence` — 20 send receipts minus **5 hard bounces**
 (contact-005, contact-014/015/017/018), all auto-suppressed correctly.
 
-**Daily cap spent — replacement batch waits for tomorrow**
-(2026-11-28 evening): your 4 approved replacement sends (items
-#29–32, batch `public-invite-20261128-replacements`) cannot execute
-today — the cap is exactly 20/20, and execution-time enforcement
-will skip them with `daily_send_cap` no matter when you run the
-executor tonight. They stay `approved` and become executable
-tomorrow; nothing is lost and no action is needed (or you can run
-`approval_exec` tomorrow and they go out with normal spacing).
+**Replacement batch executable NOW** (2026-11-29 morning): the UTC
+cap reset overnight (0/20 used) — your 4 approved replacement sends
+(items #29–32, batch `public-invite-20261128-replacements`) will go
+out whenever you run the executor:
+
+```
+PYTHONPATH=. python scripts/approval_exec.py --db data/kernel-beta.sqlite --all-approved --venture aean-beta
+```
+
+Two operational notes `[REPO]`: (a) send spacing is 60 s — the run
+executes one send and skips the rest with `send_spacing`; re-run the
+same command once a minute and each run picks up the next approved
+item (4 sends ≈ 4 short runs over ~4 minutes; nothing is lost — skipped
+items stay `approved`). (b) Consider approving poll item **#33**
+first (`/approvals`) so reply detection is live when the batch
+lands — the mailbox has been unpolled since ~20:00 UTC yesterday,
+an ~11-hour unmeasured window and growing.
+
 Replacement targets checked `[MEASURED]`: contact-022/023/024 are
 personal-pattern (`support.elyra@`, `nick@`, `david@`) — already
 adjusted away from the bouncing pattern; only contact-025 is another
