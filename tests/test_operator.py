@@ -887,7 +887,44 @@ def test_progressive_ladder_no_skips(op):
                 al.advance(aid, "analyst-1", expected_stage=previous,
                            result="note", observation_report_id=unrelated)
             assert al.stage_of(aid) == "limited"
+            early = approvals.request(
+                op.vid, "email_send", {"agent_action_stage_id": aid,
+                                       "agent_action_target_stage": "expand",
+                                       "fixture": "early"}, "analyst-1")
+            approvals.decide(early, True, decided_by="operator")
+            approvals.execute(early, {
+                "email_send": lambda payload, ctx: {"status": "completed", "cost": 0.0}
+            })
             evidence = {"observation_report_id": report}
+        if expected == "expand":
+            with pytest.raises(PermissionError, match="after observation"):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", approval_id=early)
+            with pytest.raises(PermissionError):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", approval_id=item)
+            expanded = approvals.request(
+                op.vid, "email_send", {"agent_action_stage_id": aid,
+                                       "agent_action_target_stage": "expand"},
+                "analyst-1")
+            approvals.decide(expanded, True, decided_by="operator")
+            approvals.execute(expanded, {
+                "email_send": lambda payload, ctx: {"status": "completed", "cost": 0.0}
+            })
+            with op.db:
+                original = op.db.execute(
+                    "SELECT content_hash FROM artifacts WHERE id=?", (artifact,)
+                ).fetchone()["content_hash"]
+                op.db.execute("UPDATE artifacts SET content_hash=? WHERE id=?",
+                              ("synthetic changed source", artifact))
+            with pytest.raises(PermissionError, match="fresh review"):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", approval_id=expanded)
+            assert al.stage_of(aid) == "observe"
+            with op.db:
+                op.db.execute("UPDATE artifacts SET content_hash=? WHERE id=?",
+                              (original, artifact))
+            evidence = {"approval_id": expanded}
         assert al.advance(aid, "analyst-1", expected_stage=previous,
                           result=f"synthetic {previous} record", **evidence) == expected
         assert al.stage_of(aid) == expected
