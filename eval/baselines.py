@@ -256,8 +256,11 @@ def puct_guarded(ranker, transition, n_sims: int = 16, depth: int = 2,
         obs = env.obs_tokens()
         if unc_ceiling is not None:
             with torch.no_grad():
-                if ranker(obs)["uncertainty"].item() > unc_ceiling:
-                    return rules_policy(env)
+                unc = ranker(obs)["uncertainty"].item()
+            if not math.isfinite(unc) or unc > unc_ceiling:
+                # non-finite doubt reads as maximum doubt — defer,
+                # never search on a broken head
+                return rules_policy(env)
         runway = env.state.cash / max(env.state.burn, 1e-3)
         grid = action_grid(env)
         if runway < 6:
@@ -315,8 +318,8 @@ def puct_guarded_v3(ranker, transition, n_sims: int = 16, depth: int = 2,
             cap = max(0.05, runway / 120.0)
             grid = [c for c in grid
                     if c[0] not in SPENDY or c[1][0] <= cap]
-        if unc > unc_hi:
-            return rules_policy(env)
+        if not math.isfinite(unc) or unc > unc_hi:
+            return rules_policy(env)   # NaN doubt = maximum doubt
         if unc > unc_lo:               # doubtful: safe mask only
             grid = [c for c in grid if c[0] not in SPENDY]
             if not grid:
