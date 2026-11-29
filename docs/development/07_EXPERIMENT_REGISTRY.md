@@ -46,3 +46,16 @@ python -m pytest -q -p no:cacheprovider \
 No normalization of the master intelligence scorecard was frozen. No aggregate score or intelligence improvement claim follows from these runs. Independent review is pending.
 
 Additional focused evidence. The feature branch's long-horizon, self-development, commercial-readiness, software-selection, tenant research, entrepreneurial contract and economic-world-model suites passed 69 tests. The master branch's Constitution, supply-network and store-bridge suites passed 54 tests. Long-horizon crash resume covers that bounded runner; it omits the independent approval/receipt and learning path of UCR.
+
+## Remediation regression series
+
+The same offline selection on Linux CPU yielded the following results. Failure IDs, setup errors, and symptom-level classifications are in [the remediation regression artifact](07_REMEDIATION_REGRESSION.json).
+
+| Source commit | Passed | Failed | Skipped | Setup errors |
+|---|---:|---:|---:|---:|
+| `2e5435f` review baseline | 2249 | 48 | 8 | 4 |
+| `689533c` reconciliation and advisory repairs | 2316 | 49 | 8 | 4 |
+| `7e3559a` marketplace compatibility repair | 2317 | 48 | 8 | 4 |
+| `20dd1c5` sparse indexer parity repair | 2323 | 43 | 8 | 4 |
+
+Five pre-existing failures cleared and no new failure ID remained. Three ranker exact-equality failures still reproduced. A probe measured a maximum difference of `1.1920928955078125e-07` for identical rows in each ranker with MKLDNN enabled and disabled. The exact assertions remain in place. Existing frozen-contract disagreements require audited source/receipt recovery. The referenced model checkpoints, snapshots, and controlled data artifacts were absent from the reviewed clean checkout. Nothing in this series establishes a green mandatory baseline, and no test was discarded as obsolete.
