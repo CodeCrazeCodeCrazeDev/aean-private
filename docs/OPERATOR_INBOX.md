@@ -224,6 +224,18 @@ Everything below expands on those steps.
   are the whole job. Current n=19 (not 15 — text below predates the
   last batch).
 
+  **Ordering hazard — read before the duplicate cleanup**: E-1's
+  premise evidence cites `34c30ba47b0bebe5`, which is also one of
+  the duplicate-correction candidates in the cosmetic task below.
+  If you mark that duplicate BEFORE reviewing E-1, the review CLI
+  will refuse with a staleness error (by design — corrected premises
+  must be consciously re-read). Either review E-1 first, or pass the
+  new `--acknowledge-stale` flag on the review command after
+  re-reading the brief (shipped `fb3c824`; the flag was missing from
+  the CLI though the API had it — verified in scratch). The duplicate
+  correction itself doesn't change E-1's substance — same source,
+  same claim text, counted once either way.
+
   **Protocol note** (measured 2026-11-28): the registry `due()` rule
   fires at power (n≥10), but the proposal's literal preregistered
   stop rule is "stop after 20 delivered sends or 14 days after last
