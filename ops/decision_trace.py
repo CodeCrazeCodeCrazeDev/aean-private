@@ -505,6 +505,6 @@ def _outcome_belief_update(events, proposal_position, proposal, result, known):
     before = summarize(metric_stream(historical), today=known).get(metric)
     after = summarize(metric_stream([*historical, result]), today=known)[metric]
     return {"status": "projected", "metric": metric,
-            "result_id": result["id"],
+            "known_at": known.isoformat(), "result_id": result["id"],
             "before": asdict(before) if before is not None else None,
             "after": asdict(after)}

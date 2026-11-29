@@ -26,6 +26,8 @@ def main(argv=None) -> int:
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--today", default=None,
                     help="ISO date override (deterministic reports)")
+    ap.add_argument("--attributed-proposal",
+                    help="attach a validated outcome scenario to matching metric cards")
     ap.add_argument("--rows", action="store_true",
                     help="dump proposal->result decision rows across "
                          "all ledgers instead of the card report")
@@ -37,7 +39,8 @@ def main(argv=None) -> int:
         ctx = build_context(
             args.ventures_dir, args.venture, today=args.today,
             kernel_db=args.db, private_dir=args.private,
-            marketplace_dir=args.marketplace)
+            marketplace_dir=args.marketplace,
+            attributed_proposal=args.attributed_proposal)
         out = run(ctx)
     print(json.dumps(out, indent=1, default=str))
     return 0

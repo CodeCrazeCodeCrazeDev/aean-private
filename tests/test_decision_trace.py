@@ -443,3 +443,37 @@ def test_unattributable_outcome_cannot_update_beliefs(world, metric, basis):
     report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
     assert report["state"] == "outcome_requires_reconciliation"
     assert "belief_update" not in report
+
+
+def test_decision_spine_consumes_only_date_eligible_attributed_outcomes(world, tmp_path):
+    from datetime import date, timedelta
+
+    from ops.decision_spine import build_context, run
+
+    ws, approvals = world["ws"], world["appr"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    approvals.execute(request, {"email_send": world["provider"]})
+    outcome = ws.record_result(tid, 0.0, "fixture", _today(), _today())
+
+    options = dict(kernel_db=str(world["db"]), private_dir=str(tmp_path/"private"))
+    baseline = run(build_context(str(world["vdir"]), "acme", **options))
+    candidate = run(build_context(str(world["vdir"]), "acme",
+                                  attributed_proposal=tid, **options))
+    scenarios = [c["attributed_scenario"] for c in candidate["cards"]
+                 if "attributed_scenario" in c]
+    assert scenarios
+    assert {s["result_id"] for s in scenarios} == {outcome["id"]}
+    assert {s["persist"] for s in scenarios} == {0.0}
+    for c in candidate["cards"]:
+        c.pop("attributed_scenario", None)
+    assert candidate == baseline
+
+    before = (date.today() - timedelta(days=1)).isoformat()
+    snapshot = run(build_context(str(world["vdir"]), "acme", today=before,
+                                 attributed_proposal=tid, **options))
+    assert not any("attributed_scenario" in c for c in snapshot["cards"])
+    assert "attributed result unavailable for the requested date" in snapshot["warnings"]

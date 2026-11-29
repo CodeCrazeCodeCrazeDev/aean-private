@@ -97,7 +97,8 @@ def build_context(ventures_dir: str, venture: str, *,
                   kernel_db: str | None = None,
                   private_dir: str = "data/private",
                   marketplace_dir: str | None = None,
-                  registry_path: str | None = None) -> dict:
+                  registry_path: str | None = None,
+                  attributed_proposal: str | None = None) -> dict:
     """Assemble the shared venture decision context once. Read-only:
     ledger parse + verifies the hash chain; VentureWorkspace is opened
     only when a real genesis event exists (constructing it on an empty
@@ -131,6 +132,20 @@ def build_context(ventures_dir: str, venture: str, *,
                 ctx["warnings"].append(berr)
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"workspace unavailable: {e}")
+
+    if attributed_proposal is not None:
+        from .decision_trace import resume_checkpoint
+
+        checkpoint = (resume_checkpoint(ventures_dir, kernel_db, venture,
+                                        attributed_proposal)
+                      if kernel_db else {})
+        projection = checkpoint.get("belief_update", {})
+        if (checkpoint.get("state") == "outcome_attributed"
+                and projection.get("status") == "projected"
+                and date.fromisoformat(projection["known_at"]) <= _today_date(today)):
+            ctx["attributed_belief"] = {"proposal_id": attributed_proposal, **projection}
+        else:
+            ctx["warnings"].append("attributed result unavailable for the requested date")
 
     # founder_tick ctx — same assembly scripts/founder_tick.py performs
     fctx = {"ledger": ledger, "registry": ctx["registry"],
@@ -375,6 +390,7 @@ def _attach_scenarios(cards: list, ctx: dict) -> None:
     that learns from outcomes frames the decision. Labeled
     statistical_estimate, never a guarantee."""
     beliefs = ctx.get("beliefs") or {}
+    attributed = ctx.get("attributed_belief")
     metric_by_pid = {}
     ws = ctx.get("ws")
     if ws is not None:
@@ -395,6 +411,17 @@ def _attach_scenarios(cards: list, ctx: dict) -> None:
                 "note": "persist/EWMA/ridge-delta projections over dated "
                         "observations — a scenario aid, not a forecast "
                         "guarantee"}
+        if attributed and metric == attributed["metric"]:
+            projection = attributed["after"]
+            c["attributed_scenario"] = {
+                "metric": metric, "persist": projection["persist"],
+                "ewma": projection["ewma"],
+                "delta_per_day": projection["delta_per_day"],
+                "n": projection["n"], "known_at": attributed["known_at"],
+                "proposal_id": attributed["proposal_id"],
+                "result_id": attributed["result_id"],
+                "basis": "statistical_estimate",
+            }
 
 
 def run(ctx: dict) -> dict:
