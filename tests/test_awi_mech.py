@@ -130,3 +130,28 @@ def test_gated_policy_runs_and_is_deterministic():
     r1 = run_episode(EconomyEnv(_cfg(delay=3, seed=21)), ax, 16, pol)
     r2 = run_episode(EconomyEnv(_cfg(delay=3, seed=21)), ax, 16, pol)
     assert r1 == r2
+
+
+def test_predict_cash_path_rejects_corrupted_bins():
+    """A transition returning non-integer/out-of-range/NaN bins must be
+    loud: they truncate silently into wrong forecasts, or wrap into
+    wrong one-hot slots when fed back as the next obs."""
+    from awi.decide import _predict_cash_path, F, B
+
+    class _T:
+        def __init__(self, nb):
+            self._nb = nb
+        def next_bins(self, o, a, p, c):
+            return np.asarray(self._nb)
+
+    obs = torch.zeros(1, F, dtype=torch.long)
+    feat = [0.0] * F
+    for bad in (np.full(F, np.nan), np.full(F, 1.5),
+                np.full(F, -1), np.full(F, B),
+                np.zeros(F - 1, dtype=int)):
+        with pytest.raises(ValueError):
+            _predict_cash_path(_T(bad), obs, feat, [0.0], 10,
+                               [0.0] * 4, 2)
+    ok = _predict_cash_path(_T(np.full(F, 2)), obs, feat, [0.0],
+                            10, [0.0] * 4, 3)
+    assert ok == [2, 2, 2]
