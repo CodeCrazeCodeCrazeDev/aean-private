@@ -16,3 +16,7 @@ python scripts/decision_trace.py --ventures-dir PATH --db PATH \
 A successful outcome links the proposal, its grounded evidence, the ledger review, one venture-scoped kernel approval, the completed task receipt and a numeric result. The result must be recorded after the receipt, and its observation day cannot precede the receipt's completion day. Observation dates have day precision. The kernel snapshot and ledger read occur separately. Reconciliation is indicated when approval or execution evidence is ambiguous. The checkpoint derives its state on each read and scans the selected ledger and the selected venture's approvals.
 
 The 20 frozen cases are checkpoint cases. One restart test runs the CLI in fresh processes before and after a mock execution. Another terminates the executing process immediately after writing a synthetic effect marker and verifies that the subsequent checkpoint requests reconciliation without replay. These tests leave the broader end-to-end UCR requirements open.
+
+## Verification
+
+Source commit `2e5435f2edb0153ee2892849a01b4ff02b193f81`. The focused decision trace, approvals, decision spine, outcome and recovery suite passed 69 tests. The full offline selection recorded 2,249 passed, 48 failed, 8 skipped and 4 setup errors in 86.97 seconds. Its failed and errored test IDs match the prior review baseline. The checkpoint adds 22 passing tests. See the [experiment registry](07_EXPERIMENT_REGISTRY.md) for the suite command and prior pins.
