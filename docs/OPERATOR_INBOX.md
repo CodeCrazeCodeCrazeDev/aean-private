@@ -90,12 +90,23 @@ interpretation caveat for the close: some non-bouncing `press@`
 sends may land in unmonitored mailboxes (accept-but-never-read),
 so the effective reached-humans denominator may be lower than the
 measured one.
-Evidence is hash-chained in the venture ledger (23 rows
+Evidence is hash-chained in the venture ledger (42 rows
 verified intact). The reply-poll grants you approved
 (`mail_poll`/`forms_pull` items #4/#5) ran in 1-hour windows —
 inbound polling classified correctly all day. **A fresh `mail_poll`
-approval is queued as item #12** — approve it in the cockpit whenever
+approval is queued as item #33** — approve it in the cockpit whenever
 you want the next polling window.
+
+**How polling actually works** `[REPO]` — important: approving the
+item only issues the grant; nothing polls automatically. After
+approving, run one poll per window yourself:
+```
+PYTHONPATH=. python scripts/sync_inbound.py --venture aean-beta
+```
+(The agent also runs polls whenever a session is live and a grant
+window is open. Grants are 1-hour; each approval is one window.
+Re-queue yourself anytime with `PYTHONPATH=. python
+scripts/queue_approval.py --venture aean-beta --kind mail_poll`.)
 
 **BOUNCE HANDLED — one contact address was dead** (informational;
 optional ~2 min): the batch send to **`satyam@getfoilapp.com`**
