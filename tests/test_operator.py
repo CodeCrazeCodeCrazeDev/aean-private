@@ -4521,3 +4521,26 @@ def test_research_debt_missing_table_zero_but_broken_raises(op):
     op.db.commit()
     with _pt.raises(Exception):
         loop.research_debt()
+
+
+def test_burn_check_null_amount_is_unreadable_not_low_burn(op):
+    """SUM skips NULL amounts — a NULL ledger row under-counts spend
+    and must force review, not fabricate a low burn fraction."""
+    from ops.entrepreneur import EntrepreneurEngine
+    eng = EntrepreneurEngine(op)
+    assert eng.burn_check('v1', capital=100.0)['verdict'] == 'ok'
+    op.db.execute("""CREATE TABLE IF NOT EXISTS spend_ledger(
+        id INTEGER PRIMARY KEY, scope TEXT, amount REAL)""")
+    op.db.execute(
+        "INSERT INTO spend_ledger(scope,amount) VALUES('v1', 40.0)")
+    op.db.execute(
+        "INSERT INTO spend_ledger(scope,amount) VALUES('v1', NULL)")
+    op.db.commit()
+    r = eng.burn_check('v1', capital=100.0)
+    assert r['verdict'] == 'review_required'
+    assert r['burn_fraction'] is None
+    assert 'unreadable' in r['reason']
+    op.db.execute("DELETE FROM spend_ledger WHERE amount IS NULL")
+    op.db.commit()
+    r = eng.burn_check('v1', capital=100.0)
+    assert r['verdict'] == 'ok' and r['burn_fraction'] == 0.4

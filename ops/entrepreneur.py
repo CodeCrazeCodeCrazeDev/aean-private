@@ -389,11 +389,24 @@ class EntrepreneurEngine:
         if capital <= 0:
             raise ValueError("capital must be positive")
         try:
-            spent = self.op.db.execute(
-                "SELECT COALESCE(SUM(amount),0) s FROM spend_ledger "
-                "WHERE scope=?", (venture,)).fetchone()["s"]
-        except Exception:
-            spent = 0.0  # no spend ledger yet -> nothing burned
+            row = self.op.db.execute(
+                "SELECT COALESCE(SUM(amount),0) s, COUNT(amount) n,"
+                " COUNT(*) total FROM spend_ledger WHERE scope=?",
+                (venture,)).fetchone()
+            # SUM skips NULL amounts — a NULL row under-counts spend,
+            # which must not read as low burn.
+            unreadable = row["n"] != row["total"]
+            spent = row["s"]
+        except Exception as e:
+            if "no such table" in str(e).lower():
+                unreadable, spent = False, 0.0  # nothing burned yet
+            else:
+                unreadable, spent = True, None
+        if unreadable:
+            return {"venture": venture, "spent": spent,
+                    "capital": capital, "burn_fraction": None,
+                    "verdict": "review_required",
+                    "reason": "spend ledger unreadable"}
         frac = spent / capital
         if frac >= 1.0:
             verdict = "kill_review_required"
