@@ -9,8 +9,9 @@ Idea 21 / the full diagram:
       -> UPDATE WORLD STATE
 
 One step() call runs the whole loop and returns the auditable record.
-Every artifact carries basis tags: realized env data is real, everything
-the model generates is simulated -- the two never mix silently.
+Every artifact carries basis tags: realized env output is synthetic
+environment data, everything the model generates is simulated, and neither
+is silently promoted to real-world commercial evidence.
 """
 
 import torch
@@ -46,7 +47,9 @@ class WorldSystem:
              sandbox_kw: dict | None = None) -> dict:
         """One full cycle through the loop. commit_execute=False is the
         safe default: the sandbox decides, the cycle LOGS, and nothing
-        touches the real env unless explicitly permitted."""
+        touches the real env unless explicitly permitted. This method
+        updates prediction-error and belief ledgers only; it does not call
+        an optimizer or update neural weights."""
         obs = env.obs_tokens()
         month = env.state.month
 
