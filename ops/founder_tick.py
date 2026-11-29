@@ -33,6 +33,8 @@ Card kinds, in priority order:
 """
 from __future__ import annotations
 
+import math
+
 from . import metrics as _metrics
 
 VERSION = "founder-tick-v1"
@@ -150,12 +152,18 @@ def tick(ctx: dict) -> dict:
             continue
         if pv.result is not None:
             val = pv.result.get("metric_value")
-            if (isinstance(val, (int, float))
-                    and val < spec.get("weaken_below", -1)):
+            corrupt = (isinstance(val, float)
+                       and not math.isfinite(val))
+            weak = (isinstance(val, (int, float))
+                    and not isinstance(val, bool)
+                    and (corrupt or val < spec.get("weaken_below", -1)))
+            if weak:
+                why = ("unreadable — a non-finite metric is corrupted "
+                       "evidence, not a clean closure" if corrupt else
+                       f"below weaken_below {spec.get('weaken_below')}")
                 cards.append(_card(
                     "iterate_or_pivot", 1,
-                    f"{spec['id']} closed at {val:.2f} — below "
-                    f"weaken_below {spec.get('weaken_below')}",
+                    f"{spec['id']} closed at {val} — {why}",
                     "The preregistered threshold says this evidence "
                     "weakens the premise. Options: new offer framing, "
                     "different segment, or stop this venture line.",
@@ -198,6 +206,8 @@ def tick(ctx: dict) -> dict:
         val = (pv.result.get("metric_value") if pv and pv.result
                else comp["value"])
         return (isinstance(val, (int, float))
+                and not isinstance(val, bool)
+                and math.isfinite(val)
                 and val >= spec.get("support_above", 1)
                 and (comp["n"] or 0) >= spec.get("min_n", 0))
     if (supported("problem_confirm_rate")

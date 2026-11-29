@@ -40,7 +40,14 @@ interpretation caveat for the Dec-12 read: the pack's screens were
 written for **warm** contacts ("fewer than 5 of 20 warm contacts
 agree to talk"); the live book is 100% `public_invite`, a colder
 channel — how to read the thresholds against it is your call, but
-it should be a conscious one, not a default.
+it should be a conscious one, not a default. One measurement-fidelity
+disclosure `[REPO]`: E-1's preregistered stop rule says "14 days
+after **last** send" but `validation_sprint` measures the horizon
+from the **first** send — the conservative reading (horizon arrives
+earlier, never later). With sends clustered in the first days the
+difference is ~1–2 days; I did not change it mid-flight because
+altering measurement during a running experiment is worse than the
+small gap, but the Dec-12 date is the first-send reading.
 
 **Replacement batch executable NOW** (2026-11-29 morning): the UTC
 cap reset overnight (0/20 used) — your 4 approved replacement sends

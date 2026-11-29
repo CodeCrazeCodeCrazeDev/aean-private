@@ -23,6 +23,7 @@ the boundary around it.
     records; public claims need review before they're made.
 """
 import json
+import math
 import re
 import time
 
@@ -134,8 +135,14 @@ class Controls:
     # ---------------- real-dollar caps ----------------
     def set_cap(self, scope: str, per_event: float,
                 per_month: float) -> None:
-        if per_event < 0 or per_month < 0:
-            raise ValueError("caps must be >= 0 — zero means zero")
+        for name, v in (("per_event", per_event),
+                        ("per_month", per_month)):
+            if (isinstance(v, bool) or not isinstance(v, (int, float))
+                    or not math.isfinite(v) or v < 0):
+                raise ValueError(f"{name} must be a finite number "
+                                 ">= 0 — a NaN cap compares False "
+                                 "against every spend and silently "
+                                 "uncaps the scope")
         with self.op._tx("spend_cap_set", "spend_cap", scope, None,
                          per_event=per_event, per_month=per_month):
             self.op.db.execute(
@@ -149,19 +156,33 @@ class Controls:
         """Hard check against $ caps — no units, real dollars.
         A non-positive amount is not a spend: it would SUBTRACT from
         the month total, laundering money through the ledger."""
-        if not isinstance(amount, (int, float)) or isinstance(
-                amount, bool) or amount <= 0:
-            raise ValueError("spend amount must be a positive number; "
-                             "refunds use refund(), not negative spend")
+        if (not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or not math.isfinite(amount)
+                or amount <= 0):
+            raise ValueError("spend amount must be a positive finite "
+                             "number; refunds use refund(), not "
+                             "negative spend")
         cap = self.op.db.execute(
             "SELECT * FROM spend_caps WHERE scope=?",
             (scope,)).fetchone()
         if not cap:
             raise PermissionError(f"no cap set for '{scope}'")
-        month_total_check = self.op.db.execute(
-            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+        totals = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t, COUNT(amount) c, "
+            "COUNT(*) n FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
-            (scope, month)).fetchone()["t"]
+            (scope, month)).fetchone()
+        month_total_check = totals["t"]
+        if totals["c"] != totals["n"] or not math.isfinite(
+                month_total_check):
+            return self._deny(scope, amount, month, description,
+                              "ledger contains an unreadable row — "
+                              "cannot verify the month cap")
+        if any(v is None or not math.isfinite(v)
+               for v in (cap["per_event"], cap["per_month"])):
+            return self._deny(scope, amount, month, description,
+                              "cap values unreadable — cannot "
+                              "verify limits")
         if amount > cap["per_event"]:
             return self._deny(scope, amount, month, description,
                               f"${amount} > per-event cap "
@@ -188,13 +209,21 @@ class Controls:
         the scope's net spend for the month — otherwise the ledger
         goes negative and manufactures budget headroom out of
         nothing."""
-        if not isinstance(amount, (int, float)) or isinstance(
-                amount, bool) or amount <= 0:
-            raise ValueError("refund amount must be a positive number")
-        net = self.op.db.execute(
-            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+        if (not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or not math.isfinite(amount)
+                or amount <= 0):
+            raise ValueError("refund amount must be a positive "
+                             "finite number")
+        net_row = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t, COUNT(amount) c, "
+            "COUNT(*) n FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
-            (scope, month)).fetchone()["t"]
+            (scope, month)).fetchone()
+        if net_row["c"] != net_row["n"] or not math.isfinite(
+                net_row["t"]):
+            raise ValueError("ledger contains an unreadable row — "
+                             "cannot verify net spend")
+        net = net_row["t"]
         if amount > net:
             raise ValueError(
                 f"refund ${amount} exceeds net spend ${net} for "

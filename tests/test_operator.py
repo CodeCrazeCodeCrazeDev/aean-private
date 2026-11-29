@@ -2843,14 +2843,41 @@ def test_controls_spend_refund_validation(op):
     c = Controls(op)
     with pytest.raises(ValueError):
         c.set_cap('s', -1, 100)
+    with pytest.raises(ValueError):
+        c.set_cap('s2', float('nan'), 100)     # NaN cap uncaps forever
+    with pytest.raises(ValueError):
+        c.set_cap('s2', 100, float('inf'))
     c.set_cap('s', 100, 500)
     with pytest.raises(ValueError):
         c.spend('s', -50, '2026-10')          # negative spend = laundering
+    with pytest.raises(ValueError):
+        c.spend('s', float('nan'), '2026-10')  # NaN poisons SUM forever
+    with pytest.raises(ValueError):
+        c.refund('s', float('inf'), '2026-10')
     c.spend('s', 100, '2026-10')
     r = c.refund('s', 40, '2026-10')
     assert r['month_total'] == 60
     with pytest.raises(ValueError):
         c.refund('s', -1, '2026-10')
+
+
+def test_controls_spend_denies_on_unreadable_ledger(op):
+    """A corrupted ledger row must fail closed: NaN cap values and a
+    NaN SUM make the cap unverifiable, so every spend denies."""
+    from ops.controls import Controls
+    c = Controls(op)
+    op.db.execute("INSERT INTO spend_caps(scope,per_event,per_month) "
+                  "VALUES('bad',?,?)", (float('nan'), 500))
+    op.db.commit()
+    d = c.spend('bad', 10, '2026-10')
+    assert d['allowed'] is False
+    c.set_cap('s', 100, 500)
+    op.db.execute("INSERT INTO spend_ledger(scope,amount,month,"
+                  "description,denied,created_at) VALUES('s',?,"
+                  "'2026-10','legacy-corrupt',0,0)", (float('nan'),))
+    op.db.commit()
+    d = c.spend('s', 10, '2026-10')
+    assert d['allowed'] is False
 
 
 def test_attacks_schema_composes_both_orders(op):
