@@ -22,6 +22,7 @@ Read-only; mutates nothing.
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -101,7 +102,9 @@ def _kernel_finance(db, venture: str,
                 except (TypeError, json.JSONDecodeError, IndexError):
                     continue
                 amt = p.get("amount_minor", 0)
-                if not isinstance(amt, (int, float)):
+                if not isinstance(amt, (int, float)) \
+                        or isinstance(amt, bool) \
+                        or not math.isfinite(amt):
                     continue
                 if row[0] == "refund":
                     revenue_minor -= int(amt)

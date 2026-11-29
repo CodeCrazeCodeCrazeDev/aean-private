@@ -25,6 +25,7 @@ Counting discipline:
 from __future__ import annotations
 
 import datetime as _dt
+import math
 from pathlib import Path
 
 from . import ledger_read, metrics
@@ -160,8 +161,12 @@ def _money_totals(rows: list[dict]) -> dict:
             continue
         amount = row.get("commitment_amount")
         currency = row.get("commitment_currency")
-        if isinstance(amount, (int, float)) and isinstance(currency, str):
-            totals[currency] = round(totals.get(currency, 0.0) + amount, 2)
+        if (isinstance(amount, (int, float))
+                and not isinstance(amount, bool)
+                and math.isfinite(amount)
+                and isinstance(currency, str)):
+            totals[currency] = round(totals.get(currency, 0.0)
+                                     + amount, 2)
     return totals
 
 

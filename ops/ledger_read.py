@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -192,7 +193,11 @@ class LedgerView:
             pv = p.get("predicted_value")
             err = (round(mv - pv, 6)
                    if isinstance(mv, (int, float))
-                   and isinstance(pv, (int, float)) else None)
+                   and not isinstance(mv, bool)
+                   and math.isfinite(mv)
+                   and isinstance(pv, (int, float))
+                   and not isinstance(pv, bool)
+                   and math.isfinite(pv) else None)
             out.append(ProposalView(
                 event=p, state=state, review=review, result=result,
                 outcomes=outcomes, artifacts=artifacts,

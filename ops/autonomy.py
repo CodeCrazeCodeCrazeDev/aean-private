@@ -240,7 +240,9 @@ def self_funding_snapshot(db, venture_id: int) -> dict:
                 continue
             amt = payload.get("amount_minor", 0)
             sign = -1 if row[0] == "refund" else 1
-            if isinstance(amt, (int, float)):
+            if isinstance(amt, (int, float)) \
+                    and not isinstance(amt, bool) \
+                    and math.isfinite(amt):
                 revenue_minor += sign * int(amt)
     cost_usd = 0.0
     if "tool_receipts" in tables:

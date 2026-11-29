@@ -11,6 +11,7 @@ operator review and the approval-gated proposal path only.
 """
 from __future__ import annotations
 
+import math
 import re
 import time
 from typing import Any, Mapping
@@ -84,8 +85,10 @@ def validate_query(query: Mapping[str, Any]) -> dict:
     max_price = query.get("max_price")
     if max_price is not None:
         if not isinstance(max_price, (int, float)) \
-                or isinstance(max_price, bool) or max_price < 0:
-            raise ValueError("max_price must be a nonnegative number")
+                or isinstance(max_price, bool) \
+                or not math.isfinite(max_price) or max_price < 0:
+            raise ValueError("max_price must be a nonnegative "
+                             "finite number")
         currency = query.get("currency")
         if not isinstance(currency, str) \
                 or not _CURRENCY_RE.fullmatch(currency):
@@ -201,7 +204,8 @@ def search(packages, query: Mapping[str, Any], *,
         if "max_price" in q:
             price = pkg.get("price")
             if not isinstance(price, (int, float)) \
-                    or isinstance(price, bool):
+                    or isinstance(price, bool) \
+                    or not math.isfinite(price):
                 reasons.append("price_unavailable")
             elif q["currency"] != pkg.get("currency"):
                 reasons.append("currency_mismatch")
