@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import math
 import time
 
 RESEARCH_SCHEMA = """
@@ -119,6 +120,10 @@ class ResearchEngine:
                       parent_id: int | None = None) -> int:
         """The contract comes first: what decision this informs, what
         would falsify the hypotheses, what may be spent, when to stop."""
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError('research contract question must be non-empty text')
+        if not isinstance(decision, str) or not decision.strip():
+            raise ValueError('research contract decision must be non-empty text')
         self._authorize_write()
         tid = self.op.spawn_task(
             self.vid, "research",
@@ -226,6 +231,14 @@ class ResearchEngine:
                     "claim link already exists with a different evidence "
                     "tier; correct the edge instead of duplicating it")
             return existing["id"]
+        opposite = "opposes" if direction == "supports" else "supports"
+        if self.op.db.execute(
+                "SELECT 1 FROM claim_links WHERE hypothesis_id=? "
+                "AND report_id=? AND direction=?",
+                (hypothesis_id, report_id, opposite)).fetchone():
+            raise ValueError(
+                "one report cannot both support and oppose the same "
+                "hypothesis; record the distinction as separate evidence")
         cur = self.op.db.execute(
             "INSERT INTO claim_links(hypothesis_id,report_id,direction,"
             "tier,created_at) VALUES(?,?,?,?,?)",
@@ -326,6 +339,13 @@ class ResearchEngine:
         self._owned_hypothesis(hypothesis_id)
         ids = []
         for t in self.ATTACK_TYPES:
+            existing = self.op.db.execute(
+                "SELECT id FROM attacks WHERE hypothesis_id=? "
+                "AND attack_type=? AND status='unresolved' "
+                "ORDER BY id LIMIT 1", (hypothesis_id, t)).fetchone()
+            if existing:
+                ids.append(existing["id"])
+                continue
             cur = self.op.db.execute(
                 "INSERT INTO attacks(hypothesis_id,attack_type,"
                 "created_at) VALUES(?,?,?)",
@@ -364,8 +384,9 @@ class ResearchEngine:
         count as independent evidence."""
         self._authorize_write()
         self._owned_hypothesis(hypothesis_id)
-        if not 0 <= level <= 8:
-            raise ValueError("replication level must be 0-8")
+        if isinstance(level, bool) or not isinstance(level, int) \
+                or not 0 <= level <= 8:
+            raise ValueError("replication level must be an integer 0-8")
         if outcome not in ("replicated", "failed", "partial"):
             raise ValueError("outcome must be replicated|failed|partial")
         cur = self.op.db.execute(
@@ -459,6 +480,13 @@ class ResearchEngine:
         and where is the largest consequential gap. consequence:
         {hypothesis_id: 0..1} is the operator's stakes estimate."""
         consequence = consequence or {}
+        for hid, stakes in consequence.items():
+            if (isinstance(stakes, bool)
+                    or not isinstance(stakes, (int, float))
+                    or not math.isfinite(stakes)
+                    or not 0 <= stakes <= 1):
+                raise ValueError(
+                    f"consequence for hypothesis {hid} must be in [0,1]")
         out = {"known_high": [], "known_low": [],
                "unknown_high_consequence": [],
                "unknown_low_consequence": [],
@@ -542,6 +570,15 @@ class ResearchEngine:
                  cost: float) -> float:
         """ESTIMATED ranking only — the three inputs are judgments,
         not calibrated probabilities. Order, don't trust, the number."""
+        for name, value in (("decision_importance", decision_importance),
+                            ("change_likelihood", change_likelihood),
+                            ("cost", cost)):
+            if (isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                raise ValueError(f"{name} must be finite")
+        if decision_importance < 0 or change_likelihood < 0 or cost < 0:
+            raise ValueError("priority inputs must be nonnegative")
         return decision_importance * change_likelihood / max(cost, 1e-9)
 
     # status-derived change likelihood (explicit [EST] defaults):

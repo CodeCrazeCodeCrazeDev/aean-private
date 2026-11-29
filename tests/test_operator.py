@@ -4306,3 +4306,165 @@ def test_contradiction_child_contract_is_idempotent(op):
         "SELECT COUNT(*) c FROM research_contracts WHERE parent_id=?",
         (cid,)).fetchone()['c']
     assert rows == 1
+
+
+def test_kernel_rejects_malformed_identity_and_task_inputs(op):
+    with pytest.raises(ValueError):
+        op.create_venture("")
+    with pytest.raises(ValueError):
+        op.register_agent("", "worker")
+    with pytest.raises(ValueError):
+        op.register_agent("agent", "")
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "")
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", payload=[])
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", payload={"x": float("nan")})
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", depends_on=[True])
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", depends_on=[1, 1])
+    with pytest.raises(ValueError):
+        op.grant(op.vid, "", 1, "operator")
+    with pytest.raises(ValueError):
+        op.grant(op.vid, "tool:x", -1, "operator")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "", content="x", agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "src", content=3, agent_id="analyst-1")
+
+
+def test_kernel_rejects_malformed_report_inputs(op):
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "", "claim", "observed")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "", "observed")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence={"1": "not a list"})
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence=[True])
+    aid = op.store_artifact(op.vid, "src", content="x",
+                            agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence=[aid, aid])
+
+
+def test_execute_tool_rejects_oversized_receipt(op):
+    vid = op.create_venture("receipt-limit")
+    op.grant(vid, "tool:blob", 1, "operator")
+    tid = op.spawn_task(vid, "blob", budget_cap=1)
+    with pytest.raises(ValueError, match="receipt"):
+        op.execute_tool(tid, vid, "analyst-1", "blob", {},
+                        lambda args: {"cost": 0.0, "blob": "x" * 1100000},
+                        est_cost=0.0)
+    receipt = op.db.execute(
+        "SELECT status,actual_cost,result_json FROM tool_receipts "
+        "WHERE task_id=?", (tid,)).fetchone()
+    assert receipt["status"] == "failed"
+    assert receipt["actual_cost"] is None
+    assert receipt["result_json"] is None
+
+
+def test_safe_calc_rejects_container_results():
+    from ops import safe_calc
+    with pytest.raises(ValueError):
+        safe_calc({"expr": "[1, 2]"})
+    with pytest.raises(ValueError):
+        safe_calc({"expr": "(1, 2)"})
+
+
+def test_file_read_rejects_invalid_confidence(tmp_path):
+    from ops.adapters import make_file_read
+    path = tmp_path / "x.txt"
+    path.write_text("x", encoding="utf-8")
+    reader = make_file_read(str(tmp_path))
+    for confidence in (float("nan"), -0.1, 1.1, True, "0.5"):
+        with pytest.raises(ValueError):
+            reader({"path": "x.txt", "confidence": confidence})
+
+
+def test_run_python_rejects_oversized_or_nontext_code(tmp_path):
+    from ops.adapters import make_run_python
+    runner = make_run_python(str(tmp_path), timeout=0.5)
+    with pytest.raises(ValueError):
+        runner({"code": ""})
+    with pytest.raises(ValueError):
+        runner({"code": 123})
+    with pytest.raises(ValueError):
+        runner({"code": "x=1\n" * 1001})
+
+
+def test_research_input_validation_and_attack_idempotence(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    with pytest.raises(ValueError):
+        re.open_contract("", "d")
+    with pytest.raises(ValueError):
+        re.open_contract("q", "")
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "h")
+    first = re.generate_attacks(h)
+    second = re.generate_attacks(h)
+    assert first == second
+    count = op.db.execute(
+        "SELECT COUNT(*) c FROM attacks WHERE hypothesis_id=?",
+        (h,)).fetchone()["c"]
+    assert count == len(re.ATTACK_TYPES)
+    with pytest.raises(ValueError):
+        re.record_replication(h, True, "replicated")
+    with pytest.raises(ValueError):
+        re.priority(float("nan"), 0.5, 1.0)
+    with pytest.raises(ValueError):
+        re.priority(0.5, 0.5, -1.0)
+    with pytest.raises(ValueError):
+        re.uncertainty_map(cid, {h: float("nan")})
+    with pytest.raises(ValueError):
+        re.uncertainty_map(cid, {h: 1.5})
+
+
+def test_one_report_cannot_link_both_directions_to_same_hypothesis(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "h")
+    rid = op.submit_report(op.vid, "analyst-1", "mixed", "observed")
+    re.link_evidence(h, rid, "supports")
+    with pytest.raises(ValueError):
+        re.link_evidence(h, rid, "opposes")
+
+
+def test_evidence_hash_helpers_accept_canonical_and_legacy_rows(op):
+    from ops.evidence_guard import (artifact_content_hashes,
+                                    report_content_hashes)
+    assert op._hash("artifact") in artifact_content_hashes(op, "artifact")
+    assert op._legacy_hash("artifact") in artifact_content_hashes(
+        op, "artifact")
+    hashes = report_content_hashes(op, "claim", "observed", [], None)
+    assert op._hash("claim", "observed", [], None) in hashes
+    assert op._hash("claim", "observed", None, None) in hashes
+    assert op._legacy_hash("claim", "observed", None, None) in hashes
+
+
+def test_execute_tool_rejects_malformed_boundary_before_reservation(op):
+    vid = op.create_venture("boundary")
+    op.grant(vid, "tool:x", 1, "operator")
+    tid = op.spawn_task(vid, "x", budget_cap=1)
+    for kwargs in (
+            {"tool_name": ""},
+            {"agent_id": ""},
+            {"args": []},
+            {"fn": None}):
+        call = {"task_id": tid, "venture_id": vid, "agent_id": "analyst-1",
+                "tool_name": "x", "args": {},
+                "fn": lambda args: {"cost": 0.0}}
+        call.update(kwargs)
+        with pytest.raises(ValueError):
+            op.execute_tool(**call)
+    row = op.db.execute(
+        "SELECT budget_reserved,cost_incurred FROM tasks WHERE id=?",
+        (tid,)).fetchone()
+    assert row["budget_reserved"] == row["cost_incurred"] == 0

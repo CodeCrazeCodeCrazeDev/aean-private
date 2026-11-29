@@ -67,7 +67,8 @@ def default_registry(root: str) -> ToolRegistry:
 
 
 def gate2_registry(root: str, operator=None,
-                   ledger: str | None = None) -> ToolRegistry:
+                   ledger: str | None = None,
+                   venture_id: int | None = None) -> ToolRegistry:
     """Gate-2 draft-only adapters: analytics/finance READS over the
     local kernel store / venture JSONL, plus consent-gated CRM and
     support DRAFTS. No providers are wired -- every tool is read or
@@ -78,7 +79,7 @@ def gate2_registry(root: str, operator=None,
     reg = ToolRegistry()
     if operator is not None:
         reg.register("analytics_snapshot",
-                     make_analytics_snapshot(operator))
+                     make_analytics_snapshot(operator, venture_id))
     reg.register("crm_draft", make_crm_draft(root))
     reg.register("support_draft", make_support_draft(root))
     if ledger is not None:

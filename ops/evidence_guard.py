@@ -9,6 +9,24 @@ import math
 import time
 
 
+def report_content_hashes(op, claim, provenance, evidence, known_at):
+    """Current canonical hashes plus legacy hashes for migrated rows."""
+    evidence_variants = [evidence]
+    if not evidence:
+        evidence_variants.append(None)
+    hashes = {
+        op._hash(claim, provenance, variant, known_at)
+        for variant in evidence_variants}
+    hashes.update(
+        op._legacy_hash(claim, provenance, variant, known_at)
+        for variant in evidence_variants)
+    return hashes
+
+
+def artifact_content_hashes(op, content):
+    return {op._hash(content), op._legacy_hash(content)}
+
+
 def review_context(op, row, *, principal_id=None):
     """Fingerprint the locally stored source versions and report metadata.
 
@@ -39,20 +57,8 @@ def report_snapshot(op, report_id, venture_id, *, empirical_only=True,
     if empirical_only and row['provenance'] not in ('observed', 'reported_by_source'):
         raise PermissionError('simulation and inference cannot establish observed evidence')
     evidence = json.loads(row['evidence'])
-    evidence_variants = [evidence]
-    # Legacy inserts hashed None while persisting [] for omitted references.
-    if not evidence:
-        evidence_variants.append(None)
-    hashes = {
-        op._hash(row['claim'], row['provenance'], variant, row['known_at'])
-        for variant in evidence_variants}
-    # Rows written before canonical multipart hashing used an ambiguous
-    # pipe-joined 96-bit digest. Accept them only as legacy rows; newly
-    # submitted reports are always canonical full-length hashes.
-    hashes.update(
-        op._legacy_hash(row['claim'], row['provenance'], variant,
-                        row['known_at'])
-        for variant in evidence_variants)
+    hashes = report_content_hashes(
+        op, row['claim'], row['provenance'], evidence, row['known_at'])
     if row['content_hash'] not in hashes:
         raise PermissionError('report content changed since review')
     review = op.db.execute('SELECT * FROM verifications WHERE report_id=? ORDER BY id DESC LIMIT 1',

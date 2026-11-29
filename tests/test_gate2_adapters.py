@@ -198,3 +198,49 @@ def test_finance_snapshot_verifies_event_id_binding(tmp_path):
     out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
     assert out["status"] == "error"
     assert "id" in out["error"].lower() or "chain" in out["error"].lower()
+
+
+def test_analytics_snapshot_refuses_cross_venture_reads(tmp_path):
+    op = Operator(":memory:")
+    vid = op.create_venture("owned")
+    foreign = op.create_venture("foreign")
+    private_root = tmp_path / "data" / "private"
+    unscoped = gate2_registry(str(private_root), operator=op)
+    out = run_calls([{"name": "analytics_snapshot",
+                      "args": {"venture_id": vid}}], unscoped)[0]
+    assert out["status"] == "error"
+    assert "venture" in out["error"].lower()
+
+    scoped = gate2_registry(str(private_root), operator=op, venture_id=vid)
+    own = run_calls([{"name": "analytics_snapshot",
+                      "args": {"venture_id": vid}}], scoped)[0]
+    assert own["status"] == "executed"
+    foreign_read = run_calls([{"name": "analytics_snapshot",
+                               "args": {"venture_id": foreign}}], scoped)[0]
+    assert foreign_read["status"] == "error"
+    assert "scope" in foreign_read["error"].lower()
+
+
+def test_finance_snapshot_rejects_invalid_numeric_ledger_fields(tmp_path):
+    from aean.memory import VentureWorkspace
+    ledger = tmp_path / "v.jsonl"
+    ws = VentureWorkspace(str(ledger), "v", business_type="service")
+    ws._append("review", approved=True, approved_budget=-1.0,
+               proposal_id="p", reviewer="operator")
+    op, vid, reg = _reg(tmp_path, ledger=str(ledger))
+    out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
+    assert out["status"] == "error"
+    assert "approved_budget" in out["error"]
+
+
+def test_finance_snapshot_rejects_invalid_metric_values(tmp_path):
+    from aean.memory import VentureWorkspace
+    ledger = tmp_path / "v.jsonl"
+    ws = VentureWorkspace(str(ledger), "v", business_type="service")
+    ws._append("result", proposal_id="p", metric="reply_rate",
+               metric_value="not-a-number", observed_at="2026-01-01",
+               known_at="2026-01-01", source_id="s", basis="observed")
+    op, vid, reg = _reg(tmp_path, ledger=str(ledger))
+    out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
+    assert out["status"] == "error"
+    assert "finite" in out["error"].lower()

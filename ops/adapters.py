@@ -90,7 +90,8 @@ def safe_calc(args: dict) -> dict:
     expr = args["expr"]
     if not isinstance(expr, str) or len(expr) > _MAX_EXPR:
         raise ValueError("expr too long for safe_calc")
-    value = _eval(ast.parse(expr, mode="eval"), [_MAX_NODES])
+    value = _checked_number(_eval(ast.parse(expr, mode="eval"),
+                                  [_MAX_NODES]))
     return {"expr": expr, "value": value, "cost": 0.0}
 
 
@@ -173,6 +174,12 @@ def make_file_read(root: str):
     up the tool result or the agent's context."""
     def file_read(args: dict) -> dict:
         path = _resolve(args["path"], root)
+        confidence = args.get("confidence", 0.5)
+        if (isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not math.isfinite(confidence)
+                or not 0 <= confidence <= 1):
+            raise ValueError("confidence must be a finite probability in [0,1]")
         with open(path, encoding="utf-8", errors="replace") as f:
             content = f.read(_FILE_READ_MAX + 1)
         truncated = len(content) > _FILE_READ_MAX
@@ -187,7 +194,7 @@ def make_file_read(root: str):
             "locator": f"file://{path}",
             "observed_at": os.path.getmtime(path),
             "cost": 0.0,
-            "confidence": args.get("confidence", 0.5),
+            "confidence": confidence,
         }
     return file_read
 
@@ -239,6 +246,11 @@ def make_run_python(root: str, timeout: float = 15.0,
     import sys
 
     def run_python(args: dict) -> dict:
+        code = args["code"]
+        if not isinstance(code, str) or not code.strip():
+            raise ValueError("code must be non-empty text")
+        if len(code) > 4000:
+            raise ValueError("code exceeds 4000 characters")
         cwd = _resolve(args.get("cwd", "."), root)
         # Minimal but WELL-FORMED child env: scrub secrets/PYTHONPATH but
         # keep the variables Python's own startup resolves. With only
@@ -253,7 +265,7 @@ def make_run_python(root: str, timeout: float = 15.0,
             if k in os.environ}
         env["PYTHONIOENCODING"] = "utf-8"
         try:
-            p = subprocess.run([sys.executable, "-c", args["code"]],
+            p = subprocess.run([sys.executable, "-c", code],
                                cwd=cwd, env=env, timeout=timeout,
                                capture_output=True, text=True)
             return {"returncode": p.returncode,
@@ -277,12 +289,41 @@ def make_run_python(root: str, timeout: float = 15.0,
 # operator to name one AND approve each scoped action.
 
 
-def make_analytics_snapshot(operator):
+def make_analytics_snapshot(operator, venture_id: int | None = None):
     """Read-only funnel view over the kernel store. Acquisition ->
     activation -> retention -> revenue proxies stay SEPARATE observed
-    counts -- collapsing them into one number is how funnels lie."""
+    counts -- collapsing them into one number is how funnels lie.
+
+    The adapter is venture-scoped: in a multi-venture kernel an unscoped
+    callable refuses to run rather than letting tool arguments turn a
+    permission for one venture into a read over another."""
     def analytics_snapshot(args: dict) -> dict:
-        vid = args["venture_id"]
+        requested = args.get("venture_id", venture_id)
+        count = operator.db.execute(
+            "SELECT COUNT(*) c FROM ventures").fetchone()["c"]
+        if venture_id is None and count != 1:
+            raise PermissionError(
+                "analytics_snapshot requires an explicit venture binding "
+                "in multi-venture kernels")
+        if venture_id is None:
+            sole = operator.db.execute(
+                "SELECT id FROM ventures ORDER BY id LIMIT 1").fetchone()
+            if sole is None:
+                raise ValueError("unknown venture")
+            vid = sole["id"] if requested is None else requested
+            if vid != sole["id"]:
+                raise PermissionError(
+                    "analytics_snapshot cannot read outside its venture scope")
+        else:
+            vid = venture_id
+            if requested != venture_id:
+                raise PermissionError(
+                    "analytics_snapshot cannot read outside its venture scope")
+        if isinstance(vid, bool) or not isinstance(vid, int) or vid <= 0:
+            raise ValueError("venture_id must be a positive integer")
+        if not operator.db.execute(
+                "SELECT 1 FROM ventures WHERE id=?", (vid,)).fetchone():
+            raise ValueError("unknown venture")
         reports = operator.db.execute(
             "SELECT status, provenance, COUNT(*) c FROM reports "
             "WHERE venture_id=? GROUP BY status, provenance",
@@ -413,12 +454,20 @@ def _verify_venture_jsonl(lines: list[str]) -> list[dict]:
     return events
 
 
+def _finite_measurement(value, name: str):
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise ValueError(f"{name} must be a finite number")
+    return value
+
+
 def make_finance_snapshot(jsonl_path: str):
     """Read-only cash/experiment view over a venture JSONL ledger:
     approved budgets, recorded outcome metrics, latest values per
     metric -- observed/inferred labels preserved from the ledger."""
     def finance_snapshot(args: dict) -> dict:
         approved, metrics, metric_basis = 0.0, {}, {}
+        missing_budget_reviews = 0
         n = {"proposals": 0, "reviews": 0, "outcomes": 0, "results": 0}
         with open(jsonl_path, encoding="utf-8") as f:
             events = _verify_venture_jsonl(f.readlines())
@@ -427,17 +476,40 @@ def make_finance_snapshot(jsonl_path: str):
                 n["proposals"] += 1
             elif e.get("kind") == "review":
                 n["reviews"] += 1
-                approved += e.get("approved_budget") or 0.0
+                amount = e.get("approved_budget")
+                if amount is None:
+                    if e.get("approved") is True:
+                        missing_budget_reviews += 1
+                    continue
+                amount = _finite_measurement(
+                    amount, "approved_budget")
+                if amount < 0:
+                    raise ValueError("approved_budget must be nonnegative")
+                if e.get("approved") is True:
+                    approved += amount
+                    if not math.isfinite(approved):
+                        raise ValueError("approved budget total overflowed")
             elif e.get("kind") == "outcomes":
                 n["outcomes"] += 1
-                metrics.update(e.get("metrics") or {})
-                metric_basis.update({k: e.get("basis", "missing")
-                                     for k in (e.get("metrics") or {})})
+                row_metrics = e.get("metrics")
+                if not isinstance(row_metrics, dict):
+                    raise ValueError("outcomes metrics must be an object")
+                for key, value in row_metrics.items():
+                    if not isinstance(key, str) or not key.strip():
+                        raise ValueError("outcome metric names must be text")
+                    metrics[key] = _finite_measurement(
+                        value, f"outcome metric {key}")
+                    metric_basis[key] = e.get("basis", "missing")
             elif e.get("kind") == "result":
                 n["results"] += 1
-                metrics[e["metric"]] = e["metric_value"]
-                metric_basis[e["metric"]] = e.get("basis", "missing")
+                metric = e.get("metric")
+                if not isinstance(metric, str) or not metric.strip():
+                    raise ValueError("result metric name must be text")
+                metrics[metric] = _finite_measurement(
+                    e.get("metric_value"), f"result metric {metric}")
+                metric_basis[metric] = e.get("basis", "missing")
         return {"approved_budget_total": approved,
+                "missing_budget_reviews": missing_budget_reviews,
                 "events": n, "metric_latest": metrics,
                 "metric_basis": metric_basis,
                 "runway_months": None,

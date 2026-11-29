@@ -16,7 +16,7 @@ would make those boundaries ambiguous:
 
 ``valid`` means the declared boundaries are internally consistent for
 the supplied stores. ``canonical_ownership_complete`` is separately and
-structurally false while business state has no authoritative owner and
+structurally false while unified business state has no authoritative owner and
 forecast artifacts have no canonical versioned owner. A valid audit is therefore not a
 claim that state unification is finished.
 """

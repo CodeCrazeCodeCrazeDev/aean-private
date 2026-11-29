@@ -388,7 +388,8 @@ class CommercialCycle:
 
     def _reviewed(self, event):
         report = self.op.db.execute('SELECT * FROM reports WHERE id=? AND venture_id=?', (event['report_id'], self.vid)).fetchone()
-        from .evidence_guard import report_snapshot
+        from .evidence_guard import (artifact_content_hashes,
+                                     report_content_hashes, report_snapshot)
         try:
             report_snapshot(
                 self.op, event['report_id'], self.vid,
@@ -400,11 +401,13 @@ class CommercialCycle:
                            source_kind=event['source_kind'], observed_at=event['observed_at']))
         artifact = self.op.db.execute('SELECT * FROM artifacts WHERE id=? AND venture_id=?', (event['artifact_id'], self.vid)).fetchone()
         basis = self.op.db.execute('SELECT basis FROM commercial_cases WHERE id=?', (event['case_id'],)).fetchone()[0]
-        return bool(report and artifact and artifact['content_hash'] == self.op._hash(artifact['excerpt'])
+        return bool(report and artifact and artifact['content_hash'] in artifact_content_hashes(self.op, artifact['excerpt'])
                     and report['provenance'] == ('reported_by_source' if basis == 'field' else 'simulated')
                     and json.loads(report['evidence']) == [event['artifact_id']]
                     and report['claim'] == claim and report['known_at'] == event['known_at']
-                    and report['content_hash'] == self.op._hash(report['claim'], report['provenance'], json.loads(report['evidence']), report['known_at'])
+                    and report['content_hash'] in report_content_hashes(
+                        self.op, report['claim'], report['provenance'],
+                        json.loads(report['evidence']), report['known_at'])
                     and report['status'] == 'committed' and review and review['outcome'] == 'supported'
                     and review['report_hash'] == report['content_hash'] and review['verifier_id'] != report['agent_id']
                     and self.op.agent_role(review['verifier_id']) == 'verifier')

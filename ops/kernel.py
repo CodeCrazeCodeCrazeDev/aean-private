@@ -39,6 +39,7 @@ TASK_STATUS = ("queued", "claimed", "running", "done", "resolved",
                "failed", "partial", "cancelled")
 VERIFICATION_OUTCOMES = ("supported", "contradicted",
                          "insufficient_evidence")
+MAX_TOOL_RESULT_BYTES = 1_000_000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ventures(
@@ -191,7 +192,7 @@ class Operator:
         try:
             yield
             self._append_event(kind, entity, entity_id, agent_id,
-                               json.dumps(data))
+                               self._canonical_json(data))
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -201,7 +202,7 @@ class Operator:
                   entity_id=None, agent_id: str | None = None, **data):
         """For denial/diagnostic events with no accompanying mutation."""
         self._append_event(kind, entity, entity_id, agent_id,
-                           json.dumps(data))
+                           self._canonical_json(data))
         self.db.commit()
 
     @staticmethod
@@ -259,6 +260,11 @@ class Operator:
             "SELECT * FROM events ORDER BY id")]
 
     @staticmethod
+    def _canonical_json(value) -> str:
+        return json.dumps(value, separators=(",", ":"), sort_keys=True,
+                          allow_nan=False)
+
+    @staticmethod
     def _hash(*parts) -> str:
         """Canonical multi-part hash for report/request binding.
 
@@ -266,9 +272,8 @@ class Operator:
         'a','b|c') and truncated to 96 bits. New rows use full-length
         JSON canonicalization; `_legacy_hash` remains only so old rows can
         be recognized during evidence migration checks."""
-        return hashlib.sha256(json.dumps(
-            list(parts), separators=(",", ":"),
-            allow_nan=False).encode()).hexdigest()
+        return hashlib.sha256(
+            Operator._canonical_json(list(parts)).encode()).hexdigest()
 
     @staticmethod
     def _legacy_hash(*parts) -> str:
@@ -278,6 +283,8 @@ class Operator:
     # ---------- agent registry (runtime-owned identity) ----------
 
     def register_agent(self, agent_id: str, role: str = "worker") -> None:
+        self._nonempty_text(agent_id, 'agent id')
+        self._nonempty_text(role, 'agent role')
         with self._tx("agent_registered", "agent", None, agent_id,
                       role=role):
             self.db.execute(
@@ -299,6 +306,13 @@ class Operator:
         """Store the underlying material a report cites. The verifier
         reaches THIS, not the claim text."""
         self.require_active_venture(venture_id)
+        self._nonempty_text(source_id, 'artifact source_id')
+        if content is not None and not isinstance(content, str):
+            raise ValueError('artifact content must be text when supplied')
+        if locator is not None and not isinstance(locator, str):
+            raise ValueError('artifact locator must be text when supplied')
+        if excerpt is not None and not isinstance(excerpt, str):
+            raise ValueError('artifact excerpt must be text when supplied')
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
         self._past_time(observed_at, 'artifact observed_at')
@@ -338,6 +352,11 @@ class Operator:
 
     # ---------- ventures & tasks ----------
 
+    @staticmethod
+    def _nonempty_text(value, name: str) -> None:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f'{name} must be non-empty text')
+
     def require_active_venture(self, venture_id: int) -> None:
         row = self.db.execute(
             "SELECT status FROM ventures WHERE id=?",
@@ -348,6 +367,7 @@ class Operator:
             raise PermissionDenied("venture is no longer active")
 
     def create_venture(self, name: str) -> int:
+        self._nonempty_text(name, 'venture name')
         with self._tx("venture_created", "venture", None, name=name):
             cur = self.db.execute(
                 "INSERT INTO ventures(name,created_at) VALUES(?,?)",
@@ -364,10 +384,24 @@ class Operator:
         depends_on/parent_id must be tasks in THIS venture — a foreign
         task id is an ownership violation, not a typo."""
         self.require_active_venture(venture_id)
+        self._nonempty_text(kind, 'task kind')
+        if payload is not None and not isinstance(payload, dict):
+            raise ValueError('task payload must be a JSON object')
+        payload_json = self._canonical_json(payload or {})
+        if depends_on is None:
+            depends_on = []
+        if not isinstance(depends_on, (list, tuple)):
+            raise ValueError('depends_on must be a list of task ids')
+        depends_on = list(depends_on)
+        refs = depends_on + ([parent_id] if parent_id is not None else [])
+        for ref in refs:
+            if isinstance(ref, bool) or not isinstance(ref, int) or ref <= 0:
+                raise ValueError('task references must be positive integer ids')
+        if len(set(depends_on)) != len(depends_on):
+            raise ValueError('depends_on must not contain duplicate task ids')
         if budget_cap is not None:
             self._nonnegative(budget_cap, 'budget cap')
-        for ref in (depends_on or []) + ([parent_id] if parent_id
-                                         is not None else []):
+        for ref in refs:
             owner = self.db.execute(
                 "SELECT venture_id FROM tasks WHERE id=?",
                 (ref,)).fetchone()
@@ -375,16 +409,16 @@ class Operator:
                 raise PermissionDenied(
                     f"task {ref} does not exist in venture "
                     f"{venture_id} — dependencies cannot cross ventures")
+        deps_json = self._canonical_json(depends_on)
         now = time.time()
         with self._tx("task_spawned", "task", None,
                       task_kind=kind, budget_cap=budget_cap,
-                      parent_id=parent_id, depends_on=depends_on or []):
+                      parent_id=parent_id, depends_on=depends_on):
             cur = self.db.execute(
                 "INSERT INTO tasks(venture_id,kind,payload,depends_on,"
                 "budget_cap,parent_id,created_at,updated_at)"
                 " VALUES(?,?,?,?,?,?,?,?)",
-                (venture_id, kind, json.dumps(payload or {}),
-                 json.dumps(depends_on or []), budget_cap,
+                (venture_id, kind, payload_json, deps_json, budget_cap,
                  parent_id, now, now))
             tid = cur.lastrowid
         return tid
@@ -527,6 +561,8 @@ class Operator:
                       task_id: int | None = None,
                       opportunity_id: int | None = None) -> int:
         self.require_active_venture(venture_id)
+        self._nonempty_text(agent_id, 'report author')
+        self._nonempty_text(claim, 'report claim')
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
         self._probability(confidence)
@@ -545,18 +581,30 @@ class Operator:
                        task_id=None, opportunity_id=None):
         """Insert inside the caller's audit transaction; never commits alone."""
         if provenance not in PROVENANCE: raise ValueError('invalid provenance')
+        self._nonempty_text(agent_id, 'report author')
+        self._nonempty_text(claim, 'report claim')
         self._probability(confidence)
         self._past_time(known_at, 'report known_at')
+        if evidence is None:
+            evidence = []
+        if not isinstance(evidence, (list, tuple)):
+            raise ValueError('evidence must be a list of artifact ids')
+        evidence = list(evidence)
+        for aid in evidence:
+            if isinstance(aid, bool) or not isinstance(aid, int) or aid <= 0:
+                raise ValueError('evidence artifact ids must be positive integers')
+        if len(set(evidence)) != len(evidence):
+            raise ValueError('evidence must not contain duplicate artifact ids')
         if task_id is not None:
             owner=self.db.execute('SELECT venture_id FROM tasks WHERE id=?',(task_id,)).fetchone()
             if owner is None: raise ValueError('unknown report task')
             if owner['venture_id']!=venture_id: raise PermissionDenied('report task belongs to another venture')
-        for aid in (evidence or []):
+        for aid in evidence:
             a=self.db.execute('SELECT venture_id FROM artifacts WHERE id=?',(aid,)).fetchone()
             if a is None or a['venture_id']!=venture_id: raise PermissionDenied('evidence artifact does not exist in this venture — evidence cannot cross ventures')
         return self.db.execute(
             'INSERT INTO reports(venture_id,task_id,agent_id,claim,provenance,confidence,evidence,opportunity_id,content_hash,known_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-            (venture_id,task_id,agent_id,claim,provenance,confidence,json.dumps(evidence or []),opportunity_id,
+            (venture_id,task_id,agent_id,claim,provenance,confidence,self._canonical_json(evidence),opportunity_id,
              self._hash(claim,provenance,evidence,known_at),known_at,time.time())).lastrowid
 
     def verify_report(self, report_id: int, verifier_id: str,
@@ -784,9 +832,16 @@ class Operator:
         budget reservation -> execute -> record receipt. A callable
         smuggled in here cannot bypass the permission table."""
         self._nonnegative(est_cost, 'estimated cost')
+        self._nonempty_text(tool_name, 'tool name')
+        self._nonempty_text(agent_id, 'agent id')
+        if not isinstance(args, dict):
+            raise ValueError('tool args must be a JSON object')
+        if not callable(fn):
+            raise ValueError('tool callable required')
         if idempotency_key is not None and (not isinstance(idempotency_key,str) or not idempotency_key.strip()):
             raise ValueError('idempotency key must be nonempty text')
-        request_hash = self._hash(tool_name, agent_id, json.dumps(args,sort_keys=True,allow_nan=False), est_cost)
+        request_hash = self._hash(
+            tool_name, agent_id, self._canonical_json(args), est_cost)
         self.require(venture_id, f'tool:{tool_name}', 1, agent_id)
         # Reserve the estimate atomically across connections before side effects.
         try:
@@ -889,7 +944,9 @@ class Operator:
                 raise ValueError('tool must return a receipt dictionary')
             actual = result.get('cost', est_cost)
             self._nonnegative(actual, 'actual cost')
-            encoded_result = json.dumps(result,allow_nan=False)
+            encoded_result = self._canonical_json(result)
+            if len(encoded_result.encode()) > MAX_TOOL_RESULT_BYTES:
+                raise ValueError('tool receipt exceeds maximum stored size')
         except BaseException as exc:
             with self._tx('tool_failed', 'task', task_id, agent_id, receipt=receipt, error=type(exc).__name__):
                 # Failure does not establish zero incurred cost. Hold the
@@ -1007,6 +1064,9 @@ class Operator:
     def grant(self, venture_id: int, action_class: str, level: int,
               granted_by: str, *, expires_at: float | None = None) -> None:
         self.require_active_venture(venture_id)
+        self._nonempty_text(action_class, 'action class')
+        if isinstance(level, bool) or not isinstance(level, int) or level < 0:
+            raise ValueError('permission level must be a nonnegative integer')
         # authority must resolve to a real principal: the human
         # operator or a registered agent — not a bare label.
         if granted_by != "operator":
