@@ -269,7 +269,7 @@ operator-blocked, 3 external-review-required and 1 open.
 
 | Gap | Status | Remaining truth |
 |---|---|---|
-| CG/EOS-01 split stores | partially mitigated | read adapters/consistency exist; atomic writes/migration absent |
+| CG/EOS-01 split stores | partially mitigated | read adapters/consistency plus canonical ownership declarations exist; atomic writes/migration absent |
 | CG-02 observation schema | read-only projection done | adapter exposes unknowns; source schema still narrow |
 | CG-03 hypothesis duality | read-only projection done | bridge joins views; no synchronized truth |
 | CG-04 forecast calibration | operator-blocked | prospective target-business outcomes required |
