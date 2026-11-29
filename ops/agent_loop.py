@@ -151,11 +151,12 @@ class AgentLoop:
         return cur.lastrowid
 
     def advance(self, action_id: int, agent_id: str, *,
-                expected_stage: str, result: str) -> str:
+                expected_stage: str, result: str,
+                approval_id: int | None = None) -> str:
         """Record one administrative step with an explicit prior state.
 
-        A note is a caller assertion. These records confer no authority
-        and are never accepted as kernel authorization or tool receipts.
+        A note is a caller assertion. Entry into limited records an
+        already completed kernel action. The ladder confers no authority.
         """
         if expected_stage not in STAGES:
             raise ValueError("unknown expected action stage")
@@ -173,9 +174,14 @@ class AgentLoop:
         if expected_stage == STAGES[-1]:
             raise RuntimeError("action already at final stage")
         next_stage = STAGES[STAGES.index(expected_stage) + 1]
+        if next_stage != "limited" and approval_id is not None:
+            raise ValueError("approval evidence applies only to entry into limited")
         with self.op._tx("agent_action_stage_advanced", "action_stage", action_id,
-                         agent_id, venture_id=self.vid,
+                         agent_id, venture_id=self.vid, approval_id=approval_id,
                          previous_stage=expected_stage, next_stage=next_stage):
+            self.op.db.execute("BEGIN IMMEDIATE")
+            if next_stage == "limited":
+                self._require_limited_execution(action_id, approval_id)
             updated = self.op.db.execute(
                 "UPDATE action_stages SET stage=?,result=?,updated_at=? "
                 "WHERE id=? AND venture_id=? AND agent_id=? AND stage=?",
@@ -184,6 +190,40 @@ class AgentLoop:
             if updated.rowcount != 1:
                 raise RuntimeError("action stage changed")
         return next_stage
+
+    def _require_limited_execution(self, action_id: int, approval_id: int | None) -> None:
+        from .approvals import payload_hash
+
+        if type(approval_id) is not int or approval_id <= 0:
+            raise PermissionError("limited stage requires a completed kernel approval")
+        if not self.op.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pending_items'"
+        ).fetchone():
+            raise PermissionError("approval records unavailable")
+        row = self.op.db.execute(
+            "SELECT p.payload_json,p.payload_hash,r.result_json,t.payload AS task_payload "
+            "FROM pending_items p JOIN tool_receipts r ON r.id=p.receipt_id "
+            "JOIN tasks t ON t.id=p.task_id AND t.id=r.task_id "
+            "WHERE p.id=? AND p.venture_id=? AND r.venture_id=p.venture_id "
+            "AND t.venture_id=p.venture_id AND p.status='executed' "
+            "AND p.decided_by IS NOT NULL AND p.decided_at IS NOT NULL "
+            "AND r.tool=p.kind AND r.idempotency_key=? "
+            "AND r.status='completed' AND r.completed_at IS NOT NULL",
+            (approval_id, self.vid, f"approval-{approval_id}")).fetchone()
+        if row:
+            try:
+                payload = json.loads(row["payload_json"])
+                result = json.loads(row["result_json"])
+                binding = payload.get("agent_action_stage_id")
+                if (type(binding) is int and binding == action_id
+                        and payload_hash(payload) == row["payload_hash"]
+                        and json.loads(row["task_payload"]) == {"approval_id": approval_id}
+                        and result.get("status") == "completed"
+                        and result.get("dry_run", False) is False):
+                    return
+            except (TypeError, ValueError, AttributeError):
+                pass
+        raise PermissionError("approval lacks completed evidence for this action")
 
     def stage_of(self, action_id: int) -> str:
         self.op.require_tenant_read(self.vid, self.principal_id, "research")

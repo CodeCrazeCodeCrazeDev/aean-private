@@ -841,8 +841,31 @@ def test_progressive_ladder_no_skips(op):
     stages = ("intent", "plan", "simulate", "verify", "dry_run",
               "limited", "observe", "expand")
     for previous, expected in zip(stages, stages[1:]):
+        evidence = {}
+        if expected == "limited":
+            from ops.approvals import Approvals
+
+            with pytest.raises(PermissionError):
+                al.advance(aid, "analyst-1", expected_stage=previous, result="note")
+            approvals = Approvals(op)
+            item = approvals.request(op.vid, "email_send",
+                                     {"agent_action_stage_id": aid}, "analyst-1")
+            approvals.decide(item, True, decided_by="operator")
+            with pytest.raises(PermissionError):
+                al.advance(aid, "analyst-1", expected_stage=previous,
+                           result="note", approval_id=item)
+            approvals.execute(item, {
+                "email_send": lambda payload, ctx: {"status": "completed", "cost": 0.0}
+            })
+            other = al.begin_action("other", "act", "analyst-1")
+            for stage in stages[:4]:
+                al.advance(other, "analyst-1", expected_stage=stage, result="note")
+            with pytest.raises(PermissionError):
+                al.advance(other, "analyst-1", expected_stage=previous,
+                           result="note", approval_id=item)
+            evidence = {"approval_id": item}
         assert al.advance(aid, "analyst-1", expected_stage=previous,
-                          result=f"synthetic {previous} record") == expected
+                          result=f"synthetic {previous} record", **evidence) == expected
         assert al.stage_of(aid) == expected
         with pytest.raises(RuntimeError):
             al.advance(aid, "analyst-1", expected_stage=previous,

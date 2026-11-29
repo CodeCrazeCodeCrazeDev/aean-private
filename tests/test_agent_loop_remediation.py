@@ -103,3 +103,25 @@ def test_stage_resume_rejects_replay_from_previous_connection(tmp_path):
         assert restarted.verify_event_chain()["ok"]
     finally:
         restarted.db.close()
+
+
+@pytest.mark.parametrize("provider_result", [
+    {"status": "unknown", "cost": 0.0},
+    {"status": "completed", "dry_run": True, "cost": 0.0},
+])
+def test_limited_stage_rejects_non_completion_evidence(loops, provider_result):
+    from ops.approvals import Approvals
+
+    op, loop, _ = loops
+    action = loop.begin_action("synthetic action", "act", "fixture")
+    for stage in ("intent", "plan", "simulate", "verify"):
+        loop.advance(action, "fixture", expected_stage=stage, result="note")
+    approvals = Approvals(op)
+    item = approvals.request(loop.vid, "email_send",
+                             {"agent_action_stage_id": action}, "fixture")
+    approvals.decide(item, True, decided_by="operator")
+    approvals.execute(item, {"email_send": lambda payload, ctx: provider_result})
+    with pytest.raises(PermissionError, match="lacks completed evidence"):
+        loop.advance(action, "fixture", expected_stage="dry_run",
+                     result="note", approval_id=item)
+    assert loop.stage_of(action) == "dry_run"
