@@ -1,5 +1,7 @@
 # Verification
 
+- Follow the binding [AEAN Constitution](docs/AEAN_CONSTITUTION.md) and [development protocol](docs/AEAN_DEVELOPMENT_PROTOCOL.md). Megaplan v2 governs sequencing. The original Gate B thresholds still apply. S3–S8 require entry evidence and an explicit operator decision.
+
 - **Active program:** `docs/MEGAPLAN_V2.md` (Stages S0–S8 → mandate Phases 0–8; S1 = MEGAPLAN Gate B `beta-a`). `docs/MEGAPLAN.md` remains the S1 spec. Execution rules: `.devin/rules/megaplan-guardrails.md`. Status board: `docs/PLAN_STATUS.md`; operator asks: `docs/OPERATOR_INBOX.md`.
 - Use `python -m pytest tests`, not only `python tests/test_aean.py`: the direct runner occurs before some test definitions, and does not run the other test modules. `pytest.ini` registers `slow`/`neural`/`network`/`live` markers; `live` tests are operator-run only and deselected by default.
 - Set `PYTHONPATH=.` when running scripts from the repository root. On this low-memory CPU workstation, use `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, and `OPENBLAS_NUM_THREADS=1`.
