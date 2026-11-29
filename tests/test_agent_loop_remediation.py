@@ -49,3 +49,57 @@ def test_episodic_memory_only_returns_venture_events(loops):
     assert events
     assert all(e["entity"] == "venture" and e["entity_id"] == first.vid for e in events)
     assert any("own" in e["data"] for e in events)
+
+
+def test_stage_changes_are_scoped_to_venture_and_agent(loops):
+    op, first, second = loops
+    action = first.begin_action("draft", "investigate", "owner")
+    with pytest.raises(LookupError):
+        second.stage_of(action)
+    for loop, agent in ((second, "owner"), (first, "other")):
+        with pytest.raises(LookupError):
+            loop.advance(action, agent, expected_stage="intent", result="note")
+    with pytest.raises(ValueError):
+        first.advance(action, "owner", expected_stage="intent", result=" ")
+    assert first.stage_of(action) == "intent"
+    assert first.advance(action, "owner", expected_stage="intent", result="note") == "plan"
+    events = [e for e in op.event_log() if e["kind"] == "agent_action_stage_advanced"]
+    assert len(events) == 1
+    assert events[0]["entity_id"] == action
+    assert op.verify_event_chain()["ok"]
+
+
+def test_stage_and_audit_commit_together(loops, monkeypatch):
+    op, first, _ = loops
+    action = first.begin_action("draft", "investigate", "owner")
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("synthetic audit interruption")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(op, "_append_event", unavailable)
+        with pytest.raises(RuntimeError, match="synthetic audit interruption"):
+            first.advance(action, "owner", expected_stage="intent", result="note")
+    assert first.stage_of(action) == "intent"
+    assert first.advance(action, "owner", expected_stage="intent", result="note") == "plan"
+
+
+def test_stage_resume_rejects_replay_from_previous_connection(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    original = Operator(str(db))
+    venture = original.create_venture("fixture")
+    first = AgentLoop(original, venture)
+    action = first.begin_action("draft", "investigate", "owner")
+    first.advance(action, "owner", expected_stage="intent", result="note")
+    original.db.close()
+
+    restarted = Operator(str(db))
+    try:
+        second = AgentLoop(restarted, venture)
+        assert second.stage_of(action) == "plan"
+        with pytest.raises(RuntimeError, match="stage changed"):
+            second.advance(action, "owner", expected_stage="intent", result="note")
+        assert second.stage_of(action) == "plan"
+        assert restarted.verify_event_chain()["ok"]
+    finally:
+        restarted.db.close()

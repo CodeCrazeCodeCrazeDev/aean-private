@@ -38,8 +38,7 @@ CREATE TABLE IF NOT EXISTS predictions(
 """
 
 
-# the commitment ladder — you may not skip stages; each advance has
-# a gate the runtime checks, not the agent
+# Administrative progress only. These stages do not confer tool authority.
 STAGES = ("intent", "plan", "simulate", "verify", "dry_run",
           "limited", "observe", "expand")
 
@@ -137,6 +136,10 @@ class AgentLoop:
                      agent_id: str, scores: dict | None = None) -> int:
         if action_kind not in ACTIONS:
             raise ValueError(f"action_kind must be one of {ACTIONS}")
+        if not isinstance(agent_id, str) or not agent_id.strip():
+            raise ValueError("action requires an agent identity")
+        self.op.require_tenant_access(self.vid, self.principal_id,
+                                      "research:write", 1)
         cur = self.op.db.execute(
             "INSERT INTO action_stages(venture_id,description,"
             "action_kind,scores,agent_id,created_at,updated_at)"
@@ -147,29 +150,49 @@ class AgentLoop:
         self.op.db.commit()
         return cur.lastrowid
 
-    def advance(self, action_id: int, agent_id: str,
-                result: str | None = None) -> str:
-        """Move exactly one stage up the ladder. Stages may not be
-        skipped — 'thought -> full execution' is structurally denied."""
-        r = self.op.db.execute(
-            "SELECT stage FROM action_stages WHERE id=?",
-            (action_id,)).fetchone()
-        i = STAGES.index(r["stage"])
-        if i >= len(STAGES) - 1:
-            raise RuntimeError(f"action {action_id} already at "
-                               f"'{STAGES[-1]}'")
-        nxt = STAGES[i + 1]
-        self.op.db.execute(
-            "UPDATE action_stages SET stage=?,result=COALESCE(?,result),"
-            "updated_at=? WHERE id=?",
-            (nxt, result, time.time(), action_id))
-        self.op.db.commit()
-        return nxt
+    def advance(self, action_id: int, agent_id: str, *,
+                expected_stage: str, result: str) -> str:
+        """Record one administrative step with an explicit prior state.
+
+        A note is a caller assertion. These records confer no authority
+        and are never accepted as kernel authorization or tool receipts.
+        """
+        if expected_stage not in STAGES:
+            raise ValueError("unknown expected action stage")
+        if not isinstance(result, str) or not result.strip():
+            raise ValueError("stage transition requires a result note")
+        self.op.require_tenant_access(self.vid, self.principal_id,
+                                      "research:write", 1)
+        row = self.op.db.execute(
+            "SELECT stage,agent_id FROM action_stages WHERE id=? AND venture_id=?",
+            (action_id, self.vid)).fetchone()
+        if row is None or row["agent_id"] != agent_id:
+            raise LookupError("action not found for venture and agent")
+        if row["stage"] != expected_stage:
+            raise RuntimeError("action stage changed")
+        if expected_stage == STAGES[-1]:
+            raise RuntimeError("action already at final stage")
+        next_stage = STAGES[STAGES.index(expected_stage) + 1]
+        with self.op._tx("agent_action_stage_advanced", "action_stage", action_id,
+                         agent_id, venture_id=self.vid,
+                         previous_stage=expected_stage, next_stage=next_stage):
+            updated = self.op.db.execute(
+                "UPDATE action_stages SET stage=?,result=?,updated_at=? "
+                "WHERE id=? AND venture_id=? AND agent_id=? AND stage=?",
+                (next_stage, result, time.time(), action_id, self.vid,
+                 agent_id, expected_stage))
+            if updated.rowcount != 1:
+                raise RuntimeError("action stage changed")
+        return next_stage
 
     def stage_of(self, action_id: int) -> str:
-        return self.op.db.execute(
-            "SELECT stage FROM action_stages WHERE id=?",
-            (action_id,)).fetchone()["stage"]
+        self.op.require_tenant_read(self.vid, self.principal_id, "research")
+        row = self.op.db.execute(
+            "SELECT stage FROM action_stages WHERE id=? AND venture_id=?",
+            (action_id, self.vid)).fetchone()
+        if row is None:
+            raise LookupError("action not found in venture")
+        return row["stage"]
 
     # ---------- learning loop: predictions -> calibration ----------
 

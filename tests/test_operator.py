@@ -838,16 +838,19 @@ def test_progressive_ladder_no_skips(op):
     al = _loop(op)
     aid = al.begin_action("draft outreach", "act", "analyst-1")
     assert al.stage_of(aid) == "intent"
-    assert al.advance(aid, "analyst-1") == "plan"
-    assert al.advance(aid, "analyst-1") == "simulate"
-    # can't jump past observe to expand — one stage per advance
-    for _ in range(4):
-        al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "observe"
-    al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "expand"
+    stages = ("intent", "plan", "simulate", "verify", "dry_run",
+              "limited", "observe", "expand")
+    for previous, expected in zip(stages, stages[1:]):
+        assert al.advance(aid, "analyst-1", expected_stage=previous,
+                          result=f"synthetic {previous} record") == expected
+        assert al.stage_of(aid) == expected
+        with pytest.raises(RuntimeError):
+            al.advance(aid, "analyst-1", expected_stage=previous,
+                       result="stale request")
+        assert al.stage_of(aid) == expected
     with pytest.raises(RuntimeError):
-        al.advance(aid, "analyst-1")        # top of ladder
+        al.advance(aid, "analyst-1", expected_stage="expand",
+                   result="final stage")
 
 
 def test_self_model_and_meta_control(op):
