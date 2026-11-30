@@ -411,3 +411,53 @@ def test_real_spend_missing_tables_is_honest_zero(tmp_path):
     facts = _milestone_facts(tmp_path / "v", op.db)
     assert facts["real_spend"] == 0.0
     op.db.close()
+
+
+def _cell(value):
+    return {"value": value, "basis": "observed",
+            "known_at": TODAY, "source_id": "src"}
+
+
+def test_milestone_facts_count_trusted_ledgers_only(tmp_path):
+    """Malformed and lifecycle-invalid ledgers must not contribute
+    milestone counts — and must stay visible as diagnostics."""
+    from ops.self_development import _milestone_facts
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    ws = _ws(vdir / "vx.jsonl", "vx")
+    ws.add_evidence("reply", "src", PAST, TODAY, basis="observed",
+                    fields={"reply_class": _cell("human")})
+    with open(vdir / "broken.jsonl", "w", encoding="utf-8") as f:
+        f.write('{"kind":"venture","venture_id":"broken",'
+                '"business_type":"svc","id":"x","hash":"h",'
+                '"previous_hash":null}\n{"bad\n')
+    ghost = _ws(vdir / "ghost.jsonl", "ghost")
+    ghost._append("review", proposal_id="missing", reviewer="op",
+                  approved=True, approved_budget=0.0,
+                  basis="operator_input")
+    facts = _milestone_facts(vdir, None)
+    assert facts["customer_conversation"] == 1
+    assert facts["ledgers_seen"] == 3
+    assert facts["ledgers_scanned"] == 1
+    assert {u["file"] for u in facts["untrusted_ledgers"]} == \
+        {"broken.jsonl", "ghost.jsonl"}
+    bad = {u["file"]: u for u in facts["untrusted_ledgers"]}
+    assert bad["broken.jsonl"]["chain_ok"] is False
+    assert bad["ghost.jsonl"]["chain_ok"] is True
+    assert bad["ghost.jsonl"]["semantic_ok"] is False
+
+
+def test_milestone_facts_excludes_demo_by_signed_id(tmp_path):
+    """Demo/synthetic ventures are excluded by the signed genesis
+    venture_id, not by filename."""
+    from ops.self_development import _milestone_facts
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    ws = _ws(vdir / "real.jsonl", "demo-sim")
+    ws.add_evidence("reply", "src", PAST, TODAY, basis="observed",
+                    fields={"reply_class": _cell("human")})
+    facts = _milestone_facts(vdir, None)
+    assert facts["customer_conversation"] == 0
+    assert facts["ledgers_seen"] == 1
+    assert facts["ledgers_scanned"] == 0
+    assert facts["untrusted_ledgers"] == []
