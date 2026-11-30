@@ -432,26 +432,18 @@ def make_support_draft(root: str):
     return support_draft
 
 
-def _verify_venture_jsonl(lines: list[str]) -> list[dict]:
-    """Parse and verify the append-only venture hash chain before use.
+def _verify_venture_jsonl(path: str) -> list[dict]:
+    """Parse and verify the append-only venture ledger before use.
 
-    A finance projection is only as trustworthy as its ledger. Adapting a
-    tampered chain as 'observed ledger events' would launder corruption
-    into an evidence-looking result. Use the canonical ledger_read replay
-    rules — including the event-id binding — rather than a divergent copy."""
-    from .ledger_read import verify_chain
-    events = [json.loads(line) for line in lines if line.strip()]
-    if not events:
-        raise ValueError("venture ledger empty: missing genesis event")
-    if events[0].get("kind") != "venture":
-        raise ValueError("venture ledger genesis event is missing or invalid")
-    verdict = verify_chain(events)
-    if not verdict["ok"]:
-        line = verdict.get("bad_index", 0) + 1
-        raise ValueError(
-            f"venture ledger hash chain broken at line {line}: "
-            f"{verdict.get('reason')}")
-    return events
+    A finance projection is only as trustworthy as its ledger. Reuse the
+    bridge's strict contract — malformed rows, non-finite values, broken
+    hash/id bindings, duplicate events and invalid lifecycle references
+    must fail closed rather than becoming 'observed ledger events'."""
+    from .jsonl_bridge import (_expected_fields, _load_workspace,
+                               _loc_prefix)
+    ws = _load_workspace(path)
+    _expected_fields(ws.events, _loc_prefix(path))
+    return ws.events
 
 
 def _finite_measurement(value, name: str):
@@ -469,8 +461,7 @@ def make_finance_snapshot(jsonl_path: str):
         approved, metrics, metric_basis = 0.0, {}, {}
         missing_budget_reviews = 0
         n = {"proposals": 0, "reviews": 0, "outcomes": 0, "results": 0}
-        with open(jsonl_path, encoding="utf-8") as f:
-            events = _verify_venture_jsonl(f.readlines())
+        events = _verify_venture_jsonl(jsonl_path)
         for e in events:
             if e.get("kind") == "proposal":
                 n["proposals"] += 1

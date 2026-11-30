@@ -176,7 +176,9 @@ def test_finance_snapshot_refuses_empty_or_genesisless_ledger(tmp_path):
     op, vid, reg = _reg(tmp_path, ledger=str(ledger))
     out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
     assert out["status"] == "error"
-    assert "empty" in out["error"].lower() or "genesis" in out["error"].lower()
+    assert ("empty" in out["error"].lower()
+            or "genesis" in out["error"].lower()
+            or "no events" in out["error"].lower())
 
 
 def test_finance_snapshot_verifies_event_id_binding(tmp_path):
@@ -243,4 +245,36 @@ def test_finance_snapshot_rejects_invalid_metric_values(tmp_path):
     op, vid, reg = _reg(tmp_path, ledger=str(ledger))
     out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
     assert out["status"] == "error"
-    assert "finite" in out["error"].lower()
+    assert "metric_value" in out["error"].lower()
+
+
+def test_finance_snapshot_rejects_malformed_and_nonfinite_rows(tmp_path):
+    from aean.memory import VentureWorkspace
+    for text, needle in (("{bad json", "malformed"),
+                         ("[]\n", "not an object"),
+                         ("NaN\n", "non-finite")):
+        ledger = tmp_path / f"{needle}.jsonl"
+        if text in ("[]\n", "NaN\n"):
+            ws = VentureWorkspace(str(ledger), "v",
+                                  business_type="service")
+            with open(ledger, "a", encoding="utf-8") as f:
+                f.write(text)
+        else:
+            ledger.write_text(text, encoding="utf-8")
+        op, vid, reg = _reg(tmp_path / needle, ledger=str(ledger))
+        out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
+        assert out["status"] == "error"
+        assert needle in out["error"].lower()
+
+
+def test_finance_snapshot_rejects_invalid_lifecycle_references(tmp_path):
+    from aean.memory import VentureWorkspace
+    ledger = tmp_path / "v.jsonl"
+    ws = VentureWorkspace(str(ledger), "v", business_type="service")
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.4, observed_at="2026-01-01",
+               known_at="2026-01-01", source_id="s", basis="observed")
+    op, vid, reg = _reg(tmp_path, ledger=str(ledger))
+    out = run_calls([{"name": "finance_snapshot", "args": {}}], reg)[0]
+    assert out["status"] == "error"
+    assert "missing proposal" in out["error"].lower()
