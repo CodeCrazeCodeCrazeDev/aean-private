@@ -8,6 +8,7 @@ one shared context and prints merged, provenance-labeled cards.
 """
 
 import argparse
+from contextlib import closing
 import json
 import os
 import sys
@@ -28,10 +29,15 @@ def main(argv=None) -> int:
                     help="ISO date override (deterministic reports)")
     ap.add_argument("--attributed-proposal",
                     help="attach a validated outcome scenario to matching metric cards")
+    ap.add_argument("--objective-id", type=int,
+                    help="run one advisory review of an existing venture objective")
     ap.add_argument("--rows", action="store_true",
                     help="dump proposal->result decision rows across "
                          "all ledgers instead of the card report")
     args = ap.parse_args(argv)
+
+    if args.objective_id is not None and (args.rows or not args.db or not os.path.isfile(args.db)):
+        ap.error("--objective-id requires an existing --db and card mode")
 
     if args.rows:
         out = decision_rows(args.ventures_dir)
@@ -41,7 +47,21 @@ def main(argv=None) -> int:
             kernel_db=args.db, private_dir=args.private,
             marketplace_dir=args.marketplace,
             attributed_proposal=args.attributed_proposal)
-        out = run(ctx)
+        if args.objective_id is None:
+            out = run(ctx)
+        else:
+            from ops.executive import ExecutiveCore
+            from ops.kernel import Operator
+
+            operator = Operator(args.db)
+            with closing(operator.db):
+                ventures = operator.db.execute(
+                    "SELECT id FROM ventures WHERE name=?", (args.venture,)).fetchall()
+                if len(ventures) != 1:
+                    ap.error("--objective-id requires an unambiguous kernel venture")
+                executive = ExecutiveCore(operator, ventures[0]["id"],
+                                          principal_id="operator")
+                out = run(ctx, executive=executive, objective_id=args.objective_id)
     print(json.dumps(out, indent=1, default=str))
     return 0
 

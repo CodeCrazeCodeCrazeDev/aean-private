@@ -266,3 +266,60 @@ def test_historical_report_omits_live_approval_and_corpus_context(tmp_path):
     assert not any(c["kind"] in ("operator_decision", "corpus_gate")
                    for c in historical["cards"])
     assert any(c["kind"] == "operator_decision" for c in live["cards"])
+
+
+def test_objective_review_generates_and_challenges_existing_metric_signal(tmp_path):
+    from ops import Operator
+    from ops.executive import ExecutiveCore
+
+    vdir, vid, _, pid = make_venture(tmp_path, with_result=True)
+    op = Operator(":memory:")
+    try:
+        executive = ExecutiveCore(op, op.create_venture(vid))
+        objective = executive.compile_goal("Review reply rate", metrics=["reply_rate"])
+        ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                                  private_dir=str(tmp_path / "private"))
+        baseline = spine.run(ctx)
+        report = spine.run(ctx, executive=executive, objective_id=objective)
+        review = report.pop("objective_review")
+        assert report == baseline
+        assert review["status"] == "evaluated"
+        assert review["forecast"]["value"] == 0.9
+        assert review["decision"]["verdict"] == "investigate"
+        challenge = next(s for s in review["decision"]["stages"]
+                         if s["stage"] == "candidate_challenge")
+        assert challenge["candidate"]["payload"]["objective_id"] == objective
+        assert challenge["candidate"]["payload"]["signal"] == "reopen_prediction_miss"
+        assert review["action_authorized"] is False
+        assert op.db.execute("SELECT COUNT(*) FROM tool_receipts").fetchone()[0] == 0
+        assert spine.run(ctx, executive=executive, objective_id=objective)["objective_review"] == review
+
+        foreign = ExecutiveCore(op, op.create_venture("other"))
+        assert spine.run(ctx, executive=foreign, objective_id=objective)["objective_review"]["status"] == "abstained"
+        missing = executive.compile_goal("Missing evidence", metrics=["unseen"])
+        assert spine.run(ctx, executive=executive, objective_id=missing)["objective_review"]["status"] == "abstained"
+    finally:
+        op.db.close()
+
+
+def test_cli_runs_bounded_objective_review_and_waits_without_alert(tmp_path, capsys):
+    from contextlib import closing
+    from ops import Operator
+    from ops.executive import ExecutiveCore
+    from scripts.decision_spine import main
+
+    vdir, vid, ws, _ = make_venture(tmp_path)
+    ws.add_evidence("current measurement", "fixture", TODAY, TODAY, "observed",
+                    fields={"reply_rate": _field(0.4, TODAY)})
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    with closing(op.db):
+        core = ExecutiveCore(op, op.create_venture(vid))
+        objective = core.compile_goal("Review", metrics=["reply_rate"])
+    assert main(["--db", str(db), "--venture", vid, "--ventures-dir", str(vdir),
+                 "--private", str(tmp_path / "private"),
+                 "--objective-id", str(objective)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["objective_review"]["decision"]["verdict"] == "wait"
+    assert report["objective_review"]["action_authorized"] is False
+    assert report["executes"] is False

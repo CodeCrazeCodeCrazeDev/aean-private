@@ -25,6 +25,7 @@ actions, or grants authority. ``mutates``/``files_proposals``/
 """
 from __future__ import annotations
 
+import math
 import os
 import time
 from datetime import date
@@ -434,7 +435,51 @@ def _attach_scenarios(cards: list, ctx: dict) -> None:
             }
 
 
-def run(ctx: dict) -> dict:
+def _review_objective(ctx: dict, cards: list[dict], executive, objective_id: int) -> dict:
+    """Run a single bounded, advisory handoff from the existing spine."""
+    review = {"objective_id": objective_id, "action_authorized": False}
+    ledger = ctx["ledger"]
+    if not ledger.ok or ctx.get("historical_replay") or ledger.venture_id != ctx["venture"]:
+        return {**review, "status": "abstained", "reason": "current verified ledger required"}
+    venture = executive.op.db.execute(
+        "SELECT name FROM ventures WHERE id=?", (executive.venture_id,)).fetchone()
+    if not venture or venture["name"] != ledger.venture_id:
+        return {**review, "status": "abstained", "reason": "owned objective context required"}
+    try:
+        objective = executive.goal(objective_id)
+    except (KeyError, PermissionError):
+        return {**review, "status": "abstained", "reason": "objective unavailable in venture"}
+    metrics = objective["metrics"]
+    if (objective["status"] != "active" or not isinstance(metrics, list) or len(metrics) != 1
+            or not isinstance(metrics[0], str)):
+        return {**review, "status": "abstained", "reason": "one active metric required"}
+    metric = metrics[0]
+    forecast = ctx["beliefs"].get(metric)
+    if (forecast is None or not forecast.bases
+            or not forecast.bases.keys() <= {"observed", "reported_by_source"}
+            or not math.isfinite(forecast.persist)):
+        return {**review, "status": "abstained", "reason": "empirical forecast required"}
+
+    signals = {"belief_shift", "belief_stale", "outcome_overdue",
+               "reopen_prediction_miss", "reopen_falsifier_crossed"}
+    signal = next((card for card in cards
+                   if card["kind"] in signals
+                   and set(card["sources"]) & {"belief_alerts", "outcome_loop"}
+                   and card.get("scenario", {}).get("metric") == metric), None)
+    prediction = {"metric": metric, "value": forecast.persist, "basis": "persistence"}
+    candidates = [{"kind": "wait", "action": "wait", "predictions": [prediction]}]
+    if signal:
+        candidates.append({
+            "kind": "investigate", "action": "investigate",
+            "payload": {"objective_id": objective_id, "metric": metric,
+                        "signal": signal["kind"], "outcome_id": signal.get("outcome_id")},
+            "info_gain": 1.0, "cost": 0.0, "predictions": [prediction],
+        })
+    decision = executive.tick({"candidates": candidates})
+    return {**review, "status": "evaluated", "forecast": prediction, "decision": decision}
+
+
+def run(ctx: dict, *, executive=None, objective_id: int | None = None) -> dict:
     """Execute every registered arm over the shared context and
     return the unified, provenance-labeled card list."""
     arm_status: dict = {}
@@ -461,7 +506,7 @@ def run(ctx: dict) -> dict:
     merged = merge_cards(all_cards)
     _attach_scenarios(merged, ctx)
     corpus = ctx.get("corpus") or {}
-    return {
+    report = {
         "protocol": PROTOCOL,
         "venture": ctx.get("venture"),
         "today": ctx.get("today"),
@@ -479,6 +524,11 @@ def run(ctx: dict) -> dict:
         "corpus_gate": corpus.get("gate"),
         "warnings": ctx.get("warnings", []),
         **AUTHORITY}
+    if objective_id is not None:
+        if executive is None:
+            raise ValueError("objective review requires a scoped Executive")
+        report["objective_review"] = _review_objective(ctx, merged, executive, objective_id)
+    return report
 
 
 FEATURE_SPEC = {
