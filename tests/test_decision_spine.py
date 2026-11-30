@@ -219,3 +219,20 @@ def test_missing_ledger_is_safe(tmp_path):
     assert out["cards"]  # corpus_gate still reports
     assert all(s["status"] in ("ok", "abstained", "error")
                for s in out["arms"].values())
+
+
+def test_historical_belief_excludes_late_field_and_future_result(tmp_path):
+    vdir, vid, ws, _ = make_venture(tmp_path, with_result=True)
+    ws.add_evidence(
+        claim="late measurement", source_id="fixture",
+        observed_at=OLD, known_at=OLD, basis="observed",
+        fields={"reply_rate": _field(0.8, TODAY)})
+    date_before_result = (date.fromisoformat(TODAY) - timedelta(days=1)).isoformat()
+    historical = spine.build_context(str(vdir), vid, today=date_before_result,
+                                     private_dir=str(tmp_path / "private"))
+    current = spine.build_context(str(vdir), vid, today=TODAY,
+                                  private_dir=str(tmp_path / "private"))
+    assert historical["beliefs"]["reply_rate"].persist == 0.4
+    assert historical["beliefs"]["reply_rate"].n == 1
+    assert current["beliefs"]["reply_rate"].persist == 0.9
+    assert current["beliefs"]["reply_rate"].n == 3

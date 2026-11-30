@@ -72,8 +72,9 @@ def collect_beliefs(events: list, today: str | None = None,
     non-numeric evidence fields — the spine reports, never crashes."""
     from belief.summary import metric_stream, summarize
     try:
-        return summarize(metric_stream(events, metric_names),
-                         today=_today_date(today)), None
+        as_of = _today_date(today)
+        return summarize(metric_stream(events, metric_names, known_by=as_of),
+                         today=as_of), None
     except Exception as e:  # noqa: BLE001
         return {}, f"belief stream failed: {str(e)[:160]}"
 

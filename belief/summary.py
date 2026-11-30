@@ -163,7 +163,8 @@ def summarize(observations: list[Obs], today: "date | None" = None,
 
 
 def metric_stream(events: list[dict],
-                  metric_names: set[str] | None = None) -> list[Obs]:
+                  metric_names: set[str] | None = None, *,
+                  known_by: date | None = None) -> list[Obs]:
     """Extract dated numeric observations from VentureWorkspace events.
 
     Sources, in ledger order:
@@ -179,12 +180,25 @@ def metric_stream(events: list[dict],
     field value raises (integrity guard). With metric_names: only
     declared metric fields keep that guard; non-numeric values in
     undeclared fields are payload (review text, hashed author refs,
-    coded id lists) and are skipped."""
+    coded id lists) and are skipped. If known_by is supplied, an
+    observation and its evidence and field knowledge dates must all
+    be available by that date. Undated observations are not eligible.
+    """
+    def available(*dates: str | None) -> bool:
+        return known_by is None or all(
+            value is not None and date.fromisoformat(value) <= known_by
+            for value in dates)
+
     stream = []
     for seq, e in enumerate(events):
         kind = e.get("kind")
+        if kind in ("evidence", "result", "outcomes") and not available(
+                e.get("observed_at"), e.get("known_at")):
+            continue
         if kind == "evidence":
             for name, entry in (e.get("fields") or {}).items():
+                if not available(entry.get("known_at")):
+                    continue
                 v = entry.get("value")
                 if not isinstance(v, (int, float)):
                     if metric_names is not None and \
