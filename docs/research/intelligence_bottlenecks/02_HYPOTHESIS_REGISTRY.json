@@ -1,0 +1,141 @@
+{
+ "schema": "ibr1-hypothesis-registry-v1",
+ "protocol_note": "No quantitative ranking without measurement. Prior evidence is linked, never weighted. Status values: untested / partially_evidenced / falsified_in_scope / confirmed_in_scope.",
+ "hypotheses": [
+  {
+   "id": "H1", "name": "insufficient_economic_observations",
+   "failure_signature": "policies cannot distinguish regimes they act in; adding observation richness improves decisions",
+   "isolation_experiment": "oracle-perception arm (A1): give the policy exact latent economic state vs current observation; measure paired regret delta",
+   "expected_observation_if_true": "A1 oracle arm closes a large fraction of the env_oracle gap",
+   "falsification_condition": "oracle perception yields no significant regret reduction — observability is already sufficient in-sim",
+   "prior_evidence": "In the synthetic env, state is fully observed by construction — the hypothesis is void in-sim and only meaningful for real operation [REPO]. In-sim falsification is expected by design.",
+   "status": "falsified_in_scope"
+  },
+  {
+   "id": "H2", "name": "inadequate_state_representation",
+   "failure_signature": "policies fail on regimes whose relevant state variables are missing or mis-encoded",
+   "isolation_experiment": "A2 reference-state arm: substitute hand-coded sufficient statistics for the learned/raw encoding inside an otherwise fixed pipeline",
+   "expected_observation_if_true": "reference state improves survival/return in the regime where representation is inadequate",
+   "falsification_condition": "no regime shows significant improvement from reference state encoding",
+   "prior_evidence": "citizen-regime collapse hits ALL transition models equally (E1) — consistent with either representation or heads-layer failure; E1 attribution points to heads, not state [MEASURED]",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H3", "name": "weak_knowledge_retrieval",
+   "failure_signature": "decisions repeat documented mistakes; retrieving validated past experience improves fresh-case decisions",
+   "isolation_experiment": "A7 reference-retrieval arm in the experience-learning experiment (Phase 4): identical policy with/without validated retrieval",
+   "expected_observation_if_true": "retrieval arm improves fresh-case decisions beyond belief-updates alone",
+   "falsification_condition": "retrieval adds nothing over statistical belief updates",
+   "prior_evidence": "no retrieval component exists in either decision plane [REPO] — the hypothesis is about an absent component; baseline effect is definitionally zero",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H4", "name": "insufficient_neural_capacity",
+   "failure_signature": "larger models monotonically outperform smaller ones at fixed data/compute; small models underfit",
+   "isolation_experiment": "E3-style capacity ladder at fixed data: compare parameter counts with identical protocol",
+   "expected_observation_if_true": "large gaps favoring larger models",
+   "falsification_condition": "small model ties or beats large at fixed data — capacity is not binding",
+   "prior_evidence": "E3 [MEASURED data/e3_results.json]: 105k GRU ties 2.15M PUCT on ToM (0.75) and beats it in-distribution (0.69 vs 0.50) — capacity is NOT the bottleneck at current scale",
+   "status": "falsified_in_scope"
+  },
+  {
+   "id": "H5", "name": "insufficient_or_unsuitable_training_data",
+   "failure_signature": "learning curves still rising at current data scale; more data improves held-out proper scores",
+   "isolation_experiment": "Phase-5 bounded learning curves: progressively larger training sets, fixed architecture/budget",
+   "expected_observation_if_true": "held-out scores improve with data scale",
+   "falsification_condition": "plateau at or before current scale — data is not binding",
+   "prior_evidence": "none measured yet — Phase 5 experiment required",
+   "status": "untested"
+  },
+  {
+   "id": "H6", "name": "weak_predictive_world_model",
+   "failure_signature": "forecast errors large; better forecasts improve decisions",
+   "isolation_experiment": "A3 reference-forecast arm: substitute perfect/persistence reference forecasts inside fixed search; isolate decision impact",
+   "expected_observation_if_true": "reference forecasts close a large part of the oracle gap",
+   "falsification_condition": "forecast substitution does not improve decisions — forecasting is not binding",
+   "prior_evidence": "forecast isolation [MEASURED]: neural WM 1-step bin-miss 0.30-0.49 vs persistence 0.08-0.14 — the neural WM is a bad forecaster; yet E1 shows transitions matter only under ToM — weak forecasting is real but binding only in some regimes",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H7", "name": "inadequate_causal_effect_estimation",
+   "failure_signature": "interventions ranked wrongly; action-effect confounding visible in attribution",
+   "isolation_experiment": "A4 reference-causal arm: supply true env effect sizes for intervention ranking vs model-implied ranking",
+   "expected_observation_if_true": "reference causal ranking improves decision regret",
+   "falsification_condition": "no decision-regret change — causal estimation is not the binding layer in-sim",
+   "prior_evidence": "no causal component exists in either plane [REPO]; sim ground truth makes reference causal estimates constructible",
+   "status": "untested"
+  },
+  {
+   "id": "H8", "name": "poor_candidate_generation",
+   "failure_signature": "good actions never enter the candidate set; oracle candidate generation improves decisions",
+   "isolation_experiment": "A5 reference-candidate arm: include the oracle-chosen action in the candidate set; measure selection frequency and regret delta",
+   "expected_observation_if_true": "oracle-candidate inclusion improves outcomes — generation was excluding good actions",
+   "falsification_condition": "no improvement — the fixed action set already contains the good actions in-sim",
+   "prior_evidence": "plane-2 action set is fixed and small — generation is trivially complete in-sim [REPO]; plane-1 has NO generation at all [REPO] — the real deficit but unmeasurable synthetically",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H9", "name": "weak_action_selection_and_utility_estimation",
+   "failure_signature": "given the same candidate set and state, selection picks inferior actions; reference selection reduces regret",
+   "isolation_experiment": "A6 reference-selection arm: env_oracle-style selection substituted inside the fixed pipeline",
+   "expected_observation_if_true": "large regret reduction — selection is the binding layer",
+   "falsification_condition": "small reduction — selection is adequate given the other components",
+   "prior_evidence": "env_oracle 0.94-1.00 vs best learned 0.75 ToM / ~0.38-0.50 elsewhere [MEASURED] — the oracle gap exists precisely in selection+estimation; E1 attributes citizen collapse to the heads layer",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H10", "name": "inadequate_uncertainty_calibration",
+   "failure_signature": "policies commit under unmeasured shift; miscalibration visible in prediction intervals",
+   "isolation_experiment": "shift-battery style probes: coverage measurements + defer-gate ablation",
+   "expected_observation_if_true": "coverage far below nominal; correcting calibration improves shifted-regime outcomes",
+   "falsification_condition": "coverage adequate; defer gates fire correctly",
+   "prior_evidence": "E2 [MEASURED corrected]: uncertainty head lags 1-4 steps BUT observable field-presence is a zero-cost perfect detector — calibration deficit exists in the head but the information is available in observable state",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H11", "name": "broken_cognitive_integration",
+   "failure_signature": "components exist but their outputs never reach the decision path",
+   "isolation_experiment": "dependency tracing + deletion-ablation: remove component outputs and measure decision change",
+   "expected_observation_if_true": "removal changes nothing — integration broken",
+   "falsification_condition": "removal degrades decisions — integration functional",
+   "prior_evidence": "[REPO] dependency tracing (01_BASELINE_RUNTIME): plane-1 selection uses NONE of hypothesis/forecast/retrieval/belief outputs; plane-2 machinery never reaches plane-1. Confirmed structurally at zero experiment cost",
+   "status": "confirmed_in_scope"
+  },
+  {
+   "id": "H12", "name": "weak_experience_to_policy_learning",
+   "failure_signature": "repeated experience with outcome feedback does not improve later decisions",
+   "isolation_experiment": "Phase-4 experiment: frozen vs belief-updated vs belief+retrieval policies on fresh cases",
+   "expected_observation_if_true": "learning arms beat frozen on fresh cases",
+   "falsification_condition": "no improvement — the learning channel is write-only in effect",
+   "prior_evidence": "plane-1 learning is write-only except the crude domain uncertainty penalty [REPO]; plane-2 has no online learning at all [REPO]",
+   "status": "partially_evidenced"
+  },
+  {
+   "id": "H13", "name": "insufficient_skill_acquisition_transfer",
+   "failure_signature": "no reusable cross-venture procedures; each task solved from scratch",
+   "isolation_experiment": "skill-transfer test: train on venture-family A, measure cold-start performance on family B",
+   "expected_observation_if_true": "transfer measurable; absence explains cold-start costs",
+   "falsification_condition": "no transferable structure exists to acquire in the current action space",
+   "prior_evidence": "no skill acquisition component exists [REPO]",
+   "status": "untested"
+  },
+  {
+   "id": "H14", "name": "resource_constraints",
+   "failure_signature": "experiments infeasible at available compute; larger compute changes conclusions",
+   "isolation_experiment": "scale comparison of already-run experiments at reduced vs full budget",
+   "expected_observation_if_true": "conclusions reverse with more compute",
+   "falsification_condition": "conclusions stable across budgets — compute not binding for current questions",
+   "prior_evidence": "E3 [MEASURED]: smaller+faster ties larger — at current scale compute is NOT binding for the decision-quality question; it IS binding for experiment throughput",
+   "status": "falsified_in_scope"
+  },
+  {
+   "id": "H15", "name": "invalid_or_insufficient_evaluation_infrastructure",
+   "failure_signature": "measured differences are noise; eval cannot detect real effects",
+   "isolation_experiment": "statistical audit: seed-level intervals, paired design power analysis, negative controls",
+   "expected_observation_if_true": "eval underpowered or leaking — conclusions unreliable",
+   "falsification_condition": "eval detects injected effects at designed size with correct error rates",
+   "prior_evidence": "bakeoff uses paired worlds + seed-level SE + Holm correction per protocol invariants [REPO]; negative controls exist in battery harnesses [REPO]",
+   "status": "partially_evidenced"
+  }
+ ]
+}

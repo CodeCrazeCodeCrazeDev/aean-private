@@ -1,0 +1,40 @@
+{
+ "schema": "ibr1-experience-learning-results-v1",
+ "experiment": "X5_experience_learning",
+ "status": "NOT_RUN — structural findings established without execution; full experiment requires machinery that does not exist",
+ "structural_findings": [
+  {
+   "finding": "XL-F1: no within-episode or online learning channel exists in plane 2",
+   "evidence": "[REPO] eval/baselines.py policies are frozen after offline pretraining; no policy reads outcomes at decision time",
+   "implication": "arms 2 and 3 of the mandated comparison (belief updates, retrieval) cannot be instantiated without implementing new machinery — the experiment measures the value of a component whose effect is currently zero by construction"
+  },
+  {
+   "finding": "XL-F2: plane-1 learning is write-only except one crude channel",
+   "evidence": "[REPO] 01_BASELINE_RUNTIME.md — belief summaries, hypothesis posteriors, attribution records have zero downstream consumers; only _uncertainty_penalty (domain mean-abs-error ×2, cap 1.0) feeds selection",
+   "implication": "in the operator-facing plane, the frozen-vs-updated comparison is measurable TODAY at zero cost: removing all learning outputs except the uncertainty penalty would change no decision"
+  },
+  {
+   "finding": "XL-F3: the only experience-consumption channel that exists is offline data quantity",
+   "evidence": "measured by X6 (06_DATA_CAPACITY_SCALING) — the effect of more experience-data on forecast quality",
+   "implication": "the data-scaling curve is the honest current answer to 'does experience improve the system': experience only enters through retraining"
+  }
+ ],
+ "frozen_comparison_design": {
+  "arm_1": "frozen policy, no new experience — exists",
+  "arm_2": "identical policy + statistical belief updates — requires implementing decision-time belief reads in eval policies",
+  "arm_3": "arm_2 + validated experience retrieval — requires implementing retrieval",
+  "arm_4": "optional learned-policy candidate — blocked on data volume per owner direction entry gate (≥500 real dated decisions)",
+  "fresh_case_protocol": "train episodes 1..N, evaluate episodes N+1..N+k disjoint seeds; experience records must carry decision-time evidence and outcome provenance; no test-case information in training",
+  "estimated_cost_cpu_hours": 4,
+  "prerequisite": "implement decision-time belief/retrieval reads — a build task outside this investigation's measurement budget"
+ },
+ "distinctions_preserved": {
+  "memory_updates": "exist (write-only in effect) — plane 1",
+  "belief_updates": "exist post-outcome (write-only) — never read at decision time",
+  "policy_updates": "do not exist — no online or offline policy-improvement loop consumes measured outcomes",
+  "skill_updates": "do not exist — no skill acquisition component",
+  "neural_weight_updates": "exist only through offline pretraining/retraining",
+  "honesty_note": "an updated statistical value is not proof of improved intelligence; only fresh-case decision improvement would count, and no channel by which it could occur currently exists"
+ },
+ "verdict": "H12 (weak experience-to-policy learning) is CONFIRMED in the strong sense: the channel is absent, not weak. The system cannot learn from experience at decision time because nothing at decision time reads experience. This is a structural blocker for any learning-based improvement and the cheapest high-value remediation target, because it requires no new capability — only connecting measurements that already exist to the decisions they should inform."
+}

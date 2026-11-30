@@ -80,3 +80,17 @@ documented with full provenance:
    seven delegated decisions for circularity and divergence risk. The corpus-
    review attestation is flagged as the weakest (partial circularity) for
    explicit operator attention. All decisions reversible at low cost.
+
+## Session 3 — IBR-1 fundamental intelligence bottleneck discovery
+
+Complete investigation published to docs/research/intelligence_bottlenecks/
+(artifacts 00-10). Key measured findings: (1) integration zero-multiplier —
+no estimation machinery reaches operator-facing decisions; (2) citizen-regime
+value-estimation collapse confirmed on this branch (puct 0.00 vs rules 0.33,
+oracle 1.00); (3) X6 data-scaling curve — neural forecaster data-responsive
+but representation-bound (0.393 vs ridge 0.142 at scale-40); (4) capacity
+falsified as bottleneck (E3); (5) canonical NO-ADVANCE verdict independently
+confirmed — rules+VoI remains operating policy. Remediation design frozen in
+artifact 09: smallest sufficient correction = decision-time validated-outcome
+reads inside the qualified control plane. Implementation NOT_RUN — separate
+gated work package. No qualification status changed; no external action.

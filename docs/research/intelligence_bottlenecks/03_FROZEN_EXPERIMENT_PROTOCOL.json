@@ -1,0 +1,66 @@
+{
+ "schema": "ibr1-frozen-experiment-protocol-v1",
+ "frozen_at": "2026-11-30",
+ "protocol_integrity": "This protocol was frozen before confirmation runs. Arms, metrics, and falsification conditions may not be edited after results are observed; corrections require a new protocol version.",
+ "source_commit": "devin/mdp-implementation-ucr @ d18aa23 plus IBR artifacts",
+ "design_invariants": {
+  "paired_worlds": "every policy plays identical episode worlds (same axes draws, same env seeds) — differences are policy differences, not luck",
+  "seeds": "≥3 independent training seeds for confirmation claims; seed-level mean ± SE reported",
+  "held_out": "shifted_both never enters training data",
+  "primary_metric": "paired survival rate with mean return secondary; downside = P(cash<0) where available",
+  "minimum_worthwhile_effect": "+0.15 survival with 95% interval excluding zero",
+  "oracle_containment": "oracle information exists only inside diagnostic experiments; no deployable candidate ever receives future realized outcomes",
+  "budget": "≤2 CPU-hours per experiment, logged",
+  "no_env_modification": "environment dynamics never modified inside an experiment branch"
+ },
+ "arms": {
+  "A0": {"name": "current_frozen_baseline", "definition": "rules_policy + puct/puct_gru learned policies exactly as frozen in eval/baselines.py", "oracle_information": "none"},
+  "A1": {"name": "reference_perception", "definition": "exact latent env state supplied to policy", "oracle_information": "full state", "status": "void_in_sim — env is fully observed by construction; arm degenerates to A0"},
+  "A2": {"name": "reference_state", "definition": "hand-coded sufficient statistics replace learned encoding inside fixed pipeline", "oracle_information": "sufficient statistics"},
+  "A3": {"name": "reference_forecasting", "definition": "transition-model substitution: PersistTransition / RidgeTransition / NoiseTransition / neural, fixed search and heads — IMPLEMENTED as the E1 experiment", "oracle_information": "none (statistical references) — note: perfect-forecast oracle is subsumed by env_oracle"},
+  "A4": {"name": "reference_causal_estimates", "definition": "true env action-effect sizes supplied for intervention ranking", "oracle_information": "true effect sizes", "status": "designed_not_run — requires effect-size extraction harness"},
+  "A5": {"name": "reference_candidate_generation", "definition": "oracle-chosen action guaranteed present in candidate set", "oracle_information": "oracle action identity", "status": "void_in_sim — action set is fixed and small; oracle action is always present by construction"},
+  "A6": {"name": "reference_action_selection", "definition": "env_oracle: perfect-information one-step-lookahead selection with horizon 8 — IMPLEMENTED in eval/baselines.py", "oracle_information": "true environment dynamics for evaluation of candidate actions"},
+  "A7": {"name": "reference_retrieval", "definition": "validated prior-episode outcomes retrievable at decision time", "oracle_information": "none — but the component does not exist; arm requires implementation"},
+  "A8": {"name": "reference_learning_updates", "definition": "belief/transition updates from observed outcomes within evaluation horizon", "oracle_information": "none", "status": "partially_implemented — offline pretraining exists; no within-episode learning"},
+  "A9": {"name": "combined_diagnostic_reference", "definition": "env_oracle IS the combined reference: perfect dynamics knowledge subsumes forecasting+selection jointly", "oracle_information": "full"}
+ },
+ "experiments": {
+  "X1_transition_substitution": {
+   "arms": ["A0", "A3 variants"],
+   "status": "ALREADY_MEASURED as E1 — data/e1_merged.json (4 seeds, 4 tables, paired)",
+   "falsification_readout": "if transition quality were binding across regimes, substitution would change survival in all tables; if binding only under adaptive competitors, effect confined to shifted_tom"
+  },
+  "X2_selection_ceiling": {
+   "arms": ["A0", "A6/A9"],
+   "status": "ALREADY_MEASURED inside every bakeoff table — env_oracle row",
+   "falsification_readout": "oracle gap quantifies the maximum joint value of ALL cognitive improvements; a component cannot be worth more than the gap it contributes to"
+  },
+  "X3_capacity_ladder": {
+   "arms": ["A0 neural-large", "A0 neural-small (GRU/MLP rankers)"],
+   "status": "ALREADY_MEASURED as E3 — data/e3_results.json",
+   "falsification_readout": "if capacity binding, large monotonically dominates small at fixed data"
+  },
+  "X4_branch_validation": {
+   "arms": ["A0", "A3", "A6"],
+   "status": "IN_PROGRESS — --quick paired validation run in the remediation branch verifying the measurement infrastructure reproduces the historical pattern on this tree",
+   "command": "PYTHONPATH=. python scripts/baseline_bakeoff.py --quick --tables in_distribution,shifted_tom,shifted_citizens --out data/ibr_validation_bakeoff.json"
+  },
+  "X5_experience_learning": {
+   "arms": ["frozen policy", "policy + statistical belief updates", "policy + belief + validated retrieval"],
+   "status": "DESIGNED — implementation required; the belief-update channel exists only as offline pretraining today",
+   "fresh_case_protocol": "train episodes 1..N, evaluate on episodes N+1..N+k with no shared seeds; experience records must carry decision-time evidence and outcome provenance",
+   "falsification_readout": "if learning channels are worthless, frozen ties learning arms on fresh cases"
+  },
+  "X6_data_scaling": {
+   "arms": ["fixed architecture at 10/20/50/100 training episodes"],
+   "status": "DESIGNED — bounded learning-curve experiment; uses existing collect_pairs infrastructure",
+   "falsification_readout": "if data binding, held-out proper scores rise with data; plateau = not binding",
+   "budget_note": "each point requires a full pretraining cycle — 4 points ≈ 4× single-run cost"
+  }
+ },
+ "interaction_investigation": {
+  "rule": "isolated substitution effects are not assumed additive; the highest-impact pair enters a joint arm only after isolated results",
+  "preregistered_suspicion": "selection×forecasting interact under adaptive competitors (ToM) because opponent response makes transition quality decision-relevant; under citizens E1 shows both collapse — consistent with a shared upstream cause in the heads layer"
+ }
+}
