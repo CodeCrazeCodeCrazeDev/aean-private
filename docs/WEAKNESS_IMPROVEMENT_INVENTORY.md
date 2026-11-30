@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 247 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 252 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 71 | Section C |
+| Improvements shipped (bounded registry) | 72 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -386,6 +386,16 @@ Source: PLAN_STATUS "architecture hardening tranche 20" (2026-11-30), current di
 246. W-246 `LedgerView.artifacts()` indexed artifact and review ids directly, so malformed artifact rows could crash report generation.
 247. W-247 `summary()` inherited those crashes, preventing bounded warnings and semantic-failure diagnostics from reaching the operator.
 
+### A24. Metric selectors — malformed evidence cannot inflate measurements (5)
+
+Source: PLAN_STATUS "architecture hardening tranche 21" (2026-11-30), current metric-boundary work package. `[MEASURED]` metric/report/status regression selection + real `aean-beta` registry replay.
+
+248. W-248 `metrics.match()` assumed every selector was an object and could raise on malformed registry inputs.
+249. W-249 field matching assumed `event["fields"]` and each selected field were objects, so scalar/list diagnostics could crash evaluation.
+250. W-250 `superseded_ids()` made the same `fields`/`supersedes` object assumptions across shared read paths.
+251. W-251 `compute()` accepted id-less evidence rows, letting malformed diagnostics match selectors and crash `matched_evidence` reporting.
+252. W-252 `join_on` grouping indexed nested field objects directly, so malformed join fields could crash instead of becoming orphaned diagnostics.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -405,7 +415,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (71)
+## C. Improvements shipped — bounded registry (72)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -480,9 +490,10 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-69 venture/kernel reconciliation now reports `chain_verified`, `semantic_verified` and `verification_error` separately while counting only canonically valid results as checked.
 - I-70 `venture-lifecycle-v1` now exposes `records_unverified`, `trusted`, `ok`, `semantic_ok` and repair-first guidance so diagnostic ledger rows cannot masquerade as lifecycle progress.
 - I-71 malformed evidence `fields` containers now surface as explicit `unknown_bases` diagnostics while id-less evidence/artifact rows remain inspectable.
+- I-72 read-only metric computation now excludes malformed/id-less evidence and preserves orphaned-numerator diagnostics without crashing.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (247) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (71) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (252) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (72) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

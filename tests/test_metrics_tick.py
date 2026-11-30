@@ -67,6 +67,31 @@ def test_compute_selectors_and_wilson(tmp_path):
     assert comp["underpowered"] is False      # min_n=2, n=3
 
 
+def test_compute_ignores_malformed_evidence_rows(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    ws.add_evidence("Reply from contact-001: hi", "mailbox:1",
+                    TODAY, TODAY, basis="reported_by_source",
+                    fields={"reply_class": {"value": "human",
+                                            "basis": "observed",
+                                            "known_at": TODAY,
+                                            "source_id": "mailbox:1"}})
+    malformed = [
+        {"kind": "evidence", "fields": ["not", "an", "object"]},
+        {"kind": "evidence",
+         "fields": {"reply_class": {"value": "human"}}},
+        {"kind": "evidence", "id": "bad-fields", "fields": []},
+    ]
+    events = ws.events + malformed
+
+    comp = metrics.compute(events, _registry(prop["id"])[0])
+
+    assert comp["k"] == 1
+    assert comp["matched_evidence"] == [
+        e["id"] for e in ws.events
+        if e.get("fields", {}).get("reply_class", {}).get("value") == "human"]
+    assert metrics.superseded_ids(events) == set()
+
+
 def test_denominator_missing_counts_only(tmp_path):
     ws, ev, prop = _ws(tmp_path)
     spec = dict(_registry(prop["id"])[0])

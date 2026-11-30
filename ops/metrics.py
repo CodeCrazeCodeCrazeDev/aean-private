@@ -48,8 +48,13 @@ def load_registry(path: str) -> list[dict]:
     return specs
 
 
+def _event_fields(event: dict) -> dict:
+    fields = event.get("fields")
+    return fields if isinstance(fields, dict) else {}
+
+
 def match(event: dict, sel: dict | None) -> bool:
-    if sel is None:
+    if not isinstance(sel, dict):
         return False
     if event.get("kind") != sel.get("kind", "evidence"):
         return False
@@ -59,8 +64,8 @@ def match(event: dict, sel: dict | None) -> bool:
             sel["source_re"], event.get("source_id") or ""):
         return False
     if "field" in sel:
-        fv = (event.get("fields") or {}).get(sel["field"])
-        if fv is None:
+        fv = _event_fields(event).get(sel["field"])
+        if not isinstance(fv, dict):
             return False
         if "value" in sel and fv.get("value") != sel["value"]:
             return False
@@ -82,8 +87,8 @@ def superseded_ids(events: list[dict]) -> set:
     for event in events:
         if event.get("kind") != "evidence":
             continue
-        sup = (event.get("fields") or {}).get("supersedes")
-        if sup is not None and isinstance(sup.get("value"), str):
+        sup = _event_fields(event).get("supersedes")
+        if isinstance(sup, dict) and isinstance(sup.get("value"), str):
             out.add(sup["value"])
     return out
 
@@ -91,6 +96,7 @@ def superseded_ids(events: list[dict]) -> set:
 def compute(events: list[dict], spec: dict) -> dict:
     superseded = superseded_ids(events)
     ev = [e for e in events if e.get("kind") == "evidence"
+          and isinstance(e.get("id"), str) and e.get("id")
           and e.get("id") not in superseded]
     denom_sel = spec.get("denominator")
     denom_events = ([e for e in ev if match(e, denom_sel)]
@@ -100,11 +106,13 @@ def compute(events: list[dict], spec: dict) -> dict:
     orphaned = []
     join_on = spec.get("join_on")
     if join_on and denom_sel is not None:
-        den_keys = {(e.get("fields") or {}).get(join_on, {}).get("value")
-                    for e in denom_events}
+        den_keys = {_event_fields(e).get(join_on, {}).get("value")
+                    for e in denom_events
+                    if isinstance(_event_fields(e).get(join_on), dict)}
         joined = []
         for e in num_matches:
-            key = (e.get("fields") or {}).get(join_on, {}).get("value")
+            field = _event_fields(e).get(join_on)
+            key = field.get("value") if isinstance(field, dict) else None
             (joined if key is not None and key in den_keys
              else orphaned).append(e)
         num_matches = joined
