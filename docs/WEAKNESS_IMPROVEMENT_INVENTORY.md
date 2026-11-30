@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 238 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 243 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 69 | Section C |
+| Improvements shipped (bounded registry) | 70 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -367,6 +367,16 @@ Source: PLAN_STATUS "architecture hardening tranche 18" (2026-11-30), current re
 237. W-237 unreadable and fail-closed reconciliation rows lacked the structured `verification_error` contract used by the adapters.
 238. W-238 an existing empty JSONL file could report intact chain mechanics without clearly marking venture semantic trust false when genesis metadata was absent.
 
+### A22. Venture lifecycle projection — diagnostic rows are not trusted progress (5)
+
+Source: PLAN_STATUS "architecture hardening tranche 19" (2026-11-30), current lifecycle-projection work package. `[MEASURED]` lifecycle/report/runtime regression selection + real committed-ledger projection replay.
+
+239. W-239 `venture_lifecycle.project()` labeled `view.ok` as `chain_ok`, conflating hash integrity with canonical lifecycle trust.
+240. W-240 lifecycle reports omitted `semantic_ok` and `verification_error`, hiding hash-valid semantic failures from operators.
+241. W-241 malformed or lifecycle-invalid ledger rows counted as `records_present` and could advance the projected lifecycle position.
+242. W-242 skipped-stage logic did not classify unverified ledger-stage records as a repairable gap before later trusted positions.
+243. W-243 lifecycle summaries omitted semantic trust per venture, allowing list views to hide signed invalid history.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -386,7 +396,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (69)
+## C. Improvements shipped — bounded registry (70)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -459,9 +469,10 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-67 canonical per-line venture-ledger parsing is reusable by salvage viewers without weakening strict reload/import behavior.
 - I-68 `LedgerView` now exposes `semantic_verified`, `verification_error` and `semantic_ok` so operators can distinguish chain-valid bytes from trustworthy lifecycle state.
 - I-69 venture/kernel reconciliation now reports `chain_verified`, `semantic_verified` and `verification_error` separately while counting only canonically valid results as checked.
+- I-70 `venture-lifecycle-v1` now exposes `records_unverified`, `trusted`, `ok`, `semantic_ok` and repair-first guidance so diagnostic ledger rows cannot masquerade as lifecycle progress.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (238) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (69) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (243) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (70) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

@@ -19,6 +19,7 @@ Coverage vocabulary per stage:
     venture_not_in_kernel operate stage, kernel db lacks this venture
     no_operate_records    kernel venture exists, zero operate counts
     kernel_records_present kernel counts > 0 (gate unverified)
+    records_unverified    diagnostic ledger rows failed chain/semantic trust
 
 Nothing here writes; ledgers are read through ops/ledger_read and the
 kernel db is opened ``mode=ro``.
@@ -363,7 +364,9 @@ def project(view: ledger_read.LedgerView, *,
             manage_hit = sid == "manage" and any(
                 v > 0 for v in
                 (signals.get("kernel_management") or {}).values())
-            coverage = ("records_present"
+            coverage = ("records_unverified"
+                        if records and not view.ok else
+                        "records_present"
                         if records or manage_hit else "no_records")
         stages[sid] = {
             "coverage": coverage,
@@ -380,10 +383,14 @@ def project(view: ledger_read.LedgerView, *,
                           if s in present)] if present else None)
     skipped = [s for s in STAGES[:STAGES.index(position)]
                if stages[s]["coverage"] in
-               ("no_records", "no_operate_records", "venture_not_in_kernel")
+               ("no_records", "no_operate_records", "venture_not_in_kernel",
+                "records_unverified")
                ] if position else []
     pos = position or "pre_lifecycle"
-    if pos == "pre_lifecycle":
+    if not view.ok:
+        next_step = ("repair venture ledger chain/semantics before "
+                     "trusting lifecycle position")
+    elif pos == "pre_lifecycle":
         next_step = ("record sourced evidence to enter the discover stage")
     elif skipped:
         next_step = ("fill skipped stage(s) before " + pos + ": " +
@@ -395,7 +402,11 @@ def project(view: ledger_read.LedgerView, *,
         "protocol": PROTOCOL,
         "venture_id": view.venture_id,
         "business_type": view.business_type,
-        "chain_ok": view.ok,
+        "ok": view.ok,
+        "chain_ok": view.chain["ok"],
+        "semantic_ok": view.semantic_verified,
+        "verification_error": view.verification_error,
+        "trusted": view.ok,
         "chain_checked": view.chain.get("checked"),
         "contract_bound": not contract_errors,
         "contract_errors": contract_errors,
@@ -451,7 +462,9 @@ def summarize(ventures_dir: str, *,
         rows.append({
             "venture_id": vid,
             "business_type": doc["business_type"],
+            "ok": doc["ok"],
             "chain_ok": doc["chain_ok"],
+            "semantic_ok": doc["semantic_ok"],
             "position": doc["position"],
             "next_step": doc["next_step"],
             "skipped_stages": doc["skipped_stages"],
