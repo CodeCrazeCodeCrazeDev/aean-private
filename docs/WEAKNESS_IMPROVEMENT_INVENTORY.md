@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 174 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 193 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 57 | Section C |
+| Improvements shipped (bounded registry) | 60 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -268,6 +268,30 @@ Source: PLAN_STATUS "architecture hardening tranche 11" (2026-11-30), current st
 173. W-173 reconciliation exceptions escaped `audit_stores()` instead of becoming per-venture `unreadable` records.
 174. W-174 store SHA reads happened outside the fail-closed audit boundary, so unreadable-before/after files could abort the audit rather than mark that store invalid.
 
+### A15. JSONL/kernel bridge boundary — typed ledgers and draft-only links (19)
+
+Source: PLAN_STATUS "architecture hardening tranche 12" (2026-11-30), current bridge-boundary work package. `[MEASURED]` `tests/test_jsonl_bridge.py` + store/adapter/recovery regression selection + committed-ledger replay.
+
+175. W-175 `reconcile()` reparsed JSONL rows directly instead of using the strict typed ledger loader, so malformed source rows could crash or produce a misleading reconciliation result.
+176. W-176 the source was read once by `_read_events()` and again by `VentureWorkspace`, opening a race and allowing a missing ledger to be recreated during reconciliation.
+177. W-177 caller-provided `venture_name` could alias a signed ledger into a different kernel venture.
+178. W-178 duplicate kernel venture names were silently resolved to the first row, making the signed ledger's kernel binding ambiguous.
+179. W-179 missing, malformed or duplicate genesis events were not consistently rejected before import/reconciliation.
+180. W-180 event `kind`, `id` and `hash` were not required to be typed, nonempty and content-derived before import.
+181. W-181 duplicate event ids or hashes could make lifecycle references ambiguous.
+182. W-182 kind-specific fields, bases, artifact types, `external_actions` and nested evidence-field provenance were not checked.
+183. W-183 created/observed/known timestamps accepted malformed, future or datetime-shaped values where the workspace contract requires bounded ISO dates.
+184. W-184 confidence, predictions, budgets, costs and outcome metrics lacked complete finite/range checks; oversized JSON integers could raise `OverflowError` outside the intended failure path.
+185. W-185 proposal/review/result/outcome/correction/reopen/artifact lifecycle references, ordering and uniqueness were not enforced before import.
+186. W-186 `stale_premise` was not tied to corrections that landed between proposal and review, letting a ledger hide the stale premise acknowledged by the workspace contract.
+187. W-187 artifact lookup used SQL `LIKE` prefix semantics and ignored unexpected artifacts under the same source prefix.
+188. W-188 duplicate locators and artifacts whose source, excerpt or observation timestamp diverged from the ledger were not detected.
+189. W-189 an artifact without its linked draft report was treated as imported, permanently leaving a partial artifact/report pair unreconciled.
+190. W-190 malformed, duplicate, mismatched, unlinked or non-draft importer reports could satisfy or evade reconciliation.
+191. W-191 artifact and report insertion used separate commits, so a report failure could leave an apparently imported artifact.
+192. W-192 kernel query failures, malformed kernel rows, missing ventures and event-chain exceptions could escape reconciliation instead of returning a bounded failure.
+193. W-193 venture and importer-agent writes could happen before the complete source and existing kernel state had passed validation.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -287,7 +311,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (54)
+## C. Improvements shipped — bounded registry (60)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -348,9 +372,12 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-55 venture/kernel reconciliation now uses the signed genesis `venture_id` as authoritative identity and reports filename divergence instead of trusting path names.
 - I-56 reconciliation records now expose `chain_verified`, `filename_venture` and an `unreadable` status so malformed stores are distinguishable from semantically consistent or empty stores.
 - I-57 the cross-store audit now isolates per-store SHA/read/reconciliation failures while remaining read-only and preserving the explicit `semantic_cross_store_reconciliation:false` boundary.
+- I-58 the bridge now loads the authoritative JSONL ledger once, validates the hash chain and typed event/lifecycle semantics before any SQLite mutation, and preserves valid legacy proposal shapes.
+- I-59 imported artifact/report pairs are created in one SQLite transaction, while artifact-only partial imports are repaired by reusing the exact matching artifact for its draft report.
+- I-60 reconciliation now returns a venture-scoped structured report covering exact artifact locators, duplicate/unexpected/mismatched/malformed artifacts and reports, unlinked importer reports, draft violations, JSONL/kernel chains and bounded kernel-read errors.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (174) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (57) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (193) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (60) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
