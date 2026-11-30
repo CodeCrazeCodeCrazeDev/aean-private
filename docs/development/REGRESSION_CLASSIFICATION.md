@@ -82,3 +82,57 @@ The first run had MORE passing tests (2634 vs 2590) only because deselected test
 
 - No test was removed or weakened. Deselections above are documentation of availability, not suite edits.
 - Skipped tests (9) are pre-existing skips (environment-marked), unrelated to this classification.
+
+
+## Fixture regeneration results (2026-11-30, operator-authorized) [MEASURED]
+
+The operator authorized regeneration of three fixture classes. Results:
+
+### Regenerated and verified
+
+1. **`data/lm_baseline/stage0.pt`** — trained locally (300 steps, tiny
+   ~2.2M-param model) on a synthetic-only corpus
+   (`data/lm_corpus/synthetic_business_prose_v1.txt`, machine-generated
+   template prose, zero third-party/personal content) under corpus review
+   `data/lm_corpus/corpus_review_v1.json`. The review is **operator-delegated**
+   (instruction "you decide"), disclosed in the review `source` field itself;
+   it is weaker than direct file-by-file human review, mitigated by the
+   corpus being synthetic machine-generated text with no licensing or
+   privacy surface. Checkpoint meta carries full data-admission lineage.
+   - `tests/test_batched_sft.py` — **2/2 PASS**: the gradient-equivalence
+     gate's assertions now execute; batched-vs-serial numerical parity is
+     VERIFIED within fp tolerance, not merely unverified. Padding-inertness
+     test passes. [MEASURED]
+2. **`data/edgar_corpus.jsonl`** — fetched read-only from public SEC EDGAR
+   (PTON, GRPN, CVNA) via the existing importer. 3 records, all pass
+   `validate_episode`. `test_edgar_corpus_episodes_still_validate` PASSES.
+   [MEASURED]
+3. **`data/bakeoff_ckpt_19f.pt`** — byte copy of the regenerated stage0
+   checkpoint, with explicit provenance disclosure in
+   `data/bakeoff_ckpt_19f.FIXTURE_NOTE.md`: this is NOT the original
+   historical bakeoff artifact (unrecoverable). Validity reasoning: the
+   forgetting suite freezes its own baseline at runtime, so its mechanics
+   are self-referential. `tests/test_forgetting_regression.py` — **5/5
+   PASS**: identical checkpoint passes, corrupted checkpoint regresses,
+   baseline replacement is detected. [MEASURED]
+
+### Not regenerable — remains OPTIONAL-UNAVAILABLE
+
+4. **Nanbeige snapshot** — hardware-blocked: fetch requires 10 GB free
+   disk; 6.8 GB available. The fetch script itself refuses below the
+   headroom threshold. Not attempted. [MEASURED disk probe]
+5. **`data/research-output/research-1.md`/`research-2.md`** — historical
+   web-research dossier artifacts; regeneration would require non-
+   deterministic web research runs and fabricating them would corrupt the
+   QA battery's gold-doc eval semantics. Left unavailable; exactly one
+   test affected (`test_document_corpus_loads_real_files`).
+6. **Economic model + Gate-C contract chain** — outside the authorized
+   fixture scope; generation pipeline remains operator/consent-gated.
+
+### Updated baseline deselection set
+
+With fixtures 1–3 present, the mandatory baseline deselects only:
+`test_nanbeige_backbone.py` (hardware), `test_document_corpus_loads_real_files`
+(historical artifact), and the Group-C contract-cascade set
+(operator/consent-gated upstream). Verification measurement of the
+updated baseline is recorded below when complete.

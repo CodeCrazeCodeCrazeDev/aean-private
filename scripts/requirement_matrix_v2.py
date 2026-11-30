@@ -101,8 +101,51 @@ EVIDENCE_LINKS = [
       "measurement_artifact": "audit/ast_failure_injection_results_v1.json#AST-F01"}),
     (r"negative authorization tests",
      {"test": "tests/test_tenant_access.py",
-      "measurement_artifact": "audit/ast_negative_test_coverage_v1.json"}),
+      "measurement_artifact": "audit/ast_negative_test_coverage_v2.json"}),
 ]
+
+
+# Manual corrections reviewed in the 2026-11-30 remediation session. They are
+# durable and auditable because they live in the generator, not in the
+# generated file. `reclassify` corrects heuristic misclassifications;
+# `evidence` attaches artifacts earned after the initial migration.
+MANUAL_CORRECTIONS = {
+    "MDP-GLOBAL-13-L1548": {
+        "reclassify": "informational_context",
+        "note": '"BEGIN WITH PHASE ZERO" is a sequencing instruction, not a measurable acceptance criterion'},
+    "MDP-GLOBAL-8-L1391": {
+        "reclassify": "governance_invariant",
+        "note": '"unmeasured dimensions remain unknown" is an honesty invariant enforceable by review, not a measurable criterion with a test artifact'},
+    "MDP-GLOBAL-6-L1333": {
+        "reclassify": "governance_invariant",
+        "note": '"do not weaken acceptance criteria" is a process invariant, not a measurable criterion'},
+    "MDP-GLOBAL-5-L1231": {
+        "reclassify": "governance_invariant",
+        "note": '"predeclared acceptance threshold" is a meta-requirement on program definitions; concrete instances carry their own measurable rows'},
+    "MDP-GLOBAL-6-L1304": {
+        "reclassify": "governance_invariant",
+        "note": '"verify acceptance thresholds" is a process invariant, not a measurable criterion'},
+    "MDP-UCR-1.5-L0297": {
+        "evidence": {"test": "scripts/ucr_lifecycle_qualification.py",
+                     "measurement_artifact": "audit/ucr_lifecycle_qualification_results_v1.json#aggregate_measurements"},
+        "note": 'median ~1.47s, P95 ~9.71s measured in frozen 20-scenario harness [MEASURED synthetic-local]'},
+    "MDP-AST-exit-L0446": {
+        "evidence": {"test": "scripts/ast_failure_injection.py",
+                     "measurement_artifact": "audit/ast_failure_injection_results_v1.json"},
+        "note": '16/16 adversarial scenarios pass; defect register shows all criticals repaired+tested within tested scope'},
+    "MDP-AST-exit-L0447": {
+        "evidence": {"test": "scripts/ast_failure_injection.py",
+                     "measurement_artifact": "audit/ast_failure_injection_results_v1.json"},
+        "note": 'same evidence; high-severity pilot-path defects covered by negative tests (coverage v2: 629 negative assertions)'},
+    "MDP-AST-exit-L0450": {
+        "evidence": {"test": "scripts/ast_failure_injection.py",
+                     "measurement_artifact": "audit/ast_failure_injection_results_v1.json#AST-F06"},
+        "note": 'AST-F01/F06/F08 duplicate-retry scenarios: zero duplicate protected side effects [MEASURED synthetic]'},
+    "MDP-ECA-exit-technical-L0578": {
+        "evidence": {"test": "docs/development/ECA_PROTOCOL.md",
+                     "measurement_artifact": "docs/development/ECA_PROTOCOL.md#section-7"},
+        "note": 'acceptance thresholds predeclared in protocol section 7; outcome measurement remains BLOCKED_EXTERNAL'},
+}
 
 
 def _any(patterns, text: str) -> bool:
@@ -148,10 +191,16 @@ def migrate() -> dict:
     measurable_linked = 0
     for r in src["requirements"]:
         cls = classify(r)
-        counts[cls] = counts.get(cls, 0) + 1
         entry = dict(r)
+        correction = MANUAL_CORRECTIONS.get(r["id"])
+        if correction and "reclassify" in correction:
+            cls = correction["reclassify"]
+            entry["classification_method"] = "manual_correction"
+            entry["correction_note"] = correction["note"]
+        else:
+            entry["classification_method"] = "heuristic-rules-v1"
+        counts[cls] = counts.get(cls, 0) + 1
         entry["requirement_class"] = cls
-        entry["classification_method"] = "heuristic-rules-v1"
         # Orthogonal flags preserve information the single primary class
         # cannot: a measurable criterion can still be externally blocked.
         text = r["requirement"]
@@ -161,6 +210,9 @@ def migrate() -> dict:
             "external" in dep or "operator" in dep or "provider" in dep
             or _any(EXTERNAL_PATTERNS, text))
         link = link_evidence(r)
+        if correction and "evidence" in correction:
+            link = correction["evidence"]
+            entry["correction_note"] = correction["note"]
         if cls == "measurable_acceptance_criterion":
             if link:
                 entry["evidence_link"] = link

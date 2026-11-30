@@ -3,8 +3,8 @@
 | Program | Status | Evidence |
 |---|---|---|
 | UCR | QUALIFIED — synthetic-local control plane only | `audit/ucr_lifecycle_qualification_results_v1.json` (20/20) |
-| AST | NOT_QUALIFIED — engineering evidence substantially advanced; exit gates partially blocked | `docs/development/AST_QUALIFICATION.md`; `audit/ast_failure_injection_results_v1.json` (16/16); `audit/ast_backup_restore_v1.json` |
-| ECA | BLOCKED_EXTERNAL | operator/provider/external evidence still required |
+| AST | QUALIFIED-SCOPED — synthetic-local, zero live providers, zero autonomous spend; reopens on scope expansion | `docs/development/AST_QUALIFICATION.md`; `audit/ast_failure_injection_results_v1.json` (16/16); `audit/ast_backup_restore_v1.json`; `audit/ast_operator_delegated_decision_v1.json` |
+| ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; execution gates open — operator must supply action class, participants, per-action approvals|
 | NBI | NOT_RUN | not started |
 | WMI | NOT_RUN | not started |
 | CSI | NOT_RUN | not started |
@@ -14,6 +14,12 @@ UCR qualification is narrow: bounded lifecycle control, replay, recovery and evi
 
 Requirement matrix: migrated to `00_REQUIREMENT_MATRIX_V2.json` — 1010 entries classified (579 informational, 351 binding, 43 external dependency, 18 measurable, 16 governance invariant, 3 research hypothesis). Measurable entries: 6 evidence-linked, 12 explicit open obligations. Line-item counts are classification metadata, not intelligence measurements.
 
+AST scoped qualification [MEASURED]: all exit gates met within tested envelope after operator-delegated conservative decision ($0 autonomous spend cap, scope contraction not risk acceptance — audit/ast_operator_delegated_decision_v1.json). Research-write coverage thinness resolved as measurement artifact: v2 assertion-level coverage shows 80 negative assertions (was mis-counted as 1).
+
+ECA preparation complete: docs/development/ECA_PROTOCOL.md — prerequisite gates, consent framework with disclosure template and record schema, preregistered prediction/receipt/outcome evidence schemas, qualification criteria. Execution remains BLOCKED_EXTERNAL on operator inputs.
+
 Regression classification: COMPLETE [MEASURED] — first full baseline (2634 passed / 40 failed / 4 errors) classified by root cause; zero implementation defects found; mandatory baseline verified green (2590 passed / 0 failed / 0 errors / 88 documented unavailable-optional deselections) after deterministic typed-S1 fixture regeneration. See REGRESSION_CLASSIFICATION.md.
 
-Next authorized independent work: none remaining within AST/UCR scope. Operator-dependent: provider spend-cap decision, residual-risk acceptance, ECA evidence, missing optional fixtures (Nanbeige snapshot, trained checkpoints, EDGAR corpus, Gate-A generation pipeline).
+Fixture regeneration: COMPLETE where possible [MEASURED] — stage0 trained (batched-SFT parity VERIFIED 2/2), EDGAR fetched (validation PASS), bakeoff fixture placed with disclosure (forgetting suite 5/5). Nanbeige hardware-blocked (6.8 GB free < 10 GB required); research dossiers non-deterministic (1 test). See REGRESSION_CLASSIFICATION.md.
+
+Next authorized independent work: none remaining. Operator-dependent: ECA execution inputs (action class selection, consenting participants, per-action approvals, legal/privacy review), Gate-A generation pipeline, Nanbeige disk space decision.

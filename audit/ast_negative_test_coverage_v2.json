@@ -1,0 +1,87 @@
+{
+ "artifact_id": "ast-negative-test-coverage-v2",
+ "supersedes": "ast-negative-test-coverage-v1",
+ "generated_at": "2026-11-30T14:32:33.958444+00:00",
+ "evidence_label": "[MEASURED static-analysis]",
+ "method": "assertion-level static analysis: test-function bodies sliced by indentation; count of pytest.raises assertions in bodies referencing each protected surface. Proves existence of negative assertions, not runtime enforcement. Surface membership is keyword-based and a test may count in multiple families.",
+ "families": {
+  "tool_execution": {
+   "negative_assertion_count": 183,
+   "contributing_test_count": 100,
+   "examples": [
+    "test_approvals.py::test_payload_tamper_detected",
+    "test_approvals.py::test_unapproved_never_executes",
+    "test_autonomy.py::test_grant_requires_operator_and_valid_class",
+    "test_autonomy.py::test_l3_external_requires_budget",
+    "test_autonomy.py::test_revoke_is_operator_only_and_terminates"
+   ]
+  },
+  "tenant_data_read": {
+   "negative_assertion_count": 40,
+   "contributing_test_count": 18,
+   "examples": [
+    "test_operator.py::test_agent_roundtrip",
+    "test_operator.py::test_failed_mutation_leaves_no_event",
+    "test_operator.py::test_memory_retrieve_respects_clearance",
+    "test_operator.py::test_retrieve_epistemic_filter_and_determinism",
+    "test_operator.py::test_verifier_must_be_external"
+   ]
+  },
+  "research_write": {
+   "negative_assertion_count": 80,
+   "contributing_test_count": 33,
+   "examples": [
+    "test_commercial_readiness.py::test_professional_review_binds_registered_verifier_identity",
+    "test_customer_workflow.py::test_session_deletion_is_scoped_and_durable",
+    "test_evidence_chain.py::test_complete_evidence_correction_blocks_queued_execution_and_deletion_purges_chain",
+    "test_evidence_versions.py::test_belief_promotion_does_not_disclose_sensitive_content",
+    "test_evidence_versions.py::test_bound_task_freezes_complete_memory_premise_graph"
+   ]
+  },
+  "approval_execution": {
+   "negative_assertion_count": 64,
+   "contributing_test_count": 43,
+   "examples": [
+    "test_approvals.py::test_expiry_blocks_decide",
+    "test_approvals.py::test_only_operator_decides",
+    "test_approvals.py::test_payload_tamper_detected",
+    "test_approvals.py::test_unapproved_never_executes",
+    "test_authorization.py::test_wo_rejects_invalid_or_unbound_authorization"
+   ]
+  },
+  "customer_consent": {
+   "negative_assertion_count": 123,
+   "contributing_test_count": 79,
+   "examples": [
+    "test_approvals.py::test_payload_tamper_detected",
+    "test_authorization.py::test_wo_rejects_invalid_or_unbound_authorization",
+    "test_business_decisions.py::test_customer_experiment_also_cannot_bypass_execution_gate",
+    "test_business_decisions.py::test_field_draft_cannot_proceed_without_real_consent",
+    "test_business_decisions.py::test_kernel_rechecks_consent_evidence_and_ownership_before_any_callable"
+   ]
+  },
+  "cross_venture": {
+   "negative_assertion_count": 79,
+   "contributing_test_count": 36,
+   "examples": [
+    "test_business_decisions.py::test_kernel_rechecks_consent_evidence_and_ownership_before_any_callable",
+    "test_commercial.py::test_commercial_preflight_fails_closed_on_changed_context",
+    "test_commercial_readiness.py::test_foreign_venture_report_cannot_support_control",
+    "test_corpus_gate.py::test_duplicates_do_not_dominate_and_foreign_path_cannot_be_selected",
+    "test_customer_workflow.py::test_budget_reservation_across_connections"
+   ]
+  },
+  "permission_expiry": {
+   "negative_assertion_count": 60,
+   "contributing_test_count": 36,
+   "examples": [
+    "test_approvals.py::test_expiry_blocks_decide",
+    "test_authorization.py::test_issue_verify_revoke",
+    "test_authorization.py::test_wo_rejects_invalid_or_unbound_authorization",
+    "test_autonomy.py::test_revoke_is_operator_only_and_terminates",
+    "test_claim_graph.py::test_claim_lifecycle_and_illegal_moves"
+   ]
+  }
+ },
+ "total_negative_assertions": 629
+}

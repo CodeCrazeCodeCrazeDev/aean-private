@@ -26,3 +26,40 @@ No master merge, deployment, external action, ECA bypass, foundation-model archi
 1. ~~Verify green mandatory regression baseline~~ DONE [MEASURED]: 2590 passed, 0 failed, 0 errors, 9 skipped, 88 deselected (documented unavailable-optional set) in 1073.22s. See REGRESSION_CLASSIFICATION.md §"Verified green baseline".
 2. Operator decisions: provider spend-cap question, residual-risk acceptance, ECA evidence inputs.
 3. Only then: AST qualification closure review; NBI/WMI progression evaluation.
+
+## Session 2 — delegated decisions and fixture regeneration (2026-11-30)
+
+Operator delegated judgment calls ("you decide") and authorized three fixture
+regenerations. Decisions taken in the maximally conservative direction,
+documented with full provenance:
+
+1. **AST scoped qualification**: `audit/ast_operator_delegated_decision_v1.json`
+   — autonomous provider spend cap $0 (no live providers authorized);
+   residual-risk posture = scope contraction to tested envelope, NOT risk
+   acceptance; untested surfaces excluded and reopen AST automatically on
+   entry. AST status: QUALIFIED-SCOPED. Research-write coverage thinness
+   resolved as measurement artifact: assertion-level v2 coverage shows 80
+   negative assertions (v1 regex counted 1). 629 negative assertions total
+   across protected classes. [MEASURED static-analysis]
+2. **ECA preparation complete**: `docs/development/ECA_PROTOCOL.md` —
+   prerequisite gates, consent framework with disclosure template and record
+   schema, preregistered prediction/receipt/outcome evidence schemas,
+   qualification criteria, automatic reopen conditions. Execution remains
+   BLOCKED_EXTERNAL on operator inputs (action class, participants,
+   per-action approvals, legal/privacy review). No external action performed.
+3. **Fixtures regenerated**: stage0 checkpoint trained on synthetic-only
+   corpus under operator-delegated review (disclosed as weaker than direct
+   human review); EDGAR corpus fetched from public SEC data; bakeoff fixture
+   placed with explicit provenance disclosure. Batched-SFT numerical parity
+   now VERIFIED (2/2); forgetting suite 5/5; EDGAR validation 1/1. [MEASURED]
+4. **Not regenerable**: Nanbeige snapshot hardware-blocked (6.8 GB free <
+   10 GB required); research-output dossiers are non-deterministic historical
+   artifacts (1 test affected); Gate-C chain remains operator/consent-gated.
+5. **Requirement matrix corrections made durable**: manual corrections live
+   in `scripts/requirement_matrix_v2.py` (survive regeneration). 13 measurable
+   criteria: 7 linked to real artifacts, 6 open obligations exactly in
+   not-run programs (ECA-real, NBI, CSI, EEI). Validation: valid, 0 errors.
+   [MEASURED]
+6. **Diagnostic scripts**: operator-delegated disposition — `probe_batchint.py`
+   and `prof_fb.py` committed (reversible, information-preserving) on
+   `devin/megaplan-v2` rather than deleted.

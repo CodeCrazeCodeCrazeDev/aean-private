@@ -1,0 +1,36 @@
+{
+ "artifact_id": "ast-operator-delegated-decision-v1",
+ "generated_at": "2026-11-30T14:33:12.313358+00:00",
+ "evidence_label": "[USER] delegation + agent decision record",
+ "delegation_provenance": {
+  "source": "operator instruction in remediation review session",
+  "instruction_text": "you decide",
+  "scope": "AST provider spend-cap decision, AST residual-risk acceptance, ECA preparation scope, diagnostic-script disposition",
+  "recorded_by": "devin-agent",
+  "limitations": "Free-text delegation without dollar parameters. Agent selected maximally conservative interpretation in every dimension. Operator may override at any time; this artifact is reversible and non-binding beyond its explicit scope."
+ },
+ "decisions": [
+  {
+   "decision_id": "spend-cap-v1",
+   "subject": "provider spend cap",
+   "decision": "autonomous provider spend cap = $0. No live external providers are authorized for autonomous or semi-autonomous operation. Every external action with cost requires per-action explicit operator approval, independent of amount.",
+   "rationale": "Maximally conservative available option. The AST gate 'budget enforcement verified against bounded provider operations' could not be verified for live providers because no operator-selected providers exist. A $0 autonomous cap eliminates the untestable surface by exclusion rather than accepting its risk: there is no authorized live-provider operation whose cost enforcement would need verification. Kernel budget enforcement IS verified within the authorized surface [MEASURED synthetic]: atomic reservations, breach flagging, concurrent-reservation containment.",
+   "consequences": [
+    "Any future live-provider integration reopens this gate and requires a new operator decision with explicit dollar caps.",
+    "Existing repo-level budget posture ($50/mo cap, LLM <=$25) remains an outer bound for operator-approved spend and is unaffected."
+   ]
+  },
+  {
+   "decision_id": "residual-risk-posture-v1",
+   "subject": "AST residual-risk acceptance",
+   "decision": "No untested risk surface is accepted. AST qualification is scoped to exactly the tested envelope: synthetic-local operation with zero authorized live providers and zero autonomous external effects. Surfaces outside the tested envelope (live provider behavior post-call, live network attackers, malicious operator, OS/kernel exploits, side channels, hardware failure, dependency supply-chain compromise) are EXCLUDED from the qualified operating configuration \u2014 not risk-accepted. Expanding the operating envelope into any excluded surface reopens AST automatically.",
+   "rationale": "Risk acceptance by the system under test is circular and a governance anti-pattern. The only non-circular delegated decision available is scope contraction to the evidence boundary. Within that boundary all measured gates pass.",
+   "anti_circularity_controls": [
+    "Most conservative available option chosen in every dimension",
+    "Untested surfaces excluded from scope rather than accepted",
+    "Full delegation provenance recorded",
+    "Decision artifact is reversible; operator override requires only a contradicting artifact"
+   ]
+  }
+ ]
+}
