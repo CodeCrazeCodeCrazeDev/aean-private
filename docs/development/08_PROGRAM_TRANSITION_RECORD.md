@@ -16,3 +16,7 @@ The branch reconciliation is a review proposal. Execution authority remains with
 The remediation branch imported the selected governance and ecosystem baseline and tested the advisory hardening batch. The 20-case lifecycle confirmation manifest was frozen. Its confirmation tests remain **NOT_RUN**. UCR remains **FAILED**, AST remains ineligible, and independent Gate A review and consenting participation remain external dependencies.
 
 The Master Intelligence directive starts its own isolated UCR review branch from the published remediation tip. The required R001–R100 index is available. No certificate was upgraded. Independent review of the protected expansion guard and full lifecycle confirmation remain pending.
+
+## Cross-branch candidate
+
+**REPRODUCE_AND_REPAIR.** The branch adds scoped observation-lineage integration. The original UCR gate remains failed and AST remains gated. The independent Devin UCR and AST results are kept with their protocol scopes and constitute no advancement. [Reconciliation and blockers](BRANCH_RECONCILIATION_REPORT.md)

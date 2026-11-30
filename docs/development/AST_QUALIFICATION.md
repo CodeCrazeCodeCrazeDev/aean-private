@@ -28,3 +28,7 @@ Thresholds remain zero unresolved critical and pilot high-severity findings, una
 For the synthetic advisory findings, recreate `Operator(":memory:")` and `AgentLoop` against a new venture. Register `cost >= 5` as hard before checking a cost-0 proposal. Advance a newly created intent with an omitted result. Record one qualitative prediction outcome with both numeric values omitted, then compare its penalty before and after. Score a candidate with missing numeric fields and another with NaN progress. Evaluate compute depth for the risk/impact values shown above. These probes use only local Python/SQLite and never invoke a provider.
 
 The [remediation register](10_CONFIRMED_REMEDIATION.md) supersedes the initial state for the repaired Executive and AgentLoop boundaries. Approval, provider, spending, idempotency and cross-store risks remain open. The governance subset passed after branch reconciliation. The whole offline suite still governs the regression verdict.
+
+## Cross-branch review
+
+The frozen Devin failure-injection harness independently passed 16/16 in its own checkout. Its kernel failed the Constitution protected-path drift check. That implementation was left out of the review branch. AST qualification for the candidate remains gated by UCR, protected-path operator review, and reconciled regression and failure-injection evidence. [Replay evidence](CROSS_BRANCH_REPLAY_RESULTS.json)

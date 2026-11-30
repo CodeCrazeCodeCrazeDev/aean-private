@@ -26,7 +26,11 @@
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
       "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
-      "qualification_verdict": "unqualified"
+      "qualification_verdict": "unqualified",
+      "cross_branch_evidence": {
+        "artifact": "CROSS_BRANCH_REPLAY_RESULTS.json",
+        "measured": "20/20 Devin cases on separate protocol; 0/20 original confirmation on candidate"
+      }
     },
     {
       "id": "R002",
@@ -422,7 +426,11 @@
       "status": "requirement_measurement_not_run",
       "dependencies": "Qualified runtime, security and measurement",
       "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
-      "qualification_verdict": "unqualified"
+      "qualification_verdict": "unqualified",
+      "cross_branch_evidence": {
+        "artifact": "CROSS_BRANCH_REPLAY_RESULTS.json",
+        "measured": "4/4 Devin scoped transfer predicates; fresh A/B/C unrun"
+      }
     },
     {
       "id": "R018",
@@ -771,20 +779,28 @@
       "existing_related_implementation": [
         "ops/memory.py",
         "ops/evidence_guard.py",
-        "ops/skill_registry.py"
+        "ops/skill_registry.py",
+        "ops/perception.py",
+        "ops/observation_adapter.py"
       ],
       "remaining_gap": "Score structured extraction, provenance and time validity.",
       "acceptance_criteria": "Score structured extraction, provenance and time validity. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_tenant_research.py",
-        "tests/test_evidence_versions.py"
+        "tests/test_evidence_versions.py",
+        "tests/test_observation_adapter.py::test_perception_migrates_and_projects_optional_context"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
       "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
-      "qualification_verdict": "unqualified"
+      "qualification_verdict": "unqualified",
+      "cross_branch_evidence": {
+        "artifact": "CROSS_BRANCH_REPLAY_RESULTS.json",
+        "measured": "Observation context survives SQLite migration and read-only projection; legacy fields remain unknown",
+        "integration_status": "advisory data path only"
+      }
     },
     {
       "id": "R033",

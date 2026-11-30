@@ -78,7 +78,24 @@
       "resource_measurements": {
         "target_windows_8gb": "not_run"
       },
-      "decision_reason": "Bounded advisory integration verified. Mandatory regression, independent protected-path review, frozen full lifecycle and comparative learning remain incomplete."
+      "decision_reason": "Bounded advisory integration verified. Mandatory regression, independent protected-path review, frozen full lifecycle and comparative learning remain incomplete.",
+      "cross_branch_replay": {
+        "evidence": "CROSS_BRANCH_REPLAY_RESULTS.json",
+        "scope": "Devin synthetic research suite on its pinned source",
+        "devin_lifecycle_passed": 20,
+        "devin_lifecycle_total": 20,
+        "codex_confirmation_cases_executed": 0,
+        "codex_confirmation_cases_required": 20,
+        "fresh_abc_executed": false,
+        "candidate_source_commit": "ea0621cfa6dc4254193a4252f6d31aabf445725c",
+        "candidate_regression": {
+          "passed": 2369,
+          "failed": 22,
+          "skipped": 8,
+          "setup_errors": 4,
+          "new_failure_or_error": 0
+        }
+      }
     },
     "AST": {
       "status": "NOT_RUN",
@@ -88,7 +105,15 @@
         "full passing mandatory baseline"
       ],
       "report": "AST_QUALIFICATION.md",
-      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb",
+      "cross_branch_replay": {
+        "evidence": "CROSS_BRANCH_REPLAY_RESULTS.json",
+        "scope": "Devin synthetic research suite on its pinned source",
+        "devin_ast_passed": 16,
+        "devin_ast_total": 16,
+        "devin_constitution_protected_path_drift": true,
+        "candidate_ast_executed": false
+      }
     },
     "ECA": {
       "status": "BLOCKED_EXTERNAL",

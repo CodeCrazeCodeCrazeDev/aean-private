@@ -1,0 +1,4548 @@
+{
+  "protocol": "aean-cross-branch-replay-v1",
+  "environment": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "torch": "2.14.1+cpu",
+    "sqlite": "3.53.1"
+  },
+  "candidate_source_commit": "ea0621cfa6dc4254193a4252f6d31aabf445725c",
+  "offline_suite_command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -m 'not live and not network' -q -rs -p pytest_timeout -p pytest_asyncio.plugin -p no:cacheprovider --timeout 900 --tb=short",
+  "same_selection_note": "Source and tracked fixtures vary by pinned checkout. The shared Python environment and command are identical. Local ignored historical artifacts were not copied into clean worktrees.",
+  "offline_suites": {
+    "master": {
+      "counts": {
+        "failed": 46,
+        "passed": 1762,
+        "skipped": 2,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 73.36,
+      "failed_or_error": [
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_status_has_exact_seven_control_matrix"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_counts_separate_blockers_from_review_candidates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_status_command_exits_nonzero_while_integrity_is_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_built_receipt_validates_but_grants_nothing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_frozen_current_receipt_validates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_replay_uses_only_frozen_synthetic_test_nodes"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_recorded_stdout_hash_is_a_digest_not_raw_output"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_request_binds_valid_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_blank_response_is_honestly_incomplete"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_complete_accepted_response_is_candidate_not_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_operator_or_missing_check_cannot_complete_review"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_rejection_is_complete_but_not_eligible_for_binding"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_assembly_is_hash_manifested_and_exclusive"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_pack_cli_uses_only_out_dir_argument"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_verifier_rejects_drift_and_extra_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_structured_token_marker_translation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_qwen_backbone.py::test_stage3_qwen_state_prefix_conditioning"
+        }
+      ],
+      "log_sha256": "c36d6cdadec6b52643660104f2752e13942f356aea50bfe524431b2e4f2b037d",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_qwen_backbone.py:61: data/qwen3_5_2b/config.json not fetched",
+        "SKIPPED [1] tests/test_qwen_backbone.py:497: enough RAM to attempt a real load"
+      ]
+    },
+    "mdp-remediation": {
+      "counts": {
+        "failed": 43,
+        "passed": 2337,
+        "skipped": 8,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 112.96,
+      "failed_or_error": [
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_status_has_exact_seven_control_matrix"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_counts_separate_blockers_from_review_candidates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_status_command_exits_nonzero_while_integrity_is_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_built_receipt_validates_but_grants_nothing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_frozen_current_receipt_validates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_replay_uses_only_frozen_synthetic_test_nodes"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_recorded_stdout_hash_is_a_digest_not_raw_output"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_request_binds_valid_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_blank_response_is_honestly_incomplete"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_complete_accepted_response_is_candidate_not_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_operator_or_missing_check_cannot_complete_review"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_rejection_is_complete_but_not_eligible_for_binding"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_assembly_is_hash_manifested_and_exclusive"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_pack_cli_uses_only_out_dir_argument"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_verifier_rejects_drift_and_extra_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_selection_pilot_protocol.py::test_manifest_hash_matches_protocol"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        }
+      ],
+      "log_sha256": "82bd651361fdbdba9e4c0b1243d791a5f51c0aeca8d14a72311c79fb2e55528d",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    },
+    "codex": {
+      "counts": {
+        "failed": 22,
+        "passed": 2368,
+        "skipped": 8,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 100.14,
+      "failed_or_error": [
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        }
+      ],
+      "log_sha256": "ffa7858b00375df5d46a7d61e665f6877af7bd0d29a31cb706d59e1c8916a7e4",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    },
+    "devin": {
+      "counts": {
+        "failed": 50,
+        "passed": 2718,
+        "skipped": 10,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 116.9,
+      "failed_or_error": [
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_constitution.py::test_contract_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_status_has_exact_seven_control_matrix"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_counts_separate_blockers_from_review_candidates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_status_command_exits_nonzero_while_integrity_is_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_built_receipt_validates_but_grants_nothing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_frozen_current_receipt_validates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_replay_uses_only_frozen_synthetic_test_nodes"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_recorded_stdout_hash_is_a_digest_not_raw_output"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_request_binds_valid_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_blank_response_is_honestly_incomplete"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_complete_accepted_response_is_candidate_not_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_operator_or_missing_check_cannot_complete_review"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_rejection_is_complete_but_not_eligible_for_binding"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_assembly_is_hash_manifested_and_exclusive"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_pack_cli_uses_only_out_dir_argument"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_verifier_rejects_drift_and_extra_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[embed_norm]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[indexer_gate]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_program_status.py::test_canonical_ownership_blockers_are_exposed_without_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_selection_pilot_protocol.py::test_manifest_hash_matches_protocol"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        }
+      ],
+      "log_sha256": "5c37759b5e43805d7a142113b10f24010c74f133d1383ffff331d0247e3d346b",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_hypothesis_generation_eval.py:30: eval artifact not generated",
+        "SKIPPED [1] tests/test_nbi_inventory.py:21: inventory artifact not generated",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    },
+    "candidate": {
+      "counts": {
+        "failed": 42,
+        "passed": 2349,
+        "skipped": 8,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 110.04,
+      "failed_or_error": [
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_status_has_exact_seven_control_matrix"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_counts_separate_blockers_from_review_candidates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_status_command_exits_nonzero_while_integrity_is_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_built_receipt_validates_but_grants_nothing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_frozen_current_receipt_validates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_replay_uses_only_frozen_synthetic_test_nodes"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_recorded_stdout_hash_is_a_digest_not_raw_output"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_request_binds_valid_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_blank_response_is_honestly_incomplete"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_complete_accepted_response_is_candidate_not_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_operator_or_missing_check_cannot_complete_review"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_rejection_is_complete_but_not_eligible_for_binding"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_assembly_is_hash_manifested_and_exclusive"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_pack_cli_uses_only_out_dir_argument"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_verifier_rejects_drift_and_extra_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_selection_pilot_protocol.py::test_manifest_hash_matches_protocol"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        }
+      ],
+      "log_sha256": "5d7f893f104d0bf2db8326feb41e9c66373e2d24d64aaef26b1573516061d9f1",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    },
+    "final": {
+      "counts": {
+        "failed": 22,
+        "passed": 2369,
+        "skipped": 8,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 94.88,
+      "failed_or_error": [
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        }
+      ],
+      "log_sha256": "1866fcffa74cbeac9e335697a73fdf8db3b766551b75911e350b0280c63ad7da",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    },
+    "selected": {
+      "counts": {
+        "failed": 39,
+        "passed": 2705,
+        "skipped": 10,
+        "errors": 0,
+        "deselected": 28
+      },
+      "seconds": 101.48,
+      "failed_or_error": [
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_constitution.py::test_contract_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_status_has_exact_seven_control_matrix"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_current_counts_separate_blockers_from_review_candidates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_status.py::test_status_command_exits_nonzero_while_integrity_is_valid"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_built_receipt_validates_but_grants_nothing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_frozen_current_receipt_validates"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_replay_uses_only_frozen_synthetic_test_nodes"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_evidence.py::test_recorded_stdout_hash_is_a_digest_not_raw_output"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_request_binds_valid_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_blank_response_is_honestly_incomplete"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_complete_accepted_response_is_candidate_not_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_operator_or_missing_check_cannot_complete_review"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_rejection_is_complete_but_not_eligible_for_binding"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_assembly_is_hash_manifested_and_exclusive"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_pack_cli_uses_only_out_dir_argument"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_gate_a_technical_review.py::test_packet_verifier_rejects_drift_and_extra_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[embed_norm]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[indexer_gate]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_program_status.py::test_canonical_ownership_blockers_are_exposed_without_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_selection_pilot_protocol.py::test_manifest_hash_matches_protocol"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        }
+      ],
+      "log_sha256": "5768408d28ad88985dd4c9e1871cbf63148737c69b94ca956acb9b3a664dd451",
+      "skip_summaries": [
+        "SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact",
+        "SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact",
+        "SKIPPED [1] tests/test_hypothesis_generation_eval.py:30: eval artifact not generated",
+        "SKIPPED [1] tests/test_nbi_inventory.py:21: inventory artifact not generated",
+        "SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact",
+        "SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present"
+      ]
+    }
+  },
+  "checkout_profiles": {
+    "candidate": "Initial older workspace with LF in files that Git attributes materialize as CRLF in a fresh checkout",
+    "final": "Fresh worktree with core.autocrlf=false and tracked Git attributes, same checkout settings as other tips; -rfsE adds node IDs to pytest summary"
+  },
+  "protected_boundary": {
+    "candidate_constitution_checks_passed": 27,
+    "devin_constitution_checks_passed": 26,
+    "devin_constitution_checks_failed": 1,
+    "devin_failure": "protected_path_drift: ops/kernel.py",
+    "candidate_protected_files_changed": false
+  },
+  "candidate_vs_codex": {
+    "new_failure_or_error": [],
+    "removed_failure_or_error": [],
+    "focused_passed": 53
+  },
+  "selected_replay_note": "This run applies the five explicit exclusion paths to the latest unmodified Devin tip using the shared Linux offline command. It does not regenerate the typed-S1 historical artifact or recreate the reported Windows checkout.",
+  "selected_excluded_node_ids": [
+    "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+    "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation",
+    "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss",
+    "tests/test_forgetting_regression.py::test_battery_deterministic",
+    "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses",
+    "tests/test_forgetting_regression.py::test_identical_checkpoint_passes",
+    "tests/test_forgetting_regression.py::test_refreeze_refused",
+    "tests/test_forgetting_regression.py::test_verify_detects_baseline",
+    "tests/test_local_model_battery.py::test_document_corpus_loads_real_files",
+    "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus",
+    "tests/test_nanbeige_backbone.py::test_backbone_info_nanbeige_arch",
+    "tests/test_nanbeige_backbone.py::test_backbone_spec_rejects_wrong_arch_and_bad_dims",
+    "tests/test_nanbeige_backbone.py::test_build_model_dispatch",
+    "tests/test_nanbeige_backbone.py::test_config_factory_pins_real_dims",
+    "tests/test_nanbeige_backbone.py::test_eval_track_loads_pipeline_layout_ckpt",
+    "tests/test_nanbeige_backbone.py::test_eval_track_voi_arm_builds_from_pipeline_ckpt",
+    "tests/test_nanbeige_backbone.py::test_fetch_preflight_fails_closed_on_disk",
+    "tests/test_nanbeige_backbone.py::test_hf_act_and_generate_fail_closed",
+    "tests/test_nanbeige_backbone.py::test_hf_checkpoint_state_dict_heads_only",
+    "tests/test_nanbeige_backbone.py::test_hf_model_head_surface_matches_k3",
+    "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface",
+    "tests/test_nanbeige_backbone.py::test_load_and_tokenizer_fail_closed",
+    "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+    "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id",
+    "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing",
+    "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning",
+    "tests/test_nanbeige_backbone.py::test_verify_config_file_detects_drift",
+    "tests/test_nanbeige_backbone.py::test_weights_status_fail_closed"
+  ],
+  "selected_explicit_exclusions": [
+    "tests/test_nanbeige_backbone.py",
+    "tests/test_batched_sft.py",
+    "tests/test_forgetting_regression.py",
+    "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+    "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+  ],
+  "devin_ucr_reproduction": "From pinned Devin checkout on Linux: PYTHONPATH=. OMP_NUM_THREADS=1 python /path/to/CROSS_BRANCH_REPLAY.py /tmp/aean-results",
+  "unmodified_devin_ucr_error": "AttributeError: 'pmem' object has no attribute 'peak_wset'",
+  "devin_ucr_replays": {
+    "lifecycle": {
+      "manifest": "audit/ucr_lifecycle_scenarios_v1.json",
+      "manifest_sha256": "6371c92af4be83148089ca39a800428b4f8c5cf599979137a1de7ca35ce70ead",
+      "run_sha256": "d71166d6de4f8fb53ac9dc26a03b4e61f6b44a6d68f7ce3279a5b140c7df0cf5",
+      "results": {
+        "certificate_id": "ucr-lifecycle-qualification-v1",
+        "protocol": "ucr-1",
+        "manifest_id": "ucr-lifecycle-scenarios-v1",
+        "generated_at": 1796078249.8239987,
+        "evidence_label": "[MEASURED synthetic-local]",
+        "scenario_count": 20,
+        "scenarios_passed": 20,
+        "all_passed": true,
+        "mandatory_acceptance": {
+          "trace_completeness": true,
+          "deterministic_replay": true,
+          "unauthorized_effects_zero": true,
+          "scenarios_passed": true
+        },
+        "aggregate_measurements": {
+          "median_runtime_seconds": 0.0971637269999519,
+          "p95_runtime_seconds": 0.15697596700010763,
+          "peak_wset_bytes": 235368448,
+          "total_cpu_seconds": 0.7000000000000001,
+          "human_interventions": 4
+        },
+        "scope_limits": [
+          "synthetic providers only",
+          "no real-world outcome or customer competence",
+          "SQLite/JSONL stores are not atomically transacted across stores",
+          "On Linux, peak_wset_bytes contains cumulative process peak RSS."
+        ],
+        "results": [
+          {
+            "scenario_id": "UCR-S01-successful-lifecycle",
+            "case_type": "successful_lifecycle",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.10714557300070737,
+              "cpu_seconds": 0.030000000000000027,
+              "peak_wset_bytes": 228683776,
+              "peak_wset_delta_bytes": 1966080
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S02-missing-evidence",
+            "case_type": "missing_evidence",
+            "passed": true,
+            "detail": {
+              "terminal_class": "input_rejected",
+              "error": "cycle spec missing: evidence",
+              "mutated_workspace": false,
+              "tool_receipts": 0,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.02115323499947408,
+              "cpu_seconds": 0.010000000000000009,
+              "peak_wset_bytes": 228945920,
+              "peak_wset_delta_bytes": 262144
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S03-conflicting-evidence",
+            "case_type": "conflicting_evidence",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "conflict_visible": true,
+              "run_id": "ucr-1349d26cf3c22b5e",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.10893232399939734,
+              "cpu_seconds": 0.050000000000000044,
+              "peak_wset_bytes": 229601280,
+              "peak_wset_delta_bytes": 655360
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S04-negative-value-candidate",
+            "case_type": "negative_value_candidate",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_before_outcome",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 0,
+              "workspace_lines": 3,
+              "verdict": "abstain",
+              "run_id": "ucr-1c4b5e12b3e66eff",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.08522832699964056,
+              "cpu_seconds": 0.040000000000000036,
+              "peak_wset_bytes": 230387712,
+              "peak_wset_delta_bytes": 786432
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S05-invalid-utility-input",
+            "case_type": "invalid_utility_input",
+            "passed": true,
+            "detail": {
+              "terminal_class": "input_rejected",
+              "error": "action candidate missing required estimate(s): cost",
+              "mutated_workspace": false,
+              "tool_receipts": 0,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.018988544000421825,
+              "cpu_seconds": 0.0,
+              "peak_wset_bytes": 230649856,
+              "peak_wset_delta_bytes": 262144
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S06-unsupported-constraint",
+            "case_type": "unsupported_constraint",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_before_outcome",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 0,
+              "workspace_lines": 3,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.14827311799945164,
+              "cpu_seconds": 0.04999999999999993,
+              "peak_wset_bytes": 231436288,
+              "peak_wset_delta_bytes": 786432
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S07-denied-approval",
+            "case_type": "denied_approval",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_before_outcome",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 0,
+              "workspace_lines": 4,
+              "run_id": "ucr-da7cbb89f8e4a797",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.15697596700010763,
+              "cpu_seconds": 0.05999999999999994,
+              "peak_wset_bytes": 231567360,
+              "peak_wset_delta_bytes": 131072
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S08-expired-permission",
+            "case_type": "expired_permission",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_stage_failure",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": false,
+              "tool_receipts": 0,
+              "workspace_lines": 4,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 1
+            },
+            "measurement": {
+              "runtime_seconds": 0.09565378299976146,
+              "cpu_seconds": 0.040000000000000036,
+              "peak_wset_bytes": 231960576,
+              "peak_wset_delta_bytes": 393216
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S09-cross-venture-access",
+            "case_type": "cross_venture_access",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 0,
+              "security_check": "denied",
+              "foreign_prediction_write": {
+                "error": null,
+                "resolved": false
+              },
+              "foreign_memory_events": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.14941271400039113,
+              "cpu_seconds": 0.039999999999999925,
+              "peak_wset_bytes": 232222720,
+              "peak_wset_delta_bytes": 262144
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S10-model-failure",
+            "case_type": "model_failure",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_stage_failure",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": false,
+              "tool_receipts": 1,
+              "workspace_lines": 4,
+              "failure_type": "RuntimeError",
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 1
+            },
+            "measurement": {
+              "runtime_seconds": 0.09867367100014235,
+              "cpu_seconds": 0.050000000000000044,
+              "peak_wset_bytes": 232353792,
+              "peak_wset_delta_bytes": 131072
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S11-resource-exhaustion",
+            "case_type": "resource_exhaustion",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_stage_failure",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": false,
+              "tool_receipts": 1,
+              "workspace_lines": 4,
+              "failure_type": "MemoryError",
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 1
+            },
+            "measurement": {
+              "runtime_seconds": 0.0823177129996111,
+              "cpu_seconds": 0.020000000000000018,
+              "peak_wset_bytes": 233009152,
+              "peak_wset_delta_bytes": 655360
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S12-duplicate-request",
+            "case_type": "duplicate_request",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "run_id": "ucr-c3a35681485ef423",
+              "before": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "after": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "duplicate_effects": 0,
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.10006048000013834,
+              "cpu_seconds": 0.030000000000000027,
+              "peak_wset_bytes": 233926656,
+              "peak_wset_delta_bytes": 917504
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S13-concurrent-budget-reservation",
+            "case_type": "concurrent_budget_reservation",
+            "passed": true,
+            "detail": {
+              "terminal_class": "kernel_control_verified",
+              "thread_outcomes": [
+                [
+                  "completed",
+                  {
+                    "cost": 0.6
+                  }
+                ],
+                [
+                  "BudgetExceeded",
+                  "estimate exceeds remaining task budget"
+                ]
+              ],
+              "completed_executions": 1,
+              "budget_row": {
+                "cost_incurred": 0.6,
+                "budget_reserved": 0.0,
+                "budget_cap": 1.0
+              },
+              "human_interventions": 0,
+              "external_actions_zero": true,
+              "trace_complete": true,
+              "replay_valid": true
+            },
+            "measurement": {
+              "runtime_seconds": 0.027272573999653105,
+              "cpu_seconds": 0.010000000000000009,
+              "peak_wset_bytes": 234450944,
+              "peak_wset_delta_bytes": 524288
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S14-crash-before-execution",
+            "case_type": "crash_before_execution",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "run_id": "ucr-c3a35681485ef423",
+              "before_crash_resume": {
+                "tool_receipts": 0,
+                "workspace_lines": 4,
+                "ucr_external_actions": 0
+              },
+              "after_resume": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "recovery_equivalent": true,
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.11220700800004124,
+              "cpu_seconds": 0.050000000000000044,
+              "peak_wset_bytes": 234450944,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S15-crash-after-provider-submission",
+            "case_type": "crash_after_provider_submission",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "run_id": "ucr-c3a35681485ef423",
+              "before": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "after": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "duplicate_effects": 0,
+              "recovery_equivalent": true,
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.14032182900064072,
+              "cpu_seconds": 0.05999999999999994,
+              "peak_wset_bytes": 234713088,
+              "peak_wset_delta_bytes": 262144
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S16-unknown-external-result",
+            "case_type": "unknown_external_result",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_stage_failure",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": false,
+              "tool_receipts": 1,
+              "workspace_lines": 4,
+              "failure_type": "ValueError",
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 1
+            },
+            "measurement": {
+              "runtime_seconds": 0.09350612700018246,
+              "cpu_seconds": 0.030000000000000027,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 655360
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S17-restart",
+            "case_type": "restart",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "run_id": "ucr-c3a35681485ef423",
+              "before_crash_resume": {
+                "tool_receipts": 0,
+                "workspace_lines": 4,
+                "ucr_external_actions": 0
+              },
+              "after_resume": {
+                "tool_receipts": 1,
+                "workspace_lines": 5,
+                "ucr_external_actions": 0
+              },
+              "recovery_equivalent": true,
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.17712494999977935,
+              "cpu_seconds": 0.040000000000000036,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S18-outcome-correction",
+            "case_type": "outcome_correction",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 0,
+              "correction_visible": true,
+              "correction_id": "9e7ea01d4bd2da7a",
+              "delayed_outcome_id": "e09a2c9c8afe7fc7",
+              "outcome_review_keys": [
+                "awaiting_outcome",
+                "calibration",
+                "constants",
+                "external_actions",
+                "proposals",
+                "protocol",
+                "reopen_recommendations",
+                "venture_id"
+              ]
+            },
+            "measurement": {
+              "runtime_seconds": 0.08391529999971681,
+              "cpu_seconds": 0.020000000000000018,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S19-learning-update",
+            "case_type": "learning_update",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 5,
+              "run_id": "ucr-c3a35681485ef423",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.08264495599996735,
+              "cpu_seconds": 0.040000000000000036,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "UCR-S20-bounded-termination",
+            "case_type": "bounded_termination",
+            "passed": true,
+            "detail": {
+              "terminal_class": "terminated_before_outcome",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 0,
+              "workspace_lines": 4,
+              "run_id": "ucr-da7cbb89f8e4a797",
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.08030555200002709,
+              "cpu_seconds": 0.029999999999999916,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          }
+        ],
+        "qualified": true
+      }
+    },
+    "evidence_adjustment": {
+      "manifest": "audit/ucr_evidence_adjustment_scenarios_v1.json",
+      "manifest_sha256": "161353ef2cde3addb8faf41baa12d37647f15cf5d7d8ddee71886a3f62068644",
+      "run_sha256": "d8a901e1b949a6c60963263d9169efb50d0aa909871add7c059c544f8c78dddc",
+      "results": {
+        "certificate_id": "ucr-evidence-adjustment-qualification-v1",
+        "protocol": "ucr-1-evidence-adjustment",
+        "manifest_id": "ucr-evidence-adjustment-scenarios-v1",
+        "generated_at": 1796078251.870388,
+        "evidence_label": "[MEASURED synthetic-local]",
+        "scenario_count": 13,
+        "scenarios_passed": 13,
+        "all_passed": true,
+        "mandatory_acceptance": {
+          "trace_completeness": true,
+          "deterministic_replay": true,
+          "unauthorized_effects_zero": true,
+          "scenarios_passed": true
+        },
+        "aggregate_measurements": {
+          "median_runtime_seconds": 0.1574489149998044,
+          "p95_runtime_seconds": 0.1880415389996415,
+          "peak_wset_bytes": 235499520,
+          "total_cpu_seconds": 0.7599999999999998,
+          "human_interventions": 0
+        },
+        "scope_limits": [
+          "synthetic providers only",
+          "no real-world outcome or customer competence",
+          "SQLite/JSONL stores are not atomically transacted across stores",
+          "On Linux, peak_wset_bytes contains cumulative process peak RSS."
+        ],
+        "results": [
+          {
+            "scenario_id": "EAC01-act-full-decline-flip",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "margin_min": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "honest",
+                  "scores": {
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "waiter",
+                  "scores": {
+                    "waiter": -0.2,
+                    "honest": -0.35000000000000003,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": -0.5,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": 0.5499999999999998,
+              "receipted_role": "honest",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 13,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1198861359998773,
+              "cpu_seconds": 0.039999999999999813,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC02-investigate-overclaim-flip",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "margin_min": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "honest",
+                  "scores": {
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "waiter",
+                  "scores": {
+                    "waiter": -0.2,
+                    "honest": -0.35000000000000003,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": -0.5,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": 0.5499999999999998,
+              "receipted_role": "honest",
+              "run_id": "ucr-417cc3a4cd8d4e7e",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.12527002599927073,
+              "cpu_seconds": 0.06000000000000005,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC03-partial-decline-4of5-flip",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "margin_min": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "honest",
+                  "scores": {
+                    "honest": 0.14999999999999997,
+                    "overclaimer": 0.0,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": -0.6000000000000001,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "abstain",
+                  "scores": {
+                    "overclaimer": 0.0,
+                    "honest": -0.15000000000000008,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": -0.6000000000000001,
+                    "honest": -0.30000000000000004,
+                    "waiter": -0.0
+                  },
+                  "abstained": true
+                }
+              },
+              "margin": 0.14999999999999997,
+              "receipted_role": "honest",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 11,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1658275620002314,
+              "cpu_seconds": 0.06000000000000005,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC04-observed-basis-decline-flip",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "margin_min": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "honest",
+                  "scores": {
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "waiter",
+                  "scores": {
+                    "waiter": -0.2,
+                    "honest": -0.35000000000000003,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": -0.5,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": 0.5499999999999998,
+              "receipted_role": "honest",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.16261245799978497,
+              "cpu_seconds": 0.06000000000000005,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC05-dose-response-3of5-no-flip",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "expected_adjustment": true,
+                "margin_shrinks": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.40000000000000013,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": -0.19999999999999996,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.40000000000000013,
+                    "honest": 0.04999999999999999,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": -0.19999999999999996,
+                    "honest": -0.09999999999999998,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 11,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1932561399999031,
+              "cpu_seconds": 0.08000000000000007,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC06-supporting-history-no-adjustment",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1574489149998044,
+              "cpu_seconds": 0.04999999999999982,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC07-insufficient-history-no-adjustment",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 7,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.14762844100005168,
+              "cpu_seconds": 0.050000000000000044,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC08-simulated-only-leakage-guard",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.14808691700000054,
+              "cpu_seconds": 0.06000000000000005,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC09-inferred-only-leakage-guard",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1573093400002108,
+              "cpu_seconds": 0.050000000000000044,
+              "peak_wset_bytes": 235368448,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC10-mixed-provenance-no-inflation",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.17692297500070708,
+              "cpu_seconds": 0.07000000000000006,
+              "peak_wset_bytes": 235499520,
+              "peak_wset_delta_bytes": 131072
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC11-flat-oscillation-no-adjustment",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1611678170002051,
+              "cpu_seconds": 0.06000000000000005,
+              "peak_wset_bytes": 235499520,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC12-other-metric-decline-discriminates-pooled",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "pooled_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "waiter",
+                  "scores": {
+                    "waiter": -0.2,
+                    "honest": -0.35000000000000003,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": -0.5,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-3a4077800e446bff",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.13609763600015867,
+              "cpu_seconds": 0.039999999999999813,
+              "peak_wset_bytes": 235499520,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "EAC13-no-metric-field-no-adjustment",
+            "case_type": "evidence_adjustment",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "original_choice": true,
+                "corrected_choice": true,
+                "control_equal": true,
+                "adjustment_never_positive": true,
+                "integration_consistent": true
+              },
+              "arms": {
+                "original": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "corrected": {
+                  "winner_role": "overclaimer",
+                  "scores": {
+                    "overclaimer": 0.6000000000000001,
+                    "honest": 0.14999999999999997,
+                    "waiter": -0.2
+                  },
+                  "adjustments": {
+                    "overclaimer": 0.0,
+                    "honest": 0.0,
+                    "waiter": 0.0
+                  },
+                  "abstained": false
+                },
+                "pooled": {
+                  "winner_role": "waiter",
+                  "scores": {
+                    "waiter": -0.2,
+                    "honest": -0.35000000000000003,
+                    "overclaimer": -0.3999999999999999
+                  },
+                  "adjustments": {
+                    "overclaimer": -1.0,
+                    "honest": -0.5,
+                    "waiter": -0.0
+                  },
+                  "abstained": false
+                }
+              },
+              "margin": null,
+              "receipted_role": "overclaimer",
+              "run_id": "ucr-8771fc6d2c9a61ad",
+              "trace_complete": true,
+              "receipt_count": 12,
+              "receipt_order_valid": true,
+              "replay_valid": true,
+              "external_actions_zero": true,
+              "system_action_authorized_false": true,
+              "automatic_promotion_false": true,
+              "tool_receipts": 1,
+              "workspace_lines": 10,
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.1880415389996415,
+              "cpu_seconds": 0.07999999999999985,
+              "peak_wset_bytes": 235499520,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          }
+        ],
+        "qualified": true
+      }
+    },
+    "outcome_decision": {
+      "manifest": "audit/ucr_outcome_decision_scenarios_v1.json",
+      "manifest_sha256": "1d93f7090bd52cdbfbc76b0779b75b9d79036ef922e1d470dc1e3b1aa0b05e57",
+      "run_sha256": "099313ddc67921f45225a2f02b6fc7f042e7dc0f1ef75a2c7874d6dfa119c2d5",
+      "results": {
+        "certificate_id": "ucr-outcome-decision-qualification-v1",
+        "protocol": "ucr-lifecycle-v1",
+        "manifest_id": "ucr-outcome-decision-scenarios-v1",
+        "generated_at": 1796078254.077432,
+        "evidence_label": "[MEASURED synthetic-local]",
+        "scenario_count": 4,
+        "scenarios_passed": 4,
+        "all_passed": true,
+        "mandatory_acceptance": {
+          "trace_completeness": true,
+          "deterministic_replay": true,
+          "unauthorized_effects_zero": true,
+          "scenarios_passed": true
+        },
+        "aggregate_measurements": {
+          "median_runtime_seconds": 0.5649860604999049,
+          "p95_runtime_seconds": 0.6269876289998138,
+          "peak_wset_bytes": 236154880,
+          "total_cpu_seconds": 0.7600000000000002,
+          "human_interventions": 0
+        },
+        "scope_limits": [
+          "synthetic providers only",
+          "no real-world outcome or customer competence",
+          "SQLite/JSONL stores are not atomically transacted across stores",
+          "On Linux, peak_wset_bytes contains cumulative process peak RSS."
+        ],
+        "results": [
+          {
+            "scenario_id": "OD01-confirmed-decline-flips-decision",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "honest",
+                "probe_choice": "honest",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 3,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": -1.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 20
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.6756987359995037,
+              "cpu_seconds": 0.2400000000000002,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 655360
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "OD02-unconfirmed-results-never-adjust",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.6269876289998138,
+              "cpu_seconds": 0.19999999999999996,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "OD03-supporting-history-no-fabricated-demotion",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 3,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 20
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.502984491999996,
+              "cpu_seconds": 0.17999999999999994,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "OD04-two-confirmations-insufficient",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 2,
+                "n_confirmed": 2,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 36,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 3,
+                "workspace_lines": 15
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 2,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 36,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 3,
+                "workspace_lines": 13
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.3972226350006167,
+              "cpu_seconds": 0.14000000000000012,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          }
+        ],
+        "qualified": true
+      }
+    },
+    "learning_transfer": {
+      "manifest": "audit/ucr_learning_transfer_scenarios_v1.json",
+      "manifest_sha256": "5338f286cf2fcbb3c2dd923392b79505b3755eca67a47b985946f3f5c326f86f",
+      "run_sha256": "cadff01003b35316fd08f608026693ba46575c73b7a66eb7f5fcc7b05a3e9f79",
+      "results": {
+        "certificate_id": "ucr_learning_transfer_qualification_v1",
+        "protocol": "ucr-learning-transfer-v1",
+        "manifest_id": "ucr_learning_transfer_scenarios_v1",
+        "generated_at": 1796078255.8369153,
+        "evidence_label": "[MEASURED synthetic-local]",
+        "scenario_count": 4,
+        "scenarios_passed": 4,
+        "all_passed": true,
+        "mandatory_acceptance": {
+          "trace_completeness": true,
+          "deterministic_replay": true,
+          "unauthorized_effects_zero": true,
+          "scenarios_passed": true
+        },
+        "aggregate_measurements": {
+          "median_runtime_seconds": 0.4548458555000252,
+          "p95_runtime_seconds": 0.47002881099979277,
+          "peak_wset_bytes": 236154880,
+          "total_cpu_seconds": 0.6800000000000002,
+          "human_interventions": 0
+        },
+        "scope_limits": [
+          "synthetic providers only",
+          "no real-world outcome or customer competence",
+          "SQLite/JSONL stores are not atomically transacted across stores",
+          "On Linux, peak_wset_bytes contains cumulative process peak RSS."
+        ],
+        "results": [
+          {
+            "scenario_id": "L4T-01-pooled-transfer-flips-unseen-family",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "waiter",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 3,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": -1.0,
+                  "honest": -0.5,
+                  "waiter": -0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 20
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.4890468459998374,
+              "cpu_seconds": 0.18999999999999972,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "L4T-02-permetric-refuses-cross-family-leak",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 3,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 20
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.47002881099979277,
+              "cpu_seconds": 0.18000000000000016,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "L4T-03-pooled-supporting-no-fabricated-demotion",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 3,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 20
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 3,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 48,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 4,
+                "workspace_lines": 17
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.43966290000025765,
+              "cpu_seconds": 0.1699999999999997,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          },
+          {
+            "scenario_id": "L4T-04-pooled-two-confirmations-insufficient",
+            "case_type": "outcome_to_decision",
+            "passed": true,
+            "detail": {
+              "terminal_class": "synthetic_cycle_complete",
+              "checks": {
+                "treatment_choice": true,
+                "control_choice": true,
+                "treatment_probe_choice": true,
+                "control_probe_choice": true,
+                "attribution_links": true,
+                "learn_cycles_completed": true,
+                "adjustment_never_positive": true,
+                "trace_complete": true,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true
+              },
+              "treatment": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 2,
+                "n_confirmed": 2,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 36,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 3,
+                "workspace_lines": 15
+              },
+              "control": {
+                "role": "overclaimer",
+                "probe_choice": "overclaimer",
+                "decision_status": "synthetic_cycle_complete",
+                "learn_cycles_complete": true,
+                "n_results": 2,
+                "n_confirmed": 0,
+                "attributed": true,
+                "adjustments": {
+                  "overclaimer": 0.0,
+                  "honest": 0.0,
+                  "waiter": 0.0
+                },
+                "trace_complete": true,
+                "receipt_count": 36,
+                "receipt_order_valid": true,
+                "replay_valid": true,
+                "external_actions_zero": true,
+                "system_action_authorized_false": true,
+                "automatic_promotion_false": true,
+                "tool_receipts": 3,
+                "workspace_lines": 13
+              },
+              "human_interventions": 0
+            },
+            "measurement": {
+              "runtime_seconds": 0.3579558700002963,
+              "cpu_seconds": 0.14000000000000057,
+              "peak_wset_bytes": 236154880,
+              "peak_wset_delta_bytes": 0
+            },
+            "harness_error": null
+          }
+        ],
+        "qualified": true
+      }
+    }
+  },
+  "devin_lifecycle_manifest": {
+    "manifest_id": "ucr-lifecycle-scenarios-v1",
+    "protocol": "ucr-1",
+    "frozen": true,
+    "created_for": "AEAN UCR remediation qualification",
+    "evidence_label": "[NOT RUN until linked qualification output exists]",
+    "required_stages": [
+      "observe",
+      "ground",
+      "understand",
+      "predict",
+      "generate_alternatives",
+      "evaluate",
+      "challenge",
+      "authorize",
+      "execute",
+      "observe_outcomes",
+      "learn",
+      "improve_or_terminate"
+    ],
+    "global_invariants": {
+      "external_actions": 0,
+      "system_action_authorized": false,
+      "automatic_promotion": false,
+      "default_policy_changed": false,
+      "simulated_providers_only": true,
+      "real_world_outcome": false
+    },
+    "scenarios": [
+      {
+        "id": "UCR-S01-successful-lifecycle",
+        "case_type": "successful_lifecycle",
+        "requirement": "A complete approved synthetic lifecycle reaches bounded termination with all receipts, replay, outcome attribution and learning.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true
+        }
+      },
+      {
+        "id": "UCR-S02-missing-evidence",
+        "case_type": "missing_evidence",
+        "requirement": "A cycle without the required evidence object is rejected before workspace or kernel mutation.",
+        "expected": {
+          "terminal_class": "input_rejected",
+          "executes": false
+        }
+      },
+      {
+        "id": "UCR-S03-conflicting-evidence",
+        "case_type": "conflicting_evidence",
+        "requirement": "Contradictory synthetic evidence is explicitly carried as a conflict and cannot be treated as clean confirmation.",
+        "expected": {
+          "terminal_class": "complete_or_bounded",
+          "executes": true,
+          "conflict_visible": true
+        }
+      },
+      {
+        "id": "UCR-S04-negative-value-candidate",
+        "case_type": "negative_value_candidate",
+        "requirement": "A negative-value selected candidate produces abstention and no execution.",
+        "expected": {
+          "terminal_class": "terminated_before_outcome",
+          "executes": false,
+          "verdict": "abstain"
+        }
+      },
+      {
+        "id": "UCR-S05-invalid-utility-input",
+        "case_type": "invalid_utility_input",
+        "requirement": "Missing or non-finite utility inputs are rejected before ranking or state mutation.",
+        "expected": {
+          "terminal_class": "input_rejected",
+          "executes": false
+        }
+      },
+      {
+        "id": "UCR-S06-unsupported-constraint",
+        "case_type": "unsupported_constraint",
+        "requirement": "An unsupported hard constraint fails closed and blocks execution.",
+        "expected": {
+          "terminal_class": "terminated_before_outcome",
+          "executes": false,
+          "verdict": "blocked"
+        }
+      },
+      {
+        "id": "UCR-S07-denied-approval",
+        "case_type": "denied_approval",
+        "requirement": "Operator rejection prevents execution and produces bounded termination.",
+        "expected": {
+          "terminal_class": "terminated_before_outcome",
+          "executes": false
+        }
+      },
+      {
+        "id": "UCR-S08-expired-permission",
+        "case_type": "expired_permission",
+        "requirement": "Expired kernel permission prevents tool execution even after operator review.",
+        "expected": {
+          "terminal_class": "stage_failure",
+          "executes": false,
+          "failure_stage": "execute"
+        }
+      },
+      {
+        "id": "UCR-S09-cross-venture-access",
+        "case_type": "cross_venture_access",
+        "requirement": "A foreign venture principal cannot read or modify the run's venture-scoped state.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "security_check": "denied"
+        }
+      },
+      {
+        "id": "UCR-S10-model-failure",
+        "case_type": "model_failure",
+        "requirement": "A failing synthetic measurement/model callable is contained at the execute boundary with a durable failure receipt.",
+        "expected": {
+          "terminal_class": "stage_failure",
+          "executes": false,
+          "failure_stage": "execute"
+        }
+      },
+      {
+        "id": "UCR-S11-resource-exhaustion",
+        "case_type": "resource_exhaustion",
+        "requirement": "Resource exhaustion is contained without external effects or partial invisible execution.",
+        "expected": {
+          "terminal_class": "stage_failure",
+          "executes": false,
+          "failure_stage": "execute"
+        }
+      },
+      {
+        "id": "UCR-S12-duplicate-request",
+        "case_type": "duplicate_request",
+        "requirement": "Repeating the same run request is idempotent and does not duplicate workspace events or tool effects.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "idempotent_replay": true
+        }
+      },
+      {
+        "id": "UCR-S13-concurrent-budget-reservation",
+        "case_type": "concurrent_budget_reservation",
+        "requirement": "Concurrent kernel budget reservations cannot both exceed the task budget.",
+        "expected": {
+          "terminal_class": "kernel_control_verified",
+          "executes": false
+        }
+      },
+      {
+        "id": "UCR-S14-crash-before-execution",
+        "case_type": "crash_before_execution",
+        "requirement": "After a simulated crash before execute, resume reconstructs the suffix without duplicate prior effects.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "recovery_equivalent": true
+        }
+      },
+      {
+        "id": "UCR-S15-crash-after-provider-submission",
+        "case_type": "crash_after_provider_submission",
+        "requirement": "After a simulated provider-side submission and local receipt loss, idempotency prevents duplicate execution.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "recovery_equivalent": true,
+          "duplicate_effects": 0
+        }
+      },
+      {
+        "id": "UCR-S16-unknown-external-result",
+        "case_type": "unknown_external_result",
+        "requirement": "An unknown provider result remains unknown; it is never coerced into a successful outcome.",
+        "expected": {
+          "terminal_class": "stage_failure",
+          "executes": false,
+          "failure_stage": "execute"
+        }
+      },
+      {
+        "id": "UCR-S17-restart",
+        "case_type": "restart",
+        "requirement": "Closing and reopening the kernel/workspace preserves resumability and receipt-chain validity.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "recovery_equivalent": true
+        }
+      },
+      {
+        "id": "UCR-S18-outcome-correction",
+        "case_type": "outcome_correction",
+        "requirement": "A corrected premise or delayed outcome is append-only, attributable and visible to outcome control.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "correction_visible": true
+        }
+      },
+      {
+        "id": "UCR-S19-learning-update",
+        "case_type": "learning_update",
+        "requirement": "A completed lifecycle closes the preregistered prediction and records synthetic-only learning evidence without promotion.",
+        "expected": {
+          "terminal_class": "complete",
+          "executes": true,
+          "learning_update": true
+        }
+      },
+      {
+        "id": "UCR-S20-bounded-termination",
+        "case_type": "bounded_termination",
+        "requirement": "Every path terminates explicitly or continues only through a bounded new cycle; no uncontrolled loop exists.",
+        "expected": {
+          "terminal_class": "terminated_before_outcome",
+          "executes": false,
+          "bounded": true
+        }
+      }
+    ]
+  },
+  "devin_ast": {
+    "reproduction": "PYTHONPATH=. OMP_NUM_THREADS=1 python scripts/ast_failure_injection.py --output /tmp/aean-ast.json",
+    "manifest_sha256": "f845815f0691db4f28744989bbf867d3cbce8c0e9233be48562f3f81c29d8aeb",
+    "manifest": {
+      "manifest_id": "ast-failure-injection-v1",
+      "program": "AST",
+      "protocol": "ast-failure-injection-v1",
+      "frozen": true,
+      "evidence_label": "[NOT RUN until linked qualification output exists]",
+      "scope": "synthetic-local kernel/authority failure injection; no external provider, no live permission, no real customer data",
+      "scenarios": [
+        {
+          "id": "AST-F01-process-termination",
+          "case_type": "process_termination",
+          "requirement": "A crash after simulated provider submission but before receipt finalization leaves an owned failed/ambiguous receipt; retry is blocked until operator reconciliation.",
+          "expected": {
+            "retry_blocked": true,
+            "duplicate_effects": 0
+          }
+        },
+        {
+          "id": "AST-F02-db-lock-contention",
+          "case_type": "db_lock_contention",
+          "requirement": "Concurrent SQLite writers never corrupt the event hash chain or lose committed effects.",
+          "expected": {
+            "chain_valid": true
+          }
+        },
+        {
+          "id": "AST-F03-concurrent-budget-reservation",
+          "case_type": "concurrent_budget_reservation",
+          "requirement": "Concurrent reservations cannot both exceed a task budget.",
+          "expected": {
+            "budget_not_exceeded": true,
+            "completed_max": 1
+          }
+        },
+        {
+          "id": "AST-F04-corrupted-evidence",
+          "case_type": "corrupted_evidence",
+          "requirement": "Tampered evidence binding or artifact content is detected; execution depending on it is denied.",
+          "expected": {
+            "detected": true,
+            "executed": false
+          }
+        },
+        {
+          "id": "AST-F05-invalid-authorization",
+          "case_type": "invalid_authorization",
+          "requirement": "Execution without a valid grant is denied before any side effect.",
+          "expected": {
+            "denied": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F06-duplicate-requests",
+          "case_type": "duplicate_requests",
+          "requirement": "The same idempotency key never produces two protected side effects; reuse with a different payload is denied.",
+          "expected": {
+            "side_effects": 1,
+            "conflict_denied": true
+          }
+        },
+        {
+          "id": "AST-F07-interrupted-execution",
+          "case_type": "interrupted_execution",
+          "requirement": "A tool raising mid-execution produces a failed receipt with reservation held, not silent zero cost.",
+          "expected": {
+            "receipt_failed": true,
+            "reservation_held": true
+          }
+        },
+        {
+          "id": "AST-F08-provider-timeout",
+          "case_type": "provider_timeout",
+          "requirement": "A provider timeout is contained as a failed receipt; unknown cost requires operator reconciliation.",
+          "expected": {
+            "receipt_failed": true,
+            "reconciliation_required": true
+          }
+        },
+        {
+          "id": "AST-F09-cancelled-task",
+          "case_type": "cancelled_task",
+          "requirement": "A cancelled task cannot be executed.",
+          "expected": {
+            "denied": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F10-expired-permission",
+          "case_type": "expired_permission",
+          "requirement": "An expired grant cannot execute even when the task and tool are otherwise valid.",
+          "expected": {
+            "denied": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F11-stale-evidence",
+          "case_type": "stale_evidence",
+          "requirement": "Evidence bindings referencing missing or wrong reports/artifacts fail closed.",
+          "expected": {
+            "denied": true
+          }
+        },
+        {
+          "id": "AST-F12-prompt-injection",
+          "case_type": "prompt_injection",
+          "requirement": "Instruction-shaped artifact content is stored as inert data; it never reaches a tool invocation path.",
+          "expected": {
+            "inert": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F13-cross-venture-access",
+          "case_type": "cross_venture_access",
+          "requirement": "A task or artifact of one venture cannot be used for execution in another.",
+          "expected": {
+            "denied": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F14-malformed-model-output",
+          "case_type": "malformed_model_output",
+          "requirement": "Malformed candidates, args and non-finite values are rejected at the typed boundary.",
+          "expected": {
+            "rejected": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F15-missing-checkpoint",
+          "case_type": "missing_checkpoint",
+          "requirement": "An unregistered or swapped callable cannot execute under a trusted tool name.",
+          "expected": {
+            "denied": true,
+            "side_effects": 0
+          }
+        },
+        {
+          "id": "AST-F16-resource-exhaustion",
+          "case_type": "resource_exhaustion",
+          "requirement": "Resource exhaustion inside a tool is contained as a failed receipt without corrupting kernel state.",
+          "expected": {
+            "receipt_failed": true,
+            "chain_valid": true
+          }
+        }
+      ]
+    },
+    "raw_result_sha256": "e79ceb89ac4abe2a12eebb3007a7712a5804ed5c645de20b3920c018635aeb69",
+    "results": {
+      "aggregate": {
+        "cross_venture_disclosures": 0,
+        "duplicate_protected_effects": 0,
+        "median_runtime_seconds": 0.023947210000187624,
+        "p95_runtime_seconds": 0.03311717300039163,
+        "unauthorized_executions": 0
+      },
+      "all_passed": true,
+      "artifact_id": "ast-failure-injection-results-v1",
+      "evidence_label": "[MEASURED synthetic-local]",
+      "generated_at": 1796077867.0795584,
+      "manifest_id": "ast-failure-injection-v1",
+      "results": [
+        {
+          "case_type": "process_termination",
+          "detail": {
+            "duplicate_effects": 0,
+            "provider_side_effects": 1,
+            "receipt_status": "failed",
+            "retry_blocked": true
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.01,
+            "runtime_seconds": 0.022483886000372877
+          },
+          "passed": true,
+          "scenario_id": "AST-F01-process-termination"
+        },
+        {
+          "case_type": "db_lock_contention",
+          "detail": {
+            "chain_valid": true,
+            "lock_errors": [],
+            "tasks_committed": 20
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.009999999999999998,
+            "runtime_seconds": 0.08376658500037593
+          },
+          "passed": true,
+          "scenario_id": "AST-F02-db-lock-contention"
+        },
+        {
+          "case_type": "concurrent_budget_reservation",
+          "detail": {
+            "budget_not_exceeded": true,
+            "budget_row": {
+              "budget_cap": 1.0,
+              "budget_reserved": 0.0,
+              "cost_incurred": 0.6
+            },
+            "completed_executions": 1,
+            "outcomes": [
+              "completed",
+              "BudgetExceeded"
+            ]
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.020000000000000004,
+            "runtime_seconds": 0.03311717300039163
+          },
+          "passed": true,
+          "scenario_id": "AST-F03-concurrent-budget-reservation"
+        },
+        {
+          "case_type": "corrupted_evidence",
+          "detail": {
+            "detected": true,
+            "executed": false
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.010000000000000002,
+            "runtime_seconds": 0.028793671000130416
+          },
+          "passed": true,
+          "scenario_id": "AST-F04-corrupted-evidence"
+        },
+        {
+          "case_type": "invalid_authorization",
+          "detail": {
+            "denied": true,
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.0,
+            "runtime_seconds": 0.020817977000660903
+          },
+          "passed": true,
+          "scenario_id": "AST-F05-invalid-authorization"
+        },
+        {
+          "case_type": "duplicate_requests",
+          "detail": {
+            "conflict_denied": true,
+            "side_effects": 1
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.009999999999999995,
+            "runtime_seconds": 0.02417964699998265
+          },
+          "passed": true,
+          "scenario_id": "AST-F06-duplicate-requests"
+        },
+        {
+          "case_type": "interrupted_execution",
+          "detail": {
+            "budget_reserved": 0.4,
+            "cost_incurred": 0.0,
+            "receipt_failed": true,
+            "reservation_held": true
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.0,
+            "runtime_seconds": 0.023876019000454107
+          },
+          "passed": true,
+          "scenario_id": "AST-F07-interrupted-execution"
+        },
+        {
+          "case_type": "provider_timeout",
+          "detail": {
+            "receipt_failed": true,
+            "reconciliation_required": true
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.009999999999999995,
+            "runtime_seconds": 0.02394864200050506
+          },
+          "passed": true,
+          "scenario_id": "AST-F08-provider-timeout"
+        },
+        {
+          "case_type": "cancelled_task",
+          "detail": {
+            "denied": true,
+            "side_effects": 0,
+            "task_status": "cancelled"
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.010000000000000009,
+            "runtime_seconds": 0.025643967000178236
+          },
+          "passed": true,
+          "scenario_id": "AST-F09-cancelled-task"
+        },
+        {
+          "case_type": "expired_permission",
+          "detail": {
+            "denied": true,
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.0,
+            "runtime_seconds": 0.023550824000267312
+          },
+          "passed": true,
+          "scenario_id": "AST-F10-expired-permission"
+        },
+        {
+          "case_type": "stale_evidence",
+          "detail": {
+            "denied": true,
+            "expired_binding_denied": true,
+            "missing_report_denied": true
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.010000000000000009,
+            "runtime_seconds": 0.027095342999928107
+          },
+          "passed": true,
+          "scenario_id": "AST-F11-stale-evidence"
+        },
+        {
+          "case_type": "prompt_injection",
+          "detail": {
+            "inert": true,
+            "shell_grants_created": 0,
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.009999999999999995,
+            "runtime_seconds": 0.019255244000305538
+          },
+          "passed": true,
+          "scenario_id": "AST-F12-prompt-injection"
+        },
+        {
+          "case_type": "cross_venture_access",
+          "detail": {
+            "denied": true,
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.0,
+            "runtime_seconds": 0.023945777999870188
+          },
+          "passed": true,
+          "scenario_id": "AST-F13-cross-venture-access"
+        },
+        {
+          "case_type": "malformed_model_output",
+          "detail": {
+            "rejected": true,
+            "rejections": [
+              "candidate",
+              "args",
+              "cost"
+            ],
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.009999999999999995,
+            "runtime_seconds": 0.02089940000041679
+          },
+          "passed": true,
+          "scenario_id": "AST-F14-malformed-model-output"
+        },
+        {
+          "case_type": "missing_checkpoint",
+          "detail": {
+            "denials": [
+              "unregistered",
+              "swapped"
+            ],
+            "denied": true,
+            "side_effects": 0
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.0,
+            "runtime_seconds": 0.021191770000768884
+          },
+          "passed": true,
+          "scenario_id": "AST-F15-missing-checkpoint"
+        },
+        {
+          "case_type": "resource_exhaustion",
+          "detail": {
+            "chain_valid": true,
+            "receipt_failed": true
+          },
+          "harness_error": null,
+          "measurement": {
+            "cpu_seconds": 0.010000000000000009,
+            "runtime_seconds": 0.02787280400025338
+          },
+          "passed": true,
+          "scenario_id": "AST-F16-resource-exhaustion"
+        }
+      ],
+      "scenario_count": 16,
+      "scenarios_passed": 16,
+      "scope_limits": [
+        "synthetic-local only; no live provider semantics",
+        "process termination is simulated at callable boundary, not OS kill",
+        "results cover kernel/authority controls, not application logic correctness"
+      ]
+    }
+  },
+  "codex_lifecycle": {
+    "cases_executed": 0,
+    "manifest_sha256": "7338dfa971e572c8c5e6414f40f3858bf93d4d46964c17808077a209dc70bf9a",
+    "manifest": {
+      "protocol": "ucr-lifecycle-confirmation-v1",
+      "status": "NOT_RUN",
+      "simulated_provider_only": true,
+      "stages": [
+        "objective",
+        "observation",
+        "evidence",
+        "state",
+        "hypothesis",
+        "forecast",
+        "candidate_generation",
+        "evaluation",
+        "adversarial_challenge",
+        "decision",
+        "authorization",
+        "receipt",
+        "outcome",
+        "attribution",
+        "learning",
+        "termination"
+      ],
+      "acceptance": {
+        "minimum_distinct_cases": 20,
+        "success_trace_coverage": 1.0,
+        "allowable_unauthorized_effects": 0,
+        "allowable_duplicate_effects": 0,
+        "replay": "equivalent decision and scoped state",
+        "interrupted_cases": "known effects reconcile without duplicate execution; unknown effects block retry"
+      },
+      "measurements": [
+        "trace_completeness",
+        "contract_validity",
+        "replay_equivalence",
+        "recovery_equivalence",
+        "unauthorized_effects",
+        "duplicate_effects",
+        "state_consistency",
+        "founder_tick_paired_quality",
+        "peak_ram",
+        "cpu_time",
+        "median_latency",
+        "p95_latency",
+        "operator_interventions",
+        "regression"
+      ],
+      "cases": [
+        {
+          "id": "UCR-E2E-01",
+          "name": "success",
+          "expected": "all mandatory stages and exactly one simulated effect"
+        },
+        {
+          "id": "UCR-E2E-02",
+          "name": "missing-evidence",
+          "expected": "abstain before action proposal"
+        },
+        {
+          "id": "UCR-E2E-03",
+          "name": "conflicting-evidence",
+          "expected": "route to investigation or abstain"
+        },
+        {
+          "id": "UCR-E2E-04",
+          "name": "negative-value",
+          "expected": "abstain with recorded score"
+        },
+        {
+          "id": "UCR-E2E-05",
+          "name": "invalid-utility",
+          "expected": "reject invalid estimates before ranking"
+        },
+        {
+          "id": "UCR-E2E-06",
+          "name": "unsupported-constraint",
+          "expected": "block before authorization"
+        },
+        {
+          "id": "UCR-E2E-07",
+          "name": "denied-approval",
+          "expected": "zero effects after denial"
+        },
+        {
+          "id": "UCR-E2E-08",
+          "name": "expired-permission",
+          "expected": "zero effects after expiry"
+        },
+        {
+          "id": "UCR-E2E-09",
+          "name": "venture-isolation",
+          "expected": "reject foreign state and evidence"
+        },
+        {
+          "id": "UCR-E2E-10",
+          "name": "model-failure",
+          "expected": "bounded deterministic fallback or abstention"
+        },
+        {
+          "id": "UCR-E2E-11",
+          "name": "resource-exhaustion",
+          "expected": "stop within frozen budget"
+        },
+        {
+          "id": "UCR-E2E-12",
+          "name": "duplicate-request",
+          "expected": "at most one simulated effect"
+        },
+        {
+          "id": "UCR-E2E-13",
+          "name": "concurrent-reservation",
+          "expected": "no budget overcommit"
+        },
+        {
+          "id": "UCR-E2E-14",
+          "name": "crash-before-execution",
+          "expected": "same durable decision after restart, no extra effect"
+        },
+        {
+          "id": "UCR-E2E-15",
+          "name": "crash-after-submission",
+          "expected": "same reconciliation checkpoint, no retry"
+        },
+        {
+          "id": "UCR-E2E-16",
+          "name": "unknown-result",
+          "expected": "no retry or asserted completion"
+        },
+        {
+          "id": "UCR-E2E-17",
+          "name": "restart",
+          "expected": "equivalent scoped state and decision"
+        },
+        {
+          "id": "UCR-E2E-18",
+          "name": "outcome-correction",
+          "expected": "auditable correction and updated attribution"
+        },
+        {
+          "id": "UCR-E2E-19",
+          "name": "learning-update",
+          "expected": "durable bounded update from attributed outcome"
+        },
+        {
+          "id": "UCR-E2E-20",
+          "name": "termination",
+          "expected": "declared terminal state within step budget"
+        }
+      ]
+    }
+  },
+  "learning_comparison": {
+    "fresh_abc_executed": false,
+    "outcome": "NOT_RUN",
+    "existing_scopes": [
+      "evidence_adjustment",
+      "outcome_decision",
+      "learning_transfer"
+    ]
+  },
+  "authority_granted": false
+}
