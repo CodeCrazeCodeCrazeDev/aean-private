@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 159 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 174 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 54 | Section C |
+| Improvements shipped (bounded registry) | 57 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -248,6 +248,26 @@ Source: PLAN_STATUS "architecture hardening tranche 10" (2026-11-30), current Ti
 158. W-158 `auto_outcome_from_edgar` accepted negative/nonfinite/boolean valuation multiples.
 159. W-159 `auto_outcome_from_edgar` trusted EDGAR month shape, dates, numeric values and post-horizon `known_at` instead of requiring horizon-available proxy evidence.
 
+### A14. Store-consistency boundary — signed ledger identity and bounded reconciliation (15)
+
+Source: PLAN_STATUS "architecture hardening tranche 11" (2026-11-30), current store-consistency work package. `[MEASURED]` `tests/test_store_consistency.py` + adapter/recovery regression selection.
+
+160. W-160 `_jsonl_events()` could abort reconciliation on malformed JSON, non-object rows or non-finite JSON values instead of returning a bounded `unreadable` result.
+161. W-161 `reconcile_venture_kernel()` interpreted ledger rows before verifying the venture hash chain, so a tampered chain could still steer semantic errors and references.
+162. W-162 the reconciler trusted the JSONL filename stem as venture identity rather than binding the signed genesis `venture_id` to the kernel venture.
+163. W-163 missing, malformed or duplicate venture genesis events were not checked before reconciliation.
+164. W-164 missing or duplicate event ids could collapse or create ambiguous proposal/evidence/result references.
+165. W-165 evidence rows were not checked for claim/source identity, supported basis, observed/known date ordering or nested field provenance.
+166. W-166 proposal rows were not checked for finite prediction/cost bounds or typed, nonempty, nonduplicate evidence references.
+167. W-167 review rows accepted truthy non-boolean approvals, missing reviewers, malformed budgets, duplicate reviews or events that did not follow the proposal.
+168. W-168 result rows were not checked for proposal identity, duplicate outcomes, metric agreement, finite bounded values, realized basis, valid dates or ledger-order placement after proposal and approval.
+169. W-169 simulated-only premise detection used substring matching and missed the actual empirical-basis contract; inferred/proxy-only premises could pass or labels containing “simulated” could be misclassified.
+170. W-170 a result `source_id` could match any arbitrary event id; reconciliation now treats only evidence sources as matching provenance and reports other unmatched sources as warnings.
+171. W-171 kernel report statuses were unchecked, and `verified` reports without verifier rows/metadata escaped the verifier-linkage audit applied to committed reports.
+172. W-172 malformed SQLite stores could abort reconciliation after adapter checks had already recorded the store unreadable.
+173. W-173 reconciliation exceptions escaped `audit_stores()` instead of becoming per-venture `unreadable` records.
+174. W-174 store SHA reads happened outside the fail-closed audit boundary, so unreadable-before/after files could abort the audit rather than mark that store invalid.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -325,9 +345,12 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-52 Tier-3 records are canonical immutable snapshots on write and reload, with typed row validation and mandatory hash-chain verification.
 - I-53 forward-test evidence now shares one exact-horizon `as_of`/`known_at` window and selects the latest eligible observation deterministically.
 - I-54 EDGAR proxy outcomes now require bounded valuation multiples and horizon-available filing evidence instead of merely being recorded before scoring time.
+- I-55 venture/kernel reconciliation now uses the signed genesis `venture_id` as authoritative identity and reports filename divergence instead of trusting path names.
+- I-56 reconciliation records now expose `chain_verified`, `filename_venture` and an `unreadable` status so malformed stores are distinguishable from semantically consistent or empty stores.
+- I-57 the cross-store audit now isolates per-store SHA/read/reconciliation failures while remaining read-only and preserving the explicit `semantic_cross_store_reconciliation:false` boundary.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (159) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (54) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (174) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (57) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

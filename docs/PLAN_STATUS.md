@@ -1458,3 +1458,17 @@ Tenth scoped hardening tranche. It closes remaining forward-test ledger holes wh
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **159 verified fixed weaknesses** and **54 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_tier3_boundaries.py` **7 passed in 11.36s**; existing Tier-3/EDGAR selection (`tests/test_aean.py -k "tier3 or edgar"`) **12 passed, 84 deselected in 12.61s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves signed forward-test evidence integrity only; it does not qualify a real customer outcome, neural learning or external-action authority.
+
+## architecture hardening tranche 11: store-consistency ledger identity and bounded reconciliation (2026-11-30, branch `devin/megaplan-v2`)
+
+Eleventh scoped hardening tranche. It closes fragmented-state audit holes where malformed stores could crash reconciliation, a tampered JSONL chain could be interpreted semantically, or filename identity could be mistaken for signed venture identity.
+
+1. `reconcile_venture_kernel()` now parses JSONL fail-closed: malformed rows, non-object rows and non-finite JSON values return an `unreadable` reconciliation record rather than aborting the audit.
+2. The ledger hash chain and genesis event are checked before semantic interpretation. The signed genesis `venture_id` is the authoritative venture identity; filename divergence is reported as a warning and cannot silently retarget the kernel venture.
+3. Ledger semantics now validate event ids, evidence basis/provenance/dates, proposal numeric/evidence boundaries, review boolean approval and budget/order, and result metric/value/date/basis/order. Duplicate reviews or results are mismatches, and simulated/inferred/proxy-only premises cannot satisfy the empirical-evidence check.
+4. Kernel-side reports now validate status and require verifier linkage for both `verified` and `committed` records; malformed SQLite stores are reported per reconciliation instead of crashing `audit_stores()`.
+5. `audit_stores()` now bounds SHA read failures and wraps reconciliation calls per ledger, preserving read-only failure reporting rather than aborting the whole store audit.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **174 verified fixed weaknesses** and **57 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_store_consistency.py tests/test_store_adapters.py tests/test_recovery.py` **28 passed in 15.91s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `mutates:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this improves read-only consistency auditing only; it still does not provide cross-store atomic commits, complete semantic reconciliation, real customer outcomes, neural learning or external-action authority.
