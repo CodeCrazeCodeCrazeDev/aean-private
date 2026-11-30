@@ -124,7 +124,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | approvals | `ops/approvals.py` | the only mutation door; kinds incl. quote_issue/quote_accept |
 | cockpit | `cockpit/app.py` | operator console: ventures, decisions, audit, approvals, `/marketplace` read-only catalog, `/orders/{v}/{o}` outcome-order screen, authenticated browser-local `/gate-a/intake`, read-only `/gate-a/status` readiness matrix |
 | memory | `ops/memory.py` | venture-scoped memory graph (kernel-bound; separate from claim-graph) |
-| program-status-v1 | `scripts/program_status.py` | read-only stage/checklist composer over Gate B, Gate A and mandate counters; `mutates:false`, `authorizes:false`; cockpit `/program` |
+| program-status-v1 | `scripts/program_status.py` | read-only stage/checklist composer over Gate B, the six-step real-world outcome gate, canonical-ownership blockers, Gate A and mandate counters; `mutates:false`, `authorizes:false`; cockpit `/program` |
 | autonomy-policy-v1 | `ops/autonomy.py` | per-action-class operator-granted autonomy envelopes with hard budget caps; self-promotion structurally false and executor wiring remains a separate operator decision |
 | venture-viability-v1 | `ops/venture_viability.py` | read-only venture viability ladder from recorded receipts/outcomes; paid validation and self-funding never inferred |
 | decision-corpus-v1 | `ops/decision_corpus.py` | read-only time-safe count of real dated decisions with outcomes; synthetic/simulated rows excluded |
