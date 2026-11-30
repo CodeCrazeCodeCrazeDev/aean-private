@@ -13,7 +13,7 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "a7c752de2426222a156a3a82113e68ea7ccc1ebe",
+      "source_commit": "f0e2b5717939b01225ba4074359ecdfaf820f2dc",
       "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
       "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
       "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
@@ -26,7 +26,8 @@
         "historical abstention for live-only decision arms",
         "opt-in post-challenge proposal and approval payload reconciliation",
         "cross-profile checkout byte compatibility for selected frozen receipt chains",
-        "reproducible mixed-byte marketplace failure replay"
+        "reproducible mixed-byte marketplace failure replay",
+        "read-only unresolved approval attempt evidence after interruption"
       ],
       "confirmation_cases_executed": 0,
       "acceptance_thresholds": {
@@ -47,7 +48,7 @@
         },
         "candidate": {
           "failed": 22,
-          "passed": 2363,
+          "passed": 2364,
           "skipped": 8,
           "errors": 4,
           "deselected": 0

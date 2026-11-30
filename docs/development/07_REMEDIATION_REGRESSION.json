@@ -3990,6 +3990,124 @@
       "commit": "a7c752de2426222a156a3a82113e68ea7ccc1ebe",
       "checkout_profile": "core.autocrlf=false",
       "fixture_setup": "python scripts/build_landing.py --venture aean-beta --out site"
+    },
+    "approval_attempt_recovery_evidence": {
+      "counts": {
+        "failed": 22,
+        "passed": 2364,
+        "skipped": 8,
+        "errors": 4,
+        "deselected": 0
+      },
+      "seconds": 95.39,
+      "failed_or_error": [
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_forgetting_regression.py::test_verify_detects_baseline"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning"
+        },
+        {
+          "status": "FAILED",
+          "test_id": "tests/test_typed_s1_falsification.py::test_artifact_written"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_refreeze_refused"
+        },
+        {
+          "status": "ERROR",
+          "test_id": "tests/test_forgetting_regression.py::test_battery_deterministic"
+        }
+      ],
+      "commit": "f0e2b5717939b01225ba4074359ecdfaf820f2dc",
+      "checkout_profile": "core.autocrlf=false"
     }
   },
   "findings": [

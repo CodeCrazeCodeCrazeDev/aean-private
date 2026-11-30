@@ -127,3 +127,7 @@ The checkout repair now covers the frozen marketplace failure drill as a separat
 ## Regression fixture ownership
 
 The [input recovery inventory](UCR_REGRESSION_INPUTS.md) documents where originals remain necessary and which local checks can be reproduced. A temporary receipt now isolates the frozen-identifier rejection test. The strict current AEAN-EB evidence contract remains in force. A separate local draft build supplies the generated site required by a path check. No frozen evidence, published site, external authority or customer evidence changed.
+
+## Scoped recovery attempt evidence
+
+At source `f0e2b5717939b01225ba4074359ecdfaf820f2dc`, the read-only checkpoint identifies unresolved execution attempts with the exact approval task linkage. The fresh-process restart test observes no attempt before execution. The process-exit test finds the task's running receipt after the synthetic effect marker is written and before approval completion. A third fixture verifies that an extra attempt blocks a belief update even with a completed receipt. This improves operator visibility for a bounded approval path. It leaves provider-side reconciliation and retry enforcement in the protected kernel scope. [Resume contract](UCR_RESUME_CONTRACT.md)

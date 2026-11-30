@@ -1878,13 +1878,14 @@
       "remaining_gap": "Demonstrate equivalent recovery with unknown effects blocked.",
       "acceptance_criteria": "Demonstrate equivalent recovery with unknown effects blocked. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
-        "tests/test_decision_trace.py::test_resume_checkpoint_after_process_dies_during_mock_execution"
+        "tests/test_decision_trace.py::test_resume_checkpoint_after_process_dies_during_mock_execution",
+        "tests/test_decision_trace.py::test_unlinked_attempt_blocks_attribution_even_with_a_completed_receipt"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_RECOVERY_RESULTS.json",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Scoped execution attempt evidence survives a fixture crash. Provider reconciliation and full lifecycle confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1903,13 +1904,14 @@
       "acceptance_criteria": "Verify durable stop conditions and bounded resumed projects. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_approvals.py",
-        "tests/test_decision_trace.py"
+        "tests/test_decision_trace.py",
+        "tests/test_decision_trace.py::test_unlinked_attempt_blocks_attribution_even_with_a_completed_receipt"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "AST_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "UCR qualification or immediate authorized critical repairs",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Scoped execution attempt evidence survives a fixture crash. Provider reconciliation and full lifecycle confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {

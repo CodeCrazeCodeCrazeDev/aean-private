@@ -20,3 +20,7 @@ The 20 frozen cases are checkpoint cases. One restart test runs the CLI in fresh
 ## Verification
 
 Source commit `2e5435f2edb0153ee2892849a01b4ff02b193f81`. The focused decision trace, approvals, decision spine, outcome and recovery suite passed 69 tests. The full offline selection recorded 2,249 passed, 48 failed, 8 skipped and 4 setup errors in 86.97 seconds. Its failed and errored test IDs match the prior review baseline. The checkpoint adds 22 passing tests. See the [experiment registry](07_EXPERIMENT_REGISTRY.md) for the suite command and prior pins.
+
+## Recovery attempt evidence
+
+The checkpoint now lists same-venture approval tasks and their receipt IDs and statuses when execution requires reconciliation. An approved request without a recorded attempt has an empty list. If the process dies after the mock provider starts, the checkpoint shows the durable task and running receipt even when the approval row has yet to link that receipt. An additional matching task prevents attribution through a completed receipt. The report does not infer that an effect occurred or grant permission to retry. Legacy tasks with no exact approval payload reference cannot be attributed through this lookup.

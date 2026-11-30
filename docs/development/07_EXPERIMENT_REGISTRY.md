@@ -115,3 +115,5 @@ Reproduce with `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHO
 ## Fixture isolation and generated-site control
 
 At `a7c752d`, the strict AEAN-EB frozen-ID negative case passed with a temporary receipt. The full bare offline checkout recorded **2,363 passed, 22 failed, 8 skipped and 4 setup errors**. A separate worktree at the same source, with only the generated local landing draft prebuilt, recorded **2,364 passed, 21 failed, 8 skipped and 4 setup errors**. The first run cleared the negative verifier fixture failure. The second additionally cleared the site-presence dependency. Neither run added a new failure ID. The current-contract AEAN-EB assertion still fails because its original benchmark evidence is missing. The prepared run is a control, while qualification retains the bare-checkout count. [Inputs and exact preparation command](UCR_REGRESSION_INPUTS.md)
+
+The approval-attempt recovery slice at `f0e2b57` passed 51 focused tests. A bare checkout recorded 2,364 passed, 22 failed, 8 skipped and 4 setup errors in 95.39 seconds. The failure and setup-error IDs match the preceding bare checkout. [Resume contract](UCR_RESUME_CONTRACT.md)
