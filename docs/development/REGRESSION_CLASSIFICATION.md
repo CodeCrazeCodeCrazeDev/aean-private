@@ -134,5 +134,28 @@ The operator authorized regeneration of three fixture classes. Results:
 With fixtures 1–3 present, the mandatory baseline deselects only:
 `test_nanbeige_backbone.py` (hardware), `test_document_corpus_loads_real_files`
 (historical artifact), and the Group-C contract-cascade set
-(operator/consent-gated upstream). Verification measurement of the
-updated baseline is recorded below when complete.
+(operator/consent-gated upstream).
+
+### Verified updated baseline [MEASURED]
+
+```
+2598 passed, 9 skipped, 80 deselected in 1199.32s (0:19:59)
+```
+
+Zero failures, zero errors. Compared to the pre-fixture baseline (2590
+passed, 88 deselected), exactly 8 additional tests now pass — the 2
+batched-SFT parity tests, 1 EDGAR validation test, and 5 forgetting-
+regression tests — and 8 fewer deselections are needed. No previously
+passing test regressed from the presence of the new fixtures. Full
+before/after progression:
+
+| Run | Passed | Failed | Errors | Deselected | Duration |
+|---|---|---|---|---|---|
+| Fresh worktree, no fixtures | 2634 | 40 | 4 | 0 | 1299.74s |
+| typed-S1 fixture only | 2590 | 0 | 0 | 88 | 1073.22s |
+| + stage0/EDGAR/bakeoff fixtures | 2598 | 0 | 0 | 80 | 1199.32s |
+
+The remaining 80 deselections are: Nanbeige (hardware-blocked disk),
+1 gold-doc corpus test (non-deterministic historical artifacts), and
+the Group-C contract-cascade set (operator/consent-gated generation
+pipeline). All unchanged in the suite, documented, never weakened.
