@@ -2,6 +2,8 @@
 shapes — a result missing metric_value, a non-dict reply_class
 field, an id-less proposal — same render-don't-crash contract as
 ops/ledger_read."""
+import pytest
+
 from ops.founder_tick import tick
 from ops.ledger_read import LedgerView
 
@@ -254,3 +256,9 @@ def test_no_learning_card_when_maturing_with_time():
     out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
                 "learning_readiness": _readiness("maturing", days_to_stop=30)})
     assert not any(c["kind"] == "learning_window" for c in out["cards"])
+
+
+def test_main_rejects_invalid_venture_id():
+    from scripts import founder_tick
+    with pytest.raises(SystemExit):
+        founder_tick.main(["--venture", "../escape"])

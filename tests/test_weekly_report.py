@@ -1,6 +1,8 @@
 """weekly_report render — predicted-vs-realized rows must survive
 results missing metric_value (and prediction_error=None from the
 tolerant ledger_read view), not TypeError the whole report."""
+import pytest
+
 from types import SimpleNamespace
 
 from ops.ledger_read import LedgerView
@@ -164,3 +166,9 @@ def test_corpus_section_discloses_forward_composition():
     assert "same-day" in md or "same_day" in md
     # the honest zero must be visible, not hidden
     assert "0" in md
+
+
+def test_main_rejects_invalid_venture_id():
+    from scripts import weekly_report
+    with pytest.raises(SystemExit):
+        weekly_report.main(["--venture", "../escape"])

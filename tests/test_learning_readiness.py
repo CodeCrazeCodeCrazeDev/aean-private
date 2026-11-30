@@ -226,3 +226,14 @@ def test_closed_proposals_not_reported_uninstrumented(tmp_path):
     assert not [r for r in out["metrics"]
                 if r.get("state") == "uninstrumented"]
     assert out["ledger"]["ok"] is True
+
+
+def test_scan_rejects_invalid_venture_id(tmp_path):
+    """`--venture` builds registry/ledger paths; separators must not
+    escape the ventures dir."""
+    from ops.learning_readiness import scan
+    for bad in ("../escape", "..\\escape", "a/b", "x" * 65, "UPPER"):
+        out = scan(str(tmp_path), bad)
+        assert out["available"] is False
+        assert "invalid venture id" in out["reason"]
+        assert out["metrics"] == []

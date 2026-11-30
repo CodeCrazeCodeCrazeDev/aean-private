@@ -431,3 +431,9 @@ def test_canonical_ownership_blockers_are_exposed_without_authority(world):
     assert "Real-world outcome gate: operator-dependent" in text
     assert "canonical ownership: incomplete" in text
     assert "forecast artifacts have no canonical versioned owner" in text
+
+
+def test_main_rejects_invalid_venture_id():
+    from scripts import program_status
+    with pytest.raises(SystemExit):
+        program_status.main(["--venture", "../escape"])

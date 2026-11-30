@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops.founder_tick import tick  # noqa: E402
-from ops.ledger_read import load_venture, workspace_for  # noqa: E402
+from ops.ledger_read import VID_RE, load_venture, workspace_for  # noqa: E402
 from ops.metrics import load_registry  # noqa: E402
 
 
@@ -46,6 +46,8 @@ def main(argv=None) -> int:
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--marketplace", default="data/marketplace")
     args = ap.parse_args(argv)
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
 
     view = load_venture(args.ventures_dir, args.venture)
     registry_path = os.path.join(

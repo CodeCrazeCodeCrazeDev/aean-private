@@ -774,6 +774,9 @@ def main(argv=None) -> int:
     ap.add_argument("--render", action="store_true",
                     help="human-readable text instead of JSON")
     args = ap.parse_args(argv)
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
     doc = build_status(args.ventures_dir, args.private_dir,
                        args.kernel_db, args.repo_root, args.venture)
     if args.render:

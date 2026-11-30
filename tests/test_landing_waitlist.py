@@ -220,3 +220,15 @@ def test_known_contact_signup_records_evidence(env):
     assert waitlist.ingest({"email": "imported@x.com", "consent": "yes",
                             "source_id": "netlify-form:8"},
                            ctx)["action"] == "duplicate"
+
+
+def test_ingest_rejects_invalid_venture_id(tmp_path, env):
+    """ctx['venture'] names the private store file; a traversal id must
+    be a typed outcome, never a write outside the waitlist dir."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "../escape"}
+    r = waitlist.ingest({"email": "a@b.com", "consent": "yes",
+                         "source_id": "netlify-form:9"}, ctx)
+    assert r["action"] == "invalid_venture"
+    assert not os.path.exists(
+        os.path.join(env["private"], "escape.jsonl"))

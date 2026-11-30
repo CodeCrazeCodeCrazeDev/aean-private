@@ -15,7 +15,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops.founder_tick import tick  # noqa: E402
-from ops.ledger_read import load_venture  # noqa: E402
+from ops.ledger_read import VID_RE, load_venture  # noqa: E402
 from ops.metrics import compute, load_registry  # noqa: E402
 
 
@@ -399,6 +399,8 @@ def main(argv=None) -> int:
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
     text = render(build(args))
     week = time.strftime("%Y-W%W", time.gmtime())
     out = args.out or os.path.join(

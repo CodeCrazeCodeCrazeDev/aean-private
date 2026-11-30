@@ -156,6 +156,28 @@ def evaluate(ventures_dir: str | Path, venture: str,
     as_of (YYYY-MM-DD) reconstructs the stage from receipts knowable
     on that date — ledger events by created_at, kernel finance rows
     by timestamp; day granularity, UTC."""
+    if not ledger_read.VID_RE.match(venture or ""):
+        return {
+            "protocol_id": PROTOCOL,
+            "venture": venture,
+            "stage": STAGES[0],
+            "stage_index": 0,
+            "next_stage": STAGES[1],
+            "blocking_gap": f"invalid venture id: {venture!r}",
+            "trusted": False,
+            "ledger": {"path": None, "ok": False,
+                       "verification_error":
+                           f"invalid venture id: {venture!r}"},
+            "evidence": {"evidence_records": 0, "proposals": 0,
+                         "approved_proposals": 0,
+                         "measured_proposals": 0,
+                         "payments_recorded": 0, "refunds_recorded": 0,
+                         "revenue_minor": 0, "cost_usd": 0.0,
+                         "net_minor": 0},
+            "mutates": False,
+            "basis": "trusted recorded receipts only — simulated/draft "
+                     "and untrusted ledger rows excluded",
+        }
     view = _ledger_view(Path(ventures_dir) / f"{venture}.jsonl")
     events = _ledger_events(view, as_of=as_of)
 
@@ -238,6 +260,19 @@ def trend(ventures_dir: str | Path, venture: str,
     self-funding. Finance stages are time-sliced by kernel
     timestamps, so paid/cash stages appear at their real dates.
     Read-only."""
+    if not ledger_read.VID_RE.match(venture or ""):
+        return {"protocol_id": PROTOCOL, "venture": venture,
+                "transitions": [{"as_of": "now", "stage": STAGES[0],
+                                 "stage_index": 0}],
+                "trusted": False,
+                "ledger": {"path": None, "ok": False,
+                           "verification_error":
+                               f"invalid venture id: {venture!r}"},
+                "mutates": False,
+                "basis": "as-of reconstruction from trusted recorded "
+                         "receipts only — day granularity, UTC; 'now' "
+                         "marks the current evaluation, not a "
+                         "reconstructed date"}
     view = _ledger_view(Path(ventures_dir) / f"{venture}.jsonl")
     days = sorted({
         str(e.get("created_at") or "")[:10]

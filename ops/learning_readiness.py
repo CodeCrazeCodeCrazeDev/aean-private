@@ -38,13 +38,16 @@ def _ledger_block(view) -> dict:
 
 def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
     root = Path(ventures_dir)
-    registry_path = root / f"{venture}-metrics.json"
-    ledger_path = root / f"{venture}.jsonl"
     day = date.fromisoformat(str(today)[:10]) if today else date.today()
     out = {"contract": CONTRACT, "venture": venture,
            "as_of": day.isoformat(), "mutates": False,
            "authorizes": False, "closes_nothing": True,
            "available": False, "metrics": []}
+    if not ledger_read.VID_RE.match(venture or ""):
+        out["reason"] = f"invalid venture id: {venture!r}"
+        return out
+    registry_path = root / f"{venture}-metrics.json"
+    ledger_path = root / f"{venture}.jsonl"
     if not ledger_path.is_file():
         out["reason"] = "registry or ledger missing"
         return out

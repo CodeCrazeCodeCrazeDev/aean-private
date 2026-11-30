@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 372 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 379 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 107 | Section C |
+| Improvements shipped (bounded registry) | 109 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -586,6 +586,18 @@ Source: PLAN_STATUS "architecture hardening tranche 38a" (2026-11-30). `[MEASURE
 
 372. W-372 `eval_track.cmd_report` interpolated `--run` into `RUNS_DIR/{run}.json` unvalidated — `--run ../../x` read arbitrary `.json` files outside the runs directory.
 
+### A40. Venture-id validation inside ops constructors (7)
+
+Source: PLAN_STATUS "architecture hardening tranche 39" (2026-12-01). `[MEASURED]` focused six-suite selection + adjacent consumer selection + four CLI probes.
+
+373. W-373 `ops/learning_readiness.scan` built `{venture}-metrics.json` and `{venture}.jsonl` from an unvalidated id — `--venture ../x` read outside `ventures_dir` (CLI, `founder_tick`, `weekly_report`, `program_status` reachable).
+374. W-374 `ops/venture_viability.evaluate` interpolated `venture` into the ledger path unvalidated — traversal read reachable via `program_status` and any API caller.
+375. W-375 `ops/venture_viability.trend` did the same before stage-history reconstruction.
+376. W-376 `ops/waitlist` `_store`/`_seen`/`_note_seen` interpolated `ctx["venture"]` into private-store paths — a write-capable traversal (`{venture}.jsonl`, `{venture}-seen.json`) at the ops boundary.
+377. W-377 `founder_tick --venture` invalid id died on an unhandled `ValueError` traceback in `load_venture`; the `-metrics.json` path was gated only transitively.
+378. W-378 `weekly_report --venture` same — and the `-weekly-{week}.md` write path was gated only transitively by `build()`'s `load_venture`.
+379. W-379 `program_status --venture` invalid id died on the `ValueError` traceback through `_gate_b`; `_canonical_ownership`'s direct `{venture}.jsonl` build, `{venture}-metrics.json`, `_lr_scan` and `_viability` all sat below it.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -605,7 +617,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (107)
+## C. Improvements shipped — bounded registry (109)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -716,9 +728,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-105 `ledger_read.workspace_for`/`VID_RE` is now the single venture-id→path gate across the operator CLIs; invalid ids produce bounded `invalid venture id` errors under each script's exit convention before any file is opened.
 - I-106 `import_sheet` rejects invalid venture ids at the function boundary, protecting API callers as well as the CLI from path-traversal reads/writes.
 - I-107 `eval_track report` validates `--run` against a name charset before path construction — separators, empty and control inputs exit with a bounded `invalid run id` error.
+- I-108 the VID gate now lives inside ops constructors — `learning_readiness.scan`, `venture_viability.evaluate`/`trend` and `waitlist.ingest` return bounded untrusted docs / typed outcomes on invalid ids, so non-CLI callers are defended in depth, not just argv.
+- I-109 `founder_tick`, `weekly_report` and `program_status` reject invalid `--venture` via argparse `error` (exit 2) instead of unhandled `ValueError` tracebacks.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (372) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (107) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (379) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (109) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

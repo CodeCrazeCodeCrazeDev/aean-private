@@ -236,3 +236,20 @@ def test_untrusted_ledger_cannot_advance_ladder(tmp_path):
     assert history["transitions"] == [
         {"as_of": "now", "stage": "no_evidence",
          "stage_index": 0}]
+
+
+def test_evaluate_and_trend_reject_invalid_venture_id(tmp_path):
+    """evaluate/trend interpolate the id into the ledger path; a
+    traversal id must produce a bounded untrusted doc, not a read."""
+    for bad in ("../escape", "..\\escape", "a/b", "x" * 65):
+        out = evaluate(tmp_path, bad)
+        assert out["trusted"] is False
+        assert out["stage_index"] == 0
+        assert "invalid venture id" in out["blocking_gap"]
+        assert "invalid venture id" in \
+            out["ledger"]["verification_error"]
+        history = trend(tmp_path, bad)
+        assert history["trusted"] is False
+        assert "invalid venture id" in \
+            history["ledger"]["verification_error"]
+        assert history["transitions"][-1]["stage_index"] == 0

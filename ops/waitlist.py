@@ -18,6 +18,8 @@ import json
 import os
 import time
 
+from .ledger_read import VID_RE
+
 TRUTHY = {"yes", "true", "1", "on", "y"}
 
 
@@ -72,6 +74,8 @@ def ingest(sub: dict, ctx: dict) -> dict:
     from .contacts import sha256_email
     book, ws = ctx["contact_book"], ctx.get("ws")
     private_dir, venture = ctx["private_dir"], ctx["venture"]
+    if not VID_RE.match(venture or ""):
+        return {"action": "invalid_venture"}
     fields = sub.get("fields") or {}
     honeypot = fields.get("bot-field") or fields.get("bot_field") \
         or sub.get("bot-field") or sub.get("bot_field")
