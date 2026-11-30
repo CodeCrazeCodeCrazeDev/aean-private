@@ -63,3 +63,20 @@ documented with full provenance:
 6. **Diagnostic scripts**: operator-delegated disposition — `probe_batchint.py`
    and `prof_fb.py` committed (reversible, information-preserving) on
    `devin/megaplan-v2` rather than deleted.
+
+## Session 2 addendum — residual operator items resolved to their independent limit
+
+1. **ECA machinery implemented**: `ops/eca.py` — consent/prediction/outcome
+   validators, execution-binding checks, section-7 qualification measurement.
+   18/18 tests pass. The module has no execution path by construction. When
+   the operator activates ECA, zero further code is required. [MEASURED]
+2. **Nanbeige**: documented skip — cost-benefit and authority analysis in
+   `audit/delegated_decisions_self_audit_v1.json`.
+3. **Gate-A chain**: confirmed non-regenerable — artifacts are authored
+   research content (3-offer economic model with specific evidentiary
+   structure, EB program contract), not generated outputs. Operator must
+   recover originals or re-author through the consent-gated pilot process.
+4. **Self-audit**: `audit/delegated_decisions_self_audit_v1.json` reviews all
+   seven delegated decisions for circularity and divergence risk. The corpus-
+   review attestation is flagged as the weakest (partial circularity) for
+   explicit operator attention. All decisions reversible at low cost.

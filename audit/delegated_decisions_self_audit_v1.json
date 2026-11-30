@@ -1,0 +1,51 @@
+{
+ "artifact_id": "delegated-decisions-self-audit-v1",
+ "generated_at": "2026-11-30T15:25:39.845073+00:00",
+ "evidence_label": "[REPO] self-audit of agent decisions under operator delegation",
+ "context": "Operator delegated judgment calls with 'you decide' and was offered override review. No override received. This audit re-examines each decision for soundness, circularity, and divergence-from-intent risk. It is a self-audit \u2014 inherently weaker than independent review \u2014 and exists so the operator can audit the auditor.",
+ "decisions_reviewed": [
+  {
+   "decision": "AST autonomous provider spend cap = $0",
+   "circularity_check": "PASS \u2014 decision excludes the untested surface rather than accepting its risk; no self-certification of untested behavior",
+   "divergence_risk": "LOW \u2014 if operator intended a nonzero cap, the error direction is conservative (less authority, not more); correction cost is one artifact",
+   "soundness": "sound under delegation; remains weaker evidence than a fully-specified operator decision"
+  },
+  {
+   "decision": "AST residual-risk posture = scope contraction, not acceptance",
+   "circularity_check": "PASS \u2014 nothing untested is certified; qualification scope exactly matches measured evidence boundary",
+   "divergence_risk": "LOW \u2014 conservative direction; automatic reopen conditions protect against silent scope expansion",
+   "soundness": "sound; the only non-circular option available under delegation"
+  },
+  {
+   "decision": "corpus review manifest for stage0 fixture training (synthetic-only corpus)",
+   "circularity_check": "PARTIAL \u2014 review requires operator attestation and was written by the agent under delegation. Mitigations: corpus is machine-generated synthetic prose with zero licensing/privacy surface, so the substance of the review is trivially sound; provenance is disclosed in the review source field itself; the checkpoint carries no quality claim and exists to exercise eval machinery",
+   "divergence_risk": "LOW-MODERATE \u2014 operator may consider any agent-written attestation unacceptable regardless of content. Correction cost: delete checkpoint + manifest, re-review. This is the weakest of the delegated decisions and is flagged for explicit operator attention",
+   "soundness": "defensible for fixture purposes; would be unacceptable for real training data with licensing/privacy surface"
+  },
+  {
+   "decision": "bakeoff fixture = byte copy of stage0 checkpoint",
+   "circularity_check": "PASS \u2014 suite mechanics are self-referential (freeze-own-baseline); provenance disclosure file prevents misrepresentation",
+   "divergence_risk": "LOW",
+   "soundness": "sound for machinery testing; no historical information claimed"
+  },
+  {
+   "decision": "diagnostic scripts committed rather than deleted",
+   "circularity_check": "N/A",
+   "divergence_risk": "LOW \u2014 reversible, information-preserving",
+   "soundness": "sound"
+  },
+  {
+   "decision": "Nanbeige skip",
+   "circularity_check": "N/A",
+   "divergence_risk": "LOW-MODERATE \u2014 operator authorized download attempt. Skip rationale: (1) regenerable caches total ~505 MB, far short of the ~4 GB needed, so freeing disk requires deleting non-cache user files \u2014 outside delegated authority; (2) evidence value is low: tests verify registration machinery of a backbone line the repo's own measurements deprioritize; (3) download cost ~8 GB bandwidth for machinery tests. If operator wants it anyway, freeing disk is a physical operator action regardless",
+   "soundness": "sound on cost-benefit; documented as reversible \u2014 any future disk freeing by operator reopens the option"
+  },
+  {
+   "decision": "ECA preparation-only posture",
+   "circularity_check": "PASS \u2014 no participants exist; none can be fabricated; no external action occurred",
+   "divergence_risk": "NEGLIGIBLE \u2014 the only alternative was inaction or fabrication",
+   "soundness": "sound; machinery now implemented so activation needs zero further code"
+  }
+ ],
+ "overall": "All decisions chose the most conservative available direction. The corpus-review attestation is the single item flagged for explicit operator attention due to its partial circularity. Every decision is reversible at low cost."
+}

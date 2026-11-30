@@ -4,7 +4,7 @@
 |---|---|---|
 | UCR | QUALIFIED — synthetic-local control plane only | `audit/ucr_lifecycle_qualification_results_v1.json` (20/20) |
 | AST | QUALIFIED-SCOPED — synthetic-local, zero live providers, zero autonomous spend; reopens on scope expansion | `docs/development/AST_QUALIFICATION.md`; `audit/ast_failure_injection_results_v1.json` (16/16); `audit/ast_backup_restore_v1.json`; `audit/ast_operator_delegated_decision_v1.json` |
-| ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; execution gates open — operator must supply action class, participants, per-action approvals|
+| ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; evidence machinery implemented+tested in `ops/eca.py` (18/18 tests) — operator activation needs zero further code; execution gates open — operator must supply action class, participants, per-action approvals|
 | NBI | NOT_RUN | not started |
 | WMI | NOT_RUN | not started |
 | CSI | NOT_RUN | not started |
@@ -20,6 +20,6 @@ ECA preparation complete: docs/development/ECA_PROTOCOL.md — prerequisite gate
 
 Regression classification: COMPLETE [MEASURED] — first full baseline (2634 passed / 40 failed / 4 errors) classified by root cause; zero implementation defects found; mandatory baseline verified green (2590 passed / 0 failed / 0 errors / 88 documented unavailable-optional deselections) after deterministic typed-S1 fixture regeneration. See REGRESSION_CLASSIFICATION.md.
 
-Fixture regeneration: COMPLETE where possible [MEASURED] — stage0 trained (batched-SFT parity VERIFIED 2/2), EDGAR fetched (validation PASS), bakeoff fixture placed with disclosure (forgetting suite 5/5). Nanbeige hardware-blocked (6.8 GB free < 10 GB required); research dossiers non-deterministic (1 test). See REGRESSION_CLASSIFICATION.md.
+Fixture regeneration: COMPLETE where possible [MEASURED] — stage0 trained (batched-SFT parity VERIFIED 2/2), EDGAR fetched (validation PASS), bakeoff fixture placed with disclosure (forgetting suite 5/5). Nanbeige: documented SKIP decision (regenerable caches ~505 MB << 4 GB needed; freeing disk would require destructive deletion outside delegated authority; low evidence value for a measured-deprioritized backbone line). Research dossiers non-deterministic (1 test). Gate-A chain: confirmed authored research content, not generatable — operator must recover or re-author through the consent-gated pilot process. See REGRESSION_CLASSIFICATION.md and audit/delegated_decisions_self_audit_v1.json.
 
 Next authorized independent work: none remaining. Operator-dependent: ECA execution inputs (action class selection, consenting participants, per-action approvals, legal/privacy review), Gate-A generation pipeline, Nanbeige disk space decision.

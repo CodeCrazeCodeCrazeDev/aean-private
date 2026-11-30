@@ -118,9 +118,13 @@ The operator authorized regeneration of three fixture classes. Results:
 
 ### Not regenerable — remains OPTIONAL-UNAVAILABLE
 
-4. **Nanbeige snapshot** — hardware-blocked: fetch requires 10 GB free
-   disk; 6.8 GB available. The fetch script itself refuses below the
-   headroom threshold. Not attempted. [MEASURED disk probe]
+4. **Nanbeige snapshot** — documented SKIP decision (2026-11-30): fetch
+   requires 10 GB free disk; 6.8 GB available; regenerable caches total
+   only ~505 MB, so freeing space would require destructive deletion of
+   non-cache user files — outside delegated authority. Evidence value is
+   low: the tests verify registration machinery of a backbone line the
+   repository's own measurements deprioritize. Reversible: operator disk
+   freeing reopens the option. [MEASURED disk probe]
 5. **`data/research-output/research-1.md`/`research-2.md`** — historical
    web-research dossier artifacts; regeneration would require non-
    deterministic web research runs and fabricating them would corrupt the
