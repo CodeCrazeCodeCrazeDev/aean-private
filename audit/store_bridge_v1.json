@@ -1,0 +1,112 @@
+{
+  "protocol_id": "store-bridge-v1",
+  "date": "2026-11-25",
+  "doc": "docs/85_STORE_BRIDGE_V1.md",
+  "name": "AEAN Store Bridge v1",
+  "purpose": "Read-only cross-store dependency boundary over AEAN's three authoritative business-state backends (SQLite kernel, venture JSONL ledgers, JSON registry catalogs). Closes the dependency half of constitution gap G07 without merging stores, routing writes, or authorizing migration.",
+  "claim_boundary": {
+    "is": "A scoped, read-only audit that declares and verifies the cross-store references that already exist (venture identity, kernel-internal foreign keys, ledger-internal proposal/evidence/result references, catalog venture bindings) and reports dangling references fail-closed.",
+    "is_not": "A canonical store, a write router, a migration, a semantic reconciler, or a crash-recovery qualification. It does not make the three backends atomic and does not close adversarial finding AR-005.",
+    "real_world_evidence": "none"
+  },
+  "scope": {
+    "gap": "G07",
+    "gap_register": "docs/AEAN_ALIGNMENT_AUDIT_V1.md",
+    "partial_mitigation_of": ["G07", "AR-005"],
+    "explicitly_not_closed": ["G07 atomic ownership boundary", "AR-005"],
+    "migration_authorized": false,
+    "next_step_after_this": "Operator decision on canonical-store migration and rollback testing (docs/38 open gap 1); until then stores stay split with declared systems of record."
+  },
+  "systems_of_record_binding": {
+    "contract": "store-consistency-v1",
+    "module": "ops/store_consistency.py",
+    "doc": "docs/68_STORE_CONSISTENCY_V1.md",
+    "note": "Systems-of-record declaration is owned by store-consistency-v1; this contract references it and never redefines it."
+  },
+  "read_contract_binding": {
+    "contract": "store-adapters-v1",
+    "module": "ops/store_adapters.py",
+    "doc": "docs/51_STORE_ADAPTERS_V1.md",
+    "note": "Record-shape adaptation stays with store-adapters-v1; the bridge checks references on raw stores and does not duplicate adaptation."
+  },
+  "edge_types": [
+    {
+      "id": "venture_identity",
+      "kind": "cross_store",
+      "declared_fields": {
+        "kernel": "ventures.name",
+        "jsonl": "ledger file stem (venture slug) + genesis event venture_id",
+        "json_catalog": "entity field venture_id (string or integer, matched as text)"
+      },
+      "semantics": "kernel ventures.name is the venture slug (ops/venture_lifecycle.py kernel_operate_counts resolves slug -> ventures.id by name); venture JSONL file stems are slugs; catalog venture_id values bind against the supplied identity universe as text.",
+      "source_contracts": ["ops/venture_lifecycle.py", "ops/work_orders.py", "ops/quotes.py", "ops/outcome_orders.py"]
+    },
+    {
+      "id": "kernel_internal_fk",
+      "kind": "within_store",
+      "declared_fields": {
+        "venture_fk": "any kernel table with a venture_id column references ventures.id",
+        "verification_fk": "verifications.report_id references reports.id",
+        "receipt_task_fk": "tool_receipts.task_id references tasks.id",
+        "report_task_fk": "reports.task_id references tasks.id (nullable)"
+      },
+      "semantics": "Schema-driven referential integrity inside the kernel SQLite store, checked read-only (mode=ro). Tables without the referenced column are skipped with a note, never assumed.",
+      "source_contracts": ["ops/kernel.py SCHEMA", "ops/outcome_orders.py SCHEMA"]
+    },
+    {
+      "id": "jsonl_internal_reference",
+      "kind": "within_store",
+      "declared_fields": {
+        "proposal_evidence": "proposal.evidence_ids[] references evidence event ids in the same ledger",
+        "result_proposal": "result.proposal_id references a proposal event id in the same ledger",
+        "genesis_identity": "genesis venture event venture_id equals the ledger slug"
+      },
+      "semantics": "Reference integrity inside one venture ledger after the hash chain verifies. A broken chain fails closed and reference checks are skipped (references in a tampered ledger are untrustworthy).",
+      "source_contracts": ["ops/ledger_read.py", "ops/workspace.py"]
+    },
+    {
+      "id": "catalog_venture_binding",
+      "kind": "cross_store",
+      "declared_fields": {
+        "catalog": "entity dicts carrying a venture_id key"
+      },
+      "semantics": "Each catalog entity venture_id is matched as text against the supplied identity universe (kernel venture names + kernel venture ids as text + supplied ledger slugs). With no identity store supplied, bindings are reported external_unchecked, never guessed. Catalog-internal relations (quote/dispute/settlement chains) are not declared here and stay not_checked.",
+      "source_contracts": ["ops/venture_lifecycle.py marketplace_counts", "audit/marketplace_architecture_v1.json"]
+    }
+  ],
+  "not_checked": [
+    "polymorphic kernel events.entity/entity_id references (per-kind semantics not contract-declared here)",
+    "JSONL reopen/correction/outcomes event references",
+    "catalog-internal entity relations beyond the venture binding",
+    "semantic cross-store reconciliation",
+    "cross-store atomic commits",
+    "crash recovery and migration/rollback"
+  ],
+  "structural_flags": {
+    "mutates": false,
+    "merges_stores": false,
+    "write_routing": false,
+    "atomic_cross_store_commits": false,
+    "migration_authorized": false,
+    "semantic_cross_store_reconciliation": false,
+    "crash_recovery_qualified": false,
+    "production_authority": false
+  },
+  "honesty_flags": {
+    "canonical_store_established": false,
+    "ar_005_closed": false,
+    "g07_closed": false,
+    "real_world_evidence": false,
+    "capability_promoted": false,
+    "external_action_authorized": false
+  },
+  "verification": {
+    "contract": "PYTHONPATH=. python scripts/store_bridge.py verify",
+    "tests": "python -m pytest tests/test_store_bridge.py -q",
+    "module_protocol": "ops/store_bridge.py PROTOCOL must equal store-bridge-v1",
+    "bindings": [
+      "ops/store_consistency.py PROTOCOL must equal store-consistency-v1",
+      "ops/store_adapters.py PROTOCOL must equal store-adapters-v1"
+    ]
+  }
+}
