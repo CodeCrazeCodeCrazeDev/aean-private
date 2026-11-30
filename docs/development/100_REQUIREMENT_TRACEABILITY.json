@@ -339,13 +339,14 @@
         "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result",
         "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens",
         "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context",
-        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice"
+        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "One operator-composed synthetic path verified. Autonomous handoffs and requirement confirmation remain open.",
+      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1351,13 +1352,14 @@
       "existing_component_test": [
         "tests/test_executive_decision_envelope.py",
         "tests/test_agent_loop_remediation.py",
-        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice"
+        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "One operator-composed synthetic path verified. Autonomous handoffs and requirement confirmation remain open.",
+      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1825,13 +1827,14 @@
       "existing_component_test": [
         "tests/test_approvals.py",
         "tests/test_decision_trace.py",
-        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice"
+        "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "AST_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "UCR qualification or immediate authorized critical repairs",
-      "failure_remediation": "One operator-composed synthetic path verified. Autonomous handoffs and requirement confirmation remain open.",
+      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1850,13 +1853,14 @@
       "acceptance_criteria": "Verify protected tool classes and exact payload/receipt binding. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_approvals.py",
-        "tests/test_decision_trace.py"
+        "tests/test_decision_trace.py",
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "AST_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "UCR qualification or immediate authorized critical repairs",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
       "qualification_verdict": "unqualified"
     },
     {

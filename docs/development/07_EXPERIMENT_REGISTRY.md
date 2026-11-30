@@ -91,3 +91,5 @@ The dated outcome-recommendation repair at `bfe33e5` passed 72 focused tests. Th
 The historical live-arm abstention at `7e3c02c` passed 78 focused tests. The full offline run recorded 2,340 passed, 43 failed, 8 skipped and 4 setup errors in 89.82 seconds. The new case passed and the failure and setup-error IDs match the preceding run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The operator-composed success probe at `eee198f` passed with 72 focused tests. The full offline run recorded 2,341 passed, 43 failed, 8 skipped and 4 setup errors in 89.99 seconds. The failure and setup-error IDs match the prior run. The probe is synthetic and does not count toward frozen lifecycle qualification. [Probe receipt](UCR_COMPOSED_SUCCESS_PROBE.json)
+
+The challenged-payload reconciliation at `f0b9e4e` passed 63 focused tests. The full offline run recorded 2,342 passed, 43 failed, 8 skipped and 4 setup errors in 101.68 seconds. The new case passed and the failure and setup-error IDs match the prior run. [Probe results](UCR_CHALLENGE_BINDING_PROBE.json)
