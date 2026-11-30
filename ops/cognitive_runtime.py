@@ -20,6 +20,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import time
 from datetime import date
 
@@ -104,6 +105,11 @@ def validate_cycle_spec(spec: dict) -> dict:
         raise ValueError("cycle spec missing: " + ",".join(missing))
     if spec["mode"] not in ("synthetic_local", "advisory_only"):
         raise ValueError("mode must be synthetic_local or advisory_only")
+    if "run_id" in spec and (
+            not isinstance(spec["run_id"], str)
+            or len(spec["run_id"]) > 128
+            or not re.fullmatch(r"[A-Za-z0-9_.:-]+", spec["run_id"])):
+        raise ValueError("run_id must be a bounded identifier")
     for key in ("venture_id", "business_type", "objective", "hypothesis",
                 "metric", "stop_rule", "what_would_change"):
         if not isinstance(spec[key], str) or not spec[key].strip():
@@ -257,11 +263,40 @@ class UnifiedCognitiveRuntime:
         return self.op.db.execute(
             "SELECT * FROM ucr_runs WHERE run_id=?", (run_id,)).fetchone()
 
-    def _receipt(self, run_id: str, stage: str) -> dict | None:
-        row = self.op.db.execute(
-            "SELECT * FROM ucr_receipts WHERE run_id=? AND stage=?",
-            (run_id, stage)).fetchone()
-        return dict(row) if row else None
+    def _validated_receipts(self, run_id: str) -> dict:
+        """Return a verified receipt prefix; replay never trusts unverified rows."""
+        rows = [dict(r) for r in self.op.db.execute(
+            "SELECT * FROM ucr_receipts WHERE run_id=? ORDER BY step,id",
+            (run_id,))]
+        prev, out = None, {}
+        for expected_step, row in enumerate(rows):
+            stage = STAGES[expected_step] if expected_step < len(STAGES) else None
+            output = None
+            try:
+                output = json.loads(row["output_json"])
+            except Exception:
+                output = None
+            body = {"run_id": row["run_id"], "step": row["step"],
+                    "stage": row["stage"], "owner": row["owner"],
+                    "input_hash": row["input_hash"],
+                    "output_json": row["output_json"],
+                    "status": row["status"],
+                    "external_actions": row["external_actions"],
+                    "created_at": row["created_at"],
+                    "prev_hash": row["prev_hash"]}
+            if (row["run_id"] != run_id or row["step"] != expected_step
+                    or row["stage"] != stage
+                    or row["owner"] != STATE_OWNERS[self._owner_key(stage)]
+                    or row["status"] != "completed"
+                    or row["external_actions"] != 0
+                    or row["prev_hash"] != prev
+                    or _sha(body) != row["receipt_hash"]
+                    or not isinstance(output, dict)):
+                raise ValueError("ucr receipt prefix failed verification")
+            row["output"] = output
+            out[stage] = row
+            prev = row["receipt_hash"]
+        return out
 
     def _write_receipt(self, run_id: str, step: int, stage: str,
                        owner: str, input_obj: dict, output: dict,
@@ -301,7 +336,7 @@ class UnifiedCognitiveRuntime:
         self._workspace_identity = (spec["venture_id"], spec["business_type"])
         if spec["venture_id"] != self._ws().venture_id:
             raise ValueError("cycle spec venture_id does not match workspace")
-        run_id = input_spec.get("run_id") or self.run_id_for(spec)
+        run_id = spec.get("run_id") or self.run_id_for(spec)
         spec_hash = _sha(spec)
         row = self._run_row(run_id)
         if row is None:
@@ -312,15 +347,18 @@ class UnifiedCognitiveRuntime:
                 (run_id, self.vid, self.workspace_path, "running", None,
                  spec_hash, canonical_json(spec), time.time(), time.time()))
             self.op.db.commit()
+            existing_receipts = {}
         elif row["spec_hash"] != spec_hash:
             raise ValueError("run_id already belongs to a different spec")
+        else:
+            existing_receipts = self._validated_receipts(run_id)
 
         outputs = {}
         receipts = []
         for step, stage in enumerate(STAGES):
-            existing = self._receipt(run_id, stage)
+            existing = existing_receipts.get(stage)
             if existing:
-                outputs[stage] = json.loads(existing["output_json"])
+                outputs[stage] = existing["output"]
                 receipts.append({"stage": stage,
                                  "receipt_hash": existing["receipt_hash"],
                                  "replayed": True})
@@ -368,7 +406,12 @@ class UnifiedCognitiveRuntime:
             (run_id,))]
         prev, valid, bad = None, True, None
         outputs = {}
-        for r in rows:
+        for expected_step, r in enumerate(rows):
+            stage = STAGES[expected_step] if expected_step < len(STAGES) else None
+            try:
+                output = json.loads(r["output_json"])
+            except Exception:
+                output = None
             body = {"run_id": r["run_id"], "step": r["step"],
                     "stage": r["stage"], "owner": r["owner"],
                     "input_hash": r["input_hash"],
@@ -377,16 +420,64 @@ class UnifiedCognitiveRuntime:
                     "external_actions": r["external_actions"],
                     "created_at": r["created_at"],
                     "prev_hash": r["prev_hash"]}
-            if r["prev_hash"] != prev or _sha(body) != r["receipt_hash"]:
+            if (r["run_id"] != run_id or r["step"] != expected_step
+                    or r["stage"] != stage
+                    or (stage is not None and
+                        r["owner"] != STATE_OWNERS[self._owner_key(stage)])
+                    or r["status"] != "completed"
+                    or r["external_actions"] != 0
+                    or r["prev_hash"] != prev
+                    or _sha(body) != r["receipt_hash"]
+                    or not isinstance(output, dict)):
                 valid, bad = False, r["id"]
                 break
             prev = r["receipt_hash"]
-            outputs[r["stage"]] = json.loads(r["output_json"])
+            outputs[r["stage"]] = output
         return {"protocol": PROTOCOL, "run_id": run_id, "valid": valid,
                 "bad_receipt": bad, "checked": len(rows),
                 "stages": outputs}
 
     # ---------- stage implementations ----------
+
+    def _ucr_evidence(self, spec: dict) -> dict | None:
+        ev = spec["evidence"]
+        return next(
+            (e for e in self._ws().events
+             if e.get("kind") == "evidence"
+             and e.get("claim") == ev["claim"]
+             and e.get("source_id") == ev["source_id"]
+             and e.get("observed_at") == ev["observed_at"]
+             and e.get("known_at") == ev["known_at"]
+             and e.get("basis") == ev["basis"]
+             and e.get("fields") == (ev.get("fields") or {})), None)
+
+    def _ucr_proposal(self, spec: dict, run_id: str,
+                      evidence_id: str) -> dict | None:
+        expected = {"hypothesis": spec["hypothesis"],
+                    "metric": spec["metric"],
+                    "predicted_value": spec["predicted_value"],
+                    "cost_cap": spec["cost_cap"],
+                    "stop_rule": spec["stop_rule"],
+                    "alternatives": spec["alternatives"],
+                    "evidence_ids": [evidence_id],
+                    "what_would_change": spec["what_would_change"],
+                    "failure_modes": spec["failure_modes"],
+                    "permissions_needed": spec["permissions_needed"],
+                    "basis": "draft"}
+        for event in self._ws().events:
+            provenance = event.get("provenance") or {}
+            if (event.get("kind") != "proposal"
+                    or provenance.get("run_id") != run_id):
+                continue
+            if (provenance.get("sources") != ["ucr-1"]
+                    or provenance.get("synthetic_fixture")
+                    != ev_basis_is_simulated(spec)
+                    or any(event.get(key) != value
+                           for key, value in expected.items())):
+                raise ValueError(
+                    "ucr proposal provenance does not match cycle spec")
+            return event
+        return None
 
     def _stage_observe(self, spec, run_id, outputs):
         ws = self._ws()
@@ -396,7 +487,8 @@ class UnifiedCognitiveRuntime:
                       and e.get("source_id") == ev["source_id"]
                       and e.get("observed_at") == ev["observed_at"]
                       and e.get("known_at") == ev["known_at"]
-                      and e.get("basis") == ev["basis"]), None)
+                      and e.get("basis") == ev["basis"]
+                      and e.get("fields") == (ev.get("fields") or {})), None)
         if found is None:
             found = ws.add_evidence(
                 ev["claim"], ev["source_id"], ev["observed_at"],
@@ -419,7 +511,7 @@ class UnifiedCognitiveRuntime:
                 observed_at=time.time(), agent_id="ucr-runtime")
         else:
             artifact_id = artifact["id"]
-        claim = f"[ucr-grounding] {ev['claim']}"
+        claim = f"[ucr-grounding:{run_id}] {ev['claim']}"
         report = self.op.db.execute(
             "SELECT id,status FROM reports WHERE venture_id=? AND claim=?",
             (self.vid, claim)).fetchone()
@@ -481,8 +573,9 @@ class UnifiedCognitiveRuntime:
             measured=spec["predicted_value"], baseline=0.0,
             context="ucr synthetic integration fixture")
         row = self.op.db.execute(
-            "SELECT id FROM hypotheses2 WHERE phenomenon_id=? AND claim=?",
-            (phenomenon_id, spec["hypothesis"])).fetchone()
+            "SELECT id FROM hypotheses2 WHERE phenomenon_id=? AND claim=? "
+            "AND contract_id=?",
+            (phenomenon_id, spec["hypothesis"], contract_id)).fetchone()
         hypothesis_id = row["id"] if row else he.propose(
             phenomenon_id, spec["hypothesis"],
             mechanism="operator-supplied entrepreneurial mechanism",
@@ -502,10 +595,7 @@ class UnifiedCognitiveRuntime:
     def _stage_predict(self, spec, run_id, outputs):
         ws = self._ws()
         ev_id = outputs["observe"]["evidence_id"]
-        proposal = next((e for e in ws.events if e.get("kind") == "proposal"
-                         and e.get("hypothesis") == spec["hypothesis"]
-                         and e.get("metric") == spec["metric"]
-                         and e.get("evidence_ids") == [ev_id]), None)
+        proposal = self._ucr_proposal(spec, run_id, ev_id)
         if proposal is None:
             proposal = ws.draft_experiment(
                 spec["hypothesis"], spec["metric"], spec["predicted_value"],
@@ -604,7 +694,8 @@ class UnifiedCognitiveRuntime:
             existing = ws.review_experiment(
                 pid, review_spec["reviewer"], review_spec["approve"],
                 review_spec.get("approved_budget", 0.0))
-        approved = bool(existing and existing.get("approved"))
+        approved = bool(outputs["challenge"]["proceed"]
+                        and existing and existing.get("approved"))
         task_id = None
         if approved and spec["mode"] == "synthetic_local":
             for row in self.op.db.execute(
@@ -636,10 +727,40 @@ class UnifiedCognitiveRuntime:
         if spec["mode"] != "synthetic_local" or not auth.get("operator_approved"):
             return {"skipped": True, "reason": "not approved for synthetic execution",
                     "external_actions": 0}
+        evidence = self._ucr_evidence(spec)
+        proposal = (self._ucr_proposal(spec, run_id, evidence["id"])
+                    if evidence else None)
+        if proposal is None or \
+                outputs["predict"].get("proposal_id") != proposal["id"]:
+            raise PermissionError("ucr proposal does not match durable workspace")
+        review_spec = spec["operator_review"]
+        review = next((e for e in self._ws().events
+                       if e.get("kind") == "review"
+                       and e.get("proposal_id") == proposal["id"]), None)
+        if (review is None or not review.get("approved")
+                or review.get("id") != auth.get("review_id")
+                or review.get("reviewer") != review_spec["reviewer"]
+                or review.get("approved_budget")
+                != review_spec.get("approved_budget", 0.0)):
+            raise PermissionError("durable operator approval is missing")
+        task_id = auth.get("task_id")
+        if isinstance(task_id, bool) or not isinstance(task_id, int) or task_id <= 0:
+            raise PermissionError("ucr measurement task is missing")
+        task = self.op.db.execute(
+            "SELECT payload FROM tasks WHERE id=? AND venture_id=?",
+            (task_id, self.vid)).fetchone()
+        try:
+            payload = json.loads(task["payload"] or "{}") if task else {}
+        except Exception:
+            payload = {}
+        if (task is None or payload.get("ucr_run_id") != run_id
+                or payload.get("proposal_id") != proposal["id"]
+                or payload.get("metric") != spec["metric"]):
+            raise PermissionError("ucr measurement task does not match run")
         tool = spec["measurement"].get("tool", "synthetic_measure")
         key = f"ucr-{run_id}-measure"
         result = self.registry.execute(
-            auth["task_id"], self.vid, "ucr-runtime", tool,
+            task_id, self.vid, "ucr-runtime", tool,
             {"value": spec["measurement"]["value"],
              "metric": spec["metric"], "run_id": run_id},
             est_cost=0.0, idempotency_key=key)

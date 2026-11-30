@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 110 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 119 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 41 | Section C |
+| Improvements shipped (bounded registry) | 43 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -174,6 +174,20 @@ Source: PLAN_STATUS "architecture hardening tranche 5" (2026-11-30), current pla
 109. W-109 `advisor_report` defaulted to `basis="realized-env"` even though planner scores always came from counterfactual environment or learned world-model rollouts.
 110. W-110 `advisor_report` rendered a non-escalated planner result as `DECISION` despite the result carrying no execution authority.
 
+### A9. UCR integration boundary — replay and approval provenance (9)
+
+Source: PLAN_STATUS "architecture hardening tranche 6" (2026-11-30), current UCR-boundary work package. `[MEASURED]` `tests/test_cognitive_runtime.py` + `tests/test_ucr_audit_findings.py`.
+
+111. W-111 `_stage_predict` reused a proposal by only hypothesis/metric/evidence, so a changed prediction, budget, stop rule, falsifier or permission set could inherit the old proposal and its review.
+112. W-112 `_stage_ground` reused kernel reports by claim text across UCR runs, letting a prior synthetic fixture's committed status carry into a different cycle.
+113. W-113 `_stage_understand` reused `hypotheses2` rows by phenomenon/claim while ignoring `contract_id`, so stale predictions/falsifiers could serve a new contract.
+114. W-114 `_stage_observe` ignored evidence `fields` during idempotent lookup, so two payloads with the same claim/source/date/basis could share one premise id.
+115. W-115 resume replay trusted each stored receipt output before validating the receipt chain; a corrupted earlier output could steer later stage mutations before `replay_valid:false` was returned.
+116. W-116 replay accepted non-prefix/nonsequential stages, unexpected owners/statuses/external-action counts and malformed output JSON rather than failing closed.
+117. W-117 `_stage_authorize` treated any existing review on the proposal as approval even when the current challenge stage did not proceed.
+118. W-118 `_stage_execute` trusted replayed authorize/predict outputs and `task_id` without re-validating the durable proposal, operator review, venture task and run/proposal payload binding.
+119. W-119 caller-supplied `run_id` was unvalidated even though it becomes the durable identity joining kernel and workspace records.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -238,9 +252,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-39 economy snapshots now isolate trace history for counterfactual replay, preserving the realized branch across restore.
 - I-40 `PlanResult` provenance envelope: basis, rollout substrate, `ground_truth:false` and `authorizes_execution:false` travel with the selected action.
 - I-41 provenance-bound advisor reports derive their basis from the result, reject mismatched/authoritative labels and render recommendations rather than implied decisions.
+- I-42 verified UCR receipt prefixes make crash-resume replay fail closed before any later stage can mutate workspace or kernel records.
+- I-43 run-scoped UCR decision objects bind proposals, reviews, tasks, grounding reports and hypotheses to the exact cycle spec and durable workspace/kernel records.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (110) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (41) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (119) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (43) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

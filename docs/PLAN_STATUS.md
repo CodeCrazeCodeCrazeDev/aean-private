@@ -1389,3 +1389,17 @@ Fifth scoped hardening tranche. It prevents planner estimates from being rendere
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **110 verified fixed weaknesses** and **41 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_planner_boundaries.py` **36 passed in 17.55s**; planner provenance + existing planner regression selection **43 passed in 72.76s**; `full_system_architecture verify` returned `valid:true`, external actions unauthorized and production qualification false; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves simulated/counterfactual separation; it does not establish neural learning, real-world commercial competence or execution authority.
+
+## architecture hardening tranche 6: UCR replay and approval provenance (2026-11-30, branch `devin/megaplan-v2`)
+
+Sixth scoped hardening tranche. It closes integration-boundary holes where a UCR run could inherit durable evidence, review or task authority from another cycle, or trust a stored receipt before proving the receipt prefix.
+
+1. UCR proposals are now located by `provenance.run_id` plus the exact hypothesis, metric, prediction, cost cap, stop rule, alternatives, evidence ids, falsifier, failure modes, permissions and draft basis; a changed spec creates a new proposal and cannot inherit a prior review.
+2. Grounding reports are run-scoped (`ucr-grounding:<run_id>`), `hypotheses2` lookup is contract-scoped, and evidence idempotency compares field provenance as well as claim/source/date/basis.
+3. Resume now verifies the full existing receipt prefix — step/stage order, owner, completed status, zero external actions, hash chain and decodable object output — before trusting any replayed output; malformed prefixes raise before later stages mutate state.
+4. `authorize` cannot report approval unless the current challenge stage proceeded, and `execute` re-validates the durable proposal, review, reviewer/budget, kernel task, venture and run/proposal/metric payload before invoking the trusted synthetic tool.
+5. Optional caller `run_id` values are bounded identifiers instead of arbitrary values.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **119 verified fixed weaknesses** and **43 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_cognitive_runtime.py` **13 passed in 33.68s**; UCR + audit-finding suite **25 passed in 37.52s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this tightens synthetic-local UCR provenance only; it does not provide atomic cross-store recovery, neural learning, real-world commercial competence or external-action authority.
