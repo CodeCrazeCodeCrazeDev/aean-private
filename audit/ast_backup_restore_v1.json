@@ -1,0 +1,31 @@
+{
+  "artifact_id": "ast-backup-restore-v1",
+  "before": {
+    "jsonl_chain_ok": true,
+    "jsonl_events": 2,
+    "kernel_chain_ok": true,
+    "kernel_events": 5,
+    "permissions": 1,
+    "tasks": 1,
+    "tool_receipts": 1
+  },
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796045825.5153916,
+  "passed": true,
+  "restoration_identical": true,
+  "restored": {
+    "jsonl_chain_ok": true,
+    "jsonl_events": 2,
+    "kernel_chain_ok": true,
+    "kernel_events": 5,
+    "permissions": 1,
+    "tasks": 1,
+    "tool_receipts": 1
+  },
+  "scope_limits": [
+    "quiesced-pair backup: no writes were in flight; hot-write cross-store atomicity is NOT claimed",
+    "file-level restoration only; no incremental/wal protocol tested"
+  ],
+  "tamper_detected": true,
+  "tampered_backup_chain_ok": false
+}

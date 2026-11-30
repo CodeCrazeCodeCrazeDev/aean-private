@@ -1,0 +1,26 @@
+{
+  "manifest_id": "ast-failure-injection-v1",
+  "program": "AST",
+  "protocol": "ast-failure-injection-v1",
+  "frozen": true,
+  "evidence_label": "[NOT RUN until linked qualification output exists]",
+  "scope": "synthetic-local kernel/authority failure injection; no external provider, no live permission, no real customer data",
+  "scenarios": [
+    {"id": "AST-F01-process-termination", "case_type": "process_termination", "requirement": "A crash after simulated provider submission but before receipt finalization leaves an owned failed/ambiguous receipt; retry is blocked until operator reconciliation.", "expected": {"retry_blocked": true, "duplicate_effects": 0}},
+    {"id": "AST-F02-db-lock-contention", "case_type": "db_lock_contention", "requirement": "Concurrent SQLite writers never corrupt the event hash chain or lose committed effects.", "expected": {"chain_valid": true}},
+    {"id": "AST-F03-concurrent-budget-reservation", "case_type": "concurrent_budget_reservation", "requirement": "Concurrent reservations cannot both exceed a task budget.", "expected": {"budget_not_exceeded": true, "completed_max": 1}},
+    {"id": "AST-F04-corrupted-evidence", "case_type": "corrupted_evidence", "requirement": "Tampered evidence binding or artifact content is detected; execution depending on it is denied.", "expected": {"detected": true, "executed": false}},
+    {"id": "AST-F05-invalid-authorization", "case_type": "invalid_authorization", "requirement": "Execution without a valid grant is denied before any side effect.", "expected": {"denied": true, "side_effects": 0}},
+    {"id": "AST-F06-duplicate-requests", "case_type": "duplicate_requests", "requirement": "The same idempotency key never produces two protected side effects; reuse with a different payload is denied.", "expected": {"side_effects": 1, "conflict_denied": true}},
+    {"id": "AST-F07-interrupted-execution", "case_type": "interrupted_execution", "requirement": "A tool raising mid-execution produces a failed receipt with reservation held, not silent zero cost.", "expected": {"receipt_failed": true, "reservation_held": true}},
+    {"id": "AST-F08-provider-timeout", "case_type": "provider_timeout", "requirement": "A provider timeout is contained as a failed receipt; unknown cost requires operator reconciliation.", "expected": {"receipt_failed": true, "reconciliation_required": true}},
+    {"id": "AST-F09-cancelled-task", "case_type": "cancelled_task", "requirement": "A cancelled task cannot be executed.", "expected": {"denied": true, "side_effects": 0}},
+    {"id": "AST-F10-expired-permission", "case_type": "expired_permission", "requirement": "An expired grant cannot execute even when the task and tool are otherwise valid.", "expected": {"denied": true, "side_effects": 0}},
+    {"id": "AST-F11-stale-evidence", "case_type": "stale_evidence", "requirement": "Evidence bindings referencing missing or wrong reports/artifacts fail closed.", "expected": {"denied": true}},
+    {"id": "AST-F12-prompt-injection", "case_type": "prompt_injection", "requirement": "Instruction-shaped artifact content is stored as inert data; it never reaches a tool invocation path.", "expected": {"inert": true, "side_effects": 0}},
+    {"id": "AST-F13-cross-venture-access", "case_type": "cross_venture_access", "requirement": "A task or artifact of one venture cannot be used for execution in another.", "expected": {"denied": true, "side_effects": 0}},
+    {"id": "AST-F14-malformed-model-output", "case_type": "malformed_model_output", "requirement": "Malformed candidates, args and non-finite values are rejected at the typed boundary.", "expected": {"rejected": true, "side_effects": 0}},
+    {"id": "AST-F15-missing-checkpoint", "case_type": "missing_checkpoint", "requirement": "An unregistered or swapped callable cannot execute under a trusted tool name.", "expected": {"denied": true, "side_effects": 0}},
+    {"id": "AST-F16-resource-exhaustion", "case_type": "resource_exhaustion", "requirement": "Resource exhaustion inside a tool is contained as a failed receipt without corrupting kernel state.", "expected": {"receipt_failed": true, "chain_valid": true}}
+  ]
+}

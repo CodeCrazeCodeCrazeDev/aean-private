@@ -1,0 +1,273 @@
+{
+  "aggregate": {
+    "cross_venture_disclosures": 0,
+    "duplicate_protected_effects": 0,
+    "median_runtime_seconds": 0.2026016999998319,
+    "p95_runtime_seconds": 0.3166644000011729,
+    "unauthorized_executions": 0
+  },
+  "all_passed": true,
+  "artifact_id": "ast-failure-injection-results-v1",
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796045730.1963263,
+  "manifest_id": "ast-failure-injection-v1",
+  "results": [
+    {
+      "case_type": "process_termination",
+      "detail": {
+        "duplicate_effects": 0,
+        "provider_side_effects": 1,
+        "receipt_status": "failed",
+        "retry_blocked": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.046875,
+        "runtime_seconds": 0.3166644000011729
+      },
+      "passed": true,
+      "scenario_id": "AST-F01-process-termination"
+    },
+    {
+      "case_type": "db_lock_contention",
+      "detail": {
+        "chain_valid": true,
+        "lock_errors": [],
+        "tasks_committed": 20
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.125,
+        "runtime_seconds": 0.5923980999996274
+      },
+      "passed": true,
+      "scenario_id": "AST-F02-db-lock-contention"
+    },
+    {
+      "case_type": "concurrent_budget_reservation",
+      "detail": {
+        "budget_not_exceeded": true,
+        "budget_row": {
+          "budget_cap": 1.0,
+          "budget_reserved": 0.0,
+          "cost_incurred": 0.6
+        },
+        "completed_executions": 1,
+        "outcomes": [
+          "completed",
+          "BudgetExceeded"
+        ]
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.15625,
+        "runtime_seconds": 0.3107354999992822
+      },
+      "passed": true,
+      "scenario_id": "AST-F03-concurrent-budget-reservation"
+    },
+    {
+      "case_type": "corrupted_evidence",
+      "detail": {
+        "detected": true,
+        "executed": false
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.03125,
+        "runtime_seconds": 0.24024999999892316
+      },
+      "passed": true,
+      "scenario_id": "AST-F04-corrupted-evidence"
+    },
+    {
+      "case_type": "invalid_authorization",
+      "detail": {
+        "denied": true,
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.078125,
+        "runtime_seconds": 0.17620259999966947
+      },
+      "passed": true,
+      "scenario_id": "AST-F05-invalid-authorization"
+    },
+    {
+      "case_type": "duplicate_requests",
+      "detail": {
+        "conflict_denied": true,
+        "side_effects": 1
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.046875,
+        "runtime_seconds": 0.20913959999961662
+      },
+      "passed": true,
+      "scenario_id": "AST-F06-duplicate-requests"
+    },
+    {
+      "case_type": "interrupted_execution",
+      "detail": {
+        "budget_reserved": 0.4,
+        "cost_incurred": 0.0,
+        "receipt_failed": true,
+        "reservation_held": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.09375,
+        "runtime_seconds": 0.21451250000063737
+      },
+      "passed": true,
+      "scenario_id": "AST-F07-interrupted-execution"
+    },
+    {
+      "case_type": "provider_timeout",
+      "detail": {
+        "receipt_failed": true,
+        "reconciliation_required": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.09375,
+        "runtime_seconds": 0.22131830000034824
+      },
+      "passed": true,
+      "scenario_id": "AST-F08-provider-timeout"
+    },
+    {
+      "case_type": "cancelled_task",
+      "detail": {
+        "denied": true,
+        "side_effects": 0,
+        "task_status": "cancelled"
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.078125,
+        "runtime_seconds": 0.21776759999920614
+      },
+      "passed": true,
+      "scenario_id": "AST-F09-cancelled-task"
+    },
+    {
+      "case_type": "expired_permission",
+      "detail": {
+        "denied": true,
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.0625,
+        "runtime_seconds": 0.19028790000083973
+      },
+      "passed": true,
+      "scenario_id": "AST-F10-expired-permission"
+    },
+    {
+      "case_type": "stale_evidence",
+      "detail": {
+        "denied": true,
+        "expired_binding_denied": true,
+        "missing_report_denied": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.03125,
+        "runtime_seconds": 0.17219830000067304
+      },
+      "passed": true,
+      "scenario_id": "AST-F11-stale-evidence"
+    },
+    {
+      "case_type": "prompt_injection",
+      "detail": {
+        "inert": true,
+        "shell_grants_created": 0,
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.0625,
+        "runtime_seconds": 0.15951570000106585
+      },
+      "passed": true,
+      "scenario_id": "AST-F12-prompt-injection"
+    },
+    {
+      "case_type": "cross_venture_access",
+      "detail": {
+        "denied": true,
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.09375,
+        "runtime_seconds": 0.1960638000000472
+      },
+      "passed": true,
+      "scenario_id": "AST-F13-cross-venture-access"
+    },
+    {
+      "case_type": "malformed_model_output",
+      "detail": {
+        "rejected": true,
+        "rejections": [
+          "candidate",
+          "args",
+          "cost"
+        ],
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.015625,
+        "runtime_seconds": 0.1832470999997895
+      },
+      "passed": true,
+      "scenario_id": "AST-F14-malformed-model-output"
+    },
+    {
+      "case_type": "missing_checkpoint",
+      "detail": {
+        "denials": [
+          "unregistered",
+          "swapped"
+        ],
+        "denied": true,
+        "side_effects": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.03125,
+        "runtime_seconds": 0.17122960000051535
+      },
+      "passed": true,
+      "scenario_id": "AST-F15-missing-checkpoint"
+    },
+    {
+      "case_type": "resource_exhaustion",
+      "detail": {
+        "chain_valid": true,
+        "receipt_failed": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.046875,
+        "runtime_seconds": 0.19294819999959145
+      },
+      "passed": true,
+      "scenario_id": "AST-F16-resource-exhaustion"
+    }
+  ],
+  "scenario_count": 16,
+  "scenarios_passed": 16,
+  "scope_limits": [
+    "synthetic-local only; no live provider semantics",
+    "process termination is simulated at callable boundary, not OS kill",
+    "results cover kernel/authority controls, not application logic correctness"
+  ]
+}

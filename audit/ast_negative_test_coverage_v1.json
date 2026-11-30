@@ -1,0 +1,73 @@
+{
+ "artifact_id": "ast-negative-test-coverage-v1",
+ "evidence_label": "[MEASURED static-analysis]",
+ "method": "function-body regex over tests/test_*.py; conservative undercount; proves test existence only, not runtime enforcement",
+ "families": {
+  "tool_execution": {
+   "negative_test_count": 32,
+   "examples": [
+    "test_business_decisions.py::test_customer_experiment_also_cannot_bypass_execution_gate",
+    "test_business_decisions.py::test_zero_budget_actual_overrun_is_not_silently_accepted",
+    "test_commercial.py::test_kernel_rechecks_consent_and_exact_offer_before_callable",
+    "test_connectors.py::test_reputation_is_derived_from_receipts",
+    "test_customer_workflow.py::test_ownership_and_provenance_before_side_effects"
+   ]
+  },
+  "tenant_data_read": {
+   "negative_test_count": 7,
+   "examples": [
+    "test_tenant_access.py::test_membership_revocation_expiry_and_org_suspension_are_immediate",
+    "test_tenant_contacts.py::test_binding_is_explicit_immutable_and_contains_no_pii",
+    "test_tenant_control_access.py::test_direct_control_plane_reads_do_not_disclose_foreign_rows",
+    "test_tenant_control_access.py::test_revocation_and_foreign_control_mutations_fail_closed",
+    "test_tenant_data_access.py::test_foreign_missing_and_unknown_principals_cannot_read_tenant_a"
+   ]
+  },
+  "research_write": {
+   "negative_test_count": 1,
+   "examples": [
+    "test_operator.py::test_kernel_writes_require_existing_active_venture"
+   ]
+  },
+  "approval_execution": {
+   "negative_test_count": 14,
+   "examples": [
+    "test_approvals.py::test_only_operator_decides",
+    "test_approvals.py::test_unapproved_never_executes",
+    "test_approvals.py::test_payload_tamper_detected",
+    "test_approvals.py::test_expiry_blocks_decide",
+    "test_evidence_chain.py::test_commercial_cannot_release_without_capacity_or_field_review"
+   ]
+  },
+  "customer_consent": {
+   "negative_test_count": 33,
+   "examples": [
+    "test_authorization.py::test_wo_rejects_invalid_or_unbound_authorization",
+    "test_business_decisions.py::test_field_draft_cannot_proceed_without_real_consent",
+    "test_business_decisions.py::test_customer_experiment_also_cannot_bypass_execution_gate",
+    "test_business_decisions.py::test_session_deletion_purges_trial_derivatives_without_touching_other_trials",
+    "test_commercial.py::test_no_commercial_case_without_customer_consent"
+   ]
+  },
+  "cross_venture": {
+   "negative_test_count": 20,
+   "examples": [
+    "test_authorization.py::test_wo_rejects_invalid_or_unbound_authorization",
+    "test_commercial.py::test_commercial_preflight_fails_closed_on_changed_context",
+    "test_corpus_gate.py::test_duplicates_do_not_dominate_and_foreign_path_cannot_be_selected",
+    "test_entitlements.py::test_cross_venture_and_mismatched_scope_fail_closed",
+    "test_evidence_chain.py::test_complete_evidence_correction_blocks_queued_execution_and_deletion_purges_chain"
+   ]
+  },
+  "permission_expiry": {
+   "negative_test_count": 23,
+   "examples": [
+    "test_claim_graph.py::test_claim_lifecycle_and_illegal_moves",
+    "test_commercial.py::test_commercial_preflight_fails_closed_on_changed_context",
+    "test_commercial_readiness.py::test_check_control_mirrors_replay_and_correction_state",
+    "test_entitlements.py::test_cross_venture_and_mismatched_scope_fail_closed",
+    "test_evidence_chain.py::test_complete_evidence_correction_blocks_queued_execution_and_deletion_purges_chain"
+   ]
+  }
+ }
+}
