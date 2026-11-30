@@ -174,6 +174,52 @@ def test_truncated_tail_renders_broken_not_crash(tmp_path):
     assert view.summary()["proposals"] == 0
 
 
+def test_parse_events_uses_canonical_strict_reader(tmp_path):
+    path = tmp_path / "nonfinite.jsonl"
+    path.write_text('{"kind":"evidence","value":NaN}\n',
+                    encoding="utf-8")
+    with pytest.raises(ValueError, match="non-finite"):
+        parse_events(str(path))
+
+
+def test_load_marks_malformed_rows_unreadable_without_crashing(tmp_path):
+    path = tmp_path / "nonobject.jsonl"
+    path.write_text('["not", "an", "event"]\n', encoding="utf-8")
+    view = load(str(path))
+    assert not view.ok
+    assert view.semantic_verified is False
+    assert "not valid JSON" in view.chain["reason"]
+    assert view.summary()["semantic_ok"] is False
+
+
+def test_signed_semantically_invalid_ledger_is_not_ok(tmp_path):
+    from aean.memory import VentureWorkspace
+    path = tmp_path / "semantic-bad.jsonl"
+    ws = VentureWorkspace(str(path), "semantic-bad", business_type="svc")
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.5, observed_at=today, known_at=today,
+               source_id="fixture-source", basis="observed")
+
+    view = load(str(path))
+
+    assert view.chain["ok"] is True
+    assert view.semantic_verified is False
+    assert view.ok is False
+    assert "missing proposal" in view.verification_error
+    summary = view.summary()
+    assert summary["chain_ok"] is True
+    assert summary["semantic_ok"] is False
+    assert summary["ok"] is False
+
+
+def test_verify_chain_returns_verdict_for_non_dict_event():
+    verdict = verify_chain([[]])
+    assert verdict["ok"] is False
+    assert verdict["reason"] == "event is not an object"
+
+
 def test_non_dict_field_flagged_not_crashed(tmp_path):
     path = _make_ledger(tmp_path)
     evs = parse_events(str(path))

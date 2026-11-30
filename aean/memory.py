@@ -151,7 +151,7 @@ class VentureWorkspace:
         return copy.deepcopy(self._events)
 
     @staticmethod
-    def _read_events(path: str) -> list[dict]:
+    def _parse_event_line(line: str, line_no: int) -> dict:
         def _bad_constant(value):
             raise ValueError(f"non-finite JSON value {value}")
 
@@ -161,22 +161,26 @@ class VentureWorkspace:
                 raise ValueError(f"non-finite JSON value {value}")
             return parsed
 
+        try:
+            event = json.loads(line, parse_constant=_bad_constant,
+                               parse_float=_finite_float)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise ValueError(
+                f"venture ledger row {line_no} is malformed: {exc}") from exc
+        if not isinstance(event, dict):
+            raise ValueError(
+                f"venture ledger row {line_no} is not an object")
+        return event
+
+    @classmethod
+    def _read_events(cls, path: str) -> list[dict]:
         events = []
         try:
             with open(path, encoding="utf-8") as f:
                 for line_no, line in enumerate(f, 1):
                     if not line.strip():
                         continue
-                    try:
-                        event = json.loads(line, parse_constant=_bad_constant,
-                                           parse_float=_finite_float)
-                    except (json.JSONDecodeError, ValueError) as exc:
-                        raise ValueError(
-                            f"venture ledger row {line_no} is malformed: {exc}") from exc
-                    if not isinstance(event, dict):
-                        raise ValueError(
-                            f"venture ledger row {line_no} is not an object")
-                    events.append(event)
+                    events.append(cls._parse_event_line(line, line_no))
         except FileNotFoundError:
             pass
         return events

@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 227 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 233 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 66 | Section C |
+| Improvements shipped (bounded registry) | 68 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -346,6 +346,17 @@ Source: PLAN_STATUS "architecture hardening tranche 16" (2026-11-30), current ow
 226. W-226 authoritative ledgers were checked for hash integrity but not canonical lifecycle semantics, allowing signed invalid histories to count as ownership-valid sources.
 227. W-227 unreadable ownership-audit rows lost the explicit `chain_verified:false`/`chain invalid` signal required by noncanonical-JSON regression coverage.
 
+### A20. Operator ledger viewer — canonical parsing and semantic trust (6)
+
+Source: PLAN_STATUS "architecture hardening tranche 17" (2026-11-30), current ledger-view work package. `[MEASURED]` ledger-read/store/ownership/bridge/adapter/lifecycle regression selections + committed-ledger viewer replay.
+
+228. W-228 `ledger_read.parse_events` used permissive raw `json.loads`, accepting non-finite JSON constants and non-object rows rejected by the canonical venture ledger.
+229. W-229 the salvage loader parsed rows independently of `VentureWorkspace`, so viewer strictness could drift from reload/import semantics.
+230. W-230 `verify_chain` promised a bounded verdict but could raise on non-dict events or values that canonical hashing rejected.
+231. W-231 the viewer maintained separate hash plumbing instead of the canonical event hash helper, leaving another integrity implementation to drift.
+232. W-232 a hash-valid but lifecycle-invalid ledger rendered `ok:true` because the viewer checked chain integrity without canonical semantic validation.
+233. W-233 `LedgerView.summary()` hid semantic verification status and the canonical failure reason, making invalid signed history less visible to operators.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -365,7 +376,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (66)
+## C. Improvements shipped — bounded registry (68)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -435,9 +446,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-64 canonical venture-ledger integrity verification is separately reusable from lifecycle semantics, allowing read-only projections to distinguish cryptographic/identity failure from semantic failure.
 - I-65 the secondary JSONL adapter now reports `unreadable`, `chain_unverified`, `semantics_unverified`, `semantic_verified` and `verification_error` instead of one ambiguous trust state.
 - I-66 the canonical-ownership audit now exposes `semantic_verified` for each authoritative venture ledger and rejects hash-valid lifecycle-invalid ledgers.
+- I-67 canonical per-line venture-ledger parsing is reusable by salvage viewers without weakening strict reload/import behavior.
+- I-68 `LedgerView` now exposes `semantic_verified`, `verification_error` and `semantic_ok` so operators can distinguish chain-valid bytes from trustworthy lifecycle state.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (227) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (66) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (233) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (68) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
