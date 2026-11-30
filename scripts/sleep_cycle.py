@@ -126,18 +126,40 @@ def stage_beliefs(ws, today: date | None) -> dict:
     # ids. The strict metric_stream default raises on all of them; an
     # empty declared set skips payload while keeping every numeric obs.
     # Skipped names stay visible so corrupted numerics can't hide.
+    def fields(e):
+        value = e.get("fields")
+        return value if isinstance(value, dict) else {}
+
+    malformed_field_events = [
+        e.get("id") for e in ws.events
+        if e.get("kind") == "evidence"
+        and e.get("fields") is not None
+        and not isinstance(e.get("fields"), dict)]
+    stream_events = [
+        e for e in ws.events
+        if e.get("kind") != "evidence"
+        or e.get("fields") is None
+        or isinstance(e.get("fields"), dict)]
     payload = sorted({
         name
-        for e in ws.events if e.get("kind") == "evidence"
-        for name, entry in (e.get("fields") or {}).items()
-        if not isinstance(entry.get("value"), (int, float))
+        for e in stream_events if e.get("kind") == "evidence"
+        for name, entry in fields(e).items()
+        if not isinstance(entry, dict)
+        or not isinstance(entry.get("value"), (int, float))
         or isinstance(entry.get("value"), bool)
         or not math.isfinite(entry.get("value"))})
-    table = summarize(metric_stream(ws.events, set()), today=today)
+    try:
+        table = summarize(metric_stream(stream_events, set()), today=today)
+    except ValueError as exc:
+        return {"fields": {}, "shifted": [], "stale": [],
+                "non_numeric_fields_skipped": payload,
+                "malformed_field_events": malformed_field_events,
+                "error": f"metric stream failed: {exc}"}
     return {"fields": {name: asdict(s) for name, s in table.items()},
             "shifted": sorted(n for n, s in table.items() if s.shifted),
             "stale": sorted(n for n, s in table.items() if s.stale),
-            "non_numeric_fields_skipped": payload}
+            "non_numeric_fields_skipped": payload,
+            "malformed_field_events": malformed_field_events}
 
 
 def stage_marketplace(mdir: str) -> dict:

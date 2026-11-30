@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 274 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 281 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 79 | Section C |
+| Improvements shipped (bounded registry) | 81 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -438,6 +438,18 @@ Source: PLAN_STATUS "architecture hardening tranche 25" (2026-11-30), current ec
 273. W-273 venture files that failed canonical validation were silently skipped, making damaged authoritative history indistinguishable from an absent ledger.
 274. W-274 the report did not distinguish ledgers seen from ledgers trusted, hiding integrity and semantic failures from economic-evidence diagnostics.
 
+### A29. Belief streams — structural failures become bounded diagnostics (7)
+
+Source: PLAN_STATUS "architecture hardening tranche 26" (2026-11-30), current belief-stream work package. `[MEASURED]` belief/stream/status/runtime regression selection + committed-ledger replay.
+
+275. W-275 `metric_stream()` could raise `AttributeError` on non-dict events instead of a bounded validation error.
+276. W-276 non-object evidence `fields` containers could raise `AttributeError` before the declared metric/payload policy could run.
+277. W-277 malformed non-object field entries could raise `AttributeError` rather than a `ValueError` naming the event and field.
+278. W-278 missing `metric` or `observed_at` values on result/outcome rows could raise `KeyError` instead of a bounded validation error.
+279. W-279 non-object outcome `metrics` containers could raise `AttributeError` during numeric extraction.
+280. W-280 `stage_beliefs()` could crash on non-object `fields` containers before producing the operator-facing sleep-cycle report.
+281. W-281 malformed-field rows had no structured sleep-cycle diagnostic, so exclusion from numeric extraction could otherwise hide damaged evidence.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -457,7 +469,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (79)
+## C. Improvements shipped — bounded registry (81)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -540,6 +552,8 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-77 `learning-readiness-v1` now exposes a structured ledger trust block with `ok`, `chain_ok`, `semantic_ok`, `verification_error` and warnings.
 - I-78 invalid ledgers now produce a bounded `ledger_untrusted` readiness scan with zero metric rows, keeping malformed history visible without inflating learning distance.
 - I-79 `economic-evidence-v1` now reports `ledgers_seen`, `ledgers_scanned` and structured `untrusted_ledgers` diagnostics with chain/semantic verification errors.
+- I-80 `stage_beliefs()` now reports `malformed_field_events` so non-object evidence fields remain inspectable while staying out of numeric extraction.
+- I-81 bounded metric-stream failures now surface as a sleep-cycle `error` report rather than crashing the read-only stage.
 
 ## D. Residual gap — what this inventory does and does not establish
 

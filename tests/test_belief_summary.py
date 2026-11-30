@@ -142,6 +142,22 @@ class MetricStreamTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             metric_stream(events)
 
+    def test_structurally_malformed_rows_raise_bounded_value_errors(self):
+        malformed = [
+            ["not", "an", "event"],
+            {"kind": "evidence", "id": "e1", "fields": []},
+            {"kind": "evidence", "id": "e1",
+             "observed_at": "2026-01-05",
+             "fields": {"reply_rate": "bad"}},
+            {"kind": "result", "id": "r1", "metric_value": 0.2,
+             "observed_at": "2026-01-05"},
+            {"kind": "outcomes", "id": "o1", "metrics": [],
+             "observed_at": "2026-01-05"},
+        ]
+        for event in malformed:
+            with self.assertRaises(ValueError):
+                metric_stream([event])
+
     def test_metric_names_skips_payload_fields(self):
         events = [{"kind": "evidence", "id": "e1",
                    "observed_at": "2026-01-05",
@@ -204,6 +220,29 @@ class SleepStageTest(unittest.TestCase):
         self.assertEqual(out["fields"]["reply_rate"]["n"], 1)
         self.assertEqual(out["non_numeric_fields_skipped"],
                          ["problem_confirmed", "text"])
+
+    def test_stage_beliefs_reports_malformed_fields_without_crashing(self):
+        ws = SimpleNamespace(events=[
+            {"kind": "evidence", "id": "bad-fields", "fields": []},
+            {"kind": "evidence", "id": "e1",
+             "observed_at": "2026-01-05", "known_at": "2026-01-06",
+             "fields": {"reply_rate": {"value": 0.2, "basis": "observed",
+                                      "known_at": "2026-01-06",
+                                      "source_id": "src-a"}}},
+        ])
+        out = stage_beliefs(ws, date(2026, 4, 1))
+        self.assertEqual(out["malformed_field_events"], ["bad-fields"])
+        self.assertEqual(out["fields"]["reply_rate"]["n"], 1)
+        self.assertNotIn("error", out)
+
+    def test_stage_beliefs_bounds_other_stream_errors(self):
+        ws = SimpleNamespace(events=[
+            {"kind": "result", "id": "r1", "metric": "reply_rate",
+             "metric_value": 0.2},
+        ])
+        out = stage_beliefs(ws, date(2026, 4, 1))
+        self.assertIn("metric stream failed", out["error"])
+        self.assertEqual(out["fields"], {})
 
     def test_stage_beliefs_skips_without_workspace(self):
         self.assertIn("skipped", stage_beliefs(None, None))
