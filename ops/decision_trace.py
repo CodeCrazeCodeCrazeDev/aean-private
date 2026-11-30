@@ -467,7 +467,7 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
                 return checkpoint("execution_requires_reconciliation")
 
             receipt = conn.execute(
-                "SELECT r.id, r.completed_at, r.result_json, t.payload "
+                "SELECT r.id, r.started_at, r.completed_at, r.result_json, t.payload "
                 "FROM tool_receipts r "
                 "JOIN tasks t ON t.id=r.task_id AND t.venture_id=r.venture_id "
                 "WHERE r.id=? AND r.task_id=? AND r.venture_id=? "
@@ -476,6 +476,14 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
                 (item["receipt_id"], item["task_id"], vid, item["kind"],
                  f"approval-{item['id']}")).fetchone()
             if not receipt or json.loads(receipt["payload"]) != {"approval_id": item["id"]}:
+                return checkpoint("execution_requires_reconciliation")
+            timestamps = (item["created_at"], item["decided_at"],
+                          receipt["started_at"], receipt["completed_at"])
+            if (item["decided_by"] != "operator"
+                    or not all(type(value) in (int, float) and 0 < value < math.inf
+                               for value in timestamps)
+                    or not all(a <= b for a, b in zip(timestamps, timestamps[1:]))):
+                report["execution_attempts"] = [dict(row) for row in attempts]
                 return checkpoint("execution_requires_reconciliation")
             effect = json.loads(receipt["result_json"] or "null")
             if (not isinstance(effect, dict) or effect.get("status") != "completed"

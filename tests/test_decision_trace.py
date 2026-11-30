@@ -508,3 +508,28 @@ def test_unlinked_attempt_blocks_attribution_even_with_a_completed_receipt(world
     ]
     assert "belief_update" not in report
     assert not report["authorizes"]
+
+
+@pytest.mark.parametrize("invalid_history", ["missing_operator", "premature_start"])
+def test_checkpoint_requires_operator_approval_before_receipt_start(world, invalid_history):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals, op = world["ws"], world["appr"], world["op"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    item = approvals.request(world["vid"], "email_send",
+                             attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(item, True, decided_by="operator")
+    approvals.execute(item, {"email_send": world["provider"]})
+    ws.record_result(tid, 0.8, "fixture", _today(), _today())
+    with op.db:
+        if invalid_history == "missing_operator":
+            op.db.execute("UPDATE pending_items SET decided_by=NULL WHERE id=?", (item,))
+        else:
+            op.db.execute(
+                "UPDATE tool_receipts SET started_at=(SELECT decided_at-1 "
+                "FROM pending_items WHERE id=?)", (item,))
+    report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    assert report["state"] == "execution_requires_reconciliation"
+    assert report["execution_attempts"][0]["receipt_status"] == "completed"
+    assert "belief_update" not in report
