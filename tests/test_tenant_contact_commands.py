@@ -19,7 +19,8 @@ from aean.memory import VentureWorkspace
 from scripts.approval_exec import main as approval_exec_main
 from scripts.founder_tick import main as founder_tick_main
 from scripts.import_contacts import main as import_contacts_main
-from scripts.queue_approval import main as queue_approval_main
+from scripts.queue_approval import (_trace_id_status,
+                                    main as queue_approval_main)
 from scripts.weekly_report import build as weekly_report_build
 
 
@@ -217,6 +218,59 @@ def test_trace_id_must_name_a_venture_proposal(tmp_path):
     op = Operator(kernel)
     assert Approvals(op).pending(principal_id="operator") == []
     op.db.close()
+
+
+def _trace_ledger(root, venture="contact-a"):
+    root.mkdir(parents=True, exist_ok=True)
+    ws = VentureWorkspace(str(root / f"{venture}.jsonl"), venture,
+                          business_type="service")
+    today = date.today().isoformat()
+    ev = ws.add_evidence("premise", "src", today, today,
+                         basis="observed")
+    prop = ws.draft_experiment(
+        "h", "reply_rate", 0.2, 0.0, "stop", ["alt"], [ev["id"]],
+        what_would_change="x", failure_modes=["y"],
+        permissions_needed=["operator_approval"])
+    return ws, prop
+
+
+def test_trace_id_requires_chain_valid_ledger(tmp_path):
+    root = tmp_path / "ventures"
+    ws, prop = _trace_ledger(root)
+    with open(ws.path, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    ok, why = _trace_id_status(str(root), "contact-a", prop["id"])
+    assert not ok
+    assert "chain_ok=False" in why
+
+
+def test_trace_id_requires_lifecycle_valid_ledger(tmp_path):
+    root = tmp_path / "ventures"
+    ws, prop = _trace_ledger(root)
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    ok, why = _trace_id_status(str(root), "contact-a", prop["id"])
+    assert not ok
+    assert "semantic_ok=False" in why
+    assert "missing proposal" in why
+
+
+def test_trace_id_requires_signed_venture_identity(tmp_path):
+    root = tmp_path / "ventures"
+    root.mkdir()
+    ws = VentureWorkspace(str(root / "contact-a.jsonl"), "other",
+                          business_type="service")
+    today = date.today().isoformat()
+    ev = ws.add_evidence("premise", "src", today, today,
+                         basis="observed")
+    prop = ws.draft_experiment(
+        "h", "reply_rate", 0.2, 0.0, "stop", ["alt"], [ev["id"]],
+        what_would_change="x", failure_modes=["y"],
+        permissions_needed=["operator_approval"])
+    ok, why = _trace_id_status(str(root), "contact-a", prop["id"])
+    assert not ok
+    assert "does not match" in why
 
 
 def test_import_command_uses_bound_venture_and_actor(tmp_path):

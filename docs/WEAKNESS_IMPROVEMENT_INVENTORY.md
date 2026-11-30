@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 324 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 330 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 94 | Section C |
+| Improvements shipped (bounded registry) | 96 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -503,6 +503,17 @@ Source: PLAN_STATUS "architecture hardening tranche 32" (2026-11-30), current me
 323. W-323 metric computation and close used separately loaded ledger snapshots, allowing divergence between verification and append.
 324. W-324 untrusted ledgers produced crashes or generic errors rather than `chain_ok`, `semantic_ok` and `verification_error` diagnostics.
 
+### A33. Queue approval — trace ids require trusted venture ledgers (6)
+
+Source: PLAN_STATUS "architecture hardening tranche 33" (2026-11-30), current queue-approval work package. `[MEASURED]` tenant/approval/trace/status regression selection + committed-ledger replay.
+
+325. W-325 `queue_approval` validated `--trace-id` through a private permissive JSONL scan that silently skipped malformed rows.
+326. W-326 a proposal id in the valid prefix of a corrupted ledger could prove a trace link after the chain broke.
+327. W-327 a hash-valid but lifecycle-invalid ledger could prove a trace link.
+328. W-328 the requested venture was selected by filename rather than matched to the signed genesis `venture_id`.
+329. W-329 malformed, unreadable or identity-mismatched ledgers could not be distinguished from a genuinely missing proposal id before queueing.
+330. W-330 invalid venture history could create a trace-linked approval item, undermining the explicit link expected by `decision-trace-v1`.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -522,7 +533,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (94)
+## C. Improvements shipped — bounded registry (96)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -620,9 +631,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-92 capability measurement now keys trusted venture inputs and synthetic/demo exclusions to signed genesis identity rather than filenames.
 - I-93 `venture-metric-close-v1` now reports structured `chain_ok`, `semantic_ok` and `verification_error` diagnostics before registry or outreach metric computation.
 - I-94 metric close now binds the writer snapshot to the exact verified ledger rows used for metric computation, closing a verify-compute-append race.
+- I-95 `queue-approval-v1` now exposes typed trace-link failure reasons for unreadable, untrusted, identity-mismatched and missing-proposal cases.
+- I-96 trace-linked approval requests now bind proposal roots to trusted signed venture identity before payload hashing and queueing.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (324) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (94) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (330) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (96) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

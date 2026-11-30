@@ -35,7 +35,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from ops import envfile  # noqa: E402
+from ops import envfile, ledger_read  # noqa: E402
 from ops.approvals import Approvals, KINDS  # noqa: E402
 from ops.decision_trace import attach_trace_id  # noqa: E402
 from ops.contacts import ContactBook  # noqa: E402
@@ -52,22 +52,26 @@ def _vid(op: Operator, name: str) -> int:
     return row["id"]
 
 
-def _trace_id_is_proposal(ventures_dir: str, venture: str,
-                          trace_id: str) -> bool:
+def _trace_id_status(ventures_dir: str, venture: str,
+                     trace_id: str) -> tuple[bool, str]:
+    """Fail closed unless a trusted ledger proves the proposal id."""
     path = os.path.join(ventures_dir, f"{venture}.jsonl")
     try:
-        with open(path, encoding="utf-8") as handle:
-            for line in handle:
-                try:
-                    event = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if (event.get("kind") == "proposal"
-                        and event.get("id") == trace_id):
-                    return True
-    except OSError:
-        return False
-    return False
+        view = ledger_read.load(path)
+    except (OSError, UnicodeError) as exc:
+        return False, f"ledger unreadable: {exc}"
+    if not view.ok:
+        return False, ("ledger untrusted: "
+                       f"chain_ok={view.chain['ok']} "
+                       f"semantic_ok={view.semantic_verified} "
+                       f"error={view.verification_error}")
+    if view.venture_id != venture:
+        return False, (f"ledger venture_id {view.venture_id!r} does not "
+                       f"match {venture!r}")
+    if any(event.get("kind") == "proposal"
+           and event.get("id") == trace_id for event in view.events):
+        return True, ""
+    return False, "proposal event id not found"
 
 
 def _queue_sends(args, appr, vid, book) -> dict:
@@ -157,10 +161,12 @@ def main(argv=None) -> int:
     ap.add_argument("--payload", default=None,
                     help="JSON payload for quote_issue/quote_accept")
     args = ap.parse_args(argv)
-    if args.trace_id and not _trace_id_is_proposal(
-            args.ventures_dir, args.venture, args.trace_id):
-        sys.exit("--trace-id must name a proposal event in "
-                 f"{args.ventures_dir}/{args.venture}.jsonl")
+    if args.trace_id:
+        ok, why = _trace_id_status(
+            args.ventures_dir, args.venture, args.trace_id)
+        if not ok:
+            sys.exit("--trace-id must name a proposal event in "
+                     f"{args.ventures_dir}/{args.venture}.jsonl ({why})")
 
     envfile.load(args.env)
     op = Operator(args.db)
