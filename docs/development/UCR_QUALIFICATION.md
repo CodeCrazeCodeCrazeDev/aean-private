@@ -81,3 +81,9 @@ Expansion records now require a fresh action-specific kernel receipt after obser
 The proposal checkpoint now emits a read-only before-and-after summary for the exact result it attributes to a recorded action. It filters historical input to dated empirical evidence known by the proposal date and excludes corrected sources and later evidence. It applies the existing persistence, EWMA and ridge-summary code with the result's known date as the replay clock. Unknown execution, dry runs, simulated results and metric mismatches prevent the update. The [synthetic probe](UCR_OUTCOME_BELIEF_PROBE.json) replayed identically. Persistence moved from 0.2 to 0.8 and EWMA from 0.2 to 0.38 with one newly included observation.
 
 This is a derived view of authoritative ledger evidence. It makes no persistent write, changes no decision defaults or weights, and cannot establish improved decision quality. Wiring a validated outcome projection into future decisions, the pre-execution expansion guard and the frozen end-to-end confirmation remain open.
+
+## Decision-spine consumption
+
+The existing decision spine supports an opt-in `--attributed-proposal ID` scenario. A validated checkpoint can contribute persistence, EWMA and slope estimates to cards for the matching metric. Its own scenario carries proposal and result IDs and the known date. Future outcomes relative to the requested date are excluded. The focused comparison verifies that removing the extra scenario leaves the same cards, ranks and authority flags as the baseline. This demonstrates advisory consumption. It leaves policy learning and the default routing intact.
+
+The [draft expansion authority decision](UCR_EXPANSION_AUTHORITY_REVIEW.md) identifies the applicable Constitution approval boundary. Protected paths were left intact. The pre-execution guard and 20-case confirmation remain open.

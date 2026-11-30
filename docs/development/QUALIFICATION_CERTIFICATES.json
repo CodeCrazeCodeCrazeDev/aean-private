@@ -9,10 +9,11 @@
         "full lifecycle trace",
         "end-to-end recovery equivalence",
         "typed transition evidence",
-        "automatic outcome-to-learning integration"
+        "automatic outcome-to-learning integration",
+        "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "AST": {
       "status": "NOT_RUN",
@@ -22,7 +23,7 @@
         "full passing mandatory baseline"
       ],
       "report": "AST_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "ECA": {
       "status": "BLOCKED_EXTERNAL",
@@ -34,7 +35,7 @@
         "observed outcome"
       ],
       "report": "ECA_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "NBI": {
       "status": "NOT_RUN",
@@ -44,7 +45,7 @@
         "qualified provider decision"
       ],
       "report": "NBI_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "WMI": {
       "status": "NOT_RUN",
@@ -54,7 +55,7 @@
         "held-out action-sensitive comparisons"
       ],
       "report": "WMI_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "CSI": {
       "status": "NOT_RUN",
@@ -64,7 +65,7 @@
         "three improvement cycles"
       ],
       "report": "CSI_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     },
     "EEI": {
       "status": "NOT_RUN",
@@ -74,7 +75,7 @@
         "participant-level evidence"
       ],
       "report": "EEI_QUALIFICATION.md",
-      "source_commit": "b96e660e691d295572042dd51bbd17758a25ae04"
+      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
     }
   },
   "authority_granted": false

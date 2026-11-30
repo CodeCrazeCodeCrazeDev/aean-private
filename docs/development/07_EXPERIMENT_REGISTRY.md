@@ -74,3 +74,5 @@ The observe-stage report binding at `d94d586` passed 325 focused tests. The full
 The expansion-record binding at `119a737` passed 339 focused tests. The full offline run recorded 2,331 passed, 43 failed, 8 skipped and 4 setup errors in 87.47 seconds. The failure and setup-error IDs match the observation-stage run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The attributed outcome projection at `b96e660` passed 74 focused tests. The full offline run recorded 2,336 passed, 43 failed, 8 skipped and 4 setup errors in 90.87 seconds. Five new cases passed. The failure and setup-error IDs match the expansion-record run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
+
+The opt-in decision scenario at `acb2201` passed 75 focused tests. The full offline run recorded 2,337 passed, 43 failed, 8 skipped and 4 setup errors in 90.65 seconds. The failure and setup-error IDs match the prior run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
