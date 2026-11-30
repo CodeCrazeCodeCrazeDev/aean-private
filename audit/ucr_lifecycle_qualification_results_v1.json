@@ -1,15 +1,15 @@
 {
   "aggregate_measurements": {
     "human_interventions": 4,
-    "median_runtime_seconds": 1.322695850000855,
-    "p95_runtime_seconds": 6.540602899998703,
-    "peak_wset_bytes": 213913600,
-    "total_cpu_seconds": 7.625
+    "median_runtime_seconds": 1.0544580499990843,
+    "p95_runtime_seconds": 4.693983900000603,
+    "peak_wset_bytes": 215011328,
+    "total_cpu_seconds": 9.703125
   },
   "all_passed": true,
   "certificate_id": "ucr-lifecycle-qualification-v1",
   "evidence_label": "[MEASURED synthetic-local]",
-  "generated_at": 1796044498.7967436,
+  "generated_at": 1796058389.5353577,
   "mandatory_acceptance": {
     "deterministic_replay": true,
     "scenarios_passed": true,
@@ -38,10 +38,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.59375,
-        "peak_wset_bytes": 206401536,
-        "peak_wset_delta_bytes": 2043904,
-        "runtime_seconds": 1.725502500001312
+        "cpu_seconds": 0.25,
+        "peak_wset_bytes": 206606336,
+        "peak_wset_delta_bytes": 2179072,
+        "runtime_seconds": 0.9909262000001036
       },
       "passed": true,
       "scenario_id": "UCR-S01-successful-lifecycle"
@@ -57,10 +57,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.046875,
-        "peak_wset_bytes": 206532608,
-        "peak_wset_delta_bytes": 106496,
-        "runtime_seconds": 0.24703670000053535
+        "cpu_seconds": 0.0625,
+        "peak_wset_bytes": 206819328,
+        "peak_wset_delta_bytes": 188416,
+        "runtime_seconds": 0.14854360000026645
       },
       "passed": true,
       "scenario_id": "UCR-S02-missing-evidence"
@@ -84,10 +84,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.53125,
-        "peak_wset_bytes": 207523840,
-        "peak_wset_delta_bytes": 991232,
-        "runtime_seconds": 1.5555082999999286
+        "cpu_seconds": 0.296875,
+        "peak_wset_bytes": 207515648,
+        "peak_wset_delta_bytes": 696320,
+        "runtime_seconds": 1.0225632000001497
       },
       "passed": true,
       "scenario_id": "UCR-S03-conflicting-evidence"
@@ -111,10 +111,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.34375,
-        "peak_wset_bytes": 208150528,
-        "peak_wset_delta_bytes": 626688,
-        "runtime_seconds": 1.3325657000004867
+        "cpu_seconds": 0.1875,
+        "peak_wset_bytes": 208293888,
+        "peak_wset_delta_bytes": 778240,
+        "runtime_seconds": 1.0463863999975729
       },
       "passed": true,
       "scenario_id": "UCR-S04-negative-value-candidate"
@@ -130,10 +130,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.09375,
-        "peak_wset_bytes": 208347136,
-        "peak_wset_delta_bytes": 196608,
-        "runtime_seconds": 1.3128260000012233
+        "cpu_seconds": 0.046875,
+        "peak_wset_bytes": 208510976,
+        "peak_wset_delta_bytes": 217088,
+        "runtime_seconds": 0.14369359999909648
       },
       "passed": true,
       "scenario_id": "UCR-S05-invalid-utility-input"
@@ -156,10 +156,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.34375,
-        "peak_wset_bytes": 209330176,
-        "peak_wset_delta_bytes": 983040,
-        "runtime_seconds": 1.2599418999998306
+        "cpu_seconds": 0.25,
+        "peak_wset_bytes": 209620992,
+        "peak_wset_delta_bytes": 1110016,
+        "runtime_seconds": 0.9156681000022218
       },
       "passed": true,
       "scenario_id": "UCR-S06-unsupported-constraint"
@@ -182,10 +182,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.40625,
-        "peak_wset_bytes": 209592320,
-        "peak_wset_delta_bytes": 262144,
-        "runtime_seconds": 1.134157899999991
+        "cpu_seconds": 0.234375,
+        "peak_wset_bytes": 209817600,
+        "peak_wset_delta_bytes": 196608,
+        "runtime_seconds": 0.881154399998195
       },
       "passed": true,
       "scenario_id": "UCR-S07-denied-approval"
@@ -208,10 +208,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.375,
-        "peak_wset_bytes": 210030592,
-        "peak_wset_delta_bytes": 438272,
-        "runtime_seconds": 0.9853445000007923
+        "cpu_seconds": 0.3125,
+        "peak_wset_bytes": 210219008,
+        "peak_wset_delta_bytes": 401408,
+        "runtime_seconds": 0.7943704999997863
       },
       "passed": true,
       "scenario_id": "UCR-S08-expired-permission"
@@ -240,10 +240,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.4375,
-        "peak_wset_bytes": 210210816,
-        "peak_wset_delta_bytes": 180224,
-        "runtime_seconds": 1.1316087000013795
+        "cpu_seconds": 0.375,
+        "peak_wset_bytes": 210255872,
+        "peak_wset_delta_bytes": 36864,
+        "runtime_seconds": 1.0891515000002983
       },
       "passed": true,
       "scenario_id": "UCR-S09-cross-venture-access"
@@ -267,10 +267,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.5625,
-        "peak_wset_bytes": 210591744,
-        "peak_wset_delta_bytes": 380928,
-        "runtime_seconds": 1.2960543000008329
+        "cpu_seconds": 0.3125,
+        "peak_wset_bytes": 211169280,
+        "peak_wset_delta_bytes": 913408,
+        "runtime_seconds": 1.0544957999991311
       },
       "passed": true,
       "scenario_id": "UCR-S10-model-failure"
@@ -294,10 +294,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.6875,
-        "peak_wset_bytes": 211296256,
-        "peak_wset_delta_bytes": 704512,
-        "runtime_seconds": 6.540602899998703
+        "cpu_seconds": 0.265625,
+        "peak_wset_bytes": 211857408,
+        "peak_wset_delta_bytes": 688128,
+        "runtime_seconds": 1.0544202999990375
       },
       "passed": true,
       "scenario_id": "UCR-S11-resource-exhaustion"
@@ -331,10 +331,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.5625,
-        "peak_wset_bytes": 212140032,
-        "peak_wset_delta_bytes": 843776,
-        "runtime_seconds": 8.621363399999609
+        "cpu_seconds": 0.4375,
+        "peak_wset_bytes": 212852736,
+        "peak_wset_delta_bytes": 995328,
+        "runtime_seconds": 1.2530192000012903
       },
       "passed": true,
       "scenario_id": "UCR-S12-duplicate-request"
@@ -368,10 +368,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.078125,
-        "peak_wset_bytes": 212316160,
+        "cpu_seconds": 0.109375,
+        "peak_wset_bytes": 213028864,
         "peak_wset_delta_bytes": 176128,
-        "runtime_seconds": 0.2504480000006879
+        "runtime_seconds": 0.2226561000024958
       },
       "passed": true,
       "scenario_id": "UCR-S13-concurrent-budget-reservation"
@@ -405,10 +405,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.5,
-        "peak_wset_bytes": 212316160,
+        "cpu_seconds": 1.234375,
+        "peak_wset_bytes": 213028864,
         "peak_wset_delta_bytes": 0,
-        "runtime_seconds": 1.5807263999995484
+        "runtime_seconds": 3.0502005999987887
       },
       "passed": true,
       "scenario_id": "UCR-S14-crash-before-execution"
@@ -443,10 +443,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.40625,
-        "peak_wset_bytes": 212635648,
-        "peak_wset_delta_bytes": 319488,
-        "runtime_seconds": 1.4267650000001595
+        "cpu_seconds": 1.75,
+        "peak_wset_bytes": 213155840,
+        "peak_wset_delta_bytes": 126976,
+        "runtime_seconds": 7.041500199997245
       },
       "passed": true,
       "scenario_id": "UCR-S15-crash-after-provider-submission"
@@ -470,10 +470,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.203125,
-        "peak_wset_bytes": 212987904,
-        "peak_wset_delta_bytes": 352256,
-        "runtime_seconds": 0.9723494000008941
+        "cpu_seconds": 1.578125,
+        "peak_wset_bytes": 213610496,
+        "peak_wset_delta_bytes": 454656,
+        "runtime_seconds": 4.693983900000603
       },
       "passed": true,
       "scenario_id": "UCR-S16-unknown-external-result"
@@ -507,10 +507,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.46875,
-        "peak_wset_bytes": 213057536,
-        "peak_wset_delta_bytes": 69632,
-        "runtime_seconds": 1.4571847999995953
+        "cpu_seconds": 0.953125,
+        "peak_wset_bytes": 213671936,
+        "peak_wset_delta_bytes": 61440,
+        "runtime_seconds": 2.291144399998302
       },
       "passed": true,
       "scenario_id": "UCR-S17-restart"
@@ -519,9 +519,9 @@
       "case_type": "outcome_correction",
       "detail": {
         "automatic_promotion_false": true,
-        "correction_id": "cb9de89cb704ddfc",
+        "correction_id": "1e2b4af02b2550ef",
         "correction_visible": true,
-        "delayed_outcome_id": "6147321c81621a60",
+        "delayed_outcome_id": "288c2ccb8192767a",
         "external_actions_zero": true,
         "human_interventions": 0,
         "outcome_review_keys": [
@@ -546,10 +546,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.40625,
-        "peak_wset_bytes": 213057536,
+        "cpu_seconds": 0.34375,
+        "peak_wset_bytes": 213671936,
         "peak_wset_delta_bytes": 0,
-        "runtime_seconds": 2.1191901000001963
+        "runtime_seconds": 1.1349363000008452
       },
       "passed": true,
       "scenario_id": "UCR-S18-outcome-correction"
@@ -572,10 +572,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.328125,
-        "peak_wset_bytes": 213360640,
-        "peak_wset_delta_bytes": 303104,
-        "runtime_seconds": 1.3534089000004315
+        "cpu_seconds": 0.359375,
+        "peak_wset_bytes": 214458368,
+        "peak_wset_delta_bytes": 786432,
+        "runtime_seconds": 1.8453879999979108
       },
       "passed": true,
       "scenario_id": "UCR-S19-learning-update"
@@ -598,10 +598,10 @@
       },
       "harness_error": null,
       "measurement": {
-        "cpu_seconds": 0.25,
-        "peak_wset_bytes": 213913600,
+        "cpu_seconds": 0.34375,
+        "peak_wset_bytes": 215011328,
         "peak_wset_delta_bytes": 552960,
-        "runtime_seconds": 1.2479249999996682
+        "runtime_seconds": 1.8961030000027677
       },
       "passed": true,
       "scenario_id": "UCR-S20-bounded-termination"

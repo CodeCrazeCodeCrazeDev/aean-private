@@ -564,8 +564,31 @@ class UnifiedCognitiveRuntime:
                 "kinds": kinds, "competing": len(set(kinds)) >= 2,
                 "contract": "action-candidate-contract-v1"}
 
+    def _belief_source(self):
+        """Decision-time read adapter for the B1+B3 evidence channel.
+
+        Returns a callable mapping a metric name (or None for the pooled
+        comparison arm) to the workspace observation stream as plain
+        dicts. Provenance filtering happens inside AgentLoop — this
+        adapter is plumbing only and cannot widen what counts as
+        validated. The stream is read lazily at decision time so the
+        evaluate stage sees every event written before it."""
+        ws = self._ws()
+
+        def source(metric):
+            names = {metric} if isinstance(metric, str) else set()
+            # metric_stream extracts every numeric field; the per-metric
+            # contract of the evidence channel requires filtering to the
+            # requested field here (EAC12 discriminant).
+            return [{"value": o.value, "basis": o.basis,
+                     "observed_at": o.observed_at, "seq": o.seq}
+                    for o in metric_stream(ws.events, names)
+                    if not isinstance(metric, str) or o.field == metric]
+        return source
+
     def _stage_evaluate(self, spec, run_id, outputs):
-        al = AgentLoop(self.op, self.vid)
+        al = AgentLoop(self.op, self.vid,
+                       belief_source=self._belief_source())
         choice = al.choose(spec["candidates"])
         # The deterministic founder policy remains visible as the operating
         # baseline. UCR records its card but does not let either advisory

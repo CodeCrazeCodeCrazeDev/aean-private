@@ -45,14 +45,33 @@ STAGES = ("intent", "plan", "simulate", "verify", "dry_run",
 # actions the agent may choose — ASK and ABSTAIN are first-class
 ACTIONS = ("act", "investigate", "ask", "wait", "delegate", "abstain")
 
+# B1+B3 evidence channel (IBR-1 remediation, frozen design 09): outcome
+# history only counts as validated when its basis is a real provenance
+# class. Simulated, inferred, counterfactual, proxy and missing bases can
+# never adjust a decision — they are not validated outcomes. The list is
+# inclusive rather than exclusive so unknown future bases fail closed.
+VALIDATED_BASES = frozenset(("observed", "reported_by_source",
+                             "operator_input"))
+MIN_VALIDATED_OBS = 3
+EVIDENCE_WEIGHT = 1.0
+
 
 class AgentLoop:
     def __init__(self, op, venture_id: int, sensor=None,
-                 research=None, venture=None, principal_id=None):
+                 research=None, venture=None, principal_id=None,
+                 belief_source=None, evidence_mode: str = "per_metric"):
         self.op, self.vid = op, venture_id
         self.principal_id = principal_id
         self.sensor, self.research, self.venture = (sensor, research,
                                                     venture)
+        if evidence_mode not in ("per_metric", "pooled"):
+            raise ValueError("evidence_mode must be per_metric or pooled")
+        # belief_source: optional callable (metric|None) -> iterable of
+        # {"value","basis","observed_at","seq"} observations. None means no
+        # decision-time outcome history: the evidence adjustment is exactly
+        # zero and scoring is bit-identical to the pre-channel baseline.
+        self.belief_source = belief_source
+        self.evidence_mode = evidence_mode
         op.db.executescript(LOOP_SCHEMA)
         op.db.commit()
 
@@ -94,12 +113,85 @@ class AgentLoop:
                 raise ValueError("uncertainty penalty is corrupt; resolve "
                                  "prediction errors before ranking")
             value = (sum(estimates[key] for key in benefits)
-                     - sum(estimates[key] for key in costs) - pen)
+                     - sum(estimates[key] for key in costs) - pen
+                     + self.evidence_adjustment(c))
             if not math.isfinite(value):
                 raise ValueError("utility total must be finite")
         except OverflowError as exc:
             raise ValueError("utility estimates exceed numeric bounds") from exc
         return value
+
+    def evidence_adjustment(self, c: dict) -> float:
+        """B1+B3 decision-time evidence channel (IBR-1 frozen design 09).
+
+        When a candidate names the metric it claims to move, validated
+        outcome history for that metric is read at decision time. If that
+        history contradicts the declared benefit — the metric mostly moved
+        DOWN across validated observations — the declared benefit is
+        discounted, up to full cancellation when every validated step
+        declined. The adjustment is never positive: the channel cannot
+        fabricate benefit the candidate did not declare, it can only
+        withdraw credit contradicted by validated outcomes.
+
+        Provenance is enforced here, in the scoring plane, not in the
+        injected source: only observed / reported_by_source /
+        operator_input bases count. Simulated, inferred, counterfactual,
+        proxy, missing — and any unknown future basis — contribute
+        nothing. Fewer than MIN_VALIDATED_OBS validated observations, a
+        missing or malformed metric field, or no injected source all yield
+        exactly 0.0: behavior identical to the pre-channel baseline.
+
+        evidence_mode "pooled" is the simpler-alternative comparison arm:
+        one stream pooled across all metrics, no per-metric belief state.
+        """
+        if self.belief_source is None or not isinstance(c, dict):
+            return 0.0
+        metric = c.get("metric")
+        if self.evidence_mode != "pooled":
+            if not isinstance(metric, str) or not metric.strip():
+                return 0.0
+        try:
+            raw = self.belief_source(
+                None if self.evidence_mode == "pooled" else metric)
+        except Exception:
+            return 0.0          # a broken source is no evidence, not a veto
+        if not raw:
+            return 0.0
+        points = []
+        for o in raw:
+            try:
+                basis = o["basis"] if isinstance(o, dict) else o.basis
+                value = o["value"] if isinstance(o, dict) else o.value
+                observed_at = (o["observed_at"] if isinstance(o, dict)
+                               else o.observed_at)
+                seq_raw = (o.get("seq", 0) if isinstance(o, dict)
+                           else getattr(o, "seq", 0))
+            except (KeyError, AttributeError, TypeError):
+                continue
+            seq = (seq_raw if type(seq_raw) in (int, float)
+                   and not isinstance(seq_raw, bool) else 0)
+            if (basis in VALIDATED_BASES
+                    and type(value) in (int, float)
+                    and not isinstance(value, bool)
+                    and math.isfinite(value)
+                    and isinstance(observed_at, str)):
+                points.append((observed_at, seq, float(value)))
+        if len(points) < MIN_VALIDATED_OBS:
+            return 0.0
+        points.sort(key=lambda p: (p[0], p[1]))
+        values = [p[2] for p in points]
+        deltas = [values[i] - values[i - 1] for i in range(1, len(values))]
+        if not deltas:
+            return 0.0
+        neg_frac = sum(1 for d in deltas if d < 0) / len(deltas)
+        contradiction = max(0.0, 2.0 * (neg_frac - 0.5))
+        if contradiction <= 0.0:
+            return 0.0
+        benefit_sum = sum(c.get(key, 0.0) or 0.0 for key in
+                          ("goal_progress", "info_gain", "option_value",
+                           "learning_value"))
+        adj = -EVIDENCE_WEIGHT * contradiction * max(0.0, benefit_sum)
+        return adj if math.isfinite(adj) else 0.0
 
     def _uncertainty_penalty(self, domain: str) -> float:
         """Self-model feeds the decision: domains where our

@@ -94,3 +94,35 @@ confirmed — rules+VoI remains operating policy. Remediation design frozen in
 artifact 09: smallest sufficient correction = decision-time validated-outcome
 reads inside the qualified control plane. Implementation NOT_RUN — separate
 gated work package. No qualification status changed; no external action.
+
+## Session 4 — IBR-1 B1+B3 remediation work package (2026-12-01)
+
+Implemented the frozen remediation design of
+`docs/research/intelligence_bottlenecks/09_REMEDIATION_EXPERIMENT.md`
+without modifying the frozen document.
+
+Implementation: `AgentLoop.evidence_adjustment` — decision-time read of
+validated outcome history for a candidate's claimed metric, provenance-enforced
+inside the scoring plane (inclusive validated-basis list; simulated/inferred/
+counterfactual/proxy/missing and unknown future bases fail closed). Adjustment
+never positive, bounded by declared benefit, exactly zero below 3 validated
+observations. Runtime evaluate stage wired with a per-metric workspace adapter.
+
+Frozen confirmation results [MEASURED synthetic-local]:
+- Confirmation family 13/13 (`audit/ucr_evidence_adjustment_results_v1.json`);
+  flip margins 0.55/0.55/0.15/0.55 vs designed minimums 0.5/0.5/0.1/0.5.
+- Original 20-scenario UCR suite re-qualified 20/20 with channel wired —
+  zero regression (pass condition 2).
+- Zero simulated/inferred leakage: EAC08/09/10 + 24/24 unit negative tests.
+- Reversion bit-identical (control scenarios + unit reversion test).
+- The frozen confirmation caught a real defect pre-commit: per-metric adapter
+  failed to filter metric_stream output by field (EAC12 discriminant); fixed
+  in both adapters before any qualification claim.
+- Pooled simpler alternative measured strictly worse: penalizes metric-free
+  candidates (EAC12/13) and degenerates to wait/abstain under contradiction
+  (EAC01-04) — per-metric correction is the only arm never worse than baseline.
+
+Non-claims: advisory ranking only; no validated real-venture outcome history
+exists, so the channel has never adjusted a real decision; no promotion, no
+external action, ECA BLOCKED_EXTERNAL unchanged. Results document:
+`docs/research/intelligence_bottlenecks/11_B1B3_REMEDIATION_RESULTS.md`.

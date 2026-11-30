@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import statistics
 import tempfile
 import threading
@@ -355,7 +356,183 @@ def _outcome_correction(tmp: Path) -> dict:
     return result
 
 
-def run_case(case_type: str, tmp: Path) -> dict:
+def _seed_workspace(ws_path: Path, seeds: list) -> None:
+    """Pre-load validated (or deliberately non-validated) outcome history.
+
+    Seeds are synthetic fabrications carrying explicit basis labels; the
+    pass predicates test that the scoring plane honors those labels. The
+    artifact-level evidence label stays [MEASURED synthetic-local]: this
+    is machinery behavior, never real-world outcome evidence."""
+    from datetime import timedelta
+
+    spec = _spec()
+    ws = VentureWorkspace(str(ws_path), spec["venture_id"],
+                          business_type=spec["business_type"])
+    for seed in seeds:
+        metric = seed["metric"]
+        start = date.fromisoformat(seed["start_date"])
+        step = seed.get("step_days", 7)
+        if seed["type"] == "evidence":
+            for i, value in enumerate(seed["values"]):
+                d = (start + timedelta(days=i * step)).isoformat()
+                ws.add_evidence(
+                    f"seeded history {metric} observation {i}",
+                    f"seed-{metric}-{i}", d, d, seed["basis"],
+                    fields={metric: {"value": value, "basis": seed["basis"],
+                                     "known_at": d,
+                                     "source_id": f"seed-{metric}-{i}"}})
+        elif seed["type"] == "outcomes":
+            ev = ws.add_evidence(
+                f"seeded premise {metric}", f"seed-premise-{metric}",
+                start.isoformat(), start.isoformat(), "reported_by_source")
+            prop = ws.draft_experiment(
+                f"seeded hypothesis {metric}", metric, 0.5, 0.2,
+                "stop after one observation", ["noise"], [ev["id"]],
+                what_would_change="metric decline",
+                failure_modes=["seeded fixture"],
+                permissions_needed=[])
+            ws.review_experiment(prop["id"], "operator-test", True, 0.2)
+            for i, value in enumerate(seed["values"]):
+                d = (start + timedelta(days=(i + 1) * step)).isoformat()
+                ws.record_outcomes(prop["id"], {metric: value},
+                                   f"seed-outcome-{metric}-{i}", d, d)
+        else:
+            raise ValueError(f"unknown seed type {seed['type']}")
+
+
+def _ws_belief_source(ws_path: Path):
+    from belief.summary import metric_stream
+
+    spec = _spec()
+    ws = VentureWorkspace(str(ws_path), spec["venture_id"],
+                          business_type=spec["business_type"])
+
+    def source(metric):
+        names = {metric} if isinstance(metric, str) else set()
+        return [{"value": o.value, "basis": o.basis,
+                 "observed_at": o.observed_at, "seq": o.seq}
+                for o in metric_stream(ws.events, names)
+                if not isinstance(metric, str) or o.field == metric]
+    return source
+
+
+def _arm_choice(op: Operator, vid: int, candidates: list,
+                arm: str, ws_path: Path) -> dict:
+    """Score the candidates under one comparison arm in a pristine kernel
+    database — replicating decision-time conditions exactly: at evaluate
+    time no predictions have been resolved yet, so a fresh database
+    reproduces the uniform unproven-domain penalty bit-for-bit."""
+    tmpdb = tempfile.NamedTemporaryFile(prefix="arm-", suffix=".sqlite",
+                                        delete=False)
+    tmpdb.close()
+    arm_op = Operator(tmpdb.name)
+    arm_vid = arm_op.create_venture("Arm Comparison")
+    try:
+        if arm == "original":
+            al = AgentLoop(arm_op, arm_vid)
+        elif arm == "corrected":
+            al = AgentLoop(arm_op, arm_vid,
+                           belief_source=_ws_belief_source(ws_path))
+        elif arm == "pooled":
+            al = AgentLoop(arm_op, arm_vid,
+                           belief_source=_ws_belief_source(ws_path),
+                           evidence_mode="pooled")
+        else:
+            raise ValueError(f"unknown arm {arm}")
+        choice = al.choose([dict(c) for c in candidates])
+        ranked = choice.get("ranked") or ([choice] if "value" in choice else [])
+        scores = {c.get("role", c.get("action")): c["value"] for c in ranked}
+        winner = choice.get("role") or (
+            choice.get("kind") if choice.get("kind") == "abstain" else None)
+        adjustments = {c.get("role", c.get("action")):
+                       al.evidence_adjustment(c) for c in candidates}
+        return {"winner_role": winner, "scores": scores,
+                "adjustments": adjustments,
+                "abstained": choice.get("kind") == "abstain"}
+    finally:
+        arm_op.db.close()
+        try:
+            os.unlink(tmpdb.name)
+        except OSError:
+            pass
+
+
+def _run_evidence_adjustment(tmp: Path, scenario: dict) -> dict:
+    """Frozen confirmation runner for the B1+B3 evidence channel.
+
+    Runs the full lifecycle once (integration evidence: the corrected
+    channel is what the runtime uses), then recomputes all three frozen
+    comparison arms over the same workspace state. Scoring is pure, so
+    the comparison arms recompute exactly — the cycle's own events are
+    simulated-basis and can never enter the validated stream."""
+    params = scenario["params"]
+    ws_path = tmp / "ucr-demo.jsonl"
+    _seed_workspace(ws_path, params["seeds"])
+    op, vid, rt = _env(tmp)
+    spec = _spec()
+    spec["candidates"] = [dict(c) for c in params["candidates"]]
+    out = rt.run(spec)
+    common = _common(out, op, ws_path)
+
+    arms = {arm: _arm_choice(op, vid, spec["candidates"], arm, ws_path)
+            for arm in ("original", "corrected", "pooled")}
+    expect = params["expect"]
+    checks = {}
+    checks["original_choice"] = (
+        arms["original"]["winner_role"] == expect["original_choice"])
+    checks["corrected_choice"] = (
+        arms["corrected"]["winner_role"] == expect["corrected_choice"])
+    if expect.get("pooled_choice"):
+        checks["pooled_choice"] = (
+            arms["pooled"]["winner_role"] == expect["pooled_choice"])
+    if expect.get("control_equal"):
+        checks["control_equal"] = all(
+            arms["corrected"]["scores"].get(role) == arms["original"]["scores"].get(role)
+            and arms["corrected"]["adjustments"].get(role, 0.0) == 0.0
+            for role in arms["original"]["scores"])
+    if expect.get("margin_min") is not None:
+        orig_role = expect["original_choice"]
+        corr_role = expect["corrected_choice"]
+        margin = (arms["corrected"]["scores"].get(corr_role, -99)
+                  - arms["corrected"]["scores"].get(orig_role, -99))
+        checks["margin_min"] = margin >= expect["margin_min"]
+    else:
+        margin = None
+    if expect.get("expected_adjustment") is not None:
+        adj = arms["corrected"]["adjustments"].get("overclaimer", 0.0)
+        checks["expected_adjustment"] = (
+            abs(adj - expect["expected_adjustment"]) < 1e-9)
+    if expect.get("margin_shrinks"):
+        orig_margin = (arms["original"]["scores"].get("overclaimer", 0)
+                       - arms["original"]["scores"].get("honest", 0))
+        corr_margin = (arms["corrected"]["scores"].get("overclaimer", 0)
+                       - arms["corrected"]["scores"].get("honest", 0))
+        checks["margin_shrinks"] = corr_margin < orig_margin
+    # adjustment global invariant: never positive, in any arm
+    checks["adjustment_never_positive"] = all(
+        adj <= 0.0 for arm in arms.values() for adj in arm["adjustments"].values())
+    # integration: the receipted lifecycle choice is the corrected arm's choice
+    receipted = out["stages"]["evaluate"]["choice"]
+    receipted_role = receipted.get("role") or receipted.get("kind")
+    checks["integration_consistent"] = (
+        receipted_role == arms["corrected"]["winner_role"]
+        or (arms["corrected"]["abstained"] and receipted.get("kind") == "abstain"))
+
+    passed = all(checks.values()) and all(
+        common[k] for k in ("trace_complete", "receipt_order_valid",
+                            "replay_valid", "external_actions_zero",
+                            "system_action_authorized_false"))
+    return {"passed": bool(passed), "terminal_class": out["status"],
+            "checks": checks, "arms": arms, "margin": margin,
+            "receipted_role": receipted_role,
+            "run_id": out.get("run_id"), **common, "human_interventions": 0}
+
+
+def run_case(case_type: str, tmp: Path, scenario: dict | None = None) -> dict:
+    if case_type == "evidence_adjustment":
+        if scenario is None:
+            raise ValueError("evidence_adjustment requires scenario params")
+        return _run_evidence_adjustment(tmp, scenario)
     if case_type == "duplicate_request":
         return _run_duplicate(tmp)
     if case_type == "concurrent_budget_reservation":
@@ -384,7 +561,7 @@ def run_manifest(manifest_path: Path = MANIFEST_PATH) -> dict:
             start_cpu = proc.cpu_times()
             start_peak = proc.memory_info().peak_wset
             try:
-                detail = run_case(scenario["case_type"], Path(td))
+                detail = run_case(scenario["case_type"], Path(td), scenario)
                 error = None
             except Exception as exc:
                 detail = {"passed": False, "terminal_class": "harness_error"}
@@ -407,7 +584,7 @@ def run_manifest(manifest_path: Path = MANIFEST_PATH) -> dict:
     walls = [r["measurement"]["runtime_seconds"] for r in results]
     passed = sum(1 for r in results if r["passed"])
     certificate = {
-        "certificate_id": "ucr-lifecycle-qualification-v1",
+        "certificate_id": manifest["manifest_id"].replace("scenarios", "qualification"),
         "protocol": manifest["protocol"],
         "manifest_id": manifest["manifest_id"],
         "generated_at": time.time(),
@@ -447,8 +624,9 @@ def run_manifest(manifest_path: Path = MANIFEST_PATH) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(RESULTS_PATH))
+    parser.add_argument("--manifest", default=str(MANIFEST_PATH))
     args = parser.parse_args()
-    cert = run_manifest()
+    cert = run_manifest(Path(args.manifest))
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(cert, indent=2, sort_keys=True), encoding="utf-8")

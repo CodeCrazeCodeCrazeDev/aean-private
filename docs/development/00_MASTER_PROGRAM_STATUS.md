@@ -24,4 +24,6 @@ Fixture regeneration: COMPLETE where possible [MEASURED] — stage0 trained (bat
 
 IBR-1 bottleneck investigation: COMPLETE [MEASURED] — docs/research/intelligence_bottlenecks/ artifacts 00-10. Primary finding: integration zero-multiplier (B1) dominates; citizen-regime value-estimation collapse (0.876 oracle gap) is the largest measured decision defect; neural capacity/data/forecasting measured non-bottlenecks. Remediation design frozen in 09; implementation is a separate gated work package.
 
+IBR-1 B1+B3 remediation: COMPLETE [MEASURED synthetic-local] — decision-time validated-outcome channel implemented, frozen-confirmed 13/13, zero regression on re-qualified UCR suite 20/20. Results: docs/research/intelligence_bottlenecks/11_B1B3_REMEDIATION_RESULTS.md. The channel has never adjusted a real decision: no validated real-venture outcome history exists. Further independent improvement is now evidence-bound, not machinery-bound.
+
 Next authorized independent work: none remaining. Operator-dependent: ECA execution inputs (action class selection, consenting participants, per-action approvals, legal/privacy review), Gate-A generation pipeline, Nanbeige disk space decision.
