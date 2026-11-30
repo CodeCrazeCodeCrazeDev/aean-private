@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 123 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 136 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 44 | Section C |
+| Improvements shipped (bounded registry) | 48 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -197,6 +197,24 @@ Source: PLAN_STATUS "architecture hardening tranche 7" (2026-11-30), current Tie
 122. W-122 `record_outcome` accepted blank sources, non-boolean `confirmed`/`died`, and boolean/non-finite cash, revenue, valuation or valuation-proxy values into the append-only evidence ledger.
 123. W-123 `score`/`score_due` treated malformed or non-finite baseline/outcome values as numeric score inputs and silently clamped out-of-range confidence instead of rejecting the score boundary.
 
+### A11. Historical-corpus boundary — typed episodes, records and provenance (13)
+
+Source: PLAN_STATUS "architecture hardening tranche 8" (2026-11-30), current corpus-boundary work package. `[MEASURED]` `tests/test_history_boundaries.py` + existing history/EDGAR/Tier-2 regression selection.
+
+124. W-124 `validate_episode` had only a shallow shape check and could crash on non-dict episodes/steps instead of returning bounded violations.
+125. W-125 action ids accepted booleans and floats or crashed on non-numeric values instead of requiring an integer in `[0,10]`.
+126. W-126 observations, rewards and action params admitted NaN/inf values into the trajectory corpus.
+127. W-127 parameter vectors were not length/range checked and `customers` could be malformed text or other unsupported shapes.
+128. W-128 `action_basis` accepted unsupported labels and could contradict the `params[3]` inferred/reported marker.
+129. W-129 `known_at` accepted malformed values, and `hide_future` could compare arbitrary text/types as provenance dates.
+130. W-130 outcome records did not validate `months`, `final_cash`, `valuation` or `died`, so malformed summaries could look valid.
+131. W-131 `record_to_episode` trusted arbitrary external month values; malformed/nonfinite inputs could crash mid-conversion or emit NaN observations/rewards.
+132. W-132 unknown event names silently became WAIT labels, fabricating a benign action instead of rejecting unsupported event provenance.
+133. W-133 event-inference flags, event amounts, facts/missing lists, dates, horizon inputs and record metadata were not typed or range checked.
+134. W-134 `validate_corpus` aborted on the first malformed JSON line instead of isolating and reporting the corrupt record.
+135. W-135 `hide_future` accepted malformed `t`/`as_of` inputs and could crash on malformed steps before producing an audit trail.
+136. W-136 `load_trajectories` trusted every non-SEC episode and malformed JSON line; only the legacy SEC provenance subset received a boundary check.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -216,7 +234,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (34)
+## C. Improvements shipped — bounded registry (48)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -264,9 +282,13 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-42 verified UCR receipt prefixes make crash-resume replay fail closed before any later stage can mutate workspace or kernel records.
 - I-43 run-scoped UCR decision objects bind proposals, reviews, tasks, grounding reports and hypotheses to the exact cycle spec and durable workspace/kernel records.
 - I-44 Tier-3 evidence boundary now distinguishes malformed evidence from valid-but-unconfirmed evidence before append, while full-SHA256 decision IDs strengthen signed forward-test identity.
+- I-45 bounded external-record importer validates typed months, finite values, provenance dates, event metadata and record shape before conversion.
+- I-46 semantic corpus validation now checks action identity, parameter ranges, inferred/reported consistency and outcome typing rather than shape only.
+- I-47 time-hiding audit validates horizons and distinguishes missing from malformed `known_at` provenance in its reported drop counts.
+- I-48 trajectory loading now applies the shared episode schema/provenance contract to every corpus source and reports line-scoped JSON/schema failures.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (123) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (44) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (136) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (48) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

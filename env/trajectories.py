@@ -16,22 +16,31 @@ import torch
 
 from .economy import EconomyEnv, EconomyConfig
 from .generation import sample_axes
+from .history import validate_episode
 
 
 def load_trajectories(path: str) -> list:
     out = []
     with open(path, encoding="utf-8") as f:
-        for line in f:
+        for ln, line in enumerate(f):
             line = line.strip()
-            if line:
+            if not line:
+                continue
+            try:
                 ep = json.loads(line)
-                if ep.get("meta", {}).get("source") == "sec-edgar" and (
-                        ep.get("outcome", {}).get("died") is not None or
-                        any(not s.get("known_at") or not s.get("facts")
-                            or "action_basis" not in s
-                            for s in ep.get("steps", []))):
-                    raise ValueError("legacy SEC corpus lacks as-of and provenance; re-ingest safely")
-                out.append(ep)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"line {ln}: invalid JSON") from exc
+            errs = validate_episode(ep)
+            if errs:
+                raise ValueError(f"line {ln}: invalid episode: "
+                                 f"{errs[:3]}")
+            if ep.get("meta", {}).get("source") == "sec-edgar" and (
+                    ep.get("outcome", {}).get("died") is not None or
+                    any(not s.get("known_at") or not s.get("facts")
+                        or "action_basis" not in s
+                        for s in ep.get("steps", []))):
+                raise ValueError("legacy SEC corpus lacks as-of and provenance; re-ingest safely")
+            out.append(ep)
     return out
 
 

@@ -1416,3 +1416,17 @@ Seventh scoped hardening tranche. It hardens the forward-test ledger boundary so
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **123 verified fixed weaknesses** and **44 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_tier3_boundaries.py` **3 passed in 0.92s**; existing Tier-3/EDGAR selection (`tests/test_aean.py -k "tier3 or edgar"`) **12 passed, 84 deselected in 9.31s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves forward-test evidence integrity only; it does not qualify a real customer outcome, neural learning or external-action authority.
+
+## architecture hardening tranche 8: historical-corpus typed boundaries (2026-11-30, branch `devin/megaplan-v2`)
+
+Eighth scoped hardening tranche. It closes Gate-0 corpus-ingestion holes where malformed external records could become trajectories, malformed provenance could enter as-of filtering, or corrupt corpus rows could abort the audit.
+
+1. `validate_episode()` now requires typed episode/step dictionaries, nonnegative increasing months, integer actions in `[0,10]`, four finite params in `[0,1]`, finite observations/rewards, supported `action_basis` labels, inferred/reported consistency, ISO `known_at` values and typed outcome fields.
+2. `record_to_episode()` now rejects malformed external records before conversion: nonempty month lists, finite numeric fields, typed customers/facts/missing/metadata, valid ISO dates, mapped events, boolean `event_inferred` and finite nonnegative event amounts. Unknown events no longer silently become WAIT labels.
+3. `hide_future()` validates `t` and `as_of`, drops missing or invalid `known_at` steps, and reports `malformed_known_at` separately from missing provenance.
+4. `validate_corpus()` now reports malformed JSON lines as invalid records and continues the audit instead of stopping at the first corrupt row.
+5. `load_trajectories()` now applies the same episode schema/provenance contract to every corpus source and raises line-scoped JSON/schema errors rather than trusting non-SEC records.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **136 verified fixed weaknesses** and **48 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_history_boundaries.py` **6 passed in 19.64s**; existing history/EDGAR/Tier-2 selection (`tests/test_aean.py -k "history or edgar or tier2"`) **11 passed, 85 deselected in 16.12s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this improves corpus and as-of audit integrity only; it does not validate EDGAR labels as ground truth, qualify a real customer outcome, establish neural learning or authorize external action.
