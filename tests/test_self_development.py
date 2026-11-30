@@ -63,6 +63,30 @@ def test_venture_next_stage_item(tmp_path):
     assert "payment" in item["what_would_change_it"]
 
 
+def test_untrusted_venture_gets_repair_item_not_next_stage(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    path = vdir / "vx.jsonl"
+    _venture_with_outcome(vdir, "vx")
+    events = [json.loads(line) for line in
+              path.read_text(encoding="utf-8").splitlines()]
+    events[-1]["claim"] = "tampered"
+    path.write_text("\n".join(json.dumps(e) for e in events) + "\n",
+                    encoding="utf-8")
+
+    out = scan(vdir)
+    v = next(r for r in out["ventures"] if r["venture"] == "vx")
+    assert v["trusted"] is False
+    assert v["ledger"]["chain_ok"] is False
+    assert v["stage"] == "no_evidence"
+    item = next(i for i in out["agenda"]
+                if i["id"] == "venture:vx:ledger_untrusted")
+    assert item["kind"] == "ledger_repair"
+    assert item["priority"] == "p0"
+    assert not any(i["kind"] == "venture_next_stage"
+                   for i in out["agenda"])
+
+
 def test_self_funding_stage_emits_no_next_item(tmp_path):
     vdir = tmp_path / "v"
     vdir.mkdir()

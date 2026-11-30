@@ -288,6 +288,8 @@ def _venture_rows(ventures_dir: Path, con,
                "stage_index": ev["stage_index"],
                "next_stage": ev["next_stage"],
                "blocking_gap": ev["blocking_gap"],
+               "trusted": ev["trusted"],
+               "ledger": ev["ledger"],
                "counts": ev["evidence"],
                "stage_history": venture_viability.trend(
                    ventures_dir, name, kernel_db=con)["transitions"]}
@@ -441,6 +443,19 @@ def _agenda(ventures: list[dict], corpus: dict,
 
     for v in sorted(ventures, key=lambda r: (-r["stage_index"],
                                              r["venture"])):
+        if not v.get("trusted", True):
+            items.append({
+                "id": f"venture:{v['venture']}:ledger_untrusted",
+                "kind": "ledger_repair",
+                "priority": "p0",
+                "venture": v["venture"],
+                "summary": (f"{v['venture']} ledger failed verification — "
+                            "repair before interpreting stage"),
+                "evidence": {"ledger": v["ledger"]},
+                "what_would_change_it":
+                    "canonical chain and lifecycle validation pass",
+                "authority": False})
+            continue
         if v["next_stage"] is None:
             continue
         items.append({

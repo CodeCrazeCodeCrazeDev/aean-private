@@ -126,26 +126,57 @@ def test_payments_do_not_bleed_across_ventures(tmp_path):
     assert bystander["evidence"]["payments_recorded"] == 0
 
 
-def _raw_ledger(path, events):
-    with open(path, "w", encoding="utf-8") as f:
-        for e in events:
-            f.write(json.dumps(e) + "\n")
+def _created(day):
+    return f"{day}T00:00:00+00:00"
 
 
-def _ev(kind, day, **kw):
-    return dict(kind=kind, created_at=day, **kw)
+def _event(kind, day, previous=None, **kw):
+    event = {"kind": kind, "created_at": _created(day),
+             "previous_hash": previous, **kw}
+    body = {k: v for k, v in event.items()
+            if k not in ("id", "hash")}
+    event["id"] = VentureWorkspace._hash(body)[:16]
+    event["hash"] = VentureWorkspace._hash(
+        {k: v for k, v in event.items() if k != "hash"})
+    return event
+
+
+def _canonical_ladder(path, *, include_result=True,
+                      proposal_day="2026-01-02"):
+    events = [_event("venture", "2026-01-01",
+                     venture_id=path.stem, business_type="svc",
+                     basis="operator_input")]
+    evidence = _event(
+        "evidence", "2026-01-01", events[-1]["hash"],
+        claim="observed demand", source_id="src", basis="observed",
+        observed_at="2026-01-01", known_at="2026-01-01", fields={})
+    proposal = _event(
+        "proposal", proposal_day, evidence["hash"],
+        hypothesis="offer will validate", metric="reply_rate",
+        stop_rule="stop on no replies", predicted_value=0.5,
+        cost_cap=0.0, evidence_ids=[evidence["id"]],
+        alternatives=["defer"], basis="draft",
+        permissions_needed=["manual_operator_execution"])
+    events += [evidence, proposal]
+    events.append(_event(
+        "review", proposal_day, events[-1]["hash"],
+        proposal_id=proposal["id"], reviewer="operator",
+        approved=True, approved_budget=0.0,
+        basis="operator_input"))
+    if include_result:
+        events.append(_event(
+            "result", "2026-01-03", events[-1]["hash"],
+            proposal_id=proposal["id"], metric="reply_rate",
+            metric_value=0.4, source_id="src", basis="observed",
+            observed_at="2026-01-03", known_at="2026-01-03"))
+    path.write_text("\n".join(json.dumps(e) for e in events) + "\n",
+                    encoding="utf-8")
 
 
 def test_trend_records_stage_progression(tmp_path):
     vdir = tmp_path / "v"
     vdir.mkdir()
-    _raw_ledger(vdir / "vx.jsonl", [
-        _ev("venture", "2026-01-01"),
-        _ev("evidence", "2026-01-01", basis="observed", id="e1"),
-        _ev("proposal", "2026-01-02", id="p1"),
-        _ev("review", "2026-01-02", proposal_id="p1", approved=True),
-        _ev("result", "2026-01-03", proposal_id="p1"),
-    ])
+    _canonical_ladder(vdir / "vx.jsonl")
     out = trend(vdir, "vx")
     stages = [(t["as_of"], t["stage"]) for t in out["transitions"]]
     assert stages == [
@@ -153,17 +184,15 @@ def test_trend_records_stage_progression(tmp_path):
         ("2026-01-02", "hypothesis_tested"),
         ("2026-01-03", "outcome_measured"),
     ], stages
+    assert out["trusted"] is True
     assert out["mutates"] is False
 
 
 def test_trend_as_of_excludes_later_events(tmp_path):
     vdir = tmp_path / "v"
     vdir.mkdir()
-    _raw_ledger(vdir / "vx.jsonl", [
-        _ev("evidence", "2026-01-01", basis="observed", id="e1"),
-        _ev("proposal", "2026-03-01", id="p1"),
-        _ev("review", "2026-03-01", proposal_id="p1", approved=True),
-    ])
+    _canonical_ladder(vdir / "vx.jsonl", include_result=False,
+                      proposal_day="2026-03-01")
     early = evaluate(vdir, "vx", as_of="2026-02-01")
     assert early["stage"] == "problem_identified"
     late = evaluate(vdir, "vx", as_of="2026-03-01")
@@ -175,5 +204,35 @@ def test_trend_empty_ledger_is_honest(tmp_path):
     vdir.mkdir()
     out = trend(vdir, "vx")
     assert out["transitions"] == [
+        {"as_of": "now", "stage": "no_evidence",
+         "stage_index": 0}]
+
+
+def test_untrusted_ledger_cannot_advance_ladder(tmp_path):
+    vdir = tmp_path / "v"
+    vdir.mkdir()
+    path = vdir / "vx.jsonl"
+    _canonical_ladder(path)
+    events = [json.loads(line) for line in
+              path.read_text(encoding="utf-8").splitlines()]
+    events[-1]["metric"] = "different_metric"
+    body = {k: v for k, v in events[-1].items()
+            if k not in ("id", "hash")}
+    events[-1]["id"] = VentureWorkspace._hash(body)[:16]
+    events[-1]["hash"] = VentureWorkspace._hash(
+        {k: v for k, v in events[-1].items() if k != "hash"})
+    path.write_text("\n".join(json.dumps(e) for e in events) + "\n",
+                    encoding="utf-8")
+
+    out = evaluate(vdir, "vx")
+    assert out["trusted"] is False
+    assert out["ledger"]["chain_ok"] is True
+    assert out["ledger"]["semantic_ok"] is False
+    assert out["stage"] == "no_evidence"
+    assert out["evidence"]["evidence_records"] == 0
+
+    history = trend(vdir, "vx")
+    assert history["trusted"] is False
+    assert history["transitions"] == [
         {"as_of": "now", "stage": "no_evidence",
          "stage_index": 0}]
