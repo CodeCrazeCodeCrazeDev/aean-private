@@ -11,6 +11,7 @@ record is what makes the claim honest.
 """
 
 import calendar
+import copy
 import hashlib
 import json
 import math
@@ -45,6 +46,84 @@ def _score_number(value, name: str) -> float:
     return float(value)
 
 
+def _canonical_json(value):
+    return json.loads(json.dumps(value, sort_keys=True,
+                                 allow_nan=False))
+
+
+def _date_text(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _hex64(value) -> bool:
+    return (isinstance(value, str) and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def _outcome_window(metrics: dict, due: date, today: date):
+    if not isinstance(metrics, dict):
+        return None
+    try:
+        period = date.fromisoformat(metrics["as_of"])
+        known = date.fromisoformat(metrics["known_at"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if (period > due or period < due - timedelta(days=OBS_STALE_DAYS)
+            or known < period or known > min(due, today)):
+        return None
+    return period, known
+
+
+def _stored_record_valid(rec) -> bool:
+    if not isinstance(rec, dict):
+        return False
+    if "entry_hash" in rec and not _hex64(rec["entry_hash"]):
+        return False
+    if ("prev_hash" in rec and rec["prev_hash"] is not None
+            and not _hex64(rec["prev_hash"])):
+        return False
+    kind = rec.get("type")
+    if kind == "decision":
+        return (isinstance(rec.get("id"), str) and bool(rec["id"])
+                and _finite_number(rec.get("ts"))
+                and isinstance(rec.get("context"), dict)
+                and isinstance(rec.get("decision"), dict)
+                and isinstance(rec.get("beliefs"), dict)
+                and _finite_number(rec.get("confidence"))
+                and 0 <= rec["confidence"] <= 1
+                and isinstance(rec.get("escalated"), bool)
+                and isinstance(rec.get("scores"), dict))
+    if kind == "outcome":
+        return (isinstance(rec.get("decision_id"), str)
+                and bool(rec["decision_id"])
+                and isinstance(rec.get("month"), int)
+                and not isinstance(rec.get("month"), bool)
+                and rec["month"] in HORIZONS_MONTHS
+                and isinstance(rec.get("metrics"), dict)
+                and _finite_number(rec.get("ts")))
+    if kind == "score":
+        return (isinstance(rec.get("decision_id"), str)
+                and bool(rec["decision_id"])
+                and isinstance(rec.get("month"), int)
+                and not isinstance(rec.get("month"), bool)
+                and rec["month"] in HORIZONS_MONTHS
+                and _finite_number(rec.get("outcome_ts"))
+                and _date_text(rec.get("obs_as_of"))
+                and isinstance(rec.get("staleness_days"), int)
+                and not isinstance(rec.get("staleness_days"), bool)
+                and rec["staleness_days"] >= 0
+                and _finite_number(rec.get("value"))
+                and _finite_number(rec.get("brier"))
+                and _finite_number(rec.get("ts")))
+    return False
+
+
 def _entry_hash(prev_hash: str | None, rec: dict) -> str:
     """Full sha256 over the record content plus the previous link --
     same chain construction as the kernel/venture ledgers. A 'signed'
@@ -67,21 +146,47 @@ class DecisionLedger:
 
     def __init__(self, path: str = "ledger.jsonl"):
         self.path = path
+        self._records = []
         try:
             with open(path, encoding="utf-8") as f:
-                self.records = [json.loads(l) for l in f if l.strip()]
+                for ln, line in enumerate(f):
+                    if not line.strip():
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError(
+                            f"ledger line {ln}: invalid JSON") from exc
+                    if not _stored_record_valid(rec):
+                        raise ValueError(
+                            f"ledger line {ln}: invalid record")
+                    self._records.append(rec)
         except FileNotFoundError:
-            self.records = []
+            pass
+        verdict = self.verify_chain()
+        if not verdict["ok"]:
+            raise ValueError(
+                f"ledger hash chain broken at {verdict['broken_at']}")
+
+    @property
+    def records(self) -> list:
+        return copy.deepcopy(self._records)
 
     def _append(self, rec: dict):
-        body = dict(rec)
-        prev = (self.records[-1].get("entry_hash")
-                if self.records else None)
+        try:
+            body = _canonical_json(rec)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("ledger record must be canonical JSON") from exc
+        prev = (self._records[-1].get("entry_hash")
+                if self._records else None)
         rec = {**body, "prev_hash": prev,
                "entry_hash": _entry_hash(prev, body)}
-        self.records.append(rec)
+        line = json.dumps(rec, sort_keys=True,
+                          allow_nan=False) + "\n"
         with open(self.path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec) + "\n")
+            f.write(line)
+            f.flush()
+        self._records.append(rec)
 
     def verify_chain(self) -> dict:
         """Re-walk the chain: each entry_hash must cover the record's
@@ -93,6 +198,12 @@ class DecisionLedger:
                 unchained += 1
                 prev = None
                 continue
+            if (not _hex64(r.get("entry_hash"))
+                    or ("prev_hash" not in r)
+                    or (r["prev_hash"] is not None
+                        and not _hex64(r["prev_hash"]))):
+                return {"ok": False, "broken_at": i,
+                        "unchained": unchained}
             body = {k: v for k, v in r.items()
                     if k not in ("prev_hash", "entry_hash")}
             if (r["prev_hash"] != prev
@@ -137,21 +248,22 @@ class DecisionLedger:
         (post-horizon as_of leaks), within OBS_STALE_DAYS of it."""
         decision = next((r for r in self.records if r.get("id") == decision_id
                          and r.get("type") == "decision"), None)
-        if decision is None or month not in HORIZONS_MONTHS \
-                or not isinstance(metrics, dict):
+        if (decision is None
+                or isinstance(month, bool)
+                or month not in HORIZONS_MONTHS
+                or not isinstance(metrics, dict)):
             return False
         try:
-            period = date.fromisoformat(metrics["as_of"])
-            known = date.fromisoformat(metrics["known_at"])
-        except (KeyError, TypeError, ValueError):
+            metrics = _canonical_json(metrics)
+        except (TypeError, ValueError):
             return False
         due = _horizon_date(decision["ts"], month)
         today = datetime.fromtimestamp(time.time(), timezone.utc).date()
+        if _outcome_window(metrics, due, today) is None:
+            return False
         source = metrics.get("source")
         confirmed = metrics.get("confirmed")
-        if (period > due or period < due - timedelta(days=OBS_STALE_DAYS)
-                or known < period or known > today
-                or not isinstance(source, str) or not source.strip()
+        if (not isinstance(source, str) or not source.strip()
                 or metrics.get("basis") not in ("observed", "proxy")
                 or (confirmed is not None
                     and not isinstance(confirmed, bool))):
@@ -193,8 +305,11 @@ class DecisionLedger:
         conf = _score_number(decision.get("confidence"), "confidence")
         if not 0.0 <= conf <= 1.0:
             raise ValueError("confidence must be in [0,1]")
-        return {"value": delta_v * survived,
-                "brier": round((conf - survived) ** 2, 6)}
+        value = delta_v * survived
+        brier = (conf - survived) ** 2
+        if not math.isfinite(value) or not math.isfinite(brier):
+            raise ValueError("score must be finite")
+        return {"value": value, "brier": round(brier, 6)}
 
     def score_due(self, now_months: float | None = None) -> dict:
         """Append immutable scores only for confirmed, dated evidence
@@ -214,25 +329,35 @@ class DecisionLedger:
                     continue
                 if today < due:
                     continue
-                valid = [o for o in self._outcomes(d["id"])
-                         if o["month"] == h
-                         and o["metrics"].get("basis") == "observed"
-                         and o["metrics"].get("confirmed") is True
-                         and _finite_number(o["metrics"].get("valuation"))
-                         and type(o["metrics"].get("died")) is bool
-                         and o["metrics"].get("known_at")]
+                valid = []
+                for outcome in self._outcomes(d["id"]):
+                    if outcome["month"] != h:
+                        continue
+                    metrics = outcome["metrics"]
+                    window = _outcome_window(metrics, due, today)
+                    if (window is None
+                            or metrics.get("basis") != "observed"
+                            or metrics.get("confirmed") is not True
+                            or not _finite_number(metrics.get("valuation"))
+                            or type(metrics.get("died")) is not bool):
+                        continue
+                    valid.append((window, outcome))
                 if not valid or not _finite_number(
                         d["decision"].get("baseline_valuation")):
                     continue
-                outcome = min(valid, key=lambda o: o["metrics"]["known_at"])
-                obs_as_of = date.fromisoformat(outcome["metrics"]["as_of"])
+                (period, _known), outcome = max(
+                    valid,
+                    key=lambda item: (
+                        item[0][0], item[0][1],
+                        item[1].get("ts", 0),
+                        item[1].get("entry_hash", "")))
                 s = self.score({**d["decision"],
                                 "confidence": d["confidence"]},
                                outcome["metrics"])
                 self._append({"type": "score", "decision_id": d["id"],
                               "month": h, "outcome_ts": outcome["ts"],
                               "obs_as_of": outcome["metrics"]["as_of"],
-                              "staleness_days": (due - obs_as_of).days,
+                              "staleness_days": (due - period).days,
                               "value": s["value"], "brier": s["brier"],
                               "ts": time.time()})
                 got = True
@@ -251,7 +376,8 @@ class DecisionLedger:
         from env.edgar import fetch_trajectory
         decision = next((r for r in self.records if r.get("id") == decision_id
                          and r.get("type") == "decision"), None)
-        if decision is None:
+        if decision is None or not _finite_number(valuation_multiple) \
+                or valuation_multiple < 0:
             return False
         today = datetime.fromtimestamp(time.time(), timezone.utc).date()
         recorded = False
@@ -268,21 +394,36 @@ class DecisionLedger:
                 fetches[str(due)] = fetch_trajectory(
                     ticker, as_of=str(due))
             rec = fetches[str(due)]
-            if rec is None:
+            if not isinstance(rec, dict):
                 continue
-            eligible = [m for m in rec["months"]
-                        if due - timedelta(days=OBS_STALE_DAYS)
-                        <= date.fromisoformat(m["date"]) <= due
-                        and m.get("known_at")
-                        and date.fromisoformat(m["known_at"]) <= today]
+            eligible = []
+            for m in rec.get("months", []):
+                if not isinstance(m, dict):
+                    continue
+                try:
+                    period = date.fromisoformat(m["date"])
+                    known = date.fromisoformat(m["known_at"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                revenue = m.get("revenue")
+                if (not due - timedelta(days=OBS_STALE_DAYS)
+                        <= period <= due
+                        or known > due
+                        or not _finite_number(m.get("cash"))
+                        or (revenue is not None
+                            and not _finite_number(revenue))):
+                    continue
+                eligible.append((period, known, m))
             if not eligible:
                 continue
-            m = max(eligible, key=lambda x: x["date"])
+            period, known, m = max(
+                eligible, key=lambda item: (item[0], item[1]))
+            proxy = (m["cash"] + m["revenue"] * 12 * valuation_multiple
+                     if m["revenue"] is not None else None)
+            if proxy is not None and not _finite_number(proxy):
+                continue
             metrics = {"cash": m["cash"], "revenue": m["revenue"],
-                       "valuation_proxy": (m["cash"] + m["revenue"] * 12
-                                           * valuation_multiple
-                                           if m["revenue"] is not None
-                                           else None),
+                       "valuation_proxy": proxy,
                        "died": None, "as_of": m["date"],
                        "known_at": m["known_at"], "basis": "proxy",
                        "confirmed": False, "source": "sec-edgar"}

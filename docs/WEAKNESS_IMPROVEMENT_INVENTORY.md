@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 148 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 159 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 51 | Section C |
+| Improvements shipped (bounded registry) | 54 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -232,6 +232,22 @@ Source: PLAN_STATUS "architecture hardening tranche 9" (2026-11-30), current EDG
 147. W-147 `ticker_to_cik` accepted negative or malformed matched CIKs.
 148. W-148 `build_corpus` could abort the batch on one malformed record and accepted malformed ticker-list/output/as_of inputs.
 
+### A13. Tier-3 temporal/append-only boundary — exact horizons and reload integrity (11)
+
+Source: PLAN_STATUS "architecture hardening tranche 10" (2026-11-30), current Tier-3 temporal-boundary work package. `[MEASURED]` `tests/test_tier3_boundaries.py` + existing Tier-3/EDGAR regression selection.
+
+149. W-149 `DecisionLedger` loaded arbitrary JSONL rows without validating that each row was a typed decision/outcome/score object.
+150. W-150 reload did not enforce the ledger hash chain; a tampered chained row could remain usable unless callers separately ran `verify_chain()`.
+151. W-151 decision and outcome payloads were stored as caller-owned dictionaries, so mutating the caller object after append changed the in-memory ledger without touching the file.
+152. W-152 the public `records` list exposed mutable internal ledger state rather than a snapshot.
+153. W-153 `_append` updated in-memory records before the JSONL write, so a failed append could leave an undurable phantom record anchoring later hashes.
+154. W-154 `record_outcome` allowed `known_at` after the scoring horizon, letting evidence unavailable at the exact horizon satisfy the window.
+155. W-155 `record_outcome` did not canonicalize metrics before dedupe/storage, allowing noncanonical or caller-mutable values to reach the ledger path.
+156. W-156 `score_due` trusted loaded outcome metrics and selected the earliest `known_at` rather than deterministically selecting the latest eligible observation window.
+157. W-157 `score()` could emit a nonfinite value after finite inputs overflowed during subtraction/multiplication.
+158. W-158 `auto_outcome_from_edgar` accepted negative/nonfinite/boolean valuation multiples.
+159. W-159 `auto_outcome_from_edgar` trusted EDGAR month shape, dates, numeric values and post-horizon `known_at` instead of requiring horizon-available proxy evidence.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -251,7 +267,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (51)
+## C. Improvements shipped — bounded registry (54)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -306,9 +322,12 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-49 EDGAR fact selection is deterministic under filing-date ties, with amendment precedence and bounded CIK/concept/date controls.
 - I-50 filing facts now carry explicit `period_kind`, and derived Q4 facts carry derived start, combined availability date and source accession set.
 - I-51 EDGAR corpus building isolates malformed-record failures per ticker while preserving validated rows and explicit failure reporting.
+- I-52 Tier-3 records are canonical immutable snapshots on write and reload, with typed row validation and mandatory hash-chain verification.
+- I-53 forward-test evidence now shares one exact-horizon `as_of`/`known_at` window and selects the latest eligible observation deterministically.
+- I-54 EDGAR proxy outcomes now require bounded valuation multiples and horizon-available filing evidence instead of merely being recorded before scoring time.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (148) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (51) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (159) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (54) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

@@ -1444,3 +1444,17 @@ Ninth scoped hardening tranche. It closes Gate-0 EDGAR-ingestion holes where mal
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **148 verified fixed weaknesses** and **51 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_edgar_boundaries.py` **5 passed in 16.80s**; `tests/test_history_boundaries.py` **6 passed in 13.68s**; existing EDGAR/history/Tier-2 selection (`tests/test_aean.py -k "edgar or history or tier2"`) **11 passed, 85 deselected in 20.64s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves filing-payload and derived-fact provenance only; it does not validate EDGAR labels as ground truth, qualify a real customer outcome, establish neural learning or authorize external action.
+
+## architecture hardening tranche 10: Tier-3 exact horizons and append-only reload (2026-11-30, branch `devin/megaplan-v2`)
+
+Tenth scoped hardening tranche. It closes remaining forward-test ledger holes where mutable or tampered rows could affect scoring, or evidence unavailable by an exact horizon could satisfy it.
+
+1. Ledger reload now requires typed decision/outcome/score rows and verifies the hash chain before any record can be used; malformed JSON, non-dict rows and broken hashes fail closed.
+2. `_append()` canonicalizes records before hashing/writing, writes the durable JSONL line before updating memory, and `records` now returns an immutable-by-value snapshot rather than internal state.
+3. `record_outcome()` canonicalizes metrics and requires `as_of <= horizon`, bounded staleness and `known_at <= min(horizon, today)`, so post-horizon availability cannot fill an exact-horizon slot.
+4. `score_due()` independently revalidates stored outcome windows and deterministically selects the latest eligible `as_of`/`known_at` evidence instead of trusting append order.
+5. Score outputs remain finite, `auto_outcome_from_edgar()` validates its valuation multiple and month payloads, and EDGAR proxies must be known by each horizon.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **159 verified fixed weaknesses** and **54 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_tier3_boundaries.py` **7 passed in 11.36s**; existing Tier-3/EDGAR selection (`tests/test_aean.py -k "tier3 or edgar"`) **12 passed, 84 deselected in 12.61s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves signed forward-test evidence integrity only; it does not qualify a real customer outcome, neural learning or external-action authority.

@@ -444,7 +444,7 @@ def test_tier3_ledger(tmp_path=None):
                                "baseline_valuation": 0.5}, 0.7, {}, False)
     with patch("eval.tier3.time.time", return_value=now):
         assert led.record_outcome(did, 6, {"valuation": 1.1, "died": False,
-            "as_of": "2023-07-01", "known_at": "2023-07-15",
+            "as_of": "2023-07-01", "known_at": "2023-07-01",
             "source": "operator", "confirmed": True, "basis": "observed"})
         assert led.score_due()["newly_scored"] == [did]
         assert led.score_due()["newly_scored"] == []
@@ -469,7 +469,7 @@ def test_tier3_rejects_leakage_and_proxies():
         did = led.log_decision({"company": "x"}, {"action": "raise",
                                "baseline_valuation": 0.5}, 0.7, {}, False)
     metrics = {"valuation": 1.1, "died": False, "as_of": "2023-07-01",
-               "known_at": "2023-07-15", "source": "operator",
+               "known_at": "2023-07-01", "source": "operator",
                "confirmed": True, "basis": "observed"}
     with patch("eval.tier3.time.time", return_value=before_due):
         assert not led.record_outcome(did, 6, metrics)
@@ -514,7 +514,7 @@ def test_tier3_rejects_post_horizon_observation():
             "as_of": "2023-05-10", "known_at": "2023-05-20", **metrics})
         # at-or-before the horizon within the bound: honest evidence
         assert led.record_outcome(did, 6, {
-            "as_of": "2023-06-20", "known_at": "2023-07-05", **metrics})
+            "as_of": "2023-06-20", "known_at": "2023-07-01", **metrics})
         assert led.score_due()["newly_scored"] == [did]
     score = next(r for r in DecisionLedger(p).records
                  if r.get("type") == "score")
@@ -530,7 +530,7 @@ def test_tier3_edgar_only_records_proxy():
     p = os.path.join(tempfile.mkdtemp(), "l.jsonl")
     start = datetime(2023, 1, 1, tzinfo=timezone.utc).timestamp()
     now = datetime(2024, 1, 1, tzinfo=timezone.utc).timestamp()
-    rec = {"months": [{"date": "2023-07-01", "known_at": "2023-07-15",
+    rec = {"months": [{"date": "2023-07-01", "known_at": "2023-07-01",
                         "cash": 2.0, "revenue": 0.5}]}
     with patch("eval.tier3.time.time", return_value=start):
         ledger = DecisionLedger(p)
