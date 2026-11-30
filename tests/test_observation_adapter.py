@@ -105,3 +105,30 @@ def test_adapt_row_direct_with_reliability():
     assert rec["source"]["reliability"] == 0.7
     assert rec["units"]["state"] == "unknown"
     assert rec["lineage"]["event_id"] == "e"
+
+
+def test_perception_migrates_and_projects_optional_context(tmp_path):
+    from types import SimpleNamespace
+
+    from ops.perception import PerceptionFabric
+
+    db = _db(tmp_path, [_row()])
+    with sqlite3.connect(db) as con:
+        con.execute("ALTER TABLE sources ADD COLUMN obs_n INTEGER DEFAULT 0")
+        con.row_factory = sqlite3.Row
+        perception = PerceptionFabric(SimpleNamespace(db=con))
+        perception.observe(
+            "web", "reply_rate", None, event_id="event-2", origin_id="source-1",
+            units="ratio", subject="venture-1", currency="USD", period="2026-11",
+            corrects_id="pf-obs:1", owner_id="operator-1",
+        )
+    projection = project_observations(db)
+    old, new = projection["records"]
+    assert all(old[field]["state"] == "unknown" for field in SOURCE_GAPS)
+    expected = dict(subject="venture-1", currency="USD", period="2026-11",
+                    corrections="pf-obs:1", ownership="operator-1")
+    for field, value in expected.items():
+        assert new[field] == {"state": "provided", "value": value}
+    assert new["quality"]["missingness"] == 1
+    assert new["lineage"]["event_id"] == "event-2"
+    assert projection["authorizes"] is False

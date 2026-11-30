@@ -1,19 +1,15 @@
 """observation-adapter-v1 — non-destructive PerceptionFabric ->
 observation-v1 projection (CG-02 next_change, docs/38).
 
-PerceptionFabric's observations table is narrower than the
-observation-v1 contract (docs/38 §Interface contracts): it has no
-subject, currency, period, correction-linkage or ownership column.
-This adapter projects each stored row into an observation-v1 record,
-marking absent fields with explicit unknown states — it never invents
-subject, currency, period, correction history or ownership.
+Current stores can supply context. Older rows and absent fields remain
+explicitly unknown. Ownership and correction metadata are caller-supplied
+and do not establish access rights or verify supersession.
 
 Read-only: observations are read through a SQLite ``mode=ro`` URI;
 PerceptionFabric is never constructed here because its __init__ runs
 schema DDL. Source reliability is joined from the ``sources`` table.
 An optional ``subject_resolver(kind, source) -> str`` may supply the
-subject from an authoritative mapping; without it subject stays
-``unknown`` — the honest default.
+subject when the stored row omits it.
 """
 
 from __future__ import annotations
@@ -26,17 +22,14 @@ from typing import Any, Callable, Mapping
 ADAPTER = "observation-adapter-v1"
 CONTRACT = "observation-v1"
 
-# Contract fields with NO upstream column in ops/perception.py SCHEMA.
-# Exposed verbatim so consumers see the gap instead of inferring it.
-SOURCE_GAPS = (
-    "subject",        # observations has kind+source, no entity/venture
-    "currency",       # units is free text; no ISO currency field
-    "period",         # no reporting-period column
-    "corrections",    # flagged marks duplicates/copies, not supersession
-    "ownership",      # provenance is free text; no owner/access column
-)
-
-_UNKNOWN = {"state": "unknown", "value": None}
+CONTEXT_COLUMNS = {
+    "subject": "subject",
+    "currency": "currency",
+    "period": "period",
+    "corrections": "corrects_id",
+    "ownership": "owner_id",
+}
+SOURCE_GAPS = tuple(CONTEXT_COLUMNS)
 
 
 def _unknown(reason: str) -> dict:
@@ -60,18 +53,11 @@ def adapt_row(row: Mapping[str, Any], *,
         "observation_id": f"pf-obs:{row.get('id')}",
         "adapter": ADAPTER,
         "metric_kind": row.get("kind"),
-        "subject": ({"state": "provided", "value": subject}
-                    if subject else _unknown(
-                        "no subject column upstream; pass "
-        "subject_resolver or mark unknown")),
         "value_state": value_state,
         "value": float(value) if value is not None else None,
         "units": ({"state": "provided", "value": row.get("units")}
                   if row.get("units") else
                   _unknown("units column empty")),
-        "currency": _unknown("no currency column upstream; units is "
-                             "free text and is not parsed"),
-        "period": _unknown("no reporting-period column upstream"),
         "event_time": row.get("ts_event"),
         "arrival_time": row.get("ts_arrival"),
         "recorded_at": row.get("created_at"),
@@ -91,12 +77,14 @@ def adapt_row(row: Mapping[str, Any], *,
             "origin_id": row.get("origin_id"),
             "copied_evidence": "copied_evidence" in flags,
         },
-        "corrections": _unknown("store tracks flags, not supersession; "
-                                "no correction linkage exists"),
-        "ownership": _unknown("no owner/access column; provenance text "
-                              "preserved verbatim below"),
         "provenance": row.get("provenance"),
     }
+    for field, column in CONTEXT_COLUMNS.items():
+        context = row.get(column)
+        if field == "subject" and not context:
+            context = subject
+        rec[field] = ({"state": "provided", "value": context}
+                      if context else _unknown(f"{column} unavailable"))
     return rec
 
 
@@ -127,17 +115,21 @@ def project_observations(db_path,
             row = dict(r)
             subject = (subject_resolver(row.get("kind") or "",
                                         row.get("source") or "")
-                       if subject_resolver else None)
+                       if subject_resolver and not row.get("subject") else None)
             records.append(adapt_row(
                 row,
                 source_reliability=reliability.get(row.get("source")),
                 subject=subject))
-        return _doc(records, "ok")
+        return _doc(records, "ok", [
+            field for field in SOURCE_GAPS
+            if any(rec[field]["state"] == "unknown" for rec in records)
+        ])
     finally:
         con.close()
 
 
-def _doc(records: list[dict], status: str) -> dict:
+def _doc(records: list[dict], status: str,
+         source_gaps: list[str] | None = None) -> dict:
     counts = {"observed": 0, "unknown_value": 0,
               "provided_subject": 0}
     for rec in records:
@@ -151,7 +143,7 @@ def _doc(records: list[dict], status: str) -> dict:
         "status": status,
         "mutates": False,
         "authorizes": False,
-        "source_gaps": list(SOURCE_GAPS),
+        "source_gaps": list(SOURCE_GAPS) if source_gaps is None else source_gaps,
         "record_count": len(records),
         "counts": counts,
         "records": records,
