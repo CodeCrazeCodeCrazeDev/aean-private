@@ -822,6 +822,22 @@
       "rejected": "Promoting ai_assisted_design or post-hoc tuning after viewing held-out results.",
       "risks": "Simulated-only evidence (provenance: simulated); does not prove real-world supply-chain effectiveness.",
       "reversal_criteria": "Future preregistered AI designer beats optimizer by >=0.05 abs on held-out or matches at <=50% compute/calls, or real-world data invalidates simulator."
+    },
+    {
+      "id": "ADR-009",
+      "title": "Reconcile master governance with the hardened feature-line control plane",
+      "problem": "Master constitution pins master-era control-file hashes, while the active feature line carries later security hardening and stricter Megaplan-v2 guardrails.",
+      "alternatives": [
+        "revert feature-line controls to master-era versions",
+        "leave master governance unintegrated",
+        "silently edit hashes",
+        "review concrete diffs and re-pin with an ADR"
+      ],
+      "selected": "Review and re-pin the reconciled feature-line control files; master governance layers on top and stricter feature-line controls remain in force.",
+      "evidence": "[REPO] kernel adds bounded tool results, ownership projections and canonical hash-chain serialization; controls reject non-finite caps/spend and missing amounts; approvals counts failed approved-path receipts in orphan checks; Megaplan-v2 guardrails remain stricter than the master-era Phase-0 text.",
+      "rejected": "Reverting would remove measured hardening; absence of governance violates the master directive; silent re-pinning bypasses review.",
+      "risks": "Hash pinning is not semantic proof; future protected-path changes still require their own ADR and evidence.",
+      "reversal_criteria": "A concrete security regression is demonstrated in a re-pinned file, or the operator directs a different reconciliation after inspecting the diff."
     }
   ],
   "gaps": [
@@ -1077,17 +1093,17 @@
     ]
   },
   "protected_paths": {
-    "ops/kernel.py": "0bf1be4ed0ef1fea78741430d7f7c7f2bdb9b1a367ff128e1e8aeb808d742c05",
-    "ops/approvals.py": "c0a9dd0016838ae685c83321955a58c7239423eb57c9c8360cccd6e66e4919c4",
-    "ops/authorization.py": "9bea177695754c15e1b1d8d09a4a8862985c057704ebba9eaa16724d99ab9fd4",
-    "ops/controls.py": "e120004dd8dbcbfdb50ad23ce49239951fa65953db1e872b373fbb676760e3b2",
+    "ops/kernel.py": "db6f66741abc8a06c069d87b93bdd5f82b89e6ed839a4fa22e1e90e2504098e2",
+    "ops/approvals.py": "6e43e0b7dbeacf3c65aab6b8df84ba2a3ec59ca2c5228713a5897fd1122e6c22",
+    "ops/authorization.py": "7770cd95053864b9fadc7a7be9ae07ef868b7832067ebd93f43734b7e21a7f5c",
+    "ops/controls.py": "d7ad3cf3d427d8d9f5b0ea140d261357d7590050044150186a9d67ba17cea256",
     "ops/invariants.py": "68281a757f320af72630aed5a5a81e6487fba5c9e52185d0695b82bbc3198687",
     "ops/role_policy.py": "b083b38683b1e126e20a81aa65fd48a32227497219de2b47d713462cbce046c8",
     "ops/tenant_access.py": "d775d6d1b60906e74a1755d8afcba12a4c5d88fd67e4014b7a7be92447827783",
     "ops/financial_journal.py": "328a2d655cafc18f94961d7a2aa4d33b23bdb035ce31d6570499bcf6f0dd7660",
     "ops/settlement.py": "03e5b56839c4cb2828fe1d2f9399aec5e223bac2d7223abdab19b52cab6cc8eb",
     ".devin/rules/ai-entrepreneur-direction.md": "43852dbe78d1535779d5f1bc11a196bb9fc136d3d182d5a4151c589ad3629946",
-    ".devin/rules/megaplan-guardrails.md": "57d1664c4ebef084cf1ff37ef51c26d4f550043f189e499117de956df38e2617",
+    ".devin/rules/megaplan-guardrails.md": "87861515e62d0b9b8ddf52513b5576fdb6f4a8c272b5999b7b69f626375cb05b",
     ".devin/rules/aean-ecosystem-architect.md": "a1a1c4c7d4d1f0b7355aff482045f72c6cda3cfd874f2a6722d4d29f5b6da764",
     "docs/AEAN_CONSTITUTION.md": "ee02c800b6d08de521f4f67cf746e80372fc3b1462b0f9b1ba502015b2624311"
   }

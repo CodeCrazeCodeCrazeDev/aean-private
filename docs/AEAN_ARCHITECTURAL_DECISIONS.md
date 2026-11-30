@@ -87,3 +87,13 @@ promoting a capability requires a new or amended ADR here
 - **Rejected:** Promoting ai_assisted_design (trailed conventional_optimization by -4.0 pp, missing both the +5.0 pp margin and the equal-at-half-compute rule) or post-hoc tuning after seeing held-out results.
 - **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
 - **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
+
+## ADR-009 — Reconcile master governance with the hardened feature-line control plane
+
+- **Problem:** The master constitution/store-bridge batch pins master-era hashes, while the active feature line contains later security hardening in `ops/kernel.py`, `ops/approvals.py`, `ops/controls.py` and the Megaplan-v2 guardrails. Without a reviewed re-pin, the constitution verifier reports protected-path drift even when the drift consists of stricter controls.
+- **Alternatives:** Revert the feature line to master-era control files; keep the constitution unintegrated; silently edit hashes; review the concrete diffs and re-pin only after documenting why the feature-line versions are at least as strict.
+- **Selected:** Review and re-pin the reconciled feature-line control files. Master governance is layered on top; the stricter Megaplan-v2 sequencing and the feature-line kernel/control hardening remain in force.
+- **Evidence:** [REPO] `ops/kernel.py` adds bounded tool results, venture ownership projections and hash-chain canonicalization; `ops/controls.py` rejects non-finite caps/spend and missing ledger amounts instead of uncapping spend; `ops/approvals.py` counts failed approved-path receipts when checking orphan execution; `.devin/rules/megaplan-guardrails.md` retains stricter Megaplan-v2 stage gating. `ops/authorization.py` carries a behaviorally inert pre-existing import-only workspace delta preserved rather than silently discarded.
+- **Rejected:** Reverting to master-era files would remove measured hardening; leaving governance absent violates the master directive; silent hash edits would bypass review.
+- **Known risks:** Hash pinning is not semantic proof. The re-pin records the reviewed integration state and requires future protected-path changes to carry their own ADR/evidence.
+- **Reversal criteria:** A concrete security regression is demonstrated in any re-pinned file, or the operator directs a different branch reconciliation after inspecting the diff.
