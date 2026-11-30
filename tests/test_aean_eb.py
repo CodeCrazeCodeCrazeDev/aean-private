@@ -45,7 +45,7 @@ def test_arm_order_and_status_vocabulary_fail_closed():
     assert any("real_world_status" in error for error in result["errors"])
 
 
-def test_missing_paths_and_frozen_id_mismatch_fail():
+def test_missing_paths_and_frozen_id_mismatch_fail(tmp_path):
     data = current()
     data["comparison_arms"][0]["implementations"] = ["ops/nope.py"]
     result = validate_contract(data)
@@ -53,11 +53,17 @@ def test_missing_paths_and_frozen_id_mismatch_fail():
                for error in result["errors"])
 
     data = current()
-    data["comparison_arms"][0]["measured_artifacts"] = [
-        {"path": "data/canonical_verdict.json",
-         "frozen_id": "wrong-protocol-id"}]
-    result = validate_contract(data)
-    assert any("frozen id mismatch" in error for error in result["errors"])
+    fixture = tmp_path / "synthetic-protocol.json"
+    fixture.write_text(json.dumps({"protocol_id": "fixture-v1"}), encoding="utf-8")
+    artifact = {"path": fixture.name, "frozen_id": "fixture-v1"}
+    data["comparison_arms"][0]["measured_artifacts"] = [artifact]
+    matching = validate_contract(data, root=tmp_path)
+    assert not any(fixture.name in error for error in matching["errors"])
+
+    artifact["frozen_id"] = "wrong-protocol-id"
+    result = validate_contract(data, root=tmp_path)
+    assert any(f"{fixture.name} frozen id mismatch" in error
+               and "'fixture-v1'" in error for error in result["errors"])
 
     data = current()
     data["simulated_suites"][0]["artifact"] = {
