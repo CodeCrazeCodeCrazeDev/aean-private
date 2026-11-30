@@ -13,7 +13,7 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "6cb21271d6607b7c4a4dc925b0a4883e41215ae5",
+      "source_commit": "a7c752de2426222a156a3a82113e68ea7ccc1ebe",
       "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
       "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
       "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
@@ -46,20 +46,28 @@
           "deselected": 0
         },
         "candidate": {
-          "failed": 23,
-          "passed": 2362,
+          "failed": 22,
+          "passed": 2363,
           "skipped": 8,
           "errors": 4,
           "deselected": 0
         },
-        "details": "07_REMEDIATION_REGRESSION.json"
+        "details": "07_REMEDIATION_REGRESSION.json",
+        "prepared_site_control": {
+          "failed": 21,
+          "passed": 2364,
+          "skipped": 8,
+          "errors": 4,
+          "deselected": 0
+        }
       },
       "evidence_artifacts": [
         "01_REPOSITORY_BASELINE.md",
         "UCR_LIFECYCLE_MANIFEST.json",
         "UCR_QUALIFICATION.md",
         "UCR_COMPOSED_SUCCESS_PROBE.json",
-        "UCR_CHALLENGE_BINDING_PROBE.json"
+        "UCR_CHALLENGE_BINDING_PROBE.json",
+        "UCR_REGRESSION_INPUTS.md"
       ],
       "independent_review": null,
       "next_program_eligible": false,
