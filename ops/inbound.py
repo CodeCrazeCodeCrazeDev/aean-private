@@ -21,6 +21,8 @@ import os
 import re
 import time
 
+from .ledger_read import VID_RE
+
 STOP_RE = re.compile(
     r"\b(stop|unsubscribe|opt[\s-]*out|remove me|do not contact|"
     r"don't contact|take me off)\b", re.I)
@@ -86,6 +88,8 @@ def _store(private_dir: str, venture: str, sub: str,
     sha = hashlib.sha256(
         data if isinstance(data, bytes)
         else data.encode()).hexdigest()
+    if not VID_RE.match(venture or ""):
+        raise ValueError(f"invalid venture id: {venture!r}")
     d = os.path.join(private_dir, sub, venture)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{int(time.time())}-{sha[:12]}{ext}")
@@ -151,6 +155,9 @@ def process(raw: bytes, ctx: dict) -> dict:
     book, ws = ctx["contact_book"], ctx["ws"]
     private_dir = ctx["private_dir"]
     venture = ctx["venture"]
+    if not VID_RE.match(venture or ""):
+        return {"action": "invalid_venture",
+                "reason": f"invalid venture id: {venture!r}"}
     controls = ctx.get("controls")
     msg = parse(raw)
     text = extract_text(msg)
@@ -269,6 +276,9 @@ def poll_dropdir(ctx: dict) -> list[dict]:
     """Zero-config inbound: operator drops .eml files into
     <private_dir>/inbox/<venture>/. Processed files move to
     inbox-processed/."""
+    if not VID_RE.match(ctx["venture"] or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx['venture']!r}"}]
     d = os.path.join(ctx["private_dir"], "inbox", ctx["venture"])
     if not os.path.isdir(d):
         return []
@@ -305,6 +315,9 @@ def poll_imap(ctx: dict) -> list[dict]:
     """Read-only IMAP poll. Requires ctx['op'] to hold a current
     mail_poll grant (kind 'mail_poll' approval) — checked here, not
     assumed. ctx adds: op, vid, imap (config), state_path."""
+    if not VID_RE.match(ctx.get("venture") or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx.get('venture')!r}"}]
     op, vid = ctx["op"], ctx["vid"]
     op.require(vid, "mail_poll", 1, "inbound")
     cfg = ctx.get("imap")

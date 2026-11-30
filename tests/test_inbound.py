@@ -340,3 +340,24 @@ def test_sync_inbound_unknown_venture_creates_no_kernel_venture(
     assert op.db.execute(
         "SELECT count(*) FROM ventures").fetchone()[0] == 0
     op.db.close()
+
+
+def test_inbound_rejects_invalid_venture_id(tmp_path):
+    """ctx['venture'] names private store + inbox dirs; a traversal id
+    must produce typed outcomes, never a read or write outside."""
+    from ops import inbound
+
+    ctx = {"contact_book": None, "ws": None, "private_dir": str(tmp_path),
+           "venture": "../escape"}
+    r = inbound.process(b"From: a@b.com\r\n\r\nhi", ctx)
+    assert r["action"] == "invalid_venture"
+    assert not (tmp_path / "escape").exists()
+    assert not (tmp_path.parent / "escape").exists()
+
+    out = inbound.poll_dropdir(ctx)
+    assert out[0]["action"] == "invalid_venture"
+    assert not (tmp_path / "inbox-processed" / ".." / "escape").exists()
+
+    ctx["op"] = None
+    out = inbound.poll_imap(ctx)
+    assert out[0]["action"] == "invalid_venture"

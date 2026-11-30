@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 384 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 388 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 235 | Section C |
+| Improvements shipped (bounded registry) | 236 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -608,6 +608,15 @@ Source: PLAN_STATUS "architecture hardening tranche 41" (2026-12-01). `[MEASURED
 383. W-383 `validation_sprint --today` same crash through `ops.validation_sprint._today`.
 384. W-384 `sleep_cycle --as-of` reached `datetime.fromisoformat`/`date.fromisoformat` inside `run()` — malformed dates crashed before the report.
 
+### A42. Inbound private-store venture validation (4)
+
+Source: PLAN_STATUS "architecture hardening tranche 42" (2026-12-01). `[MEASURED]` focused inbound/sync suites + adjacent ingest/contact selection.
+
+385. W-385 `ops/inbound._store` joined `ctx["venture"]` into `private_dir/sub/venture` with `os.makedirs` before every write — traversal writes of raw inbound bytes outside the private structure.
+386. W-386 `inbound.process` stored the raw `.eml` via `_store` before any venture check — traversal write at message ingest.
+387. W-387 `poll_dropdir` joined `inbox/{venture}` and created `inbox-processed/{venture}` — traversal read and directory-creation write.
+388. W-388 `poll_imap` could reach `_store` in its quarantine path with an unvalidated venture.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -627,7 +636,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (235)
+## C. Improvements shipped — bounded registry (236)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -870,9 +879,10 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-233 `approvals queue machinery` — queued/decided approval records (`ops/approvals.py`; tests/test_approvals.py).
 - I-234 `kernel Operator store` — event/approval/budget/receipt durable store (`ops/kernel.py`; tests/test_approvals.py).
 - I-235 `decision_spine`, `validation_sprint` and `sleep_cycle` validate `--venture`/`--today`/`--as-of` at parse time — malformed ids and dates exit 2 with typed argparse errors instead of `ValueError`/`fromisoformat` tracebacks.
+- I-236 `ops/inbound` VID-gates venture at `process`/`poll_dropdir`/`poll_imap` entry — typed `invalid_venture` outcomes — and `_store` raises on invalid ids as defense-in-depth for the private-store write boundary.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (384) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (235) now enumerates the hardening-arc additions (I-1–I-109, I-235) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The fixed-weakness count (388) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (236) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-236) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

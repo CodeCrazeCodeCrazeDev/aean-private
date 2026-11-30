@@ -1933,3 +1933,17 @@ Forty-first scoped hardening tranche — a residue sweep after tranches 38–39 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **384 verified fixed weaknesses** and **235 bounded improvements**. The 100-weakness and 200-improvement floors remain crossed.
 
 Validation `[MEASURED]`: focused `tests/test_decision_spine.py tests/test_validation_sprint.py tests/test_sleep_cycle.py` **54 passed in 33.90s**; live probes — `decision_spine --venture ../escape` → `error: invalid venture id` exit 2; `validation_sprint --today 13/40/2026` → `error: invalid --today` exit 2; `sleep_cycle --as-of bogus` → `error: invalid --as-of` exit 2; `full_system_architecture verify` `valid:true`, `external_actions_authorized:false`; `contract_coverage verify` rows=142/audits=29 green. `[NOT RUN]` whole-repo suite still running in background; not claimed. `[REPO]` bounded CLI input validation only; no ledger/store semantics changed.
+
+## architecture hardening tranche 42: inbound private-store venture validation (2026-12-01, branch `devin/megaplan-v2`)
+
+Forty-second scoped hardening tranche — closes the remaining venture-id interpolation inside `ops/inbound`, the private-store counterpart of the waitlist fix in tranche 39.
+
+1. `ops/inbound._store` joined `ctx["venture"]` into `private_dir/sub/venture` with `os.makedirs` before every write — `venture="../x"` created and wrote raw inbound bytes outside the private structure. `_store` now raises `ValueError` on ids outside `VID_RE` (defense-in-depth — a missed caller fails loudly, never writes).
+2. `inbound.process` stored the raw `.eml` via `_store` before any venture check — now returns the typed `{"action":"invalid_venture"}` outcome before the first write.
+3. `poll_dropdir` joined `inbox/{venture}` and `os.makedirs`d `inbox-processed/{venture}` — traversal read AND directory-creation write. Now returns a bounded `[{"kind":"error","action":"invalid_venture"}]` record instead.
+4. `poll_imap` reached `_store` in its quarantine path with unvalidated venture — now bounded at entry; `process`'s own guard still covers the per-message path.
+5. Callers (`sync_inbound`) were already VID-validated at argv; this closes the ops boundary for non-CLI callers, matching `waitlist.ingest`'s tranche-39 contract.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **388 verified fixed weaknesses** and **236 bounded improvements**. The 100-weakness and 200-improvement floors remain crossed.
+
+Validation `[MEASURED]`: focused `tests/test_inbound.py tests/test_sync_inbound.py` **24 passed in 31.76s** incl. the new `test_inbound_rejects_invalid_venture_id` (process/poll_dropdir/poll_imap all bounded, no dirs created outside `private_dir`); adjacent `tests/test_tenant_contact_commands.py tests/test_ingest_replies.py tests/test_validation_reply_ingest.py tests/test_sleep_cycle.py tests/test_landing_waitlist.py` **92 passed**; `full_system_architecture verify` `valid:true`, `external_actions_authorized:false`; `contract_coverage verify` rows=142/audits=29 green. `[NOT RUN]` whole-repo suite still running in background; not claimed. `[REPO]` private-store path validation only; no ledger/store semantics changed.
