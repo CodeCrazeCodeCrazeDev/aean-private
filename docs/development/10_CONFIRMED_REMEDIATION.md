@@ -64,3 +64,9 @@ Several original Gate A, business-strategy and software-selection hashes match t
 Source `d692d50dfa8086849fcc1d102571b7f861283d84` adds narrowly scoped checkout attributes for the affected receipt chain. It does not change any tracked protocol, fixture, manifest, expected hash, source implementation or protected authority file. Fresh worktrees were created under both Git checkout profiles on Linux. This verifies checkout-byte compatibility under the two profiles. The target Windows runtime was not exercised.
 
 Gate A's technical packet checks verify intact synthetic evidence. They grant no recruitment, payment, trial or other external permission. Operator review, participant consent and observed customer evidence retain their independent gates.
+
+## Frozen marketplace Brain-outage replay
+
+Source `6cb21271d6607b7c4a4dc925b0a4883e41215ae5` restores the checkout bytes expected by the existing marketplace receipt. The receipt pins six marketplace sources under CRLF and its replay script and test under LF. The Constitution explicitly normalizes line endings for protected pins. The protected settlement Git blob and its expected digest both remain intact.
+
+A fresh checkout using `core.autocrlf=true` passed all 39 marketplace drill, settlement and Constitution tests. The bounded drill preserves the existing synthetic availability and authority claims. It supplies no new production independence or commercial authorization.

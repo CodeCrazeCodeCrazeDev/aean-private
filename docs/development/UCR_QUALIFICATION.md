@@ -121,3 +121,5 @@ The positive probe links the copied challenge to the mock receipt. The negative 
 ## Mandatory regression increment
 
 A subset of prior frozen-contract failures originated from mixed checkout line endings. Scoped checkout attributes reproduce the original Windows-pinned bytes and preserve the LF inputs of the same receipt chain. The git blobs and all expected hashes remain intact. This repair makes part of the historical qualification baseline reproducible. It has no effect on execution authority or the unrun UCR lifecycle gate.
+
+The checkout repair now covers the frozen marketplace failure drill as a separate receipt chain. It restores a reproducible synthetic replay using the existing validation and protected settlement source. Full lifecycle confirmation and operator review remain required for UCR progression. [Remediation evidence](10_CONFIRMED_REMEDIATION.md)

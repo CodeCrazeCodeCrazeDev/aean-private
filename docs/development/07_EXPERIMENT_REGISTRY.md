@@ -101,3 +101,5 @@ The fresh `core.autocrlf=false` worktree at `d692d50` recorded **2,360 passed, 2
 The test and manifest blobs, expected digests and protected authority files stayed intact. The remaining failures include unavailable fixtures, checkpoints and snapshots, ranker precision, and other contract failures. Mandatory regression remains failed. [Case-level results](07_REMEDIATION_REGRESSION.json)
 
 For a reproducible fresh offline run, use a clean checkout with `git -c core.autocrlf=false worktree add --detach <new-path> d692d50` and run the suite command above there. Existing checkouts may still contain pre-policy bytes until the relevant files are checked out again.
+
+The isolated marketplace checkout repair at `6cb2127` cleared two more prior failure IDs. A fresh offline run under `core.autocrlf=false` recorded **2,362 passed, 23 failed, 8 skipped and 4 setup errors** in 91.42 seconds. No new failure or setup-error ID appeared. The targeted marketplace, settlement and Constitution suite passed 39 tests in a fresh `core.autocrlf=true` checkout. [Case-level results](07_REMEDIATION_REGRESSION.json)
