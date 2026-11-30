@@ -166,6 +166,19 @@ Source: PLAN_STATUS "architecture hardening tranche 4" (2026-11-29), current pla
 106. W-106 `advisor_report` rendered an escalated selection as `DECISION`, printed raw `nan` scores/margins and assumed at least two scores.
 107. W-107 `with_action` silently clamped malformed or out-of-range action params into different quantized actions instead of rejecting them.
 
+
+### Update 2026-12-01 — citizen-collapse diagnostic `[MEASURED]`
+
+`data/citizen_collapse_diagnostic_v1.json`: reproduced shifted_citizens with
+ckpt_19f on a fresh axes draw (3ep/h18). **Result: the collapse is conditional,
+not invariant** — puct survived 2/3 with the best non-oracle return (+0.18 vs
+rules -0.25), and beat puct_persist (neural transition not the liability on
+this draw). The recorded 0.876 gap remains real on its original seeds; the
+confirmed mechanism from pre-death traces is passive-action starvation
+(PRICE/WAIT, zero SPEND, revenue 0.0 to death). A CSI fix-cycle must reproduce
+on the ORIGINAL protocol/seeds (est. 1.5-3h CPU: puct ~22min/3ep) and beat
+rules there — a fresh-draw win is not evidence of repair.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
