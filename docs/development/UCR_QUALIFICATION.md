@@ -99,3 +99,9 @@ This is a forecast-input integrity repair. Other decision-spine arms retain thei
 The prior implementation used the date only to calculate overdue days. It consumed later results, corrections and recorded reopens when replaying an earlier date. The synthetic regression first reproduced an earlier report showing `reopened` before its underlying result had even been recorded.
 
 At source `bfe33e518e71254d17db3b4049f5da9b547ed48e`, the outcome arm uses an inclusive UTC ledger-date cutoff for record creation and declared knowledge and observation dates. It derives proposal status, premise correction status and reopen recommendations from the same visible records. The frozen regression fixture now shows an approved pending proposal, then the recorded prediction miss, then its recorded reopening. The Decision Spine uses that same review and emits the miss recommendation only after recording. The forecast, Founder Tick, corpus and policy paths retain their respective evidence and timing contracts. This is date-level replay evidence for the outcome arm.
+
+## Historical report scope
+
+At the prior revision, a historical Decision Spine report could show a current pending approval and the latest corpus gate. Source `7e3c02c22d12583d01be40418ac50cfde72bf21d` returns before loading live approvals, contacts, send counters, marketplace state or the latest corpus. Founder Tick, the corpus and the model arm report abstention on past UTC dates because their historical inputs are unavailable. The date-filtered belief and outcome arms still run. Opt-in linked outcome scenarios also abstain on past dates since their kernel and ledger checkpoint is current.
+
+The regression verifies that a current pending approval appears on the same-day report and stays out of the historical report. This is scoped historical abstention. Versioned policy snapshots and metric definitions, a complete historical Founder Tick baseline and full UCR replay equivalence remain open.

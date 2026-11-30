@@ -87,3 +87,5 @@ The opt-in decision scenario at `acb2201` passed 75 focused tests. The full offl
 The failure and setup-error IDs match each other and the preceding published run. Both runs used the offline suite command above. The dated forecast fixture failed before the repair and passed afterward. The forecast, trace, outcome and decision-spine focused suite passed 76 tests. No economic gain, confidence interval or end-to-end resource bound was measured. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The dated outcome-recommendation repair at `bfe33e5` passed 72 focused tests. The full offline run recorded 2,339 passed, 43 failed, 8 skipped and 4 setup errors in 88.69 seconds. It added one passing case and retained the previous failure and setup-error IDs. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
+
+The historical live-arm abstention at `7e3c02c` passed 78 focused tests. The full offline run recorded 2,340 passed, 43 failed, 8 skipped and 4 setup errors in 89.82 seconds. The new case passed and the failure and setup-error IDs match the preceding run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)

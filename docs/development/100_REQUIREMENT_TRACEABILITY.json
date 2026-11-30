@@ -337,13 +337,14 @@
         "tests/test_executive_decision_envelope.py",
         "tests/test_rsi_research.py",
         "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result",
-        "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens"
+        "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens",
+        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Dated outcome review now excludes post-cutoff results, corrections and recorded reopens. Full lifecycle and requirement confirmation remain open.",
+      "failure_remediation": "Historical spine abstains on live-only arms. A time-pinned full replay and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -649,13 +650,14 @@
       "acceptance_criteria": "Measure meaningful abstention and missed uncertainty. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_operator.py",
-        "tests/test_self_development.py"
+        "tests/test_self_development.py",
+        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "CSI_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Qualified runtime, security and measurement",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Historical spine abstains on live-only arms. A time-pinned full replay and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1370,13 +1372,14 @@
       "acceptance_criteria": "Measure abstention and errors under incomplete evidence. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_executive_decision_envelope.py",
-        "tests/test_agent_loop_remediation.py"
+        "tests/test_agent_loop_remediation.py",
+        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Historical spine abstains on live-only arms. A time-pinned full replay and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -2038,13 +2041,14 @@
       "existing_component_test": [
         "tests/test_decision_corpus.py",
         "tests/test_belief_summary.py",
-        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result"
+        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result",
+        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "NBI_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "UCR, AST and ECA benchmark contracts",
-      "failure_remediation": "Dated forecast input repair verified in scope. Full dated runtime and requirement confirmation remain open.",
+      "failure_remediation": "Historical spine abstains on live-only arms. A time-pinned full replay and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
