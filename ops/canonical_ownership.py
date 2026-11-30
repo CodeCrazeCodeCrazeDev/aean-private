@@ -117,8 +117,17 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
         ],
     },
     "business_state": {
-        "status": "missing",
-        "authoritative_scopes": [],
+        "status": "scoped",
+        "authoritative_scopes": [
+            {
+                "scope": "canonical versioned business-state snapshot "
+                         "(materialized projection, versioned by "
+                         "business_state:<venture>:vN locator)",
+                "owner": "sqlite:kernel.artifacts",
+                "backend": "sqlite",
+                "write_path": "ops.business_state.materialize",
+            },
+        ],
         "derived_or_projected": [
             "ops.lifecycle_projection",
             "ops.order_projection",
@@ -126,8 +135,9 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "ops.store_adapters.union_view",
         ],
         "known_gaps": [
-            "no authoritative unified business-state record exists",
             "derived projections must not overwrite source-store state",
+            "snapshots are canonical versions of a derived view - the "
+            "projection inputs remain authoritative in their own families",
         ],
     },
     "hypotheses": {
@@ -149,8 +159,18 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
         ],
     },
     "forecasts": {
-        "status": "derived_only",
-        "authoritative_scopes": [],
+        "status": "scoped_partial",
+        "authoritative_scopes": [
+            {
+                "scope": "decision-bound preregistered predictions "
+                         "(predicted_value + metric committed at "
+                         "proposal time)",
+                "owner": "jsonl:<venture>.jsonl proposal events",
+                "backend": "jsonl",
+                "write_path": "aean.memory.VentureWorkspace."
+                              "draft_experiment",
+            },
+        ],
         "derived_or_projected": [
             "belief.forecaster",
             "belief.summary.BeliefSummary",
@@ -158,7 +178,8 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "aean.worldsim simulated futures",
         ],
         "known_gaps": [
-            "forecast outputs are not yet registered as immutable/versioned artifacts with one owner",
+            "standalone forecast artifacts (belief.forecaster outputs "
+            "not bound to a decision) have no versioned owner",
             "simulated or counterfactual futures cannot become evidence by projection",
         ],
     },
@@ -659,9 +680,9 @@ def audit_canonical_ownership(*, kernel_db: str | Path | None = None,
         "missing": statuses.count("missing"),
         "canonical_ownership_complete": False,
         "completion_blockers": [
-            "business_state has no authoritative unified owner",
-            "forecast artifacts have no canonical versioned owner",
             "observation and capability ownership remain partial",
+            "standalone forecast artifacts unversioned (decision-bound "
+            "predictions are owned)",
         ],
     }
     return {
@@ -680,6 +701,11 @@ def audit_canonical_ownership(*, kernel_db: str | Path | None = None,
         "merges_stores": False,
         "migration_authorized": False,
         "atomic_cross_store_writes": False,
+        "cross_store_write_contract": "JSONL stays authoritative; the "
+            "kernel mirror writes each artifact+report pair in one "
+            "transaction (ops.kernel.batch_tx) and re-import is "
+            "idempotent - true cross-store atomicity is structurally "
+            "impossible; reconciliation is the contract",
         "canonical_ownership_complete": False,
     }
 

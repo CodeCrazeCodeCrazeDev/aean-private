@@ -108,6 +108,7 @@ class VerificationError(Exception):
 class Operator:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path)
+        self._tx_depth = 0
         try:
             self._init()
         except Exception:
@@ -188,13 +189,37 @@ class Operator:
             entity_id=None, agent_id: str | None = None, **data):
         """Run a state mutation and its event-log insert in ONE
         transaction. An exception rolls back both — a state change can
-        never land without its audit event."""
+        never land without its audit event.
+
+        Inside `batch_tx` the commit/rollback is deferred to the outer
+        batch: the audit event is still appended (chain order preserved)
+        but nothing lands until the batch commits."""
         try:
             yield
             self._append_event(kind, entity, entity_id, agent_id,
                                self._canonical_json(data))
+            if self._tx_depth == 0:
+                self.db.commit()
+        except Exception:
+            if self._tx_depth == 0:
+                self.db.rollback()
+            raise
+
+    @contextmanager
+    def batch_tx(self):
+        """Group several _tx mutations into ONE atomic commit.
+
+        Any exception — including one raised inside a nested _tx —
+        rolls the whole batch back, so a batch either lands completely
+        or not at all. The event-hash chain stays internally ordered
+        because _append_event still runs per operation."""
+        self._tx_depth += 1
+        try:
+            yield
+            self._tx_depth -= 1
             self.db.commit()
         except Exception:
+            self._tx_depth -= 1
             self.db.rollback()
             raise
 

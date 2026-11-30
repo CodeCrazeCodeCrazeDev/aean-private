@@ -88,16 +88,21 @@ def import_venture_workspace(kernel: Operator, jsonl_path: str,
             skipped += 1
             continue
         kind = ev["kind"]
-        aid = kernel.store_artifact(
-            vid, source_id=ev.get("source_id") or f"jsonl:{kind}",
-            locator=loc, excerpt=_excerpt(ev),
-            observed_at=_ts(ev.get("observed_at"))
-            or _ts(ev.get("created_at")),
-            agent_id=IMPORT_AGENT)
-        kernel.submit_report(
-            vid, IMPORT_AGENT, _claim_text(ev), _provenance(ev),
-            confidence=ev.get("confidence", 0.5), evidence=[aid],
-            known_at=_ts(ev.get("known_at")) or _ts(ev.get("created_at")))
+        # artifact+report land in ONE transaction: a crash between the
+        # two can no longer leave a locator that marks the event
+        # imported while its report never existed.
+        with kernel.batch_tx():
+            aid = kernel.store_artifact(
+                vid, source_id=ev.get("source_id") or f"jsonl:{kind}",
+                locator=loc, excerpt=_excerpt(ev),
+                observed_at=_ts(ev.get("observed_at"))
+                or _ts(ev.get("created_at")),
+                agent_id=IMPORT_AGENT)
+            kernel.submit_report(
+                vid, IMPORT_AGENT, _claim_text(ev), _provenance(ev),
+                confidence=ev.get("confidence", 0.5), evidence=[aid],
+                known_at=_ts(ev.get("known_at"))
+                or _ts(ev.get("created_at")))
         counts[kind] = counts.get(kind, 0) + 1
 
     return {"venture_id": vid, "venture": name,

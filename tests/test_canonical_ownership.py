@@ -25,8 +25,13 @@ def test_registry_covers_founder_loop_families_without_overclaiming():
     assert any("at least one authoritative store" in error
                for error in audit["errors"])
     assert audit["summary"]["families"] == 9
-    assert audit["ownership_map"]["business_state"]["status"] == "missing"
-    assert audit["ownership_map"]["forecasts"]["status"] == "derived_only"
+    # business_state gained a canonical versioned-snapshot owner
+    # (ops.business_state.materialize -> kernel.artifacts); forecasts
+    # gained the decision-bound prediction scope — both remain less
+    # than complete because standalone scopes are still partial.
+    assert audit["ownership_map"]["business_state"]["status"] == "scoped"
+    assert audit["ownership_map"]["forecasts"]["status"] == \
+        "scoped_partial"
     assert audit["canonical_ownership_complete"] is False
     assert audit["summary"]["canonical_ownership_complete"] is False
     assert audit["mutates"] is False
