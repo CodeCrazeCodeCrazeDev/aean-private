@@ -338,6 +338,12 @@ def main(argv=None) -> int:
         print(json.dumps({"error": str(exc)}, indent=1, sort_keys=True))
         return 2
 
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        print(json.dumps(
+            {"error": f"invalid venture id: {args.venture!r}"},
+            indent=1, sort_keys=True))
+        return 2
     ledger = os.path.join(args.dir, f"{args.venture}.jsonl")
     if not os.path.exists(ledger):
         print(json.dumps({"error": f"venture ledger missing: {ledger}"},

@@ -59,6 +59,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     envfile.load(args.env)
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        sys.exit(f"invalid venture id: {args.venture!r}")
     op = Operator(args.db)
     raw_book = None
     try:

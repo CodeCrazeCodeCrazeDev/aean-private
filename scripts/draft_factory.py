@@ -233,7 +233,11 @@ def main(argv=None):
 
     from aean.memory import VentureWorkspace
     from ops import ledger_read
-    ws_path = os.path.join(args.dir, f"{args.venture}.jsonl")
+    try:
+        ws_path = ledger_read.workspace_for(args.dir, args.venture)
+    except ValueError as exc:
+        print(json.dumps({"error": str(exc)}, indent=2))
+        return 1
     try:
         view = ledger_read.load(ws_path)
     except (OSError, UnicodeError) as exc:

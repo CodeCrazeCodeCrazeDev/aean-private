@@ -140,3 +140,11 @@ def test_import_writer_rejects_changed_ledger_snapshot(tmp_path):
     with pytest.raises(ValueError, match="ledger changed"):
         _write_workspace(str(vdir / "review-gap.jsonl"), "review-gap",
                          verified)
+
+
+def test_invalid_venture_id_refused_before_path_build(tmp_path):
+    vdir, ws, sheet = _setup(tmp_path, [_row()])
+    out = import_sheet(vdir, "../escape", sheet,
+                       observed_at=TODAY, known_at=TODAY)
+    assert out["ok"] is False
+    assert "invalid venture id" in out["error"]

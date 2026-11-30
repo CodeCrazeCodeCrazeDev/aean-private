@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 362 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 371 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 104 | Section C |
+| Improvements shipped (bounded registry) | 106 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -566,6 +566,20 @@ Source: PLAN_STATUS "architecture hardening tranche 37" (2026-11-30), current wo
 361. W-361 `review_workspace` read the first ledger line through raw `json.loads` for the venture id, crashing on malformed or genesis-less files.
 362. W-362 `review_workspace` and `outcome_loop` carried no ledger trust surface — a corrupted ledger was indistinguishable from a missing one except by traceback type.
 
+### A38. Venture id path validation — `--venture` cannot escape the ledger dir (9)
+
+Source: PLAN_STATUS "architecture hardening tranche 38" (2026-11-30), current venture-id validation work package. `[MEASURED]` focused importer/scripts/metric/tenant selection + adjacent ingest/sync/horizon selection + CLI traversal probes.
+
+363. W-363 `--venture` was interpolated into ledger paths without `VID_RE` validation across ten CLI sites, so `--venture ../x` escaped the ventures directory.
+364. W-364 `import_maps_coding.import_sheet` accepted arbitrary venture ids — a traversal-capable read/write of `<dir>/../x.jsonl`, reachable by API callers as well as the CLI.
+365. W-365 `draft_factory` built the ledger path and the `../x-name-v1.md` draft filenames from unvalidated `--venture` — traversal reads plus draft writes outside the ledger dir.
+366. W-366 `venture_metric_close` built the ledger path unvalidated — a signed-genesis id matching `../x` could pass identity and append outcomes outside `data/ventures`.
+367. W-367 `queue_approval._trace_id_status` built the trace-link path unvalidated — traversal reads could be used to "prove" proposal roots outside the ventures dir.
+368. W-368 `approval_exec` built the send-sync ledger path unvalidated — traversal reads plus `sync_send_evidence` appends outside the ledger dir.
+369. W-369 `ingest_replies`, `ingest_validation_replies`, `venture_cycle` and `research_adapter` opened `VentureWorkspace` on unvalidated-venture paths; `ingest_validation_replies` also `shutil.copyfile`d the traversed source into its dry-run preview.
+370. W-370 `sync_inbound` built both the ledger path and `imap-state-{venture}.json` from an unvalidated venture id — traversal reads and state writes outside `data/private`.
+371. W-371 `long_horizon_agent` built the private journal path from unvalidated `--venture` — journal writes could land outside `data/private/long_horizon`.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -585,7 +599,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (104)
+## C. Improvements shipped — bounded registry (106)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -693,9 +707,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-102 milestone measurement now keys trusted inputs and demo/synthetic exclusions to the signed genesis `venture_id`, consistent with `_venture_rows` and the decision corpus.
 - I-103 `outcome-loop-v1` reports now carry a `ledger` trust block and untrusted ledgers return bounded `operator_review` reports — including on the `--apply` path — instead of unhandled tracebacks.
 - I-104 `review-workspace` and `draft-factory` now exit nonzero with bounded JSON diagnostics for unreadable, untrusted, identity-mismatched and snapshot-changed ledgers; `draft_factory` also binds the artifact writer to the exact verified snapshot.
+- I-105 `ledger_read.workspace_for`/`VID_RE` is now the single venture-id→path gate across the operator CLIs; invalid ids produce bounded `invalid venture id` errors under each script's exit convention before any file is opened.
+- I-106 `import_sheet` rejects invalid venture ids at the function boundary, protecting API callers as well as the CLI from path-traversal reads/writes.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (362) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (104) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (371) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (106) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

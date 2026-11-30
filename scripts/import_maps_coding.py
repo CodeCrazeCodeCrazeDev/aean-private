@@ -87,6 +87,9 @@ def import_sheet(ventures_dir, venture: str, sheet_path,
     if not isinstance(rows, list):
         out["error"] = "coding sheet must be a list"
         return out
+    if not ledger_read.VID_RE.match(venture or ""):
+        out["error"] = f"invalid venture id: {venture!r}"
+        return out
 
     ledger = os.path.join(str(ventures_dir), f"{venture}.jsonl")
     if not os.path.exists(ledger):

@@ -55,7 +55,10 @@ def _vid(op: Operator, name: str) -> int:
 def _trace_id_status(ventures_dir: str, venture: str,
                      trace_id: str) -> tuple[bool, str]:
     """Fail closed unless a trusted ledger proves the proposal id."""
-    path = os.path.join(ventures_dir, f"{venture}.jsonl")
+    try:
+        path = ledger_read.workspace_for(ventures_dir, venture)
+    except ValueError as exc:
+        return False, str(exc)
     try:
         view = ledger_read.load(path)
     except (OSError, UnicodeError) as exc:

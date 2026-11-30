@@ -58,6 +58,9 @@ def main(argv=None) -> int:
         if row is None:
             raise SystemExit(f"venture not found in kernel db: {args.venture}")
 
+        from ops.ledger_read import VID_RE
+        if not VID_RE.match(args.venture or ""):
+            raise SystemExit(f"invalid venture id: {args.venture!r}")
         journal = args.journal or os.path.join(
             "data", "private", "long_horizon", f"{args.venture}.jsonl")
         cfg = HorizonConfig(

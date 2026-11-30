@@ -81,6 +81,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     from aean.memory import VentureWorkspace
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        raise SystemExit(f"invalid venture id: {args.venture!r}")
     ws = VentureWorkspace(
         os.path.join(args.dir, f"{args.venture}.jsonl"),
         venture_id=args.venture)

@@ -116,3 +116,22 @@ def test_review_workspace_lifecycle_invalid_refuses(tmp_path, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["error"] == "venture ledger untrusted"
     assert out["ledger"]["semantic_ok"] is False
+
+
+def test_draft_factory_invalid_venture_id_refused(tmp_path, capsys):
+    _ws(tmp_path)
+    rc = draft_main(["--dir", str(tmp_path), "--venture", "../escape",
+                     "--proposal", "p", "--known-at", TODAY])
+    assert rc == 1
+    out = json.loads(capsys.readouterr().out)
+    assert "invalid venture id" in out["error"]
+
+
+def test_metric_close_invalid_venture_id_refused(tmp_path, capsys):
+    from scripts.venture_metric_close import main as close_main
+    _ws(tmp_path)
+    rc = close_main(["--venture", "../escape", "--metric", "m",
+                     "--ventures-dir", str(tmp_path)])
+    assert rc == 1
+    out = json.loads(capsys.readouterr().out)
+    assert "invalid venture id" in out["error"]

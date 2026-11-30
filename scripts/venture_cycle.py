@@ -43,8 +43,9 @@ from aean.memory import VentureWorkspace
 
 
 def _ws(args) -> VentureWorkspace:
+    from ops.ledger_read import workspace_for
     os.makedirs(args.dir, exist_ok=True)
-    return VentureWorkspace(os.path.join(args.dir, f"{args.venture}.jsonl"),
+    return VentureWorkspace(workspace_for(args.dir, args.venture),
                             venture_id=args.venture,
                             business_type=getattr(args, "business_type",
                                                   None))

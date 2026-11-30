@@ -505,3 +505,10 @@ def test_unknown_queue_venture_fails_closed(tmp_path):
         "SELECT count(*) FROM ventures").fetchone()[0] == 0
     assert Approvals(op).pending(principal_id="operator") == []
     op.db.close()
+
+
+def test_trace_id_status_rejects_invalid_venture_id(tmp_path):
+    from scripts.queue_approval import _trace_id_status
+    ok, why = _trace_id_status(str(tmp_path), "../escape", "abc123")
+    assert ok is False
+    assert "invalid venture id" in why

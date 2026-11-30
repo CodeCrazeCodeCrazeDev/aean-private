@@ -154,8 +154,11 @@ def main(argv=None) -> int:
 
         synced = 0
         if args.venture:
-            path = os.path.join(args.ventures_dir,
-                                f"{args.venture}.jsonl")
+            try:
+                from ops.ledger_read import workspace_for
+                path = workspace_for(args.ventures_dir, args.venture)
+            except ValueError as exc:
+                sys.exit(str(exc))
             if os.path.exists(path):
                 ws = VentureWorkspace(path, venture_id=args.venture)
                 from ops.metrics import sync_send_evidence

@@ -242,7 +242,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    path = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
+    try:
+        path = ledger_read.workspace_for(args.ventures_dir, args.venture)
+    except ValueError as exc:
+        print(json.dumps({"error": str(exc)}, indent=1))
+        return 1
     if not os.path.exists(path):
         print(json.dumps({"error": f"venture ledger missing: {path}"},
                          indent=1))
