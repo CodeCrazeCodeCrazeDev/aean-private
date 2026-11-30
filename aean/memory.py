@@ -182,7 +182,7 @@ class VentureWorkspace:
         return events
 
     @classmethod
-    def _verify_events(cls, events: list[dict]) -> list[dict]:
+    def _verify_integrity(cls, events: list[dict]) -> None:
         previous, ids, hashes, genesis = None, set(), set(), 0
         for event in events:
             kind = event.get("kind")
@@ -213,6 +213,10 @@ class VentureWorkspace:
         if (events and (genesis != 1
                         or events[0].get("kind") != "venture")):
             raise ValueError("venture audit log must contain one genesis event")
+
+    @classmethod
+    def _verify_events(cls, events: list[dict]) -> list[dict]:
+        cls._verify_integrity(events)
         return cls._validate_semantics(events)
 
     def _verify_loaded_events(self):

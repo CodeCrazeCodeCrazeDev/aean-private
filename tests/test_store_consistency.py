@@ -62,6 +62,27 @@ def test_tampered_jsonl_chain_fails_closed(tmp_path):
     assert any("jsonl event chain invalid" in error for error in result["errors"])
 
 
+def test_signed_semantically_invalid_jsonl_fails_audit(tmp_path):
+    db, ledger, catalog = _stores(tmp_path)
+    ws = VentureWorkspace(str(ledger), "consistency-fixture",
+                          business_type="synthetic")
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.5, observed_at=today, known_at=today,
+               source_id="fixture-source", basis="observed")
+
+    result = audit_stores(
+        kernel_db=db, venture_ledgers=[ledger], catalogs=[catalog])
+    store = next(row for row in result["stores"] if row["kind"] == "jsonl")
+
+    assert not result["valid"]
+    assert store["event_chain"]["ok"] is False
+    assert "missing proposal" in store["event_chain"]["reason"]
+    assert any("jsonl semantic validation invalid" in error
+               for error in result["errors"])
+
+
 def test_tampered_kernel_chain_fails_closed(tmp_path):
     db, ledger, catalog = _stores(tmp_path)
     con = sqlite3.connect(db)

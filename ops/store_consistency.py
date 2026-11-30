@@ -13,16 +13,16 @@ covers only the result/report seam, not every record family.
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import sqlite3
 from datetime import date
 from pathlib import Path
 from typing import Iterable
 
+from aean.memory import VentureWorkspace
 from ops.kernel import Operator
 from ops.store_adapters import (
-    _verify_chain, adapt_catalog, adapt_jsonl, adapt_kernel, union_view)
+    adapt_catalog, adapt_jsonl, adapt_kernel, union_view)
 
 
 PROTOCOL = "store-consistency-v1"
@@ -83,32 +83,7 @@ def _kernel_chain(path: Path) -> dict:
 
 
 def _jsonl_events(path: Path) -> list[dict]:
-    def _bad_constant(value):
-        raise ValueError(f"non-finite JSON value {value}")
-
-    def _finite_float(value):
-        parsed = float(value)
-        if not math.isfinite(parsed):
-            raise ValueError(f"non-finite JSON value {value}")
-        return parsed
-
-    events = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line_no, line in enumerate(handle, 1):
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                event = json.loads(
-                    line, parse_constant=_bad_constant,
-                    parse_float=_finite_float)
-            except (json.JSONDecodeError, ValueError) as exc:
-                raise ValueError(
-                    f"malformed JSONL row {line_no}: {exc}") from exc
-            if not isinstance(event, dict):
-                raise ValueError(f"JSONL row {line_no} is not an object")
-            events.append(event)
-    return events
+    return VentureWorkspace._read_events(str(path))
 
 
 def _iso_date(value) -> date | None:
@@ -151,8 +126,11 @@ def reconcile_venture_kernel(ledger_path: str | Path,
                 "errors": [f"jsonl unreadable: {exc}"],
                 "warnings": [], "chain_verified": False}
 
-    chain_ok = _verify_chain(events)
-    if not chain_ok:
+    try:
+        VentureWorkspace._verify_integrity(events)
+        chain_ok = True
+    except ValueError:
+        chain_ok = False
         errors.append("jsonl event chain invalid")
 
     genesis = events[0] if events else {}
@@ -472,11 +450,16 @@ def audit_stores(*, kernel_db: str | Path | None = None,
             elif kind == "jsonl":
                 item = adapt_jsonl(path)
                 row["event_chain"] = {
-                    "ok": item.get("chain_verified") is True,
+                    "ok": (item.get("chain_verified") is True
+                           and item.get("semantic_verified") is True),
                     "checked": item.get("events", 0),
+                    "reason": item.get("verification_error")
+                    or item.get("unreadable"),
                 }
-                if not row["event_chain"]["ok"]:
+                if item.get("chain_verified") is not True:
                     errors.append(f"jsonl event chain invalid: {path}")
+                elif item.get("semantic_verified") is not True:
+                    errors.append(f"jsonl semantic validation invalid: {path}")
             else:
                 item = adapt_catalog(path)
                 if item.get("contract") in (None, "unknown"):
