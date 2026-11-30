@@ -1879,3 +1879,14 @@ Thirty-eighth scoped hardening tranche. It closes a path-traversal class the led
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **371 verified fixed weaknesses** and **106 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: focused selection `tests/test_import_maps_coding.py tests/test_workspace_scripts.py tests/test_venture_metric_close.py tests/test_tenant_contact_commands.py tests/test_outcome_loop.py` **65 passed in 268.98s**; adjacent selection `tests/test_ingest_replies.py tests/test_validation_reply_ingest.py tests/test_sync_inbound.py tests/test_approval_exec_spacing.py tests/test_long_horizon.py tests/test_long_horizon_proving_ground.py` **36 passed in 255.56s**; live probes — `import_maps_coding --venture ../escape` returned `ok:false`, `invalid venture id: '../escape'`, exit 1; `venture_cycle --venture ../escape` printed `rejected: invalid venture id: '../escape'`; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `mutates:false`, `production_qualified:false` and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite result is pending from the background run and is not claimed in this tranche. `[REPO]` this tightens venture-id path construction only; it does not provide atomic cross-store commits, complete semantic reconciliation, unified business state, forecast ownership, real customer outcomes, neural learning or external-action authority.
+
+## architecture hardening tranche 38a: eval-track run id path validation (2026-11-30, branch `devin/megaplan-v2`)
+
+Small same-class follow-on to tranche 38: `eval_track report --run` interpolated the run id into `T.RUNS_DIR/{run}.json` with no validation — the last identifier→path interpolation found outside the venture CLIs.
+
+1. `eval_track.cmd_report` now rejects run ids outside `^[A-Za-z0-9_.-]+$` with `SystemExit("invalid run id: ...")` before `os.path.join` — separators (`/`, `\`), empty and control characters cannot reach the filesystem. (`..` alone still resolves inside `RUNS_DIR` as the literal filename `...json`; only separators escaped.)
+2. `tests/test_eval_track.py::test_cmd_report_rejects_traversal_run_id` pins rejection of `../escape`, `..\escape`, `a/b`, `a\b`, `""`, `a b` and `a;b`.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **372 verified fixed weaknesses** and **107 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_eval_track.py` **20 passed in 54.29s**; live probe `eval_track report --run "../escape"` printed `invalid run id: '../escape'` and exited before opening any path. `[NOT RUN]` whole-repo suite still running in background; not claimed. `[REPO]` read-only report path only; no write surface touched.

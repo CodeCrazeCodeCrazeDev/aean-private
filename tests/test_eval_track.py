@@ -289,3 +289,14 @@ def test_evidence_blind_policy_trips_ledger():
     always_build = lambda env: (1, [0.5, 0, 0, 0])
     c = T.run_cell(always_build, axes, cfg, 6, seed_base=31337)
     assert c["unsupported_per_ep"] > 0 or c["gated_per_ep"] > 0
+
+
+def test_cmd_report_rejects_traversal_run_id(tmp_path):
+    """`report --run` interpolates the id into RUNS_DIR; separators must
+    not reach the filesystem."""
+    import argparse
+    from scripts import eval_track
+
+    for bad in ("../escape", "..\\escape", "a/b", "a\\b", "", "a b", "a;b"):
+        with pytest.raises(SystemExit):
+            eval_track.cmd_report(argparse.Namespace(run=bad))

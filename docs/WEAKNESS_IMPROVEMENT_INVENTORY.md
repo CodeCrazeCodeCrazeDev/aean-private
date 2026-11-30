@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 371 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 372 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 106 | Section C |
+| Improvements shipped (bounded registry) | 107 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -580,6 +580,12 @@ Source: PLAN_STATUS "architecture hardening tranche 38" (2026-11-30), current ve
 370. W-370 `sync_inbound` built both the ledger path and `imap-state-{venture}.json` from an unvalidated venture id — traversal reads and state writes outside `data/private`.
 371. W-371 `long_horizon_agent` built the private journal path from unvalidated `--venture` — journal writes could land outside `data/private/long_horizon`.
 
+### A39. Eval-track run id path validation (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 38a" (2026-11-30). `[MEASURED]` focused `tests/test_eval_track.py` run + live `--run ../escape` probe.
+
+372. W-372 `eval_track.cmd_report` interpolated `--run` into `RUNS_DIR/{run}.json` unvalidated — `--run ../../x` read arbitrary `.json` files outside the runs directory.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -599,7 +605,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (106)
+## C. Improvements shipped — bounded registry (107)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -709,9 +715,10 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-104 `review-workspace` and `draft-factory` now exit nonzero with bounded JSON diagnostics for unreadable, untrusted, identity-mismatched and snapshot-changed ledgers; `draft_factory` also binds the artifact writer to the exact verified snapshot.
 - I-105 `ledger_read.workspace_for`/`VID_RE` is now the single venture-id→path gate across the operator CLIs; invalid ids produce bounded `invalid venture id` errors under each script's exit convention before any file is opened.
 - I-106 `import_sheet` rejects invalid venture ids at the function boundary, protecting API callers as well as the CLI from path-traversal reads/writes.
+- I-107 `eval_track report` validates `--run` against a name charset before path construction — separators, empty and control inputs exit with a bounded `invalid run id` error.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (371) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (106) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (372) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (107) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

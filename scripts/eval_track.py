@@ -34,6 +34,7 @@ deployment authority).
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -199,6 +200,8 @@ def _print_deltas(run):
 
 
 def cmd_report(args):
+    if not re.match(r"^[A-Za-z0-9_.-]+$", args.run or ""):
+        sys.exit(f"invalid run id: {args.run!r}")
     path = os.path.join(T.RUNS_DIR, f"{args.run}.json")
     with open(path) as f:
         run = json.load(f)
