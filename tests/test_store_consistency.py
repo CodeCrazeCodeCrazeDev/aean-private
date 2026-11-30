@@ -162,6 +162,8 @@ def test_reconcile_venture_kernel_consistent(tmp_path):
     assert result["valid"], result["errors"]
     assert rec["status"] == "consistent" and rec["checked"] == 1
     assert rec["kernel_reports"] == 0
+    assert rec["chain_verified"] is True
+    assert rec["semantic_verified"] is True
 
 
 def test_reconcile_flags_unapproved_result(tmp_path):
@@ -183,6 +185,9 @@ def test_reconcile_flags_unapproved_result(tmp_path):
     rec = result["venture_kernel_reconciliation"][0]
     assert not result["valid"]
     assert rec["status"] == "mismatch"
+    assert rec["chain_verified"] is True
+    assert rec["semantic_verified"] is False
+    assert rec["checked"] == 0
     assert any("no approved review" in e for e in rec["errors"])
 
 
@@ -225,7 +230,25 @@ def test_malformed_jsonl_reconciliation_fails_closed(tmp_path, payload):
     assert not result["valid"]
     assert rec["status"] == "unreadable"
     assert rec["chain_verified"] is False
+    assert rec["semantic_verified"] is False
     assert any("jsonl unreadable" in e for e in rec["errors"])
+
+
+def test_empty_jsonl_reconciliation_reports_semantic_unverified(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    op.create_venture("empty-jsonl")
+    op.db.close()
+    ledger = tmp_path / "empty-jsonl.jsonl"
+    ledger.write_text("", encoding="utf-8")
+
+    rec = reconcile_venture_kernel(ledger, db)
+
+    assert rec["status"] == "mismatch"
+    assert rec["chain_verified"] is True
+    assert rec["semantic_verified"] is False
+    assert rec["checked"] == 0
+    assert any("genesis" in e for e in rec["errors"])
 
 
 def test_genesis_identity_is_authoritative_when_filename_differs(tmp_path):
@@ -270,11 +293,11 @@ def test_truthy_nonboolean_review_is_not_an_approval(tmp_path):
     rec = result["venture_kernel_reconciliation"][0]
 
     assert not result["valid"]
-    assert any("malformed approval" in e for e in rec["errors"])
-    assert any("no approved review" in e for e in rec["errors"])
+    assert rec["semantic_verified"] is False
+    assert any("invalid approved" in e for e in rec["errors"])
 
 
-def test_result_before_approval_and_simulated_only_premise_fail(tmp_path):
+def test_result_before_approval_fails_canonical_semantics(tmp_path):
     db = tmp_path / "kernel.sqlite"
     op = Operator(str(db))
     op.create_venture("sim-v")
@@ -299,7 +322,38 @@ def test_result_before_approval_and_simulated_only_premise_fail(tmp_path):
     rec = reconcile_venture_kernel(tmp_path / "sim-v.jsonl", db)
 
     assert rec["status"] == "mismatch"
-    assert any("does not follow its review" in e for e in rec["errors"])
+    assert rec["chain_verified"] is True
+    assert rec["semantic_verified"] is False
+    assert rec["checked"] == 0
+    assert any("no approved review" in e for e in rec["errors"])
+
+
+def test_simulated_only_premise_fails_cross_store_rule(tmp_path):
+    db = tmp_path / "kernel.sqlite"
+    op = Operator(str(db))
+    op.create_venture("sim-v")
+    op.db.close()
+    ws = VentureWorkspace(str(tmp_path / "sim-v.jsonl"), "sim-v",
+                          business_type="synthetic")
+    ev = ws.add_evidence("simulated observation", "fixture-source",
+                         "2026-11-14", "2026-11-14", basis="simulated")
+    prop = ws.draft_experiment(
+        "replies come", "reply_rate", 0.2, 0.0, "stop", ["alt"],
+        [ev["id"]], what_would_change="x", failure_modes=["y"],
+        permissions_needed=["email_send"],
+        allow_simulated_evidence=True)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws.record_result(prop["id"], 0.5, source_id="fixture-source",
+                     observed_at=today, known_at=today, basis="observed")
+
+    rec = reconcile_venture_kernel(tmp_path / "sim-v.jsonl", db)
+
+    assert rec["status"] == "mismatch"
+    assert rec["chain_verified"] is True
+    assert rec["semantic_verified"] is True
     assert any("simulated, inferred, or proxy" in e
                for e in rec["errors"])
 

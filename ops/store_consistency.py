@@ -124,14 +124,29 @@ def reconcile_venture_kernel(ledger_path: str | Path,
                 "status": "unreadable", "checked": 0,
                 "kernel_reports": 0,
                 "errors": [f"jsonl unreadable: {exc}"],
-                "warnings": [], "chain_verified": False}
+                "warnings": [], "chain_verified": False,
+                "semantic_verified": False,
+                "verification_error": str(exc)}
 
     try:
         VentureWorkspace._verify_integrity(events)
         chain_ok = True
-    except ValueError:
+    except ValueError as exc:
         chain_ok = False
         errors.append("jsonl event chain invalid")
+        semantic_error = str(exc)
+    else:
+        semantic_error = None
+
+    semantic_ok = False
+    if chain_ok:
+        try:
+            VentureWorkspace._verify_events(events)
+            semantic_ok = True
+        except ValueError as exc:
+            semantic_error = str(exc)
+            errors.append(
+                f"jsonl semantic validation invalid: {semantic_error}")
 
     genesis = events[0] if events else {}
     if (genesis.get("kind") != "venture"
@@ -149,6 +164,11 @@ def reconcile_venture_kernel(ledger_path: str | Path,
         errors.append("venture genesis lacks a business_type")
     if sum(e.get("kind") == "venture" for e in events) != 1:
         errors.append("venture ledger must contain exactly one genesis event")
+    if (semantic_ok and errors
+            and any("genesis" in error or "business_type" in error
+                    for error in errors)):
+        semantic_ok = False
+        semantic_error = "venture ledger lacks valid genesis metadata"
 
     event_ids: set[str] = set()
     positions: dict[str, int] = {}
@@ -175,7 +195,7 @@ def reconcile_venture_kernel(ledger_path: str | Path,
                 and (low is None or value >= low)
                 and (high is None or value <= high))
 
-    if chain_ok:
+    if chain_ok and semantic_ok:
         for event in events:
             kind = event.get("kind")
             eid = event.get("id")
@@ -404,7 +424,9 @@ def reconcile_venture_kernel(ledger_path: str | Path,
     return {"venture": venture, "filename_venture": filename_venture,
             "status": status, "checked": checked,
             "kernel_reports": kernel_reports, "errors": errors,
-            "warnings": warnings, "chain_verified": chain_ok}
+            "warnings": warnings, "chain_verified": chain_ok,
+            "semantic_verified": semantic_ok,
+            "verification_error": semantic_error}
 
 
 def audit_stores(*, kernel_db: str | Path | None = None,
@@ -506,7 +528,9 @@ def audit_stores(*, kernel_db: str | Path | None = None,
                            "checked": 0, "kernel_reports": 0,
                            "errors": [f"reconciliation failed: "
                                       f"{type(exc).__name__}"],
-                           "warnings": [], "chain_verified": False}
+                           "warnings": [], "chain_verified": False,
+                           "semantic_verified": False,
+                           "verification_error": type(exc).__name__}
                 reconciliation.append(rec)
                 errors.extend(f"{rec['venture']}: {e}"
                               for e in rec["errors"])
