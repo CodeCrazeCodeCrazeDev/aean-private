@@ -6,7 +6,7 @@
 | AST | QUALIFIED-SCOPED â€” synthetic-local, zero live providers, zero autonomous spend; reopens on scope expansion | `docs/development/AST_QUALIFICATION.md`; `audit/ast_failure_injection_results_v1.json` (16/16); `audit/ast_backup_restore_v1.json`; `audit/ast_operator_delegated_decision_v1.json` |
 | ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; evidence machinery implemented+tested in `ops/eca.py` (18/18 tests) â€” operator activation needs zero further code; execution gates open â€” operator must supply action class, participants, per-action approvals|
 | NBI | QUALIFIED — negative result for operational promotion; all routes classified, research-provider config reproducible | `docs/development/NBI_QUALIFICATION.md`; `data/nbi_inventory_v1.json` (3 ckpts clean, WM 2.15M params 327ms vs ranker 105k 15ms) |
-| WMI | NOT_RUN | not started |
+| WMI | PARTIALLY_QUALIFIED — synthetic-local exit-gate measurements met; A4/A7 diagnostic arms NOT_RUN, real-world calibration BLOCKED | `docs/development/WMI_QUALIFICATION.md` |
 | CSI | NOT_RUN | not started |
 | EEI | NOT_RUN | not started |
 
