@@ -39,7 +39,7 @@ One advisory estimation channel in the qualified control plane: decision-time re
 
 ### 6. Did the correction improve fresh held-out outcomes without unacceptable regressions?
 
-**NOT_RUN** — implementation and confirmation are a separate gated work package (UCR re-qualification required). This investigation freezes the design and pass conditions in advance; it does not implement or claim improvement. Separately, in the synthetic plane, the canonical verdict already establishes that no learned correction beats rules+VoI `[MEASURED]` — which is precisely why the remediation targets integration.
+**MEASURED (post-investigation)** — the frozen 09 design was implemented as the B1+B3 work package and passed its frozen confirmation family: `11_B1B3_REMEDIATION_RESULTS.md`, EAC suite 13/13, UCR regression 20/20, negative/provenance tests 24/24. The advisory channel improves ranking on history-dependent contradictions with zero regression and fail-closed provenance. It remains advisory — no authority change. The follow-on specified items (calibration, causal gate, small-task battery, det-transition oracle arms) are built and measured in `12_POST_REMEDIATION_MEASUREMENT.md`; notably the `puct_det` arms replicate neural PUCT's exact profile, confirming the transition model is not where the value lives. Separately, the canonical verdict still stands: no learned policy beat rules+VoI on aggregate `[MEASURED]`.
 
 ### 7. What uncertainty remains?
 
