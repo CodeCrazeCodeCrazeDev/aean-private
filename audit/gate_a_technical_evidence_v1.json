@@ -1,7 +1,7 @@
 {
   "protocol_id": "gate-a-technical-evidence-v1",
-  "as_of": "2026-11-28T19:01:55+0300",
-  "source_commit": "8497a9cbf01b0d555a619f4f867850f5d22dc276",
+  "as_of": "2026-11-29T18:32:01.314557+00:00",
+  "source_commit": "9ed48e8bff7d340639f0d89eabe4ed2c4dc4ca59",
   "scope": "synthetic_engineering_evidence_only",
   "controls": [
     {
@@ -42,7 +42,7 @@
     "evaluation/outcome_order_e2e_v2/run-20261112/results.json": "bb6bdf456c5df77e56e709f07a6adf06ced31abb1adc68835f9f98c7b66ee738",
     "evaluation/software_selection_v1/manifest.json": "e6b6c2f256ae0a0d32e3255151efc7c0e4309b0592905d90b836e70b164273e1",
     "evaluation/software_selection_v1/run-20261112/results.json": "946c3e20297843a2339f95e7818122279c78e9c46e7bd6fcc96a5b4029ddcbd3",
-    "scripts/gate_a_technical_evidence.py": "dc57cce9b3adf82c124bfb5203714c0bcebcda42d87c1824463708dec40b566b"
+    "scripts/gate_a_technical_evidence.py": "414e7fdcf6e41d051f04d45c847ade2dad7903c63eb819c80b626093a2caf390"
   },
   "frozen_suites": [
     "evaluation/outcome_order_e2e_v2/manifest.json",
@@ -66,8 +66,8 @@
     "expected_test_count": 12,
     "passed_count": 12,
     "exit_code": 0,
-    "duration_seconds": 4.0,
-    "stdout_sha256": "1b2e2db848207470fe9804ae7a9c7155ccebcb7fd949a75ba340852975aa7732",
+    "duration_seconds": 5.114001299982192,
+    "stdout_sha256": "e0200a671d9cd21391b4026a3c40d5ab55127591ef7ae14783e2b2543c561dee",
     "synthetic_only": true,
     "reserved_cases_opened": false
   },

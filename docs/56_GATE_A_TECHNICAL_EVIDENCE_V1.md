@@ -30,7 +30,7 @@ The 12 focused tests cover:
 - readiness documentation granting no authority; and
 - rejection of invented pilot or commerce claims.
 
-The measured run passed 12/12 in 5.407 seconds wall-clock (pytest summary: `12 passed in 2.62s`). The receipt stores the
+The measured run passed 12/12 in 5.114 seconds wall-clock (pytest summary: `12 passed in 2.66s`). The receipt stores the
 SHA-256 of test output rather than raw terminal output. No reserved evaluation
 cases were opened, no external action was performed and new spending was zero.
 
