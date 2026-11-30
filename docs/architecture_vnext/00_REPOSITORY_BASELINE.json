@@ -50,7 +50,15 @@
         "independently_rerun_here": "NOT_RUN"
       },
       "migration_implication": "use donor remediation series as reconciliation input after stabilizing dirty tree; do not re-solve master slice or promote overlapping in-flight partial fixes without comparison"
-    }
+    },
+    "post_baseline_commits": [
+      {
+        "commit": "620205b",
+        "subject": "ucr: qualify bounded cognitive runtime",
+        "scope": "bounded synthetic-local UCR harness only; unrelated planner/neural files remained dirty and were not part of this commit",
+        "evidence": "MEASURED"
+      }
+    ]
   },
   "artifacts": {
     "baseline_markdown": "docs/architecture_vnext/00_REPOSITORY_BASELINE.md",
@@ -129,11 +137,21 @@
       "files_changed_during_or_after_run": true,
       "clean_commit_qualification": false,
       "evidence": "MEASURED"
+    },
+    "ucr_committed_tests": {
+      "commit": "620205b",
+      "focused_command": "python -m pytest tests/test_cognitive_runtime.py tests/test_ucr_audit_findings.py -q -p no:cacheprovider -p pytest_timeout --timeout 180",
+      "passed": 20,
+      "failed": 0,
+      "duration_seconds": 31.05,
+      "demo": "scripts/ucr_cycle.py produced 12 stage receipts, replay_valid true, external_actions 0, prediction_error 0.01 matching deterministic baseline",
+      "scope": "synthetic integration evidence only; not full UCR or production qualification",
+      "evidence": "MEASURED"
     }
   },
   "qualification": {
     "decision": "BASELINE_ACCEPTED_FOR_RECONCILIATION_NOT_QUALIFIED_AS_SYSTEM",
-    "ucr_1": "FAILED_REPRODUCE_AND_REPAIR",
+    "ucr_1": "BOUNDED_SYNTHETIC_HARNESS_COMMITTED_FULL_UCR_STILL_UNQUALIFIED",
     "operating_policy": "rules_plus_voi_probe",
     "neural_production_authority": false,
     "production_security_qualified": false,
