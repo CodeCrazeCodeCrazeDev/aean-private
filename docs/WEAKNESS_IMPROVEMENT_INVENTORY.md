@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 107 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 110 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 39 | Section C |
+| Improvements shipped (bounded registry) | 41 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -166,6 +166,14 @@ Source: PLAN_STATUS "architecture hardening tranche 4" (2026-11-29), current pla
 106. W-106 `advisor_report` rendered an escalated selection as `DECISION`, printed raw `nan` scores/margins and assumed at least two scores.
 107. W-107 `with_action` silently clamped malformed or out-of-range action params into different quantized actions instead of rejecting them.
 
+### A8. Planner-result provenance — estimates cannot impersonate realized evidence (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 5" (2026-11-30), current planner-provenance work package. `[MEASURED]` `tests/test_planner_boundaries.py` + planner regression selection.
+
+108. W-108 `PlanResult` carried no evidence basis, rollout substrate, ground-truth flag or execution-authority boundary, so downstream consumers had to infer that scores were estimates rather than realized outcomes.
+109. W-109 `advisor_report` defaulted to `basis="realized-env"` even though planner scores always came from counterfactual environment or learned world-model rollouts.
+110. W-110 `advisor_report` rendered a non-escalated planner result as `DECISION` despite the result carrying no execution authority.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -228,9 +236,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-37 PUCT measurable-edge filtering skips unpriced roots/children before invoking a step function.
 - I-38 advisor reports render deferred candidates, unmeasurable scores/margins and a declared evidence basis instead of implying a committed choice.
 - I-39 economy snapshots now isolate trace history for counterfactual replay, preserving the realized branch across restore.
+- I-40 `PlanResult` provenance envelope: basis, rollout substrate, `ground_truth:false` and `authorizes_execution:false` travel with the selected action.
+- I-41 provenance-bound advisor reports derive their basis from the result, reject mismatched/authoritative labels and render recommendations rather than implied decisions.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (107) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (39) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (110) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (41) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

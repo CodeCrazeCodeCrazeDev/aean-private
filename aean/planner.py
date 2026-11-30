@@ -138,6 +138,12 @@ class PlanResult:
     uncertainty: float
     escalate: bool
     escalate_reason: str
+    # Every planner result is a counterfactual/model estimate, never a
+    # realized commercial outcome and never an execution authorization.
+    basis: str = "counterfactual"
+    substrate: str = "environment"
+    ground_truth: bool = False
+    authorizes_execution: bool = False
 
 
 def _dev(model) -> torch.device:
@@ -249,7 +255,9 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
         regret_est=(max(0.0, scores[second] - scores[best])
                     if math.isfinite(scores[best]) and
                     math.isfinite(scores[second]) else float("nan")),
-        uncertainty=uncertainty, escalate=escalate, escalate_reason=why)
+        uncertainty=uncertainty, escalate=escalate, escalate_reason=why,
+        basis="counterfactual", substrate="environment",
+        ground_truth=False, authorizes_execution=False)
 
 
 def act_planned(model, env, **kw) -> dict:
@@ -602,7 +610,10 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
         regret_est=(max(0.0, scores[second] - scores[best])
                     if math.isfinite(scores[best]) and
                     math.isfinite(scores[second]) else float("nan")),
-        uncertainty=uncertainty, escalate=escalate, escalate_reason=why)
+        uncertainty=uncertainty, escalate=escalate, escalate_reason=why,
+        basis=("counterfactual" if substrate == "env" else "simulated"),
+        substrate=("environment" if substrate == "env" else "worldmodel"),
+        ground_truth=False, authorizes_execution=False)
 
 
 def persist_step(model, obs: torch.Tensor, action_idx: int,
@@ -824,7 +835,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         regret_est=(max(0.0, scores[second] - scores[best])
                     if math.isfinite(scores[best]) and
                     math.isfinite(scores[second]) else float("nan")),
-        uncertainty=uncertainty, escalate=esc, escalate_reason=why)
+        uncertainty=uncertainty, escalate=esc, escalate_reason=why,
+        basis="simulated", substrate="worldmodel",
+        ground_truth=False, authorizes_execution=False)
 
 
 def retrieval_query(env) -> str:
@@ -841,17 +854,27 @@ def retrieval_query(env) -> str:
 
 
 def advisor_report(pr: PlanResult, env, retriever=None,
-                   basis: str = "realized-env") -> str:
-    """Advisor-mode rendering: decision + rationale + beliefs +
+                   basis: str | None = None) -> str:
+    """Advisor-mode rendering: recommendation + rationale + beliefs +
     what-would-change-my-mind. With a retriever, factual context is
     attached with citations -- facts come from the corpus, not weights.
 
-    basis: where the scores came from -- "realized-env" (true env
-    rollouts) or "simulated" (learned world model). Simulated evidence is
-    ALWAYS labeled; it is a hypothesis, not an observation.
+    The report's basis is derived from `PlanResult`: counterfactual env
+    rollouts and learned world-model futures are hypotheses, never
+    observed outcomes or execution authority.
     """
-    if basis not in ("realized-env", "simulated"):
-        raise ValueError("basis must be realized-env|simulated")
+    result_basis = getattr(pr, "basis", "counterfactual")
+    basis = result_basis if basis is None else basis
+    if basis not in ("counterfactual", "simulated"):
+        raise ValueError("basis must be counterfactual|simulated")
+    if basis != result_basis:
+        raise ValueError("basis must match plan provenance")
+    if (getattr(pr, "ground_truth", False)
+            or getattr(pr, "authorizes_execution", False)):
+        raise ValueError("plan results cannot claim truth or authority")
+    substrate = getattr(pr, "substrate", "environment")
+    if substrate not in ("environment", "worldmodel"):
+        raise ValueError("substrate must be environment|worldmodel")
     from aean.actions import ACTION_NAMES
     s = env.state
     beliefs = "  ".join(
@@ -863,7 +886,8 @@ def advisor_report(pr: PlanResult, env, retriever=None,
                  reverse=True)[:3]
     score = pr.scores[top[0]] if top else float("nan")
     score_text = f"{score:.3f}" if math.isfinite(score) else "unmeasurable"
-    decision_label = ("CANDIDATE (deferred)" if pr.escalate else "DECISION")
+    decision_label = ("CANDIDATE (deferred)" if pr.escalate
+                      else "RECOMMENDATION")
     lines = [
         f"month {s.month} | cash {s.cash:.2f} | runway {runway:.1f}mo | "
         f"regime {env.regime}",
@@ -890,9 +914,13 @@ def advisor_report(pr: PlanResult, env, retriever=None,
             src = d["meta"].get("source", f"doc-{i}")
             lines.append(f"evidence[{i}] ({src}, score {d['score']:.2f}): "
                          f"{d['text'][:140]}")
-    if basis != "realized-env":
-        lines.append(f"[BASIS: {basis} -- scores are SIMULATED futures "
-                     "from the world model, not observed outcomes]")
+    basis_text = ("counterfactual environment rollouts"
+                  if substrate == "environment"
+                  else "learned world-model futures")
+    lines.append(f"[BASIS: {basis}/{substrate} -- scores are {basis_text}, "
+                 "not observed outcomes]")
+    lines.append("[AUTHORITY: advisory only -- operator approval required "
+                 "before any real-world action]")
     lines.append("what would change my mind: observed demand, competitor "
                  "price response, or fundraising terms inconsistent with "
                  "the beliefs above")

@@ -129,6 +129,10 @@ def test_escalated_plan_is_not_executed():
                          env, candidates=_candidates(), horizon=1)
     assert result["executed"] is False
     assert result["plan"].escalate
+    assert result["plan"].basis == "counterfactual"
+    assert result["plan"].substrate == "environment"
+    assert result["plan"].ground_truth is False
+    assert result["plan"].authorizes_execution is False
     assert "non-finite" in result["reason"]
     assert env.steps == len(_candidates())
 
@@ -175,6 +179,10 @@ def test_puct_unmeasurable_policy_escalates_without_steps():
         _Model(action_logits=torch.full((1, 16), float("nan"))),
         _obs(), _candidates(), n_sims=4, depth=1, step_fn=step_fn)
     assert result.escalate
+    assert result.basis == "simulated"
+    assert result.substrate == "worldmodel"
+    assert result.ground_truth is False
+    assert result.authorizes_execution is False
     assert calls == []
     assert not all(math.isfinite(score) for score in result.scores)
 
@@ -219,6 +227,24 @@ def test_advisor_report_marks_deferred_candidate_and_validates_basis():
                          env, candidates=_candidates(), horizon=1)
     report = advisor_report(result["plan"], env)
     assert "CANDIDATE (deferred)" in report
+    assert "BASIS: counterfactual/environment" in report
+    assert "AUTHORITY: advisory only" in report
     assert "ESCALATE" in report
     with pytest.raises(ValueError):
         advisor_report(result["plan"], env, basis="observed-real-world")
+    with pytest.raises(ValueError):
+        advisor_report(result["plan"], env, basis="simulated")
+    result["plan"].authorizes_execution = True
+    with pytest.raises(ValueError):
+        advisor_report(result["plan"], env)
+
+
+def test_advisor_report_labels_counterfactual_recommendation():
+    env = _Env()
+    result = plan(_Model(), env, candidates=_candidates(), horizon=1,
+                  escalate_uncertainty=1e9, escalate_margin=-1e9)
+    report = advisor_report(result, env)
+    assert result.basis == "counterfactual"
+    assert "RECOMMENDATION:" in report
+    assert "DECISION:" not in report
+    assert "not observed outcomes" in report

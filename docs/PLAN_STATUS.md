@@ -1376,3 +1376,16 @@ Explicit open ownership/gate boundaries remain: unified business state has no au
 Current live read-only state `[MEASURED]`: venture/problem selected and operator scope inputs are present; `bounded_experiment_review` remains `operator_needed` because all four aean-beta proposals are drafted and none has a review event; approved adapter execution already has 20 sent receipts; dated outcome and reconciliation remain blocked by the missing experiment review/result chain. Canonical ownership remains incomplete: unified business-state owner missing, forecast-artifact versioned owner missing, observation/capability ownership partial, atomic cross-store writes false.
 
 Validation `[MEASURED]`: `tests/test_program_status.py`, `tests/test_cockpit_program.py` and `tests/test_canonical_ownership.py` — **32 passed in 15.92s**; `scripts/program_status.py --render` exits 0 and reports `blocked_on_operator`, next action `approve at least one experiment (E-1 is sufficient)`, real-world gate `operator-dependent`, and canonical ownership `incomplete`. `[NOT RUN]` full suite for this package. `[REPO]` this package improves visibility only; it does not resolve ownership, authorize sends, close a metric, qualify a customer outcome, or change the operational default.
+
+## architecture hardening tranche 5: planner results carry provenance (2026-11-30, branch `devin/megaplan-v2`)
+
+Fifth scoped hardening tranche. It prevents planner estimates from being rendered as realized evidence or executable authority.
+
+1. `PlanResult` now carries `basis`, `substrate`, `ground_truth:false` and `authorizes_execution:false` with every selected action.
+2. `plan()` and env-substrate `mcts_plan()` label results `basis:"counterfactual"` / `substrate:"environment"`; learned-model `mcts_plan()` and `puct_plan()` label results `basis:"simulated"` / `substrate:"worldmodel"`.
+3. `advisor_report()` derives its basis from the `PlanResult`, rejects mismatched/authoritative labels, renders non-escalated output as `RECOMMENDATION` rather than `DECISION`, and always discloses that scores are not observed outcomes and carry no real-world authority.
+4. Boundary tests pin provenance fields, counterfactual/environment rendering, worldmodel/simulated rendering, basis mismatch refusal and refusal to report an artificially authorized result.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **110 verified fixed weaknesses** and **41 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_planner_boundaries.py` **36 passed in 17.55s**; planner provenance + existing planner regression selection **43 passed in 72.76s**; `full_system_architecture verify` returned `valid:true`, external actions unauthorized and production qualification false; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves simulated/counterfactual separation; it does not establish neural learning, real-world commercial competence or execution authority.
