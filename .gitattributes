@@ -30,3 +30,13 @@ scripts/outcome_order.py text eol=lf
 scripts/outcome_order_e2e.py text eol=lf
 scripts/outcome_order_e2e_v2.py text eol=lf
 scripts/software_selection_eval.py text eol=lf
+
+# The frozen marketplace Brain-outage receipt uses mixed checkout bytes.
+ops/brain.py text eol=crlf
+ops/org_identity.py text eol=crlf
+ops/package_registry.py text eol=crlf
+ops/quotes.py text eol=crlf
+ops/settlement.py text eol=crlf
+ops/work_orders.py text eol=crlf
+scripts/marketplace_brain_failure_drill.py text eol=lf
+tests/test_marketplace_brain_failure_drill.py text eol=lf
