@@ -189,6 +189,20 @@ def test_puct_step_failure_escalates_instead_of_choosing():
     assert "non-finite" in result.escalate_reason
 
 
+@pytest.mark.parametrize("params", [
+    "bad",
+    ["x"],
+    [True],
+    [float("nan")],
+    [-0.1],
+    [1.1],
+    [0.0] * 5,
+])
+def test_with_action_rejects_malformed_params(params):
+    with pytest.raises(ValueError):
+        with_action(_obs(), 0, params)
+
+
 def test_persist_step_validates_transition_output():
     class BadTransition:
         def next_tokens(self, obs, action, params):
