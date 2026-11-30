@@ -11,3 +11,11 @@ evaluation/software_selection_v1/run-20261112/results.json text eol=crlf
 ops/commercial_readiness.py text eol=crlf
 ops/outcome_orders.py text eol=crlf
 ops/software_selection.py text eol=crlf
+
+# Other inputs to the same receipt were pinned with LF checkout bytes.
+audit/minimum_viable_implementation_v1.json text eol=lf
+scripts/gate_a_technical_evidence.py text eol=lf
+tests/test_commercial_readiness.py text eol=lf
+tests/test_minimum_viable_implementation.py text eol=lf
+tests/test_outcome_orders.py text eol=lf
+tests/test_software_selection.py text eol=lf
