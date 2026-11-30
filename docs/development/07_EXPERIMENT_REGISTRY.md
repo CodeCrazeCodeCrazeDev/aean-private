@@ -89,3 +89,5 @@ The failure and setup-error IDs match each other and the preceding published run
 The dated outcome-recommendation repair at `bfe33e5` passed 72 focused tests. The full offline run recorded 2,339 passed, 43 failed, 8 skipped and 4 setup errors in 88.69 seconds. It added one passing case and retained the previous failure and setup-error IDs. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The historical live-arm abstention at `7e3c02c` passed 78 focused tests. The full offline run recorded 2,340 passed, 43 failed, 8 skipped and 4 setup errors in 89.82 seconds. The new case passed and the failure and setup-error IDs match the preceding run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
+
+The operator-composed success probe at `eee198f` passed with 72 focused tests. The full offline run recorded 2,341 passed, 43 failed, 8 skipped and 4 setup errors in 89.99 seconds. The failure and setup-error IDs match the prior run. The probe is synthetic and does not count toward frozen lifecycle qualification. [Probe receipt](UCR_COMPOSED_SUCCESS_PROBE.json)

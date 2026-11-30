@@ -13,7 +13,7 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "7e3c02c22d12583d01be40418ac50cfde72bf21d",
+      "source_commit": "eee198f23ddf48e67292889d9f8e88eb8a507e9a",
       "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
       "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
       "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
@@ -44,7 +44,7 @@
         },
         "candidate": {
           "failed": 43,
-          "passed": 2340,
+          "passed": 2341,
           "skipped": 8,
           "errors": 4,
           "deselected": 0
@@ -54,14 +54,15 @@
       "evidence_artifacts": [
         "01_REPOSITORY_BASELINE.md",
         "UCR_LIFECYCLE_MANIFEST.json",
-        "UCR_QUALIFICATION.md"
+        "UCR_QUALIFICATION.md",
+        "UCR_COMPOSED_SUCCESS_PROBE.json"
       ],
       "independent_review": null,
       "next_program_eligible": false,
       "resource_measurements": {
         "target_windows_8gb": "not_run"
       },
-      "decision_reason": "Dated forecast slice improved. Mandatory regression, protected pre-execution review, full lifecycle and independent qualification remain incomplete."
+      "decision_reason": "One operator-composed success probe completed. Its handoffs are not controlled by an integrated runtime. Mandatory regression, full lifecycle and independent qualification remain open."
     },
     "AST": {
       "status": "NOT_RUN",

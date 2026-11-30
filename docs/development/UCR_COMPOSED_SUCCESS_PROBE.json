@@ -1,0 +1,38 @@
+{
+  "scenario": "UCR-E2E-01",
+  "classification": "operator-composed synthetic probe",
+  "qualified_confirmation": false,
+  "trace_id": "86ab85061a03c888",
+  "prediction": 0.4,
+  "observed": 0.8,
+  "prediction_error": 0.4,
+  "simulated_effects": 1,
+  "duplicate_simulated_effects": 0,
+  "fixture_authorization_denials": 2,
+  "scope": {
+    "objective": "ExecutiveCore.compile_goal",
+    "observation_and_evidence": "operator fixture -> VentureWorkspace.add_evidence",
+    "state_and_forecast": "Decision Spine.build_context and persistence",
+    "hypothesis": "operator fixture -> ResearchEngine.add_hypothesis",
+    "candidate_generation": "fixture-supplied alternatives",
+    "evaluation_challenge_and_decision": "ExecutiveCore.tick -> AgentLoop.choose",
+    "authorization_execution_and_receipt": "operator fixture -> Approvals -> kernel mock",
+    "outcome": "operator fixture -> VentureWorkspace.record_result",
+    "attribution_and_learning_projection": "resume_checkpoint -> existing belief estimator",
+    "termination": "fixture-stated goal achieved -> AgentLoop.meta_control"
+  },
+  "decision_replay_equal": true,
+  "checkpoint_replay_equal": true,
+  "process_interruptions_injected": 0,
+  "policy_update_persisted": false,
+  "termination": "stop",
+  "measurement": {
+    "runs": 1,
+    "cpu_seconds": 0.907137,
+    "wall_seconds": 0.963078,
+    "process_peak_rss_kib": 229684,
+    "limits_qualified": false
+  },
+  "source_commit": "eee198f23ddf48e67292889d9f8e88eb8a507e9a",
+  "manifest_sha256": "7338dfa971e572c8c5e6414f40f3858bf93d4d46964c17808077a209dc70bf9a"
+}
