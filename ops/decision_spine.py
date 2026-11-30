@@ -107,7 +107,9 @@ def build_context(ventures_dir: str, venture: str, *,
     from .ledger_read import load_venture, workspace_for
     from .metrics import load_registry
 
-    today = today or time.strftime("%Y-%m-%d", time.gmtime())
+    current_day = time.strftime("%Y-%m-%d", time.gmtime())
+    today = today or current_day
+    historical_replay = _today_date(today) < _today_date(current_day)
     ledger = load_venture(ventures_dir, venture)
     ctx = {"venture": venture, "ventures_dir": ventures_dir,
            "today": today, "ledger": ledger, "registry": [],
@@ -133,6 +135,13 @@ def build_context(ventures_dir: str, venture: str, *,
                 ctx["warnings"].append(berr)
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"workspace unavailable: {e}")
+
+    if historical_replay:
+        ctx["historical_replay"] = True
+        ctx["warnings"].append("historical replay omits live operational and corpus state")
+        if attributed_proposal is not None:
+            ctx["warnings"].append("attributed result unavailable for the requested date")
+        return ctx
 
     if attributed_proposal is not None:
         from .decision_trace import resume_checkpoint
@@ -431,6 +440,10 @@ def run(ctx: dict) -> dict:
     arm_status: dict = {}
     all_cards: list = []
     for name, fn in ARMS:
+        if ctx.get("historical_replay") and name not in {"belief_alerts", "outcome_loop"}:
+            arm_status[name] = {"status": "abstained", "cards": 0,
+                                "detail": "historical state unavailable for this arm"}
+            continue
         try:
             res = fn(ctx) or {"cards": []}
             raw_cards = res.get("cards", [])

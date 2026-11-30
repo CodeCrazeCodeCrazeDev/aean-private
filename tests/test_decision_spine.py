@@ -240,3 +240,29 @@ def test_historical_belief_excludes_late_field_and_future_result(tmp_path):
                for card in spine.run(current)["cards"])
     assert current["beliefs"]["reply_rate"].persist == 0.9
     assert current["beliefs"]["reply_rate"].n == 3
+
+
+def test_historical_report_omits_live_approval_and_corpus_context(tmp_path):
+    from ops.approvals import Approvals
+    from ops.kernel import Operator
+
+    vdir, vid, _, _ = make_venture(tmp_path)
+    kernel_db = tmp_path / "kernel.sqlite"
+    op = Operator(str(kernel_db))
+    try:
+        venture_id = op.create_venture(vid)
+        Approvals(op).request(venture_id, "email_send", {"fixture": True}, "fixture")
+    finally:
+        op.db.close()
+
+    options = dict(kernel_db=str(kernel_db), private_dir=str(tmp_path / "private"))
+    cutoff = (date.today() - timedelta(days=1)).isoformat()
+    historical = spine.run(spine.build_context(str(vdir), vid, today=cutoff, **options))
+    live = spine.run(spine.build_context(str(vdir), vid, today=TODAY, **options))
+    assert historical["arms"]["founder_tick"]["status"] == "abstained"
+    assert historical["arms"]["corpus_gate"]["status"] == "abstained"
+    assert historical["arms"]["model"]["status"] == "abstained"
+    assert historical["corpus_gate"] is None
+    assert not any(c["kind"] in ("operator_decision", "corpus_gate")
+                   for c in historical["cards"])
+    assert any(c["kind"] == "operator_decision" for c in live["cards"])
