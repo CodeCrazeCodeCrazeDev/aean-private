@@ -76,3 +76,12 @@ The expansion-record binding at `119a737` passed 339 focused tests. The full off
 The attributed outcome projection at `b96e660` passed 74 focused tests. The full offline run recorded 2,336 passed, 43 failed, 8 skipped and 4 setup errors in 90.87 seconds. Five new cases passed. The failure and setup-error IDs match the expansion-record run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
 
 The opt-in decision scenario at `acb2201` passed 75 focused tests. The full offline run recorded 2,337 passed, 43 failed, 8 skipped and 4 setup errors in 90.65 seconds. The failure and setup-error IDs match the prior run. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)
+
+## Master Intelligence program start
+
+| Source commit | Passed | Failed | Skipped | Setup errors |
+|---|---:|---:|---:|---:|
+| `b54cac7` fresh clean baseline | 2337 | 43 | 8 | 4 |
+| `796e863` dated forecast repair | 2338 | 43 | 8 | 4 |
+
+The failure and setup-error IDs match each other and the preceding published run. Both runs used the offline suite command above. The dated forecast fixture failed before the repair and passed afterward. The forecast, trace, outcome and decision-spine focused suite passed 76 tests. No economic gain, confidence interval or end-to-end resource bound was measured. [Machine-readable runs](07_REMEDIATION_REGRESSION.json)

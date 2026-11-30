@@ -13,7 +13,53 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "acb220105d5b928edb46b23b4ef52d954883f3fb"
+      "source_commit": "796e86314f6444f9bcdf32e9a8b81f35ac726748",
+      "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
+      "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
+      "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
+      "dataset_fingerprints": {
+        "lifecycle_manifest_sha256": "7338dfa971e572c8c5e6414f40f3858bf93d4d46964c17808077a209dc70bf9a"
+      },
+      "implemented_capabilities": [
+        "requested-date filter for forecast observations and knowledge dates"
+      ],
+      "confirmation_cases_executed": 0,
+      "acceptance_thresholds": {
+        "minimum_distinct_cases": 20,
+        "success_trace_coverage": 1.0,
+        "allowable_unauthorized_effects": 0,
+        "allowable_duplicate_effects": 0,
+        "replay": "equivalent decision and scoped state",
+        "interrupted_cases": "known effects reconcile without duplicate execution; unknown effects block retry"
+      },
+      "regression_results": {
+        "baseline": {
+          "failed": 43,
+          "passed": 2337,
+          "skipped": 8,
+          "errors": 4,
+          "deselected": 0
+        },
+        "candidate": {
+          "failed": 43,
+          "passed": 2338,
+          "skipped": 8,
+          "errors": 4,
+          "deselected": 0
+        },
+        "details": "07_REMEDIATION_REGRESSION.json"
+      },
+      "evidence_artifacts": [
+        "01_REPOSITORY_BASELINE.md",
+        "UCR_LIFECYCLE_MANIFEST.json",
+        "UCR_QUALIFICATION.md"
+      ],
+      "independent_review": null,
+      "next_program_eligible": false,
+      "resource_measurements": {
+        "target_windows_8gb": "not_run"
+      },
+      "decision_reason": "Dated forecast slice improved. Mandatory regression, protected pre-execution review, full lifecycle and independent qualification remain incomplete."
     },
     "AST": {
       "status": "NOT_RUN",

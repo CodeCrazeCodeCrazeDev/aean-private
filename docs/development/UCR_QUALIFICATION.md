@@ -87,3 +87,9 @@ This is a derived view of authoritative ledger evidence. It makes no persistent 
 The existing decision spine supports an opt-in `--attributed-proposal ID` scenario. A validated checkpoint can contribute persistence, EWMA and slope estimates to cards for the matching metric. Its own scenario carries proposal and result IDs and the known date. Future outcomes relative to the requested date are excluded. The focused comparison verifies that removing the extra scenario leaves the same cards, ranks and authority flags as the baseline. This demonstrates advisory consumption. It leaves policy learning and the default routing intact.
 
 The [draft expansion authority decision](UCR_EXPANSION_AUTHORITY_REVIEW.md) identifies the applicable Constitution approval boundary. Protected paths were left intact. The pre-execution guard and 20-case confirmation remain open.
+
+## Dated forecast boundary
+
+The clean master-program baseline exposed a look-ahead defect. A report dated before the outcome included a later result and a backdated evidence field whose value was only known later. The fixture produced persistence 0.9 instead of the available 0.4. The repair applies the requested date to both record-level and field-level knowledge before applying the existing statistical estimator. The same fixture now sees one available observation and persistence 0.4 at the historical cutoff. Its current-day view still sees all three observations and persistence 0.9.
+
+This is a forecast-input integrity repair. Other decision-spine arms retain their existing behavior. No independent held-out gain in decision quality was measured. The passing focused suite and the frozen lifecycle manifest supply different scopes of evidence.

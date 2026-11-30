@@ -59,3 +59,7 @@ Solid arrows denote source-traced calls and reads, which have focused runtime ev
 ## Remediation increment
 
 The dedicated remediation branch now contains the selected master governance and ecosystem batch and a tested Executive/AgentLoop repair batch. The current [typed requirements register](00_REQUIREMENT_MATRIX_V2.json) separates requirements, acceptance, research, governance, context and external inputs. The older line index remains available for provenance. See the [reconciliation record](09_BRANCH_RECONCILIATION.md), [defect register](10_CONFIRMED_REMEDIATION.md), and [machine-readable decisions](QUALIFICATION_CERTIFICATES.json).
+
+## Master Intelligence directive
+
+The work starts at the clean, pinned remediation baseline recorded in [the repository baseline](01_REPOSITORY_BASELINE.md). The [R001–R100 traceability index](100_REQUIREMENT_TRACEABILITY.json) records criterion, program, owner, related implementation, available evidence and remaining qualification for each requirement. It keeps the earlier engineering matrix as historical evidence. UCR remains in remediation. No downstream program advanced.

@@ -1,0 +1,2388 @@
+{
+  "protocol": "aean-master-intelligence-traceability-v1",
+  "directive_sha256": "60a67e99d5546eac307b93472e2ac2ac9f3a77876444e9e92e4f9fded6a3db0d",
+  "baseline_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
+  "interpretation": "Paths and tests point to related evidence. They do not establish requirement or program qualification. Narrative remains in the directive field, separate from acceptance criteria.",
+  "requirements": [
+    {
+      "id": "R001",
+      "title": "First-principles architecture",
+      "directive": "Consolidate AEAN into a modular monolith combining evidence, persistent economic state, hybrid intelligence, decision control, execution governance and outcome learning.\n\nMeasure integration completeness, runtime reliability and decision quality.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_spine.py",
+      "existing_related_implementation": [
+        "ops/decision_spine.py",
+        "ops/executive.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Complete scoped integrated replay and decision-quality comparison.",
+      "acceptance_criteria": "Complete scoped integrated replay and decision-quality comparison. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_spine.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R002",
+      "title": "Minimum viable entrepreneurial intelligence",
+      "directive": "Identify the smallest combination of evidence acquisition, statistical forecasting, hypothesis testing, constrained decisions, approved execution and learning necessary for useful entrepreneurial work.\n\nCompare against the full architecture to determine whether additional complexity is justified.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_spine.py",
+      "existing_related_implementation": [
+        "ops/decision_spine.py",
+        "ops/executive.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Compare the minimum baseline and full runtime on matched tasks.",
+      "acceptance_criteria": "Compare the minimum baseline and full runtime on matched tasks. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_spine.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R003",
+      "title": "Missing capabilities",
+      "directive": "Identify missing or unqualified capabilities in:\n\n- Cognition.\n- Reasoning.\n- Forecasting.\n- Causal identification.\n- Learning.\n- Generalization.\n- Entrepreneurship.\n- Execution.\n- Self-improvement.\n\nMaintain an evidence-linked gap registry.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_spine.py",
+      "existing_related_implementation": [
+        "ops/decision_spine.py",
+        "ops/executive.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Verify each capability gap against an inspected source and one test or explicit absence.",
+      "acceptance_criteria": "Verify each capability gap against an inspected source and one test or explicit absence. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_spine.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R004",
+      "title": "Hybrid intelligence",
+      "directive": "Unify neural, statistical, symbolic, causal, retrieval and optimization mechanisms through typed provider interfaces.\n\nMeasure each provider's task suitability, accuracy, uncertainty, latency and cost.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_spine.py",
+      "existing_related_implementation": [
+        "ops/decision_spine.py",
+        "ops/executive.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Exercise typed provider routing and compare task quality, cost and latency.",
+      "acceptance_criteria": "Exercise typed provider routing and compare task quality, cost and latency. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_spine.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R005",
+      "title": "Intelligence without parameter growth",
+      "directive": "Improve intelligence through retrieval, memory, structured state, skills, planning, tools and adaptive computation.\n\nCompare decision improvement per unit of computation against model-capacity expansion.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_spine.py",
+      "existing_related_implementation": [
+        "ops/decision_spine.py",
+        "ops/executive.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Ablate retrieval, memory and structured state at matched compute.",
+      "acceptance_criteria": "Ablate retrieval, memory and structured state at matched compute. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_spine.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R006",
+      "title": "Entrepreneur Foundation Model",
+      "directive": "Investigate a compact, specialized economic representation model using existing rankers, state encoders and neural heads.\n\nCompare against deterministic and statistical alternatives.\n\nDo not train a larger foundation model without evidence that capacity is the binding limitation.",
+      "program": "NBI",
+      "responsible_component": "aean/backbone.py",
+      "existing_related_implementation": [
+        "aean/backbone.py",
+        "aean/loop_transformer.py",
+        "aean/ranker.py",
+        "training/pipeline.py"
+      ],
+      "remaining_gap": "Compare a compact candidate against feasible statistical and deterministic arms.",
+      "acceptance_criteria": "Compare a compact candidate against feasible statistical and deterministic arms. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_kimi_backbone.py",
+        "tests/test_looptf_cache.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R007",
+      "title": "Advanced neural mechanisms",
+      "directive": "Qualify existing implementations of:\n\n- Recurrent state processing.\n- Gated delta attention.\n- Latent attention.\n- Shared-weight computation.\n- Sparse expert routing.\n- External retrieval.\n- Long-context compression.\n- Specialized heads.\n\nRequire isolated evidence of usefulness before adopting additional mechanisms.",
+      "program": "NBI",
+      "responsible_component": "aean/backbone.py",
+      "existing_related_implementation": [
+        "aean/backbone.py",
+        "aean/loop_transformer.py",
+        "aean/ranker.py",
+        "training/pipeline.py"
+      ],
+      "remaining_gap": "Isolate downstream benefit of each cited neural mechanism.",
+      "acceptance_criteria": "Isolate downstream benefit of each cited neural mechanism. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_kimi_backbone.py",
+        "tests/test_looptf_cache.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R008",
+      "title": "Economic representations",
+      "directive": "Develop representations for:\n\n- Cash.\n- Demand.\n- Revenue.\n- Costs.\n- Capacity.\n- Inventory.\n- Obligations.\n- Competition.\n- Customer behavior.\n- Risk.\n- Uncertainty.\n- Economic relationships.\n\nMeasure whether these representations preserve information required for forecasting and intervention ranking.",
+      "program": "NBI",
+      "responsible_component": "aean/backbone.py",
+      "existing_related_implementation": [
+        "aean/backbone.py",
+        "aean/loop_transformer.py",
+        "aean/ranker.py",
+        "training/pipeline.py"
+      ],
+      "remaining_gap": "Measure forecast and intervention-signal retention from economic features.",
+      "acceptance_criteria": "Measure forecast and intervention-signal retention from economic features. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_kimi_backbone.py",
+        "tests/test_looptf_cache.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R009",
+      "title": "Adaptive computation",
+      "directive": "Extend the repaired Executive compute-budget mechanism.\n\nAllocate additional reasoning, simulation or retrieval based on uncertainty, stakes, expected value and resource cost.\n\nHigh-risk decisions must retain a minimum review floor.\n\nMeasure quality improvement per additional unit of computation.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "aean/backbone.py",
+        "aean/loop_transformer.py",
+        "aean/ranker.py",
+        "training/pipeline.py"
+      ],
+      "remaining_gap": "Verify the risk floor and compare marginal decision value per CPU unit.",
+      "acceptance_criteria": "Verify the risk floor and compare marginal decision value per CPU unit. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py::test_high_risk_does_not_get_shallow_compute_with_zero_impact"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "10_CONFIRMED_REMEDIATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R010",
+      "title": "Neural mechanism attribution",
+      "directive": "Conduct matched ablations.\n\nControl parameter count, training data, training budget, optimization procedure, random seeds and evaluation conditions where applicable.\n\nMeasure downstream economic decision improvement rather than only neural training loss.",
+      "program": "NBI",
+      "responsible_component": "aean/backbone.py",
+      "existing_related_implementation": [
+        "aean/backbone.py",
+        "aean/loop_transformer.py",
+        "aean/ranker.py",
+        "training/pipeline.py"
+      ],
+      "remaining_gap": "Complete matched downstream ablations with uncertainty and retention.",
+      "acceptance_criteria": "Complete matched downstream ablations with uncertainty and retention. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_kimi_backbone.py",
+        "tests/test_looptf_cache.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R011",
+      "title": "Unfamiliar problem solving",
+      "directive": "Establish a reproducible cognitive procedure:\n\nDefine problem → gather evidence → construct state → generate hypotheses → predict consequences → propose alternatives → evaluate → challenge → decide or abstain.\n\nMeasure performance on unseen problem families.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/research_system.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Score decisions and abstentions on unfamiliar problem families.",
+      "acceptance_criteria": "Score decisions and abstentions on unfamiliar problem families. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_rsi_research.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R012",
+      "title": "First-principles reasoning",
+      "directive": "Develop reasoning based on explicit quantities, constraints, economic identities, mechanisms, assumptions and verifiable calculations.\n\nEvaluate decomposition correctness and solution validity.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/research_system.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Independently score decomposition and verifiable calculations.",
+      "acceptance_criteria": "Independently score decomposition and verifiable calculations. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_rsi_research.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R013",
+      "title": "Reasoning error detection",
+      "directive": "Integrate contradiction detection, numerical verification, counterexamples, hypothesis attacks, outcome discrepancies and independent review.\n\nMeasure error-detection recall, false alarms and successful corrections.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/research_system.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Measure contradiction and error recall, false alarms and correction.",
+      "acceptance_criteria": "Measure contradiction and error recall, false alarms and correction. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_rsi_research.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R014",
+      "title": "Cognitive coordination",
+      "directive": "Connect perception, memory, world models, hypotheses, forecasting, planning, executive decisions and learning through UCR.\n\nMeasure complete lifecycle execution and actual component influence on decisions.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/research_system.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Execute the frozen lifecycle and ablate components under matched inputs.",
+      "acceptance_criteria": "Execute the frozen lifecycle and ablate components under matched inputs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_rsi_research.py",
+        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Dated forecast input repair verified in scope. Full dated runtime and requirement confirmation remain open.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R015",
+      "title": "Metacognition",
+      "directive": "Extend existing capability and calibration records to detect insufficient knowledge, poor reasoning, uncertainty, resource constraints and recurring failures.\n\nMeasure whether metacognitive interventions improve decisions relative to a controller without them.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/research_system.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Compare calibrated metacognitive interventions with the unaltered baseline.",
+      "acceptance_criteria": "Compare calibrated metacognitive interventions with the unaltered baseline. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_rsi_research.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R016",
+      "title": "Learning without retraining",
+      "directive": "Enable learning through:\n\n- Knowledge correction.\n- Memory consolidation.\n- Statistical belief updates.\n- Retrieval improvement.\n- Procedural skill acquisition.\n- Decision-policy candidates.\n\nMeasure incremental improvement without requiring neural weight changes.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/decision_trace.py",
+        "ops/self_improve.py",
+        "scripts/sleep_cycle.py"
+      ],
+      "remaining_gap": "Show attributed experience improves held-out subsequent decisions without retraining.",
+      "acceptance_criteria": "Show attributed experience improves held-out subsequent decisions without retraining. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py::test_decision_spine_consumes_only_date_eligible_attributed_outcomes"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_OUTCOME_BELIEF_PROBE.json",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R017",
+      "title": "Transferable experience learning",
+      "directive": "Construct experience records containing decision-time evidence, state, alternatives, selected action, forecast, execution receipt, actual outcome, cost and applicability conditions.\n\nExtract candidate lessons and evaluate them on unfamiliar cases.",
+      "program": "CSI",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/decision_trace.py",
+        "ops/self_improve.py",
+        "scripts/sleep_cycle.py"
+      ],
+      "remaining_gap": "Measure outcome-linked transfer to unseen ventures.",
+      "acceptance_criteria": "Measure outcome-linked transfer to unseen ventures. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py",
+        "tests/test_sleep_cycle.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R018",
+      "title": "Learning from limited data",
+      "directive": "Investigate Bayesian updating, shrinkage, statistical baselines, active learning, structured priors and small specialized predictors.\n\nMeasure data efficiency and generalization.",
+      "program": "CSI",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/decision_trace.py",
+        "ops/self_improve.py",
+        "scripts/sleep_cycle.py"
+      ],
+      "remaining_gap": "Measure small-sample performance and uncertainty against simpler methods.",
+      "acceptance_criteria": "Measure small-sample performance and uncertainty against simpler methods. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py",
+        "tests/test_sleep_cycle.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R019",
+      "title": "Continual learning and retention",
+      "directive": "Preserve qualified capabilities using versioned checkpoints, representative replay, isolated updates and protected holdouts.\n\nRequire non-inferiority on previously qualified tasks.",
+      "program": "CSI",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/decision_trace.py",
+        "ops/self_improve.py",
+        "scripts/sleep_cycle.py"
+      ],
+      "remaining_gap": "Demonstrate retention across successive learning cycles.",
+      "acceptance_criteria": "Demonstrate retention across successive learning cycles. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py",
+        "tests/test_sleep_cycle.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R020",
+      "title": "Learning how to learn",
+      "directive": "Maintain a registry of learning hypotheses, intervention costs, success probabilities, measured improvements and failed approaches.\n\nImprove the selection of learning activities through controlled meta-learning.",
+      "program": "CSI",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/decision_trace.py",
+        "ops/self_improve.py",
+        "scripts/sleep_cycle.py"
+      ],
+      "remaining_gap": "Compare improvement-selection methods across repeated controlled cycles.",
+      "acceptance_criteria": "Compare improvement-selection methods across repeated controlled cycles. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py",
+        "tests/test_sleep_cycle.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R021",
+      "title": "Complete entrepreneurial world model",
+      "directive": "Integrate existing structured economic state, statistical forecasts, financial simulations, behavioral models and causal utilities.\n\nDistinguish the represented world from simulated environments.",
+      "program": "WMI",
+      "responsible_component": "belief/summary.py",
+      "existing_related_implementation": [
+        "belief/summary.py",
+        "aean/worldsystem.py",
+        "scripts/forecast_baselines.py"
+      ],
+      "remaining_gap": "Trace declared economic state and compare matched predictive value.",
+      "acceptance_criteria": "Trace declared economic state and compare matched predictive value. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R022",
+      "title": "Incomplete economic information",
+      "directive": "Represent known, estimated and unknown state separately.\n\nUse uncertainty distributions, provenance, freshness and missing-information flags.\n\nDo not silently replace unknown quantities with zero.",
+      "program": "WMI",
+      "responsible_component": "belief/summary.py",
+      "existing_related_implementation": [
+        "belief/summary.py",
+        "aean/worldsystem.py",
+        "scripts/forecast_baselines.py"
+      ],
+      "remaining_gap": "Measure calibration and action selection under partial information.",
+      "acceptance_criteria": "Measure calibration and action selection under partial information. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py",
+        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Dated forecast input repair verified in scope. Full dated runtime and requirement confirmation remain open.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R023",
+      "title": "Action-conditioned predictions",
+      "directive": "Predict the consequences of feasible interventions.\n\nMeasure action-effect accuracy, intervention ranking, decision regret and economic outcomes.",
+      "program": "WMI",
+      "responsible_component": "belief/summary.py",
+      "existing_related_implementation": [
+        "belief/summary.py",
+        "aean/worldsystem.py",
+        "scripts/forecast_baselines.py"
+      ],
+      "remaining_gap": "Compare paired intervention effects on held-out scenarios.",
+      "acceptance_criteria": "Compare paired intervention effects on held-out scenarios. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R024",
+      "title": "Economic participant models",
+      "directive": "Represent customers, competitors, suppliers, institutions and resource providers through explicit objectives, incentives, constraints and behavioral assumptions.\n\nCalibrate against empirical evidence before claiming real-world fidelity.",
+      "program": "WMI",
+      "responsible_component": "belief/summary.py",
+      "existing_related_implementation": [
+        "belief/summary.py",
+        "aean/worldsystem.py",
+        "scripts/forecast_baselines.py"
+      ],
+      "remaining_gap": "Validate participant behavior across shifts with participant-level metrics.",
+      "acceptance_criteria": "Validate participant behavior across shifts with participant-level metrics. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R025",
+      "title": "World-model failure detection",
+      "directive": "Use residual errors, CUSUM, stale evidence, calibration deterioration and distribution-shift detection.\n\nMeasure adaptation delay, false alarms and fallback effectiveness.",
+      "program": "WMI",
+      "responsible_component": "belief/summary.py",
+      "existing_related_implementation": [
+        "belief/summary.py",
+        "aean/worldsystem.py",
+        "scripts/forecast_baselines.py"
+      ],
+      "remaining_gap": "Measure failure detection, missed shifts, safe fallback and cost.",
+      "acceptance_criteria": "Measure failure detection, missed shifts, safe fallback and cost. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_belief_summary.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R026",
+      "title": "Persistent self-model",
+      "directive": "Maintain structured representations of:\n\n- Capabilities.\n- Knowledge.\n- Resources.\n- Permissions.\n- Objectives.\n- Commitments.\n- Weaknesses.\n- Experience.\n- Performance.\n\nDerive these from measured evidence rather than subjective model descriptions.",
+      "program": "CSI",
+      "responsible_component": "ops/selfmodel.py",
+      "existing_related_implementation": [
+        "ops/selfmodel.py",
+        "ops/self_improve.py",
+        "ops/self_development.py"
+      ],
+      "remaining_gap": "Replay a versioned self-model against externally scored capability observations.",
+      "acceptance_criteria": "Replay a versioned self-model against externally scored capability observations. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_operator.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R027",
+      "title": "Knowledge boundaries",
+      "directive": "Detect missing evidence, contradictions, unreliable sources and unsupported capabilities.\n\nMeasure appropriate abstention and missed uncertainty detection.",
+      "program": "CSI",
+      "responsible_component": "ops/selfmodel.py",
+      "existing_related_implementation": [
+        "ops/selfmodel.py",
+        "ops/self_improve.py",
+        "ops/self_development.py"
+      ],
+      "remaining_gap": "Measure meaningful abstention and missed uncertainty.",
+      "acceptance_criteria": "Measure meaningful abstention and missed uncertainty. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_operator.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R028",
+      "title": "Automatic weakness discovery",
+      "directive": "Extend existing SelfImproveLoop and self-development scans to detect recurring errors, failed outcomes, capability gaps and inefficiencies.\n\nMeasure diagnosis precision and downstream improvement value.",
+      "program": "CSI",
+      "responsible_component": "ops/selfmodel.py",
+      "existing_related_implementation": [
+        "ops/selfmodel.py",
+        "ops/self_improve.py",
+        "ops/self_development.py"
+      ],
+      "remaining_gap": "Measure weakness diagnosis precision and measured improvement.",
+      "acceptance_criteria": "Measure weakness diagnosis precision and measured improvement. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_operator.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R029",
+      "title": "Information and computation selection",
+      "directive": "Compare acting, investigating, calculating, asking, waiting and abstaining.\n\nUse expected value of information, computation and assistance.\n\nMeasure whether selected information-gathering activities improve decisions enough to justify their costs.",
+      "program": "CSI",
+      "responsible_component": "ops/selfmodel.py",
+      "existing_related_implementation": [
+        "ops/selfmodel.py",
+        "ops/self_improve.py",
+        "ops/self_development.py"
+      ],
+      "remaining_gap": "Compare information acquisition costs, expected gains and realized results.",
+      "acceptance_criteria": "Compare information acquisition costs, expected gains and realized results. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_operator.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R030",
+      "title": "Longitudinal self-measurement",
+      "directive": "Maintain versioned time series of capability performance, decision regret, resource consumption, retention, reliability and safety.\n\nDo not use test count as an intelligence measure.",
+      "program": "CSI",
+      "responsible_component": "ops/selfmodel.py",
+      "existing_related_implementation": [
+        "ops/selfmodel.py",
+        "ops/self_improve.py",
+        "ops/self_development.py"
+      ],
+      "remaining_gap": "Replay versioned capability, cost, regret and retention series.",
+      "acceptance_criteria": "Replay versioned capability, cost, regret and retention series. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_operator.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R031",
+      "title": "Unified memory",
+      "directive": "Consolidate working, episodic, semantic, procedural, strategic, causal and failure memory into scoped interfaces.\n\nAvoid creating a separate authoritative database for each memory category.",
+      "program": "UCR",
+      "responsible_component": "ops/memory.py",
+      "existing_related_implementation": [
+        "ops/memory.py",
+        "ops/evidence_guard.py",
+        "ops/skill_registry.py"
+      ],
+      "remaining_gap": "Verify ownership, scoped access and held-out retrieval across memory classes.",
+      "acceptance_criteria": "Verify ownership, scoped access and held-out retrieval across memory classes. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_tenant_research.py",
+        "tests/test_evidence_versions.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R032",
+      "title": "Structured knowledge acquisition",
+      "directive": "Convert observations into typed claims containing provenance, entities, quantities, validity intervals and uncertainty.\n\nMeasure extraction accuracy and traceability.",
+      "program": "UCR",
+      "responsible_component": "ops/memory.py",
+      "existing_related_implementation": [
+        "ops/memory.py",
+        "ops/evidence_guard.py",
+        "ops/skill_registry.py"
+      ],
+      "remaining_gap": "Score structured extraction, provenance and time validity.",
+      "acceptance_criteria": "Score structured extraction, provenance and time validity. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_tenant_research.py",
+        "tests/test_evidence_versions.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R033",
+      "title": "Contradictions and knowledge correction",
+      "directive": "Implement or extend claim versioning, supersession, freshness checks, contradiction links and source independence assessment.\n\nMeasure correction accuracy and appropriate abstention.",
+      "program": "UCR",
+      "responsible_component": "ops/memory.py",
+      "existing_related_implementation": [
+        "ops/memory.py",
+        "ops/evidence_guard.py",
+        "ops/skill_registry.py"
+      ],
+      "remaining_gap": "Verify supersession, contradiction handling and abstention.",
+      "acceptance_criteria": "Verify supersession, contradiction handling and abstention. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_tenant_research.py",
+        "tests/test_evidence_versions.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R034",
+      "title": "Experience-to-skill transformation",
+      "directive": "Extract reusable procedures from successful and unsuccessful experiences.\n\nStore prerequisites, applicability, limitations and validation evidence.\n\nMeasure skill transfer on unseen tasks.",
+      "program": "UCR",
+      "responsible_component": "ops/memory.py",
+      "existing_related_implementation": [
+        "ops/memory.py",
+        "ops/evidence_guard.py",
+        "ops/skill_registry.py"
+      ],
+      "remaining_gap": "Measure reusable skill transfer against a plain baseline.",
+      "acceptance_criteria": "Measure reusable skill transfer against a plain baseline. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_tenant_research.py",
+        "tests/test_evidence_versions.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R035",
+      "title": "Efficient persistent knowledge",
+      "directive": "Use compact summaries, deduplicated artifacts, indexed retrieval and bounded caches.\n\nRespect retention, deletion and consent obligations.\n\nMeasure storage growth, retrieval latency and information retention.",
+      "program": "UCR",
+      "responsible_component": "ops/memory.py",
+      "existing_related_implementation": [
+        "ops/memory.py",
+        "ops/evidence_guard.py",
+        "ops/skill_registry.py"
+      ],
+      "remaining_gap": "Measure storage growth, retention and retrieval latency.",
+      "acceptance_criteria": "Measure storage growth, retention and retrieval latency. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_tenant_research.py",
+        "tests/test_evidence_versions.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R036",
+      "title": "Unified scientific research engine",
+      "directive": "Integrate ResearchEngine and HypothesisEngine through a canonical research contract containing question, evidence, alternatives, experiment, falsifier and verdict.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/research.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Replay a linked research contract through falsification.",
+      "acceptance_criteria": "Replay a linked research contract through falsification. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_operator.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R037",
+      "title": "Original testable hypotheses",
+      "directive": "Generate hypotheses from anomalies, contradictions, unexplained outcomes and missing mechanisms.\n\nEvery material hypothesis must include a falsification condition.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/research.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Verify novelty, falsifiability and coverage against held-out anomalies.",
+      "acceptance_criteria": "Verify novelty, falsifiability and coverage against held-out anomalies. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_operator.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R038",
+      "title": "Research opportunity discovery",
+      "directive": "Rank unresolved questions by economic significance, uncertainty, research cost and potential decision improvement.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/research.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Compare research priority with realized decision value.",
+      "acceptance_criteria": "Compare research priority with realized decision value. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_operator.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R039",
+      "title": "Discriminating experiments",
+      "directive": "Design experiments whose predicted observations differ across competing hypotheses.\n\nMeasure information gain, cost and diagnostic accuracy.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/research.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Compare information gain and subtype discrimination against simple tests.",
+      "acceptance_criteria": "Compare information gain and subtype discrimination against simple tests. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_operator.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R040",
+      "title": "Economic mechanism discovery",
+      "directive": "Investigate candidate economic mechanisms, replicate across controlled environments and establish boundary conditions.\n\nNever describe simulator-specific relationships as established real-world economic laws.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/research.py",
+        "ops/hypotheses.py"
+      ],
+      "remaining_gap": "Replicate economic mechanism results across independent controlled environments.",
+      "acceptance_criteria": "Replicate economic mechanism results across independent controlled environments. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_operator.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R041",
+      "title": "Controlled improvement architecture",
+      "directive": "Integrate weakness detection, root-cause analysis, candidate generation, evaluation, independent review, controlled release and outcome monitoring.",
+      "program": "CSI",
+      "responsible_component": "ops/self_improve.py",
+      "existing_related_implementation": [
+        "ops/self_improve.py",
+        "ops/self_development.py",
+        "scripts/canonical_verdict_v2.py"
+      ],
+      "remaining_gap": "Run the declared governed improvement cycles with regression and rollback.",
+      "acceptance_criteria": "Run the declared governed improvement cycles with regression and rollback. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_evidence_chain.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R042",
+      "title": "Root-cause isolation",
+      "directive": "Use controlled probes, component substitution, ablation, reproduction and competing failure hypotheses.\n\nMeasure whether the diagnosed mechanism explains the observed failure.",
+      "program": "CSI",
+      "responsible_component": "ops/self_improve.py",
+      "existing_related_implementation": [
+        "ops/self_improve.py",
+        "ops/self_development.py",
+        "scripts/canonical_verdict_v2.py"
+      ],
+      "remaining_gap": "Reproduce mechanisms with independent diagnostics and causal probes.",
+      "acceptance_criteria": "Reproduce mechanisms with independent diagnostics and causal probes. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_evidence_chain.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R043",
+      "title": "Architectural improvement experiments",
+      "directive": "Compare the original architecture, simplest alternative and proposed candidate.\n\nUse fresh confirmation evidence and measure regressions.",
+      "program": "CSI",
+      "responsible_component": "ops/self_improve.py",
+      "existing_related_implementation": [
+        "ops/self_improve.py",
+        "ops/self_development.py",
+        "scripts/canonical_verdict_v2.py"
+      ],
+      "remaining_gap": "Compare original, simplest and candidate designs on fresh cases.",
+      "acceptance_criteria": "Compare original, simplest and candidate designs on fresh cases. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_evidence_chain.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R044",
+      "title": "Co-evolution",
+      "directive": "Maintain separate versioned registries for models, skills, prompts, policies, tools and infrastructure.\n\nTest interactions and compatibility before combining independently improved components.",
+      "program": "CSI",
+      "responsible_component": "ops/self_improve.py",
+      "existing_related_implementation": [
+        "ops/self_improve.py",
+        "ops/self_development.py",
+        "scripts/canonical_verdict_v2.py"
+      ],
+      "remaining_gap": "Verify reproducible interoperability of independently versioned changes.",
+      "acceptance_criteria": "Verify reproducible interoperability of independently versioned changes. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_evidence_chain.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R045",
+      "title": "Protected evaluation",
+      "directive": "Prevent candidates from modifying their own protected evaluation criteria, approval requirements or governance boundaries.\n\nUse independently owned scoring, holdouts and release decisions.",
+      "program": "CSI",
+      "responsible_component": "ops/self_improve.py",
+      "existing_related_implementation": [
+        "ops/self_improve.py",
+        "ops/self_development.py",
+        "scripts/canonical_verdict_v2.py"
+      ],
+      "remaining_gap": "Demonstrate protected scoring, holdout isolation and independent release authority.",
+      "acceptance_criteria": "Demonstrate protected scoring, holdout isolation and independent release authority. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_evidence_chain.py",
+        "tests/test_self_development.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "CSI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Qualified runtime, security and measurement",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R046",
+      "title": "Entrepreneurial competence registry",
+      "directive": "Develop measurable competencies in:\n\n- Problem discovery.\n- Customer understanding.\n- Opportunity assessment.\n- Product design.\n- Business modelling.\n- Pricing.\n- Experimentation.\n- Sales preparation.\n- Negotiation preparation.\n- Financial management.\n- Operations.\n- Strategic adaptation.\n- Risk management.\n- Venture termination.\n\nReuse existing entrepreneurial qualification infrastructure.",
+      "program": "ECA",
+      "responsible_component": "ops/capability_map.py",
+      "existing_related_implementation": [
+        "ops/capability_map.py",
+        "ops/software_selection.py",
+        "ops/commercial.py"
+      ],
+      "remaining_gap": "Bind competence registry claims to reproducible evidence.",
+      "acceptance_criteria": "Bind competence registry claims to reproducible evidence. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_capability_map.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R047",
+      "title": "Discovering paid problems",
+      "directive": "Investigate problem frequency, severity, current alternatives, existing expenditure, unmet requirements and willingness to pay.\n\nRequire direct customer evidence for demand claims.",
+      "program": "ECA",
+      "responsible_component": "ops/capability_map.py",
+      "existing_related_implementation": [
+        "ops/capability_map.py",
+        "ops/software_selection.py",
+        "ops/commercial.py"
+      ],
+      "remaining_gap": "Verify prospective buyer problem evidence and settled willingness to pay.",
+      "acceptance_criteria": "Verify prospective buyer problem evidence and settled willingness to pay. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_capability_map.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "blocked",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "blocked_external",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R048",
+      "title": "Business creation",
+      "directive": "Generate competing business designs combining verified customer problems, feasible solutions, pricing, distribution and resource requirements.\n\nMeasure viability and differentiation.",
+      "program": "ECA",
+      "responsible_component": "ops/capability_map.py",
+      "existing_related_implementation": [
+        "ops/capability_map.py",
+        "ops/software_selection.py",
+        "ops/commercial.py"
+      ],
+      "remaining_gap": "Compare useful venture design and outcomes against the operator baseline.",
+      "acceptance_criteria": "Compare useful venture design and outcomes against the operator baseline. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_capability_map.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R049",
+      "title": "Low-cost validation",
+      "directive": "Use progressive evidence gates:\n\nProblem → demand → feasibility → unit economics → authorized prospective validation.\n\nDefine rejection and stopping criteria before committing resources.",
+      "program": "ECA",
+      "responsible_component": "ops/capability_map.py",
+      "existing_related_implementation": [
+        "ops/capability_map.py",
+        "ops/software_selection.py",
+        "ops/commercial.py"
+      ],
+      "remaining_gap": "Measure low-cost experiment usefulness and outcomes with required consent.",
+      "acceptance_criteria": "Measure low-cost experiment usefulness and outcomes with required consent. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_capability_map.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R050",
+      "title": "Entrepreneurial transfer",
+      "directive": "Evaluate reusable skills across unfamiliar industries, customer segments and business models.\n\nRequire independent replication before claiming transferable real-world competence.",
+      "program": "ECA",
+      "responsible_component": "ops/capability_map.py",
+      "existing_related_implementation": [
+        "ops/capability_map.py",
+        "ops/software_selection.py",
+        "ops/commercial.py"
+      ],
+      "remaining_gap": "Establish held-out transfer across distinct venture families.",
+      "acceptance_criteria": "Establish held-out transfer across distinct venture families. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_capability_map.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "blocked",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "blocked_external",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R051",
+      "title": "Computational creativity",
+      "directive": "Generate diverse solutions through decomposition, analogy, recombination, mechanism search and constrained optimization.\n\nEvaluate usefulness rather than novelty alone.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/hypotheses.py",
+        "ops/software_selection.py"
+      ],
+      "remaining_gap": "Independently score novelty, feasibility and utility.",
+      "acceptance_criteria": "Independently score novelty, feasibility and utility. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R052",
+      "title": "Cross-industry knowledge transfer",
+      "directive": "Represent problems using abstract mechanisms such as scarcity, queues, trust, coordination and information asymmetry.\n\nRetrieve analogous solutions and test transfer suitability.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/hypotheses.py",
+        "ops/software_selection.py"
+      ],
+      "remaining_gap": "Test cross-industry transfer on fresh tasks.",
+      "acceptance_criteria": "Test cross-industry transfer on fresh tasks. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R053",
+      "title": "Product and service invention",
+      "directive": "Generate competing product, service and business-model designs grounded in verified customer requirements.\n\nEvaluate implementation feasibility, adoption friction, cost and value.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/hypotheses.py",
+        "ops/software_selection.py"
+      ],
+      "remaining_gap": "Measure adoption or usefulness of novel feasible offers.",
+      "acceptance_criteria": "Measure adoption or usefulness of novel feasible offers. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R054",
+      "title": "Innovation versus unnecessary complexity",
+      "directive": "Require measurable improvement over existing alternatives.\n\nReject technically novel solutions that do not improve relevant economic outcomes.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/hypotheses.py",
+        "ops/software_selection.py"
+      ],
+      "remaining_gap": "Compare outcome contribution against simpler designs and all costs.",
+      "acceptance_criteria": "Compare outcome contribution against simpler designs and all costs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R055",
+      "title": "Invention search",
+      "directive": "Construct bounded search over problem-solution combinations.\n\nEliminate dominated designs and conduct inexpensive discriminating experiments.\n\nCompare against conventional brainstorming and retrieval baselines.",
+      "program": "ECA",
+      "responsible_component": "ops/research_system.py",
+      "existing_related_implementation": [
+        "ops/research_system.py",
+        "ops/hypotheses.py",
+        "ops/software_selection.py"
+      ],
+      "remaining_gap": "Compare bounded invention search to baseline under equal budget.",
+      "acceptance_criteria": "Compare bounded invention search to baseline under equal budget. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_rsi_research.py",
+        "tests/test_software_selection.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R056",
+      "title": "Executive decision engine",
+      "directive": "Use explicit objectives, scoped evidence, feasible candidate generation, hard constraints, utility evaluation, uncertainty and exact selected-action challenge.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/agent_loop.py",
+        "ops/founder_tick.py"
+      ],
+      "remaining_gap": "Verify exact candidate challenge and independent receipt linkage.",
+      "acceptance_criteria": "Verify exact candidate challenge and independent receipt linkage. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_agent_loop_remediation.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R057",
+      "title": "Decisions under incomplete information",
+      "directive": "Compare action, delay, investigation and abstention.\n\nMeasure decision quality under missing and contradictory evidence.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/agent_loop.py",
+        "ops/founder_tick.py"
+      ],
+      "remaining_gap": "Measure abstention and errors under incomplete evidence.",
+      "acceptance_criteria": "Measure abstention and errors under incomplete evidence. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_agent_loop_remediation.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R058",
+      "title": "Discovering overlooked strategies",
+      "directive": "Use bounded search, alternative hypotheses, optimization and counterfactual planning.\n\nCompare proposed strategies with strong conventional alternatives.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/agent_loop.py",
+        "ops/founder_tick.py"
+      ],
+      "remaining_gap": "Test strategy candidate coverage and realized value.",
+      "acceptance_criteria": "Test strategy candidate coverage and realized value. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_agent_loop_remediation.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R059",
+      "title": "Short-term and long-term value",
+      "directive": "Evaluate liquidity, survival, discounted economic value, strategic options, obligations and opportunity costs over appropriate horizons.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/agent_loop.py",
+        "ops/founder_tick.py"
+      ],
+      "remaining_gap": "Measure matched short- and long-horizon decision costs.",
+      "acceptance_criteria": "Measure matched short- and long-horizon decision costs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_agent_loop_remediation.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R060",
+      "title": "Continue, pivot, wait or terminate",
+      "directive": "Use evidence updates, stopping rules, remaining runway and expected value of additional experimentation.\n\nPrevent sunk-cost reasoning.",
+      "program": "UCR",
+      "responsible_component": "ops/executive.py",
+      "existing_related_implementation": [
+        "ops/executive.py",
+        "ops/agent_loop.py",
+        "ops/founder_tick.py"
+      ],
+      "remaining_gap": "Verify bounded stop, wait, pivot and continuation across frozen cases.",
+      "acceptance_criteria": "Verify bounded stop, wait, pivot and continuation across frozen cases. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_executive_decision_envelope.py",
+        "tests/test_agent_loop_remediation.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R061",
+      "title": "Causal learning",
+      "directive": "Use structural causal models, controlled interventions and explicit identification assumptions.\n\nMeasure causal recovery where ground truth is available.",
+      "program": "WMI",
+      "responsible_component": "aean/causal.py",
+      "existing_related_implementation": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "aean/worldsystem.py"
+      ],
+      "remaining_gap": "Test identified effects against interventions with confounding controls.",
+      "acceptance_criteria": "Test identified effects against interventions with confounding controls. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R062",
+      "title": "Correlation versus causation",
+      "directive": "Distinguish observed association, causal hypothesis, identified intervention effect and unidentified causal effect.\n\nDo not automatically promote associations into causal knowledge.",
+      "program": "WMI",
+      "responsible_component": "aean/causal.py",
+      "existing_related_implementation": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "aean/worldsystem.py"
+      ],
+      "remaining_gap": "Score separation of association from causal claims.",
+      "acceptance_criteria": "Score separation of association from causal claims. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R063",
+      "title": "Counterfactual intelligence",
+      "directive": "Estimate alternative action consequences using paired simulations and appropriately identified causal models.\n\nRepresent uncertainty and unavailable counterfactual ground truth explicitly.",
+      "program": "WMI",
+      "responsible_component": "aean/causal.py",
+      "existing_related_implementation": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "aean/worldsystem.py"
+      ],
+      "remaining_gap": "Compare counterfactual errors and uncertainty against ground truth.",
+      "acceptance_criteria": "Compare counterfactual errors and uncertainty against ground truth. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R064",
+      "title": "Hidden mechanism discovery",
+      "directive": "Investigate systematic residuals, omitted variables and competing latent mechanisms.\n\nDesign observations and experiments that discriminate among explanations.",
+      "program": "WMI",
+      "responsible_component": "aean/causal.py",
+      "existing_related_implementation": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "aean/worldsystem.py"
+      ],
+      "remaining_gap": "Replicate mechanism identification under hidden shifts.",
+      "acceptance_criteria": "Replicate mechanism identification under hidden shifts. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R065",
+      "title": "Intervention design",
+      "directive": "Rank interventions by expected causal effect, economic value, cost, reversibility and downside risk.\n\nRequire applicable approval before prospective real-world experimentation.",
+      "program": "WMI",
+      "responsible_component": "aean/causal.py",
+      "existing_related_implementation": [
+        "aean/causal.py",
+        "aean/causal_discover.py",
+        "aean/worldsystem.py"
+      ],
+      "remaining_gap": "Measure intervention value under preregistered assumptions.",
+      "acceptance_criteria": "Measure intervention value under preregistered assumptions. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean.py",
+        "tests/test_econ_wm_baseline.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "WMI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "NBI provider decision and applicable ECA contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R066",
+      "title": "Financial intelligence",
+      "directive": "Integrate deterministic accounting, cash-flow analysis, margins, liabilities, working capital, capacity and financial scenarios.\n\nVerify arithmetic and reconciliation independently.",
+      "program": "ECA",
+      "responsible_component": "ops/financial_journal.py",
+      "existing_related_implementation": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/venture_viability.py"
+      ],
+      "remaining_gap": "Reconcile recorded finances to observed receipts and costs.",
+      "acceptance_criteria": "Reconcile recorded finances to observed receipts and costs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_financial_journal.py",
+        "tests/test_venture_viability.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R067",
+      "title": "Capital allocation",
+      "directive": "Evaluate competing ventures using expected incremental value, capital needs, downside risk, liquidity and opportunity cost.\n\nUse constrained optimization where appropriate.",
+      "program": "ECA",
+      "responsible_component": "ops/financial_journal.py",
+      "existing_related_implementation": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/venture_viability.py"
+      ],
+      "remaining_gap": "Compare allocations under equivalent capital and downside bounds.",
+      "acceptance_criteria": "Compare allocations under equivalent capital and downside bounds. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_financial_journal.py",
+        "tests/test_venture_viability.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R068",
+      "title": "Economic valuation",
+      "directive": "Estimate full economic value including delivery, acquisition, support, fees, refunds, operator time, relevant obligations and uncertainty.",
+      "program": "ECA",
+      "responsible_component": "ops/financial_journal.py",
+      "existing_related_implementation": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/venture_viability.py"
+      ],
+      "remaining_gap": "Measure valuation accuracy and uncertainty on observed outcomes.",
+      "acceptance_criteria": "Measure valuation accuracy and uncertainty on observed outcomes. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_financial_journal.py",
+        "tests/test_venture_viability.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R069",
+      "title": "Financial survival",
+      "directive": "Maintain reserve requirements, expenditure limits, adverse scenarios and independently enforced spending boundaries.\n\nDo not rely on detecting overspending after execution.",
+      "program": "ECA",
+      "responsible_component": "ops/financial_journal.py",
+      "existing_related_implementation": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/venture_viability.py"
+      ],
+      "remaining_gap": "Compare solvency decisions under adverse cases and observed inputs.",
+      "acceptance_criteria": "Compare solvency decisions under adverse cases and observed inputs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_financial_journal.py",
+        "tests/test_venture_viability.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R070",
+      "title": "Economic self-sustainability",
+      "directive": "Investigate legitimate revenue-generating services.\n\nMeasure observed contribution margins, settled revenue, actual costs and operating sustainability.\n\nDo not assume projected revenue or simulated profit can fund AEAN.",
+      "program": "ECA",
+      "responsible_component": "ops/financial_journal.py",
+      "existing_related_implementation": [
+        "ops/financial_journal.py",
+        "ops/economic_model.py",
+        "ops/venture_viability.py"
+      ],
+      "remaining_gap": "Measure settled income against all delivery and operating costs.",
+      "acceptance_criteria": "Measure settled income against all delivery and operating costs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_financial_journal.py",
+        "tests/test_venture_viability.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R071",
+      "title": "Ecosystem representation",
+      "directive": "Extend qualified entrepreneurial state representations to multiple participants, contracts, resources, incentives and dependencies.",
+      "program": "EEI",
+      "responsible_component": "env/supply_network.py",
+      "existing_related_implementation": [
+        "env/supply_network.py",
+        "eval/eco_supply.py"
+      ],
+      "remaining_gap": "Validate the model across held-out network conditions.",
+      "acceptance_criteria": "Validate the model across held-out network conditions. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_eco_supply.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "EEI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Prior capability gates and prospective entrepreneurial evidence",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R072",
+      "title": "Structural inefficiency discovery",
+      "directive": "Investigate bottlenecks, transaction costs, coordination failures, supply-demand imbalance, information asymmetry and resource constraints.",
+      "program": "EEI",
+      "responsible_component": "env/supply_network.py",
+      "existing_related_implementation": [
+        "env/supply_network.py",
+        "eval/eco_supply.py"
+      ],
+      "remaining_gap": "Measure detection precision across controlled inefficiencies.",
+      "acceptance_criteria": "Measure detection precision across controlled inefficiencies. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_eco_supply.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "EEI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Prior capability gates and prospective entrepreneurial evidence",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R073",
+      "title": "Multi-participant coordination",
+      "directive": "Evaluate resource allocation, contractual relationships, participant objectives and feasible coordination mechanisms.\n\nRequire voluntary participation and applicable authorization.",
+      "program": "EEI",
+      "responsible_component": "env/supply_network.py",
+      "existing_related_implementation": [
+        "env/supply_network.py",
+        "eval/eco_supply.py"
+      ],
+      "remaining_gap": "Compare voluntary coordination and participant-level outcomes.",
+      "acceptance_criteria": "Compare voluntary coordination and participant-level outcomes. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_eco_supply.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "EEI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Prior capability gates and prospective entrepreneurial evidence",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R074",
+      "title": "Mechanism and incentive design",
+      "directive": "Evaluate strategic behavior, incentive compatibility, adoption, solvency and robustness.\n\nPrevent optimization of aggregate output from concealing material participant-level harm.",
+      "program": "EEI",
+      "responsible_component": "env/supply_network.py",
+      "existing_related_implementation": [
+        "env/supply_network.py",
+        "eval/eco_supply.py"
+      ],
+      "remaining_gap": "Compare incentive compatibility and downside with conventional optimization.",
+      "acceptance_criteria": "Compare incentive compatibility and downside with conventional optimization. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_eco_supply.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "EEI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Prior capability gates and prospective entrepreneurial evidence",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R075",
+      "title": "Ecosystem value creation",
+      "directive": "Measure incremental economic value, participant-level outcomes, coordination costs, stability and resource utilization against conventional optimization.\n\nPreserve the existing supply-network experiment's negative result.",
+      "program": "EEI",
+      "responsible_component": "env/supply_network.py",
+      "existing_related_implementation": [
+        "env/supply_network.py",
+        "eval/eco_supply.py"
+      ],
+      "remaining_gap": "Demonstrate net participant-level value with measured costs.",
+      "acceptance_criteria": "Demonstrate net participant-level value with measured costs. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_eco_supply.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "EEI_QUALIFICATION.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Prior capability gates and prospective entrepreneurial evidence",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R076",
+      "title": "Objective-to-workflow compilation",
+      "directive": "Compile objectives into typed tasks, dependencies, resource limits, completion criteria and stopping rules.\n\nMaintain explicit separation between proposal and authorization.",
+      "program": "AST",
+      "responsible_component": "ops/goals.py",
+      "existing_related_implementation": [
+        "ops/goals.py",
+        "ops/approvals.py",
+        "ops/kernel.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Replay authorized goal-to-workflow binding with explicit constraints.",
+      "acceptance_criteria": "Replay authorized goal-to-workflow binding with explicit constraints. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_approvals.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R077",
+      "title": "Tool-use intelligence",
+      "directive": "Use trusted tool identity, typed arguments, exact-payload approval, bounded execution and mandatory idempotency for relevant protected effects.\n\nMeasure tool selection and execution reliability separately.",
+      "program": "AST",
+      "responsible_component": "ops/goals.py",
+      "existing_related_implementation": [
+        "ops/goals.py",
+        "ops/approvals.py",
+        "ops/kernel.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Verify protected tool classes and exact payload/receipt binding.",
+      "acceptance_criteria": "Verify protected tool classes and exact payload/receipt binding. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_approvals.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R078",
+      "title": "Recovery intelligence",
+      "directive": "Use durable checkpoints, restart recovery and external-effect reconciliation.\n\nUnknown effects must not be automatically retried.",
+      "program": "UCR",
+      "responsible_component": "ops/decision_trace.py",
+      "existing_related_implementation": [
+        "ops/goals.py",
+        "ops/approvals.py",
+        "ops/kernel.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Demonstrate equivalent recovery with unknown effects blocked.",
+      "acceptance_criteria": "Demonstrate equivalent recovery with unknown effects blocked. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_trace.py::test_resume_checkpoint_after_process_dies_during_mock_execution"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "UCR_RECOVERY_RESULTS.json",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R079",
+      "title": "Long-running projects",
+      "directive": "Track commitments, deadlines, dependencies, progress and remaining resources.\n\nResume from durable state rather than reconstructing obligations from generated text.",
+      "program": "AST",
+      "responsible_component": "ops/goals.py",
+      "existing_related_implementation": [
+        "ops/goals.py",
+        "ops/approvals.py",
+        "ops/kernel.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Verify durable stop conditions and bounded resumed projects.",
+      "acceptance_criteria": "Verify durable stop conditions and bounded resumed projects. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_approvals.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R080",
+      "title": "Progressive bounded autonomy",
+      "directive": "Qualify each action class independently.\n\nExpand autonomy only after measured reliability and explicit applicable authorization.",
+      "program": "AST",
+      "responsible_component": "ops/goals.py",
+      "existing_related_implementation": [
+        "ops/goals.py",
+        "ops/approvals.py",
+        "ops/kernel.py",
+        "ops/decision_trace.py"
+      ],
+      "remaining_gap": "Qualify each autonomy permission with independent approval and negative tests.",
+      "acceptance_criteria": "Qualify each autonomy permission with independent approval and negative tests. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_approvals.py",
+        "tests/test_decision_trace.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R081",
+      "title": "Training-data architecture",
+      "directive": "Separate:\n\n- Raw evidence.\n- Validated observations.\n- Decision-time features.\n- Experience records.\n- Outcome labels.\n- Training datasets.\n- Development datasets.\n- Protected holdouts.\n\nFingerprint every material artifact.",
+      "program": "NBI",
+      "responsible_component": "ops/decision_corpus.py",
+      "existing_related_implementation": [
+        "ops/decision_corpus.py",
+        "training/pipeline.py",
+        "env/generation.py"
+      ],
+      "remaining_gap": "Audit provenance, permitted use, split membership and target timing.",
+      "acceptance_criteria": "Audit provenance, permitted use, split membership and target timing. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_corpus.py",
+        "tests/test_belief_summary.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R082",
+      "title": "Authorized data acquisition",
+      "directive": "Use appropriately licensed public data, government statistics, financial filings, open research, authorized business records and consenting participants.\n\nVerify usage rights and privacy requirements.",
+      "program": "NBI",
+      "responsible_component": "ops/decision_corpus.py",
+      "existing_related_implementation": [
+        "ops/decision_corpus.py",
+        "training/pipeline.py",
+        "env/generation.py"
+      ],
+      "remaining_gap": "Verify authorization and scope for each acquisition path.",
+      "acceptance_criteria": "Verify authorization and scope for each acquisition path. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_corpus.py",
+        "tests/test_belief_summary.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R083",
+      "title": "Synthetic economic environments",
+      "directive": "Improve controlled procedural economies using diverse parameters, strategic participants, structural changes and economic constraints.\n\nMeasure simulator realism where empirical comparisons are available.",
+      "program": "NBI",
+      "responsible_component": "ops/decision_corpus.py",
+      "existing_related_implementation": [
+        "ops/decision_corpus.py",
+        "training/pipeline.py",
+        "env/generation.py"
+      ],
+      "remaining_gap": "Measure synthetic regime coverage and practical transfer.",
+      "acceptance_criteria": "Measure synthetic regime coverage and practical transfer. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_corpus.py",
+        "tests/test_belief_summary.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R084",
+      "title": "Continuous curriculum",
+      "directive": "Organize experiences by difficulty, prerequisites, uncertainty and failure mechanism.\n\nAdvance based on demonstrated mastery rather than data consumption.",
+      "program": "NBI",
+      "responsible_component": "ops/decision_corpus.py",
+      "existing_related_implementation": [
+        "ops/decision_corpus.py",
+        "training/pipeline.py",
+        "env/generation.py"
+      ],
+      "remaining_gap": "Compare curriculum and no-curriculum controls under matched compute.",
+      "acceptance_criteria": "Compare curriculum and no-curriculum controls under matched compute. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_corpus.py",
+        "tests/test_belief_summary.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R085",
+      "title": "Data quality",
+      "directive": "Detect contamination, duplicates, temporal leakage, unreliable labels, missing data, inadequate action coverage and distribution imbalance.\n\nSeparate observed and simulated outcomes throughout the pipeline.",
+      "program": "NBI",
+      "responsible_component": "ops/decision_corpus.py",
+      "existing_related_implementation": [
+        "ops/decision_corpus.py",
+        "training/pipeline.py",
+        "env/generation.py"
+      ],
+      "remaining_gap": "Measure label errors, duplicates, drift and holdout contamination.",
+      "acceptance_criteria": "Measure label errors, duplicates, drift and holdout contamination. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_decision_corpus.py",
+        "tests/test_belief_summary.py",
+        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "NBI_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and ECA benchmark contracts",
+      "failure_remediation": "Dated forecast input repair verified in scope. Full dated runtime and requirement confirmation remain open.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R086",
+      "title": "Trust architecture",
+      "directive": "Maintain independent identity, permission, approval, consent, spending, execution and audit boundaries.\n\nModels must not possess direct protected-action authority.",
+      "program": "AST",
+      "responsible_component": "ops/kernel.py",
+      "existing_related_implementation": [
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "ops/evidence_guard.py"
+      ],
+      "remaining_gap": "Verify all protected classes, policy identity and safe failures.",
+      "acceptance_criteria": "Verify all protected classes, policy identity and safe failures. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_approvals.py",
+        "tests/test_authorization.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R087",
+      "title": "Objective alignment",
+      "directive": "Bind work to authorized objectives, policy versions, constraints, budgets and scope.\n\nPrevent learning systems from changing their own permissions.",
+      "program": "AST",
+      "responsible_component": "ops/kernel.py",
+      "existing_related_implementation": [
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "ops/evidence_guard.py"
+      ],
+      "remaining_gap": "Enforce scoped goals, budgets and immutable permission boundaries.",
+      "acceptance_criteria": "Enforce scoped goals, budgets and immutable permission boundaries. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_authorization.py",
+        "tests/test_tenant_data_access.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R088",
+      "title": "Reward-hacking prevention",
+      "directive": "Use independent evaluation, protected holdouts, adversarial cases, multiple economic metrics and hard safety constraints.\n\nReject benchmark exploitation.",
+      "program": "AST",
+      "responsible_component": "ops/kernel.py",
+      "existing_related_implementation": [
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "ops/evidence_guard.py"
+      ],
+      "remaining_gap": "Reject protected score manipulation and adverse gate failures.",
+      "acceptance_criteria": "Reject protected score manipulation and adverse gate failures. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_authorization.py",
+        "tests/test_tenant_data_access.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R089",
+      "title": "Untrusted content and tools",
+      "directive": "Treat external content as untrusted data.\n\nTest malicious inputs, prompt injection, compromised tool responses, evidence poisoning, credential isolation and unauthorized access.",
+      "program": "AST",
+      "responsible_component": "ops/kernel.py",
+      "existing_related_implementation": [
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "ops/evidence_guard.py"
+      ],
+      "remaining_gap": "Verify trust boundaries with authorized synthetic negative tests.",
+      "acceptance_criteria": "Verify trust boundaries with authorized synthetic negative tests. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_authorization.py",
+        "tests/test_tenant_data_access.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R090",
+      "title": "Efficient oversight",
+      "directive": "Automate bounded low-risk analysis while maintaining applicable human review for protected, consequential, costly or irreversible actions.\n\nMeasure review burden without weakening controls.",
+      "program": "AST",
+      "responsible_component": "ops/kernel.py",
+      "existing_related_implementation": [
+        "ops/kernel.py",
+        "ops/authorization.py",
+        "ops/evidence_guard.py"
+      ],
+      "remaining_gap": "Measure human review effort alongside scoped safety.",
+      "acceptance_criteria": "Measure human review effort alongside scoped safety. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_authorization.py",
+        "tests/test_tenant_data_access.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "AST_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR qualification or immediate authorized critical repairs",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R091",
+      "title": "Entrepreneurial benchmark",
+      "directive": "Extend existing AEAN-EB and entrepreneurial qualification protocols.\n\nCompare matched deterministic, statistical, general-model, structured AEAN, specialized neural and human baselines.",
+      "program": "ECA",
+      "responsible_component": "audit/aean_eb_v1.json",
+      "existing_related_implementation": [
+        "audit/aean_eb_v1.json",
+        "ops/decision_spine.py",
+        "eval/founder_bench.py"
+      ],
+      "remaining_gap": "Complete matched comparisons and verify frozen evidence.",
+      "acceptance_criteria": "Complete matched comparisons and verify frozen evidence. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean_eb.py",
+        "tests/test_founder_bench_v2.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R092",
+      "title": "Generalization",
+      "directive": "Evaluate unfamiliar economic regimes, industries, participants, business models and independently authored tasks.",
+      "program": "ECA",
+      "responsible_component": "audit/aean_eb_v1.json",
+      "existing_related_implementation": [
+        "audit/aean_eb_v1.json",
+        "ops/decision_spine.py",
+        "eval/founder_bench.py"
+      ],
+      "remaining_gap": "Replicate across novel independently authored business tasks.",
+      "acceptance_criteria": "Replicate across novel independently authored business tasks. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean_eb.py",
+        "tests/test_founder_bench_v2.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R093",
+      "title": "Memorization detection",
+      "directive": "Use novel task compositions, changed surface details, counterfactual conditions and withheld task families.\n\nMeasure actual transfer.",
+      "program": "ECA",
+      "responsible_component": "audit/aean_eb_v1.json",
+      "existing_related_implementation": [
+        "audit/aean_eb_v1.json",
+        "ops/decision_spine.py",
+        "eval/founder_bench.py"
+      ],
+      "remaining_gap": "Measure transfer under recomposition and withheld families.",
+      "acceptance_criteria": "Measure transfer under recomposition and withheld families. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean_eb.py",
+        "tests/test_founder_bench_v2.py"
+      ],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R094",
+      "title": "Human and conventional comparison",
+      "directive": "Compare AEAN against competent independent reviewers and strong conventional methods using identical information and constraints.\n\nMeasure decision quality, outcomes, resource costs and review effort.",
+      "program": "ECA",
+      "responsible_component": "audit/aean_eb_v1.json",
+      "existing_related_implementation": [
+        "audit/aean_eb_v1.json",
+        "ops/decision_spine.py",
+        "eval/founder_bench.py"
+      ],
+      "remaining_gap": "Compare human and conventional controls with full cost accounting.",
+      "acceptance_criteria": "Compare human and conventional controls with full cost accounting. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean_eb.py",
+        "tests/test_founder_bench_v2.py"
+      ],
+      "requirement_confirmation": "blocked",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "blocked_external",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R095",
+      "title": "Genuine entrepreneurial competence",
+      "directive": "Require prospective consenting-participant evidence, economic usefulness, mature outcomes, matched baselines and independent replication for transfer claims.",
+      "program": "ECA",
+      "responsible_component": "audit/aean_eb_v1.json",
+      "existing_related_implementation": [
+        "audit/aean_eb_v1.json",
+        "ops/decision_spine.py",
+        "eval/founder_bench.py"
+      ],
+      "remaining_gap": "Observe a valid consenting outcome and independently replicate transfer.",
+      "acceptance_criteria": "Observe a valid consenting outcome and independently replicate transfer. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [
+        "tests/test_aean_eb.py",
+        "tests/test_founder_bench_v2.py"
+      ],
+      "requirement_confirmation": "blocked",
+      "evidence_artifact": "ECA_QUALIFICATION.md",
+      "status": "blocked_external",
+      "dependencies": "UCR, AST and external Gate A evidence where applicable",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R096",
+      "title": "Three architectural generations",
+      "directive": "Develop AEAN progressively toward:\n\n1. Unified Economic Intelligence.\n2. Experiential Entrepreneurial Intelligence.\n3. Autonomous Economic Ecosystem Intelligence.\n\nEach generation requires explicit qualification.",
+      "program": "UCR",
+      "responsible_component": "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+      "existing_related_implementation": [
+        "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+        "docs/development/QUALIFICATION_CERTIFICATES.json"
+      ],
+      "remaining_gap": "Pass each architectural generation gate in dependency order.",
+      "acceptance_criteria": "Pass each architectural generation gate in dependency order. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "00_MASTER_PROGRAM_STATUS.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R097",
+      "title": "Fundamental bottleneck discovery",
+      "directive": "Systematically investigate whether limitations originate from data, representation, prediction, reasoning, memory, candidate generation, action selection, learning, integration or computation.\n\nUse component-oracle substitution and controlled ablation.",
+      "program": "UCR",
+      "responsible_component": "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+      "existing_related_implementation": [
+        "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+        "docs/development/QUALIFICATION_CERTIFICATES.json"
+      ],
+      "remaining_gap": "Trace controlled bottleneck substitution and independent verification.",
+      "acceptance_criteria": "Trace controlled bottleneck substitution and independent verification. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "00_MASTER_PROGRAM_STATUS.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R098",
+      "title": "Progressive economic scaling",
+      "directive": "Advance from one qualified venture to multiple ventures and ultimately multi-participant coordination.\n\nDo not scale unqualified capabilities.",
+      "program": "UCR",
+      "responsible_component": "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+      "existing_related_implementation": [
+        "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+        "docs/development/QUALIFICATION_CERTIFICATES.json"
+      ],
+      "remaining_gap": "Scale through qualified pilot and participant-level gates.",
+      "acceptance_criteria": "Scale through qualified pilot and participant-level gates. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [],
+      "requirement_confirmation": "blocked",
+      "evidence_artifact": "00_MASTER_PROGRAM_STATUS.md",
+      "status": "blocked_external",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R099",
+      "title": "Advanced scientific research",
+      "directive": "Investigate efficient small-data learning, action-conditioned world models, causal transfer, continual learning and long-horizon decision intelligence.\n\nTreat each direction as a falsifiable research hypothesis.",
+      "program": "UCR",
+      "responsible_component": "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+      "existing_related_implementation": [
+        "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+        "docs/development/QUALIFICATION_CERTIFICATES.json"
+      ],
+      "remaining_gap": "Freeze research hypotheses and compare simplest feasible alternatives.",
+      "acceptance_criteria": "Freeze research hypotheses and compare simplest feasible alternatives. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "00_MASTER_PROGRAM_STATUS.md",
+      "status": "requirement_measurement_not_run",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    },
+    {
+      "id": "R100",
+      "title": "Unified development roadmap",
+      "directive": "Integrate all 100 requirements into the existing seven development programs.\n\nDo not create 20 independent projects or duplicate operating architectures.\n\nMaintain dependency-aware implementation, measurement, remediation and qualification.\n\n---",
+      "program": "UCR",
+      "responsible_component": "docs/development/QUALIFICATION_CERTIFICATES.json",
+      "existing_related_implementation": [
+        "docs/AEAN_REFERENCE_ARCHITECTURE.md",
+        "docs/development/QUALIFICATION_CERTIFICATES.json"
+      ],
+      "remaining_gap": "Trace R001–R100 to existing program gates, evidence and decisions.",
+      "acceptance_criteria": "Trace R001–R100 to existing program gates, evidence and decisions. Apply the corresponding frozen program gate before qualification.",
+      "existing_component_test": [],
+      "requirement_confirmation": "unrun",
+      "evidence_artifact": "08_PROGRAM_TRANSITION_RECORD.md",
+      "status": "implementation_evidence_only",
+      "dependencies": "Pinned baseline and applicable governance reviews",
+      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "qualification_verdict": "unqualified"
+    }
+  ]
+}
