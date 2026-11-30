@@ -107,7 +107,15 @@ def unknown_bases(events: list[dict]) -> list[dict]:
         if e.get("basis") is not None and e["basis"] not in BASES:
             out.append({"id": e.get("id"), "kind": e.get("kind"),
                         "basis": e["basis"]})
-        for name, f in (e.get("fields") or {}).items():
+        fields = e.get("fields")
+        if fields is None:
+            continue
+        if not isinstance(fields, dict):
+            out.append({"id": e.get("id"), "kind": e.get("kind"),
+                        "field": "fields", "basis": None,
+                        "error": "fields is not an object"})
+            continue
+        for name, f in fields.items():
             fb = f.get("basis") if isinstance(f, dict) else None
             if fb not in BASES:
                 out.append({"id": e.get("id"), "kind": e.get("kind"),
@@ -169,11 +177,13 @@ class LedgerView:
         for e in self.by_kind("evidence"):
             row = dict(e)
             row["live_claim"] = e.get("claim")
+            event_id = e.get("id")
             for c in self.events:
-                if (c.get("kind") == "correction"
-                        and c.get("evidence_id") == e["id"]):
+                if (event_id is not None
+                        and c.get("kind") == "correction"
+                        and c.get("evidence_id") == event_id):
                     row["corrected"] = True
-                    row["correction_id"] = c["id"]
+                    row["correction_id"] = c.get("id")
                     row["correction_reason"] = c.get("reason")
                     row["corrected_by"] = c.get("corrected_by")
                     if c.get("replacement_claim") is not None:
@@ -219,11 +229,12 @@ class LedgerView:
 
     def artifacts(self) -> list[dict]:
         rows = []
-        reviews = {r["artifact_id"]: r
-                   for r in self.by_kind("artifact_review")}
+        reviews = {r.get("artifact_id"): r
+                   for r in self.by_kind("artifact_review")
+                   if r.get("artifact_id") is not None}
         for a in self.by_kind("artifact"):
             row = dict(a)
-            row["review"] = reviews.get(a["id"])
+            row["review"] = reviews.get(a.get("id"))
             rows.append(row)
         return rows
 

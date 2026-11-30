@@ -229,3 +229,27 @@ def test_non_dict_field_flagged_not_crashed(tmp_path):
                           for e in evs), encoding="utf-8")
     drift = load(str(p2)).summary()["unknown_bases"]
     assert drift and drift[0]["field"] == "stale"
+
+
+def test_malformed_nested_rows_render_bounded_diagnostics(tmp_path):
+    path = _make_ledger(tmp_path)
+    evs = parse_events(str(path))
+    evs.extend([
+        {"kind": "evidence", "claim": "idless evidence",
+         "fields": ["not", "an", "object"]},
+        {"kind": "artifact", "proposal_id": "missing"},
+        {"kind": "artifact_review", "reviewer": "operator"},
+    ])
+    p2 = tmp_path / "malformed-rows.jsonl"
+    p2.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                          for e in evs), encoding="utf-8")
+
+    view = load(str(p2))
+
+    assert not view.ok
+    assert view.evidence()[-1]["live_claim"] == "idless evidence"
+    assert view.artifacts()[-1]["review"] is None
+    drift = view.summary()["unknown_bases"]
+    assert any(row.get("field") == "fields"
+               and row.get("error") == "fields is not an object"
+               for row in drift)
