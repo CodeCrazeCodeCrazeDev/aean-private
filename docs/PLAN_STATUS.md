@@ -1403,3 +1403,16 @@ Sixth scoped hardening tranche. It closes integration-boundary holes where a UCR
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **119 verified fixed weaknesses** and **43 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_cognitive_runtime.py` **13 passed in 33.68s**; UCR + audit-finding suite **25 passed in 37.52s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this tightens synthetic-local UCR provenance only; it does not provide atomic cross-store recovery, neural learning, real-world commercial competence or external-action authority.
+
+## architecture hardening tranche 7: Tier-3 signed decisions and typed evidence (2026-11-30, branch `devin/megaplan-v2`)
+
+Seventh scoped hardening tranche. It hardens the forward-test ledger boundary so malformed decisions or evidence cannot become signed Tier-3 records.
+
+1. Decision IDs now use full canonical SHA-256 instead of a 16-hex truncation.
+2. `log_decision()` validates context/decision/belief shape, finite `[0,1]` confidence, boolean escalation and finite baseline valuation before freezing the record.
+3. `record_outcome()` now rejects non-dict metrics, blank sources, unsupported bases, non-boolean `confirmed`/`died`, and boolean or non-finite cash, revenue, valuation and valuation-proxy values.
+4. `score()` and `score_due()` now require finite typed baseline/outcome values and finite `[0,1]` confidence rather than clamping malformed inputs into a score.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **123 verified fixed weaknesses** and **44 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_tier3_boundaries.py` **3 passed in 0.92s**; existing Tier-3/EDGAR selection (`tests/test_aean.py -k "tier3 or edgar"`) **12 passed, 84 deselected in 9.31s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves forward-test evidence integrity only; it does not qualify a real customer outcome, neural learning or external-action authority.

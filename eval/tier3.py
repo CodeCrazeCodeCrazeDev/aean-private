@@ -13,6 +13,7 @@ record is what makes the claim honest.
 import calendar
 import hashlib
 import json
+import math
 import time
 from datetime import date, datetime, timedelta, timezone
 
@@ -28,8 +29,20 @@ OBS_STALE_DAYS = 45
 
 
 def _hash(obj: dict) -> str:
-    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()
-                          ).hexdigest()[:16]
+    return hashlib.sha256(json.dumps(
+        obj, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def _finite_number(value) -> bool:
+    return (not isinstance(value, bool)
+            and isinstance(value, (int, float))
+            and math.isfinite(value))
+
+
+def _score_number(value, name: str) -> float:
+    if not _finite_number(value):
+        raise ValueError(f"{name} must be a finite number")
+    return float(value)
 
 
 def _entry_hash(prev_hash: str | None, rec: dict) -> str:
@@ -94,6 +107,17 @@ class DecisionLedger:
                      confidence: float, beliefs: dict,
                      escalate: bool) -> str:
         """Freeze a decision: id + timestamp + content hash. Returns id."""
+        if (not isinstance(context, dict) or not isinstance(decision, dict)
+                or not isinstance(beliefs, dict)):
+            raise ValueError("context, decision and beliefs must be dicts")
+        if (not _finite_number(confidence)
+                or not 0.0 <= confidence <= 1.0):
+            raise ValueError("confidence must be a finite number in [0,1]")
+        if not isinstance(escalate, bool):
+            raise ValueError("escalate must be boolean")
+        if ("baseline_valuation" in decision
+                and not _finite_number(decision["baseline_valuation"])):
+            raise ValueError("baseline_valuation must be finite")
         ts = time.time()
         rec = {"type": "decision",
                "id": _hash({"c": context, "d": decision, "t": ts}),
@@ -113,7 +137,8 @@ class DecisionLedger:
         (post-horizon as_of leaks), within OBS_STALE_DAYS of it."""
         decision = next((r for r in self.records if r.get("id") == decision_id
                          and r.get("type") == "decision"), None)
-        if decision is None or month not in HORIZONS_MONTHS:
+        if decision is None or month not in HORIZONS_MONTHS \
+                or not isinstance(metrics, dict):
             return False
         try:
             period = date.fromisoformat(metrics["as_of"])
@@ -122,10 +147,21 @@ class DecisionLedger:
             return False
         due = _horizon_date(decision["ts"], month)
         today = datetime.fromtimestamp(time.time(), timezone.utc).date()
+        source = metrics.get("source")
+        confirmed = metrics.get("confirmed")
         if (period > due or period < due - timedelta(days=OBS_STALE_DAYS)
                 or known < period or known > today
-                or not metrics.get("source")
-                or metrics.get("basis") not in ("observed", "proxy")):
+                or not isinstance(source, str) or not source.strip()
+                or metrics.get("basis") not in ("observed", "proxy")
+                or (confirmed is not None
+                    and not isinstance(confirmed, bool))):
+            return False
+        for key in ("cash", "revenue", "valuation", "valuation_proxy"):
+            if key in metrics and metrics[key] is not None \
+                    and not _finite_number(metrics[key]):
+                return False
+        if metrics.get("died") is not None \
+                and not isinstance(metrics.get("died"), bool):
             return False
         if any(o["month"] == month and o["metrics"] == metrics
                for o in self._outcomes(decision_id)):
@@ -147,10 +183,16 @@ class DecisionLedger:
           value: value created vs a declared 'do nothing' baseline
           brier: (confidence - survived)^2 — proper scoring rule,
                  lower is better; rewards calibrated predictions"""
-        delta_v = (outcome_metrics.get("valuation", 0.0)
-                   - decision.get("baseline_valuation", 0.0))
-        survived = float(not outcome_metrics.get("died", False))
-        conf = min(1.0, max(0.0, decision.get("confidence", 0.5)))
+        delta_v = (_score_number(outcome_metrics.get("valuation"),
+                                 "outcome valuation")
+                   - _score_number(decision.get("baseline_valuation"),
+                                   "baseline valuation"))
+        if not isinstance(outcome_metrics.get("died"), bool):
+            raise ValueError("outcome died must be boolean")
+        survived = float(not outcome_metrics["died"])
+        conf = _score_number(decision.get("confidence"), "confidence")
+        if not 0.0 <= conf <= 1.0:
+            raise ValueError("confidence must be in [0,1]")
         return {"value": delta_v * survived,
                 "brier": round((conf - survived) ** 2, 6)}
 
@@ -176,12 +218,11 @@ class DecisionLedger:
                          if o["month"] == h
                          and o["metrics"].get("basis") == "observed"
                          and o["metrics"].get("confirmed") is True
-                         and isinstance(o["metrics"].get("valuation"),
-                                        (float, int))
+                         and _finite_number(o["metrics"].get("valuation"))
                          and type(o["metrics"].get("died")) is bool
                          and o["metrics"].get("known_at")]
-                if not valid or not isinstance(
-                        d["decision"].get("baseline_valuation"), (float, int)):
+                if not valid or not _finite_number(
+                        d["decision"].get("baseline_valuation")):
                     continue
                 outcome = min(valid, key=lambda o: o["metrics"]["known_at"])
                 obs_as_of = date.fromisoformat(outcome["metrics"]["as_of"])

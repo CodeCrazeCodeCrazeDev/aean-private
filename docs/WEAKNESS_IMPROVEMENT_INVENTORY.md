@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 119 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 123 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 43 | Section C |
+| Improvements shipped (bounded registry) | 44 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -188,6 +188,15 @@ Source: PLAN_STATUS "architecture hardening tranche 6" (2026-11-30), current UCR
 118. W-118 `_stage_execute` trusted replayed authorize/predict outputs and `task_id` without re-validating the durable proposal, operator review, venture task and run/proposal payload binding.
 119. W-119 caller-supplied `run_id` was unvalidated even though it becomes the durable identity joining kernel and workspace records.
 
+### A10. Tier-3 forward-test boundary — signed decisions and typed evidence (4)
+
+Source: PLAN_STATUS "architecture hardening tranche 7" (2026-11-30), current Tier-3 boundary work package. `[MEASURED]` `tests/test_tier3_boundaries.py` + existing Tier-3/EDGAR regression selection.
+
+120. W-120 Tier-3 decision IDs were truncated to 16 hex characters while the surrounding entry chain used full SHA-256, weakening collision resistance at the signed-decision boundary.
+121. W-121 `log_decision` accepted malformed context/decision/belief objects, boolean or out-of-range confidence, non-boolean escalation and malformed baseline valuations before freezing a decision.
+122. W-122 `record_outcome` accepted blank sources, non-boolean `confirmed`/`died`, and boolean/non-finite cash, revenue, valuation or valuation-proxy values into the append-only evidence ledger.
+123. W-123 `score`/`score_due` treated malformed or non-finite baseline/outcome values as numeric score inputs and silently clamped out-of-range confidence instead of rejecting the score boundary.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -254,9 +263,10 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-41 provenance-bound advisor reports derive their basis from the result, reject mismatched/authoritative labels and render recommendations rather than implied decisions.
 - I-42 verified UCR receipt prefixes make crash-resume replay fail closed before any later stage can mutate workspace or kernel records.
 - I-43 run-scoped UCR decision objects bind proposals, reviews, tasks, grounding reports and hypotheses to the exact cycle spec and durable workspace/kernel records.
+- I-44 Tier-3 evidence boundary now distinguishes malformed evidence from valid-but-unconfirmed evidence before append, while full-SHA256 decision IDs strengthen signed forward-test identity.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (119) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (43) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (123) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (44) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
