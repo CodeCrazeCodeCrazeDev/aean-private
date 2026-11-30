@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 288 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 295 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 83 | Section C |
+| Improvements shipped (bounded registry) | 85 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -456,6 +456,13 @@ Source: PLAN_STATUS "architecture hardening tranche 26" (2026-11-30), current be
 286. W-286 proposal/review/result membership joins could accept missing or `None` ids on permissively loaded rows.
 287. W-287 `self_development` presented an invalid venture history as ordinary business state without a trust signal.
 288. W-288 an untrusted venture could receive a normal next-stage agenda item instead of a repair-first recommendation.
+289. W-289 `calibration` parsed venture JSONL through a private permissive reader and silently skipped malformed ledgers.
+290. W-290 calibration pairs could be extracted from chain-broken or lifecycle-invalid ledger rows.
+291. W-291 venture identity came from the ledger filename rather than the signed genesis `venture_id`.
+292. W-292 malformed or unreadable venture files were hidden from the calibration report instead of remaining inspectable diagnostics.
+293. W-293 proposal/result joins could accept missing or `None` ids on permissively loaded rows.
+294. W-294 day-granular canonical `observed_at` values could produce negative separations on same-day closures, distorting order classification.
+295. W-295 an unreadable venture file could crash the read-only calibration scan rather than becoming a bounded diagnostic.
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -476,7 +483,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (83)
+## C. Improvements shipped — bounded registry (85)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -563,9 +570,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-81 bounded metric-stream failures now surface as a sleep-cycle `error` report rather than crashing the read-only stage.
 - I-82 `venture-viability-v1` now exposes `trusted` and a structured canonical `ledger` trust block alongside stage and trend results.
 - I-83 `self-development-v1` now emits a p0 `ledger_repair` agenda item for untrusted venture ledgers instead of recommending normal stage work.
+- I-84 `calibration-v1` now reports `ledgers_seen`, `ledgers_scanned` and structured `untrusted_ledgers` diagnostics alongside prediction/outcome pairs.
+- I-85 calibration pairs now expose `result_created_at`, making the bounded closure timestamp used for day-granular outcomes inspectable.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (288) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (83) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (295) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (85) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

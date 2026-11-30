@@ -26,10 +26,11 @@ Read-only: no writes, no verdicts about skill at small n.
 
 from __future__ import annotations
 
-import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+
+from . import ledger_read
 
 CONTRACT = "calibration-v1"
 FORWARD_WINDOW_HOURS = 24.0
@@ -57,24 +58,40 @@ def _hours(a, b):
 def scan(ventures_dir) -> dict:
     root = Path(ventures_dir)
     out = {"contract": CONTRACT, "available": False, "mutates": False,
-           "authorizes": False, "pairs": [], "summary": {}}
+           "authorizes": False, "pairs": [], "summary": {},
+           "ledgers_seen": 0, "ledgers_scanned": 0,
+           "untrusted_ledgers": []}
     if not root.is_dir():
         out["reason"] = "ventures dir missing"
         return out
     pairs = []
     for path in sorted(root.glob("*.jsonl")):
         try:
-            rows = [json.loads(line) for line in
-                    path.read_text(encoding="utf-8").splitlines()
-                    if line.strip()]
-        except (OSError, json.JSONDecodeError):
+            view = ledger_read.load(str(path))
+        except OSError as exc:
+            out["ledgers_seen"] += 1
+            out["untrusted_ledgers"].append({
+                "venture": path.stem, "path": path.name,
+                "chain_ok": False, "semantic_ok": False,
+                "verification_error": f"ledger unreadable: {exc}"})
             continue
-        if not rows or rows[0].get("kind") != "venture":
+        if view.venture is None:
             continue
-        venture = path.stem
-        proposals = {r.get("id"): r for r in rows
-                     if r.get("kind") == "proposal"}
-        for res in rows:
+        out["ledgers_seen"] += 1
+        if not view.ok:
+            out["untrusted_ledgers"].append({
+                "venture": view.venture_id or path.stem,
+                "path": path.name,
+                "chain_ok": view.chain["ok"],
+                "semantic_ok": view.semantic_verified,
+                "verification_error": view.verification_error})
+            continue
+        out["ledgers_scanned"] += 1
+        venture = view.venture_id or path.stem
+        proposals = {r.get("id"): r for r in view.events
+                     if r.get("kind") == "proposal"
+                     and r.get("id") is not None}
+        for res in view.events:
             if res.get("kind") != "result":
                 continue
             prop = proposals.get(res.get("proposal_id"))
@@ -83,10 +100,18 @@ def scan(ventures_dir) -> dict:
             pred = prop.get("predicted_value")
             real = res.get("metric_value")
             pred_ts = _parse_ts(prop.get("created_at"))
-            # the observation time of the outcome is the honest anchor;
-            # fall back to when the result was written
-            res_ts = (_parse_ts(res.get("observed_at"))
-                      or _parse_ts(res.get("created_at")))
+            # observed_at is the honest outcome anchor, but canonical
+            # ledgers store it day-granular. If that lower bound precedes
+            # the timestamped proposal on the same day, the result's
+            # created_at is the only usable closure timestamp.
+            observed_ts = _parse_ts(res.get("observed_at"))
+            created_ts = _parse_ts(res.get("created_at"))
+            if observed_ts is not None and \
+                    _hours(pred_ts, observed_ts) is not None and \
+                    _hours(pred_ts, observed_ts) >= 0:
+                res_ts = observed_ts
+            else:
+                res_ts = created_ts
             sep = _hours(pred_ts, res_ts)
             if sep is None:
                 cls = "unverifiable_order"
@@ -99,6 +124,7 @@ def scan(ventures_dir) -> dict:
                     "predicted": pred, "realized": real,
                     "proposal_created": prop.get("created_at"),
                     "result_observed_at": res.get("observed_at"),
+                    "result_created_at": res.get("created_at"),
                     "separation_hours": (round(sep, 2)
                                          if sep is not None else None),
                     "classification": cls}
