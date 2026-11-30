@@ -452,7 +452,18 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
                 return checkpoint("approval_" + status)
             if status == "pending":
                 return checkpoint("awaiting_operator_decision")
-            if status != "executed":
+            attempts = conn.execute(
+                "SELECT t.id AS task_id,r.id AS receipt_id,r.status AS receipt_status "
+                "FROM tasks t LEFT JOIN tool_receipts r "
+                "ON r.task_id=t.id AND r.venture_id=t.venture_id "
+                "WHERE t.venture_id=? AND t.kind=? "
+                "AND CASE WHEN json_valid(t.payload) THEN json(t.payload) END=? "
+                "ORDER BY t.id,r.id",
+                (vid, f"approval:{item['kind']}",
+                 json.dumps({"approval_id": item["id"]}, separators=(",", ":"))),
+            ).fetchall()
+            if status != "executed" or len(attempts) != 1:
+                report["execution_attempts"] = [dict(row) for row in attempts]
                 return checkpoint("execution_requires_reconciliation")
 
             receipt = conn.execute(

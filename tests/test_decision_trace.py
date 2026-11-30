@@ -319,6 +319,7 @@ def test_resume_checkpoint_process_restart(world):
     before = read_after_restart()
     assert before == read_after_restart()
     assert before["state"] == "execution_requires_reconciliation"
+    assert before["execution_attempts"] == []
     approvals.execute(request, {"email_send": world["provider"]})
     after = read_after_restart()
     assert after == read_after_restart()
@@ -360,8 +361,13 @@ Approvals(Operator(sys.argv[1])).execute(
     first = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
     assert first["state"] == "execution_requires_reconciliation"
     assert first == resume_checkpoint(world["vdir"], world["db"], "acme", tid)
-    receipts = world["op"].db.execute("SELECT status FROM tool_receipts").fetchall()
-    assert [row["status"] for row in receipts] == ["running"]
+    receipt = world["op"].db.execute("SELECT id,task_id,status FROM tool_receipts").fetchone()
+    assert receipt["status"] == "running"
+    assert first["execution_attempts"] == [{
+        "task_id": receipt["task_id"], "receipt_id": receipt["id"],
+        "receipt_status": "running",
+    }]
+    assert not first["authorizes"]
 
 
 def test_attributed_result_projects_only_known_empirical_history(world):
@@ -477,3 +483,28 @@ def test_decision_spine_consumes_only_date_eligible_attributed_outcomes(world, t
                                  attributed_proposal=tid, **options))
     assert not any("attributed_scenario" in c for c in snapshot["cards"])
     assert "attributed result unavailable for the requested date" in snapshot["warnings"]
+
+
+def test_unlinked_attempt_blocks_attribution_even_with_a_completed_receipt(world):
+    from ops.decision_trace import resume_checkpoint
+
+    ws, approvals, op = world["ws"], world["appr"], world["op"]
+    tid = _draft(ws)["id"]
+    ws.review_experiment(tid, "operator", True)
+    request = approvals.request(world["vid"], "email_send",
+                                attach_trace_id({"fixture": 1}, tid), "agent")
+    approvals.decide(request, True, decided_by="operator")
+    earlier = op.spawn_task(world["vid"], "approval:email_send",
+                            payload={"approval_id": request})
+    execution = approvals.execute(request, {"email_send": world["provider"]})
+    ws.record_result(tid, 0.8, "fixture", _today(), _today())
+
+    report = resume_checkpoint(world["vdir"], world["db"], "acme", tid)
+    assert report["state"] == "execution_requires_reconciliation"
+    assert report["execution_attempts"] == [
+        {"task_id": earlier, "receipt_id": None, "receipt_status": None},
+        {"task_id": execution["task_id"], "receipt_id": execution["receipt_id"],
+         "receipt_status": "completed"},
+    ]
+    assert "belief_update" not in report
+    assert not report["authorizes"]
