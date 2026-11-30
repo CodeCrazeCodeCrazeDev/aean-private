@@ -24,6 +24,8 @@ import json
 import sqlite3
 from pathlib import Path
 
+from . import ledger_read, metrics
+
 CONTRACT = "economic-evidence-v1"
 
 # input -> (category, rule). Declared statically and exhaustively so a
@@ -171,30 +173,33 @@ def _kernel_facts(con) -> dict:
 
 def _ledger_facts(ventures_dir) -> dict:
     """Send receipts, replies, interviews, commitments, payments across
-    real venture ledgers. Non-venture jsonl files are skipped."""
+    verified venture ledgers. Non-venture and untrusted jsonl files are
+    diagnostics, not economic evidence."""
     facts = {"send_receipts": 0, "human_replies": 0, "interviews": 0,
              "commitments": 0, "payments": 0, "orders": 0,
-             "ledgers_scanned": 0}
+             "ledgers_seen": 0, "ledgers_scanned": 0,
+             "untrusted_ledgers": []}
     root = Path(ventures_dir)
     if not root.is_dir():
         return facts
     for path in sorted(root.glob("*.jsonl")):
-        rows = []
-        try:
-            with path.open(encoding="utf-8") as handle:
-                for line in handle:
-                    line = line.strip()
-                    if line:
-                        rows.append(json.loads(line))
-        except (OSError, json.JSONDecodeError):
+        view = ledger_read.load(str(path))
+        if view.venture is None:
             continue
-        if not rows or rows[0].get("kind") != "venture":
+        facts["ledgers_seen"] += 1
+        if not view.ok:
+            facts["untrusted_ledgers"].append({
+                "path": str(path),
+                "venture_id": view.venture_id,
+                "chain_ok": view.chain.get("ok"),
+                "semantic_ok": view.semantic_verified,
+                "verification_error": view.verification_error})
             continue
         facts["ledgers_scanned"] += 1
-        for row in rows:
+        for row in view.events:
             if row.get("kind") != "evidence":
                 continue
-            fields = row.get("fields") or {}
+            fields = metrics._event_fields(row)
 
             def val(name):
                 f = fields.get(name)

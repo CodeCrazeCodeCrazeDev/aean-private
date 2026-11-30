@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 269 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 274 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 78 | Section C |
+| Improvements shipped (bounded registry) | 79 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -428,6 +428,16 @@ Source: PLAN_STATUS "architecture hardening tranche 24" (2026-11-30), current le
 268. W-268 bounce/reachability joins indexed nested `fields` objects directly, so malformed diagnostics could crash the scan.
 269. W-269 the readiness report exposed no `chain_ok`, `semantic_ok` or `verification_error`, hiding trust failures from status consumers.
 
+### A28. Economic evidence — trusted ledgers before funnel/payment counts (5)
+
+Source: PLAN_STATUS "architecture hardening tranche 25" (2026-11-30), current economic-evidence work package. `[MEASURED]` economic/status/report regression selection + committed-store replay.
+
+270. W-270 `_ledger_facts()` parsed venture JSONL through permissive raw `json.loads`, accepting malformed and non-finite rows rejected by the canonical ledger.
+271. W-271 malformed or lifecycle-invalid ledger rows could inflate send, reply, interview, commitment and payment counts.
+272. W-272 non-object `fields` containers could crash the scan or be interpreted inconsistently with canonical evidence semantics.
+273. W-273 venture files that failed canonical validation were silently skipped, making damaged authoritative history indistinguishable from an absent ledger.
+274. W-274 the report did not distinguish ledgers seen from ledgers trusted, hiding integrity and semantic failures from economic-evidence diagnostics.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -447,7 +457,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (78)
+## C. Improvements shipped — bounded registry (79)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -529,6 +539,7 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-76 validation-sprint text rendering now surfaces the ledger-untrusted state and canonical verification error instead of silently presenting a funnel snapshot.
 - I-77 `learning-readiness-v1` now exposes a structured ledger trust block with `ok`, `chain_ok`, `semantic_ok`, `verification_error` and warnings.
 - I-78 invalid ledgers now produce a bounded `ledger_untrusted` readiness scan with zero metric rows, keeping malformed history visible without inflating learning distance.
+- I-79 `economic-evidence-v1` now reports `ledgers_seen`, `ledgers_scanned` and structured `untrusted_ledgers` diagnostics with chain/semantic verification errors.
 
 ## D. Residual gap — what this inventory does and does not establish
 

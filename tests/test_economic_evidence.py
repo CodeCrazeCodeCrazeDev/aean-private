@@ -3,6 +3,7 @@ exists; it never rewrites inputs, receipts or stores."""
 import json
 import sqlite3
 
+from aean.memory import VentureWorkspace
 from ops.economic_evidence import INPUT_RULES, scan, render
 from ops.economic_model import NUMERIC_INPUTS
 
@@ -38,12 +39,16 @@ def _kernel(tmp_path, *, rows=()):
 def _ledger(tmp_path, events):
     vdir = tmp_path / "ventures"
     vdir.mkdir(exist_ok=True)
-    rows = [{"kind": "venture", "id": "v1"}]
-    for fields in events:
-        rows.append({"kind": "evidence", "fields": {
-            k: {"value": v} for k, v in fields.items()}})
-    (vdir / "v1.jsonl").write_text(
-        "\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    ws = VentureWorkspace(str(vdir / "v1.jsonl"), "v1",
+                          business_type="svc")
+    for idx, fields in enumerate(events):
+        ws.add_evidence(
+            f"evidence {idx}", f"src:{idx}", "2026-11-01", "2026-11-01",
+            "observed", fields={
+                k: {"value": v, "basis": "observed",
+                    "known_at": "2026-11-01",
+                    "source_id": f"src:{idx}"}
+                for k, v in fields.items()})
     return vdir
 
 
@@ -131,6 +136,24 @@ def test_non_venture_jsonl_not_counted(tmp_path):
     out = scan(model, kernel_db=None, ventures_dir=vdir)
     assert out["live_evidence"]["ledgers"]["payments"] == 0
     assert out["live_evidence"]["ledgers"]["ledgers_scanned"] == 0
+
+
+def test_untrusted_ledger_rows_do_not_count_as_economic_evidence(tmp_path):
+    model = _write_model(tmp_path)
+    vdir = _ledger(tmp_path, [
+        {"send_completed": "sent", "to_alias": "contact-001"},
+        {"payment_received": True, "to_alias": "contact-001"}])
+    with open(vdir / "v1.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"kind": "evidence", "fields": []}) + "\n")
+
+    out = scan(model, kernel_db=None, ventures_dir=vdir)
+    ledgers = out["live_evidence"]["ledgers"]
+    assert ledgers["ledgers_seen"] == 1
+    assert ledgers["ledgers_scanned"] == 0
+    assert ledgers["send_receipts"] == 0
+    assert ledgers["payments"] == 0
+    assert ledgers["untrusted_ledgers"][0]["chain_ok"] is False
+    assert ledgers["untrusted_ledgers"][0]["semantic_ok"] is False
 
 
 def test_render_is_compact_and_honest(tmp_path):
