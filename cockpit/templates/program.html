@@ -30,6 +30,39 @@ it authorizes nothing.</p>
 &nbsp;·&nbsp; kernel: {{ doc.gate_b.kernel.get("pending", {}) }} pending
 &nbsp;·&nbsp; orphan receipts: {{ doc.gate_b.kernel.get("orphan_receipts", []) | length }}</p>
 
+{% set rw = doc.real_world_outcome_gate %}
+{% if rw and rw.steps %}
+<h2>Real-world outcome gate</h2>
+<p class="small">{% if rw.complete %}complete{% else %}operator-dependent — no external action is authorized{% endif %}</p>
+<table>
+<thead><tr><th>step</th><th>status</th><th>detail</th><th>operator action</th></tr></thead>
+<tbody>
+{% for step in rw.steps %}
+<tr>
+  <td>{{ step.id }}</td>
+  <td><span class="badge{% if step.status != 'done' %} bad{% endif %}">{{ step.status }}</span></td>
+  <td class="small">{{ step.detail }}</td>
+  <td class="small">{% if step.status != 'done' %}{{ step.action }}{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+
+{% set ownership = doc.canonical_ownership %}
+{% if ownership and ownership.available %}
+<h2>Canonical ownership</h2>
+<p class="small"><span class="badge bad">incomplete</span>
+&nbsp;·&nbsp; boundary audit valid: {{ ownership.valid }}
+&nbsp;·&nbsp; atomic cross-store writes: {{ ownership.atomic_cross_store_writes }}
+&nbsp;·&nbsp; merges stores: {{ ownership.merges_stores }}</p>
+<ul class="small">
+{% for blocker in ownership.completion_blockers %}<li>{{ blocker }}</li>{% endfor %}
+</ul>
+{% elif ownership %}
+<p class="muted">canonical ownership audit unavailable: {{ ownership.error }}</p>
+{% endif %}
+
 {% set vs = doc.validation_sprint %}
 {% if vs and vs.protocol_id %}
 <h2>Validation sprint</h2>

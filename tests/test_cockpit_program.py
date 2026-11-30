@@ -35,6 +35,8 @@ def test_program_renders_blocked_state(client):
     assert "blocked_on_operator" in r.text
     assert "env_credentials" in r.text
     assert "program-status-v1" in r.text
+    assert "Real-world outcome gate" in r.text
+    assert "Canonical ownership" in r.text
 
 
 def test_program_is_get_only(client):

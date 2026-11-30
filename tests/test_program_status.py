@@ -357,3 +357,39 @@ def test_validation_sprint_summary_in_status_and_render(world):
 def test_validation_sprint_unavailable_for_unrelated_registry(world):
     doc = _status(world)
     assert doc["validation_sprint"] == {"available": False}
+
+
+def test_real_world_gate_is_operator_dependent_and_sequenced(world):
+    doc = _status(world)
+    gate = doc["real_world_outcome_gate"]
+    steps = {step["id"]: step for step in gate["steps"]}
+
+    assert gate["complete"] is False
+    assert gate["external_actions_authorized"] is False
+    assert steps["venture_problem_selected"]["status"] == "done"
+    assert steps["operator_scope_boundaries"]["status"] == "operator_needed"
+    assert steps["bounded_experiment_review"]["status"] == "done"
+    assert steps["approved_adapter_execution"]["status"] == "operator_needed"
+    assert steps["dated_outcome_recorded"]["status"] == "blocked_by_prior_step"
+    assert steps["outcome_reconciled_strategy_updated"]["status"] == \
+        "blocked_by_prior_step"
+    assert "supply approved contacts/access/budget boundaries" in \
+        gate["operator_actions"]
+
+
+def test_canonical_ownership_blockers_are_exposed_without_authority(world):
+    doc = _status(world)
+    ownership = doc["canonical_ownership"]
+
+    assert ownership["available"] is True
+    assert ownership["protocol_id"] == "canonical-ownership-v1"
+    assert ownership["canonical_ownership_complete"] is False
+    assert ownership["atomic_cross_store_writes"] is False
+    assert ownership["merges_stores"] is False
+    assert "business_state has no authoritative unified owner" in \
+        ownership["completion_blockers"]
+
+    text = render(doc)
+    assert "Real-world outcome gate: operator-dependent" in text
+    assert "canonical ownership: incomplete" in text
+    assert "forecast artifacts have no canonical versioned owner" in text

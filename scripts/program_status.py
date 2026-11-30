@@ -307,6 +307,114 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     }
 
 
+def _real_world_outcome_gate(gate_b: dict) -> dict:
+    """Map the current state onto the operator-dependent outcome gate.
+
+    This is an honest sequencing surface, not proof that a completed
+    workflow produced customer value. Execution/outcome rows stay blocked
+    until their operator-reviewed predecessors exist.
+    """
+    checks = {c["id"]: c for c in gate_b.get("checklist", [])}
+    venture_ready = bool(
+        gate_b.get("proposals") and gate_b.get("chain_ok") is not False)
+    scope_ready = bool(
+        checks.get("env_credentials", {}).get("done")
+        and checks.get("contacts", {}).get("done"))
+    approved = checks.get("experiments_reviewed", {}).get("done", False)
+    execution = checks.get("sends_executed", {}).get("done", False)
+    outcome = checks.get("metric_result", {}).get("done", False)
+
+    def state(done: bool, blocked: bool = False) -> str:
+        if done:
+            return "done"
+        return "blocked_by_prior_step" if blocked else "operator_needed"
+
+    steps = [
+        {
+            "id": "venture_problem_selected",
+            "status": state(venture_ready),
+            "action": "select the real venture/problem and consent path",
+            "detail": (
+                f"{gate_b.get('proposals', 0)} proposal(s); "
+                f"ledger chain {gate_b.get('chain_ok')}"),
+        },
+        {
+            "id": "operator_scope_boundaries",
+            "status": state(scope_ready, not venture_ready),
+            "action": "supply approved contacts/access/budget boundaries",
+            "detail": (
+                f"credentials {'ready' if checks.get('env_credentials', {}).get('done') else 'missing'}; "
+                f"{gate_b.get('contacts', {}).get('eligible', 0)} eligible contacts"),
+        },
+        {
+            "id": "bounded_experiment_review",
+            "status": state(approved, not scope_ready),
+            "action": "review and approve one bounded experiment",
+            "detail": checks.get("experiments_reviewed", {}).get(
+                "detail", "no proposal state available"),
+        },
+        {
+            "id": "approved_adapter_execution",
+            "status": state(execution, not approved),
+            "action": "execute only through operator-approved adapters",
+            "detail": checks.get("sends_executed", {}).get(
+                "detail", "no execution receipts available"),
+        },
+        {
+            "id": "dated_outcome_recorded",
+            "status": state(outcome, not execution or not approved),
+            "action": "record a real dated outcome against a preregistered prediction",
+            "detail": checks.get("metric_result", {}).get(
+                "detail", "no result events available"),
+        },
+        {
+            "id": "outcome_reconciled_strategy_updated",
+            "status": ("operator_needed" if outcome else
+                       "blocked_by_prior_step"),
+            "action": "reconcile the outcome and update strategy",
+            "detail": (
+                "result event is present; reconciliation and strategy "
+                "update still require an auditable follow-up"
+                if outcome else
+                "waiting for a real dated outcome"),
+        },
+    ]
+    return {
+        "complete": all(step["status"] == "done" for step in steps),
+        "steps": steps,
+        "operator_actions": [
+            step["action"] for step in steps
+            if step["status"] == "operator_needed"],
+        "external_actions_authorized": False,
+    }
+
+
+def _canonical_ownership(ventures_dir: str, kernel_db: str,
+                         venture: str) -> dict:
+    """Read-only ownership-boundary summary for the status page."""
+    try:
+        from ops.canonical_ownership import audit_canonical_ownership
+        ledger = os.path.join(ventures_dir, f"{venture}.jsonl")
+        audit = audit_canonical_ownership(
+            kernel_db=kernel_db, venture_ledgers=[ledger])
+        summary = audit.get("summary", {})
+        return {
+            "available": True,
+            "protocol_id": audit.get("protocol_id"),
+            "valid": audit.get("valid"),
+            "error_count": len(audit.get("errors", [])),
+            "canonical_ownership_complete": audit.get(
+                "canonical_ownership_complete"),
+            "completion_blockers": summary.get("completion_blockers", []),
+            "atomic_cross_store_writes": audit.get(
+                "atomic_cross_store_writes"),
+            "merges_stores": audit.get("merges_stores"),
+            "migration_authorized": audit.get("migration_authorized"),
+        }
+    except Exception as exc:  # status surface must never crash
+        return {"available": False, "error": type(exc).__name__}
+
+
 def _gate_a(repo_root: str) -> dict:
     try:
         sys.path.insert(0, repo_root)
@@ -371,6 +479,8 @@ def build_status(ventures_dir: str = "data/ventures",
     """Read-only program status. Never writes, never authorizes."""
     gate_b = _gate_b(ventures_dir, private_dir, kernel_db, repo_root,
                      venture)
+    real_world_gate = _real_world_outcome_gate(gate_b)
+    ownership = _canonical_ownership(ventures_dir, kernel_db, venture)
     gate_a = _gate_a(repo_root)
     mandate = _mandate(repo_root)
     done = all(c["done"] for c in gate_b["checklist"])
@@ -448,6 +558,8 @@ def build_status(ventures_dir: str = "data/ventures",
         "stage_status": ("ready_for_beta_a_release" if done
                          else "blocked_on_operator"),
         "gate_b": gate_b,
+        "real_world_outcome_gate": real_world_gate,
+        "canonical_ownership": ownership,
         "gate_a": gate_a,
         "mandate": mandate,
         "decision_corpus": corpus,
@@ -475,6 +587,30 @@ def render(doc: dict) -> str:
                      + ("" if c["done"] else f"  -> {c['action']}"))
     if gb.get("next_operator_action"):
         lines.append(f"next operator action: {gb['next_operator_action']}")
+    rw = doc.get("real_world_outcome_gate") or {}
+    if rw.get("steps"):
+        lines.append("")
+        lines.append(
+            "Real-world outcome gate: "
+            + ("complete" if rw.get("complete")
+               else "operator-dependent"))
+        for step in rw["steps"]:
+            lines.append(
+                f"  {step['id']}: {step['status']} - {step['detail']}")
+    ownership = doc.get("canonical_ownership") or {}
+    if ownership.get("available"):
+        blockers = ownership.get("completion_blockers") or []
+        lines.append("")
+        lines.append(
+            "canonical ownership: incomplete - "
+            + "; ".join(blockers)
+            + f"; atomic cross-store writes: "
+              f"{ownership.get('atomic_cross_store_writes')}")
+    elif ownership.get("error"):
+        lines.append("")
+        lines.append(
+            f"canonical ownership: audit unavailable "
+            f"({ownership['error']})")
     ga = doc.get("gate_a") or {}
     if ga.get("control_count"):
         lines.append("")
