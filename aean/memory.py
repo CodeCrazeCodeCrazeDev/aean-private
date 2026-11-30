@@ -497,7 +497,8 @@ class VentureWorkspace:
                          what_would_change: str | None = None,
                          failure_modes: list | None = None,
                          permissions_needed: list | None = None,
-                         provenance: dict | None = None) -> dict:
+                         provenance: dict | None = None,
+                         *, allow_simulated_evidence: bool = False) -> dict:
         if (not hypothesis or not metric or not stop_rule or not alternatives
                 or not evidence_ids
                 or type(predicted_value) not in (int, float)
@@ -510,9 +511,12 @@ class VentureWorkspace:
         if provenance is not None and not isinstance(provenance, dict):
             raise ValueError("provenance must be a dict, e.g. "
                              "{'sources': ['founder_tick', ...]}")
+        if not isinstance(allow_simulated_evidence, bool):
+            raise ValueError("allow_simulated_evidence must be explicit boolean")
         evidence = [self._find(e, "evidence") for e in evidence_ids]
-        if not any(e["basis"] in ("observed", "reported_by_source")
-                   for e in evidence):
+        empirical = any(e["basis"] in ("observed", "reported_by_source")
+                        for e in evidence)
+        if not empirical and not allow_simulated_evidence:
             raise ValueError("simulated evidence cannot be the sole basis")
         payload = {"hypothesis": hypothesis, "metric": metric,
                    "predicted_value": predicted_value, "cost_cap": cost_cap,
@@ -567,10 +571,14 @@ class VentureWorkspace:
                             basis="operator_input")
 
     def record_result(self, proposal_id: str, metric_value: float,
-                      source_id: str, observed_at: str, known_at: str) -> dict:
+                      source_id: str, observed_at: str, known_at: str,
+                      *, basis: str = "reported_by_source") -> dict:
         proposal = self._find(proposal_id, "proposal")
         reviews = [e for e in self.events if e["kind"] == "review"
                    and e["proposal_id"] == proposal_id and e["approved"]]
+        if basis not in {"observed", "reported_by_source", "inferred",
+                         "simulated", "proxy"}:
+            raise ValueError("result basis must describe a realized or proxy measurement")
         self._dates(observed_at, known_at)
         if (not reviews or not source_id
                 or type(metric_value) not in (int, float)
@@ -583,7 +591,7 @@ class VentureWorkspace:
         return self._append("result", proposal_id=proposal_id,
                             metric=proposal["metric"], metric_value=metric_value,
                             observed_at=observed_at, known_at=known_at,
-                            source_id=source_id, basis="reported_by_source")
+                            source_id=source_id, basis=basis)
 
     def draft_artifact(self, proposal_id: str, kind: str,
                        content: str, request_id: str) -> dict:

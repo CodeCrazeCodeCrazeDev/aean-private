@@ -259,6 +259,44 @@ class Operator:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM events ORDER BY id")]
 
+    def _event_venture_id(self, event: dict) -> int | None:
+        """Best-effort ownership projection for a global audit event.
+
+        The event table is deliberately append-only and older rows did not
+        carry a venture column. Ownership is therefore resolved from explicit
+        event data first and owned entity references second. Rows that cannot
+        be attributed are global infrastructure events, not venture memory.
+        """
+        try:
+            data = json.loads(event.get("data") or "{}")
+        except Exception:
+            data = {}
+        vid = data.get("venture_id") if isinstance(data, dict) else None
+        if isinstance(vid, int) and not isinstance(vid, bool):
+            return vid
+        entity, entity_id = event.get("entity"), event.get("entity_id")
+        if entity == "venture" and isinstance(entity_id, int):
+            return entity_id
+        table = {"task": "tasks", "report": "reports",
+                 "artifact": "artifacts", "receipt": "tool_receipts"}.get(entity)
+        if table and isinstance(entity_id, int):
+            row = self.db.execute(
+                f"SELECT venture_id FROM {table} WHERE id=?",
+                (entity_id,)).fetchone()
+            if row is not None:
+                return row["venture_id"]
+        return None
+
+    def events_for_venture(self, venture_id: int) -> list[dict]:
+        """Venture-scoped read projection over the global hash-chained log.
+
+        Unattributable legacy/global rows are excluded rather than guessed.
+        This projection is for cognitive memory isolation; it is not a filter
+        or alteration of the authoritative audit chain.
+        """
+        return [e for e in self.event_log()
+                if self._event_venture_id(e) == venture_id]
+
     @staticmethod
     def _canonical_json(value) -> str:
         return json.dumps(value, separators=(",", ":"), sort_keys=True,
@@ -318,7 +356,7 @@ class Operator:
         self._past_time(observed_at, 'artifact observed_at')
         ch = self._hash(content) if content is not None else None
         with self._tx("artifact_stored", "artifact", None, agent_id,
-                      source_id=source_id):
+                      venture_id=venture_id, source_id=source_id):
             cur = self.db.execute(
                 "INSERT INTO artifacts(venture_id,source_id,locator,"
                 "content_hash,excerpt,observed_at,stored_at)"
@@ -412,8 +450,9 @@ class Operator:
         deps_json = self._canonical_json(depends_on)
         now = time.time()
         with self._tx("task_spawned", "task", None,
-                      task_kind=kind, budget_cap=budget_cap,
-                      parent_id=parent_id, depends_on=depends_on):
+                      venture_id=venture_id, task_kind=kind,
+                      budget_cap=budget_cap, parent_id=parent_id,
+                      depends_on=depends_on):
             cur = self.db.execute(
                 "INSERT INTO tasks(venture_id,kind,payload,depends_on,"
                 "budget_cap,parent_id,created_at,updated_at)"
@@ -570,7 +609,7 @@ class Operator:
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
         with self._tx("report_submitted", "report", None, agent_id,
-                      provenance=provenance,
+                      venture_id=venture_id, provenance=provenance,
                       opportunity_id=opportunity_id):
             rid = self._insert_report(venture_id,agent_id,claim,provenance,
                                       confidence,evidence,known_at,task_id,opportunity_id)

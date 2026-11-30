@@ -62,8 +62,22 @@ class AgentLoop:
         """Expected progress + info + option + learning
               - cost - risk - irreversibility - uncertainty.
         All inputs are explicit [EST] fields on the candidate —
-        the equation ranks, it does not certify."""
+        the equation ranks, it does not certify. Missing terms retain
+        the legacy zero default at this low-level API; the UCR boundary
+        requires completeness. Present-but-corrupt numeric terms are
+        rejected because NaN/inf is not a measurable estimate."""
+        import math
+        fields = ("goal_progress", "info_gain", "option_value",
+                  "learning_value", "cost", "risk", "irreversibility")
+        for field in fields:
+            if field in c and (isinstance(c[field], bool)
+                               or not isinstance(c[field], (int, float))
+                               or not math.isfinite(c[field])):
+                raise ValueError(f"{field} must be finite when supplied")
         pen = self._uncertainty_penalty(c.get("domain", "general"))
+        if not math.isfinite(pen):
+            raise ValueError("uncertainty penalty is corrupt; resolve "
+                             "prediction errors before ranking")
         return (c.get("goal_progress", 0.0)
                 + c.get("info_gain", 0.0)
                 + c.get("option_value", 0.0)
@@ -80,7 +94,7 @@ class AgentLoop:
         r = self.op.db.execute(
             "SELECT AVG(ABS(error)) AS e, COUNT(*) AS n FROM "
             "predictions WHERE venture_id=? AND domain=? AND "
-            "realized IS NOT NULL",
+            "realized IS NOT NULL AND error IS NOT NULL",
             (self.vid, domain)).fetchone()
         if not r["n"]:
             return 0.2                # unproven domain: mild penalty
@@ -160,6 +174,17 @@ class AgentLoop:
     def predict(self, domain: str, expected: str, confidence: float,
                 agent_id: str, action_id: int | None = None,
                 expected_value: float | None = None) -> int:
+        import math
+        if (isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not math.isfinite(confidence)
+                or not 0 <= confidence <= 1):
+            raise ValueError("confidence must be a finite probability")
+        if expected_value is not None and (
+                isinstance(expected_value, bool)
+                or not isinstance(expected_value, (int, float))
+                or not math.isfinite(expected_value)):
+            raise ValueError("expected_value must be finite when supplied")
         cur = self.op.db.execute(
             "INSERT INTO predictions(venture_id,action_id,domain,"
             "expected,confidence,agent_id,created_at)"
@@ -174,7 +199,16 @@ class AgentLoop:
                        expected_value: float | None = None) -> dict:
         """Close the prediction -> reality loop. The error becomes
         self-model data: where we're miscalibrated, future decisions
-        get a bigger uncertainty penalty."""
+        get a bigger uncertainty penalty. Null means unmeasured; NaN or
+        infinity is corrupted measurement and must not enter calibration."""
+        import math
+        for name, value in (("realized_value", realized_value),
+                            ("expected_value", expected_value)):
+            if value is not None and (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                raise ValueError(f"{name} must be finite when supplied")
         err = (abs(realized_value - expected_value)
                if realized_value is not None and
                expected_value is not None else None)
@@ -208,7 +242,7 @@ class AgentLoop:
         """Episodic = event log; semantic = committed pool;
         procedural = winning patterns. Unified but never flattened —
         each entry keeps its provenance."""
-        episodic = self.op.event_log()[-20:]
+        episodic = self.op.events_for_venture(self.vid)[-20:]
         semantic = [{"claim": r.claim, "prov": r.provenance,
                      "status": r.status}
                     for r in self.op.read_pool(

@@ -151,15 +151,20 @@ class ExecutiveCore:
     def _violates(constraint: dict, proposal: dict) -> str | None:
         """Honest, checkable constraint forms — keyword-substring
         rules for now; a rule like 'spend<=50' or
-        'forbid:external_send' is interpreted, not vibes."""
+        'forbid:external_send' is interpreted, not vibes. Unsupported
+        hard rules fail closed: an unrecognized safety sentence is not
+        evidence that the proposal satisfies it."""
         rule = constraint["rule"]
         p = proposal.get("payload", {})
+        supported = False
         if rule.startswith("forbid:"):
+            supported = True
             target = rule[7:]
             if proposal.get("action") == target or \
                     p.get("action") == target:
                 return f"action '{target}' is forbidden"
         elif "<=" in rule:
+            supported = True
             field, _, lim = rule.partition("<=")
             val = p.get(field.strip())
             import math
@@ -167,19 +172,34 @@ class ExecutiveCore:
                 return f'{field.strip()} must be an explicit finite number'
             if float(val) > float(lim):
                 return f"{field.strip()}={val} exceeds {lim}"
+        if not supported:
+            level = "hard constraint fails closed" \
+                if constraint["hard"] else "advisory only"
+            return f"unsupported constraint format ({level})"
         return None
 
     # ---------------- adaptive compute ----------------
     @staticmethod
     def compute_budget(task: dict) -> dict:
-        """Reasoning depth ∝ risk × uncertainty × irreversibility ×
-        impact. Trivial tasks get shallow search automatically."""
-        w = (task.get("risk", 0.3) * task.get("uncertainty", 0.3)
-             * task.get("irreversibility", 0.3)
-             * task.get("impact", 0.3))
-        depth = "deep" if w > 0.02 else "medium" if w > 0.005 \
-            else "shallow"
+        """Reasoning depth is cost-aware, but severe single-factor risk
+        cannot be suppressed by multiplying it by a low unrelated factor.
+        The product remains the ordinary stakes measure; a factor >=0.8
+        is a mandatory escalation threshold."""
+        factors = {k: task.get(k, 0.3) for k in
+                   ("risk", "uncertainty", "irreversibility", "impact")}
+        import math
+        for k, v in factors.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                    or not math.isfinite(v):
+                raise ValueError(f"{k} must be a finite number")
+        w = (factors["risk"] * factors["uncertainty"]
+             * factors["irreversibility"] * factors["impact"])
+        severe, severe_value = max(factors.items(), key=lambda kv: kv[1])
+        escalated = severe_value >= 0.8
+        depth = ("deep" if escalated or w > 0.02 else
+                 "medium" if w > 0.005 else "shallow")
         return {"weight": round(w, 4), "depth": depth,
+                "escalated_by": severe if escalated else None,
                 "n_sims": {"shallow": 4, "medium": 16,
                            "deep": 48}[depth]}
 
@@ -395,11 +415,18 @@ class ExecutiveCore:
         cb = self.compute_budget(state.get("task", {}))
         out["stages"].append({"stage": "compute", **cb})
 
-        # 5. agent-loop decide over candidate actions
+        # 5. agent-loop decide over candidate actions. The pre-pass above
+        # reviews the supplied plan; the exact selected candidate gets its
+        # own adversarial receipt too. This remains advisory evidence, not
+        # execution authority.
         cands = state.get("candidates", [])
         if cands:
             choice = al.choose(cands)
             out["stages"].append({"stage": "decide", **choice})
+            if (choice.get("kind") or choice.get("action")) != "abstain":
+                selected_adv = self.adversarial_review(choice)
+                out["stages"].append({"stage": "selected_adversarial",
+                                      **selected_adv})
             out["verdict"] = choice.get("kind") or \
                 choice.get("action")
         else:
