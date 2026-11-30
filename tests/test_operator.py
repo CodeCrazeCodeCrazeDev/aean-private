@@ -3830,9 +3830,12 @@ def test_perturbed_registry_and_delayed_reopen(op):
         "w", ["f"], consent_ref="o")
     ws.review_experiment(p["id"], "op", approve=True,
                          approved_budget=0)
+    from datetime import date as _date
+    today = _date.today().isoformat()
     out = delayed_outcome_env(op, days=4, workspace=ws, events=[
         {"day": 3, "kind": "refund", "proposal_id": p["id"],
-         "count": 2, "source": "log"}])
+         "count": 2, "source": "log",
+         "observed_at": today, "known_at": today}])
     assert out["applied"] and out["applied"][0]["metrics"]["refund"] == 2
     assert ws.is_reopened(p["id"]) is True
     # reload the ledger from disk — reopened must persist

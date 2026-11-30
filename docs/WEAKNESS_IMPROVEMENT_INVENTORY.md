@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 388 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 389 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 236 | Section C |
+| Improvements shipped (bounded registry) | 237 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -616,6 +616,7 @@ Source: PLAN_STATUS "architecture hardening tranche 42" (2026-12-01). `[MEASURED
 386. W-386 `inbound.process` stored the raw `.eml` via `_store` before any venture check — traversal write at message ingest.
 387. W-387 `poll_dropdir` joined `inbox/{venture}` and created `inbox-processed/{venture}` — traversal read and directory-creation write.
 388. W-388 `poll_imap` could reach `_store` in its quarantine path with an unvalidated venture.
+389. W-389 `test_perturbed_registry_and_delayed_reopen` hardcoded outcome `observed_at/known_at` (`2024-02-01`/`2024-02-02`) that predated the runtime-dated proposal — a chronology the hardened `record_outcomes` correctly rejects, so the test could only pass under the pre-hardening semantics it was meant to outlive.
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -886,3 +887,4 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - The fixed-weakness count (388) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (236) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-236) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
+- I-237 `test_perturbed_registry_and_delayed_reopen` derives outcome `observed_at`/`known_at` from the runtime date — the delayed-event regression exercises the hardened `record_outcomes` chronology invariant regardless of calendar date.

@@ -1947,3 +1947,15 @@ Forty-second scoped hardening tranche — closes the remaining venture-id interp
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **388 verified fixed weaknesses** and **236 bounded improvements**. The 100-weakness and 200-improvement floors remain crossed.
 
 Validation `[MEASURED]`: focused `tests/test_inbound.py tests/test_sync_inbound.py` **24 passed in 31.76s** incl. the new `test_inbound_rejects_invalid_venture_id` (process/poll_dropdir/poll_imap all bounded, no dirs created outside `private_dir`); adjacent `tests/test_tenant_contact_commands.py tests/test_ingest_replies.py tests/test_validation_reply_ingest.py tests/test_sleep_cycle.py tests/test_landing_waitlist.py` **92 passed**; `full_system_architecture verify` `valid:true`, `external_actions_authorized:false`; `contract_coverage verify` rows=142/audits=29 green. `[NOT RUN]` whole-repo suite still running in background; not claimed. `[REPO]` private-store path validation only; no ledger/store semantics changed.
+
+## architecture hardening tranche 43: delayed-outcome fixture chronology repair (2026-12-01, branch `devin/megaplan-v2`)
+
+Forty-third tranche — test-fleet repair. The previous whole-suite run finished **2751 passed / 1 failed / 1 skipped**; the sole failure was `tests/test_operator.py::test_perturbed_registry_and_delayed_reopen`. Root cause `[REPO]`: the chronological lifecycle check in `VentureWorkspace.record_outcomes` (hardened in `ed6c956`) requires outcome `observed_at >= proposal.created_at`, and `_dates` requires `known_at <= today`. The fixture drafted the proposal at the runtime date but hardcoded `observed_at/known_at` defaults `"2024-02-01"/"2024-02-02"` inside `eval/borrowed_methods._apply_event` — an impossible chronology the hardened writer correctly rejected with `ValueError`.
+
+1. W-389 `test_perturbed_registry_and_delayed_reopen` codified pre-hardening semantics — an outcome dated before its proposal — so the check it was meant to exercise could only be reached by a regression in the ledger rules it asserts.
+
+Fix applied to the fixture only, **not** to the invariant: the event now carries `observed_at = known_at = date.today().isoformat()` — on-or-after the proposal's `created_at` and not in the future. `record_outcomes`'s approval/chronology enforcement is untouched; `_apply_event`'s defaults remain acceptable for events that pin their own dates.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **389 verified fixed weaknesses** and **237 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_operator.py::test_perturbed_registry_and_delayed_reopen` **1 passed in 79.22s**; consumer selection `tests/test_operator.py tests/test_staged_measurement.py tests/test_staged_restart.py` **304 passed in 87.62s**. `[NOT RUN]` fresh whole-repo suite is running in the background for the post-fix baseline; not claimed until it completes.
