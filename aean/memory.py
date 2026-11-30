@@ -319,27 +319,37 @@ class VentureWorkspace:
                                  cancellation/complaint/churn)
           prediction_miss        - |realized - predicted| >= miss_tol
         Nothing is appended here; `reopen_on_outcome` remains the only
-        writer. `today` is injectable for deterministic tests."""
+        writer. `today` is the inclusive UTC ledger-date cutoff for
+        records and their declared observation and knowledge dates."""
         today = today or date.today()
-        proposals = [e for e in self.events if e["kind"] == "proposal"]
+        events = [
+            event for event in self.events
+            if date.fromisoformat(event["created_at"][:10]) <= today
+            and all(date.fromisoformat(event[key]) <= today
+                    for key in ("known_at", "observed_at") if event.get(key))
+        ]
+        proposals = [e for e in events if e["kind"] == "proposal"]
+        evidence = {e["id"]: e for e in events if e["kind"] == "evidence"}
+        corrected = {e["evidence_id"] for e in events if e["kind"] == "correction"}
+        reopened_ids = {e["proposal_id"] for e in events if e["kind"] == "reopen"}
         out, recs, pending = [], [], []
         agg = {"confirmed": 0, "off_target": 0, "miss": 0}
         errors = []
         for p in proposals:
             pid = p["id"]
-            reviews = [e for e in self.events if e["kind"] == "review"
+            reviews = [e for e in events if e["kind"] == "review"
                        and e["proposal_id"] == pid]
             approved = any(r["approved"] for r in reviews)
-            result = next((e for e in self.events
+            result = next((e for e in events
                            if e["kind"] == "result"
                            and e["proposal_id"] == pid), None)
-            outcomes = [e for e in self.events
+            outcomes = [e for e in events
                         if e["kind"] == "outcomes"
                         and e["proposal_id"] == pid]
-            artifacts = [e["id"] for e in self.events
+            artifacts = [e["id"] for e in events
                          if e["kind"] == "artifact"
                          and e["proposal_id"] == pid]
-            reopened = self.is_reopened(pid)
+            reopened = pid in reopened_ids
             state = ("reopened" if reopened else
                      "closed" if result else
                      "approved_pending" if approved else
@@ -349,14 +359,12 @@ class VentureWorkspace:
                    "state": state, "approved": approved,
                    "reopened": reopened, "artifacts": artifacts,
                    "created_at": p["created_at"]}
-            premise = [self._live_evidence(eid)
-                       for eid in p["evidence_ids"]]
+            premise = [evidence[eid] for eid in p["evidence_ids"]]
             row["premise_bases"] = {
                 b: sum(1 for e in premise if e["basis"] == b)
                 for b in self.EVIDENCE_BASIS
                 if any(e["basis"] == b for e in premise)}
-            row["corrected_premise"] = any(
-                e.get("corrected") for e in premise)
+            row["corrected_premise"] = any(e["id"] in corrected for e in premise)
             row["what_would_change"] = p.get("what_would_change")
             falsifier = self._parse_falsifier(p.get("what_would_change"))
             row["falsifier_check"] = falsifier

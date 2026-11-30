@@ -234,5 +234,9 @@ def test_historical_belief_excludes_late_field_and_future_result(tmp_path):
                                   private_dir=str(tmp_path / "private"))
     assert historical["beliefs"]["reply_rate"].persist == 0.4
     assert historical["beliefs"]["reply_rate"].n == 1
+    assert not any(card["kind"].startswith("reopen_")
+                   for card in spine.run(historical)["cards"])
+    assert any(card["kind"] == "reopen_prediction_miss"
+               for card in spine.run(current)["cards"])
     assert current["beliefs"]["reply_rate"].persist == 0.9
     assert current["beliefs"]["reply_rate"].n == 3

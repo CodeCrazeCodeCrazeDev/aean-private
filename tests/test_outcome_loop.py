@@ -204,3 +204,24 @@ def test_main_smoke(tmp_path, capsys):
     assert rep["protocol"] == "outcome-loop-v1"
     assert rep["recommendation"] == "no_action"
     assert rep["review"]["proposals"][0]["band"] == "confirmed"
+
+
+def test_dated_review_excludes_late_results_corrections_and_reopens(tmp_path):
+    ws, proposal, result = _approved_closed(str(tmp_path), 0.95)
+    with patch("aean.memory.time.time", return_value=LATER + 86400):
+        ws.correct_evidence(proposal["evidence_ids"][0], "later correction")
+        ws.reopen_on_outcome(proposal["id"], result["id"], "prediction_miss")
+
+    before = ws.outcome_review(today=date(2024, 2, 2))
+    assert before["proposals"][0]["state"] == "approved_pending"
+    assert not before["proposals"][0]["corrected_premise"]
+    assert not before["reopen_recommendations"]
+
+    recorded = ws.outcome_review(today=date(2024, 2, 3))
+    assert recorded["proposals"][0]["state"] == "closed"
+    assert not recorded["proposals"][0]["corrected_premise"]
+    assert recorded["reopen_recommendations"][0]["outcome_id"] == result["id"]
+    later = ws.outcome_review(today=date(2024, 2, 4))
+    assert later["proposals"][0]["state"] == "reopened"
+    assert later["proposals"][0]["corrected_premise"]
+    assert not later["reopen_recommendations"]
