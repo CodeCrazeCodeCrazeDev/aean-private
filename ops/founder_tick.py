@@ -75,18 +75,28 @@ def tick(ctx: dict) -> dict:
     pending = ctx.get("pending")
     cards: list[dict] = []
     computed = {}
+    trusted = bool(getattr(ledger, "ok", False))
+    if not trusted:
+        cards.append(_card(
+            "ledger_untrusted", 0, "Repair venture ledger before acting",
+            "The venture history failed integrity or lifecycle validation "
+            f"(chain {ledger.chain.get('ok')}, semantics "
+            f"{ledger.semantic_verified}). Diagnostic rows are not "
+            "trusted evidence for recommendations.",
+            verification_error=ledger.verification_error))
 
-    props = {p.event.get("id"): p for p in ledger.proposals()}
+    props = ({p.event.get("id"): p for p in ledger.proposals()}
+             if trusted else {})
 
     def _is_opt_out(e):
-        rc = (e.get("fields") or {}).get("reply_class")
+        rc = _metrics._event_fields(e).get("reply_class")
         return isinstance(rc, dict) and rc.get("value") == "opt_out"
 
     # --- harm signal first: opt-outs recorded as ledger evidence ---
     opt_outs = ctx.get("opt_outs")
     if opt_outs is None:
         opt_outs = sum(1 for e in ledger.by_kind("evidence")
-                       if _is_opt_out(e))
+                       if _is_opt_out(e)) if trusted else 0
     if opt_outs >= 2:
         cards.append(_card(
             "pause_sends", 0, "Pause outreach — harm signal",
@@ -125,7 +135,7 @@ def tick(ctx: dict) -> dict:
 
     # --- experiment state machine ---
     rates = {}
-    for spec in specs:
+    for spec in specs if trusted else []:
         comp = _metrics.compute(ledger.events, spec)
         computed[spec["id"]] = comp
         rates[spec["id"]] = (comp, spec)

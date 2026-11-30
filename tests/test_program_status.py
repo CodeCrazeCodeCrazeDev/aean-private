@@ -108,6 +108,44 @@ def test_gate_b_checklist_reflects_real_state(world):
     assert gb["kernel"]["orphan_receipts"] == []
 
 
+def test_untrusted_ledger_rows_do_not_satisfy_gate_b(world):
+    """Malformed rows stay inspectable, but they cannot satisfy the
+    operator workflow's reviewed/result/evidence checklist items."""
+    ledger = Path(world["ventures"], "aean-beta.jsonl")
+    today = date.today().isoformat()
+    ws = VentureWorkspace(str(ledger), "aean-beta", business_type="svc")
+    ws._append("result", proposal_id="missing", metric_value=1.0,
+               source_id="bad", observed_at=today, known_at=today)
+
+    doc = _status(world)
+    gb = doc["gate_b"]
+    ids = {c["id"]: c for c in gb["checklist"]}
+    assert gb["chain_ok"] is True
+    assert gb["semantic_ok"] is False
+    assert gb["ok"] is False
+    assert gb["proposals"] == 2
+    assert ids["experiments_reviewed"]["done"] is False
+    assert ids["metric_result"]["done"] is False
+    assert ids["inbound_recorded"]["done"] is False
+    assert doc["real_world_outcome_gate"]["steps"][0]["status"] == \
+        "operator_needed"
+
+
+def test_malformed_evidence_fields_do_not_crash_gate_b(world):
+    ledger = Path(world["ventures"], "aean-beta.jsonl")
+    with open(ledger, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"kind": "evidence", "fields": []}) + "\n")
+
+    doc = _status(world)
+    gb = doc["gate_b"]
+    ids = {c["id"]: c for c in gb["checklist"]}
+    assert gb["chain_ok"] is False
+    assert gb["semantic_ok"] is False
+    assert gb["ok"] is False
+    assert ids["inbound_recorded"]["done"] is False
+    assert ids["waitlist_recorded"]["done"] is False
+
+
 def test_dry_run_receipts_do_not_count_as_sent(world):
     """A completed dry-run receipt is a rehearsal, not a send — the
     Gate-B sends check mirrors sync_send_evidence's sent/dry_run/

@@ -62,6 +62,37 @@ def test_non_dict_reply_class_field_no_crash():
     assert "pause_sends" not in [c["kind"] for c in out["cards"]]
 
 
+def test_non_dict_fields_container_no_crash():
+    """Malformed `fields` values are diagnostic rows, not trusted
+    evidence for the opt-out scan."""
+    view = _view([
+        {"kind": "evidence", "id": "e1", "fields": []},
+        {"kind": "evidence", "id": "e2", "fields": []},
+    ])
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01"})
+    assert "pause_sends" not in [c["kind"] for c in out["cards"]]
+
+
+def test_untrusted_ledger_suppresses_ledger_derived_cards():
+    view = _view([
+        {"kind": "proposal", "id": "p-1", "predicted_value": 0.4},
+        {"kind": "evidence", "id": "e1",
+         "fields": {"reply_class": {"value": "opt_out"}}},
+        {"kind": "evidence", "id": "e2",
+         "fields": {"reply_class": {"value": "opt_out"}}},
+    ])
+    view.semantic_verified = False
+    view.verification_error = "result missing proposal"
+
+    out = tick({"ledger": view, "registry": [_spec()],
+                "contacts": {"eligible": 3}, "today": "2026-01-01"})
+    kinds = [c["kind"] for c in out["cards"]]
+    assert kinds == ["ledger_untrusted"]
+    assert out["cards"][0]["verification_error"] == \
+        "result missing proposal"
+    assert out["computed"] == {}
+
+
 def test_real_opt_outs_still_pause():
     view = _view([
         {"kind": "evidence", "id": "e1",

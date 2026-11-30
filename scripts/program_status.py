@@ -211,17 +211,19 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     kernel = _kernel(kernel_db, venture)
 
     view = load_venture(ventures_dir, venture)
+    trusted = view.ok and view.venture is not None
     proposals = view.proposals() if view.venture is not None else []
     states = {}
     for p in proposals:
         states[p.state] = states.get(p.state, 0) + 1
-    reviewed = any(
+    reviewed = bool(trusted and proposals and any(
         any(r.get("approved") for r in view.by_kind("review")
-            if r.get("proposal_id") == p.event["id"])
-        for p in proposals) if proposals else False
+            if r.get("proposal_id") == p.event.get("id"))
+        for p in proposals))
     result_events = view.by_kind("result")
-    results = len(result_events)
-    results_by_proposal = {e.get("proposal_id"): e for e in result_events}
+    results = len(result_events) if trusted else 0
+    results_by_proposal = {e.get("proposal_id"): e
+                           for e in result_events} if trusted else {}
 
     sends = kernel.get("sent_receipts", 0)
     send_extras = ", ".join(
@@ -232,20 +234,20 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
     deploys = deploy_counts.get("deployed", 0)
     deploy_dry = deploy_counts.get("dry_run", 0)
 
-    from ops.metrics import superseded_ids
+    from ops.metrics import _event_fields, superseded_ids
     superseded = superseded_ids(view.events)
-    live_evidence = [
+    live_evidence = ([
         e for e in view.events if e.get("kind") == "evidence"
-        and e.get("id") not in superseded]
+        and e.get("id") not in superseded] if trusted else [])
     reply_records = sum(
         1 for e in live_evidence
-        if (e.get("fields") or {}).get("reply_class") is not None)
+        if _event_fields(e).get("reply_class") is not None)
     waitlist_records = sum(
         1 for e in live_evidence
-        if (e.get("fields") or {}).get("waitlist_signup") is not None)
+        if _event_fields(e).get("waitlist_signup") is not None)
     zero_result_metrics = {
         p.event.get("metric") for p in proposals
-        if (results_by_proposal.get(p.event["id"]) or {})
+        if (results_by_proposal.get(p.event.get("id")) or {})
         .get("metric_value") == 0}
     eligible = contacts.get("eligible", 0)
     send_target = min(SENDS_TARGET, eligible)
@@ -295,7 +297,13 @@ def _gate_b(ventures_dir: str, private_dir: str, kernel_db: str,
                        None)
     return {
         "venture": venture,
-        "chain_ok": view.ok if view.venture is not None else None,
+        "ok": view.ok if view.venture is not None else None,
+        "chain_ok": view.chain.get("ok") if view.venture is not None
+        else None,
+        "semantic_ok": view.semantic_verified
+        if view.venture is not None else None,
+        "verification_error": view.verification_error
+        if view.venture is not None else None,
         "events": len(view.events),
         "proposals": len(proposals),
         "proposal_states": states,
@@ -316,7 +324,7 @@ def _real_world_outcome_gate(gate_b: dict) -> dict:
     """
     checks = {c["id"]: c for c in gate_b.get("checklist", [])}
     venture_ready = bool(
-        gate_b.get("proposals") and gate_b.get("chain_ok") is not False)
+        gate_b.get("proposals") and gate_b.get("ok") is True)
     scope_ready = bool(
         checks.get("env_credentials", {}).get("done")
         and checks.get("contacts", {}).get("done"))
@@ -336,7 +344,8 @@ def _real_world_outcome_gate(gate_b: dict) -> dict:
             "action": "select the real venture/problem and consent path",
             "detail": (
                 f"{gate_b.get('proposals', 0)} proposal(s); "
-                f"ledger chain {gate_b.get('chain_ok')}"),
+                f"ledger chain {gate_b.get('chain_ok')}; "
+                f"semantics {gate_b.get('semantic_ok')}"),
         },
         {
             "id": "operator_scope_boundaries",

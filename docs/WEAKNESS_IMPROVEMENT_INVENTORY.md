@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 252 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 258 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 72 | Section C |
+| Improvements shipped (bounded registry) | 74 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -396,6 +396,17 @@ Source: PLAN_STATUS "architecture hardening tranche 21" (2026-11-30), current me
 251. W-251 `compute()` accepted id-less evidence rows, letting malformed diagnostics match selectors and crash `matched_evidence` reporting.
 252. W-252 `join_on` grouping indexed nested field objects directly, so malformed join fields could crash instead of becoming orphaned diagnostics.
 
+### A25. Founder/status recommendations — untrusted rows cannot satisfy checks (6)
+
+Source: PLAN_STATUS "architecture hardening tranche 22" (2026-11-30), current recommendation-surface work package. `[MEASURED]` program-status/founder-tick plus downstream report regression selection + committed-ledger replay.
+
+253. W-253 `program_status._gate_b()` labeled overall ledger trust as `chain_ok`, hiding hash-valid semantic failures from Gate-B reports.
+254. W-254 Gate-B counted proposal reviews, results, reply evidence and waitlist evidence from malformed or lifecycle-invalid ledger rows as satisfying checklist items.
+255. W-255 proposal/result joins indexed `p.event["id"]`, allowing id-less malformed proposal rows to crash status or attach unrelated `None`-keyed lifecycle rows.
+256. W-256 reply/waitlist evidence inspection called `.get()` on arbitrary `fields` containers, so non-object diagnostics could crash status generation.
+257. W-257 `founder_tick` derived proposal, metric, opt-out and outreach cards from untrusted ledger rows instead of treating them as diagnostics requiring repair.
+258. W-258 the opt-out scan called `.get()` on non-object `fields` containers, so malformed evidence rows could crash the recommendation surface.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -415,7 +426,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (72)
+## C. Improvements shipped — bounded registry (74)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -491,6 +502,8 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-70 `venture-lifecycle-v1` now exposes `records_unverified`, `trusted`, `ok`, `semantic_ok` and repair-first guidance so diagnostic ledger rows cannot masquerade as lifecycle progress.
 - I-71 malformed evidence `fields` containers now surface as explicit `unknown_bases` diagnostics while id-less evidence/artifact rows remain inspectable.
 - I-72 read-only metric computation now excludes malformed/id-less evidence and preserves orphaned-numerator diagnostics without crashing.
+- I-73 Gate-B status now exposes `ok`, `chain_ok`, `semantic_ok` and `verification_error`, and the real-world outcome gate requires full ledger trust before venture-readiness.
+- I-74 `founder_tick` now emits a bounded `ledger_untrusted` repair card and suppresses ledger-derived recommendations until the venture history verifies.
 
 ## D. Residual gap — what this inventory does and does not establish
 
