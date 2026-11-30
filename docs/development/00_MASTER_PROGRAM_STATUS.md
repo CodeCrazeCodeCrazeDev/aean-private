@@ -5,7 +5,7 @@
 | UCR | QUALIFIED — synthetic-local control plane only | `audit/ucr_lifecycle_qualification_results_v1.json` (20/20) |
 | AST | QUALIFIED-SCOPED — synthetic-local, zero live providers, zero autonomous spend; reopens on scope expansion | `docs/development/AST_QUALIFICATION.md`; `audit/ast_failure_injection_results_v1.json` (16/16); `audit/ast_backup_restore_v1.json`; `audit/ast_operator_delegated_decision_v1.json` |
 | ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; evidence machinery implemented+tested in `ops/eca.py` (18/18 tests) — operator activation needs zero further code; execution gates open — operator must supply action class, participants, per-action approvals|
-| NBI | NOT_RUN | not started |
+| NBI | QUALIFIED � negative result for operational promotion; all routes classified, research-provider config reproducible | `docs/development/NBI_QUALIFICATION.md`; `data/nbi_inventory_v1.json` (3 ckpts clean, WM 2.15M params 327ms vs ranker 105k 15ms) |
 | WMI | NOT_RUN | not started |
 | CSI | NOT_RUN | not started |
 | EEI | NOT_RUN | not started |
@@ -26,4 +26,4 @@ IBR-1 bottleneck investigation: COMPLETE [MEASURED] — docs/research/intelligen
 
 IBR-1 B1+B3 remediation: COMPLETE [MEASURED synthetic-local] — decision-time validated-outcome channel implemented, frozen-confirmed 13/13, zero regression on re-qualified UCR suite 20/20. Results: docs/research/intelligence_bottlenecks/11_B1B3_REMEDIATION_RESULTS.md. The channel has never adjusted a real decision: no validated real-venture outcome history exists. Further independent improvement is now evidence-bound, not machinery-bound.
 
-Next authorized independent work: none remaining. Operator-dependent: ECA execution inputs (action class selection, consenting participants, per-action approvals, legal/privacy review), Gate-A generation pipeline, Nanbeige disk space decision.
+Next authorized independent work: WMI/CSI/EEI programs and the R001-R100 traceability refresh under the 2026-11-30 master directive. Operator-dependent: ECA execution inputs (action class selection, consenting participants, per-action approvals, legal/privacy review), Gate-A generation pipeline, Nanbeige disk space decision.
