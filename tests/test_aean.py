@@ -1767,11 +1767,149 @@ def test_bounded_experiment_contract_and_delayed_outcomes():
     assert p["cost_cap"] == 0.0 and p["bounded"]["zero_spend"] is True
     assert p["bounded"]["consent_ref"] == "owner-1"
     ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    outcome_day = p["created_at"][:10]
     out = ws.record_outcomes(
         p["id"], {"bookings": 3, "cancellations": 1,
                   "complaints": 0, "owner_minutes": 45},
-        "owner-log", "2024-02-01", "2024-02-02")
+        "owner-log", outcome_day, outcome_day)
     assert out["metrics"]["bookings"] == 3
+
+
+def test_bounded_contract_is_signed_persisted_and_copied():
+    import os, tempfile, json
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
+                         "2024-01-02", "reported_by_source")
+    prop = ws.draft_bounded_experiment(
+        "h", "reply_rate", 0.2, "20 calls", "60 min", "stop",
+        ["wait"], [ev["id"]], "change", ["failure"],
+        consent_ref="owner-1")
+    disk = json.loads(open(path, encoding="utf-8").read().splitlines()[-1])
+    assert disk == prop
+    assert disk["bounded"] == {
+        "baseline": "20 calls", "capacity_limit": "60 min",
+        "zero_spend": True, "consent_ref": "owner-1"}
+    assert disk["permissions_needed"] == ["manual_operator_execution"]
+    assert disk["id"] == VentureWorkspace._hash(
+        {k: v for k, v in disk.items()
+         if k not in ("hash", "id")})[:16]
+    assert disk["hash"] == VentureWorkspace._hash(
+        {k: v for k, v in disk.items() if k != "hash"})
+    prop["bounded"]["consent_ref"] = "tampered"
+    prop["permissions_needed"].append("external")
+    assert ws.events[-1]["bounded"]["consent_ref"] == "owner-1"
+    assert ws.events[-1]["permissions_needed"] == [
+        "manual_operator_execution"]
+    assert VentureWorkspace(path, "v", "service").events[-1] == disk
+
+
+def test_venture_workspace_snapshot_and_payload_mutation_isolation():
+    import os, tempfile, json
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    fields = {"pain": {"value": 7, "basis": "reported_by_source",
+                       "known_at": "2024-01-02", "source_id": "call-1"}}
+    alternatives, failure_modes, permissions = ["wait"], ["bias"], ["none"]
+    provenance = {"sources": ["founder_tick"]}
+    ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
+                         "2024-01-02", "reported_by_source",
+                         fields=fields)
+    prop = ws.draft_experiment(
+        "h", "reply_rate", 0.2, 0.0, "stop", alternatives,
+        [ev["id"]], what_would_change="change",
+        failure_modes=failure_modes, permissions_needed=permissions,
+        provenance=provenance)
+    fields["pain"]["value"] = -99
+    alternatives.append("injected")
+    failure_modes.clear()
+    permissions.append("external")
+    provenance["sources"].append("forged")
+    snapshot = ws.events
+    snapshot[0]["venture_id"] = "other"
+    snapshot[-1]["hypothesis"] = "forged"
+    live = ws.events
+    assert live[0]["venture_id"] == "v"
+    assert live[1]["fields"]["pain"]["value"] == 7
+    assert live[-1] == prop
+    assert live[-1]["alternatives"] == ["wait"]
+    assert live[-1]["failure_modes"] == ["bias"]
+    assert live[-1]["permissions_needed"] == ["none"]
+    assert live[-1]["provenance"] == {"sources": ["founder_tick"]}
+    disk = [json.loads(line)
+            for line in open(path, encoding="utf-8")]
+    assert disk == live == VentureWorkspace(path, "v", "service").events
+
+
+def test_venture_workspace_public_writers_reject_invalid_inputs():
+    import os, tempfile
+    import pytest as _pytest
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "e.jsonl"),
+                          "v", "service")
+    bad_fields = {"x": {"value": float("nan"),
+                        "basis": "reported_by_source",
+                        "known_at": "2024-01-02", "source_id": "s"}}
+    with _pytest.raises(ValueError):
+        ws.add_evidence("claim", "s", "2024-01-01", "2024-01-02",
+                        "reported_by_source", fields=bad_fields)
+    ev = ws.add_evidence("claim", "s", "2024-01-01", "2024-01-02",
+                         "reported_by_source")
+    with _pytest.raises(ValueError):
+        ws.draft_experiment("h", "m", float("nan"), 0.0, "stop",
+                            ["wait"], [ev["id"]], what_would_change="w",
+                            failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.draft_experiment("h", "m", 0.2, 0.0, "stop",
+                            [], [ev["id"]], what_would_change="w",
+                            failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.draft_experiment(
+            "h", "m", 0.2, 0.0, "stop", ["wait"], [ev["id"]],
+            what_would_change="w", failure_modes=["f"],
+            permissions_needed=[],
+            bounded={"baseline": "b", "capacity_limit": "c",
+                     "zero_spend": True, "consent_ref": "o"})
+    prop = ws.draft_experiment("h", "m", 0.2, 0.0, "stop",
+                               ["wait"], [ev["id"]], what_would_change="w",
+                               failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.review_experiment(prop["id"], "op", approve="yes")
+    with _pytest.raises(ValueError):
+        ws.review_experiment(prop["id"], "op", approve=True,
+                             approved_budget=float("inf"))
+    with _pytest.raises(ValueError):
+        ws.record_result(prop["id"], True, "s", "2024-02-01",
+                         "2024-02-02")
+    with _pytest.raises(ValueError):
+        ws.record_outcomes(prop["id"], {"bookings": float("nan")},
+                           "s", "2024-02-01", "2024-02-02")
+    ws.review_experiment(prop["id"], "op", approve=True,
+                         approved_budget=0.0)
+    with _pytest.raises(ValueError):
+        ws.record_outcomes(prop["id"], {"bookings": 1},
+                           "s", "2000-01-01", "2000-01-02")
+    with _pytest.raises(ValueError):
+        ws.correct_evidence(ev["id"], reason="")
+    artifact = ws.draft_artifact(prop["id"], "outreach", "draft",
+                                 "req-1")
+    with _pytest.raises(ValueError):
+        ws.review_artifact(artifact["id"], "op", approve="yes")
+
+
+def test_venture_workspace_rejects_signed_invalid_history():
+    import os, tempfile
+    import pytest as _pytest
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    ws._append("review", proposal_id="missing", reviewer="op",
+               approved="yes", approved_budget=0.0,
+               basis="operator_input")
+    with _pytest.raises(ValueError):
+        VentureWorkspace(path, "v", "service")
 
 
 def test_reopen_on_delayed_outcome():
@@ -1787,9 +1925,10 @@ def test_reopen_on_delayed_outcome():
         "h", "reply_rate", 0.2, "base", "cap", "stop", ["a"],
         [ev["id"]], "w", ["f"], consent_ref="o1")
     ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    outcome_day = p["created_at"][:10]
     out = ws.record_outcomes(
         p["id"], {"bookings": 2, "cancellations": 3,
-                  "complaints": 2}, "log", "2024-02-01", "2024-02-02")
+                  "complaints": 2}, "log", outcome_day, outcome_day)
     reopen = ws.reopen_on_outcome(p["id"], out["id"],
                                   trigger="cancellations_exceed_bookings")
     assert reopen["kind"] == "reopen"

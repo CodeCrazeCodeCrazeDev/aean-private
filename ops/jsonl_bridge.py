@@ -17,11 +17,9 @@ report is reused for the missing report rather than skipped forever.
 from __future__ import annotations
 
 import json
-import math
 import os
 import sqlite3
 import time
-from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -33,35 +31,10 @@ _BASIS_MAP = {
     "draft": "missing",
 }
 IMPORT_AGENT = "jsonl-import"
-_MISSING_CONFIDENCE = 0.0
 
 
 def _read_events(path: str | Path) -> list[dict]:
-    def _bad_constant(value):
-        raise ValueError(f"non-finite JSON value {value}")
-
-    def _finite_float(value):
-        parsed = float(value)
-        if not math.isfinite(parsed):
-            raise ValueError(f"non-finite JSON value {value}")
-        return parsed
-
-    events = []
-    with open(path, encoding="utf-8") as handle:
-        for line_no, line in enumerate(handle, 1):
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                event = json.loads(
-                    line, parse_constant=_bad_constant,
-                    parse_float=_finite_float)
-            except (json.JSONDecodeError, ValueError) as exc:
-                raise ValueError(
-                    f"malformed JSONL row {line_no}: {exc}") from exc
-            if not isinstance(event, dict):
-                raise ValueError(f"JSONL row {line_no} is not an object")
-            events.append(event)
+    events = VentureWorkspace._read_events(str(path))
     if not events:
         raise ValueError("venture ledger has no events")
     first = events[0]
@@ -79,55 +52,10 @@ def _read_events(path: str | Path) -> list[dict]:
 def _load_workspace(jsonl_path: str | Path):
     """Read and verify the ledger once; never creates a missing file."""
     events = _read_events(jsonl_path)
-    previous = None
-    for event in events:
-        try:
-            event_hash = VentureWorkspace._hash(
-                {k: v for k, v in event.items() if k != "hash"})
-        except (TypeError, ValueError) as exc:
-            raise ValueError("venture ledger contains a malformed event") from exc
-        if (event.get("previous_hash") != previous
-                or event.get("hash") != event_hash):
-            raise ValueError("venture audit chain is inconsistent")
-        previous = event["hash"]
+    VentureWorkspace._verify_events(events)
     return SimpleNamespace(path=str(jsonl_path), events=events,
                            venture_id=events[0]["venture_id"],
                            business_type=events[0]["business_type"])
-
-
-def _ts(value, name: str) -> float | None:
-    """ISO date or datetime -> epoch; malformed values fail closed."""
-    if value is None:
-        return None
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{name} must be an ISO date/datetime")
-    for candidate in (value, value + "T00:00:00"):
-        try:
-            ts = datetime.fromisoformat(candidate).timestamp()
-        except ValueError:
-            continue
-        if math.isfinite(ts):
-            return ts
-    raise ValueError(f"{name} must be an ISO date/datetime")
-
-
-def _iso_date(value, name: str) -> date | None:
-    """Date-only evidence boundary; datetimes are not date evidence."""
-    if value is None:
-        return None
-    if not isinstance(value, str):
-        raise ValueError(f"{name} must be an ISO date")
-    try:
-        return date.fromisoformat(value)
-    except ValueError as exc:
-        raise ValueError(f"{name} must be an ISO date") from exc
-
-
-def _date_ts(value, name: str) -> float | None:
-    parsed = _iso_date(value, name)
-    if parsed is None:
-        return None
-    return datetime(parsed.year, parsed.month, parsed.day).timestamp()
 
 
 def _provenance(event: dict) -> str:
@@ -154,359 +82,26 @@ def _loc_prefix(jsonl_path: str | Path) -> str:
     return os.path.abspath(str(jsonl_path)) + "#"
 
 
-_LEDGER_KINDS = {
-    "venture", "evidence", "proposal", "review", "result", "outcomes",
-    "correction", "reopen", "artifact", "artifact_review",
-}
-_SOURCE_REQUIRED_KINDS = {"evidence", "result", "outcomes"}
-_RESULT_BASES = {"observed", "reported_by_source", "inferred",
-                 "simulated", "proxy"}
-_ARTIFACT_TYPES = {"product_spec", "outreach", "crm_note",
-                   "finance_plan", "support_reply"}
-_OPERATOR_INPUT_KINDS = {"venture", "review", "correction",
-                         "artifact_review"}
-_DRAFT_KINDS = {"proposal", "artifact"}
-
-
-def _require_text(event: dict, key: str, event_id: str) -> str:
-    value = event.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"event {event_id} lacks a valid {key}")
-    return value
-
-
-def _finite_number(value) -> bool:
-    try:
-        return (not isinstance(value, bool)
-                and isinstance(value, (int, float))
-                and math.isfinite(value))
-    except (OverflowError, TypeError):
-        return False
-
-
-def _require_finite(event: dict, key: str, event_id: str,
-                    *, low: float | None = None,
-                    high: float | None = None) -> float:
-    value = event.get(key)
-    if (not _finite_number(value)
-            or (low is not None and value < low)
-            or (high is not None and value > high)):
-        raise ValueError(f"event {event_id} has invalid {key}")
-    return float(value)
-
-
-def _require_ids(event: dict, key: str, event_id: str) -> list[str]:
-    values = event.get(key)
-    if (not isinstance(values, list) or not values
-            or any(not isinstance(value, str) or not value.strip()
-                   for value in values)):
-        raise ValueError(f"event {event_id} has malformed {key}")
-    if len(set(values)) != len(values):
-        raise ValueError(f"event {event_id} has duplicate {key}")
-    return values
-
-
-def _validated_kind_fields(event: dict, kind: str, event_id: str) -> None:
-    if kind == "venture":
-        _require_text(event, "venture_id", event_id)
-        _require_text(event, "business_type", event_id)
-    elif kind == "evidence":
-        _require_text(event, "claim", event_id)
-        _require_text(event, "source_id", event_id)
-        if event.get("basis") not in VentureWorkspace.EVIDENCE_BASIS:
-            raise ValueError(f"event {event_id} has invalid basis")
-        fields = event.get("fields", {})
-        if not isinstance(fields, dict):
-            raise ValueError(f"event {event_id} has malformed fields")
-        observed = _iso_date(event.get("observed_at"), "observed_at")
-        for name, entry in fields.items():
-            if not isinstance(name, str) or not name:
-                raise ValueError(f"event {event_id} has an invalid field name")
-            if not isinstance(entry, dict):
-                raise ValueError(
-                    f"event {event_id} field {name} is not an object")
-            if ("value" not in entry
-                    or entry.get("basis") not in VentureWorkspace.EVIDENCE_BASIS
-                    or not isinstance(entry.get("source_id"), str)
-                    or not entry.get("source_id").strip()):
-                raise ValueError(
-                    f"event {event_id} field {name} lacks provenance")
-            known = _iso_date(
-                entry.get("known_at"), f"field {name} known_at")
-            if (known is None or known > date.today()
-                    or (observed is not None and known < observed)):
-                raise ValueError(
-                    f"event {event_id} field {name} has invalid known_at")
-    elif kind == "proposal":
-        _require_text(event, "hypothesis", event_id)
-        _require_text(event, "metric", event_id)
-        _require_text(event, "stop_rule", event_id)
-        _require_finite(event, "predicted_value", event_id,
-                        low=0.0, high=1.0)
-        _require_finite(event, "cost_cap", event_id, low=0.0)
-        _require_ids(event, "evidence_ids", event_id)
-        if (not isinstance(event.get("alternatives"), list)
-                or not event["alternatives"]):
-            raise ValueError(f"event {event_id} lacks valid alternatives")
-        if ("what_would_change" in event and
-                (not isinstance(event["what_would_change"], str)
-                 or not event["what_would_change"])):
-            raise ValueError(
-                f"event {event_id} has invalid what_would_change")
-        if ("failure_modes" in event and
-                (not isinstance(event["failure_modes"], list)
-                 or not event["failure_modes"])):
-            raise ValueError(
-                f"event {event_id} has invalid failure_modes")
-        if ("permissions_needed" in event
-                and not isinstance(event["permissions_needed"], list)):
-            raise ValueError(
-                f"event {event_id} has invalid permissions_needed")
-        if ("provenance" in event
-                and not isinstance(event["provenance"], dict)):
-            raise ValueError(f"event {event_id} has invalid provenance")
-    elif kind == "review":
-        _require_text(event, "proposal_id", event_id)
-        _require_text(event, "reviewer", event_id)
-        if not isinstance(event.get("approved"), bool):
-            raise ValueError(f"event {event_id} has invalid approved")
-        _require_finite(event, "approved_budget", event_id, low=0.0)
-        if ("stale_premise" in event
-                and not isinstance(event["stale_premise"], bool)):
-            raise ValueError(f"event {event_id} has invalid stale_premise")
-    elif kind == "result":
-        _require_text(event, "proposal_id", event_id)
-        _require_text(event, "metric", event_id)
-        _require_text(event, "source_id", event_id)
-        _require_finite(event, "metric_value", event_id,
-                        low=0.0, high=1.0)
-        if event.get("basis") not in _RESULT_BASES:
-            raise ValueError(f"event {event_id} has invalid basis")
-    elif kind == "outcomes":
-        _require_text(event, "proposal_id", event_id)
-        _require_text(event, "source_id", event_id)
-        if event.get("basis") != "reported_by_source":
-            raise ValueError(f"event {event_id} has invalid basis")
-        metrics = event.get("metrics")
-        if (not isinstance(metrics, dict) or not metrics
-                or any(not isinstance(name, str) or not name
-                       or not _finite_number(value)
-                       for name, value in metrics.items())):
-            raise ValueError(f"event {event_id} has invalid metrics")
-    elif kind == "correction":
-        _require_text(event, "evidence_id", event_id)
-        _require_text(event, "reason", event_id)
-        _require_text(event, "corrected_by", event_id)
-        if (event.get("replacement_claim") is not None
-                and not isinstance(event["replacement_claim"], str)):
-            raise ValueError(
-                f"event {event_id} has invalid replacement_claim")
-    elif kind == "reopen":
-        _require_text(event, "proposal_id", event_id)
-        _require_text(event, "outcome_id", event_id)
-        _require_text(event, "trigger", event_id)
-    elif kind == "artifact":
-        _require_text(event, "proposal_id", event_id)
-        _require_text(event, "content", event_id)
-        _require_text(event, "request_id", event_id)
-        if event.get("artifact_type") not in _ARTIFACT_TYPES:
-            raise ValueError(f"event {event_id} has invalid artifact_type")
-        if event.get("external_actions") != 0 or isinstance(
-                event.get("external_actions"), bool):
-            raise ValueError(f"event {event_id} claims external actions")
-    elif kind == "artifact_review":
-        _require_text(event, "artifact_id", event_id)
-        _require_text(event, "reviewer", event_id)
-        if not isinstance(event.get("approved"), bool):
-            raise ValueError(f"event {event_id} has invalid approved")
-        if event.get("external_actions") != 0 or isinstance(
-                event.get("external_actions"), bool):
-            raise ValueError(f"event {event_id} claims external actions")
-
-    basis = event.get("basis")
-    if kind in _OPERATOR_INPUT_KINDS and basis != "operator_input":
-        raise ValueError(f"event {event_id} has invalid basis")
-    if kind in _DRAFT_KINDS and basis != "draft":
-        raise ValueError(f"event {event_id} has invalid basis")
-
-
-def _validated_fields(event: dict, loc_prefix: str) -> dict:
-    kind = event.get("kind")
-    event_id = event.get("id")
-    event_hash = event.get("hash")
-    if (kind not in _LEDGER_KINDS
-            or not isinstance(event_id, str) or not event_id.strip()
-            or not isinstance(event_hash, str) or not event_hash.strip()):
-        raise ValueError("ledger event lacks typed kind/id/hash")
-    expected_id = VentureWorkspace._hash(
-        {k: v for k, v in event.items() if k not in ("hash", "id")})[:16]
-    if event_id != expected_id:
-        raise ValueError(f"event {event_id} has inconsistent id")
-    _validated_kind_fields(event, kind, event_id)
-    source_id = event.get("source_id")
-    if source_id is not None and (
-            not isinstance(source_id, str) or not source_id.strip()):
-        raise ValueError(f"event {event_id} has malformed source_id")
-    if kind in _SOURCE_REQUIRED_KINDS and not source_id:
-        raise ValueError(f"event {event_id} lacks source_id")
-    created = _ts(event.get("created_at"), "created_at")
-    if created is None:
-        raise ValueError(f"event {event_id} lacks created_at")
-    Operator._past_time(created, "event created_at")
-    if kind in _SOURCE_REQUIRED_KINDS:
-        observed_day = _iso_date(event.get("observed_at"), "observed_at")
-        known_day = _iso_date(event.get("known_at"), "known_at")
-        if observed_day is None or known_day is None:
-            raise ValueError(f"event {event_id} lacks observed_at/known_at")
-        if observed_day > known_day or known_day > date.today():
-            raise ValueError(
-                f"event {event_id} has invalid observed/known dates")
-        observed = _date_ts(event.get("observed_at"), "observed_at")
-        known = _date_ts(event.get("known_at"), "known_at")
-    else:
-        observed = _ts(event.get("observed_at"), "observed_at")
-        known = _ts(event.get("known_at"), "known_at")
-    observed = created if observed is None else observed
-    known = created if known is None else known
-    Operator._past_time(observed, "artifact observed_at")
-    Operator._past_time(known, "report known_at")
-    confidence = event.get("confidence", _MISSING_CONFIDENCE)
-    if (not _finite_number(confidence)
-            or not 0 <= confidence <= 1):
-        raise ValueError(f"event {event_id} has invalid confidence")
+def _row_from_fields(event: dict, fields: dict, loc_prefix: str) -> dict:
+    kind = fields["kind"]
     return {
-        "kind": kind, "id": event_id, "hash": event_hash,
-        "locator": loc_prefix + event_hash,
-        "source_id": source_id or f"jsonl:{kind}",
+        "kind": kind, "id": fields["id"], "hash": fields["hash"],
+        "locator": loc_prefix + fields["hash"],
+        "source_id": fields["source_id"] or f"jsonl:{kind}",
         "excerpt": _excerpt(event),
-        "observed_at": observed,
+        "observed_at": fields["observed_at"],
         "claim": _claim_text(event),
         "provenance": _provenance(event),
-        "confidence": confidence,
-        "known_at": known,
+        "confidence": fields["confidence"],
+        "known_at": fields["known_at"],
     }
 
 
-def _validate_relationships(events: list[dict]) -> None:
-    """Verify append-only lifecycle references, not just row shape."""
-    evidence: dict[str, dict] = {}
-    proposals: dict[str, dict] = {}
-    reviews: dict[str, dict] = {}
-    results: dict[str, dict] = {}
-    outcome_records: dict[str, dict] = {}
-    artifacts: dict[str, dict] = {}
-    artifact_reviews: set[str] = set()
-    request_ids: set[str] = set()
-    positions: dict[str, int] = {}
-    corrections: list[tuple[str, int]] = []
-
-    for index, event in enumerate(events):
-        kind, event_id = event["kind"], event["id"]
-        positions[event_id] = index
-        if kind == "evidence":
-            evidence[event_id] = event
-        elif kind == "proposal":
-            missing = [eid for eid in event["evidence_ids"]
-                       if eid not in evidence]
-            if missing:
-                raise ValueError(
-                    f"proposal {event_id} cites missing evidence {missing}")
-            proposals[event_id] = event
-        elif kind == "review":
-            proposal = proposals.get(event["proposal_id"])
-            if proposal is None:
-                raise ValueError(
-                    f"review {event_id} cites missing proposal")
-            if event["proposal_id"] in reviews:
-                raise ValueError(
-                    f"proposal {event['proposal_id']} has duplicate reviews")
-            if (event["approved"] and
-                    event["approved_budget"] > proposal["cost_cap"]):
-                raise ValueError(
-                    f"review {event_id} approves budget above cap")
-            if not event["approved"] and event["approved_budget"] != 0:
-                raise ValueError(
-                    f"review {event_id} rejects with a nonzero budget")
-            stale = any(
-                corrected_id in proposal["evidence_ids"]
-                and positions[event["proposal_id"]] < correction_index < index
-                for corrected_id, correction_index in corrections)
-            if event.get("stale_premise", False) != stale:
-                raise ValueError(
-                    f"review {event_id} has inconsistent stale_premise")
-            reviews[event["proposal_id"]] = event
-        elif kind == "result":
-            proposal = proposals.get(event["proposal_id"])
-            review = reviews.get(event["proposal_id"])
-            if proposal is None:
-                raise ValueError(
-                    f"result {event_id} cites missing proposal")
-            if event["proposal_id"] in results:
-                raise ValueError(
-                    f"proposal {event['proposal_id']} has duplicate results")
-            if review is None or not review["approved"]:
-                raise ValueError(
-                    f"result {event_id} has no approved review")
-            if event["metric"] != proposal["metric"]:
-                raise ValueError(
-                    f"result {event_id} metric does not match proposal")
-            result_day = _iso_date(event["observed_at"], "observed_at")
-            proposal_day = _iso_date(
-                proposal["created_at"][:10], "proposal created_at")
-            if result_day < proposal_day:
-                raise ValueError(
-                    f"result {event_id} predates its proposal")
-            results[event["proposal_id"]] = event
-            outcome_records[event_id] = event
-        elif kind == "outcomes":
-            if (event["proposal_id"] not in proposals
-                    or event["proposal_id"] not in reviews
-                    or not reviews[event["proposal_id"]]["approved"]):
-                raise ValueError(
-                    f"outcomes {event_id} has no approved proposal")
-            outcome_records[event_id] = event
-        elif kind == "correction":
-            if event["evidence_id"] not in evidence:
-                raise ValueError(
-                    f"correction {event_id} cites missing evidence")
-            corrections.append((event["evidence_id"], index))
-        elif kind == "reopen":
-            outcome = outcome_records.get(event["outcome_id"])
-            if event["proposal_id"] not in proposals or outcome is None:
-                raise ValueError(
-                    f"reopen {event_id} cites missing proposal/outcome")
-            if outcome["proposal_id"] != event["proposal_id"]:
-                raise ValueError(
-                    f"reopen {event_id} links a different proposal")
-        elif kind == "artifact":
-            if event["proposal_id"] not in proposals:
-                raise ValueError(
-                    f"artifact {event_id} cites missing proposal")
-            if event["request_id"] in request_ids:
-                raise ValueError(
-                    f"artifact {event_id} reuses request_id")
-            request_ids.add(event["request_id"])
-            artifacts[event_id] = event
-        elif kind == "artifact_review":
-            if event["artifact_id"] not in artifacts:
-                raise ValueError(
-                    f"artifact_review {event_id} cites missing artifact")
-            if event["artifact_id"] in artifact_reviews:
-                raise ValueError(
-                    f"artifact {event['artifact_id']} has duplicate reviews")
-            artifact_reviews.add(event["artifact_id"])
-
 
 def _expected_fields(events: list[dict], loc_prefix: str) -> list[dict]:
-    rows = [_validated_fields(event, loc_prefix) for event in events]
-    ids = [row["id"] for row in rows]
-    hashes = [row["hash"] for row in rows]
-    if len(set(ids)) != len(ids):
-        raise ValueError("ledger contains duplicate event ids")
-    if len(set(hashes)) != len(hashes):
-        raise ValueError("ledger contains duplicate event hashes")
-    _validate_relationships(events)
-    return rows
+    fields = VentureWorkspace._verify_events(events)
+    return [_row_from_fields(event, field, loc_prefix)
+            for event, field in zip(events, fields)]
 
 
 def _venture_id(kernel: Operator, name: str) -> int | None:

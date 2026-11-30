@@ -182,6 +182,38 @@ def test_import_rejects_inconsistent_ids_and_unknown_kind(tmp_path):
                                  ws.path)
 
 
+def test_workspace_and_bridge_share_semantic_rejections(tmp_path):
+    ws = _workspace(tmp_path)
+    _rewrite_ledger(ws.path, lambda events:
+                  events[4].update(approved="yes"))
+    with pytest.raises(ValueError):
+        VentureWorkspace(str(ws.path), "v1")
+    with pytest.raises(ValueError):
+        import_venture_workspace(Operator(str(tmp_path / "review.db")),
+                                 ws.path)
+
+    ws = _workspace(tmp_path / "nested")
+    def corrupt_nested(events):
+        events[1]["fields"]["count"] = {
+            "value": 10 ** 4000, "basis": "observed",
+            "known_at": "2026-09-02", "source_id": "src-1"}
+    _rewrite_ledger(ws.path, corrupt_nested)
+    with pytest.raises(ValueError):
+        VentureWorkspace(str(ws.path), "v1")
+    with pytest.raises(ValueError):
+        import_venture_workspace(Operator(str(tmp_path / "nested.db")),
+                                 ws.path)
+
+    ws = _workspace(tmp_path / "order")
+    _rewrite_ledger(ws.path, lambda events:
+                  events[-1].update(created_at="2000-01-01T00:00:00"))
+    with pytest.raises(ValueError):
+        VentureWorkspace(str(ws.path), "v1")
+    with pytest.raises(ValueError):
+        import_venture_workspace(Operator(str(tmp_path / "order.db")),
+                                 ws.path)
+
+
 def test_import_rejects_invalid_dates_and_confidence(tmp_path):
     ws = _workspace(tmp_path)
     _rewrite_ledger(ws.path, lambda events:

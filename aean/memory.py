@@ -11,6 +11,7 @@ hierarchy (working/episodic/semantic live in the tokenizer corpus and
 env state; retrieval handles semantic recall).
 """
 
+import copy
 import hashlib
 import json
 import math
@@ -111,85 +112,641 @@ class VentureWorkspace:
 
     EVIDENCE_BASIS = {"observed", "reported_by_source", "inferred",
                       "simulated", "counterfactual", "proxy"}
+    EVENT_KINDS = {"venture", "evidence", "proposal", "review", "artifact",
+                   "artifact_review", "result", "outcomes", "reopen",
+                   "correction"}
 
     def __init__(self, path: str, venture_id: str,
                  business_type: str | None = None):
-        if not venture_id:
+        if not isinstance(venture_id, str) or not venture_id.strip():
             raise ValueError("venture id is required")
         self.path = path
-        self.events = []
-        try:
-            with open(path, encoding="utf-8") as f:
-                self.events = [json.loads(line) for line in f if line.strip()]
-        except FileNotFoundError:
-            pass
-        previous = None
-        for event in self.events:
-            if event["previous_hash"] != previous or event["hash"] != self._hash(
-                    {k: v for k, v in event.items() if k != "hash"}):
-                raise ValueError("venture audit chain is inconsistent")
-            previous = event["hash"]
-        if self.events:
-            first = self.events[0]
-            if (first.get("kind") != "venture" or
-                    first.get("venture_id") != venture_id):
+        self._events = self._read_events(path)
+        self._verify_loaded_events()
+        if self._events:
+            first = self._events[0]
+            if (first["kind"] != "venture" or
+                    first["venture_id"] != venture_id):
                 raise ValueError("venture metadata differs from audit log")
             if (business_type is not None and
-                    first.get("business_type") != business_type):
+                    first["business_type"] != business_type):
                 raise ValueError("venture metadata differs from audit log")
             business_type = business_type or first["business_type"]
         else:
-            if not business_type:
+            if (not isinstance(business_type, str)
+                    or not business_type.strip()):
                 raise ValueError("business type is required for a new venture")
             self._append("venture", venture_id=venture_id,
                          business_type=business_type, basis="operator_input")
         self.venture_id = venture_id
         self.business_type = business_type
 
+    @property
+    def events(self) -> list[dict]:
+        """Snapshot of the append-only in-memory state.
+
+        Callers can inspect the ledger, but mutating the returned copy cannot
+        make disk and memory disagree or smuggle post-hash fields into an
+        already signed event."""
+        return copy.deepcopy(self._events)
+
+    @staticmethod
+    def _read_events(path: str) -> list[dict]:
+        def _bad_constant(value):
+            raise ValueError(f"non-finite JSON value {value}")
+
+        def _finite_float(value):
+            parsed = float(value)
+            if not math.isfinite(parsed):
+                raise ValueError(f"non-finite JSON value {value}")
+            return parsed
+
+        events = []
+        try:
+            with open(path, encoding="utf-8") as f:
+                for line_no, line in enumerate(f, 1):
+                    if not line.strip():
+                        continue
+                    try:
+                        event = json.loads(line, parse_constant=_bad_constant,
+                                           parse_float=_finite_float)
+                    except (json.JSONDecodeError, ValueError) as exc:
+                        raise ValueError(
+                            f"venture ledger row {line_no} is malformed: {exc}") from exc
+                    if not isinstance(event, dict):
+                        raise ValueError(
+                            f"venture ledger row {line_no} is not an object")
+                    events.append(event)
+        except FileNotFoundError:
+            pass
+        return events
+
+    @classmethod
+    def _verify_events(cls, events: list[dict]) -> list[dict]:
+        previous, ids, hashes, genesis = None, set(), set(), 0
+        for event in events:
+            kind = event.get("kind")
+            event_id = event.get("id")
+            event_hash = event.get("hash")
+            if (kind not in cls.EVENT_KINDS
+                    or not isinstance(event_id, str) or not event_id.strip()
+                    or not isinstance(event_hash, str)
+                    or not event_hash.strip()):
+                raise ValueError(
+                    "venture audit event lacks a valid typed kind/id/hash")
+            body = {k: v for k, v in event.items() if k != "hash"}
+            expected_id = cls._hash(
+                {k: v for k, v in event.items()
+                 if k not in ("hash", "id")})[:16]
+            if event_id != expected_id:
+                raise ValueError(
+                    f"venture audit event {event_id} has inconsistent id/hash chain")
+            if (event.get("previous_hash") != previous
+                    or event_hash != cls._hash(body)):
+                raise ValueError("venture audit chain is inconsistent")
+            if event_id in ids or event_hash in hashes:
+                raise ValueError("venture audit log contains duplicate events")
+            ids.add(event_id)
+            hashes.add(event_hash)
+            genesis += kind == "venture"
+            previous = event_hash
+        if (events and (genesis != 1
+                        or events[0].get("kind") != "venture")):
+            raise ValueError("venture audit log must contain one genesis event")
+        return cls._validate_semantics(events)
+
+    def _verify_loaded_events(self):
+        self._verify_events(self._events)
+
     @staticmethod
     def _hash(value: dict) -> str:
         return hashlib.sha256(json.dumps(value, sort_keys=True,
                                           allow_nan=False).encode()).hexdigest()
 
-    @staticmethod
-    def _dates(observed_at: str, known_at: str):
-        observation, known = date.fromisoformat(observed_at), date.fromisoformat(known_at)
-        if observation > known or known > date.today():
+    @classmethod
+    def _dates(cls, observed_at: str, known_at: str):
+        observation = cls._iso_date(observed_at, "observed_at")
+        known = cls._iso_date(known_at, "known_at")
+        if (observation is None or known is None
+                or observation > known or known > date.today()):
             raise ValueError("evidence cannot be known before observed or in the future")
 
+    @staticmethod
+    def _iso_date(value, name: str) -> date | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError(f"{name} must be an ISO date")
+        try:
+            return date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError(f"{name} must be an ISO date") from exc
+
+    @staticmethod
+    def _ts(value, name: str) -> float | None:
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{name} must be an ISO date/datetime")
+        for candidate in (value, value + "T00:00:00"):
+            try:
+                parsed = datetime.fromisoformat(candidate).timestamp()
+            except (ValueError, OverflowError, OSError):
+                continue
+            if math.isfinite(parsed):
+                return parsed
+        raise ValueError(f"{name} must be an ISO date/datetime")
+
+    @classmethod
+    def _date_ts(cls, value, name: str) -> float | None:
+        parsed = cls._iso_date(value, name)
+        if parsed is None:
+            return None
+        try:
+            ts = datetime(parsed.year, parsed.month, parsed.day).timestamp()
+        except (OverflowError, OSError) as exc:
+            raise ValueError(f"{name} must be an ISO date") from exc
+        if not math.isfinite(ts):
+            raise ValueError(f"{name} must be an ISO date")
+        return ts
+
+    @staticmethod
+    def _past_time(value, name: str):
+        try:
+            finite = (isinstance(value, (int, float))
+                      and not isinstance(value, bool)
+                      and math.isfinite(value))
+        except (OverflowError, TypeError):
+            finite = False
+        if value is not None and (not finite or value > time.time()):
+            raise ValueError(f"{name} must be finite and not in the future")
+
+    @staticmethod
+    def _text(value, name: str) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{name} must be non-empty text")
+        return value
+
+    @classmethod
+    def _text_list(cls, value, name: str, *, allow_empty=False) -> list:
+        if (not isinstance(value, list)
+                or (not allow_empty and not value)
+                or any(not isinstance(item, str) or not item.strip()
+                       for item in value)):
+            raise ValueError(f"{name} must be non-empty text entries")
+        if len(set(value)) != len(value):
+            raise ValueError(f"{name} must not contain duplicates")
+        return value
+
+    @staticmethod
+    def _finite_number(value, name: str, *, low=None, high=None) -> float:
+        try:
+            valid = (not isinstance(value, bool)
+                     and isinstance(value, (int, float))
+                     and math.isfinite(value)
+                     and (low is None or value >= low)
+                     and (high is None or value <= high))
+        except (OverflowError, TypeError):
+            valid = False
+        if not valid:
+            raise ValueError(f"{name} must be finite and in range")
+        return float(value)
+
+    @staticmethod
+    def _json_number(value) -> bool:
+        try:
+            return (not isinstance(value, bool)
+                    and isinstance(value, (int, float))
+                    and math.isfinite(value))
+        except (OverflowError, TypeError):
+            return False
+
+    @classmethod
+    def _event_text(cls, event: dict, key: str, event_id: str) -> str:
+        value = event.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"event {event_id} lacks a valid {key}")
+        return value
+
+    @classmethod
+    def _event_finite(cls, event: dict, key: str, event_id: str,
+                      *, low: float | None = None,
+                      high: float | None = None) -> float:
+        value = event.get(key)
+        if (not cls._json_number(value)
+                or (low is not None and value < low)
+                or (high is not None and value > high)):
+            raise ValueError(f"event {event_id} has invalid {key}")
+        return float(value)
+
+    @staticmethod
+    def _event_ids(event: dict, key: str, event_id: str) -> list[str]:
+        values = event.get(key)
+        if (not isinstance(values, list) or not values
+                or any(not isinstance(value, str) or not value.strip()
+                       for value in values)):
+            raise ValueError(f"event {event_id} has malformed {key}")
+        if len(set(values)) != len(values):
+            raise ValueError(f"event {event_id} has duplicate {key}")
+        return values
+
+    @classmethod
+    def _validate_bounded(cls, bounded) -> dict:
+        allowed = {"baseline", "capacity_limit", "zero_spend",
+                   "consent_ref"}
+        if not isinstance(bounded, dict):
+            raise ValueError("bounded contract must be an object")
+        if set(bounded) != allowed:
+            raise ValueError("bounded contract has missing or unknown fields")
+        for key in ("baseline", "capacity_limit", "consent_ref"):
+            cls._text(bounded.get(key), f"bounded {key}")
+        if bounded.get("zero_spend") is not True:
+            raise ValueError("bounded experiment must declare zero_spend")
+        return dict(bounded)
+
+    SOURCE_REQUIRED_KINDS = {"evidence", "result", "outcomes"}
+    RESULT_BASES = {"observed", "reported_by_source", "inferred",
+                    "simulated", "proxy"}
+    ARTIFACT_TYPES = {"product_spec", "outreach", "crm_note",
+                      "finance_plan", "support_reply"}
+    OPERATOR_INPUT_KINDS = {"venture", "review", "correction",
+                            "artifact_review"}
+    DRAFT_KINDS = {"proposal", "artifact"}
+
+    @classmethod
+    def _validated_kind_fields(cls, event: dict, kind: str,
+                               event_id: str) -> None:
+        if kind == "venture":
+            cls._event_text(event, "venture_id", event_id)
+            cls._event_text(event, "business_type", event_id)
+        elif kind == "evidence":
+            cls._event_text(event, "claim", event_id)
+            cls._event_text(event, "source_id", event_id)
+            if event.get("basis") not in cls.EVIDENCE_BASIS:
+                raise ValueError(f"event {event_id} has invalid basis")
+            fields = event.get("fields", {})
+            if not isinstance(fields, dict):
+                raise ValueError(f"event {event_id} has malformed fields")
+            observed = cls._iso_date(event.get("observed_at"), "observed_at")
+            for name, entry in fields.items():
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError(
+                        f"event {event_id} has an invalid field name")
+                if not isinstance(entry, dict):
+                    raise ValueError(
+                        f"event {event_id} field {name} is not an object")
+                if ("value" not in entry
+                        or entry.get("basis") not in cls.EVIDENCE_BASIS
+                        or not isinstance(entry.get("source_id"), str)
+                        or not entry.get("source_id").strip()):
+                    raise ValueError(
+                        f"event {event_id} field {name} lacks provenance")
+                if (isinstance(entry["value"], (int, float))
+                        and not isinstance(entry["value"], bool)
+                        and not cls._json_number(entry["value"])):
+                    raise ValueError(
+                        f"event {event_id} field {name} has non-finite value")
+                known = cls._iso_date(
+                    entry.get("known_at"), f"field {name} known_at")
+                if (known is None or known > date.today()
+                        or (observed is not None and known < observed)):
+                    raise ValueError(
+                        f"event {event_id} field {name} has invalid known_at")
+        elif kind == "proposal":
+            cls._event_text(event, "hypothesis", event_id)
+            cls._event_text(event, "metric", event_id)
+            cls._event_text(event, "stop_rule", event_id)
+            cls._event_finite(event, "predicted_value", event_id,
+                              low=0.0, high=1.0)
+            cls._event_finite(event, "cost_cap", event_id, low=0.0)
+            cls._event_ids(event, "evidence_ids", event_id)
+            try:
+                cls._text_list(event.get("alternatives"), "alternatives")
+            except ValueError as exc:
+                raise ValueError(
+                    f"event {event_id} lacks valid alternatives") from exc
+            if "what_would_change" in event:
+                cls._text(event["what_would_change"],
+                          "what_would_change")
+            if "failure_modes" in event:
+                cls._text_list(event["failure_modes"], "failure_modes")
+            if "permissions_needed" in event:
+                cls._text_list(event["permissions_needed"],
+                               "permissions_needed", allow_empty=True)
+            if ("provenance" in event
+                    and not isinstance(event["provenance"], dict)):
+                raise ValueError(f"event {event_id} has invalid provenance")
+            if "bounded" in event:
+                cls._validate_bounded(event["bounded"])
+                if event["cost_cap"] != 0:
+                    raise ValueError(
+                        f"event {event_id} has a nonzero bounded cost_cap")
+                if event.get("permissions_needed") != [
+                        "manual_operator_execution"]:
+                    raise ValueError(
+                        f"event {event_id} lacks manual operator permission")
+        elif kind == "review":
+            cls._event_text(event, "proposal_id", event_id)
+            cls._event_text(event, "reviewer", event_id)
+            if not isinstance(event.get("approved"), bool):
+                raise ValueError(f"event {event_id} has invalid approved")
+            cls._event_finite(event, "approved_budget", event_id, low=0.0)
+            if ("stale_premise" in event
+                    and not isinstance(event["stale_premise"], bool)):
+                raise ValueError(f"event {event_id} has invalid stale_premise")
+        elif kind == "result":
+            cls._event_text(event, "proposal_id", event_id)
+            cls._event_text(event, "metric", event_id)
+            cls._event_text(event, "source_id", event_id)
+            cls._event_finite(event, "metric_value", event_id,
+                              low=0.0, high=1.0)
+            if event.get("basis") not in cls.RESULT_BASES:
+                raise ValueError(f"event {event_id} has invalid basis")
+        elif kind == "outcomes":
+            cls._event_text(event, "proposal_id", event_id)
+            cls._event_text(event, "source_id", event_id)
+            if event.get("basis") != "reported_by_source":
+                raise ValueError(f"event {event_id} has invalid basis")
+            metrics = event.get("metrics")
+            if (not isinstance(metrics, dict) or not metrics
+                    or any(not isinstance(name, str) or not name.strip()
+                           or not cls._json_number(value)
+                           for name, value in metrics.items())):
+                raise ValueError(f"event {event_id} has invalid metrics")
+        elif kind == "correction":
+            cls._event_text(event, "evidence_id", event_id)
+            cls._event_text(event, "reason", event_id)
+            cls._event_text(event, "corrected_by", event_id)
+            if (event.get("replacement_claim") is not None
+                    and not isinstance(event["replacement_claim"], str)):
+                raise ValueError(
+                    f"event {event_id} has invalid replacement_claim")
+        elif kind == "reopen":
+            cls._event_text(event, "proposal_id", event_id)
+            cls._event_text(event, "outcome_id", event_id)
+            cls._event_text(event, "trigger", event_id)
+        elif kind == "artifact":
+            cls._event_text(event, "proposal_id", event_id)
+            cls._event_text(event, "content", event_id)
+            cls._event_text(event, "request_id", event_id)
+            if event.get("artifact_type") not in cls.ARTIFACT_TYPES:
+                raise ValueError(f"event {event_id} has invalid artifact_type")
+            if event.get("external_actions") != 0 or isinstance(
+                    event.get("external_actions"), bool):
+                raise ValueError(f"event {event_id} claims external actions")
+        elif kind == "artifact_review":
+            cls._event_text(event, "artifact_id", event_id)
+            cls._event_text(event, "reviewer", event_id)
+            if not isinstance(event.get("approved"), bool):
+                raise ValueError(f"event {event_id} has invalid approved")
+            if event.get("external_actions") != 0 or isinstance(
+                    event.get("external_actions"), bool):
+                raise ValueError(f"event {event_id} claims external actions")
+
+        basis = event.get("basis")
+        if kind in cls.OPERATOR_INPUT_KINDS and basis != "operator_input":
+            raise ValueError(f"event {event_id} has invalid basis")
+        if kind in cls.DRAFT_KINDS and basis != "draft":
+            raise ValueError(f"event {event_id} has invalid basis")
+
+    @classmethod
+    def _validated_event_fields(cls, event: dict) -> dict:
+        kind = event.get("kind")
+        event_id = event.get("id")
+        event_hash = event.get("hash")
+        if (kind not in cls.EVENT_KINDS
+                or not isinstance(event_id, str) or not event_id.strip()
+                or not isinstance(event_hash, str) or not event_hash.strip()):
+            raise ValueError("ledger event lacks typed kind/id/hash")
+        expected_id = cls._hash(
+            {k: v for k, v in event.items()
+             if k not in ("hash", "id")})[:16]
+        if event_id != expected_id:
+            raise ValueError(f"event {event_id} has inconsistent id")
+        cls._validated_kind_fields(event, kind, event_id)
+        source_id = event.get("source_id")
+        if source_id is not None and (
+                not isinstance(source_id, str) or not source_id.strip()):
+            raise ValueError(f"event {event_id} has malformed source_id")
+        if kind in cls.SOURCE_REQUIRED_KINDS and not source_id:
+            raise ValueError(f"event {event_id} lacks source_id")
+        created = cls._ts(event.get("created_at"), "created_at")
+        if created is None:
+            raise ValueError(f"event {event_id} lacks created_at")
+        cls._past_time(created, "event created_at")
+        if kind in cls.SOURCE_REQUIRED_KINDS:
+            observed_day = cls._iso_date(event.get("observed_at"), "observed_at")
+            known_day = cls._iso_date(event.get("known_at"), "known_at")
+            if observed_day is None or known_day is None:
+                raise ValueError(
+                    f"event {event_id} lacks observed_at/known_at")
+            if observed_day > known_day or known_day > date.today():
+                raise ValueError(
+                    f"event {event_id} has invalid observed/known dates")
+            observed = cls._date_ts(event.get("observed_at"), "observed_at")
+            known = cls._date_ts(event.get("known_at"), "known_at")
+        else:
+            observed = cls._ts(event.get("observed_at"), "observed_at")
+            known = cls._ts(event.get("known_at"), "known_at")
+        observed = created if observed is None else observed
+        known = created if known is None else known
+        cls._past_time(observed, "artifact observed_at")
+        cls._past_time(known, "report known_at")
+        confidence = event.get("confidence", 0.0)
+        if (not cls._json_number(confidence)
+                or not 0 <= confidence <= 1):
+            raise ValueError(f"event {event_id} has invalid confidence")
+        return {"kind": kind, "id": event_id, "hash": event_hash,
+                "source_id": source_id, "created_at": created,
+                "observed_at": observed, "known_at": known,
+                "confidence": confidence}
+
+    @classmethod
+    def _validate_relationships(cls, events: list[dict]) -> None:
+        evidence: dict[str, dict] = {}
+        proposals: dict[str, dict] = {}
+        reviews: dict[str, dict] = {}
+        results: dict[str, dict] = {}
+        outcome_records: dict[str, dict] = {}
+        artifacts: dict[str, dict] = {}
+        artifact_reviews: set[str] = set()
+        request_ids: set[str] = set()
+        positions: dict[str, int] = {}
+        corrections: list[tuple[str, int]] = []
+
+        for index, event in enumerate(events):
+            kind, event_id = event["kind"], event["id"]
+            positions[event_id] = index
+            if kind == "evidence":
+                evidence[event_id] = event
+            elif kind == "proposal":
+                missing = [eid for eid in event["evidence_ids"]
+                           if eid not in evidence]
+                if missing:
+                    raise ValueError(
+                        f"proposal {event_id} cites missing evidence {missing}")
+                proposals[event_id] = event
+            elif kind == "review":
+                proposal = proposals.get(event["proposal_id"])
+                if proposal is None:
+                    raise ValueError(
+                        f"review {event_id} cites missing proposal")
+                if event["proposal_id"] in reviews:
+                    raise ValueError(
+                        f"proposal {event['proposal_id']} has duplicate reviews")
+                if (event["approved"] and
+                        event["approved_budget"] > proposal["cost_cap"]):
+                    raise ValueError(
+                        f"review {event_id} approves budget above cap")
+                if not event["approved"] and event["approved_budget"] != 0:
+                    raise ValueError(
+                        f"review {event_id} rejects with a nonzero budget")
+                stale = any(
+                    corrected_id in proposal["evidence_ids"]
+                    and positions[event["proposal_id"]] < correction_index < index
+                    for corrected_id, correction_index in corrections)
+                if event.get("stale_premise", False) != stale:
+                    raise ValueError(
+                        f"review {event_id} has inconsistent stale_premise")
+                reviews[event["proposal_id"]] = event
+            elif kind == "result":
+                proposal = proposals.get(event["proposal_id"])
+                review = reviews.get(event["proposal_id"])
+                if proposal is None:
+                    raise ValueError(
+                        f"result {event_id} cites missing proposal")
+                if event["proposal_id"] in results:
+                    raise ValueError(
+                        f"proposal {event['proposal_id']} has duplicate results")
+                if review is None or not review["approved"]:
+                    raise ValueError(
+                        f"result {event_id} has no approved review")
+                if event["metric"] != proposal["metric"]:
+                    raise ValueError(
+                        f"result {event_id} metric does not match proposal")
+                result_day = cls._iso_date(
+                    event["observed_at"], "observed_at")
+                proposal_day = cls._iso_date(
+                    proposal["created_at"][:10], "proposal created_at")
+                if result_day < proposal_day:
+                    raise ValueError(
+                        f"result {event_id} predates its proposal")
+                results[event["proposal_id"]] = event
+                outcome_records[event_id] = event
+            elif kind == "outcomes":
+                proposal = proposals.get(event["proposal_id"])
+                review = reviews.get(event["proposal_id"])
+                if proposal is None or review is None or not review["approved"]:
+                    raise ValueError(
+                        f"outcomes {event_id} has no approved proposal")
+                outcome_day = cls._iso_date(
+                    event["observed_at"], "observed_at")
+                proposal_day = cls._iso_date(
+                    proposal["created_at"][:10], "proposal created_at")
+                if outcome_day < proposal_day:
+                    raise ValueError(
+                        f"outcomes {event_id} predates its proposal")
+                outcome_records[event_id] = event
+            elif kind == "correction":
+                if event["evidence_id"] not in evidence:
+                    raise ValueError(
+                        f"correction {event_id} cites missing evidence")
+                corrections.append((event["evidence_id"], index))
+            elif kind == "reopen":
+                outcome = outcome_records.get(event["outcome_id"])
+                if event["proposal_id"] not in proposals or outcome is None:
+                    raise ValueError(
+                        f"reopen {event_id} cites missing proposal/outcome")
+                if outcome["proposal_id"] != event["proposal_id"]:
+                    raise ValueError(
+                        f"reopen {event_id} links a different proposal")
+            elif kind == "artifact":
+                if event["proposal_id"] not in proposals:
+                    raise ValueError(
+                        f"artifact {event_id} cites missing proposal")
+                if event["request_id"] in request_ids:
+                    raise ValueError(
+                        f"artifact {event_id} reuses request_id")
+                request_ids.add(event["request_id"])
+                artifacts[event_id] = event
+            elif kind == "artifact_review":
+                if event["artifact_id"] not in artifacts:
+                    raise ValueError(
+                        f"artifact_review {event_id} cites missing artifact")
+                if event["artifact_id"] in artifact_reviews:
+                    raise ValueError(
+                        f"artifact {event['artifact_id']} has duplicate reviews")
+                artifact_reviews.add(event["artifact_id"])
+
+    @classmethod
+    def _validate_semantics(cls, events: list[dict]) -> list[dict]:
+        rows = [cls._validated_event_fields(event) for event in events]
+        ids = [row["id"] for row in rows]
+        hashes = [row["hash"] for row in rows]
+        if len(set(ids)) != len(ids):
+            raise ValueError("ledger contains duplicate event ids")
+        if len(set(hashes)) != len(hashes):
+            raise ValueError("ledger contains duplicate event hashes")
+        if any(rows[index]["created_at"] < rows[index - 1]["created_at"]
+               for index in range(1, len(rows))):
+            raise ValueError("ledger created_at is not append ordered")
+        cls._validate_relationships(events)
+        return rows
+
     def _append(self, kind: str, **payload) -> dict:
+        if kind not in self.EVENT_KINDS:
+            raise ValueError("unsupported venture event kind")
+        reserved = {"kind", "created_at", "previous_hash", "id", "hash"}
+        if reserved.intersection(payload):
+            raise ValueError("venture event payload cannot override signed fields")
         event = {"kind": kind, "created_at": datetime.fromtimestamp(
             time.time(), timezone.utc).isoformat(),
-            "previous_hash": self.events[-1]["hash"] if self.events else None,
-            **payload}
+            "previous_hash": self._events[-1]["hash"] if self._events else None,
+            **copy.deepcopy(payload)}
+        created_at = self._ts(event["created_at"], "created_at")
+        if self._events and created_at < self._ts(
+                self._events[-1]["created_at"], "created_at"):
+            raise ValueError("venture created_at must be append ordered")
         event["hash"] = self._hash(event)
         event["id"] = event["hash"][:16]
         event["hash"] = self._hash({k: v for k, v in event.items() if k != "hash"})
+        line = json.dumps(event, sort_keys=True, allow_nan=False) + "\n"
         with open(self.path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(event, sort_keys=True) + "\n")
-        self.events.append(event)
-        return event
+            f.write(line)
+        self._events.append(event)
+        return copy.deepcopy(event)
 
     def _find(self, event_id: str, kind: str) -> dict:
-        event = next((e for e in self.events if e["id"] == event_id
+        self._text(event_id, f"{kind} id")
+        event = next((e for e in self._events if e["id"] == event_id
                       and e["kind"] == kind), None)
         if event is None:
             raise ValueError(f"unknown {kind}: {event_id}")
-        return event
+        return copy.deepcopy(event)
 
     def add_evidence(self, claim: str, source_id: str, observed_at: str,
                      known_at: str, basis: str, fields: dict | None = None) -> dict:
-        if not claim or not source_id or basis not in self.EVIDENCE_BASIS:
+        self._text(claim, "claim")
+        self._text(source_id, "source_id")
+        if basis not in self.EVIDENCE_BASIS:
             raise ValueError("evidence needs a claim, source, and valid basis")
+        if fields is not None and not isinstance(fields, dict):
+            raise ValueError("evidence fields must be an object")
         self._dates(observed_at, known_at)
-        for entry in (fields or {}).values():
+        for name, entry in (fields or {}).items():
+            self._text(name, "evidence field name")
+            if not isinstance(entry, dict):
+                raise ValueError("each evidence field needs provenance")
             if not all(k in entry for k in ("value", "basis", "known_at",
                                              "source_id")):
                 raise ValueError("each evidence field needs provenance")
-            if entry["basis"] not in self.EVIDENCE_BASIS or not entry["source_id"]:
+            if entry["basis"] not in self.EVIDENCE_BASIS:
                 raise ValueError("invalid field provenance")
-            if isinstance(entry["value"], float) \
-                    and not math.isfinite(entry["value"]):
+            self._text(entry["source_id"], "field source_id")
+            value = entry["value"]
+            if (isinstance(value, (int, float))
+                    and not isinstance(value, bool)
+                    and not self._json_number(value)):
                 raise ValueError("evidence field value must be "
                                  "finite — NaN/inf is a corrupted "
                                  "measurement, not a value")
@@ -213,21 +770,19 @@ class VentureWorkspace:
         reference. cost_cap is forced to 0 — it is zero-spend by
         construction, not by promise. permissions record only that a
         human performs it."""
-        if not baseline or not capacity_limit or not consent_ref:
-            raise ValueError("bounded experiment requires a baseline, "
-                             "a capacity limit and a consent_ref")
-        prop = self.draft_experiment(
+        bounded = self._validate_bounded({
+            "baseline": baseline,
+            "capacity_limit": capacity_limit,
+            "zero_spend": True,
+            "consent_ref": consent_ref})
+        return self.draft_experiment(
             hypothesis, metric, predicted_value, 0.0, stop_rule,
             alternatives, evidence_ids,
             what_would_change=what_would_change,
             failure_modes=failure_modes,
             permissions_needed=["manual_operator_execution"],
-            provenance=provenance)
-        prop["bounded"] = {"baseline": baseline,
-                           "capacity_limit": capacity_limit,
-                           "zero_spend": True,
-                           "consent_ref": consent_ref}
-        return prop
+            provenance=provenance,
+            bounded=bounded)
 
     def record_outcomes(self, proposal_id: str, metrics: dict,
                         source_id: str, observed_at: str,
@@ -237,17 +792,22 @@ class VentureWorkspace:
         complaints, owner minutes. Each metric lands with its own
         provenance rather than collapsing to one number."""
         proposal = self._find(proposal_id, "proposal")
-        reviews = [e for e in self.events if e["kind"] == "review"
+        reviews = [e for e in self._events if e["kind"] == "review"
                    and e["proposal_id"] == proposal_id and e["approved"]]
         self._dates(observed_at, known_at)
-        if (not reviews or not source_id or not metrics
-                or not all(type(v) in (int, float)
-                           and math.isfinite(v)
-                           for v in metrics.values())):
-            raise ValueError("outcomes need prior approval and named "
-                             "finite numeric metrics")
+        self._text(source_id, "source_id")
+        if (not isinstance(metrics, dict) or not metrics
+                or any(not isinstance(name, str) or not name.strip()
+                       or not self._json_number(value)
+                       for name, value in metrics.items())):
+            raise ValueError("outcomes need named finite numeric metrics")
+        proposal_day = self._iso_date(
+            proposal["created_at"][:10], "proposal created_at")
+        if (not reviews
+                or self._iso_date(observed_at, "observed_at") < proposal_day):
+            raise ValueError("outcomes need prior approval and new dated evidence")
         return self._append("outcomes", proposal_id=proposal_id,
-                            metrics=metrics, observed_at=observed_at,
+                            metrics=dict(metrics), observed_at=observed_at,
                             known_at=known_at, source_id=source_id,
                             basis="reported_by_source")
 
@@ -260,15 +820,17 @@ class VentureWorkspace:
         outcome that triggered it. `outcome_id` may name an `outcomes`
         event or a `result` event: a preregistered metric that lands
         far from its prediction is a delayed outcome too."""
-        prop = self._find(proposal_id, "proposal")
-        out = next((e for e in self.events if e["id"] == outcome_id
+        self._find(proposal_id, "proposal")
+        self._text(outcome_id, "outcome_id")
+        out = next((e for e in self._events if e["id"] == outcome_id
                     and e["kind"] in ("outcomes", "result")), None)
         if out is None:
             raise ValueError(f"unknown outcome: {outcome_id}")
         if out["proposal_id"] != proposal_id:
             raise ValueError("outcome does not belong to that proposal")
-        if not trigger:
-            raise ValueError("reopen requires a named trigger")
+        self._text(trigger, "trigger")
+        if not isinstance(detail, str):
+            raise ValueError("detail must be text")
         return self._append("reopen", proposal_id=proposal_id,
                             outcome_id=outcome_id, trigger=trigger,
                             detail=detail)
@@ -278,7 +840,7 @@ class VentureWorkspace:
         survives process reload; a mutable flag would not."""
         return any(e["kind"] == "reopen"
                    and e["proposal_id"] == proposal_id
-                   for e in self.events)
+                   for e in self._events)
 
     HARM_OUTCOME_METRICS = ("refund", "cancellation", "complaint",
                             "churn")
@@ -338,22 +900,22 @@ class VentureWorkspace:
         Nothing is appended here; `reopen_on_outcome` remains the only
         writer. `today` is injectable for deterministic tests."""
         today = today or date.today()
-        proposals = [e for e in self.events if e["kind"] == "proposal"]
+        proposals = [e for e in self._events if e["kind"] == "proposal"]
         out, recs, pending = [], [], []
         agg = {"confirmed": 0, "off_target": 0, "miss": 0}
         errors = []
         for p in proposals:
             pid = p["id"]
-            reviews = [e for e in self.events if e["kind"] == "review"
+            reviews = [e for e in self._events if e["kind"] == "review"
                        and e["proposal_id"] == pid]
             approved = any(r["approved"] for r in reviews)
-            result = next((e for e in self.events
+            result = next((e for e in self._events
                            if e["kind"] == "result"
                            and e["proposal_id"] == pid), None)
-            outcomes = [e for e in self.events
+            outcomes = [e for e in self._events
                         if e["kind"] == "outcomes"
                         and e["proposal_id"] == pid]
-            artifacts = [e["id"] for e in self.events
+            artifacts = [e["id"] for e in self._events
                          if e["kind"] == "artifact"
                          and e["proposal_id"] == pid]
             reopened = self.is_reopened(pid)
@@ -469,8 +1031,10 @@ class VentureWorkspace:
         The original stays in the chain; downstream reads take the
         newest correction."""
         self._find(evidence_id, "evidence")
-        if not reason or not corrected_by:
-            raise ValueError("correction needs a reason and a corrector")
+        self._text(reason, "reason")
+        self._text(corrected_by, "corrected_by")
+        if replacement_claim is not None:
+            self._text(replacement_claim, "replacement_claim")
         return self._append("correction", evidence_id=evidence_id,
                             reason=reason,
                             replacement_claim=replacement_claim,
@@ -480,7 +1044,7 @@ class VentureWorkspace:
     def _live_evidence(self, evidence_id: str) -> dict:
         """The evidence event plus its newest correction, if any."""
         e = dict(self._find(evidence_id, "evidence"))
-        for ev in self.events:
+        for ev in self._events:
             if (ev["kind"] == "correction"
                     and ev["evidence_id"] == evidence_id):
                 e["corrected"] = True
@@ -498,19 +1062,32 @@ class VentureWorkspace:
                          failure_modes: list | None = None,
                          permissions_needed: list | None = None,
                          provenance: dict | None = None,
-                         *, allow_simulated_evidence: bool = False) -> dict:
-        if (not hypothesis or not metric or not stop_rule or not alternatives
-                or not evidence_ids
-                or type(predicted_value) not in (int, float)
-                or not 0 <= predicted_value <= 1
-                or type(cost_cap) not in (int, float)
-                or not math.isfinite(cost_cap) or cost_cap < 0
-                or not what_would_change or not failure_modes
-                or permissions_needed is None):
-            raise ValueError("experiment needs a metric, evidence and bounded plan")
+                         *, allow_simulated_evidence: bool = False,
+                         bounded: dict | None = None) -> dict:
+        self._text(hypothesis, "hypothesis")
+        self._text(metric, "metric")
+        self._text(stop_rule, "stop_rule")
+        self._finite_number(predicted_value, "predicted_value",
+                            low=0.0, high=1.0)
+        self._finite_number(cost_cap, "cost_cap", low=0.0)
+        self._text_list(alternatives, "alternatives")
+        self._text_list(evidence_ids, "evidence_ids")
+        self._text(what_would_change, "what_would_change")
+        self._text_list(failure_modes, "failure_modes")
+        if permissions_needed is None:
+            raise ValueError("permissions_needed must be explicit")
+        self._text_list(permissions_needed, "permissions_needed",
+                        allow_empty=True)
         if provenance is not None and not isinstance(provenance, dict):
             raise ValueError("provenance must be a dict, e.g. "
                              "{'sources': ['founder_tick', ...]}")
+        if bounded is not None:
+            self._validate_bounded(bounded)
+            if cost_cap != 0:
+                raise ValueError("bounded experiment must have zero cost_cap")
+            if permissions_needed != ["manual_operator_execution"]:
+                raise ValueError(
+                    "bounded experiment requires manual_operator_execution")
         if not isinstance(allow_simulated_evidence, bool):
             raise ValueError("allow_simulated_evidence must be explicit boolean")
         evidence = [self._find(e, "evidence") for e in evidence_ids]
@@ -526,6 +1103,8 @@ class VentureWorkspace:
                    "failure_modes": failure_modes,
                    "permissions_needed": permissions_needed,
                    "basis": "draft"}
+        if bounded is not None:
+            payload["bounded"] = bounded
         if provenance is not None:
             # which spine arm(s) recommended this proposal — the
             # outcome-attribution link; absent on operator-drafted
@@ -537,14 +1116,13 @@ class VentureWorkspace:
                           approve: bool, approved_budget: float = 0.0,
                           acknowledge_stale: bool = False) -> dict:
         proposal = self._find(proposal_id, "proposal")
-        if (not reviewer or not isinstance(approve, bool)
-                or type(approved_budget) not in (int, float)
-                or not math.isfinite(approved_budget)
-                or approved_budget < 0
+        self._text(reviewer, "reviewer")
+        self._finite_number(approved_budget, "approved_budget", low=0.0)
+        if (not isinstance(approve, bool)
                 or approved_budget > proposal["cost_cap"]
                 or (not approve and approved_budget != 0)
                 or any(e["kind"] == "review" and e["proposal_id"] == proposal_id
-                       for e in self.events)):
+                       for e in self._events)):
             raise ValueError("review requires an operator and a valid budget")
         # premise staleness: evidence corrected AFTER the proposal was
         # drafted means the operator would be approving a premise the
@@ -552,9 +1130,10 @@ class VentureWorkspace:
         # Ledger position decides "after", not created_at: wall-clock
         # resolution (~15ms on some timers) can give two events the same
         # timestamp, while the append order is the chain of record.
-        prop_pos = self.events.index(proposal)
+        prop_pos = next(i for i, e in enumerate(self._events)
+                        if e["id"] == proposal_id)
         stale = [c["id"] for eid in proposal["evidence_ids"]
-                 for c in self.events[prop_pos + 1:]
+                 for c in self._events[prop_pos + 1:]
                  if c["kind"] == "correction"
                  and c["evidence_id"] == eid]
         if stale and not acknowledge_stale:
@@ -574,19 +1153,20 @@ class VentureWorkspace:
                       source_id: str, observed_at: str, known_at: str,
                       *, basis: str = "reported_by_source") -> dict:
         proposal = self._find(proposal_id, "proposal")
-        reviews = [e for e in self.events if e["kind"] == "review"
+        reviews = [e for e in self._events if e["kind"] == "review"
                    and e["proposal_id"] == proposal_id and e["approved"]]
         if basis not in {"observed", "reported_by_source", "inferred",
                          "simulated", "proxy"}:
             raise ValueError("result basis must describe a realized or proxy measurement")
         self._dates(observed_at, known_at)
-        if (not reviews or not source_id
-                or type(metric_value) not in (int, float)
-                or not 0 <= metric_value <= 1
-                or date.fromisoformat(observed_at) < date.fromisoformat(
-                    proposal["created_at"][:10])
+        self._text(source_id, "source_id")
+        self._finite_number(metric_value, "metric_value", low=0.0, high=1.0)
+        if (not reviews
+                or self._iso_date(observed_at, "observed_at") <
+                self._iso_date(proposal["created_at"][:10],
+                               "proposal created_at")
                 or any(e["kind"] == "result" and e["proposal_id"] == proposal_id
-                       for e in self.events)):
+                       for e in self._events)):
             raise ValueError("result requires prior approval and new dated evidence")
         return self._append("result", proposal_id=proposal_id,
                             metric=proposal["metric"], metric_value=metric_value,
@@ -596,17 +1176,17 @@ class VentureWorkspace:
     def draft_artifact(self, proposal_id: str, kind: str,
                        content: str, request_id: str) -> dict:
         self._find(proposal_id, "proposal")
-        if (kind not in {"product_spec", "outreach", "crm_note",
-                         "finance_plan", "support_reply"}
-                or not content or not request_id):
+        if kind not in self.ARTIFACT_TYPES:
             raise ValueError("artifact needs a supported type, text and request id")
-        prior = next((e for e in self.events if e["kind"] == "artifact"
+        self._text(content, "content")
+        self._text(request_id, "request_id")
+        prior = next((e for e in self._events if e["kind"] == "artifact"
                       and e["request_id"] == request_id), None)
         if prior:
             if (prior["proposal_id"], prior["artifact_type"], prior["content"]) != (
                     proposal_id, kind, content):
                 raise ValueError("idempotency key already used for another draft")
-            return prior
+            return copy.deepcopy(prior)
         return self._append("artifact", proposal_id=proposal_id,
                             artifact_type=kind, content=content,
                             request_id=request_id, basis="draft",
@@ -615,9 +1195,10 @@ class VentureWorkspace:
     def review_artifact(self, artifact_id: str, reviewer: str,
                         approve: bool) -> dict:
         self._find(artifact_id, "artifact")
-        if (not reviewer or not isinstance(approve, bool)
+        self._text(reviewer, "reviewer")
+        if (not isinstance(approve, bool)
                 or any(e["kind"] == "artifact_review"
-                       and e["artifact_id"] == artifact_id for e in self.events)):
+                       and e["artifact_id"] == artifact_id for e in self._events)):
             raise ValueError("artifact needs one explicit operator review")
         return self._append("artifact_review", artifact_id=artifact_id,
                             reviewer=reviewer, approved=approve,
@@ -633,13 +1214,14 @@ class VentureWorkspace:
         modules by design; this is the one seam where simulated evidence
         is allowed in, explicitly labeled."""
         proposal = self._find(proposal_id, "proposal")
-        if cash is not None and cash < 0:
-            raise ValueError("cash must not be negative")
-        if monthly_burn is not None and monthly_burn < 0:
-            raise ValueError("monthly burn must not be negative")
+        if cash is not None:
+            self._finite_number(cash, "cash", low=0.0)
+        if monthly_burn is not None:
+            self._finite_number(monthly_burn, "monthly_burn", low=0.0)
         sim_scen, unc = [], None
         if simulated is not None:
-            if (simulated.get("basis") != "simulated"
+            if (not isinstance(simulated, dict)
+                    or simulated.get("basis") != "simulated"
                     or simulated.get("ground_truth", True)):
                 raise ValueError(
                     "simulated payload must carry simulated provenance")
@@ -671,8 +1253,8 @@ class VentureWorkspace:
                 "external_actions": 0}
 
     def report(self) -> dict:
-        proposals = [e for e in self.events if e["kind"] == "proposal"]
-        results = {e["proposal_id"]: e for e in self.events
+        proposals = [e for e in self._events if e["kind"] == "proposal"]
+        results = {e["proposal_id"]: e for e in self._events
                    if e["kind"] == "result"}
         return {"venture_id": self.venture_id,
                 "business_type": self.business_type,

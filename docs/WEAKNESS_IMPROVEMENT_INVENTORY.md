@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 199 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 216 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 61 | Section C |
+| Improvements shipped (bounded registry) | 63 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -303,6 +303,28 @@ Source: PLAN_STATUS "architecture hardening tranche 13" (2026-11-30), current ad
 198. W-198 source, basis and observed/known date requirements for source-bearing events were unchecked, letting malformed provenance reach `metric_basis`.
 199. W-199 the adapter labeled its output `observed ledger events` after integrity checks alone, even though semantic consistency had not been proven.
 
+### A17. VentureWorkspace canonical ledger contract — writer/reload/import parity (17)
+
+Source: PLAN_STATUS "architecture hardening tranche 14" (2026-11-30), current workspace-boundary work package. `[MEASURED]` canonical-boundary pins + bridge/store/adapter/corpus/lifecycle regression selection + committed-ledger replay.
+
+200. W-200 workspace reload allowed hash-valid but semantically impossible lifecycle histories to become trusted state and anchor later appends.
+201. W-201 public `events` exposed mutable internal signed rows instead of an inspectable snapshot.
+202. W-202 `_append` retained caller-owned nested payloads and returned in-memory event state, enabling post-hash memory/disk divergence.
+203. W-203 `_append` allowed reserved signed fields to be supplied by payloads and used noncanonical JSON settings that could serialize non-finite values.
+204. W-204 `_append` did not enforce append-ordered `created_at`, permitting rows that the canonical loader rejects.
+205. W-205 `draft_bounded_experiment` appended the proposal before attaching the bounded consent/zero-spend contract, leaving the durable signed row without the contract.
+206. W-206 public writers accepted truthy malformed text, lists, numeric values, provenance or bounded payloads that strict reload/import rejected.
+207. W-207 workspace reload lacked canonical typed-kind, content-derived-id, unique-id/hash and single-genesis checks.
+208. W-208 lifecycle relationships were not centrally enforced: proposal evidence, approved review before result/outcomes, correction/reopen/artifact linkage and duplicate review/result/request ids could be absent from validation.
+209. W-209 signed ledgers could carry result/outcome dates before their proposal or non-monotonic `created_at` order.
+210. W-210 bounded proposals could omit `manual_operator_execution`, carry extra bounded fields, use a nonzero cost cap, or sign `zero_spend` falsely.
+211. W-211 nested evidence-field values and field `known_at` provenance were not fully validated on reload.
+212. W-212 signed history could contain duplicate alternatives or duplicate reference lists even though the writer contract forbade them.
+213. W-213 timestamp conversion could leak `OverflowError`/`OSError` outside the intended canonical validation failure.
+214. W-214 the bridge maintained duplicate strict JSON parsing and lifecycle semantic code, creating writer/importer contract drift.
+215. W-215 `_expected_fields` mapped supplied events without independently verifying the chain and semantics.
+216. W-216 malformed/non-finite rows, inconsistent ids, unknown kinds and chain failures could be collapsed into less useful error classes.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -322,7 +344,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (61)
+## C. Improvements shipped — bounded registry (63)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -387,9 +409,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-59 imported artifact/report pairs are created in one SQLite transaction, while artifact-only partial imports are repaired by reusing the exact matching artifact for its draft report.
 - I-60 reconciliation now returns a venture-scoped structured report covering exact artifact locators, duplicate/unexpected/mismatched/malformed artifacts and reports, unlinked importer reports, draft violations, JSONL/kernel chains and bounded kernel-read errors.
 - I-61 read-only finance snapshots now consume the same strict single-read typed ledger validator used by import/reconciliation, unifying the adapter and bridge evidence contract.
+- I-62 `VentureWorkspace` now owns one canonical strict parse/hash/semantic validator shared by workspace reload, writer-boundary parity and bridge import.
+- I-63 signed workspace state, returned events and nested payloads are immutable-by-copy snapshots, so inspection cannot mutate validated ledger state.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (199) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (61) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (216) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (63) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
