@@ -362,10 +362,14 @@ replication of the v1 training freeze, whose harness pins it explicitly.
 - Reference implementation: the sparse gather is materialized densely,
   so memory is quadratic in sequence length at large T — the opposite
   of the architecture's purpose. Production sparse kernels are `[NOT RUN]`.
-- The carve write rescale `rms(z)/rms(y)` has no epsilon — a near-zero
-  branch output would produce an unbounded write. It is part of the
-  measured BORROW-SUPPORTED (+0.170) mechanism and trained fine at tiny
-  scale, but it is a real numerical edge to watch at scale.
+- The carve write rescale `rms(z)/rms(y)` is now zero-safe: an exactly
+  zero attention/MLP branch contributes no write rather than `inf*0 -> NaN`,
+  and depth-mix normalization clamps zero RMS denominators. Reduced-precision
+  inputs accumulate those RMS values in fp32 and cast the final write back to
+  the stream dtype. A tiny nonzero branch still receives the large rescale
+  implied by the measured BORROW-SUPPORTED (+0.170) mechanism; that sensitivity
+  is intrinsic to the donor rule and remains a scale robustness question, not
+  a bug fixed here.
 - Learned capability is zero: weights are random until a training run
   exists, and no training data, budget, or measured baseline exists for
   this architecture. Nothing here is evidence that looping, two-bank

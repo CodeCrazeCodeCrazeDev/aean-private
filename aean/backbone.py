@@ -145,6 +145,13 @@ class KimiK3Backbone(nn.Module):
         # reading a populated cache with use_cache=False silently
         # conditions on stale state without advancing it.
         active_cache=cache if (cache is not None and use_cache) else None
+        if active_cache is not None:
+            if active_cache.batch!=input_ids.shape[0]:
+                raise ValueError('cache batch size does not match input batch')
+            model_device=self.embed.weight.device
+            if active_cache.device is not None \
+                    and torch.device(active_cache.device)!=model_device:
+                raise ValueError('cache device does not match model device')
         if active_cache is not None and active_cache.pos>0 \
                 and (state is not None or media is not None):
             raise ValueError('state/media are consumed during prefill, not incremental steps')

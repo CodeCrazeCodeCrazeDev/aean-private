@@ -792,7 +792,22 @@ class MoEFFN(nn.Module):
 def _rms_feat(t: torch.Tensor) -> torch.Tensor:
     """Per-token root-mean-square over the feature dim: (B,T,d) -> (B,T,1).
     The normalization unit both depth borrows are written in."""
-    return t.pow(2).mean(-1, keepdim=True).sqrt()
+    tf = t if t.dtype in (torch.float32, torch.float64) else t.float()
+    return tf.pow(2).mean(-1, keepdim=True).sqrt()
+
+
+def _carve_write(stream: torch.Tensor, branch: torch.Tensor,
+                 gate: torch.Tensor) -> torch.Tensor:
+    """Carving gated write with a zero-safe denominator. Outside the tiny
+    clamp region this is stream + gate*(rms(stream)/rms(branch))*branch;
+    an exactly-zero branch contributes zero instead of inf*0 -> NaN."""
+    branch_rms = _rms_feat(branch)
+    scale = torch.where(
+        branch_rms != 0,
+        _rms_feat(stream) / branch_rms.clamp_min(1e-12),
+        torch.zeros_like(branch_rms))
+    out = stream + gate * scale * branch
+    return out if out.dtype == stream.dtype else out.to(stream.dtype)
 
 
 def carve_row_project(c: torch.Tensor) -> torch.Tensor:
@@ -915,7 +930,7 @@ class LoopTFBlock(nn.Module):
         if write_gates is not None:
             # Model-Carving gated write: the gate alone sets the size of the
             # write relative to the stream (rms-normalized, per token).
-            x = x + write_gates[0] * (_rms_feat(x) / _rms_feat(attn_out)) * attn_out
+            x = _carve_write(x, attn_out, write_gates[0])
         else:
             x = x + attn_out
         moe_out = self.moe(self.norm2(x))
@@ -924,7 +939,7 @@ class LoopTFBlock(nn.Module):
         if convs:
             moe_out = causal_depthwise_conv(moe_out, self.conv_moe)
         if write_gates is not None:
-            x = x + write_gates[1] * (_rms_feat(x) / _rms_feat(moe_out)) * moe_out
+            x = _carve_write(x, moe_out, write_gates[1])
         else:
             x = x + moe_out
         if pop_out is not None:
@@ -1113,12 +1128,15 @@ class LoopTransformer(nn.Module):
         if k == 0:
             return x
         c = carve_row_project(self.carve_c[rt['e'], :k])
-        nh = x / _rms_feat(x)
+        nh = x / _rms_feat(x).clamp_min(1e-12)
         mix = None
         for j in range(k):
-            term = c[j] * (rt['states'][j] / _rms_feat(rt['states'][j]) - nh)
+            term = c[j] * (
+                rt['states'][j]
+                / _rms_feat(rt['states'][j]).clamp_min(1e-12) - nh)
             mix = term if mix is None else mix + term
-        return x + _rms_feat(x) * mix
+        out = x + _rms_feat(x) * mix
+        return out if out.dtype == x.dtype else out.to(x.dtype)
 
     def _exec_prep(self, rt):
         """Per-execution extras for the block call plus the stream snapshot
@@ -1494,7 +1512,7 @@ class LoopTransformer(nn.Module):
                 attn_out, c['conv']['attn'], block.conv_attn)
         wg = extra.get('write_gates')
         if wg is not None:
-            x = x + wg[0] * (_rms_feat(x) / _rms_feat(attn_out)) * attn_out
+            x = _carve_write(x, attn_out, wg[0])
         else:
             x = x + attn_out
         moe_out = block.moe(block.norm2(x))
@@ -1502,7 +1520,7 @@ class LoopTransformer(nn.Module):
             moe_out, c['conv']['moe'] = causal_conv_step(
                 moe_out, c['conv']['moe'], block.conv_moe)
         if wg is not None:
-            x = x + wg[1] * (_rms_feat(x) / _rms_feat(moe_out)) * moe_out
+            x = _carve_write(x, moe_out, wg[1])
         else:
             x = x + moe_out
         x = self._exec_close(rt, xin, x)

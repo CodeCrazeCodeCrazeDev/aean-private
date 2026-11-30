@@ -19,7 +19,7 @@ class BackboneCache:
         self.layers = [dict() for _ in range(n_layers)]
         self.batch = batch
         self.cfg = cfg
-        self.device = device
+        self.device = torch.device(device) if device is not None else None
 
     def update(self, entries: list):
         for slot, entry in zip(self.layers, entries):

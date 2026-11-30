@@ -67,6 +67,20 @@ def test_incremental_cache_matches_full_forward(cfg):
             - full['logits'][:, -1]).abs().max().item() < 1e-4
 
 
+def test_incremental_cache_matches_full_forward_batch2():
+    m = model()
+    ids = torch.tensor([[1, 2, 3, 4, 5, 6],
+                        [6, 5, 4, 3, 2, 1]])
+    nxt = torch.tensor([[9], [8]])
+    cache = m.new_cache(2, ids.device)
+    with torch.no_grad():
+        m(ids, cache=cache, use_cache=True)
+        step = m(nxt, cache=cache, use_cache=True)
+        full = m(torch.cat([ids, nxt], 1))
+    assert (step['logits'][:, -1]
+            - full['logits'][:, -1]).abs().max().item() < 1e-4
+
+
 def test_generate_appends_tokens_and_respects_eos():
     m = model()
     ids = torch.tensor([[3, 1, 4]])

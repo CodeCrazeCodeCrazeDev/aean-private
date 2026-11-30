@@ -3,7 +3,8 @@
 import torch
 
 import eval.substrate_upgrade_v4 as su
-from aean.loop_transformer import LoopTransformer, carve_row_project
+from aean.loop_transformer import (LoopTransformer, LoopTFBlock, _carve_write,
+                                   _rms_feat, carve_row_project)
 
 
 def test_bitwise_identical_init_across_arms():
@@ -82,6 +83,53 @@ def test_carve_row_projection_bounds():
     assert p2.sum() <= 0.95 + 1e-6
     c3 = torch.tensor([0.2, -0.1, 0.05])   # already inside both bounds
     assert torch.allclose(carve_row_project(c3), c3)
+
+
+def test_carve_zero_branch_write_is_zero_not_nan():
+    """The rms-normalized write divides by the branch magnitude. An exactly
+    zero attention/MLP branch must contribute zero — the unguarded ratio was
+    inf and inf*0 wiped the whole stream to NaN."""
+    cfg = su.arm_config('carve')
+    block = LoopTFBlock(cfg, False).eval()
+    with torch.no_grad():
+        block.attn.out.weight.zero_()
+        for p in block.moe.parameters():
+            p.zero_()
+    x = torch.randn(1, 4, cfg.d_model)
+    idx = torch.arange(4).view(1, 4, 1)
+    valid = torch.ones(1, 4, 1, dtype=torch.bool)
+    gates = (torch.ones(()), torch.ones(()))
+    y, _ = block(x, 0, idx, valid, write_gates=gates)
+    assert torch.isfinite(y).all()
+    assert torch.equal(y, x)
+
+
+def test_carve_rms_reduced_precision_is_stable():
+    """fp16 squaring overflows at magnitude 300 even though the fp32 RMS is
+    finite; reduced-precision carving math must not inherit that overflow."""
+    x = torch.full((1, 2, 4), 300.0, dtype=torch.float16)
+    assert torch.isfinite(_rms_feat(x)).all()
+    branch = torch.zeros_like(x)
+    y = _carve_write(x, branch, torch.ones(()))
+    assert y.dtype == x.dtype
+    assert torch.equal(y, x)
+
+
+def test_carve_nan_branch_is_not_masked():
+    x = torch.randn(1, 2, 4)
+    branch = torch.full_like(x, float('nan'))
+    y = _carve_write(x, branch, torch.ones(()))
+    assert torch.isnan(y).all()
+
+
+def test_carve_depth_mix_reduced_precision_is_stable():
+    cfg = su.arm_config('carve')
+    m = LoopTransformer(cfg).eval()
+    x = torch.full((1, 2, cfg.d_model), 300.0, dtype=torch.float16)
+    rt = {'e': 0, 'states': [torch.full_like(x, 300.0)]}
+    y = m._carve_connect(rt, x)
+    assert y.dtype == x.dtype
+    assert torch.isfinite(y).all()
 
 
 def test_depth_borrows_causal():

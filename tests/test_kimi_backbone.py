@@ -228,3 +228,36 @@ def test_generate_stops_gracefully_at_context_bound():
         # a prompt already at the bound returns unchanged
         full = torch.randint(0, cfg.vocab_size, (1, 8))
         assert torch.equal(m.generate(full, max_new_tokens=3), full)
+
+
+def test_full_nope_mla_incremental_decode_uses_latent_absorption():
+    """Cached full-NoPE MLA decode should not re-up-project every old key
+    and value. The absorbed latent path is algebraically equivalent and is
+    what keeps long-context decode cost in the compressed representation."""
+    cfg=kimi_k3_compact()
+    mla=GatedMLA(cfg).eval()
+    x=torch.randn(1,6,cfg.d_model)
+    cache={}
+    with torch.no_grad():
+        _,prefill_entry=mla(x[:,:5],0,cache)
+        cache.update(prefill_entry)
+        with patch.object(mla.k_nope_up,'forward',
+                          side_effect=AssertionError('re-up-projected keys')), \
+             patch.object(mla.v_up,'forward',
+                          side_effect=AssertionError('re-up-projected values')):
+            out,entry=mla(x[:,5:],5,cache)
+    assert out.shape==(1,1,cfg.d_model)
+    assert torch.isfinite(out).all()
+    assert entry['c_kv'].shape==(1,6,cfg.kv_latent_dim)
+
+
+def test_incremental_cache_batch_and_device_are_validated():
+    m=model()
+    ids=torch.randint(0,m.cfg.vocab_size,(2,4))
+    with torch.no_grad():
+        cache=m.new_cache(1,ids.device)
+        with pytest.raises(ValueError,match='batch'):
+            m.backbone(ids,cache=cache,use_cache=True)
+        cache=m.new_cache(2,torch.device('cuda:0'))
+        with pytest.raises(ValueError,match='device'):
+            m.backbone(ids,cache=cache,use_cache=True)

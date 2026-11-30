@@ -357,7 +357,6 @@ class GatedMLA(nn.Module):
 
         if self.nope:
             qh = self._project_q(x).view(B, T, self.h, self.qk_dim)
-            k_nope = self.k_nope_up(c_all).view(B, T_all, self.h, self.nope)
             if self.rope_dim:
                 q_nope, q_rope = qh.split([self.nope, self.rope_dim], dim=-1)
                 cos, sin = rope_cache(T, self.rope_dim, self.theta,
@@ -367,13 +366,22 @@ class GatedMLA(nn.Module):
                             cos, sin)
                 kr_all = torch.cat([cache["k_rope"], kr], dim=1) \
                     if cache and "k_rope" in cache else kr
-                k = torch.cat([k_nope,
-                               kr_all.expand(-1, -1, self.h, -1)], dim=-1)
             else:                                        # full NoPE (K3)
                 q = qh
-                k, kr_all = k_nope, None
-            v = self.v_up(c_all).view(B, T_all, self.h, self.vd)
+                kr_all = None
+            latent_absorb = self.rope_dim == 0 and T == 1 \
+                and cache is not None and "c_kv" in cache and T_all > T
+            if not latent_absorb:
+                k_nope = self.k_nope_up(c_all).view(B, T_all, self.h,
+                                                    self.nope)
+                if self.rope_dim:
+                    k = torch.cat([k_nope,
+                                   kr_all.expand(-1, -1, self.h, -1)], dim=-1)
+                else:
+                    k = k_nope
+                v = self.v_up(c_all).view(B, T_all, self.h, self.vd)
         else:
+            latent_absorb = False
             cos, sin = rope_cache(T, self.dh, self.theta, x.device, pos)
             q = rotary(self.q(x).view(B, T, self.h, self.dh), cos, sin)
             cos_k, sin_k = rope_cache(T_all, self.dh, self.theta, x.device, 0)
@@ -386,9 +394,21 @@ class GatedMLA(nn.Module):
         kpos = torch.arange(T_all, device=x.device)
         qpos = torch.arange(pos, pos + T, device=x.device)
         mask = kpos[None, :] > qpos[:, None]                     # (T,T_all)
-        scores = torch.einsum("bthd,bshd->bhts", q, k) * self.qk_dim ** -0.5
-        scores = scores.masked_fill(mask[None, None], float("-inf"))
-        o = torch.softmax(scores, dim=-1) @ v.transpose(1, 2)
+        if latent_absorb:
+            wk = self.k_nope_up.weight.view(self.h, self.nope, -1)
+            ql = torch.einsum("bthd,hdl->bthl", q, wk)
+            scores = torch.einsum("bthl,bsl->bhts", ql, c_all) \
+                * self.qk_dim ** -0.5
+            scores = scores.masked_fill(mask[None, None], float("-inf"))
+            weights = torch.softmax(scores, dim=-1)
+            cl = torch.einsum("bhts,bsl->bhtl", weights, c_all)
+            wv = self.v_up.weight.view(self.h, self.vd, -1)
+            o = torch.einsum("bhtl,hdl->bhtd", cl, wv)
+        else:
+            scores = torch.einsum("bthd,bshd->bhts", q, k) \
+                * self.qk_dim ** -0.5
+            scores = scores.masked_fill(mask[None, None], float("-inf"))
+            o = torch.softmax(scores, dim=-1) @ v.transpose(1, 2)
         # (B,H,T,S) @ (B,H,S,vd) -> (B,H,T,vd)
         o = o.transpose(1, 2).reshape(B, T, -1)
         entry = {"c_kv": c_all}
