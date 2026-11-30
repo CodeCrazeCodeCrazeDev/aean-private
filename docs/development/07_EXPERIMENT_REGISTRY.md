@@ -103,3 +103,11 @@ The test and manifest blobs, expected digests and protected authority files stay
 For a reproducible fresh offline run, use a clean checkout with `git -c core.autocrlf=false worktree add --detach <new-path> d692d50` and run the suite command above there. Existing checkouts may still contain pre-policy bytes until the relevant files are checked out again.
 
 The isolated marketplace checkout repair at `6cb2127` cleared two more prior failure IDs. A fresh offline run under `core.autocrlf=false` recorded **2,362 passed, 23 failed, 8 skipped and 4 setup errors** in 91.42 seconds. No new failure or setup-error ID appeared. The targeted marketplace, settlement and Constitution suite passed 39 tests in a fresh `core.autocrlf=true` checkout. [Case-level results](07_REMEDIATION_REGRESSION.json)
+
+## Ranker duplicate-row precision isolation
+
+The three exact-equality tests failed under each verified ATen dispatch profile `DEFAULT`, `AVX2` and `AVX512`. The experiment held source, CPU environment, seed, fixture and thread caps fixed. The repeated normalized feature rows were bit-identical in all three rankers. Eight of the nine examined scalar heads gave different FP32 values for the duplicate row. The maximum difference was `1.1920928955078125e-07`.
+
+An explicit elementwise multiply/sum reference produced identical duplicate outputs on all nine heads. On 32 varied normalized inputs per head, its maximum difference from the existing output was `2.384185791015625e-07`. The median of the nine head-level latency ratios was approximately 1.60 on this host. These are short operator timings, with eight warmups and 40 timed repetitions per head. They do not measure full-ranker or planning latency. The candidate was retained as a diagnostic and was not installed. Existing exact assertions remain active. Any candidate promotion needs matched downstream ranking, reproducibility, cost and non-inferiority evidence.
+
+Reproduce with `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/development/RANKER_SCALAR_PROBE.py` on the recorded source and environment. This documentation-only increment did not rerun the full suite. [Measurement artifact](RANKER_SCALAR_PROBE.json)

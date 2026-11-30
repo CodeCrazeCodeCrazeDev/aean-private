@@ -3808,19 +3808,25 @@
       "id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]",
       "classification": "numerical_or_cache_parity",
       "evidence": "Bit-exact repeated-row equality differs by up to 1.1920928955078125e-07 in all three rankers with MKLDNN both enabled and disabled; exact source unresolved.",
-      "state": "open"
+      "state": "open",
+      "latest_evidence": "RANKER_SCALAR_PROBE.json",
+      "latest_resolution": "Scalar-head FP32 difference isolated. Explicit reduction removes the duplicate-row delta but changes other inputs and head latency. Frozen tests and ranker implementation retained."
     },
     {
       "id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]",
       "classification": "numerical_or_cache_parity",
       "evidence": "Bit-exact repeated-row equality differs by up to 1.1920928955078125e-07 in all three rankers with MKLDNN both enabled and disabled; exact source unresolved.",
-      "state": "open"
+      "state": "open",
+      "latest_evidence": "RANKER_SCALAR_PROBE.json",
+      "latest_resolution": "Scalar-head FP32 difference isolated. Explicit reduction removes the duplicate-row delta but changes other inputs and head latency. Frozen tests and ranker implementation retained."
     },
     {
       "id": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]",
       "classification": "numerical_or_cache_parity",
       "evidence": "Bit-exact repeated-row equality differs by up to 1.1920928955078125e-07 in all three rankers with MKLDNN both enabled and disabled; exact source unresolved.",
-      "state": "open"
+      "state": "open",
+      "latest_evidence": "RANKER_SCALAR_PROBE.json",
+      "latest_resolution": "Scalar-head FP32 difference isolated. Explicit reduction removes the duplicate-row delta but changes other inputs and head latency. Frozen tests and ranker implementation retained."
     },
     {
       "id": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority",

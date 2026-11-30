@@ -1,0 +1,114 @@
+{
+  "scope": "local synthetic FP32 scalar-head diagnostic",
+  "source_commit": "6cb21271d6607b7c4a4dc925b0a4883e41215ae5",
+  "torch_version": "2.14.1+cpu",
+  "head_batch_size": 32,
+  "timing_repeats_per_head": 40,
+  "cpu_dispatch_test_failures": {
+    "default": 3,
+    "avx2": 3,
+    "avx512": 3
+  },
+  "fixtures": [
+    {
+      "ranker": "gru",
+      "head": "value_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.1920928955078125e-07,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 2.384185791015625e-07,
+      "median_existing_head_us": 3.4755,
+      "median_reference_head_us": 5.478
+    },
+    {
+      "ranker": "gru",
+      "head": "reward_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 4.470348358154297e-08,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 1.1920928955078125e-07,
+      "median_existing_head_us": 3.4605,
+      "median_reference_head_us": 5.499
+    },
+    {
+      "ranker": "gru",
+      "head": "unc_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.4901161193847656e-08,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 2.384185791015625e-07,
+      "median_existing_head_us": 3.475,
+      "median_reference_head_us": 5.5085
+    },
+    {
+      "ranker": "mlp",
+      "head": "value_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.1920928955078125e-07,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 2.086162567138672e-07,
+      "median_existing_head_us": 3.475,
+      "median_reference_head_us": 5.558
+    },
+    {
+      "ranker": "mlp",
+      "head": "reward_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.1920928955078125e-07,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 1.9371509552001953e-07,
+      "median_existing_head_us": 3.43,
+      "median_reference_head_us": 5.528
+    },
+    {
+      "ranker": "mlp",
+      "head": "unc_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.1920928955078125e-07,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 1.7881393432617188e-07,
+      "median_existing_head_us": 3.465,
+      "median_reference_head_us": 5.588
+    },
+    {
+      "ranker": "cont",
+      "head": "value_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 0.0,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 2.384185791015625e-07,
+      "median_existing_head_us": 3.43,
+      "median_reference_head_us": 5.518
+    },
+    {
+      "ranker": "cont",
+      "head": "reward_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 1.1920928955078125e-07,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 1.1920928955078125e-07,
+      "median_existing_head_us": 3.455,
+      "median_reference_head_us": 5.5385
+    },
+    {
+      "ranker": "cont",
+      "head": "unc_head",
+      "duplicate_feature_bits_equal": true,
+      "implemented_duplicate_delta": 2.9802322387695312e-08,
+      "reference_duplicate_delta": 0.0,
+      "different_input_max_difference": 2.384185791015625e-07,
+      "median_existing_head_us": 3.445,
+      "median_reference_head_us": 5.498
+    }
+  ],
+  "ranker_changed": false,
+  "production_or_policy_qualified": false,
+  "aggregate": {
+    "heads_checked": 9,
+    "existing_heads_with_nonzero_duplicate_delta": 8,
+    "largest_existing_duplicate_delta": 1.1920928955078125e-07,
+    "largest_prototype_difference_on_varied_inputs": 2.384185791015625e-07,
+    "median_of_per_head_prototype_latency_ratios": 1.5994244604316545
+  },
+  "decision": "retain existing implementation pending matched protected downstream evaluation"
+}
