@@ -1414,3 +1414,16 @@ All seven programs now carry explicit qualification records (`docs/development/*
 - Operator-dependent (cannot proceed autonomously): ECA Gate A inputs (action class, consenting participants, approvals, privacy review); EEI real-world coordination.
 - Blockers: none for the independent items above beyond session budget; ECA/EEI are blocked on operator inputs by design.
 - Commands: `PYTHONPATH=.` scripts; `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -p pytest_timeout --timeout 900`.
+
+## Capability work packages — handoff (2026-12-01, commit `fd5c881`)
+
+Two of four locally-measurable capability packages delivered:
+
+- **L4 transfer DONE** `audit/ucr_learning_transfer_*.json` 4/4 — pooled stream transfers family-A decline to unseen family-B claims COARSELY (proportional demotion; waiter wins); per-metric refuses cross-family leak; boundary+threshold checks pass. Refinement candidate: metric-aware targeted transfer.
+- **Hypothesis generation DONE (bounded scope)** `data/hypothesis_generation_eval_v1.json` 4/4 — mechanism-space enumeration emits truth+falsifiers+discriminating predictions; randomized arm resolves confounded_assignment. Free-form generation on unseen families still unmeasured.
+
+Remaining queued work packages:
+1. **Autonomous reasoning battery** — spec: reuse `scripts/small_task_battery.py` pattern; preregistered reasoning tasks on held-out problem families with env-verifiable answers (insolvency reasoning, constraint arithmetic, counterfactual questions); frozen train/test splits; rules baseline arm. Est: new ~200-line script + manifest + tests.
+2. **CSI cycle 2** — needs a WINNABLE diagnosed weakness (failed attempt isn't a cycle). Candidates by tractability: (a) T2 demand-shift detection flat — try richer features (residuals/slopes) through the same battery harness; (b) citizen value-estimation — larger; target a narrow sub-metric. Must run full detect→fix→frozen-eval→review machinery.
+
+Capability verdict state: L3+L4 learning measured (coarse); hypothesis-gen qualified-scoped; reasoning, L5, CSI 2/3 cycles, forecasting superiority, entrepreneurial competence still open — last two operator-gated.
