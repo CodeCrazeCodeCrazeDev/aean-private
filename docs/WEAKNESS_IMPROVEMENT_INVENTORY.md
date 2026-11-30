@@ -234,3 +234,25 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - The fixed-weakness count (107) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (39) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
+
+## B2. Post-tranche measured limitations (2026-11-30 audit)
+
+Added by the comprehensive weakness audit; all verified against frozen
+suites at commit `8b5eb36` (UCR 20/20, EAC 13/13, OD 4/4, AST FI 16/16,
+backup/restore pass — infrastructure is clean). These are *measured
+capability limitations*, not code defects; each has a recorded artifact.
+
+- B2-1 Citizen-regime value/action estimation collapse — best learned policy oracle gap 0.876/1.0 (`04_ORACLE_SUBSTITUTION_RESULTS.json`); det-transition arms reproduce it → decision-side, not forecasting. Open: CSI cycle candidate #1.
+- B2-2 T2 demand-shift detection flat — ridge 0.500 vs baseline 0.500 (`data/small_task_battery_v1.json`); no measurable classification improvement. Open: CSI cycle candidate #2.
+- B2-3 Evidence channel never adjusted a real decision — B1+B3 machinery verified on synthetic fixtures only; zero validated real-venture outcomes exist (operator-dependent).
+- B2-4 WM forward P95 2226ms vs median 327ms — CPU latency spikes (`data/nbi_inventory_v1.json`); fine for research scope, fails a latency SLA.
+- B2-5 Kernel↔JSONL cross-store writes not atomic — documented in crash-consistency analysis; architectural fix pending operator decision (related O-7).
+- B2-6 A4 causal-effect-oracle and A7 memory-retrieval-oracle arms NOT_RUN — diagnostic gaps, not defects (`docs/development/WMI_QUALIFICATION.md`).
+- B2-7 36-40 env-dependent test failures — all classified as missing gitignored fixtures/environment (canonical_verdict, e1_merged, e3_results, nanbeige tokenizer, doc corpus, one Windows CPU-timing); zero implementation defects (`docs/development/REGRESSION_CLASSIFICATION.md`).
+- B2-8 device_audit 93 potential flags — static `torch.zeros/tensor` without `device=` patterns; benign on the CPU-only target (tensors default to CPU); not defects.
+- B2-9 CSI improvement cycles 1 of 3 — gate minimum unmet (`docs/development/CSI_QUALIFICATION.md`).
+
+Sweep conclusion: no *unrecorded* weaknesses found by the audit. All
+open weaknesses are documented with evidence and a named owner/dependency.
+The honest summary is NOT "zero weaknesses" — it is "zero undocumented
+weaknesses"; the measured limitations above are real and open.
