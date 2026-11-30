@@ -1919,3 +1919,17 @@ Fortieth tranche — documentation-only. Section D of the inventory stated the i
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **379 verified fixed weaknesses** and **234 bounded improvements**. Both owner targets are now crossed at tranche-sourced granularity; the open-boundary items in Section B remain declared.
 
 Validation `[MEASURED]`: contract extraction + dedup script re-run this tranche; all 125 cited test files verified present (`[REPO]`); `contract_coverage verify` rows=142, declared_paths=369, audits=29, all green; `full_system_architecture verify` `valid:true`. No code changed; no suite needed beyond the existing verifiers. `[NOT RUN]` whole-repo suite still running in background; not claimed.
+
+## architecture hardening tranche 41: venture-id + ISO-date validation on remaining CLIs (2026-12-01, branch `devin/megaplan-v2`)
+
+Forty-first scoped hardening tranche — a residue sweep after tranches 38–39 closed the ledger-path and ops-constructor sites: three operator CLIs still crashed with unhandled `ValueError` tracebacks on malformed `--venture`/`--today`/`--as-of` input.
+
+1. `scripts/decision_spine` `--venture` died inside `load_venture` on invalid ids — now `ap.error("invalid venture id: ...")` exits 2 before any path is built.
+2. `scripts/validation_sprint` `--venture` same — argparse rejection at parse time.
+3. `scripts/decision_spine` `--today` reached `date.fromisoformat` inside `ops.decision_spine` — malformed input now exits 2 with `invalid --today: ... (expected YYYY-MM-DD)`.
+4. `scripts/validation_sprint` `--today` same crash path through `ops.validation_sprint._today` — now parse-time rejected.
+5. `scripts/sleep_cycle` `--as-of` reached `datetime.fromisoformat`/`date.fromisoformat` inside `run()` — now parse-time rejected; `run()`'s API contract unchanged.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **384 verified fixed weaknesses** and **235 bounded improvements**. The 100-weakness and 200-improvement floors remain crossed.
+
+Validation `[MEASURED]`: focused `tests/test_decision_spine.py tests/test_validation_sprint.py tests/test_sleep_cycle.py` **54 passed in 33.90s**; live probes — `decision_spine --venture ../escape` → `error: invalid venture id` exit 2; `validation_sprint --today 13/40/2026` → `error: invalid --today` exit 2; `sleep_cycle --as-of bogus` → `error: invalid --as-of` exit 2; `full_system_architecture verify` `valid:true`, `external_actions_authorized:false`; `contract_coverage verify` rows=142/audits=29 green. `[NOT RUN]` whole-repo suite still running in background; not claimed. `[REPO]` bounded CLI input validation only; no ledger/store semantics changed.

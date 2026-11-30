@@ -338,3 +338,9 @@ def test_run_closes_kernel_handles(tmp_path):
     except Exception:
         pass
     kernel2.unlink()
+
+
+def test_main_rejects_invalid_as_of():
+    from scripts import sleep_cycle
+    with pytest.raises(SystemExit):
+        sleep_cycle.main(["--db", "x", "--as-of", "bogus"])

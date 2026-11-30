@@ -320,3 +320,12 @@ def test_inbox_coverage_never_inspected_is_honest():
     cov = doc["inbox_coverage"]
     assert cov["last_inbound_evidence_day"] is None
     assert cov["days_since_inbound_evidence"] is None
+
+
+def test_main_rejects_invalid_venture_id_and_today():
+    import pytest
+    from scripts import validation_sprint
+    with pytest.raises(SystemExit):
+        validation_sprint.main(["--venture", "../escape"])
+    with pytest.raises(SystemExit):
+        validation_sprint.main(["--venture", "v1", "--today", "13/40/2026"])

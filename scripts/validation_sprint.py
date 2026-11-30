@@ -17,6 +17,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops.validation_sprint import format_text, load_report  # noqa: E402
+from ops.ledger_read import VID_RE  # noqa: E402
+from datetime import date as _date  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -27,6 +29,13 @@ def main(argv=None) -> int:
                     help="ISO date override for reproducible horizon checks")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
+    if args.today:
+        try:
+            _date.fromisoformat(args.today)
+        except ValueError:
+            ap.error(f"invalid --today: {args.today!r} (expected YYYY-MM-DD)")
 
     doc = load_report(args.dir, args.venture, today=args.today)
     if args.json:

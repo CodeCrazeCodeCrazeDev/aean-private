@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 379 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 384 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 234 | Section C |
+| Improvements shipped (bounded registry) | 235 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -598,6 +598,16 @@ Source: PLAN_STATUS "architecture hardening tranche 39" (2026-12-01). `[MEASURED
 378. W-378 `weekly_report --venture` same — and the `-weekly-{week}.md` write path was gated only transitively by `build()`'s `load_venture`.
 379. W-379 `program_status --venture` invalid id died on the `ValueError` traceback through `_gate_b`; `_canonical_ownership`'s direct `{venture}.jsonl` build, `{venture}-metrics.json`, `_lr_scan` and `_viability` all sat below it.
 
+### A41. Venture-id + ISO-date validation on remaining CLIs (5)
+
+Source: PLAN_STATUS "architecture hardening tranche 41" (2026-12-01). `[MEASURED]` focused three-suite selection + three CLI probes.
+
+380. W-380 `decision_spine --venture` died inside `load_venture` on invalid ids instead of a bounded argparse rejection.
+381. W-381 `validation_sprint --venture` same unhandled `ValueError` traceback path.
+382. W-382 `decision_spine --today` reached `date.fromisoformat` inside `ops.decision_spine` — malformed dates crashed the CLI.
+383. W-383 `validation_sprint --today` same crash through `ops.validation_sprint._today`.
+384. W-384 `sleep_cycle --as-of` reached `datetime.fromisoformat`/`date.fromisoformat` inside `run()` — malformed dates crashed before the report.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -617,7 +627,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (234)
+## C. Improvements shipped — bounded registry (235)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -859,9 +869,10 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-232 `public-web-research briefs` — source-independence-clustered research briefs (`ops/web_research.py`; tests/test_public_research.py).
 - I-233 `approvals queue machinery` — queued/decided approval records (`ops/approvals.py`; tests/test_approvals.py).
 - I-234 `kernel Operator store` — event/approval/budget/receipt durable store (`ops/kernel.py`; tests/test_approvals.py).
+- I-235 `decision_spine`, `validation_sprint` and `sleep_cycle` validate `--venture`/`--today`/`--as-of` at parse time — malformed ids and dates exit 2 with typed argparse errors instead of `ValueError`/`fromisoformat` tracebacks.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (379) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (234) now enumerates the hardening-arc additions (I-1–I-109) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The fixed-weakness count (384) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (235) now enumerates the hardening-arc additions (I-1–I-109, I-235) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

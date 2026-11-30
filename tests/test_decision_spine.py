@@ -353,3 +353,12 @@ def test_model_arm_abstains_without_forward_valid_outcomes(tmp_path):
         assert out2["arms"]["model"]["status"] == "ok"
     finally:
         spine.unregister_model_scorer("dummy2")
+
+
+def test_main_rejects_invalid_venture_id_and_today():
+    import pytest
+    from scripts import decision_spine
+    with pytest.raises(SystemExit):
+        decision_spine.main(["--venture", "../escape"])
+    with pytest.raises(SystemExit):
+        decision_spine.main(["--venture", "v1", "--today", "not-a-date"])

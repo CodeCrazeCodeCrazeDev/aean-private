@@ -15,6 +15,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops.decision_spine import build_context, run, decision_rows  # noqa: E402
+from ops.ledger_read import VID_RE  # noqa: E402
+from datetime import date as _date  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -30,6 +32,13 @@ def main(argv=None) -> int:
                     help="dump proposal->result decision rows across "
                          "all ledgers instead of the card report")
     args = ap.parse_args(argv)
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
+    if args.today:
+        try:
+            _date.fromisoformat(args.today)
+        except ValueError:
+            ap.error(f"invalid --today: {args.today!r} (expected YYYY-MM-DD)")
 
     if args.rows:
         out = decision_rows(args.ventures_dir)

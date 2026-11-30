@@ -530,6 +530,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None,
                     help="report path (default: print only)")
     args = ap.parse_args(argv)
+    if args.as_of:
+        try:
+            date.fromisoformat(args.as_of)
+        except ValueError:
+            ap.error(f"invalid --as-of: {args.as_of!r} "
+                     "(expected YYYY-MM-DD)")
     report = run(args)
     text = json.dumps(report, indent=2, default=str)
     if args.out:
