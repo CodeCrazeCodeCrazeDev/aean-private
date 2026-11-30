@@ -1,0 +1,13 @@
+# These legacy receipts pin Windows checkout bytes. Keep their Git blobs and
+# expected digests intact while making fresh checkouts reproduce the bytes.
+audit/gate_a_technical_evidence_v1.json text eol=crlf
+audit/gate_a_technical_review_request_v1.json text eol=crlf
+evaluation/economic_model_v1/receipt.json text eol=crlf
+evaluation/outcome_order_e2e_v2/manifest.json text eol=crlf
+evaluation/outcome_order_e2e_v2/run-20261112/results.json text eol=crlf
+evaluation/selection_pilot_001/frozen/protocol.json text eol=crlf
+evaluation/software_selection_v1/manifest.json text eol=crlf
+evaluation/software_selection_v1/run-20261112/results.json text eol=crlf
+ops/commercial_readiness.py text eol=crlf
+ops/outcome_orders.py text eol=crlf
+ops/software_selection.py text eol=crlf
