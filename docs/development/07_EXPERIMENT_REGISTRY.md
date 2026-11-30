@@ -119,3 +119,9 @@ At `a7c752d`, the strict AEAN-EB frozen-ID negative case passed with a temporary
 The approval-attempt recovery slice at `f0e2b57` passed 51 focused tests. A bare checkout recorded 2,364 passed, 22 failed, 8 skipped and 4 setup errors in 95.39 seconds. The failure and setup-error IDs match the preceding bare checkout. [Resume contract](UCR_RESUME_CONTRACT.md)
 
 The approval chronology check at `7f661bd` passed 53 focused tests. The bare offline suite recorded 2,366 passed, 22 failed, 8 skipped and 4 setup errors in 92.41 seconds. Both new cases passed. Failure and setup-error IDs match the prior run. [Resume contract](UCR_RESUME_CONTRACT.md)
+
+## A/B/C learning confirmation scope
+
+Status **NOT_RUN**. The objective-review checks evaluate advisory integration and authority isolation. They do not measure decision improvement from experience. The learning experiment requires one frozen policy and fresh paired decision cases with identical observations, candidate set, resources and independent scoring. A holds experience fixed. B receives only attributable, dated belief updates. C adds only a retrieval mechanism qualified independently on fresh cases. Before running, freeze the case split, decision and calibration scoring, economic regret and cost units, non-inferiority margins for protected metrics, correction for multiple tests and minimum power. Record rollout and review costs plus safety outcomes. The frozen UCR manifest and program progression remain separate controls. C is currently blocked by the lack of a qualified retrieval mechanism. No comparative result is available.
+
+The bounded objective review at `5aaa3a8` passed 68 focused tests. The bare offline suite recorded 2,368 passed, 22 failed, 8 skipped and 4 setup errors in 90.09 seconds. Both new cases passed. Failure and setup-error IDs match the reviewed source baseline. [UCR evidence](UCR_QUALIFICATION.md)

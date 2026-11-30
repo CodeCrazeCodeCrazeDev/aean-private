@@ -13,7 +13,7 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "7f661bddfe70bd6e5e8958d3c57a59d4d6f2834e",
+      "source_commit": "5aaa3a8d78cdd4a65048f8b50e8b18c2ca17d91f",
       "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
       "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
       "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
@@ -28,7 +28,8 @@
         "cross-profile checkout byte compatibility for selected frozen receipt chains",
         "reproducible mixed-byte marketplace failure replay",
         "read-only unresolved approval attempt evidence after interruption",
-        "operator and receipt chronology integrity at attribution"
+        "operator and receipt chronology integrity at attribution",
+        "opt-in objective-to-candidate handoff through existing Decision Spine and Executive"
       ],
       "confirmation_cases_executed": 0,
       "acceptance_thresholds": {
@@ -49,7 +50,7 @@
         },
         "candidate": {
           "failed": 22,
-          "passed": 2366,
+          "passed": 2368,
           "skipped": 8,
           "errors": 4,
           "deselected": 0
@@ -69,14 +70,15 @@
         "UCR_QUALIFICATION.md",
         "UCR_COMPOSED_SUCCESS_PROBE.json",
         "UCR_CHALLENGE_BINDING_PROBE.json",
-        "UCR_REGRESSION_INPUTS.md"
+        "UCR_REGRESSION_INPUTS.md",
+        "UCR_EXPANSION_AUTHORITY_REVIEW.md"
       ],
       "independent_review": null,
       "next_program_eligible": false,
       "resource_measurements": {
         "target_windows_8gb": "not_run"
       },
-      "decision_reason": "Checkout compatibility restored 20 tests in total. The remaining baseline failures, full lifecycle and independent qualification still block progression."
+      "decision_reason": "Bounded advisory integration verified. Mandatory regression, independent protected-path review, frozen full lifecycle and comparative learning remain incomplete."
     },
     "AST": {
       "status": "NOT_RUN",

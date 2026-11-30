@@ -340,14 +340,17 @@
         "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens",
         "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context",
         "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
-        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload",
+        "tests/test_decision_spine.py::test_objective_review_generates_and_challenges_existing_metric_signal",
+        "tests/test_decision_spine.py::test_cli_runs_bounded_objective_review_and_waits_without_alert"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
-      "qualification_verdict": "unqualified"
+      "failure_remediation": "Advisory handoff verified. Full cognitive, authorization and outcome lifecycle confirmation remains unrun.",
+      "qualification_verdict": "unqualified",
+      "latest_measured_result": "Scoped objective produces a runtime-generated wait or investigate choice. Missing evidence and foreign scope abstain."
     },
     {
       "id": "R015",
@@ -1353,14 +1356,17 @@
         "tests/test_executive_decision_envelope.py",
         "tests/test_agent_loop_remediation.py",
         "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
-        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload",
+        "tests/test_decision_spine.py::test_objective_review_generates_and_challenges_existing_metric_signal",
+        "tests/test_decision_spine.py::test_cli_runs_bounded_objective_review_and_waits_without_alert"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
-      "qualification_verdict": "unqualified"
+      "failure_remediation": "Advisory handoff verified. Full cognitive, authorization and outcome lifecycle confirmation remains unrun.",
+      "qualification_verdict": "unqualified",
+      "latest_measured_result": "Scoped objective produces a runtime-generated wait or investigate choice. Missing evidence and foreign scope abstain."
     },
     {
       "id": "R057",
@@ -1378,14 +1384,17 @@
       "existing_component_test": [
         "tests/test_executive_decision_envelope.py",
         "tests/test_agent_loop_remediation.py",
-        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context"
+        "tests/test_decision_spine.py::test_historical_report_omits_live_approval_and_corpus_context",
+        "tests/test_decision_spine.py::test_objective_review_generates_and_challenges_existing_metric_signal",
+        "tests/test_decision_spine.py::test_cli_runs_bounded_objective_review_and_waits_without_alert"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Historical spine abstains on live-only arms. A time-pinned full replay and requirement confirmation remain open.",
-      "qualification_verdict": "unqualified"
+      "failure_remediation": "Advisory handoff verified. Full cognitive, authorization and outcome lifecycle confirmation remains unrun.",
+      "qualification_verdict": "unqualified",
+      "latest_measured_result": "Scoped objective produces a runtime-generated wait or investigate choice. Missing evidence and foreign scope abstain."
     },
     {
       "id": "R058",
@@ -1828,14 +1837,17 @@
         "tests/test_approvals.py",
         "tests/test_decision_trace.py",
         "tests/test_ucr_lifecycle_slice.py::test_operator_composed_ucr_success_slice",
-        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload"
+        "tests/test_ucr_lifecycle_slice.py::test_checkpoint_rejects_operator_request_with_changed_challenged_payload",
+        "tests/test_decision_spine.py::test_objective_review_generates_and_challenges_existing_metric_signal",
+        "tests/test_decision_spine.py::test_cli_runs_bounded_objective_review_and_waits_without_alert"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "AST_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "UCR qualification or immediate authorized critical repairs",
-      "failure_remediation": "Opt-in trace detects a changed challenged payload. Pre-execution enforcement and full qualification remain open.",
-      "qualification_verdict": "unqualified"
+      "failure_remediation": "Advisory handoff verified. Full cognitive, authorization and outcome lifecycle confirmation remains unrun.",
+      "qualification_verdict": "unqualified",
+      "latest_measured_result": "Scoped objective produces a runtime-generated wait or investigate choice. Missing evidence and foreign scope abstain."
     },
     {
       "id": "R077",
