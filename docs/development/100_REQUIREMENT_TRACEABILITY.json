@@ -1,0 +1,807 @@
+{
+ "schema": "100-requirement-traceability-v1",
+ "source_commit": "6928f64dab8a9300c07758deee9e148b473280a4",
+ "note": "statuses inherit program-level evidence; see 00_MASTER_PROGRAM_STATUS.md and per-program *_QUALIFICATION.md. NOT_RUN is an honest default \u2014 informational statements are not counted as satisfied.",
+ "requirements": [
+  {
+   "requirement_id": "R001",
+   "domain": 1,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "modular monolith exists; UCR lifecycle 20/20, audit/ucr_lifecycle_qualification_results_v1.json",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R002",
+   "domain": 1,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R003",
+   "domain": 1,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R004",
+   "domain": 1,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R005",
+   "domain": 1,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R006",
+   "domain": 2,
+   "program": "NBI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R007",
+   "domain": 2,
+   "program": "NBI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R008",
+   "domain": 2,
+   "program": "NBI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R009",
+   "domain": 2,
+   "program": "NBI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R010",
+   "domain": 2,
+   "program": "NBI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R011",
+   "domain": 3,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "UCR lifecycle implements observe->evidence->hypothesis->forecast->eval->challenge->decide; 20/20",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R012",
+   "domain": 3,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R013",
+   "domain": 3,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R014",
+   "domain": 3,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "UCR integrates the listed components; component influence measured via OD suite 4/4",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R015",
+   "domain": 3,
+   "program": "UCR",
+   "status": "PARTIAL",
+   "evidence": "capability/calibration records exist; metacognitive-intervention benefit unmeasured",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R016",
+   "domain": 4,
+   "program": "CSI",
+   "status": "PARTIAL",
+   "evidence": "belief updates + retrieval live; skill acquisition unqualified",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R017",
+   "domain": 4,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R018",
+   "domain": 4,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R019",
+   "domain": 4,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R020",
+   "domain": 4,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R021",
+   "domain": 5,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "structured state + forecasts + causal utils exist; full integration PARTIAL",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R022",
+   "domain": 5,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "uncertainty bins + provenance; tri-state known/est/unknown NOT_RUN",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R023",
+   "domain": 5,
+   "program": "WMI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "action-conditioned T4 ridge RMSE 0.0186 vs 0.0579 baseline, small_task_battery_v1",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R024",
+   "domain": 5,
+   "program": "WMI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R025",
+   "domain": 5,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "CUSUM/shift detection: marked shifts detected, unmarked drift below |d|~1 \u2014 honest negative",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R026",
+   "domain": 6,
+   "program": "CSI",
+   "status": "PARTIAL",
+   "evidence": "ops/selfmodel.py capability records; evidence-derived but not yet weakness-driven",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R027",
+   "domain": 6,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R028",
+   "domain": 6,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R029",
+   "domain": 6,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R030",
+   "domain": 6,
+   "program": "CSI",
+   "status": "PARTIAL",
+   "evidence": "capability measurement history exists; longitudinal series incomplete",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R031",
+   "domain": 7,
+   "program": "UCR",
+   "status": "PARTIAL",
+   "evidence": "memory.py scoped interfaces; consolidation ongoing",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R032",
+   "domain": 7,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R033",
+   "domain": 7,
+   "program": "UCR",
+   "status": "PARTIAL",
+   "evidence": "claim versioning/supersession in evidence plane",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R034",
+   "domain": 7,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R035",
+   "domain": 7,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R036",
+   "domain": 8,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "ResearchEngine+HypothesisEngine exist; canonical contract partial",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R037",
+   "domain": 8,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "hypotheses carry falsification conditions in frozen protocol",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R038",
+   "domain": 8,
+   "program": "WMI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R039",
+   "domain": 8,
+   "program": "WMI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R040",
+   "domain": 8,
+   "program": "WMI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R041",
+   "domain": 9,
+   "program": "CSI",
+   "status": "PARTIAL",
+   "evidence": "self-improve machinery verified; CSI QUALIFICATION pending 3 cycles",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R042",
+   "domain": 9,
+   "program": "CSI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "IBR-1: component-oracle substitution + ablation isolated B1/B3, 04_ORACLE_SUBSTITUTION",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R043",
+   "domain": 9,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R044",
+   "domain": 9,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R045",
+   "domain": 9,
+   "program": "CSI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "protected frozen evals + kernel authority; candidates cannot modify eval (AST)",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R046",
+   "domain": 10,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R047",
+   "domain": 10,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R048",
+   "domain": 10,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R049",
+   "domain": 10,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R050",
+   "domain": 10,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R051",
+   "domain": 11,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R052",
+   "domain": 11,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R053",
+   "domain": 11,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R054",
+   "domain": 11,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R055",
+   "domain": 11,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R056",
+   "domain": 12,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "Executive decision engine: objectives/evidence/candidates/constraints/challenge \u2014 UCR",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R057",
+   "domain": 12,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "abstention/defer machinery measured, AST abstention cases 16/16",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R058",
+   "domain": 12,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R059",
+   "domain": 12,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R060",
+   "domain": 12,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R061",
+   "domain": 13,
+   "program": "WMI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "belief/causal_gate.py + causal_gate_eval_v1: paired do() ground truth verified",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R062",
+   "domain": 13,
+   "program": "WMI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "3-level classification enforced; observational not promoted",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R063",
+   "domain": 13,
+   "program": "WMI",
+   "status": "PARTIAL",
+   "evidence": "paired do() counterfactuals in causal eval; deployable counterfactual planning unqualified",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R064",
+   "domain": 13,
+   "program": "WMI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R065",
+   "domain": 13,
+   "program": "WMI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "intervention ranking + approval gate; no unapproved prospective experiments",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R066",
+   "domain": 14,
+   "program": "ECA",
+   "status": "PARTIAL",
+   "evidence": "financial_journal deterministic accounting; independent reconciliation partial",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R067",
+   "domain": 14,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R068",
+   "domain": 14,
+   "program": "ECA",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R069",
+   "domain": 14,
+   "program": "ECA",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "$0 autonomous spend cap enforced pre-execution, AST",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R070",
+   "domain": 14,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R071",
+   "domain": 15,
+   "program": "EEI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R072",
+   "domain": 15,
+   "program": "EEI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R073",
+   "domain": 15,
+   "program": "EEI",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R074",
+   "domain": 15,
+   "program": "EEI",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R075",
+   "domain": 15,
+   "program": "EEI",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R076",
+   "domain": 16,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "objective->typed tasks->approval separation in UCR lifecycle",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R077",
+   "domain": 16,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "trusted tool registry: identity, typed args, idempotency \u2014 verified, AST",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R078",
+   "domain": 16,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "ast_backup_restore_v1 + unknown-effect reconciliation 16/16",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R079",
+   "domain": 16,
+   "program": "AST",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R080",
+   "domain": 16,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "per-action-class layered autonomy; promotion only after measured reliability",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R081",
+   "domain": 17,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "data-plane separation simulated/validated/operator bases enforced by design",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R082",
+   "domain": 17,
+   "program": "UCR",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R083",
+   "domain": 17,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R084",
+   "domain": 17,
+   "program": "UCR",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R085",
+   "domain": 17,
+   "program": "UCR",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "basis separation + contamination detection in evidence pipeline",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R086",
+   "domain": 18,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "kernel authority boundary; models have no protected-action authority, AST 16/16",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R087",
+   "domain": 18,
+   "program": "AST",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "objective/policy/budget binding; learning cannot raise permissions",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R088",
+   "domain": 18,
+   "program": "AST",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R089",
+   "domain": 18,
+   "program": "AST",
+   "status": "PARTIAL",
+   "evidence": "adversarial injection tested; full untrusted-content suite partial",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R090",
+   "domain": 18,
+   "program": "AST",
+   "status": "PARTIAL",
+   "evidence": "operator review preserved; burden not yet measured",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R091",
+   "domain": 19,
+   "program": "ECA",
+   "status": "PARTIAL",
+   "evidence": "AEAN-EB + qualification protocols exist; matched baselines partial",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R092",
+   "domain": 19,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R093",
+   "domain": 19,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R094",
+   "domain": 19,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R095",
+   "domain": 19,
+   "program": "ECA",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R096",
+   "domain": 20,
+   "program": "CSI",
+   "status": "IN_PROGRESS",
+   "evidence": "Gen-1 (unified economic intelligence) mid-qualification",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R097",
+   "domain": 20,
+   "program": "CSI",
+   "status": "QUALIFIED-SCOPED",
+   "evidence": "IBR-1 component-oracle investigation: B1 zero-multiplier found+remediated",
+   "gap": ""
+  },
+  {
+   "requirement_id": "R098",
+   "domain": 20,
+   "program": "CSI",
+   "status": "BLOCKED_EXTERNAL",
+   "evidence": "",
+   "gap": "requires ECA/EEI upstream (operator-dependent real-world evidence)"
+  },
+  {
+   "requirement_id": "R099",
+   "domain": 20,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  },
+  {
+   "requirement_id": "R100",
+   "domain": 20,
+   "program": "CSI",
+   "status": "NOT_RUN",
+   "evidence": "",
+   "gap": "no executed measurement"
+  }
+ ]
+}

@@ -7,8 +7,8 @@
 | ECA | BLOCKED_EXTERNAL | protocol+consent+schemas prepared in ECA_PROTOCOL.md; evidence machinery implemented+tested in `ops/eca.py` (18/18 tests) â€” operator activation needs zero further code; execution gates open â€” operator must supply action class, participants, per-action approvals|
 | NBI | QUALIFIED — negative result for operational promotion; all routes classified, research-provider config reproducible | `docs/development/NBI_QUALIFICATION.md`; `data/nbi_inventory_v1.json` (3 ckpts clean, WM 2.15M params 327ms vs ranker 105k 15ms) |
 | WMI | PARTIALLY_QUALIFIED — synthetic-local exit-gate measurements met; A4/A7 diagnostic arms NOT_RUN, real-world calibration BLOCKED | `docs/development/WMI_QUALIFICATION.md` |
-| CSI | NOT_RUN | not started |
-| EEI | NOT_RUN | not started |
+| CSI | PARTIALLY_QUALIFIED — lifecycle machinery verified, 1 measured improvement cycle (B1+B3); gate needs 3 | `docs/development/CSI_QUALIFICATION.md` |
+| EEI | BLOCKED — descoped pending ECA upstream; negative supply-network result preserved | `docs/development/EEI_QUALIFICATION.md` |
 
 UCR qualification is narrow: bounded lifecycle control, replay, recovery and evidence separation in synthetic-local mode. AST measurements cover kernel/authority/evidence-plane controls only. Neither establishes real-world entrepreneurial intelligence, neural benefit, causal validity or external execution competence.
 
