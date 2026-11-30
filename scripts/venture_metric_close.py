@@ -32,7 +32,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aean.memory import VentureWorkspace  # noqa: E402
-from ops import metrics  # noqa: E402
+from ops import ledger_read, metrics  # noqa: E402
 from ops.metrics import record_close  # noqa: E402
 
 SEND_RE = re.compile(r"^outreach-(\d+)-send$")
@@ -42,8 +42,34 @@ CLOSED_STATUSES = {"closed", "already", "not_due"}
 
 
 def _load_events(path: str) -> list[dict]:
-    with open(path, encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+    """Canonical trusted event rows for callers inspecting a close."""
+    view = ledger_read.load(path)
+    return view.events if view.ok else []
+
+
+def _untrusted(path: str, view=None, error: str | None = None) -> dict:
+    chain = getattr(view, "chain", None) or {}
+    return {"error": "venture ledger untrusted",
+            "venture": getattr(view, "venture_id", None) or
+            os.path.splitext(os.path.basename(path))[0],
+            "path": path,
+            "chain_ok": bool(chain.get("ok")),
+            "semantic_ok": bool(getattr(view, "semantic_verified", False)),
+            "verification_error":
+                error or getattr(view, "verification_error", None) or
+                "ledger could not be verified"}
+
+
+def _write_workspace(path: str, venture: str,
+                     expected: list[dict]) -> VentureWorkspace:
+    try:
+        ws = VentureWorkspace(path, venture_id=venture)
+    except (OSError, PermissionError, ValueError) as exc:
+        raise ValueError(
+            f"trusted ledger could not be reopened for close: {exc}") from exc
+    if ws.events != expected:
+        raise ValueError("ledger changed between verification and close")
+    return ws
 
 
 def _registry_path(ventures_dir: str, venture: str) -> str:
@@ -69,7 +95,7 @@ def _already_closed(recs: list[dict], proposal_id: str) -> bool:
                for e in recs)
 
 
-def _close_registry(args, ws: VentureWorkspace, recs: list[dict],
+def _close_registry(args, path: str, recs: list[dict],
                     registry_path: str) -> int:
     specs = metrics.load_registry(registry_path)
     spec = _find_registry_spec(recs, specs, args.metric)
@@ -79,7 +105,7 @@ def _close_registry(args, ws: VentureWorkspace, recs: list[dict],
                      f"{args.venture}", "registry": registry_path},
             indent=1, sort_keys=True))
         return 1
-    comp = metrics.compute(ws.events, spec)
+    comp = metrics.compute(recs, spec)
     due = metrics.due(spec, comp, args.observed_at)
     payload = {
         "mode": "registry", "venture": args.venture,
@@ -98,6 +124,7 @@ def _close_registry(args, ws: VentureWorkspace, recs: list[dict],
         payload["status"] = "dry_run"
         print(json.dumps(payload, indent=1, sort_keys=True))
         return 0
+    ws = _write_workspace(path, args.venture, recs)
     close = metrics.close_if_due(ws, spec, comp, args.observed_at,
                                  args.known_at)
     payload["status"] = close.get("status")
@@ -122,7 +149,7 @@ def outreach_events(recs):
     return sends, replies
 
 
-def _close_outreach(args, ws: VentureWorkspace, recs: list[dict]) -> int:
+def _close_outreach(args, path: str, recs: list[dict]) -> int:
     if args.metric not in LEGACY_METRICS:
         print(json.dumps({
             "error": f"unsupported outreach metric {args.metric!r}; "
@@ -190,6 +217,7 @@ def _close_outreach(args, ws: VentureWorkspace, recs: list[dict]) -> int:
         payload["status"] = "dry_run"
         print(json.dumps(payload, indent=1, sort_keys=True))
         return 0
+    ws = _write_workspace(path, args.venture, recs)
     out = record_close(ws, prop["id"], value,
                        source_id="metric-close:" + provenance[:180],
                        observed_at=args.observed_at,
@@ -219,16 +247,33 @@ def main(argv=None) -> int:
         print(json.dumps({"error": f"venture ledger missing: {path}"},
                          indent=1))
         return 1
-    recs = _load_events(path)
-    ws = VentureWorkspace(path, venture_id=args.venture)
+    try:
+        view = ledger_read.load(path)
+    except (OSError, UnicodeError) as exc:
+        print(json.dumps(_untrusted(
+            path, error=f"ledger unreadable: {exc}"), indent=1,
+            sort_keys=True))
+        return 1
+    if not view.ok:
+        print(json.dumps(_untrusted(path, view), indent=1,
+                         sort_keys=True))
+        return 1
+    if view.venture_id != args.venture:
+        print(json.dumps({
+            "error": "venture ledger identity mismatch",
+            "venture": args.venture,
+            "ledger_venture": view.venture_id,
+            "path": path}, indent=1, sort_keys=True))
+        return 1
+    recs = view.events
     registry = _registry_path(args.ventures_dir, args.venture)
-    if os.path.exists(registry):
-        try:
-            return _close_registry(args, ws, recs, registry)
-        except (ValueError, PermissionError) as exc:
-            print(json.dumps({"error": str(exc)}, indent=1))
-            return 1
-    return _close_outreach(args, ws, recs)
+    try:
+        if os.path.exists(registry):
+            return _close_registry(args, path, recs, registry)
+        return _close_outreach(args, path, recs)
+    except (OSError, PermissionError, ValueError) as exc:
+        print(json.dumps({"error": str(exc)}, indent=1))
+        return 1
 
 
 if __name__ == "__main__":

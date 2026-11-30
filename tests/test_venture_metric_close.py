@@ -106,6 +106,63 @@ def test_registry_mode_blocked_until_operator_review(tmp_path, capsys):
     assert out["status"] == "closed"
 
 
+def test_malformed_ledger_fails_closed_before_metric(tmp_path, capsys):
+    ws = _venture(tmp_path)
+    prop = _proposal(ws)
+    _registry(tmp_path, "v", prop["id"])
+    _send_reply_evidence(ws)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    with open(ws.path, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    assert _run(tmp_path, "reply_rate", "--dry-run") == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["error"] == "venture ledger untrusted"
+    assert out["chain_ok"] is False
+    assert out["semantic_ok"] is False
+    assert not any(e.get("kind") == "result" for e in ws.events)
+
+
+def test_lifecycle_invalid_ledger_fails_closed_before_metric(
+        tmp_path, capsys):
+    ws = _venture(tmp_path)
+    prop = _proposal(ws)
+    _registry(tmp_path, "v", prop["id"])
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    assert _run(tmp_path, "reply_rate", "--dry-run") == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["error"] == "venture ledger untrusted"
+    assert out["chain_ok"] is True
+    assert out["semantic_ok"] is False
+    assert "missing proposal" in out["verification_error"]
+
+
+def test_signed_venture_identity_must_match_requested_venture(
+        tmp_path, capsys):
+    ws = VentureWorkspace(str(tmp_path / "v.jsonl"), "other",
+                          business_type="svc")
+    prop = _proposal(ws)
+    _registry(tmp_path, "v", prop["id"])
+    assert _run(tmp_path, "reply_rate", "--dry-run") == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["error"] == "venture ledger identity mismatch"
+    assert out["ledger_venture"] == "other"
+
+
+def test_close_writer_rejects_changed_ledger_snapshot(tmp_path):
+    ws = _venture(tmp_path)
+    prop = _proposal(ws)
+    verified = ws.events
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    with pytest.raises(ValueError, match="ledger changed"):
+        vmc._write_workspace(ws.path, "v", verified)
+
+
 def test_legacy_outreach_mode_still_closes_reply_rate(tmp_path, capsys):
     ws = _venture(tmp_path, "reply-time")
     prop = _proposal(ws)
