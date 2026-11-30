@@ -1404,3 +1404,13 @@ Delivers the comprehensive technical review's explicit critical-path demand: a c
 ## NBI qualification (2026-11-30, branch `devin/mdp-implementation-ucr`)
 
 Program 4 measured and classified per its exit gate — verdict: **QUALIFIED (negative result for operational promotion)**. `scripts/nbi_inventory.py` + `data/nbi_inventory_v1.json` `[MEASURED]`: all 3 committed checkpoints weights_only-loadable, zero non-finite tensors, sha256 recorded; WM 2.15M params / 327ms median forward vs ranker 105k params / 14-16ms (~20x params, ~23x latency — neural contribution lives in the heads). Per-route verdicts in `docs/development/NBI_QUALIFICATION.md`: WM forecasting REJECTED (miss 0.30-0.49 vs persistence 0.08-0.14), WM transition-in-PUCT REJECTED (puct_det reproduces the advantage), citizen value/policy NOT QUALIFIED, ranker heads QUALIFIED-SCOPED research provider, EFM NOT RUN (X6 scaling shows capacity not binding), statistical providers remain the operating baseline. `tests/test_nbi_inventory.py` 3/3. Reproducible provider config: puct_det + ranker heads, all committed. Promotion direction terminated for operational use; kept as diagnostic infrastructure.
+
+## Master directive execution — resumable handoff (2026-11-30, commit `1764962`)
+
+All seven programs now carry explicit qualification records (`docs/development/*_QUALIFICATION.md`) and the `100_REQUIREMENT_TRACEABILITY.json` matrix exists (21 QUALIFIED-SCOPED / 17 PARTIAL / 14 BLOCKED_EXTERNAL / 1 IN_PROGRESS / 47 NOT_RUN).
+
+- Last completed: NBI QUALIFIED (negative result); WMI PARTIALLY_QUALIFIED; CSI PARTIALLY_QUALIFIED; EEI BLOCKED.
+- Next permitted independent work: (a) WMI A4 causal-effect-oracle and A7 memory-retrieval-oracle diagnostic arms; (b) CSI cycles 2-3 — candidate weaknesses: citizen-regime value estimation (0.876 gap), T2 demand-shift detection (flat vs baseline); (c) deeper PARTIAL entries in the traceability matrix.
+- Operator-dependent (cannot proceed autonomously): ECA Gate A inputs (action class, consenting participants, approvals, privacy review); EEI real-world coordination.
+- Blockers: none for the independent items above beyond session budget; ECA/EEI are blocked on operator inputs by design.
+- Commands: `PYTHONPATH=.` scripts; `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -p pytest_timeout --timeout 900`.
