@@ -27,8 +27,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from aean.memory import VentureWorkspace
 from ops.hypothesis_bridge import project_hypothesis_bridge
-from ops.store_adapters import _verify_chain
 
 PROTOCOL = "canonical-ownership-v1"
 
@@ -451,8 +451,7 @@ def _inspect_kernel(kernel_db: str | Path | None) -> tuple[dict, list[str], list
 
 
 def _load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in
-            path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return VentureWorkspace._read_events(str(path))
 
 
 def _inspect_ledgers(paths: Iterable[str | Path]) -> tuple[list[dict], list[str]]:
@@ -471,24 +470,29 @@ def _inspect_ledgers(paths: Iterable[str | Path]) -> tuple[list[dict], list[str]
             events = _load_jsonl(path)
         except Exception as exc:
             errors.append(f"venture ledger unreadable: {path}: {type(exc).__name__}")
+            errors.append(f"venture ledger chain invalid: {path}")
             row["status"] = "unreadable"
+            row["chain_verified"] = False
+            row["semantic_verified"] = False
             rows.append(row)
             continue
         row["events"] = len(events)
-        if not all(isinstance(event, dict) for event in events):
-            errors.append(f"venture ledger contains non-object rows: {path}")
-            row["chain_verified"] = False
-            row["unchanged"] = path.read_bytes() == before
-            if not row["unchanged"]:
-                errors.append(f"read-only ownership audit changed ledger: {path}")
-            rows.append(row)
-            continue
         try:
-            row["chain_verified"] = _verify_chain(events)
+            VentureWorkspace._verify_integrity(events)
+            row["chain_verified"] = bool(events)
         except (TypeError, ValueError, AttributeError):
             row["chain_verified"] = False
+        row["semantic_verified"] = False
+        if row["chain_verified"]:
+            try:
+                VentureWorkspace._verify_events(events)
+                row["semantic_verified"] = True
+            except (TypeError, ValueError, AttributeError):
+                row["semantic_verified"] = False
         if not row["chain_verified"]:
             errors.append(f"venture ledger chain invalid: {path}")
+        elif not row["semantic_verified"]:
+            errors.append(f"venture ledger semantic validation invalid: {path}")
         first = events[0] if events else {}
         row["venture_id"] = first.get("venture_id")
         if first.get("kind") != "venture" or row["venture_id"] != path.stem:

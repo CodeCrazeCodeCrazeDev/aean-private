@@ -57,7 +57,8 @@ authoritative store is supplied. It currently checks five boundary violations:
    ids may appear across catalogs or stores;
 5. venture ledger evidence/proposal/review/result ids must not be duplicated
    inside or across authoritative JSONL chains — a copied ledger is duplicate
-   authority, not independent evidence.
+   authority, not independent evidence; each supplied ledger must also pass the
+   canonical `VentureWorkspace` integrity and lifecycle-semantic checks.
 
 It also checks that outcome-order outcome rows reference an order in the same
 venture and store. Missing optional workflow tables are reported as absent

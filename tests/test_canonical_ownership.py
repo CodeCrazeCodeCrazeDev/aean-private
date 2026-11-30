@@ -241,6 +241,26 @@ def test_noncanonical_json_values_fail_closed_instead_of_crashing(tmp_path):
     assert any("chain invalid" in error for error in audit["errors"])
 
 
+def test_signed_semantically_invalid_ledger_fails_ownership_audit(tmp_path):
+    ledger = tmp_path / "semantic-bad.jsonl"
+    ws = VentureWorkspace(str(ledger), "semantic-bad",
+                          business_type="synthetic")
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.5, observed_at=today, known_at=today,
+               source_id="fixture-source", basis="observed")
+
+    audit = audit_canonical_ownership(venture_ledgers=[ledger])
+
+    row = audit["venture_ledgers"][0]
+    assert not audit["valid"]
+    assert row["chain_verified"] is True
+    assert row["semantic_verified"] is False
+    assert any("semantic validation invalid" in error
+               for error in audit["errors"])
+
+
 def test_same_physical_store_is_rejected_even_before_record_scan(tmp_path):
     catalog = tmp_path / "work-orders.json"
     catalog.write_text(json.dumps({
