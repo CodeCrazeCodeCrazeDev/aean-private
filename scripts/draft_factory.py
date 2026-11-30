@@ -35,16 +35,6 @@ DRAFT_HEADER = (
     "verified externally.\n\n")
 
 
-def _load(path: str) -> list[dict]:
-    events = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                events.append(json.loads(line))
-    return events
-
-
 def _evidence_rows(events: list[dict]) -> list[dict]:
     """Live evidence (newest correction wins) with short ids."""
     corrections = {}
@@ -242,9 +232,41 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     from aean.memory import VentureWorkspace
+    from ops import ledger_read
     ws_path = os.path.join(args.dir, f"{args.venture}.jsonl")
-    ws = VentureWorkspace(ws_path, venture_id=args.venture)
-    rows = _evidence_rows(_load(ws_path))
+    try:
+        view = ledger_read.load(ws_path)
+    except (OSError, UnicodeError) as exc:
+        print(json.dumps({"error": "venture ledger unreadable",
+                          "detail": str(exc)}, indent=2))
+        return 1
+    if not view.ok or view.venture_id is None:
+        print(json.dumps({"error": "venture ledger untrusted",
+                          "ledger": {
+                              "chain_ok": view.chain["ok"],
+                              "semantic_ok": view.semantic_verified,
+                              "verification_error":
+                                  view.verification_error
+                                  or "ledger has no signed genesis"}},
+                         indent=2))
+        return 1
+    if view.venture_id != args.venture:
+        print(json.dumps({"error": "venture ledger identity mismatch",
+                          "ledger_venture": view.venture_id},
+                         indent=2))
+        return 1
+    try:
+        ws = VentureWorkspace(ws_path, venture_id=args.venture)
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"error": "venture ledger untrusted",
+                          "detail": str(exc)}, indent=2))
+        return 1
+    if ws.events != view.events:
+        print(json.dumps(
+            {"error": "ledger changed between verification and draft"},
+            indent=2))
+        return 1
+    rows = _evidence_rows(view.events)
 
     out = []
     for name, (kind, fn) in RENDERERS.items():

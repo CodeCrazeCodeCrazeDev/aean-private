@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 353 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 362 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 102 | Section C |
+| Improvements shipped (bounded registry) | 104 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -552,6 +552,20 @@ Source: PLAN_STATUS "architecture hardening tranche 36" (2026-11-30), current se
 352. W-352 a non-dict `fields` payload made `fields.get` raise `AttributeError`, crashing the entire milestone scan — and the broad `except (OSError, ValueError)` did not cover it.
 353. W-353 a non-dict field cell (e.g. a bare `reply_class` string) hit `(cell or {}).get("value")` and crashed the scan the same way.
 
+### A37. Operator workspace scripts — trusted ledgers before drafts, reviews and reopens (9)
+
+Source: PLAN_STATUS "architecture hardening tranche 37" (2026-11-30), current workspace-scripts work package. `[MEASURED]` focused scripts/outcome/sleep selection + committed-ledger CLI replay.
+
+354. W-354 `draft_factory._load()` parsed the venture ledger through raw `json.loads(line)`, crashing on malformed tails before canonical validation ran.
+355. W-355 draft evidence rows came from that unvalidated scan, so chain-broken or lifecycle-invalid ledgers could supply the `evidence` claims cited inside generated drafts.
+356. W-356 `--venture` identity was checked only implicitly by writer construction — the evidence scan trusted the filename, and a mismatch surfaced as a crash rather than a bounded identity diagnostic.
+357. W-357 unhandled `VentureWorkspace` validation errors turned every corrupted ledger into a traceback instead of a bounded nonzero-exit diagnostic.
+358. W-358 the artifact writer reopened the ledger without checking the snapshot, allowing a verify-vs-write race before `draft_artifact` appends.
+359. W-359 `outcome_loop.load_workspace()` read the first ledger line through raw `json.loads`, crashing on malformed, empty or non-object genesis rows.
+360. W-360 an untrusted `--jsonl` killed the whole outcome-loop run — including the `--apply` reopen path — with a traceback instead of a bounded `operator_review` report.
+361. W-361 `review_workspace` read the first ledger line through raw `json.loads` for the venture id, crashing on malformed or genesis-less files.
+362. W-362 `review_workspace` and `outcome_loop` carried no ledger trust surface — a corrupted ledger was indistinguishable from a missing one except by traceback type.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -571,7 +585,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (102)
+## C. Improvements shipped — bounded registry (104)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -677,9 +691,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-100 an untrusted ledger now yields a completed sleep-cycle report with `operator_review` and a `venture ledger untrusted` reason instead of an unhandled traceback, and reconcile import failures degrade to bounded per-stage errors while `reconcile()`'s check report still runs.
 - I-101 `_milestone_facts` now reports `ledgers_seen`, `ledgers_scanned` and structured `untrusted_ledgers` diagnostics (`file`, `venture`, `chain_ok`, `semantic_ok`, `verification_error`) alongside the milestone counts.
 - I-102 milestone measurement now keys trusted inputs and demo/synthetic exclusions to the signed genesis `venture_id`, consistent with `_venture_rows` and the decision corpus.
+- I-103 `outcome-loop-v1` reports now carry a `ledger` trust block and untrusted ledgers return bounded `operator_review` reports — including on the `--apply` path — instead of unhandled tracebacks.
+- I-104 `review-workspace` and `draft-factory` now exit nonzero with bounded JSON diagnostics for unreadable, untrusted, identity-mismatched and snapshot-changed ledgers; `draft_factory` also binds the artifact writer to the exact verified snapshot.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (353) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (102) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (362) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (104) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

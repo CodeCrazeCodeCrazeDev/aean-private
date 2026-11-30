@@ -20,11 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from aean.memory import VentureWorkspace
+from ops import ledger_read
 from ops.evidence_review import evidence_first_workflow
 from ops.workspace_review import workspace_sources, workspace_task
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--workspace', type=Path, required=True,
                    help='path to a VentureWorkspace .jsonl audit log')
@@ -33,11 +34,32 @@ def main():
     p.add_argument('--as-of', default=None, help='ISO decision date')
     p.add_argument('--list', action='store_true',
                    help='list the typed facts the log can ground')
-    a = p.parse_args()
+    a = p.parse_args(argv)
 
-    first = json.loads(a.workspace.open(encoding='utf-8').readline())
-    ws = VentureWorkspace(str(a.workspace),
-                          venture_id=first['venture_id'])
+    try:
+        view = ledger_read.load(str(a.workspace))
+    except (OSError, UnicodeError) as exc:
+        print(json.dumps({"error": "venture ledger unreadable",
+                          "detail": str(exc)}, indent=2))
+        return 1
+    if not view.ok or view.venture_id is None:
+        print(json.dumps({"error": "venture ledger untrusted",
+                          "ledger": {
+                              "chain_ok": view.chain["ok"],
+                              "semantic_ok": view.semantic_verified,
+                              "verification_error":
+                                  view.verification_error
+                                  or "ledger has no signed genesis",
+                              "warnings": view.warnings}},
+                         indent=2))
+        return 1
+    try:
+        ws = VentureWorkspace(str(a.workspace),
+                              venture_id=view.venture_id)
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"error": "venture ledger untrusted",
+                          "detail": str(exc)}, indent=2))
+        return 1
     sources = workspace_sources(ws)
 
     if a.list or not a.field:
