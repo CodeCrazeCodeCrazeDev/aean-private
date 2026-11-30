@@ -18,22 +18,22 @@ or provisional value as an outcome.
 
 from __future__ import annotations
 
-import json
 import math
 from datetime import date
 from pathlib import Path
 
-from ops import metrics
+from ops import ledger_read, metrics
 
 CONTRACT = "learning-readiness-v1"
 
 
-def _load_events(path: Path) -> list[dict]:
-    try:
-        with path.open(encoding="utf-8") as handle:
-            return [json.loads(line) for line in handle if line.strip()]
-    except (OSError, json.JSONDecodeError):
-        return []
+def _ledger_block(view) -> dict:
+    return {"path": str(Path(view.path)),
+            "ok": view.ok,
+            "chain_ok": view.chain.get("ok"),
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error,
+            "warnings": view.warnings}
 
 
 def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
@@ -48,14 +48,23 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
     if not ledger_path.is_file():
         out["reason"] = "registry or ledger missing"
         return out
+    view = ledger_read.load(str(ledger_path))
+    out["ledger"] = _ledger_block(view)
+    if not view.ok:
+        out["available"] = True
+        out["ledger_untrusted"] = True
+        out["reason"] = "ledger failed integrity or lifecycle validation"
+        out["summary"] = {"total": 0, "closed": 0,
+                          "closable_awaiting_operator": 0,
+                          "maturing": 0,
+                          "blocked_unreviewed_proposal": 0}
+        out["nearest_learning_event"] = None
+        return out
+    events = view.events
     if not registry_path.is_file():
         # a ledger with open predictions but no registry is not an
         # absence of learning work — it is UNINSTRUMENTED learning
         # debt: preregistered predictions no measurement can see.
-        events = _load_events(ledger_path)
-        if not events:
-            out["reason"] = "registry or ledger missing"
-            return out
         results = {e.get("proposal_id") for e in events
                    if e.get("kind") == "result"}
         out["available"] = True
@@ -82,13 +91,16 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
     except Exception as exc:
         out["reason"] = f"registry unreadable: {type(exc).__name__}"
         return out
-    events = _load_events(ledger_path)
     proposals = {e.get("id"): e for e in events
-                 if e.get("kind") == "proposal"}
+                 if e.get("kind") == "proposal"
+                 and isinstance(e.get("id"), str)}
     results = {e.get("proposal_id") for e in events
-               if e.get("kind") == "result"}
+               if e.get("kind") == "result"
+               and isinstance(e.get("proposal_id"), str)}
     approved = {e.get("proposal_id") for e in events
-                if e.get("kind") == "review" and e.get("approved")}
+                if e.get("kind") == "review"
+                and e.get("approved") is True
+                and isinstance(e.get("proposal_id"), str)}
     out["available"] = True
 
     rows = []
@@ -168,15 +180,17 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
         # close-time interpretation context for the operator only.
         join_on = spec.get("join_on")
         if join_on and comp.get("n"):
+            def _field_value(e, name):
+                value = metrics._event_fields(e).get(name)
+                return value.get("value") if isinstance(value, dict) else None
+
             def _key(e):
-                return (e.get("fields") or {}).get(
-                    join_on, {}).get("value")
-            bounced = {(e.get("fields") or {}).get(
-                           join_on, {}).get("value")
+                return _field_value(e, join_on)
+
+            bounced = {_field_value(e, join_on)
                        for e in events
                        if e.get("kind") == "evidence"
-                       and (e.get("fields") or {}).get(
-                           "reply_class", {}).get("value") == "bounce"}
+                       and _field_value(e, "reply_class") == "bounce"}
             bounced.discard(None)
             denom_sel = spec.get("denominator")
             if denom_sel is not None and bounced:
