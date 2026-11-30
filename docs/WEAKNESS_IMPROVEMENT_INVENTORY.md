@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 93 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 107 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 34 | Section C |
+| Improvements shipped (bounded registry) | 39 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -147,6 +147,25 @@ Source: commits `7d3aeec`, `468dcfb`, PLAN_STATUS single-commit entries (`decisi
 92. W-092 metric-integrity class — orphan replies in legacy close, registry `join_on` ambiguity, send-evidence scoping, reconcile venture scoping.
 93. W-093 idempotency/render-don't-crash — `ingest_replies` outcome dedup; `release_check` per-item gate failures.
 
+### A7. Planner/environment boundary — counterfactual isolation and unmeasurable search (14)
+
+Source: PLAN_STATUS "architecture hardening tranche 4" (2026-11-29), current planner-boundary work package. `[MEASURED]` `tests/test_planner_boundaries.py` + sandbox/world-system/decision-audit sweep.
+
+94. W-094 `plan`/`mcts_plan`/`puct_plan` accepted malformed horizons, discounts, iteration counts, thresholds, observations and candidate shapes before spending rollout/search compute.
+95. W-095 an exception inside env-substrate rollouts could leave the mutated candidate branch in place; both `plan` and `mcts_plan` now restore in `finally`.
+96. W-096 `EconomyEnv.snapshot()` omitted `env.trace`, so simulated planner branches could contaminate the realized trace after restore.
+97. W-097 `act_planned` executed the selected action even when `PlanResult.escalate` marked the plan unmeasurable or too close.
+98. W-098 `wm_step` did not validate observation/action/params and checked only `wm_logits`, allowing non-finite value/reward heads to score imagined states.
+99. W-099 `wm_rollout` did not validate controls/reward mode or generated actions, and non-finite terminal/bootstrap returns could be reported as scores.
+100. W-100 `mcts_plan` did not validate substrate/reward mode, env-substrate methods or finite UCB/search controls.
+101. W-101 `persist_step` accepted malformed transition outputs and non-finite value/reward heads as a valid persisted next state.
+102. W-102 PUCT accepted malformed controls/candidates/observations and a candidate action outside the policy-logit range could index the prior tensor.
+103. W-103 an unmeasurable PUCT child set could still invoke `step_fn` because NaN-edge ranking chose an edge instead of stopping the search.
+104. W-104 PUCT edge-step failures propagated instead of marking the selected edge unmeasurable and escalating.
+105. W-105 missing or malformed planner model outputs (`belief_*`, `uncertainty`, policy tensors) could crash before an escalation certificate/result existed.
+106. W-106 `advisor_report` rendered an escalated selection as `DECISION`, printed raw `nan` scores/margins and assumed at least two scores.
+107. W-107 `with_action` silently clamped malformed or out-of-range action params into different quantized actions instead of rejecting them.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -204,9 +223,14 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-32 hash-chained `DecisionLedger` with `verify_chain()` (pre-chain records reported, not failed).
 - I-33 `AuthorizationLedger` receipt_id requirement for lockout tiers — a bare flag can no longer unlock `commit_contract`.
 - I-34 `import ops` lazy exports — 19.7s → 0.01s `[MEASURED]`.
+- I-35 shared planner boundary validators for observations, candidates, finite tensors and normalized policy actions.
+- I-36 `act_planned` execution receipts now distinguish simulated rollout calls from an authorized env step (`executed:false` on escalation).
+- I-37 PUCT measurable-edge filtering skips unpriced roots/children before invoking a step function.
+- I-38 advisor reports render deferred candidates, unmeasurable scores/margins and a declared evidence basis instead of implying a committed choice.
+- I-39 economy snapshots now isolate trace history for counterfactual replay, preserving the realized branch across restore.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (93) is enumerated and tranche-verified; it approaches but does not reach 100 distinct weaknesses. The gap is real auditing work, not padding: further tranches continue the defect-class method (each class sweep has so far surfaced real defects, including two silent measurement-zero defects this session).
-- The improvement registry (34) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (107) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (39) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

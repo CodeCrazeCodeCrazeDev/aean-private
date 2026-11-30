@@ -67,6 +67,15 @@ def with_action(obs: torch.Tensor, action_idx: int,
             f"action_idx {action_idx!r} outside the reserved action-token "
             "range [0,16) -- out-of-range indices silently alias into "
             "the state-field or param-token ranges")
+    if params is not None:
+        if not isinstance(params, (list, tuple)) or len(params) > 4:
+            raise ValueError("params must be a list of at most four values")
+        for value in params:
+            if (isinstance(value, bool)
+                    or not isinstance(value, numbers.Real)
+                    or not math.isfinite(float(value))
+                    or not 0 <= float(value) <= 1):
+                raise ValueError("params must be finite values in [0,1]")
     p = (list(params or []) + [0.0] * 4)[:4]
     if obs.dtype != torch.long:
         app = torch.tensor([[action_idx / 10.0] + p] * obs.shape[0],
@@ -611,6 +620,7 @@ class EconomyEnv:
             "marketing": self.marketing,
             "rng": self.rng.getstate(),
             "trajectory": copy.deepcopy(self.trajectory),
+            "trace": copy.deepcopy(self.trace),
             "population": copy.deepcopy(self.population),
             "citizen_events": copy.deepcopy(self._citizen_events),
         }
@@ -628,6 +638,7 @@ class EconomyEnv:
         self.marketing = snap["marketing"]
         self.rng.setstate(snap["rng"])
         self.trajectory = copy.deepcopy(snap["trajectory"])
+        self.trace = copy.deepcopy(snap.get("trace", []))
         self.population = copy.deepcopy(snap.get("population"))
         self._citizen_events = copy.deepcopy(snap.get("citizen_events", []))
         self._shocked = False

@@ -24,6 +24,108 @@ BELIEF_NAMES = ["market_size", "price_sensitivity", "competitor_strength",
                 "base_growth"]
 
 
+def _positive_int(value, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
+def _nonnegative_int(value, name: str, *, allow_none: bool = False):
+    if value is None and allow_none:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def _finite_number(value, name: str) -> float:
+    if (isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise ValueError(f"{name} must be finite")
+    return float(value)
+
+
+def _validate_candidates(candidates):
+    if not isinstance(candidates, (list, tuple)) or not candidates:
+        raise ValueError("candidates must be a nonempty list")
+    normalized = []
+    for i, candidate in enumerate(candidates):
+        if (not isinstance(candidate, (list, tuple))
+                or len(candidate) != 2):
+            raise ValueError(f"candidate {i} must be an (action, params) pair")
+        action, params = candidate
+        if (isinstance(action, bool) or not isinstance(action, int)
+                or not 0 <= action < 16):
+            raise ValueError(
+                f"candidate {i} action must be an integer in [0,16)")
+        if not isinstance(params, (list, tuple)) or len(params) > 4:
+            raise ValueError(
+                f"candidate {i} params must be a list of at most four values")
+        clean = []
+        for value in params:
+            if (isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or not 0 <= value <= 1):
+                raise ValueError(
+                    f"candidate {i} params must be finite values in [0,1]")
+            clean.append(float(value))
+        normalized.append((action, clean))
+    return normalized
+
+
+def _validate_obs(obs: torch.Tensor) -> None:
+    if (not isinstance(obs, torch.Tensor) or obs.ndim != 2
+            or obs.shape[0] < 1 or obs.shape[1] < 1):
+        raise ValueError("obs must be a nonempty 2-D tensor")
+    if obs.is_floating_point():
+        if not torch.isfinite(obs).all():
+            raise ValueError("obs contains non-finite values")
+    elif (obs.is_complex() or obs.dtype == torch.bool
+          or (obs < 0).any()):
+        raise ValueError("obs token ids must be nonnegative integers")
+
+
+def _belief_stats(out):
+    try:
+        mean = out["belief_mean"][0].tolist()
+        var = out["belief_logvar"][0].exp().tolist()
+    except (KeyError, TypeError, IndexError, RuntimeError):
+        return [], [], False
+    finite = (all(isinstance(v, (int, float)) and math.isfinite(v)
+                  for v in mean)
+              and all(isinstance(v, (int, float)) and math.isfinite(v)
+                      for v in var))
+    return mean, var, finite
+
+
+def _uncertainty(out) -> float:
+    try:
+        return float(out["uncertainty"].item())
+    except (KeyError, TypeError, AttributeError, RuntimeError, ValueError):
+        return float("nan")
+
+
+def _finite_tensor(value) -> bool:
+    return (isinstance(value, torch.Tensor)
+            and torch.isfinite(value).all().item())
+
+
+def _policy_action(model, state) -> tuple[int, list]:
+    try:
+        with torch.no_grad():
+            out = model(state)
+        if not _finite_tensor(out.get("action_logits")):
+            raise ValueError("non-finite action_logits")
+        action = out["action_logits"].argmax(-1).item()
+        params = out["action_params"][0, action].tolist()
+        return _validate_candidates([(action, params)])[0]
+    except (KeyError, IndexError, RuntimeError, TypeError, ValueError) as exc:
+        raise UnmeasurableFutures(
+            "model proposed an unmeasurable action") from exc
+
+
 @dataclass
 class PlanResult:
     action_idx: int
@@ -39,7 +141,10 @@ class PlanResult:
 
 
 def _dev(model) -> torch.device:
-    return next(model.parameters()).device
+    try:
+        return next(model.parameters()).device
+    except (AttributeError, StopIteration, TypeError):
+        return torch.device("cpu")
 
 
 def plan(model, env, horizon: int = 12, gamma: float = 0.95,
@@ -51,50 +156,83 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
     The environment is restored afterwards -- planning consumes no real
     time. Worst case per call: len(candidates) x horizon env steps.
     """
+    if not callable(model):
+        raise ValueError("model must be callable")
+    for method in ("obs_tokens", "snapshot", "restore", "step"):
+        if not callable(getattr(env, method, None)):
+            raise ValueError(f"env must provide {method}")
+    horizon = _positive_int(horizon, "horizon")
+    gamma = _finite_number(gamma, "gamma")
+    if not 0.0 <= gamma <= 1.0:
+        raise ValueError("gamma must be in [0,1]")
+    _finite_number(escalate_uncertainty, "escalate_uncertainty")
+    _finite_number(escalate_margin, "escalate_margin")
+    cands = _validate_candidates(
+        action_grid(env) if candidates is None else candidates)
+
     obs = env.obs_tokens().to(_dev(model))
-    with torch.no_grad():
-        out = model(obs)
-    beliefs_mean = out["belief_mean"][0].tolist()
-    beliefs_var = out["belief_logvar"][0].exp().tolist()
-    uncertainty = out["uncertainty"].item()
+    _validate_obs(obs)
+    try:
+        with torch.no_grad():
+            out = model(obs)
+    except Exception:
+        out = {}
+    beliefs_mean, beliefs_var, beliefs_finite = _belief_stats(out)
+    uncertainty = _uncertainty(out)
 
     snap = env.snapshot()
-    cands = candidates or action_grid(env)
     scores = []
-    for a, p in cands:
-        env.restore(copy.deepcopy(snap))
-        total, disc, done = 0.0, 1.0, False
-        bad = False
-        _, r, done, info = env.step(a, list(p))
-        total += disc * r
-        for _ in range(horizon - 1):
-            if done:
-                break
-            disc *= gamma
-            o = model(env.obs_tokens().to(_dev(model)))
-            with torch.no_grad():
-                if not o["action_logits"].isfinite().all()                         or not o["action_params"].isfinite().all():
+    try:
+        for a, p in cands:
+            env.restore(copy.deepcopy(snap))
+            total, disc, done = 0.0, 1.0, False
+            bad = False
+            _, r, done, info = env.step(a, list(p))
+            total += disc * r
+            for _ in range(horizon - 1):
+                if done:
+                    break
+                disc *= gamma
+                try:
+                    with torch.no_grad():
+                        o = model(env.obs_tokens().to(_dev(model)))
+                    if (not _finite_tensor(o.get("action_logits"))
+                            or not _finite_tensor(o.get("action_params"))):
+                        bad = True
+                        break
+                    na = o["action_logits"].argmax(-1).item()
+                    np_ = o["action_params"][0, na].tolist()
+                except (KeyError, IndexError, RuntimeError, TypeError,
+                        ValueError):
                     bad = True
                     break
-                na = o["action_logits"].argmax(-1).item()
-                np_ = o["action_params"][0, na].tolist()
-            _, r, done, info = env.step(na, np_)
-            total += disc * r
-        if bad:
-            scores.append(float("nan"))
-            continue
-        # terminal estimate from the value head
-        with torch.no_grad():
-            v_end = model(env.obs_tokens().to(_dev(model)))["value"].item()
-        scores.append(total + (disc * gamma) * v_end)
-
-    env.restore(copy.deepcopy(snap))
+                _, r, done, info = env.step(na, np_)
+                total += disc * r
+            if bad:
+                scores.append(float("nan"))
+                continue
+            # terminal estimate from the value head
+            try:
+                with torch.no_grad():
+                    v_end = model(
+                        env.obs_tokens().to(_dev(model)))["value"].item()
+            except (KeyError, TypeError, AttributeError, RuntimeError,
+                    ValueError):
+                v_end = float("nan")
+            scores.append(total + (disc * gamma) * v_end
+                          if math.isfinite(total) and math.isfinite(v_end)
+                          else float("nan"))
+    finally:
+        env.restore(copy.deepcopy(snap))
 
     order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
-    best, second = order[0], order[1]
+    best = order[0]
+    second = order[1] if len(order) > 1 else order[0]
     margin = scores[best] - scores[second]
     escalate, why = False, ""
-    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+    if not beliefs_finite:
+        escalate, why = True, "belief statistics non-finite"
+    elif not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
         escalate, why = (True, f"uncertainty {uncertainty:.2f} > {escalate_uncertainty}"
                          if math.isfinite(uncertainty) else
                          "uncertainty non-finite")
@@ -117,8 +255,12 @@ def plan(model, env, horizon: int = 12, gamma: float = 0.95,
 def act_planned(model, env, **kw) -> dict:
     """plan() -> apply the chosen action to the real env."""
     pr = plan(model, env, **kw)
+    if pr.escalate:
+        return {"plan": pr, "executed": False,
+                "reason": pr.escalate_reason}
     s, r, done, info = env.step(pr.action_idx, list(pr.params))
-    return {"plan": pr, "reward": r, "done": done, "info": info}
+    return {"plan": pr, "executed": True,
+            "reward": r, "done": done, "info": info}
 
 
 # ================= learned world-model substrate =================
@@ -130,11 +272,17 @@ def wm_step(model, obs: torch.Tensor, action_idx: int,
             params: list | None = None) -> tuple:
     """One imagined step: [obs | action | params] -> predicted next-state
     tokens, value, dead, predicted reward (learned reward head)."""
+    _validate_obs(obs)
+    params = _validate_candidates([(action_idx, params or [])])[0][1]
     with torch.no_grad():
         out = model(with_action(obs, action_idx, params))
-    if not out["wm_logits"].isfinite().all():
+    if not _finite_tensor(out.get("wm_logits")):
         raise UnmeasurableFutures(
             "non-finite wm_logits — cannot imagine a next state")
+    if (not _finite_tensor(out.get("value"))
+            or not _finite_tensor(out.get("reward_pred"))):
+        raise UnmeasurableFutures(
+            "non-finite value/reward — cannot score an imagined state")
     bins = out["wm_logits"][0].argmax(-1)                   # (F,) predicted bins
     nxt = (torch.arange(N_STATE_FIELDS, device=obs.device)
            * BINS_PER_FIELD + bins).unsqueeze(0)            # (1,F) tokens
@@ -190,15 +338,47 @@ def wm_rollout(model, obs: torch.Tensor, first_action: int,
     decorrelates immediately after -- so shallow-depth + bootstrap is
     not a compromise, it is the correct rollout depth under model error.
     """
+    _validate_obs(obs)
+    params = _validate_candidates([(first_action, params)])[0][1]
+    horizon = _positive_int(horizon, "horizon")
+    gamma = _finite_number(gamma, "gamma")
+    if not 0.0 <= gamma <= 1.0:
+        raise ValueError("gamma must be in [0,1]")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    if reward not in ("value", "fields", "both", "learned"):
+        raise ValueError("reward must be value|fields|both|learned")
+
     def score(t, out=None):
         if reward == "fields":
-            return imagined_valuation(t)
-        with torch.no_grad():
-            return model(t)["value"].item()
+            try:
+                value = imagined_valuation(t)
+            except (KeyError, TypeError, AttributeError, RuntimeError,
+                    ValueError):
+                value = float("nan")
+        else:
+            try:
+                with torch.no_grad():
+                    value = model(t)["value"].item()
+            except (KeyError, TypeError, AttributeError, RuntimeError,
+                    ValueError):
+                value = float("nan")
+        if not math.isfinite(value):
+            raise UnmeasurableFutures(
+                "non-finite rollout value — cannot score imagined state")
+        return value
+
     def score_both(t):
-        with torch.no_grad():
-            v = model(t)["value"].item()
-        return v, imagined_valuation(t)
+        try:
+            with torch.no_grad():
+                v = model(t)["value"].item()
+            fields = imagined_valuation(t)
+        except (KeyError, TypeError, AttributeError, RuntimeError,
+                ValueError):
+            v = fields = float("nan")
+        if not math.isfinite(v) or not math.isfinite(fields):
+            raise UnmeasurableFutures(
+                "non-finite rollout value — cannot score imagined state")
+        return v, fields
 
     if reward == "learned":
         # MuZero-style: accumulate predicted immediate rewards along the
@@ -214,13 +394,17 @@ def wm_rollout(model, obs: torch.Tensor, first_action: int,
                 break
             if depth is not None and step_i + 1 >= depth:
                 with torch.no_grad():
-                    total += disc * model(nxt)["value"].item()
+                    boot = model(nxt)["value"].item()
+                if not math.isfinite(boot):
+                    raise UnmeasurableFutures(
+                        "non-finite terminal value — cannot bootstrap")
+                total += disc * boot
                 break
-            with torch.no_grad():
-                o = model(nxt)
-                a = o["action_logits"].argmax(-1).item()
-                p = o["action_params"][0, a].tolist()
+            a, p = _policy_action(model, nxt)
             cur = nxt
+        if not math.isfinite(total):
+            raise UnmeasurableFutures(
+                "non-finite rollout return — cannot score imagined state")
         return total
 
     cur = obs
@@ -246,26 +430,28 @@ def wm_rollout(model, obs: torch.Tensor, first_action: int,
         if depth is not None and step_i + 1 >= depth:
             # depth-limited: bootstrap terminal value at the fidelity
             # frontier instead of compounding model error further
-            boot = model(nxt)["value"].item()
+            with torch.no_grad():
+                boot = model(nxt)["value"].item()
+            field_boot = imagined_valuation(nxt)
+            if not math.isfinite(boot) or not math.isfinite(field_boot):
+                raise UnmeasurableFutures(
+                    "non-finite terminal value — cannot bootstrap")
             total += disc * boot
             if reward == "both":
-                total_f += disc * imagined_valuation(nxt)
+                total_f += disc * field_boot
             break
-        with torch.no_grad():
-            o = model(nxt)
-            if not o["action_logits"].isfinite().all():
-                raise UnmeasurableFutures(
-                    "non-finite action_logits — cannot imagine a "
-                    "policy for this state")
-            a = o["action_logits"].argmax(-1).item()
-            if not o["action_params"][0, a].isfinite().all():
-                raise UnmeasurableFutures(
-                    "non-finite action_params — cannot imagine "
-                    "parameters for this action")
-            ap = o["action_params"][0, a].tolist()
+        a, ap = _policy_action(model, nxt)
         cur = nxt
         nxt, _, dead, _ = wm_step(model, cur, a, ap)
-    return (total, total_f) if reward == "both" else total
+    if reward == "both":
+        if not math.isfinite(total) or not math.isfinite(total_f):
+            raise UnmeasurableFutures(
+                "non-finite rollout return — cannot score imagined state")
+        return total, total_f
+    if not math.isfinite(total):
+        raise UnmeasurableFutures(
+            "non-finite rollout return — cannot score imagined state")
+    return total
 
 
 def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
@@ -284,17 +470,46 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
       the measured fidelity frontier at toy scale; raise as the world
       model improves, measure before trusting).
     """
+    if not callable(model):
+        raise ValueError("model must be callable")
     if obs is None:
+        if env is None:
+            raise ValueError("mcts_plan needs obs or an env")
         obs = env.obs_tokens()
     obs = obs.to(_dev(model))
-    with torch.no_grad():
-        out = model(obs)
-    beliefs_mean = out["belief_mean"][0].tolist()
-    beliefs_var = out["belief_logvar"][0].exp().tolist()
-    uncertainty = out["uncertainty"].item()
+    _validate_obs(obs)
+    iterations = _positive_int(iterations, "iterations")
+    horizon = _positive_int(horizon, "horizon")
+    gamma = _finite_number(gamma, "gamma")
+    if not 0.0 <= gamma <= 1.0:
+        raise ValueError("gamma must be in [0,1]")
+    ucb_c = _finite_number(ucb_c, "ucb_c")
+    if ucb_c < 0:
+        raise ValueError("ucb_c must be nonnegative")
+    if substrate not in ("worldmodel", "env"):
+        raise ValueError("substrate must be worldmodel|env")
+    if substrate == "env" and env is None:
+        raise ValueError("env substrate requires an env")
+    if substrate == "env":
+        for method in ("obs_tokens", "snapshot", "restore", "step"):
+            if not callable(getattr(env, method, None)):
+                raise ValueError(f"env must provide {method}")
+    if reward not in ("value", "fields", "both", "learned"):
+        raise ValueError("reward must be value|fields|both|learned")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    _finite_number(escalate_uncertainty, "escalate_uncertainty")
+    _finite_number(escalate_margin, "escalate_margin")
+    try:
+        with torch.no_grad():
+            out = model(obs)
+    except Exception:
+        out = {}
+    beliefs_mean, beliefs_var, beliefs_finite = _belief_stats(out)
+    uncertainty = _uncertainty(out)
 
-    cands = action_grid(env) if env is not None else [
-        (a, [0.2] * 4) for a in range(11)]
+    cands = _validate_candidates(
+        action_grid(env) if env is not None else
+        [(a, [0.2] * 4) for a in range(11)])
     n = len(cands)
     scores_sum = [0.0] * n
     visits = [0] * n
@@ -320,41 +535,57 @@ def mcts_plan(model, env=None, obs: torch.Tensor | None = None,
             if done:
                 break
             disc *= gamma
-            o = model(env.obs_tokens().to(_dev(model)))
-            if not o["action_logits"].isfinite().all()                     or not o["action_params"].isfinite().all():
+            try:
+                with torch.no_grad():
+                    o = model(env.obs_tokens().to(_dev(model)))
+                if (not _finite_tensor(o.get("action_logits"))
+                        or not _finite_tensor(o.get("action_params"))):
+                    return float("nan")
+                na = o["action_logits"].argmax(-1).item()
+                _, r, done, info = env.step(
+                    na, o["action_params"][0, na].tolist())
+                total += disc * r
+            except (KeyError, IndexError, RuntimeError, TypeError,
+                    ValueError):
                 return float("nan")
-            na = o["action_logits"].argmax(-1).item()
-            _, r, done, info = env.step(na, o["action_params"][0, na].tolist())
-            total += disc * r
-        with torch.no_grad():
-            total += (disc * gamma *
-                      model(env.obs_tokens().to(_dev(model)))["value"].item())
-        return total
+        try:
+            with torch.no_grad():
+                v_end = model(
+                    env.obs_tokens().to(_dev(model)))["value"].item()
+        except (KeyError, TypeError, AttributeError, RuntimeError,
+                ValueError):
+            v_end = float("nan")
+        total += disc * gamma * v_end
+        return total if math.isfinite(total) else float("nan")
 
     # initialize each arm once, then UCB-select
-    for i in range(n):
-        scores_sum[i] = rollout(i)
-        visits[i] = 1
-    for it in range(iterations - n):
-        t = sum(visits)
-        ucb = [scores_sum[i] / visits[i] +
-               ucb_c * math.sqrt(math.log(t) / visits[i])
-               for i in range(n)]
-        i = max(range(n), key=lambda j: ucb[j])
-        scores_sum[i] += rollout(i)
-        visits[i] += 1
-
-    if substrate == "env" and env is not None:
-        env.restore(copy.deepcopy(snap))
+    try:
+        for i in range(n):
+            scores_sum[i] = rollout(i)
+            visits[i] = 1
+        for it in range(iterations - n):
+            t = sum(visits)
+            ucb = [scores_sum[i] / visits[i] +
+                   ucb_c * math.sqrt(math.log(t) / visits[i])
+                   for i in range(n)]
+            i = max(range(n), key=lambda j: ucb[j])
+            scores_sum[i] += rollout(i)
+            visits[i] += 1
+    finally:
+        if substrate == "env" and env is not None:
+            env.restore(copy.deepcopy(snap))
 
     scores = [s / v for s, v in zip(scores_sum, visits)]
     order = sorted(range(n), key=lambda i: scores[i], reverse=True)
-    best, second = order[0], order[1]
+    best = order[0]
+    second = order[1] if len(order) > 1 else order[0]
     margin = scores[best] - scores[second]
     escalate, why = False, ""
     # Non-finite gate quantities are unmeasurable, not passed: NaN
     # fails every > comparison, which would read as a confident plan.
-    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+    if not beliefs_finite:
+        escalate, why = True, "belief statistics non-finite"
+    elif not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
         escalate, why = (True, f"uncertainty {uncertainty:.2f}"
                          if math.isfinite(uncertainty) else
                          "uncertainty non-finite")
@@ -381,11 +612,25 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
     still score the model's imagination, but the next state comes from a
     fitted non-neural transition (identity or ridge), not wm_logits.
     E1: does the neural WM contribute anything beyond its heads?"""
+    _validate_obs(obs)
+    params = _validate_candidates([(action_idx, params or [])])[0][1]
+    if transition is not None and not hasattr(transition, "next_tokens"):
+        raise ValueError("transition must provide next_tokens")
     with torch.inference_mode():
         out = model(with_action(obs, action_idx, params))
+    if (not _finite_tensor(out.get("value"))
+            or not _finite_tensor(out.get("reward_pred"))):
+        raise UnmeasurableFutures(
+            "non-finite value/reward — cannot score persisted state")
     nxt = (obs.clone() if transition is None
            else transition.next_tokens(obs, action_idx,
                                        params or [0.0] * 4))
+    if not isinstance(nxt, torch.Tensor) or nxt.ndim != 2:
+        raise UnmeasurableFutures(
+            "transition returned malformed next-state tokens")
+    if nxt.is_floating_point() and not torch.isfinite(nxt).all():
+        raise UnmeasurableFutures(
+            "transition returned non-finite next-state values")
     # dead = the LAST frame's cash field. Windowed obs (k*F positions)
     # put the current state at the tail -- reading position 0 would
     # judge life/death from the oldest frame. One boundary for BOTH
@@ -418,10 +663,24 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     Depth stays shallow -- the fidelity frontier is where imagination is
     informative, not where the tree is tall.
     """
-    if not candidates or n_sims < 1 or depth < 1:
-        raise ValueError("PUCT needs candidates, simulations and depth")
+    _validate_obs(obs)
+    candidates = _validate_candidates(candidates)
+    n_sims = _positive_int(n_sims, "n_sims")
+    depth = _positive_int(depth, "depth")
+    c_puct = _finite_number(c_puct, "c_puct")
+    if c_puct < 0:
+        raise ValueError("c_puct must be nonnegative")
+    gamma = _finite_number(gamma, "gamma")
+    if not 0.0 <= gamma <= 1.0:
+        raise ValueError("gamma must be in [0,1]")
+    _finite_number(escalate_uncertainty, "escalate_uncertainty")
+    _finite_number(escalate_margin, "escalate_margin")
+    if not isinstance(memo_edges, bool):
+        raise ValueError("memo_edges must be a boolean")
     if step_fn is None:
         step_fn = wm_step
+    if not callable(step_fn):
+        raise ValueError("step_fn must be callable")
     if memo_edges:
         # exact memoization of a deterministic edge evaluation: PUCT
         # re-traverses the same (state, action) edge in almost every
@@ -437,51 +696,87 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
                 _cache[key] = _base(model, cur, a, params)
             return _cache[key]
     obs = obs.to(_dev(model))
-    with torch.inference_mode():
-        root_out = model(obs)
-    uncertainty = root_out["uncertainty"].item()
+    try:
+        with torch.inference_mode():
+            root_out = model(obs)
+    except Exception:
+        root_out = {}
+    uncertainty = _uncertainty(root_out)
+    belief_mean, belief_var, beliefs_finite = _belief_stats(root_out)
     counts = {a: sum(ca == a for ca, _ in candidates)
               for a, _ in candidates}
 
     def children(out):
-        prior = torch.softmax(out["action_logits"][0], -1)
+        def unmeasurable():
+            return {i: {"N": 0, "W": float("nan"), "prior": 0.0}
+                    for i in range(len(candidates))}
+        logits = out.get("action_logits")
+        if (not isinstance(logits, torch.Tensor) or logits.ndim != 2
+                or logits.shape[0] < 1
+                or not logits.isfinite().all()):
+            return unmeasurable()
+        prior = torch.softmax(logits[0], -1)
+        if any(a >= prior.shape[0] for a, _ in candidates):
+            return unmeasurable()
         weights = [prior[a].item() / counts[a] for a, _ in candidates]
         norm = sum(weights)
         if not math.isfinite(norm) or norm <= 0:
             # unmeasurable policy head — the search cannot price these
             # edges; seed NaN so every score stays unmeasurable and the
             # escalate gate fires instead of picking dict-order-first
-            return {i: {"N": 0, "W": float("nan"), "prior": 0.0}
-                    for i in range(len(candidates))}
+            return unmeasurable()
         return {i: {"N": 0, "W": 0.0, "prior": weights[i] / norm}
                 for i in range(len(candidates))}
 
     root = {"N": 0, "children": children(root_out)}
     table = {}                        # token-tuple -> expanded node
+    root_measurable = any(
+        math.isfinite(edge["W"]) for edge in root["children"].values())
 
     def expand(o):
         key = tuple(o[0].tolist())
         if key in table:
             return table[key]
-        with torch.inference_mode():
-            out = model(o)
-        node = {"N": 0, "children": children(out),
-                "V": out["value"].item()}
+        try:
+            with torch.inference_mode():
+                out = model(o)
+            value = out["value"].item()
+            node = {"N": 0, "children": children(out), "V": value}
+        except Exception:
+            node = {"N": 0,
+                    "children": {i: {"N": 0, "W": float("nan"),
+                                     "prior": 0.0}
+                                 for i in range(len(candidates))},
+                    "V": float("nan")}
         table[key] = node
         return node
 
-    for _ in range(n_sims):
+    for _ in range(n_sims if root_measurable else 0):
         node, cur, path = root, obs, []
         for _d in range(depth):
             tot = math.sqrt(max(1, node["N"]))
-            i = max(node["children"],
+            choices = [k for k, edge in node["children"].items()
+                       if math.isfinite(edge["W"])]
+            if not choices:
+                leaf = float("nan")
+                break
+            i = max(choices,
                     key=lambda k: node["children"][k]["W"] /
                                   max(1, node["children"][k]["N"]) +
                                   c_puct * node["children"][k]["prior"] *
                                   tot / (1 + node["children"][k]["N"]))
             a, params = candidates[i]
-            nxt, _, dead, r_pred = step_fn(model, cur, a, params)
-            path.append((node, i, r_pred.item()))
+            try:
+                nxt, _, dead, r_pred = step_fn(model, cur, a, params)
+                reward_value = r_pred.item()
+                if not math.isfinite(reward_value):
+                    raise UnmeasurableFutures(
+                        "non-finite edge reward — cannot value path")
+                path.append((node, i, reward_value))
+            except (UnmeasurableFutures, ValueError, RuntimeError):
+                node["children"][i]["W"] = float("nan")
+                leaf = float("nan")
+                break
             if dead:
                 leaf = -1.0
                 break
@@ -510,7 +805,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     # Non-finite gate quantities are unmeasurable, not passed: NaN
     # fails every > comparison, which would read as a confident plan.
     esc, why = False, ""
-    if not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
+    if not beliefs_finite:
+        esc, why = True, "belief statistics non-finite"
+    elif not math.isfinite(uncertainty) or uncertainty > escalate_uncertainty:
         esc, why = (True, f"uncertainty {uncertainty:.2f}"
                     if math.isfinite(uncertainty) else
                     "uncertainty non-finite")
@@ -521,8 +818,8 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     a, params = candidates[best]
     return PlanResult(
         action_idx=a, params=list(params), scores=scores,
-        belief_mean=root_out["belief_mean"][0].tolist(),
-        belief_var=root_out["belief_logvar"][0].exp().tolist(),
+        belief_mean=belief_mean,
+        belief_var=belief_var,
         value=scores[best],
         regret_est=(max(0.0, scores[second] - scores[best])
                     if math.isfinite(scores[best]) and
@@ -553,6 +850,8 @@ def advisor_report(pr: PlanResult, env, retriever=None,
     rollouts) or "simulated" (learned world model). Simulated evidence is
     ALWAYS labeled; it is a hypothesis, not an observation.
     """
+    if basis not in ("realized-env", "simulated"):
+        raise ValueError("basis must be realized-env|simulated")
     from aean.actions import ACTION_NAMES
     s = env.state
     beliefs = "  ".join(
@@ -562,17 +861,29 @@ def advisor_report(pr: PlanResult, env, retriever=None,
     runway = s.cash / max(s.burn, 1e-3)
     top = sorted(range(len(pr.scores)), key=lambda i: pr.scores[i],
                  reverse=True)[:3]
+    score = pr.scores[top[0]] if top else float("nan")
+    score_text = f"{score:.3f}" if math.isfinite(score) else "unmeasurable"
+    decision_label = ("CANDIDATE (deferred)" if pr.escalate else "DECISION")
     lines = [
         f"month {s.month} | cash {s.cash:.2f} | runway {runway:.1f}mo | "
         f"regime {env.regime}",
-        f"DECISION: {ACTION_NAMES[pr.action_idx]} {[round(x,2) for x in pr.params]}"
-        f"  (score {pr.scores[top[0]]:.3f})",
-        f"runner-up: action {top[1]} (score {pr.scores[top[1]]:.3f}); "
-        f"margin {pr.scores[top[0]] - pr.scores[top[1]]:.4f}",
+        f"{decision_label}: {ACTION_NAMES[pr.action_idx]} "
+        f"{[round(x,2) for x in pr.params]}  (score {score_text})",
+    ]
+    if len(top) > 1:
+        runner = pr.scores[top[1]]
+        runner_text = (f"{runner:.3f}" if math.isfinite(runner)
+                       else "unmeasurable")
+        margin = score - runner
+        margin_text = (f"{margin:.4f}" if math.isfinite(margin)
+                       else "unmeasurable")
+        lines.append(f"runner-up: action {top[1]} (score {runner_text}); "
+                     f"margin {margin_text}")
+    lines.extend([
         f"beliefs: {beliefs}",
         f"uncertainty {pr.uncertainty:.3f} | est. regret-if-wrong "
         f"{pr.regret_est:.3f}",
-    ]
+    ])
     if retriever is not None:
         docs = retriever.retrieve(retrieval_query(env), k=2)
         for i, d in enumerate(docs):
