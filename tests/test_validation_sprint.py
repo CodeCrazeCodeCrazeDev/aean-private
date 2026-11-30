@@ -2,7 +2,9 @@
 counted conservatively from real send receipts + coded reply evidence."""
 
 import json
+from datetime import date
 
+from aean.memory import VentureWorkspace
 from ops.validation_sprint import applies, format_text, load_report, report
 
 
@@ -169,14 +171,47 @@ def test_aliasless_send_and_reply_rows_are_reported_not_silently_dropped():
     assert doc["counts"]["contacted_aliases"] == 0
 
 
-def test_load_report_surfaces_broken_chain_without_crashing(tmp_path):
+def test_load_report_surfaces_broken_chain_without_counting_rows(tmp_path):
     path = tmp_path / "v.jsonl"
     rows = [{"kind": "venture", "id": "g", "venture_id": "v"}, _send("c01")]
     path.write_text("".join(json.dumps(r) + "\n" for r in rows),
                     encoding="utf-8")
     doc = load_report(str(tmp_path), "v", today="2026-11-04")
+    assert doc["trusted"] is False
+    assert doc["ledger"]["ok"] is False
     assert doc["ledger"]["chain_ok"] is False
-    assert doc["counts"]["contacted_aliases"] == 1
+    assert doc["ledger"]["semantic_ok"] is False
+    assert doc["counts"]["contacted_aliases"] == 0
+    assert doc["decision_rule"]["recommendation"] == \
+        "ledger_repair_required"
+    assert "ledger untrusted" in format_text(doc)
+
+
+def test_load_report_hash_valid_semantic_failure_does_not_count(tmp_path):
+    path = tmp_path / "v.jsonl"
+    ws = VentureWorkspace(str(path), "v", business_type="svc")
+    today = date.today().isoformat()
+    ws._append("result", proposal_id="missing", metric_value=1.0,
+               source_id="bad", observed_at=today, known_at=today)
+
+    doc = load_report(str(tmp_path), "v", today="2026-11-04")
+    assert doc["trusted"] is False
+    assert doc["ledger"]["chain_ok"] is True
+    assert doc["ledger"]["semantic_ok"] is False
+    assert doc["ledger"]["verification_error"]
+    assert doc["decision_rule"]["recommendation"] == \
+        "ledger_repair_required"
+
+
+def test_malformed_or_idless_rows_do_not_count_or_crash():
+    malformed = {"kind": "evidence", "id": "bad-fields", "fields": []}
+    idless = _send("c01", eid=None)
+    idless.pop("id")
+    doc = report([malformed, idless], today="2026-11-04")
+    assert doc["counts"]["contacted_aliases"] == 0
+    assert doc["counts"]["send_events"] == {
+        "sent": 0, "dry_run": 0, "unknown": 0}
+    assert doc["input_quality"]["ignored_send_evidence_ids"] == []
 
 
 def test_applies_only_to_validation_outreach_registries():

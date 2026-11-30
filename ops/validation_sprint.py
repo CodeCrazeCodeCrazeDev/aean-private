@@ -70,12 +70,12 @@ def _today(today=None):
 
 
 def _field(event: dict, name: str):
-    value = (event.get("fields") or {}).get(name)
+    value = metrics._event_fields(event).get(name)
     return value.get("value") if isinstance(value, dict) else None
 
 
 def _field_entry(event: dict, name: str) -> dict:
-    value = (event.get("fields") or {}).get(name)
+    value = metrics._event_fields(event).get(name)
     return value if isinstance(value, dict) else {}
 
 
@@ -85,13 +85,14 @@ def _event_day(event: dict):
 
 
 def _coded(event: dict) -> bool:
-    fields = event.get("fields") or {}
+    fields = metrics._event_fields(event)
     return any(isinstance(fields.get(name), dict) for name in CODED_FIELDS)
 
 
 def _active_evidence(events: list[dict]) -> list[dict]:
     superseded = metrics.superseded_ids(events)
     return [e for e in events if e.get("kind") == "evidence"
+            and isinstance(e.get("id"), str) and e.get("id")
             and e.get("id") not in superseded]
 
 
@@ -382,6 +383,7 @@ def report(events: list[dict], venture: str = "aean-beta",
     return {
         "protocol_id": PROTOCOL,
         "venture": venture,
+        "trusted": True,
         "as_of": day.isoformat(),
         "momentum": momentum,
         "inbox_coverage": inbox_coverage,
@@ -449,9 +451,20 @@ def report(events: list[dict], venture: str = "aean-beta",
 def load_report(ventures_dir: str, venture: str = "aean-beta",
                 today=None) -> dict:
     view = ledger_read.load_venture(ventures_dir, venture)
-    doc = report(view.events, venture=venture, today=today)
+    trusted = view.ok
+    doc = report(view.events if trusted else [],
+                 venture=venture, today=today)
+    doc["trusted"] = trusted
+    if not trusted:
+        doc["decision_rule"]["recommendation"] = "ledger_repair_required"
+        doc["decision_rule"]["interpretation"] = (
+            "ledger rows remain diagnostics only until integrity and "
+            "lifecycle validation pass")
     doc["ledger"] = {"path": str(Path(view.path)),
-                     "chain_ok": view.ok,
+                     "ok": view.ok,
+                     "chain_ok": view.chain.get("ok"),
+                     "semantic_ok": view.semantic_verified,
+                     "verification_error": view.verification_error,
                      "chain": view.chain,
                      "warnings": view.warnings}
     return doc
@@ -480,6 +493,13 @@ def format_text(doc: dict) -> str:
         f"triggered stop screens: {', '.join(rule['triggered_stop_screens']) or 'none'}",
         "payment recorded: false — commitments are reported demand signals, not receipts",
     ]
+    if doc.get("trusted") is False:
+        ledger = doc.get("ledger") or {}
+        lines.insert(
+            1, "ledger untrusted: "
+            f"chain={ledger.get('chain_ok')} "
+            f"semantics={ledger.get('semantic_ok')} "
+            f"({ledger.get('verification_error') or 'verification failed'})")
     iq = doc["input_quality"]
     quality = []
     if counts["uncoded_replies"]:
