@@ -3,6 +3,8 @@ hash-chained, idempotent, aliased. The bridge never closes the metric;
 closure stays the operator's separate gated act."""
 import json
 
+import pytest
+
 from aean.memory import VentureWorkspace
 from scripts.import_maps_coding import import_sheet
 
@@ -75,4 +77,66 @@ def test_dry_run_writes_nothing(tmp_path):
     out = import_sheet(vdir, "review-gap", sheet,
                        observed_at=TODAY, known_at=TODAY, dry_run=True)
     assert out["imported"] == 1  # would import
+    assert out["ok"] is True
+    assert out["ledger"]["chain_ok"] is True
+    assert out["ledger"]["semantic_ok"] is True
+    assert out["ledger"]["verification_error"] is None
     assert (vdir / "review-gap.jsonl").read_bytes() == before
+
+
+def test_malformed_ledger_refuses_import(tmp_path):
+    vdir, ws, sheet = _setup(tmp_path, [_row()])
+    with open(ws.path, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    out = import_sheet(vdir, "review-gap", sheet,
+                       observed_at=TODAY, known_at=TODAY)
+    assert out["ok"] is False
+    assert out["imported"] == 0
+    assert out["error"] == "venture ledger untrusted"
+    assert out["ledger"]["chain_ok"] is False
+
+
+def test_lifecycle_invalid_ledger_refuses_import(tmp_path):
+    vdir, ws, sheet = _setup(tmp_path, [_row()])
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    out = import_sheet(vdir, "review-gap", sheet,
+                       observed_at=TODAY, known_at=TODAY)
+    assert out["ok"] is False
+    assert out["imported"] == 0
+    assert out["ledger"]["chain_ok"] is True
+    assert out["ledger"]["semantic_ok"] is False
+
+
+def test_signed_venture_identity_must_match(tmp_path):
+    vdir = tmp_path / "ventures"
+    vdir.mkdir()
+    VentureWorkspace(str(vdir / "review-gap.jsonl"), "other",
+                     business_type="svc")
+    sheet = tmp_path / "coding.json"
+    sheet.write_text(json.dumps([_row()]), encoding="utf-8")
+    out = import_sheet(vdir, "review-gap", sheet,
+                       observed_at=TODAY, known_at=TODAY)
+    assert out["ok"] is False
+    assert out["error"] == "venture ledger identity mismatch"
+    assert out["ledger_venture"] == "other"
+
+
+def test_sheet_must_be_a_list(tmp_path):
+    vdir, ws, sheet = _setup(tmp_path, [])
+    sheet.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
+    out = import_sheet(vdir, "review-gap", sheet,
+                       observed_at=TODAY, known_at=TODAY)
+    assert out["ok"] is False
+    assert out["error"] == "coding sheet must be a list"
+
+
+def test_import_writer_rejects_changed_ledger_snapshot(tmp_path):
+    from scripts.import_maps_coding import _write_workspace
+    vdir, ws, sheet = _setup(tmp_path, [])
+    verified = ws.events
+    ws.add_evidence("changed", "src", TODAY, TODAY, basis="observed")
+    with pytest.raises(ValueError, match="ledger changed"):
+        _write_workspace(str(vdir / "review-gap.jsonl"), "review-gap",
+                         verified)
