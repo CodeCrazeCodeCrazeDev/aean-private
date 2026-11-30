@@ -546,13 +546,34 @@ def decision_rows(ventures_dir: str) -> dict:
     separate gate, not implied by row existence."""
     from . import decision_corpus
     rows = []
+    ledgers_seen = 0
+    ledgers_scanned = 0
+    untrusted_ledgers = []
     for path in sorted(Path(ventures_dir).glob("*.jsonl")):
-        name = path.stem
+        try:
+            view = decision_corpus._ledger_view(path)
+        except OSError as exc:
+            ledgers_seen += 1
+            untrusted_ledgers.append({
+                "venture": path.stem, "path": path.name,
+                "chain_ok": False, "semantic_ok": False,
+                "verification_error": f"ledger unreadable: {exc}"})
+            continue
+        if view.venture is None:
+            continue
+        ledgers_seen += 1
+        name = view.venture_id or path.stem
         if decision_corpus._venture_excluded(name):
             continue
-        events = decision_corpus._events(path)
+        if not view.ok:
+            untrusted_ledgers.append(
+                decision_corpus._untrusted(path, view))
+            continue
+        ledgers_scanned += 1
+        events = view.events
         props = {e.get("id"): (i, e) for i, e in enumerate(events)
-                 if e.get("kind") == "proposal"}
+                 if e.get("kind") == "proposal"
+                 and e.get("id") is not None}
         results = {e.get("proposal_id"): e for e in events
                    if e.get("kind") == "result"
                    and e.get("proposal_id") in props}
@@ -599,6 +620,9 @@ def decision_rows(ventures_dir: str) -> dict:
                     temporal_class=temporal)
             rows.append(row)
     return {"protocol": PROTOCOL, "count": len(rows), "rows": rows,
+            "ledgers_seen": ledgers_seen,
+            "ledgers_scanned": ledgers_scanned,
+            "untrusted_ledgers": untrusted_ledgers,
             "feature_spec": FEATURE_SPEC,
             "note": "raw dated decision records; learned-arm training "
                     "eligibility stays gated by decision-corpus-v1. "

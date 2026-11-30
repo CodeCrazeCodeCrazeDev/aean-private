@@ -18,6 +18,17 @@ def _field(value, day):
             "known_at": day, "source_id": "src1"}
 
 
+def _event(kind, created, previous=None, **kw):
+    event = {"kind": kind, "created_at": created,
+             "previous_hash": previous, **kw}
+    body = {k: v for k, v in event.items()
+            if k not in ("id", "hash")}
+    event["id"] = VentureWorkspace._hash(body)[:16]
+    event["hash"] = VentureWorkspace._hash(
+        {k: v for k, v in event.items() if k != "hash"})
+    return event
+
+
 def make_venture(tmp_path, vid="spine-v", with_result=False):
     """Venture + observed evidence + drafted/approved/closed proposal."""
     vdir = tmp_path / "ventures"
@@ -163,10 +174,9 @@ def test_decision_rows_pairs_proposals_with_results(tmp_path):
     assert rows[pid]["result_basis"] == "reported_by_source"
 
 
-def test_decision_rows_survives_missing_prediction_fields(tmp_path):
-    """A result on a proposal that carries no predicted_value (or a
-    result carrying no metric_value) used to KeyError the whole
-    export — rows now report prediction_error=None instead."""
+def test_decision_rows_excludes_malformed_ledger(tmp_path):
+    """Malformed pseudo-ledger rows used to be interpreted as decision
+    history; they are now bounded trust diagnostics instead."""
     vdir = tmp_path / "ventures"
     vdir.mkdir()
     with open(vdir / "bare.jsonl", "w", encoding="utf-8") as f:
@@ -177,11 +187,10 @@ def test_decision_rows_survives_missing_prediction_fields(tmp_path):
                    "created_at": TODAY}):
             f.write(json.dumps(e) + "\n")
     out = spine.decision_rows(str(vdir))
-    row = next(r for r in out["rows"]
-               if r["proposal_id"] == "p-nopred")
-    assert row["has_result"] is True
-    assert row["realized"] is None
-    assert row["prediction_error"] is None
+    assert out["rows"] == []
+    assert out["ledgers_seen"] == 1
+    assert out["ledgers_scanned"] == 0
+    assert out["untrusted_ledgers"][0]["semantic_ok"] is False
 
 
 def test_provenance_flows_to_decision_rows(tmp_path):
@@ -257,37 +266,56 @@ def test_decision_rows_carry_temporal_validity(tmp_path):
     teaches the model that measuring present reality is forecasting.
     Disclosure, not exclusion: the eligibility decision stays
     downstream, but it must be enforceable."""
-    import json
     from ops.decision_spine import decision_rows
     vdir = tmp_path / "ventures"
     vdir.mkdir()
-    evs = [
-        {"kind": "venture", "id": "g", "venture_id": "v1",
-         "business_type": "svc", "created_at": "2026-11-01T00:00:00+00:00"},
-        {"kind": "proposal", "id": "p-fwd", "metric": "m",
-         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
-         "created_at": "2026-11-01T10:00:00+00:00"},
-        {"kind": "review", "proposal_id": "p-fwd", "approved": True,
-         "reviewer": "op"},
-        {"kind": "result", "proposal_id": "p-fwd", "metric_value": 0.4,
-         "observed_at": "2026-11-20", "created_at": "2026-11-20T10:00:00+00:00"},
-        {"kind": "proposal", "id": "p-same", "metric": "m2",
-         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
-         "created_at": "2026-11-21T10:00:00+00:00"},
-        {"kind": "review", "proposal_id": "p-same", "approved": True,
-         "reviewer": "op"},
-        {"kind": "result", "proposal_id": "p-same", "metric_value": 0.5,
-         "observed_at": "2026-11-21", "created_at": "2026-11-21T11:00:00+00:00"},
-    ]
-    # hash-chain fields are not needed for decision_rows parsing
+    rows = [_event("venture", "2026-11-01T00:00:00+00:00",
+                   venture_id="v1", business_type="svc",
+                   basis="operator_input")]
+    ev = _event("evidence", "2026-11-01T00:00:00+00:00",
+                rows[-1]["hash"], claim="c", source_id="src",
+                basis="observed", observed_at="2026-10-01",
+                known_at="2026-10-01", fields={})
+    fwd = _event("proposal", "2026-11-01T10:00:00+00:00",
+                 ev["hash"], hypothesis="h", metric="m",
+                 predicted_value=0.5, cost_cap=0.0, stop_rule="s",
+                 alternatives=["a"], evidence_ids=[ev["id"]],
+                 basis="draft",
+                 permissions_needed=["manual_operator_execution"])
+    fwd_review = _event("review", "2026-11-01T10:00:00+00:00",
+                        fwd["hash"], proposal_id=fwd["id"],
+                        approved=True, reviewer="op",
+                        approved_budget=0.0, basis="operator_input")
+    fwd_result = _event("result", "2026-11-20T10:00:00+00:00",
+                        fwd_review["hash"], proposal_id=fwd["id"],
+                        metric="m", metric_value=0.4, source_id="src",
+                        basis="observed", observed_at="2026-11-20",
+                        known_at="2026-11-20")
+    same = _event("proposal", "2026-11-21T10:00:00+00:00",
+                  fwd_result["hash"], hypothesis="h2", metric="m2",
+                  predicted_value=0.5, cost_cap=0.0, stop_rule="s",
+                  alternatives=["a"], evidence_ids=[ev["id"]],
+                  basis="draft",
+                  permissions_needed=["manual_operator_execution"])
+    same_review = _event("review", "2026-11-21T10:00:00+00:00",
+                         same["hash"], proposal_id=same["id"],
+                         approved=True, reviewer="op",
+                         approved_budget=0.0, basis="operator_input")
+    same_result = _event("result", "2026-11-21T11:00:00+00:00",
+                         same_review["hash"], proposal_id=same["id"],
+                         metric="m2", metric_value=0.5, source_id="src",
+                         basis="observed", observed_at="2026-11-21",
+                         known_at="2026-11-21")
+    rows += [ev, fwd, fwd_review, fwd_result, same, same_review,
+             same_result]
     (vdir / "v1.jsonl").write_text(
-        "\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+        "\n".join(json.dumps(e) for e in rows), encoding="utf-8")
     out = decision_rows(str(vdir))
-    rows = {r["proposal_id"]: r for r in out["rows"]}
-    assert rows["p-fwd"]["temporal_class"] == "forward_window"
-    assert rows["p-fwd"]["separation_hours"] >= 24
-    assert rows["p-same"]["temporal_class"] == "same_day_verification"
-    # rows without results carry no class — nothing to classify
+    assert out["ledgers_scanned"] == 1
+    out_rows = {r["metric"]: r for r in out["rows"]}
+    assert out_rows["m"]["temporal_class"] == "forward_window"
+    assert out_rows["m"]["separation_hours"] >= 24
+    assert out_rows["m2"]["temporal_class"] == "same_day_verification"
 
 
 def test_model_arm_abstains_without_forward_valid_outcomes(tmp_path):

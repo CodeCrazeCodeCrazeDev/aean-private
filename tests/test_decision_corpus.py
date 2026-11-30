@@ -54,11 +54,14 @@ def test_simulated_records_skipped(tmp_path):
     vdir = tmp_path / "ventures"
     vdir.mkdir()
     ws = _ws(vdir / "gamma.jsonl", "gamma")
-    ev = ws.add_evidence("sim", "src", PAST, TODAY, basis="simulated")
-    prop = ws._append("proposal", hypothesis="h", metric="m",
-                      predicted_value=0.5, cost_cap=0.0, stop_rule="s",
-                      alternatives=["a"], evidence_ids=[ev["id"]],
-                      basis="simulated")
+    ev = ws.add_evidence("premise", "src", PAST, TODAY,
+                         basis="observed")
+    prop = ws.draft_experiment(
+        "h", "m", 0.5, 0.0, "s", ["a"], [ev["id"]],
+        what_would_change="x", failure_modes=["y"],
+        permissions_needed=["manual_operator_execution"])
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
     ws._append("result", proposal_id=prop["id"], metric="m",
                metric_value=0.5, observed_at=TODAY, known_at=TODAY,
                source_id="src", basis="simulated")
@@ -67,7 +70,7 @@ def test_simulated_records_skipped(tmp_path):
     assert out["simulated_records_skipped"] >= 1
 
 
-def test_future_dated_outcome_is_ordering_violation(tmp_path):
+def test_time_unsafe_result_makes_ledger_untrusted(tmp_path):
     vdir = tmp_path / "ventures"
     vdir.mkdir()
     ws = _ws(vdir / "delta.jsonl", "delta")
@@ -78,7 +81,11 @@ def test_future_dated_outcome_is_ordering_violation(tmp_path):
                known_at="2020-01-01", source_id="src",
                basis="reported_by_source")
     out = collect(vdir)
-    assert out["ordering_violations"] >= 1
+    assert out["ledgers_seen"] == 1
+    assert out["ledgers_scanned"] == 0
+    assert out["decisions"] == 0
+    assert out["ordering_violations"] == 0
+    assert out["untrusted_ledgers"][0]["semantic_ok"] is False
 
 
 def test_outcome_composition_discloses_temporal_validity(tmp_path):

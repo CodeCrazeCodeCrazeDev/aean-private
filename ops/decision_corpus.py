@@ -14,9 +14,10 @@ Excluded: demo/synthetic ventures and any record whose basis is
 """
 from __future__ import annotations
 
-import json
 from datetime import date, datetime
 from pathlib import Path
+
+from . import ledger_read
 
 PROTOCOL = "decision-corpus-v1"
 GATE_DECISIONS = 500
@@ -38,17 +39,22 @@ def _day(value) -> date | None:
             return None
 
 
+def _ledger_view(path: Path) -> ledger_read.LedgerView:
+    return ledger_read.load(str(path))
+
+
 def _events(path: Path) -> list[dict]:
-    out = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
-    return out
+    """Fail-closed canonical event rows for downstream read paths."""
+    view = _ledger_view(path)
+    return view.events if view.ok else []
+
+
+def _untrusted(path: Path, view: ledger_read.LedgerView) -> dict:
+    return {"venture": view.venture_id or path.stem,
+            "path": path.name,
+            "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error}
 
 
 def _venture_excluded(name: str) -> bool:
@@ -75,11 +81,25 @@ def _separation_hours(prop: dict, outcome: dict):
             return None
 
     pred = _parse(prop.get("created_at"))
-    obs = (_parse(outcome.get("observed_at"))
-           or _parse(outcome.get("created_at"))
-           or _parse(outcome.get("known_at")))
-    if pred is None or obs is None:
+    obs = _parse(outcome.get("observed_at"))
+    created = _parse(outcome.get("created_at"))
+    known = _parse(outcome.get("known_at"))
+    if pred is not None and obs is not None:
+        probe_obs = obs if obs.tzinfo is not None else \
+            obs.replace(tzinfo=timezone.utc)
+        probe_pred = pred if pred.tzinfo is not None else \
+            pred.replace(tzinfo=timezone.utc)
+        # Canonical observed_at is day-granular; a midnight lower
+        # bound on the proposal's own day is not an order violation.
+        if probe_obs >= probe_pred:
+            anchor = obs
+        else:
+            anchor = created or known or obs
+    else:
+        anchor = created or known or obs
+    if pred is None or anchor is None:
         return None
+    obs = anchor
     if pred.tzinfo is None:
         pred = pred.replace(tzinfo=timezone.utc)
     if obs.tzinfo is None:
@@ -97,15 +117,35 @@ def collect(ventures_dir: str | Path,
     simulated_records = 0
     forward_window = 0
     same_day = 0
+    ledgers_seen = 0
+    ledgers_scanned = 0
+    untrusted_ledgers = []
 
     for path in sorted(root.glob("*.jsonl")):
-        name = path.stem
+        try:
+            view = _ledger_view(path)
+        except OSError as exc:
+            ledgers_seen += 1
+            untrusted_ledgers.append({
+                "venture": path.stem, "path": path.name,
+                "chain_ok": False, "semantic_ok": False,
+                "verification_error": f"ledger unreadable: {exc}"})
+            continue
+        if view.venture is None:
+            continue
+        ledgers_seen += 1
+        name = view.venture_id or path.stem
         if _venture_excluded(name):
             excluded.append(name)
             continue
-        events = _events(path)
+        if not view.ok:
+            untrusted_ledgers.append(_untrusted(path, view))
+            continue
+        ledgers_scanned += 1
+        events = view.events
         proposals = {e.get("id"): e for e in events
-                     if e.get("kind") == "proposal"}
+                     if e.get("kind") == "proposal"
+                     and e.get("id") is not None}
         by_prop: dict[str, list[dict]] = {}
         for e in events:
             pid = e.get("proposal_id")
@@ -168,6 +208,9 @@ def collect(ventures_dir: str | Path,
         },
         "per_venture": per_venture,
         "excluded_ledgers": excluded,
+        "ledgers_seen": ledgers_seen,
+        "ledgers_scanned": ledgers_scanned,
+        "untrusted_ledgers": untrusted_ledgers,
         "simulated_records_skipped": simulated_records,
         "ordering_violations": ordering_violations,
         "forward_window_outcomes": forward_window,
