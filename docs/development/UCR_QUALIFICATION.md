@@ -117,3 +117,7 @@ The fixture supplies observations, hypotheses, candidates, operator decisions an
 The operator-composed fixture now derives binding data from a successful exact candidate challenge before creating the proposal. The proposal's versioned provenance stores the selected action and the digest of the pre-link payload. The retrospective checkpoint verifies that the linked kernel approval has the same action and payload after removing the canonical trace link. The comparison rejects changed fields and mismatched traced requests, including legitimate operator drafts with a different payload.
 
 The positive probe links the copied challenge to the mock receipt. The negative probe prepares a changed request and receives a reconciliation state before executing any fixture provider. The binding remains opt-in for new provenance and supplies retrospective evidence only. It neither authenticates a caller's Executive result nor controls the kernel before execution. Existing legacy proposals retain their explicit-ID trace path. [Probe receipt](UCR_CHALLENGE_BINDING_PROBE.json)
+
+## Mandatory regression increment
+
+A subset of prior frozen-contract failures originated from mixed checkout line endings. Scoped checkout attributes reproduce the original Windows-pinned bytes and preserve the LF inputs of the same receipt chain. The git blobs and all expected hashes remain intact. This repair makes part of the historical qualification baseline reproducible. It has no effect on execution authority or the unrun UCR lifecycle gate.

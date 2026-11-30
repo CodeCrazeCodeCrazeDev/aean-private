@@ -93,3 +93,11 @@ The historical live-arm abstention at `7e3c02c` passed 78 focused tests. The ful
 The operator-composed success probe at `eee198f` passed with 72 focused tests. The full offline run recorded 2,341 passed, 43 failed, 8 skipped and 4 setup errors in 89.99 seconds. The failure and setup-error IDs match the prior run. The probe is synthetic and does not count toward frozen lifecycle qualification. [Probe receipt](UCR_COMPOSED_SUCCESS_PROBE.json)
 
 The challenged-payload reconciliation at `f0b9e4e` passed 63 focused tests. The full offline run recorded 2,342 passed, 43 failed, 8 skipped and 4 setup errors in 101.68 seconds. The new case passed and the failure and setup-error IDs match the prior run. [Probe results](UCR_CHALLENGE_BINDING_PROBE.json)
+
+## Frozen receipt checkout compatibility
+
+The fresh `core.autocrlf=false` worktree at `d692d50` recorded **2,360 passed, 25 failed, 8 skipped and 4 setup errors** in 96.33 seconds under the full offline command. Eighteen prior failures cleared and no new failure or setup-error ID appeared. The affected groups are Gate A integrity and review, selection protocol, minimum viable implementation and business strategy. A separate fresh worktree under `core.autocrlf=true` ran 42 targeted tests and all passed. Both worktrees ran on Linux. The checkout policy produces the original pinned bytes for this mixed-line-ending receipt chain.
+
+The test and manifest blobs, expected digests and protected authority files stayed intact. The remaining failures include unavailable fixtures, checkpoints and snapshots, ranker precision, and other contract failures. Mandatory regression remains failed. [Case-level results](07_REMEDIATION_REGRESSION.json)
+
+For a reproducible fresh offline run, use a clean checkout with `git -c core.autocrlf=false worktree add --detach <new-path> d692d50` and run the suite command above there. Existing checkouts may still contain pre-policy bytes until the relevant files are checked out again.

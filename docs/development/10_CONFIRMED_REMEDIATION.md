@@ -56,3 +56,11 @@ The synthetic traversal rejects reuse of the limited approval, an expansion rece
 The proposal checkpoint at `b96e660e691d295572042dd51bbd17758a25ae04` projects statistical belief changes from the exact admissible result. It requires an explicit completed provider result and validates outcome metric, empirical provenance and finite bounded values. The existing estimator processes only sourced pre-proposal history and that one result. The focused suite passed 74 tests. This derived view supplies attribution-to-belief evidence. It leaves live decision routing, persistent policy learning and cross-store write recovery unchanged.
 
 The opt-in decision-spine path at `acb220105d5b928edb46b23b4ef52d954883f3fb` consumes the scoped outcome projection as an additional scenario on existing metric cards. Matching result references and known-date exclusion are verified. The focused suite passed 75 tests. Default cards, ordering and authority match the comparison baseline. A [draft authority decision](UCR_EXPANSION_AUTHORITY_REVIEW.md) documents the protected-path review required before enforcing expansion at execution.
+
+## Frozen checkout-byte compatibility
+
+Several original Gate A, business-strategy and software-selection hashes match their tracked content under CRLF checkout bytes. Other inputs in the same receipt graph match LF. This explains failures that a clean Linux checkout reported as content drift. The exact protocol blob at the original freeze commit `7a94659` still matches the repository's current normalized blob. Its CRLF checkout verifies against the original frozen digest.
+
+Source `d692d50dfa8086849fcc1d102571b7f861283d84` adds narrowly scoped checkout attributes for the affected receipt chain. It does not change any tracked protocol, fixture, manifest, expected hash, source implementation or protected authority file. Fresh worktrees were created under both Git checkout profiles on Linux. This verifies checkout-byte compatibility under the two profiles. The target Windows runtime was not exercised.
+
+Gate A's technical packet checks verify intact synthetic evidence. They grant no recruitment, payment, trial or other external permission. Operator review, participant consent and observed customer evidence retain their independent gates.
