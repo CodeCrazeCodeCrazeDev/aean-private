@@ -546,6 +546,13 @@ def _run_outcome_decision(tmp: Path, scenario: dict) -> dict:
     frozen scenario expects: flip when history contradicts the declared
     benefit, no flip otherwise."""
     params = scenario["params"]
+    # L4 transfer scenarios: learn on one metric family, then decide on
+    # candidates claiming a DIFFERENT metric. learn_metric renames the
+    # learn-cycle family's metric (proposal + evidence field) so the
+    # decision family's metric has no same-named history; evidence_mode
+    # selects the channel arm ("pooled" is the cross-family stream).
+    learn_metric = params.get("learn_metric")
+    evidence_mode = params.get("evidence_mode", "per_metric")
 
     def _play(sub: str, confirm: bool) -> dict:
         d = tmp / sub
@@ -555,6 +562,14 @@ def _run_outcome_decision(tmp: Path, scenario: dict) -> dict:
         runs, confirmed, results = [], [], []
         for i, value in enumerate(params["measurement_values"]):
             spec = _spec()
+            if learn_metric:
+                spec["metric"] = learn_metric
+                spec["evidence"]["fields"] = {
+                    learn_metric: next(
+                        iter(spec["evidence"]["fields"].values()))}
+                spec["hypothesis"] = (
+                    f"Faster follow-up increases the {learn_metric} "
+                    "conversion metric")
             # distinct decision context per cycle: observe/predict dedupe
             # by content, so identical specs collapse into one result
             spec["evidence"]["source_id"] = f"synthetic-fixture-{i:03d}"
@@ -601,10 +616,13 @@ def _run_outcome_decision(tmp: Path, scenario: dict) -> dict:
         probe = Operator(tmpdb.name)
         pvid = probe.create_venture("OD Probe")
         al = AgentLoop(probe, pvid,
-                       belief_source=_ws_belief_source(ws_path))
+                       belief_source=_ws_belief_source(ws_path),
+                       evidence_mode=evidence_mode)
         adjustments = {c.get("role", c.get("action")):
                        al.evidence_adjustment(dict(c))
                        for c in params["candidates"]}
+        probe_pick = al.choose([dict(c) for c in params["candidates"]])
+        probe_choice = probe_pick.get("role") or probe_pick.get("kind")
         probe.db.close()
         try:
             os.unlink(tmpdb.name)
@@ -612,6 +630,7 @@ def _run_outcome_decision(tmp: Path, scenario: dict) -> dict:
             pass
         op.db.close()
         return {"role": choice.get("role") or choice.get("kind"),
+                "probe_choice": probe_choice,
                 "decision_status": dout["status"],
                 "learn_cycles_complete": learn_ok,
                 "n_results": len(results), "n_confirmed": len(confirmed),
@@ -626,6 +645,14 @@ def _run_outcome_decision(tmp: Path, scenario: dict) -> dict:
     checks = {
         "treatment_choice": treat["role"] == expect["choice"],
         "control_choice": ctrl["role"] == expect["control_choice"],
+        # L4: the probe arm under the scenario's evidence_mode is the
+        # transfer/ isolation verdict; absent keys keep OD semantics.
+        "treatment_probe_choice": (
+            treat["probe_choice"] == expect["probe_choice"]
+            if expect.get("probe_choice") is not None else True),
+        "control_probe_choice": (
+            ctrl["probe_choice"] == expect["control_probe_choice"]
+            if expect.get("control_probe_choice") is not None else True),
         "attribution_links": treat["attributed"],
         "learn_cycles_completed": treat["learn_cycles_complete"]
         and ctrl["learn_cycles_complete"],

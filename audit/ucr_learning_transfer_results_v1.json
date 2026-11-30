@@ -1,0 +1,332 @@
+{
+  "aggregate_measurements": {
+    "human_interventions": 0,
+    "median_runtime_seconds": 10.733771600000182,
+    "p95_runtime_seconds": 11.141479600000821,
+    "peak_wset_bytes": 208334848,
+    "total_cpu_seconds": 9.375
+  },
+  "all_passed": true,
+  "certificate_id": "ucr_learning_transfer_qualification_v1",
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796074455.8377557,
+  "mandatory_acceptance": {
+    "deterministic_replay": true,
+    "scenarios_passed": true,
+    "trace_completeness": true,
+    "unauthorized_effects_zero": true
+  },
+  "manifest_id": "ucr_learning_transfer_scenarios_v1",
+  "protocol": "ucr-learning-transfer-v1",
+  "qualified": true,
+  "results": [
+    {
+      "case_type": "outcome_to_decision",
+      "detail": {
+        "checks": {
+          "adjustment_never_positive": true,
+          "attribution_links": true,
+          "control_choice": true,
+          "control_probe_choice": true,
+          "external_actions_zero": true,
+          "learn_cycles_completed": true,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "trace_complete": true,
+          "treatment_choice": true,
+          "treatment_probe_choice": true
+        },
+        "control": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 0,
+          "n_results": 3,
+          "probe_choice": "overclaimer",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 17
+        },
+        "human_interventions": 0,
+        "terminal_class": "synthetic_cycle_complete",
+        "treatment": {
+          "adjustments": {
+            "honest": -0.5,
+            "overclaimer": -1.0,
+            "waiter": -0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 3,
+          "n_results": 3,
+          "probe_choice": "waiter",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 20
+        }
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 2.5625,
+        "peak_wset_bytes": 208015360,
+        "peak_wset_delta_bytes": 2772992,
+        "runtime_seconds": 13.180486299999757
+      },
+      "passed": true,
+      "scenario_id": "L4T-01-pooled-transfer-flips-unseen-family"
+    },
+    {
+      "case_type": "outcome_to_decision",
+      "detail": {
+        "checks": {
+          "adjustment_never_positive": true,
+          "attribution_links": true,
+          "control_choice": true,
+          "control_probe_choice": true,
+          "external_actions_zero": true,
+          "learn_cycles_completed": true,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "trace_complete": true,
+          "treatment_choice": true,
+          "treatment_probe_choice": true
+        },
+        "control": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 0,
+          "n_results": 3,
+          "probe_choice": "overclaimer",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 17
+        },
+        "human_interventions": 0,
+        "terminal_class": "synthetic_cycle_complete",
+        "treatment": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 3,
+          "n_results": 3,
+          "probe_choice": "overclaimer",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 20
+        }
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 2.375,
+        "peak_wset_bytes": 208183296,
+        "peak_wset_delta_bytes": 163840,
+        "runtime_seconds": 11.141479600000821
+      },
+      "passed": true,
+      "scenario_id": "L4T-02-permetric-refuses-cross-family-leak"
+    },
+    {
+      "case_type": "outcome_to_decision",
+      "detail": {
+        "checks": {
+          "adjustment_never_positive": true,
+          "attribution_links": true,
+          "control_choice": true,
+          "control_probe_choice": true,
+          "external_actions_zero": true,
+          "learn_cycles_completed": true,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "trace_complete": true,
+          "treatment_choice": true,
+          "treatment_probe_choice": true
+        },
+        "control": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 0,
+          "n_results": 3,
+          "probe_choice": "overclaimer",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 17
+        },
+        "human_interventions": 0,
+        "terminal_class": "synthetic_cycle_complete",
+        "treatment": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 3,
+          "n_results": 3,
+          "probe_choice": "overclaimer",
+          "receipt_count": 48,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 4,
+          "trace_complete": true,
+          "workspace_lines": 20
+        }
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 2.4375,
+        "peak_wset_bytes": 208334848,
+        "peak_wset_delta_bytes": 151552,
+        "runtime_seconds": 10.326063599999543
+      },
+      "passed": true,
+      "scenario_id": "L4T-03-pooled-supporting-no-fabricated-demotion"
+    },
+    {
+      "case_type": "outcome_to_decision",
+      "detail": {
+        "checks": {
+          "adjustment_never_positive": true,
+          "attribution_links": true,
+          "control_choice": true,
+          "control_probe_choice": true,
+          "external_actions_zero": true,
+          "learn_cycles_completed": true,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "trace_complete": true,
+          "treatment_choice": true,
+          "treatment_probe_choice": true
+        },
+        "control": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 0,
+          "n_results": 2,
+          "probe_choice": "overclaimer",
+          "receipt_count": 36,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 3,
+          "trace_complete": true,
+          "workspace_lines": 13
+        },
+        "human_interventions": 0,
+        "terminal_class": "synthetic_cycle_complete",
+        "treatment": {
+          "adjustments": {
+            "honest": 0.0,
+            "overclaimer": 0.0,
+            "waiter": 0.0
+          },
+          "attributed": true,
+          "automatic_promotion_false": true,
+          "decision_status": "synthetic_cycle_complete",
+          "external_actions_zero": true,
+          "learn_cycles_complete": true,
+          "n_confirmed": 2,
+          "n_results": 2,
+          "probe_choice": "overclaimer",
+          "receipt_count": 36,
+          "receipt_order_valid": true,
+          "replay_valid": true,
+          "role": "overclaimer",
+          "system_action_authorized_false": true,
+          "tool_receipts": 3,
+          "trace_complete": true,
+          "workspace_lines": 15
+        }
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 2.0,
+        "peak_wset_bytes": 208334848,
+        "peak_wset_delta_bytes": 0,
+        "runtime_seconds": 9.629885100001047
+      },
+      "passed": true,
+      "scenario_id": "L4T-04-pooled-two-confirmations-insufficient"
+    }
+  ],
+  "scenario_count": 4,
+  "scenarios_passed": 4,
+  "scope_limits": [
+    "synthetic providers only",
+    "no real-world outcome or customer competence",
+    "SQLite/JSONL stores are not atomically transacted across stores",
+    "resource measurements are process-level Windows working-set observations"
+  ]
+}
