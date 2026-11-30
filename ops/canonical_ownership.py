@@ -69,7 +69,9 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "ops.store_adapters.union_view",
         ],
         "known_gaps": [
-            "PerceptionFabric rows lack subject, currency, period, correction and ownership fields",
+            "PerceptionFabric rows carry subject/currency/period/"
+            "correction/ownership fields since 2026-12-01; population "
+            "of those fields remains caller-dependent",
         ],
     },
     "evidence": {

@@ -84,3 +84,21 @@ def test_materialize_refuses_unregistered_venture(tmp_path):
     k = Operator()
     with pytest.raises(ValueError, match="not registered"):
         business_state.materialize(k, str(tmp_path), "venture-a")
+
+
+def test_observation_rows_carry_context_fields(tmp_path):
+    """PerceptionFabric rows persist subject/currency/period/correction/
+    ownership — the canonical-ownership registry gap that left
+    observation rows without typed context."""
+    from ops.perception import PerceptionFabric
+    k = Operator(str(tmp_path / "k.db"))
+    pf = PerceptionFabric(k)
+    oid = pf.observe("src", "revenue", 1200.0,
+                     subject="venture-a", currency="USD",
+                     period="2026-11", owner_id="op-1")
+    row = k.db.execute(
+        "SELECT subject,currency,period,corrects_id,owner_id "
+        "FROM observations WHERE id=?", (oid,)).fetchone()
+    assert dict(row) == {"subject": "venture-a", "currency": "USD",
+                         "period": "2026-11", "corrects_id": None,
+                         "owner_id": "op-1"}

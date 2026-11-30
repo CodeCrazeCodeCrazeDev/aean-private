@@ -70,7 +70,8 @@ class PerceptionFabric:
         self._cur_source = ""
         op.db.executescript(SCHEMA)
         cols = {r['name'] for r in op.db.execute('PRAGMA table_info(observations)')}
-        for name in ('event_id','origin_id','units'):
+        for name in ('event_id','origin_id','units','subject','currency',
+                     'period','corrects_id','owner_id'):
             if name not in cols: op.db.execute(f'ALTER TABLE observations ADD COLUMN {name} TEXT')
         op.db.commit()
 
@@ -84,7 +85,10 @@ class PerceptionFabric:
                 ts_event: float | None = None, quality: float = 1.0,
                 noise: float = 0.05, provenance: str = "", *,
                 event_id: str | None = None, origin_id: str | None = None,
-                units: str | None = None) -> int:
+                units: str | None = None,
+                subject: str | None = None, currency: str | None = None,
+                period: str | None = None, corrects_id: str | None = None,
+                owner_id: str | None = None) -> int:
         """Never stores a bare value — every observation carries
         source, event time, arrival time, latency, quality."""
         now = self._now()
@@ -113,8 +117,10 @@ class PerceptionFabric:
             (source, kind, value, te, now, latency, quality,
              noise, provenance, ",".join(flags), now))
         self.op.db.commit()
-        self.op.db.execute('UPDATE observations SET event_id=?,origin_id=?,units=?,missingness=? WHERE id=?',
-                          (event_id,origin_id,units,int(value is None),cur.lastrowid))
+        self.op.db.execute('UPDATE observations SET event_id=?,origin_id=?,units=?,missingness=?,subject=?,currency=?,period=?,corrects_id=?,owner_id=? WHERE id=?',
+                          (event_id,origin_id,units,int(value is None),
+                           subject,currency,period,corrects_id,owner_id,
+                           cur.lastrowid))
         self.op.db.commit()
         return cur.lastrowid
 
