@@ -1430,3 +1430,17 @@ Eighth scoped hardening tranche. It closes Gate-0 corpus-ingestion holes where m
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **136 verified fixed weaknesses** and **48 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
 
 Validation `[MEASURED]`: `tests/test_history_boundaries.py` **6 passed in 19.64s**; existing history/EDGAR/Tier-2 selection (`tests/test_aean.py -k "history or edgar or tier2"`) **11 passed, 85 deselected in 16.12s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this improves corpus and as-of audit integrity only; it does not validate EDGAR labels as ground truth, qualify a real customer outcome, establish neural learning or authorize external action.
+
+## architecture hardening tranche 9: EDGAR filing and derived-fact boundaries (2026-11-30, branch `devin/megaplan-v2`)
+
+Ninth scoped hardening tranche. It closes Gate-0 EDGAR-ingestion holes where malformed filing payloads, ambiguous amendments or derived-fact metadata could enter the corpus with misleading provenance.
+
+1. EDGAR responses and `units.USD` rows now require typed objects/lists, bounded CIK/concept identifiers, valid ISO `filed`/`start`/`end`/`as_of` values and finite non-boolean `val` fields.
+2. `_quarterly()` validates fact kind before fetching and resolves equal-date original/amended filings deterministically, preferring amendment forms after availability date.
+3. `fetch_trajectory()` validates ticker/CIK strings, finite `[0,5]` sleep and `as_of`; `ticker_to_cik()` rejects malformed matched CIKs.
+4. Filing facts now carry explicit `period_kind`; derived Q4 facts carry the actual derived start, max source availability date, `source_accns`, `derived:true` and `annual_minus_q1_q3` rather than inheriting the annual period as if observed.
+5. `build_corpus()` validates batch inputs and reports malformed-record failures per ticker while continuing to write validated rows.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **148 verified fixed weaknesses** and **51 bounded improvements**. The 100-weakness floor remains crossed; the 200-improvement target remains open.
+
+Validation `[MEASURED]`: `tests/test_edgar_boundaries.py` **5 passed in 16.80s**; `tests/test_history_boundaries.py` **6 passed in 13.68s**; existing EDGAR/history/Tier-2 selection (`tests/test_aean.py -k "edgar or history or tier2"`) **11 passed, 85 deselected in 20.64s**; `full_system_architecture verify` returned `valid:true`, `external_actions_authorized:false`, `production_qualified:false`, `real_world_competence_demonstrated:false`, 24 integration gaps and no architecture errors; `contract_coverage verify` returned rows=142, declared_paths=369, audits=29, all green. `[NOT RUN]` whole-repo suite for this tranche. `[REPO]` this preserves filing-payload and derived-fact provenance only; it does not validate EDGAR labels as ground truth, qualify a real customer outcome, establish neural learning or authorize external action.

@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 136 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 148 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 48 | Section C |
+| Improvements shipped (bounded registry) | 51 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -215,6 +215,23 @@ Source: PLAN_STATUS "architecture hardening tranche 8" (2026-11-30), current cor
 135. W-135 `hide_future` accepted malformed `t`/`as_of` inputs and could crash on malformed steps before producing an audit trail.
 136. W-136 `load_trajectories` trusted every non-SEC episode and malformed JSON line; only the legacy SEC provenance subset received a boundary check.
 
+### A12. EDGAR ingestion boundary — filing payload and derived-fact provenance (12)
+
+Source: PLAN_STATUS "architecture hardening tranche 9" (2026-11-30), current EDGAR-boundary work package. `[MEASURED]` `tests/test_edgar_boundaries.py` + existing EDGAR/history/Tier-2 regression selection.
+
+137. W-137 `_get` accepted any JSON value as an EDGAR response instead of requiring a top-level object.
+138. W-138 `units.USD` and individual fact rows were trusted without type checks, letting malformed API payloads crash or inject data.
+139. W-139 `filed`, `start`, `end` and `as_of` were compared or parsed without ISO-date validation.
+140. W-140 filing `val` accepted booleans and NaN/inf before conversion into trajectory observations.
+141. W-141 ticker, CIK and XBRL concept identifiers were unbounded even though they form request URLs and durable provenance.
+142. W-142 equal-date original/amended filings were resolved first-wins by API row order instead of preferring amendments deterministically.
+143. W-143 unsupported `_quarterly(kind)` values were only rejected while iterating facts, so empty payloads accepted an invalid selector.
+144. W-144 derived Q4 facts retained the annual start and only annual filing metadata, misrepresenting the actual derived period and availability boundary.
+145. W-145 derived Q4 arithmetic was not checked for finite output before entering `facts`.
+146. W-146 `fetch_trajectory` accepted malformed ticker strings, negative/nonfinite sleep controls and invalid `as_of` values.
+147. W-147 `ticker_to_cik` accepted negative or malformed matched CIKs.
+148. W-148 `build_corpus` could abort the batch on one malformed record and accepted malformed ticker-list/output/as_of inputs.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -234,7 +251,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (48)
+## C. Improvements shipped — bounded registry (51)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -286,9 +303,12 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-46 semantic corpus validation now checks action identity, parameter ranges, inferred/reported consistency and outcome typing rather than shape only.
 - I-47 time-hiding audit validates horizons and distinguishes missing from malformed `known_at` provenance in its reported drop counts.
 - I-48 trajectory loading now applies the shared episode schema/provenance contract to every corpus source and reports line-scoped JSON/schema failures.
+- I-49 EDGAR fact selection is deterministic under filing-date ties, with amendment precedence and bounded CIK/concept/date controls.
+- I-50 filing facts now carry explicit `period_kind`, and derived Q4 facts carry derived start, combined availability date and source accession set.
+- I-51 EDGAR corpus building isolates malformed-record failures per ticker while preserving validated rows and explicit failure reporting.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (136) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (48) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (148) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (51) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
