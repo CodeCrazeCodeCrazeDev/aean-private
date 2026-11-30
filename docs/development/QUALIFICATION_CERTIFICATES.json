@@ -13,7 +13,7 @@
         "operator-reviewed protected-path decision for pre-execution expansion guard"
       ],
       "report": "UCR_QUALIFICATION.md",
-      "source_commit": "796e86314f6444f9bcdf32e9a8b81f35ac726748",
+      "source_commit": "bfe33e518e71254d17db3b4049f5da9b547ed48e",
       "starting_commit": "b54cac7d21551b960f11dd8588a26749b3e4e11a",
       "evaluation_protocol": "ucr-lifecycle-confirmation-v1",
       "environment_fingerprint": "Linux x86-64, Python 3.12.14, PyTorch 2.14.1+cpu, SQLite 3.53.1",
@@ -21,7 +21,8 @@
         "lifecycle_manifest_sha256": "7338dfa971e572c8c5e6414f40f3858bf93d4d46964c17808077a209dc70bf9a"
       },
       "implemented_capabilities": [
-        "requested-date filter for forecast observations and knowledge dates"
+        "requested-date filter for forecast observations and knowledge dates",
+        "cutoff-scoped outcome recommendation replay"
       ],
       "confirmation_cases_executed": 0,
       "acceptance_thresholds": {
@@ -42,7 +43,7 @@
         },
         "candidate": {
           "failed": 43,
-          "passed": 2338,
+          "passed": 2339,
           "skipped": 8,
           "errors": 4,
           "deselected": 0

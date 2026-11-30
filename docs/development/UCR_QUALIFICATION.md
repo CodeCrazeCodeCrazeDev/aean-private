@@ -93,3 +93,9 @@ The [draft expansion authority decision](UCR_EXPANSION_AUTHORITY_REVIEW.md) iden
 The clean master-program baseline exposed a look-ahead defect. A report dated before the outcome included a later result and a backdated evidence field whose value was only known later. The fixture produced persistence 0.9 instead of the available 0.4. The repair applies the requested date to both record-level and field-level knowledge before applying the existing statistical estimator. The same fixture now sees one available observation and persistence 0.4 at the historical cutoff. Its current-day view still sees all three observations and persistence 0.9.
 
 This is a forecast-input integrity repair. Other decision-spine arms retain their existing behavior. No independent held-out gain in decision quality was measured. The passing focused suite and the frozen lifecycle manifest supply different scopes of evidence.
+
+## Dated outcome recommendation replay
+
+The prior implementation used the date only to calculate overdue days. It consumed later results, corrections and recorded reopens when replaying an earlier date. The synthetic regression first reproduced an earlier report showing `reopened` before its underlying result had even been recorded.
+
+At source `bfe33e518e71254d17db3b4049f5da9b547ed48e`, the outcome arm uses an inclusive UTC ledger-date cutoff for record creation and declared knowledge and observation dates. It derives proposal status, premise correction status and reopen recommendations from the same visible records. The frozen regression fixture now shows an approved pending proposal, then the recorded prediction miss, then its recorded reopening. The Decision Spine uses that same review and emits the miss recommendation only after recording. The forecast, Founder Tick, corpus and policy paths retain their respective evidence and timing contracts. This is date-level replay evidence for the outcome arm.

@@ -336,13 +336,14 @@
       "existing_component_test": [
         "tests/test_executive_decision_envelope.py",
         "tests/test_rsi_research.py",
-        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result"
+        "tests/test_decision_spine.py::test_historical_belief_excludes_late_field_and_future_result",
+        "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Dated forecast input repair verified in scope. Full dated runtime and requirement confirmation remain open.",
+      "failure_remediation": "Dated outcome review now excludes post-cutoff results, corrections and recorded reopens. Full lifecycle and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -792,13 +793,14 @@
       "acceptance_criteria": "Verify supersession, contradiction handling and abstention. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_tenant_research.py",
-        "tests/test_evidence_versions.py"
+        "tests/test_evidence_versions.py",
+        "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Dated outcome review now excludes post-cutoff results, corrections and recorded reopens. Full lifecycle and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
@@ -1440,13 +1442,14 @@
       "acceptance_criteria": "Verify bounded stop, wait, pivot and continuation across frozen cases. Apply the corresponding frozen program gate before qualification.",
       "existing_component_test": [
         "tests/test_executive_decision_envelope.py",
-        "tests/test_agent_loop_remediation.py"
+        "tests/test_agent_loop_remediation.py",
+        "tests/test_outcome_loop.py::test_dated_review_excludes_late_results_corrections_and_reopens"
       ],
       "requirement_confirmation": "unrun",
       "evidence_artifact": "UCR_QUALIFICATION.md",
       "status": "implementation_evidence_only",
       "dependencies": "Pinned baseline and applicable governance reviews",
-      "failure_remediation": "Use the program-specific report and the existing remediation regression register. Preserve negative evidence.",
+      "failure_remediation": "Dated outcome review now excludes post-cutoff results, corrections and recorded reopens. Full lifecycle and requirement confirmation remain open.",
       "qualification_verdict": "unqualified"
     },
     {
