@@ -13,7 +13,7 @@ Transition implemented: audit/investigation -> isolated remediation, UCR control
 ## Verdicts
 
 - UCR: QUALIFIED — synthetic-local control plane only.
-- AST: NOT_QUALIFIED — external/operator gates open (provider spend caps, residual-risk acceptance); regression gate verification in progress.
+- AST: NOT_QUALIFIED — external/operator gates open (provider spend caps, residual-risk acceptance).
 - ECA: BLOCKED_EXTERNAL — unchanged; not bypassed.
 - NBI/WMI/CSI/EEI: NOT_RUN.
 
@@ -23,6 +23,6 @@ No master merge, deployment, external action, ECA bypass, foundation-model archi
 
 ## Next gate order
 
-1. Verify green mandatory regression baseline (running).
+1. ~~Verify green mandatory regression baseline~~ DONE [MEASURED]: 2590 passed, 0 failed, 0 errors, 9 skipped, 88 deselected (documented unavailable-optional set) in 1073.22s. See REGRESSION_CLASSIFICATION.md §"Verified green baseline".
 2. Operator decisions: provider spend-cap question, residual-risk acceptance, ECA evidence inputs.
 3. Only then: AST qualification closure review; NBI/WMI progression evaluation.

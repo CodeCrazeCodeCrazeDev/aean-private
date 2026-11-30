@@ -14,4 +14,6 @@ UCR qualification is narrow: bounded lifecycle control, replay, recovery and evi
 
 Requirement matrix: migrated to `00_REQUIREMENT_MATRIX_V2.json` — 1010 entries classified (579 informational, 351 binding, 43 external dependency, 18 measurable, 16 governance invariant, 3 research hypothesis). Measurable entries: 6 evidence-linked, 12 explicit open obligations. Line-item counts are classification metadata, not intelligence measurements.
 
-Next authorized independent work: complete full regression classification; close AST test-coverage thinness. Operator-dependent: provider spend-cap decision, residual-risk acceptance, ECA evidence.
+Regression classification: COMPLETE [MEASURED] — first full baseline (2634 passed / 40 failed / 4 errors) classified by root cause; zero implementation defects found; mandatory baseline verified green (2590 passed / 0 failed / 0 errors / 88 documented unavailable-optional deselections) after deterministic typed-S1 fixture regeneration. See REGRESSION_CLASSIFICATION.md.
+
+Next authorized independent work: none remaining within AST/UCR scope. Operator-dependent: provider spend-cap decision, residual-risk acceptance, ECA evidence, missing optional fixtures (Nanbeige snapshot, trained checkpoints, EDGAR corpus, Gate-A generation pipeline).

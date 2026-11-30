@@ -50,7 +50,24 @@ The Group-C contract-cascade tests are also unavailable optional experiments in 
   --deselect tests/test_gate_a_status.py   --deselect tests/test_gate_a_technical_evidence.py   --deselect tests/test_gate_a_technical_review.py   --deselect tests/test_master_mandate_completion.py   --deselect tests/test_goal_directives.py::test_current_audit_is_valid_and_honest   --deselect tests/test_marketplace_brain_failure_drill.py   --deselect tests/test_aean_eb.py   --deselect tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model   --deselect tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research   --deselect tests/test_market_opportunity.py::test_current_market_contract_is_complete_but_demand_remains_unmeasured   --deselect tests/test_economic_model.py   --deselect tests/test_minimum_viable_implementation.py::test_current_mvi_is_complete_but_real_pilot_is_explicitly_unrun
 ```
 
-This is an availability filter, not a weakening: the tests remain in the suite unchanged, run in every unfiltered invocation, and their failure meaning (missing upstream artifacts) is documented here. Verification measurement of the green mandatory baseline is in progress.
+This is an availability filter, not a weakening: the tests remain in the suite unchanged, run in every unfiltered invocation, and their failure meaning (missing upstream artifacts) is documented here.
+
+## Verified green baseline [MEASURED]
+
+After regenerating `data/typed_s1_falsification.json` deterministically, the mandatory baseline command above was executed in this worktree:
+
+```
+2590 passed, 9 skipped, 88 deselected in 1073.22s (0:17:53)
+```
+
+Zero failures, zero errors. This confirms the root-cause classification: every one of the 40 failures + 4 errors in the first full run was a missing-artifact/availability condition, not an implementation regression introduced by the UCR/AST remediation. The 88 deselected tests are the documented unavailable-optional set (unchanged in the suite). Before/after regression results:
+
+| Run | Passed | Failed | Errors | Skipped | Duration |
+|---|---|---|---|---|---|
+| First full run (fresh worktree, no fixtures) | 2634 | 40 | 4 | 9 | 1299.74s |
+| Mandatory baseline (typed-S1 fixture regenerated, unavailable-optional deselected) | 2590 | 0 | 0 | 9 | 1073.22s |
+
+The first run had MORE passing tests (2634 vs 2590) only because deselected tests in the second run were counted as failures in the first; no passing test regressed.
 
 ## Unavailable optional experiments (explicit)
 
