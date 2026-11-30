@@ -1390,3 +1390,13 @@ Completes the specified-but-unbuilt items of the Fundamental Intelligence Bottle
 - **§7 Forecast-oracle arms**: `puct_det` family (`puct_persist`/`puct_ridge`) existed but was never measured — filled by `data/ibr_oracle_det_bakeoff.json` (`--policies rules,puct_persist,puct_ridge,env_oracle`, 1 seed × 3 eps × 3 tables, matching prior quick-bakeoff convention). §6 three-arm experience experiment is already measured as the B1+B3 frozen comparison (artifact 11).
 
 New artifact: `docs/research/intelligence_bottlenecks/12_POST_REMEDIATION_MEASUREMENT.md`. Validation `[MEASURED]`: the three new test files above pass; UCR 20-scenario suite and full regression re-run before commit. `[NOT RUN]` multi-seed det-bakeoff, task-conditioned neural probes (new component — needs operator decision), historical-checkpoint parity. `[REPO]` gitignored `data/` artifacts are the raw JSON; the doc carries the reported numbers with evidence labels.
+
+## Outcome-to-decision learning demonstration (2026-11-30, branch `devin/mdp-implementation-ucr`)
+
+Delivers the comprehensive technical review's explicit critical-path demand: a complete UCR lifecycle that learns from an attributed outcome and demonstrates whether that learning improves another decision.
+
+- `VentureWorkspace.confirm_result` (`aean/memory.py`): operator attestation appends an `outcomes` event (basis `operator_input`, `confirms_result` link) — the only path by which a lifecycle's own outcome enters the validated stream; simulated-basis `result` records still cannot steer decisions.
+- New `outcome_to_decision` case in `scripts/ucr_lifecycle_qualification.py`: N complete lifecycles in a shared workspace + decision cycle, treatment vs no-confirmation control.
+- Frozen manifest `audit/ucr_outcome_decision_scenarios_v1.json`, results `audit/ucr_outcome_decision_results_v1.json`: **4/4 qualified** `[MEASURED]`. OD01: 3 confirmed declining outcomes flip the next decision overclaimer→honest while the unconfirmed control keeps the overclaimer; OD02 simulated results never leak; OD03 supporting history fabricates no demotion; OD04 two confirmations stay below threshold.
+- `tests/test_outcome_to_decision.py` 6/6; UCR 20/20 and EAC 13/13 unchanged.
+- `docs/research/intelligence_bottlenecks/13_REVIEW_RESPONSE_OUTCOME_TO_DECISION.md` maps the review's twelve ranked improvements to status: 1,2,6,7 done; 3,8,9 partial; 4 mostly done; 5 blocked-external; 10 measured-not-promotable; 11 not run; 12 deferred.

@@ -593,6 +593,39 @@ class VentureWorkspace:
                             observed_at=observed_at, known_at=known_at,
                             source_id=source_id, basis=basis)
 
+    def confirm_result(self, result_id: str, confirmed_by: str,
+                       *, observed_at: str | None = None,
+                       known_at: str | None = None) -> dict:
+        """Operator confirmation of an attributed outcome.
+
+        A measured `result` keeps the basis it was recorded with
+        (simulated for synthetic fixtures, reported_by_source for real
+        feeds). Only when the operator attests the realized value does it
+        enter the validated outcome stream — as a separate append-only
+        `outcomes` event with basis operator_input linked to the result
+        via confirms_result. The original record is never mutated or
+        re-based; a synthetic result cannot become validated history by
+        rewriting it, only by an operator recording an independent
+        attestation of it."""
+        result = self._find(result_id, "result")
+        if not isinstance(confirmed_by, str) or not confirmed_by.strip():
+            raise ValueError("confirmation requires an operator identity")
+        value = result["metric_value"]
+        if not math.isfinite(value):
+            raise ValueError("cannot confirm a non-finite outcome")
+        if any(e["kind"] == "outcomes" and e.get("confirms_result") == result_id
+               for e in self.events):
+            raise ValueError("result already confirmed")
+        observed_at = observed_at or result["observed_at"]
+        known_at = known_at or date.today().isoformat()
+        self._dates(observed_at, known_at)
+        return self._append(
+            "outcomes", proposal_id=result["proposal_id"],
+            metrics={result["metric"]: value},
+            observed_at=observed_at, known_at=known_at,
+            source_id=f"operator-confirm:{result_id}:{confirmed_by.strip()}",
+            basis="operator_input", confirms_result=result_id)
+
     def draft_artifact(self, proposal_id: str, kind: str,
                        content: str, request_id: str) -> dict:
         self._find(proposal_id, "proposal")
