@@ -9,22 +9,22 @@ from ops import Operator
 from ops.agent_loop import AgentLoop
 from ops.approvals import Approvals, payload_hash
 from ops.decision_spine import build_context, run
-from ops.decision_trace import attach_trace_id, resume_checkpoint
+from ops.decision_trace import attach_trace_id, executive_proposal_binding, resume_checkpoint
 from ops.executive import ExecutiveCore
 from ops.research import ResearchEngine
 
 
-def compose_success_slice(root):
+def compose_success_slice(root, *, alter_approval=False):
     """The fixture supplies orchestration and human decisions explicitly."""
     db = root / "kernel.sqlite"
     op = Operator(str(db))
     try:
-        return _run_success_slice(op, root, db)
+        return _run_success_slice(op, root, db, alter_approval=alter_approval)
     finally:
         op.db.close()
 
 
-def _run_success_slice(op, root, db):
+def _run_success_slice(op, root, db, *, alter_approval):
     slug, metric = "synthetic-venture", "response_rate"
     vid = op.create_venture(slug)
     day = datetime.now(timezone.utc).date().isoformat()
@@ -50,15 +50,7 @@ def _run_success_slice(op, root, db):
     assert context["ledger"].ok
     predicted = context["beliefs"][metric].persist
     assert predicted == 0.4
-    proposal = ws.draft_experiment(
-        "Rate stays stable", metric, predicted, 0, "observe once",
-        ["wait"], [baseline_record["id"]], what_would_change="rate below 0.3",
-        failure_modes=["no observation received"],
-        permissions_needed=["operator_review"])
-    trace_id = proposal["id"]
-    ws.review_experiment(trace_id, "fixture-operator", True)
-
-    payload = attach_trace_id({"fixture": True}, trace_id)
+    payload = {"fixture": True}
     candidates = [
         {"kind": "act", "action": "email_send", "payload": payload,
          "goal_progress": 1.0, "cost": 0.0, "risk": 0.0,
@@ -75,9 +67,28 @@ def _run_success_slice(op, root, db):
     assert challenge["survives"]
     selected = challenge["candidate"]
     assert selected["payload"] == payload
+    binding = executive_proposal_binding(decision)
+    mismatched = {**decision, "stages": [
+        {**row, "payload": {"fixture": False}} if row["stage"] == "decide" else row
+        for row in decision["stages"]
+    ]}
+    with pytest.raises(ValueError, match="match the selected action"):
+        executive_proposal_binding(mismatched)
 
+    proposal = ws.draft_experiment(
+        "Rate stays stable", metric, predicted, 0, "observe once",
+        ["wait"], [baseline_record["id"]], what_would_change="rate below 0.3",
+        failure_modes=["no observation received"],
+        permissions_needed=["operator_review"],
+        provenance={"executive_binding": binding})
+    trace_id = proposal["id"]
+    ws.review_experiment(trace_id, "fixture-operator", True)
+    payload = attach_trace_id(selected["payload"], trace_id)
     approvals = Approvals(op)
-    item = approvals.request(vid, selected["action"], selected["payload"], "fixture")
+    if alter_approval:
+        approvals.request(vid, selected["action"], {**payload, "fixture": False}, "fixture")
+        return resume_checkpoint(root, db, slug, trace_id)
+    item = approvals.request(vid, selected["action"], payload, "fixture")
     effects = []
 
     def simulated_provider(action_payload, _):
@@ -102,6 +113,7 @@ def _run_success_slice(op, root, db):
     assert attributed["state"] == "outcome_attributed"
     assert attributed["references"]["result"] == outcome["id"]
     assert attributed["references"]["receipt"] == executed["receipt_id"]
+    assert attributed["references"]["challenged_payload_sha256"] == binding["payload_sha256"]
     assert attributed["prediction_error"] == 0.4
     assert attributed == resume_checkpoint(root, db, slug, trace_id)
 
@@ -123,6 +135,7 @@ def _run_success_slice(op, root, db):
         "classification": "operator-composed synthetic probe",
         "qualified_confirmation": False,
         "trace_id": trace_id,
+        "challenged_payload_sha256": binding["payload_sha256"],
         "prediction": predicted,
         "observed": 0.8,
         "prediction_error": attributed["prediction_error"],
@@ -154,3 +167,10 @@ def test_operator_composed_ucr_success_slice(tmp_path):
     assert not receipt["qualified_confirmation"]
     assert receipt["decision_replay_equal"] and receipt["checkpoint_replay_equal"]
     assert receipt["simulated_effects"] == 1
+
+
+def test_checkpoint_rejects_operator_request_with_changed_challenged_payload(tmp_path):
+    checkpoint = compose_success_slice(tmp_path, alter_approval=True)
+    assert checkpoint["state"] == "challenged_payload_requires_reconciliation"
+    assert "receipt" not in checkpoint["references"]
+    assert checkpoint["authorizes"] is False

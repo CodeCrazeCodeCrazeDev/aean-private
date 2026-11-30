@@ -95,6 +95,33 @@ def attach_trace_id(payload: Mapping[str, Any], proposal_id: str) -> dict:
     return out
 
 
+def executive_proposal_binding(decision: Mapping[str, Any]) -> dict:
+    """Derive draft provenance from an Executive result before trace linking.
+
+    An operator must still review any later approval. This record only
+    lets the checkpoint reconcile the chosen action and payload.
+    """
+    from .approvals import EXECUTE_KINDS, payload_hash
+
+    stages = decision.get("stages", [])
+    challenges = [stage for stage in stages if stage.get("stage") == "candidate_challenge"]
+    selected = [stage for stage in stages if stage.get("stage") == "decide"]
+    if (decision.get("action_authorized") is not False or len(challenges) != 1
+            or len(selected) != 1 or challenges[0].get("survives") is not True):
+        raise ValueError("successful advisory candidate challenge required")
+
+    candidate = challenges[0].get("candidate", {})
+    chosen = {key: value for key, value in selected[0].items()
+              if key not in {"stage", "ranked", "rejected_candidates"}}
+    action = candidate.get("action")
+    payload = candidate.get("payload")
+    if (candidate != chosen or not isinstance(action, str)
+            or action not in EXECUTE_KINDS or decision.get("verdict") != action
+            or not isinstance(payload, dict) or {"trace_id", "proposal_id"} & payload.keys()):
+        raise ValueError("challenged candidate must match the selected action before trace binding")
+    return {"version": 1, "action": action, "payload_sha256": payload_hash(payload)}
+
+
 def _day(value: Any) -> date | None:
     if not isinstance(value, str) or not value:
         return None
@@ -411,6 +438,15 @@ def resume_checkpoint(ventures_dir: str | Path, kernel_db: str | Path,
             report["references"]["approval"] = item["id"]
             if payload_hash(payload) != item["payload_hash"]:
                 return checkpoint("approval_requires_reconciliation")
+            provenance = proposal.get("provenance") or {}
+            if "executive_binding" in provenance:
+                binding = provenance["executive_binding"]
+                body = {key: value for key, value in payload.items() if key != "trace_id"}
+                expected = {"version": 1, "action": item["kind"],
+                            "payload_sha256": payload_hash(body)}
+                if binding != expected or payload.get("trace_id") != proposal_id:
+                    return checkpoint("challenged_payload_requires_reconciliation")
+                report["references"]["challenged_payload_sha256"] = expected["payload_sha256"]
             status = item["status"]
             if status in ("rejected", "expired"):
                 return checkpoint("approval_" + status)
