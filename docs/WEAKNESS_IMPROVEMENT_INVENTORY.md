@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 339 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 346 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 98 | Section C |
+| Improvements shipped (bounded registry) | 100 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -528,6 +528,18 @@ Source: PLAN_STATUS "architecture hardening tranche 34" (2026-11-30), current im
 338. W-338 `imported` was incremented before the evidence append succeeded, so a mid-import failure misreported import counts.
 339. W-339 the import writer reopened the ledger after verification without checking the snapshot, allowing a verify-import race to append against changed history.
 
+### A35. Sleep cycle — trusted ledger before workspace stages (7)
+
+Source: PLAN_STATUS "architecture hardening tranche 35" (2026-11-30), current sleep-cycle work package. `[MEASURED]` focused sleep/belief/self-development selection + committed-ledger cycle replay.
+
+340. W-340 `sleep_cycle.run()` read the first ledger line through raw `json.loads` to obtain `venture_id`, crashing on malformed or non-object genesis rows before canonical validation ran.
+341. W-341 a missing `--jsonl` file crashed with `FileNotFoundError` instead of producing a bounded untrusted-ledger report.
+342. W-342 an empty ledger file crashed with `JSONDecodeError` on the empty first line.
+343. W-343 unhandled `VentureWorkspace` validation errors killed the entire read-only cycle, losing every stage's diagnostics on any corrupted ledger.
+344. W-344 `import_venture_workspace` raising inside `stage_reconcile` prevented `reconcile()`'s bounded check report from ever running — the post-import check that exists precisely to report invalid chains was unreachable on the failure it detects.
+345. W-345 the cycle's ledger trust state was invisible: the report carried no chain/semantic/verification diagnostic, so a corrupted ledger surfaced only as a traceback rather than an operator-review flag.
+346. W-346 a `--venture` name that mismatched the signed genesis raised inside the import stage rather than surfacing as a bounded `import` error in the reconcile stage.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -547,7 +559,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 
-## C. Improvements shipped — bounded registry (98)
+## C. Improvements shipped — bounded registry (100)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -649,9 +661,11 @@ Improvements = capability/measurement surfaces added beyond defect repair (PLAN_
 - I-96 trace-linked approval requests now bind proposal roots to trusted signed venture identity before payload hashing and queueing.
 - I-97 `import-maps-coding-v1` now reports `ok` plus a structured ledger trust block (`venture`, `path`, `chain_ok`, `semantic_ok`, `verification_error`, `events`) on every import result.
 - I-98 the importer now emits typed bounded failure reasons — unreadable/non-list sheet, missing/unreadable/untrusted ledger, signed-identity mismatch, writer reopen failure, changed snapshot and append failure — and the CLI exits nonzero on any of them.
+- I-99 `sleep-cycle-v1` reports now carry a structured `ledger` trust block (`path`, `venture`, `chain_ok`, `semantic_ok`, `verification_error`, `events`, `warnings`) whenever `--jsonl` is given.
+- I-100 an untrusted ledger now yields a completed sleep-cycle report with `operator_review` and a `venture ledger untrusted` reason instead of an unhandled traceback, and reconcile import failures degrade to bounded per-stage errors while `reconcile()`'s check report still runs.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (339) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (98) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
+- The fixed-weakness count (346) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (100) counts only capabilities/measurement surfaces added during this hardening arc — it is not a 200-item count. Reaching 200 requires the earlier WP-level feature work to be enumerated the same way, or further capability tranches; neither is claimed here.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

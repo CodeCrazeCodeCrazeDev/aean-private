@@ -207,8 +207,61 @@ def test_reconcile_failure_flags_review(tmp_path):
     with open(jsonl, "a", encoding="utf-8") as f:
         f.write('{"kind":"tampered","hash":"deadbeef",'
                 '"previous_hash":"x","id":"t1"}\n')
-    with pytest.raises(ValueError):
-        sleep_run(_args(tmp_path, jsonl=jsonl))
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["stages"]["reconcile"]["ok"] is False
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is False
+    assert report["recommendation"] == "operator_review"
+    assert any("untrusted" in r or "reconcile" in r
+               for r in report["reasons"])
+
+
+def test_malformed_ledger_tail_is_bounded(tmp_path):
+    jsonl = _workspace(tmp_path)
+    with open(jsonl, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is False
+    assert report["stages"]["reconcile"]["ok"] is False
+    assert report["stages"]["outcome"] == \
+        {"skipped": "no --jsonl workspace log given"}
+    assert report["stages"]["beliefs"] == \
+        {"skipped": "no --jsonl workspace log given"}
+    assert report["recommendation"] == "operator_review"
+
+
+def test_lifecycle_invalid_ledger_is_bounded(tmp_path):
+    from aean.memory import VentureWorkspace
+    jsonl = _workspace(tmp_path)
+    ws = VentureWorkspace(jsonl, "acme")
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is True
+    assert report["ledger"]["semantic_ok"] is False
+    assert report["recommendation"] == "operator_review"
+
+
+def test_venture_name_mismatch_flags_review(tmp_path):
+    jsonl = _workspace(tmp_path)
+    report = sleep_run(_args(tmp_path, jsonl=jsonl, venture="other"))
+    assert report["stages"]["reconcile"]["import"]["ok"] is False
+    assert "must match" in \
+        report["stages"]["reconcile"]["import"]["error"]
+    assert report["recommendation"] == "operator_review"
+
+
+def test_missing_ledger_is_bounded(tmp_path):
+    report = sleep_run(_args(
+        tmp_path, jsonl=str(tmp_path / "absent.jsonl")))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["verification_error"] == \
+        "ledger has no signed genesis"
+    assert report["stages"]["outcome"] == \
+        {"skipped": "no --jsonl workspace log given"}
 
 
 def _mkt_package():

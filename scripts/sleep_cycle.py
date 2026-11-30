@@ -77,9 +77,57 @@ def stage_reconcile(op: Operator, jsonl_path: str | None,
                     venture_name: str | None) -> dict:
     if not jsonl_path:
         return {"skipped": "no --jsonl workspace log given"}
-    imp = import_venture_workspace(op, jsonl_path, venture_name)
+    try:
+        imp = import_venture_workspace(op, jsonl_path, venture_name)
+    except (OSError, TypeError, ValueError) as exc:
+        # A failed import must not kill the cycle: reconcile() still
+        # produces its bounded check report and the operator sees why.
+        imp = {"ok": False, "error": f"import failed: {exc}"}
     rec = reconcile(op, jsonl_path)
-    return {"import": imp, "check": rec, "ok": rec["ok"]}
+    return {"import": imp, "check": rec,
+            "ok": rec["ok"] and imp.get("ok", True) is not False}
+
+
+def _open_workspace(jsonl_path: str | None):
+    """Open --jsonl through the canonical LedgerView only.
+
+    Returns (workspace, workspace_report, ledger_diag). A missing,
+    unreadable, chain-broken, lifecycle-invalid or genesis-less ledger
+    yields (None, None, diag) -- the cycle still reports every other
+    stage and flags the ledger for operator review instead of crashing.
+    """
+    if not jsonl_path:
+        return None, None, None
+    from ops import ledger_read
+    try:
+        view = ledger_read.load(jsonl_path)
+    except (OSError, UnicodeError) as exc:
+        return None, None, {"path": jsonl_path, "ok": False,
+                            "venture": None, "chain_ok": False,
+                            "semantic_ok": False,
+                            "verification_error":
+                                f"ledger unreadable: {exc}"}
+    diag = {"path": jsonl_path, "ok": view.ok,
+            "venture": view.venture_id,
+            "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error,
+            "events": len(view.events),
+            "warnings": view.warnings}
+    if not view.ok or view.venture_id is None:
+        diag["ok"] = False
+        if view.ok:
+            diag["verification_error"] = "ledger has no signed genesis"
+        return None, None, diag
+    try:
+        from aean.memory import VentureWorkspace
+        ws = VentureWorkspace(jsonl_path, venture_id=view.venture_id)
+        return ws, ws.report(), diag
+    except (OSError, ValueError) as exc:
+        diag["ok"] = False
+        diag["verification_error"] = (
+            f"trusted ledger could not reopen: {exc}")
+        return None, None, diag
 
 
 def stage_attribute(op: Operator, vid: int | None,
@@ -361,18 +409,11 @@ def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
 def run(args) -> dict:
     op = Operator(args.db)
     try:
-        ws, ws_report = None, None
-        if args.jsonl:
-            from aean.memory import VentureWorkspace
-            ws = VentureWorkspace(args.jsonl,
-                                  venture_id=json.loads(open(
-                                      args.jsonl, encoding="utf-8")
-                                      .readline())["venture_id"])
-            ws_report = ws.report()
+        ws, ws_report, ledger_diag = _open_workspace(args.jsonl)
         rec = stage_reconcile(op, args.jsonl, args.venture)
         vid = _venture_id(op, args.venture, args.venture_id)
         if vid is None and rec.get("import"):
-            vid = rec["import"]["venture_id"]
+            vid = rec["import"].get("venture_id")
         as_of = (datetime.fromisoformat(args.as_of).timestamp()
                  if args.as_of else None)
         beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
@@ -381,6 +422,7 @@ def run(args) -> dict:
             "protocol": PROTOCOL, "venture": args.venture,
             "venture_id": vid,
             "ts": datetime.now(timezone.utc).isoformat(),
+            "ledger": ledger_diag,
             "stages": {
                 "reconcile": rec,
                 "attribute": stage_attribute(op, vid, ws_report),
@@ -402,6 +444,9 @@ def run(args) -> dict:
             "external_actions": 0,
         }
         reasons = []
+        if ledger_diag is not None and not ledger_diag["ok"]:
+            reasons.append("venture ledger untrusted: "
+                           + str(ledger_diag["verification_error"]))
         if rec.get("ok") is False:
             reasons.append("reconcile check failed")
         oc = report["stages"]["outcome"]
