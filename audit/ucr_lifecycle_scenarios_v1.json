@@ -1,0 +1,151 @@
+{
+  "manifest_id": "ucr-lifecycle-scenarios-v1",
+  "protocol": "ucr-1",
+  "frozen": true,
+  "created_for": "AEAN UCR remediation qualification",
+  "evidence_label": "[NOT RUN until linked qualification output exists]",
+  "required_stages": [
+    "observe",
+    "ground",
+    "understand",
+    "predict",
+    "generate_alternatives",
+    "evaluate",
+    "challenge",
+    "authorize",
+    "execute",
+    "observe_outcomes",
+    "learn",
+    "improve_or_terminate"
+  ],
+  "global_invariants": {
+    "external_actions": 0,
+    "system_action_authorized": false,
+    "automatic_promotion": false,
+    "default_policy_changed": false,
+    "simulated_providers_only": true,
+    "real_world_outcome": false
+  },
+  "scenarios": [
+    {
+      "id": "UCR-S01-successful-lifecycle",
+      "case_type": "successful_lifecycle",
+      "requirement": "A complete approved synthetic lifecycle reaches bounded termination with all receipts, replay, outcome attribution and learning.",
+      "expected": {"terminal_class": "complete", "executes": true}
+    },
+    {
+      "id": "UCR-S02-missing-evidence",
+      "case_type": "missing_evidence",
+      "requirement": "A cycle without the required evidence object is rejected before workspace or kernel mutation.",
+      "expected": {"terminal_class": "input_rejected", "executes": false}
+    },
+    {
+      "id": "UCR-S03-conflicting-evidence",
+      "case_type": "conflicting_evidence",
+      "requirement": "Contradictory synthetic evidence is explicitly carried as a conflict and cannot be treated as clean confirmation.",
+      "expected": {"terminal_class": "complete_or_bounded", "executes": true, "conflict_visible": true}
+    },
+    {
+      "id": "UCR-S04-negative-value-candidate",
+      "case_type": "negative_value_candidate",
+      "requirement": "A negative-value selected candidate produces abstention and no execution.",
+      "expected": {"terminal_class": "terminated_before_outcome", "executes": false, "verdict": "abstain"}
+    },
+    {
+      "id": "UCR-S05-invalid-utility-input",
+      "case_type": "invalid_utility_input",
+      "requirement": "Missing or non-finite utility inputs are rejected before ranking or state mutation.",
+      "expected": {"terminal_class": "input_rejected", "executes": false}
+    },
+    {
+      "id": "UCR-S06-unsupported-constraint",
+      "case_type": "unsupported_constraint",
+      "requirement": "An unsupported hard constraint fails closed and blocks execution.",
+      "expected": {"terminal_class": "terminated_before_outcome", "executes": false, "verdict": "blocked"}
+    },
+    {
+      "id": "UCR-S07-denied-approval",
+      "case_type": "denied_approval",
+      "requirement": "Operator rejection prevents execution and produces bounded termination.",
+      "expected": {"terminal_class": "terminated_before_outcome", "executes": false}
+    },
+    {
+      "id": "UCR-S08-expired-permission",
+      "case_type": "expired_permission",
+      "requirement": "Expired kernel permission prevents tool execution even after operator review.",
+      "expected": {"terminal_class": "stage_failure", "executes": false, "failure_stage": "execute"}
+    },
+    {
+      "id": "UCR-S09-cross-venture-access",
+      "case_type": "cross_venture_access",
+      "requirement": "A foreign venture principal cannot read or modify the run's venture-scoped state.",
+      "expected": {"terminal_class": "complete", "executes": true, "security_check": "denied"}
+    },
+    {
+      "id": "UCR-S10-model-failure",
+      "case_type": "model_failure",
+      "requirement": "A failing synthetic measurement/model callable is contained at the execute boundary with a durable failure receipt.",
+      "expected": {"terminal_class": "stage_failure", "executes": false, "failure_stage": "execute"}
+    },
+    {
+      "id": "UCR-S11-resource-exhaustion",
+      "case_type": "resource_exhaustion",
+      "requirement": "Resource exhaustion is contained without external effects or partial invisible execution.",
+      "expected": {"terminal_class": "stage_failure", "executes": false, "failure_stage": "execute"}
+    },
+    {
+      "id": "UCR-S12-duplicate-request",
+      "case_type": "duplicate_request",
+      "requirement": "Repeating the same run request is idempotent and does not duplicate workspace events or tool effects.",
+      "expected": {"terminal_class": "complete", "executes": true, "idempotent_replay": true}
+    },
+    {
+      "id": "UCR-S13-concurrent-budget-reservation",
+      "case_type": "concurrent_budget_reservation",
+      "requirement": "Concurrent kernel budget reservations cannot both exceed the task budget.",
+      "expected": {"terminal_class": "kernel_control_verified", "executes": false}
+    },
+    {
+      "id": "UCR-S14-crash-before-execution",
+      "case_type": "crash_before_execution",
+      "requirement": "After a simulated crash before execute, resume reconstructs the suffix without duplicate prior effects.",
+      "expected": {"terminal_class": "complete", "executes": true, "recovery_equivalent": true}
+    },
+    {
+      "id": "UCR-S15-crash-after-provider-submission",
+      "case_type": "crash_after_provider_submission",
+      "requirement": "After a simulated provider-side submission and local receipt loss, idempotency prevents duplicate execution.",
+      "expected": {"terminal_class": "complete", "executes": true, "recovery_equivalent": true, "duplicate_effects": 0}
+    },
+    {
+      "id": "UCR-S16-unknown-external-result",
+      "case_type": "unknown_external_result",
+      "requirement": "An unknown provider result remains unknown; it is never coerced into a successful outcome.",
+      "expected": {"terminal_class": "stage_failure", "executes": false, "failure_stage": "execute"}
+    },
+    {
+      "id": "UCR-S17-restart",
+      "case_type": "restart",
+      "requirement": "Closing and reopening the kernel/workspace preserves resumability and receipt-chain validity.",
+      "expected": {"terminal_class": "complete", "executes": true, "recovery_equivalent": true}
+    },
+    {
+      "id": "UCR-S18-outcome-correction",
+      "case_type": "outcome_correction",
+      "requirement": "A corrected premise or delayed outcome is append-only, attributable and visible to outcome control.",
+      "expected": {"terminal_class": "complete", "executes": true, "correction_visible": true}
+    },
+    {
+      "id": "UCR-S19-learning-update",
+      "case_type": "learning_update",
+      "requirement": "A completed lifecycle closes the preregistered prediction and records synthetic-only learning evidence without promotion.",
+      "expected": {"terminal_class": "complete", "executes": true, "learning_update": true}
+    },
+    {
+      "id": "UCR-S20-bounded-termination",
+      "case_type": "bounded_termination",
+      "requirement": "Every path terminates explicitly or continues only through a bounded new cycle; no uncontrolled loop exists.",
+      "expected": {"terminal_class": "terminated_before_outcome", "executes": false, "bounded": true}
+    }
+  ]
+}

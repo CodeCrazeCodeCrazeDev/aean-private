@@ -1,0 +1,3 @@
+# Branch reconciliation report
+
+[MEASURED] Divergence: master vs s1 20/233; master vs review 20/237; master vs remediation 20/258; base vs master 385/20; base vs remediation 154/27; base vs review 154/6. Refs: master d59412b, remediation b54cac7, review 1223cdc, base 7ea2c02. Isolated branch `devin/mdp-implementation-ucr`; no blind merge, force-push, deletion, frozen overwrite, master merge or deployment. Donor remediation was selectively reapplied while preserving constitution, governance CI, store bridge, ecosystem experiments, decision spine, execution traces, security controls, self-improvement, Qwen retirement, frozen artifacts and baselines.

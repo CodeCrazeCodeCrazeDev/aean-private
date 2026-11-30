@@ -1,0 +1,3 @@
+# Defect remediation register
+
+All 16 requested defect classes were repaired or verified with focused tests/scenario evidence: unsupported hard constraints, utility validation, risk escalation, stage guards, venture-scoped predictions/memory, missing-error handling, selected-candidate challenge binding, objective/belief ownership, trusted callables, protected idempotency, evidence/authorization bindings, cost bounds, unknown-effect reconciliation, restart consistency and statistical non-inferiority. Residual limitation: cross-store recovery is idempotent/resumable, not atomic. Evidence: tests/test_ucr_audit_findings.py, tests/test_cognitive_runtime.py, tests/test_operator.py, audit/ucr_lifecycle_qualification_results_v1.json.

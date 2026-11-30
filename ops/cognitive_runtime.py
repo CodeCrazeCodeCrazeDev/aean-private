@@ -137,6 +137,10 @@ def validate_cycle_spec(spec: dict) -> dict:
             if not isinstance(field, dict) or field.get("basis") != "simulated":
                 raise ValueError(
                     f"synthetic_local evidence field {name} basis must be simulated")
+    if "conflicts" in ev and (not isinstance(ev["conflicts"], list)
+                              or not all(isinstance(x, str) and x.strip()
+                                         for x in ev["conflicts"])):
+        raise ValueError("evidence.conflicts must be nonempty text entries")
 
     candidates = validate_action_candidates(spec["candidates"])
     if len(candidates) < 2:
@@ -317,33 +321,56 @@ class UnifiedCognitiveRuntime:
 
         outputs = {}
         receipts = []
+        failure: dict | None = None
         for step, stage in enumerate(STAGES):
             existing = self._receipt(run_id, stage)
             if existing:
                 outputs[stage] = json.loads(existing["output_json"])
+                if existing["status"] == "failed" and failure is None:
+                    failure = {"stage": stage,
+                               "error_type": outputs[stage].get("error_type"),
+                               "error": outputs[stage].get("error")}
                 receipts.append({"stage": stage,
                                  "receipt_hash": existing["receipt_hash"],
                                  "replayed": True})
                 continue
-            method = getattr(self, "_stage_" + stage)
-            output = method(spec, run_id, outputs)
+            if failure is not None:
+                output = {"skipped": True,
+                          "reason": "upstream stage failure",
+                          "upstream_stage": failure["stage"]}
+                receipt_status = "skipped"
+            else:
+                method = getattr(self, "_stage_" + stage)
+                try:
+                    output = method(spec, run_id, outputs)
+                    receipt_status = "completed"
+                except Exception as exc:  # bounded runtime boundary: failures become receipts
+                    failure = {"stage": stage,
+                               "error_type": type(exc).__name__,
+                               "error": str(exc)[:300]}
+                    output = {"failed": True, **failure,
+                              "external_actions": 0}
+                    receipt_status = "failed"
             rec = self._write_receipt(
                 run_id, step, stage, STATE_OWNERS.get(
                     self._owner_key(stage), "kernel sqlite ucr_receipts"),
-                {"spec_hash": spec_hash, "prior": outputs}, output)
+                {"spec_hash": spec_hash, "prior": outputs}, output,
+                status=receipt_status)
             outputs[stage] = output
             receipts.append({"stage": stage,
                              "receipt_hash": rec["receipt_hash"],
                              "replayed": False})
 
         terminal = outputs["improve_or_terminate"]
-        status = terminal["terminal_status"]
+        status = ("terminated_stage_failure" if failure is not None
+                  else terminal["terminal_status"])
         self.op.db.execute(
             "UPDATE ucr_runs SET status=?,completed_at=?,updated_at=? "
             "WHERE run_id=?", (status, time.time(), time.time(), run_id))
         self.op.db.commit()
         replay = self.replay(run_id)
         return {"protocol": PROTOCOL, "run_id": run_id, "status": status,
+                "failure": failure,
                 "stages": outputs, "receipts": receipts,
                 "replay_valid": replay["valid"],
                 "external_actions": 0, "action_authorized": False,
@@ -448,8 +475,11 @@ class UnifiedCognitiveRuntime:
             verification = "synthetic_fixture_verifier"
         elif status != "committed":
             verification = "independent_verification_required"
+        conflicts = list(ev.get("conflicts") or [])
         return {"artifact_id": artifact_id, "report_id": report_id,
                 "report_status": status, "verification": verification,
+                "conflicts": conflicts, "conflict_count": len(conflicts),
+                "conflict_requires_operator_resolution": bool(conflicts),
                 "grounding": "local source copy and provenance, not truth"}
 
     def _stage_understand(self, spec, run_id, outputs):

@@ -19,6 +19,7 @@ never reach grant(); only execute_tool() sees the outside world.
 from __future__ import annotations
 
 import json
+import math
 import time
 
 LOOP_SCHEMA = """
@@ -37,8 +38,7 @@ CREATE TABLE IF NOT EXISTS predictions(
 """
 
 
-# the commitment ladder — you may not skip stages; each advance has
-# a gate the runtime checks, not the agent
+# Administrative progress only. These stages do not confer tool authority.
 STAGES = ("intent", "plan", "simulate", "verify", "dry_run",
           "limited", "observe", "expand")
 
@@ -62,30 +62,44 @@ class AgentLoop:
         """Expected progress + info + option + learning
               - cost - risk - irreversibility - uncertainty.
         All inputs are explicit [EST] fields on the candidate —
-        the equation ranks, it does not certify. Missing terms retain
-        the legacy zero default at this low-level API; the UCR boundary
-        requires completeness. Present-but-corrupt numeric terms are
-        rejected because NaN/inf is not a measurable estimate."""
-        import math
-        fields = ("goal_progress", "info_gain", "option_value",
-                  "learning_value", "cost", "risk", "irreversibility")
-        for field in fields:
-            if field in c and (isinstance(c[field], bool)
-                               or not isinstance(c[field], (int, float))
-                               or not math.isfinite(c[field])):
-                raise ValueError(f"{field} must be finite when supplied")
-        pen = self._uncertainty_penalty(c.get("domain", "general"))
-        if not math.isfinite(pen):
-            raise ValueError("uncertainty penalty is corrupt; resolve "
-                             "prediction errors before ranking")
-        return (c.get("goal_progress", 0.0)
-                + c.get("info_gain", 0.0)
-                + c.get("option_value", 0.0)
-                + c.get("learning_value", 0.0)
-                - c.get("cost", 0.0)
-                - c.get("risk", 0.0)
-                - c.get("irreversibility", 0.0)
-                - pen)
+        the equation ranks, it does not certify. Acting without explicit
+        cost/risk/irreversibility is invalid rather than a free action."""
+        benefits = ("goal_progress", "info_gain", "option_value",
+                    "learning_value")
+        costs = ("cost", "risk", "irreversibility")
+        if not isinstance(c, dict):
+            raise ValueError("candidate must be an object")
+        kind = c.get("kind", c.get("action"))
+        if kind not in (*ACTIONS, "marketplace_proposal"):
+            raise ValueError("unknown candidate kind")
+        if "action" in c and (not isinstance(c["action"], str)
+                              or not c["action"].strip()):
+            raise ValueError("candidate action must be nonempty text")
+        if kind not in ("wait", "ask", "abstain") and (
+                "cost" not in c or not any(key in c for key in benefits)):
+            raise ValueError("candidate requires explicit cost and a benefit estimate")
+        if kind == "act" and not all(key in c for key in costs):
+            raise ValueError("acting requires explicit risk and irreversibility")
+
+        estimates = {key: c.get(key, 0.0) for key in benefits + costs}
+        try:
+            if any(type(value) not in (int, float)
+                   or not math.isfinite(value)
+                   for value in estimates.values()):
+                raise ValueError("utility estimates must be finite numbers")
+            if any(estimates[key] < 0 for key in costs):
+                raise ValueError("utility costs must be nonnegative")
+            pen = self._uncertainty_penalty(c.get("domain", "general"))
+            if not math.isfinite(pen):
+                raise ValueError("uncertainty penalty is corrupt; resolve "
+                                 "prediction errors before ranking")
+            value = (sum(estimates[key] for key in benefits)
+                     - sum(estimates[key] for key in costs) - pen)
+            if not math.isfinite(value):
+                raise ValueError("utility total must be finite")
+        except OverflowError as exc:
+            raise ValueError("utility estimates exceed numeric bounds") from exc
+        return value
 
     def _uncertainty_penalty(self, domain: str) -> float:
         """Self-model feeds the decision: domains where our
@@ -103,13 +117,21 @@ class AgentLoop:
     # ---------- search loop ----------
 
     def choose(self, candidates: list[dict]) -> dict:
-        """Score every candidate; the winner may be ABSTAIN — a
-        negative best score means no action is worth taking."""
-        scored = sorted(
-            ({**c, "value": self.score_action(c)} for c in candidates),
-            key=lambda c: -c["value"])
+        """Score every valid candidate; the winner may be ABSTAIN — a
+        negative best score means no action is worth taking. Malformed or
+        non-finite candidates are rejected fail-closed instead of being
+        ranked as zero-cost opportunities."""
+        scored, rejected = [], 0
+        for candidate in candidates:
+            try:
+                scored.append({**candidate,
+                               "value": self.score_action(candidate)})
+            except (TypeError, ValueError):
+                rejected += 1
         if not scored:
-            return {"kind": "abstain", "reason": "no candidates"}
+            return {"kind": "abstain", "reason": "no valid candidates",
+                    "rejected_candidates": rejected}
+        scored.sort(key=lambda c: -c["value"])
         best = scored[0]
         # candidates are described by "kind" (canonical) or the older
         # "action" field — either names the chosen move
@@ -117,8 +139,8 @@ class AgentLoop:
         if best["value"] <= 0 and kind not in ("ask", "wait"):
             return {"kind": "abstain",
                     "reason": f"best value {best['value']:.2f} <= 0",
-                    "ranked": scored}
-        return {**best, "ranked": scored}
+                    "ranked": scored, "rejected_candidates": rejected}
+        return {**best, "ranked": scored, "rejected_candidates": rejected}
 
     # ---------- execution loop: progressive commitment ----------
 
@@ -126,6 +148,10 @@ class AgentLoop:
                      agent_id: str, scores: dict | None = None) -> int:
         if action_kind not in ACTIONS:
             raise ValueError(f"action_kind must be one of {ACTIONS}")
+        if not isinstance(agent_id, str) or not agent_id.strip():
+            raise ValueError("action requires an agent identity")
+        self.op.require_tenant_access(self.vid, self.principal_id,
+                                      "research:write", 1)
         cur = self.op.db.execute(
             "INSERT INTO action_stages(venture_id,description,"
             "action_kind,scores,agent_id,created_at,updated_at)"
@@ -136,38 +162,152 @@ class AgentLoop:
         self.op.db.commit()
         return cur.lastrowid
 
-    def advance(self, action_id: int, agent_id: str,
-                result: str | None = None) -> str:
-        """Move exactly one stage up the ladder. Stages may not be
-        skipped — 'thought -> full execution' is structurally denied."""
-        r = self.op.db.execute(
-            "SELECT stage FROM action_stages WHERE id=? AND "
-            "venture_id=?",
-            (action_id, self.vid)).fetchone()
-        if r is None:
-            raise KeyError(f"action {action_id} is not a "
-                           f"venture {self.vid} action")
-        i = STAGES.index(r["stage"])
-        if i >= len(STAGES) - 1:
-            raise RuntimeError(f"action {action_id} already at "
-                               f"'{STAGES[-1]}'")
-        nxt = STAGES[i + 1]
-        self.op.db.execute(
-            "UPDATE action_stages SET stage=?,result=COALESCE(?,result),"
-            "updated_at=? WHERE id=? AND venture_id=?",
-            (nxt, result, time.time(), action_id, self.vid))
-        self.op.db.commit()
-        return nxt
+    def advance(self, action_id: int, agent_id: str, *,
+                expected_stage: str, result: str,
+                approval_id: int | None = None,
+                observation_report_id: int | None = None) -> str:
+        """Record one administrative step with an explicit prior state.
+
+        Entry into ``limited`` requires completed kernel execution evidence;
+        entry into ``observe`` requires reviewed outcome evidence for that
+        execution; expansion requires a fresh post-observation completion.
+        The ladder confers no authority by itself.
+        """
+        if expected_stage not in STAGES:
+            raise ValueError("unknown expected action stage")
+        if not isinstance(result, str) or not result.strip():
+            raise ValueError("stage transition requires a result note")
+        self.op.require_tenant_access(self.vid, self.principal_id,
+                                      "research:write", 1)
+        row = self.op.db.execute(
+            "SELECT stage,agent_id FROM action_stages WHERE id=? AND "
+            "venture_id=?", (action_id, self.vid)).fetchone()
+        if row is None or row["agent_id"] != agent_id:
+            raise LookupError("action not found for venture and agent")
+        if row["stage"] != expected_stage:
+            raise RuntimeError("action stage changed")
+        if expected_stage == STAGES[-1]:
+            raise RuntimeError("action already at final stage")
+        next_stage = STAGES[STAGES.index(expected_stage) + 1]
+        if next_stage not in ("limited", "expand") and approval_id is not None:
+            raise ValueError("approval evidence applies only to execution stages")
+        if next_stage != "observe" and observation_report_id is not None:
+            raise ValueError("observation evidence applies only to entry into observe")
+        with self.op._tx("agent_action_stage_advanced", "action_stage",
+                         action_id, agent_id, venture_id=self.vid,
+                         approval_id=approval_id,
+                         observation_report_id=observation_report_id,
+                         previous_stage=expected_stage,
+                         next_stage=next_stage):
+            self.op.db.execute("BEGIN IMMEDIATE")
+            if next_stage == "limited":
+                self._require_recorded_execution(action_id, approval_id)
+            if next_stage == "observe":
+                self._require_observation(action_id, observation_report_id)
+            if next_stage == "expand":
+                self._require_expansion(action_id, approval_id)
+            updated = self.op.db.execute(
+                "UPDATE action_stages SET stage=?,result=?,updated_at=? "
+                "WHERE id=? AND venture_id=? AND agent_id=? AND stage=?",
+                (next_stage, result, time.time(), action_id, self.vid,
+                 agent_id, expected_stage))
+            if updated.rowcount != 1:
+                raise RuntimeError("action stage changed")
+        return next_stage
+
+    def _require_recorded_execution(self, action_id: int,
+                                    approval_id: int | None,
+                                    *, stage: str = "limited"):
+        from .approvals import payload_hash
+
+        if type(approval_id) is not int or approval_id <= 0:
+            raise PermissionError(f"{stage} requires a completed kernel approval")
+        if not self.op.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+                "name='pending_items'").fetchone():
+            raise PermissionError("approval records unavailable")
+        row = self.op.db.execute(
+            "SELECT p.payload_json,p.payload_hash,p.created_at,p.decided_at,"
+            "r.result_json,r.task_id,r.completed_at,t.payload AS task_payload "
+            "FROM pending_items p JOIN tool_receipts r ON r.id=p.receipt_id "
+            "JOIN tasks t ON t.id=p.task_id AND t.id=r.task_id "
+            "WHERE p.id=? AND p.venture_id=? AND r.venture_id=p.venture_id "
+            "AND t.venture_id=p.venture_id AND p.status='executed' "
+            "AND p.decided_by IS NOT NULL AND p.decided_at IS NOT NULL "
+            "AND r.tool=p.kind AND r.idempotency_key=? "
+            "AND r.status='completed' AND r.completed_at IS NOT NULL",
+            (approval_id, self.vid, f"approval-{approval_id}")).fetchone()
+        if row:
+            try:
+                payload = json.loads(row["payload_json"])
+                result = json.loads(row["result_json"])
+                binding = payload.get("agent_action_stage_id")
+                if (type(binding) is int and binding == action_id
+                        and payload.get("agent_action_target_stage", "limited") == stage
+                        and payload_hash(payload) == row["payload_hash"]
+                        and json.loads(row["task_payload"]) == {"approval_id": approval_id}
+                        and result.get("status") == "completed"
+                        and result.get("dry_run", False) is False):
+                    return row
+            except (TypeError, ValueError, AttributeError):
+                pass
+        raise PermissionError("approval lacks completed evidence for this action")
+
+    def _require_observation(self, action_id: int,
+                             report_id: int | None) -> None:
+        from .evidence_guard import report_snapshot
+
+        if type(report_id) is not int or report_id <= 0:
+            raise PermissionError("observe requires an independently reviewed report")
+        _, binding = self._stage_event(action_id, "limited")
+        receipt = self._require_recorded_execution(
+            action_id, binding.get("approval_id"))
+        report = self.op.db.execute(
+            "SELECT task_id,created_at,known_at FROM reports WHERE id=? "
+            "AND venture_id=?", (report_id, self.vid)).fetchone()
+        if (not report or report["task_id"] != receipt["task_id"]
+                or report["known_at"] is None
+                or not receipt["completed_at"] <= report["known_at"] <= time.time()
+                or report["created_at"] < receipt["completed_at"]):
+            raise PermissionError("report must describe the completed action task")
+        reviewed = report_snapshot(
+            self.op, report_id, self.vid, principal_id=self.principal_id,
+            audit_access=False)
+        if not reviewed["artifact_ids"]:
+            raise PermissionError("observed outcome requires source artifacts")
+
+    def _stage_event(self, action_id: int, stage: str):
+        event = self.op.db.execute(
+            "SELECT ts,data FROM events WHERE kind='agent_action_stage_advanced' "
+            "AND entity='action_stage' AND entity_id=? "
+            "AND json_extract(data,'$.next_stage')=? "
+            "ORDER BY id DESC LIMIT 1", (action_id, stage)).fetchone()
+        if event:
+            binding = json.loads(event["data"])
+            if binding.get("venture_id") == self.vid:
+                return event["ts"], binding
+        raise PermissionError(f"action has no recorded {stage} transition")
+
+    def _require_expansion(self, action_id: int,
+                           approval_id: int | None) -> None:
+        observed_at, observation = self._stage_event(action_id, "observe")
+        self._require_observation(
+            action_id, observation.get("observation_report_id"))
+        receipt = self._require_recorded_execution(
+            action_id, approval_id, stage="expand")
+        if not observed_at <= receipt["created_at"] <= receipt["decided_at"] <= receipt["completed_at"]:
+            raise PermissionError(
+                "expansion requires fresh approval and execution after observation")
 
     def stage_of(self, action_id: int) -> str:
-        r = self.op.db.execute(
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "research")
+        row = self.op.db.execute(
             "SELECT stage FROM action_stages WHERE id=? AND "
-            "venture_id=?",
-            (action_id, self.vid)).fetchone()
-        if r is None:
-            raise KeyError(f"action {action_id} is not a "
-                           f"venture {self.vid} action")
-        return r["stage"]
+            "venture_id=?", (action_id, self.vid)).fetchone()
+        if row is None:
+            raise LookupError("action not found in venture")
+        return row["stage"]
 
     # ---------- learning loop: predictions -> calibration ----------
 

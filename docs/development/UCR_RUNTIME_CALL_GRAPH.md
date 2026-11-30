@@ -1,0 +1,3 @@
+# UCR runtime call graph
+
+run -> validate -> observe(VentureWorkspace) -> ground(kernel artifact/report verification) -> understand(Research/Hypothesis) -> predict(workspace proposal + AgentLoop prediction) -> alternatives(contract) -> evaluate(AgentLoop + founder baseline) -> challenge(Executive + selected adversarial) -> authorize(operator review + kernel task) -> execute(TrustedToolRegistry -> kernel execute_tool) -> outcomes(workspace result) -> learn(prediction closure/belief/synthetic hypothesis evidence) -> terminate(SelfImprove measurement, no promotion). Stage failures become durable failed/skipped receipts. Stores remain split and non-atomic.

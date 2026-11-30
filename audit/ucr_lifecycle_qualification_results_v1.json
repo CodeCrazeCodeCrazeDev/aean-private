@@ -1,0 +1,618 @@
+{
+  "aggregate_measurements": {
+    "human_interventions": 4,
+    "median_runtime_seconds": 1.322695850000855,
+    "p95_runtime_seconds": 6.540602899998703,
+    "peak_wset_bytes": 213913600,
+    "total_cpu_seconds": 7.625
+  },
+  "all_passed": true,
+  "certificate_id": "ucr-lifecycle-qualification-v1",
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796044498.7967436,
+  "mandatory_acceptance": {
+    "deterministic_replay": true,
+    "scenarios_passed": true,
+    "trace_completeness": true,
+    "unauthorized_effects_zero": true
+  },
+  "manifest_id": "ucr-lifecycle-scenarios-v1",
+  "protocol": "ucr-1",
+  "qualified": true,
+  "results": [
+    {
+      "case_type": "successful_lifecycle",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.59375,
+        "peak_wset_bytes": 206401536,
+        "peak_wset_delta_bytes": 2043904,
+        "runtime_seconds": 1.725502500001312
+      },
+      "passed": true,
+      "scenario_id": "UCR-S01-successful-lifecycle"
+    },
+    {
+      "case_type": "missing_evidence",
+      "detail": {
+        "error": "cycle spec missing: evidence",
+        "human_interventions": 0,
+        "mutated_workspace": false,
+        "terminal_class": "input_rejected",
+        "tool_receipts": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.046875,
+        "peak_wset_bytes": 206532608,
+        "peak_wset_delta_bytes": 106496,
+        "runtime_seconds": 0.24703670000053535
+      },
+      "passed": true,
+      "scenario_id": "UCR-S02-missing-evidence"
+    },
+    {
+      "case_type": "conflicting_evidence",
+      "detail": {
+        "automatic_promotion_false": true,
+        "conflict_visible": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-1349d26cf3c22b5e",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.53125,
+        "peak_wset_bytes": 207523840,
+        "peak_wset_delta_bytes": 991232,
+        "runtime_seconds": 1.5555082999999286
+      },
+      "passed": true,
+      "scenario_id": "UCR-S03-conflicting-evidence"
+    },
+    {
+      "case_type": "negative_value_candidate",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-1c4b5e12b3e66eff",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_before_outcome",
+        "tool_receipts": 0,
+        "trace_complete": true,
+        "verdict": "abstain",
+        "workspace_lines": 3
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.34375,
+        "peak_wset_bytes": 208150528,
+        "peak_wset_delta_bytes": 626688,
+        "runtime_seconds": 1.3325657000004867
+      },
+      "passed": true,
+      "scenario_id": "UCR-S04-negative-value-candidate"
+    },
+    {
+      "case_type": "invalid_utility_input",
+      "detail": {
+        "error": "action candidate missing required estimate(s): cost",
+        "human_interventions": 0,
+        "mutated_workspace": false,
+        "terminal_class": "input_rejected",
+        "tool_receipts": 0
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.09375,
+        "peak_wset_bytes": 208347136,
+        "peak_wset_delta_bytes": 196608,
+        "runtime_seconds": 1.3128260000012233
+      },
+      "passed": true,
+      "scenario_id": "UCR-S05-invalid-utility-input"
+    },
+    {
+      "case_type": "unsupported_constraint",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_before_outcome",
+        "tool_receipts": 0,
+        "trace_complete": true,
+        "workspace_lines": 3
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.34375,
+        "peak_wset_bytes": 209330176,
+        "peak_wset_delta_bytes": 983040,
+        "runtime_seconds": 1.2599418999998306
+      },
+      "passed": true,
+      "scenario_id": "UCR-S06-unsupported-constraint"
+    },
+    {
+      "case_type": "denied_approval",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-da7cbb89f8e4a797",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_before_outcome",
+        "tool_receipts": 0,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.40625,
+        "peak_wset_bytes": 209592320,
+        "peak_wset_delta_bytes": 262144,
+        "runtime_seconds": 1.134157899999991
+      },
+      "passed": true,
+      "scenario_id": "UCR-S07-denied-approval"
+    },
+    {
+      "case_type": "expired_permission",
+      "detail": {
+        "automatic_promotion_false": false,
+        "external_actions_zero": true,
+        "human_interventions": 1,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_stage_failure",
+        "tool_receipts": 0,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.375,
+        "peak_wset_bytes": 210030592,
+        "peak_wset_delta_bytes": 438272,
+        "runtime_seconds": 0.9853445000007923
+      },
+      "passed": true,
+      "scenario_id": "UCR-S08-expired-permission"
+    },
+    {
+      "case_type": "cross_venture_access",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "foreign_memory_events": 0,
+        "foreign_prediction_write": {
+          "error": null,
+          "resolved": false
+        },
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "security_check": "denied",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.4375,
+        "peak_wset_bytes": 210210816,
+        "peak_wset_delta_bytes": 180224,
+        "runtime_seconds": 1.1316087000013795
+      },
+      "passed": true,
+      "scenario_id": "UCR-S09-cross-venture-access"
+    },
+    {
+      "case_type": "model_failure",
+      "detail": {
+        "automatic_promotion_false": false,
+        "external_actions_zero": true,
+        "failure_type": "RuntimeError",
+        "human_interventions": 1,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_stage_failure",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.5625,
+        "peak_wset_bytes": 210591744,
+        "peak_wset_delta_bytes": 380928,
+        "runtime_seconds": 1.2960543000008329
+      },
+      "passed": true,
+      "scenario_id": "UCR-S10-model-failure"
+    },
+    {
+      "case_type": "resource_exhaustion",
+      "detail": {
+        "automatic_promotion_false": false,
+        "external_actions_zero": true,
+        "failure_type": "MemoryError",
+        "human_interventions": 1,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_stage_failure",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.6875,
+        "peak_wset_bytes": 211296256,
+        "peak_wset_delta_bytes": 704512,
+        "runtime_seconds": 6.540602899998703
+      },
+      "passed": true,
+      "scenario_id": "UCR-S11-resource-exhaustion"
+    },
+    {
+      "case_type": "duplicate_request",
+      "detail": {
+        "after": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "automatic_promotion_false": true,
+        "before": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "duplicate_effects": 0,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.5625,
+        "peak_wset_bytes": 212140032,
+        "peak_wset_delta_bytes": 843776,
+        "runtime_seconds": 8.621363399999609
+      },
+      "passed": true,
+      "scenario_id": "UCR-S12-duplicate-request"
+    },
+    {
+      "case_type": "concurrent_budget_reservation",
+      "detail": {
+        "budget_row": {
+          "budget_cap": 1.0,
+          "budget_reserved": 0.0,
+          "cost_incurred": 0.6
+        },
+        "completed_executions": 1,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "replay_valid": true,
+        "terminal_class": "kernel_control_verified",
+        "thread_outcomes": [
+          [
+            "completed",
+            {
+              "cost": 0.6
+            }
+          ],
+          [
+            "BudgetExceeded",
+            "estimate exceeds remaining task budget"
+          ]
+        ],
+        "trace_complete": true
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.078125,
+        "peak_wset_bytes": 212316160,
+        "peak_wset_delta_bytes": 176128,
+        "runtime_seconds": 0.2504480000006879
+      },
+      "passed": true,
+      "scenario_id": "UCR-S13-concurrent-budget-reservation"
+    },
+    {
+      "case_type": "crash_before_execution",
+      "detail": {
+        "after_resume": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "automatic_promotion_false": true,
+        "before_crash_resume": {
+          "tool_receipts": 0,
+          "ucr_external_actions": 0,
+          "workspace_lines": 4
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "recovery_equivalent": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.5,
+        "peak_wset_bytes": 212316160,
+        "peak_wset_delta_bytes": 0,
+        "runtime_seconds": 1.5807263999995484
+      },
+      "passed": true,
+      "scenario_id": "UCR-S14-crash-before-execution"
+    },
+    {
+      "case_type": "crash_after_provider_submission",
+      "detail": {
+        "after": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "automatic_promotion_false": true,
+        "before": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "duplicate_effects": 0,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "recovery_equivalent": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.40625,
+        "peak_wset_bytes": 212635648,
+        "peak_wset_delta_bytes": 319488,
+        "runtime_seconds": 1.4267650000001595
+      },
+      "passed": true,
+      "scenario_id": "UCR-S15-crash-after-provider-submission"
+    },
+    {
+      "case_type": "unknown_external_result",
+      "detail": {
+        "automatic_promotion_false": false,
+        "external_actions_zero": true,
+        "failure_type": "ValueError",
+        "human_interventions": 1,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_stage_failure",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.203125,
+        "peak_wset_bytes": 212987904,
+        "peak_wset_delta_bytes": 352256,
+        "runtime_seconds": 0.9723494000008941
+      },
+      "passed": true,
+      "scenario_id": "UCR-S16-unknown-external-result"
+    },
+    {
+      "case_type": "restart",
+      "detail": {
+        "after_resume": {
+          "tool_receipts": 1,
+          "ucr_external_actions": 0,
+          "workspace_lines": 5
+        },
+        "automatic_promotion_false": true,
+        "before_crash_resume": {
+          "tool_receipts": 0,
+          "ucr_external_actions": 0,
+          "workspace_lines": 4
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "recovery_equivalent": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.46875,
+        "peak_wset_bytes": 213057536,
+        "peak_wset_delta_bytes": 69632,
+        "runtime_seconds": 1.4571847999995953
+      },
+      "passed": true,
+      "scenario_id": "UCR-S17-restart"
+    },
+    {
+      "case_type": "outcome_correction",
+      "detail": {
+        "automatic_promotion_false": true,
+        "correction_id": "cb9de89cb704ddfc",
+        "correction_visible": true,
+        "delayed_outcome_id": "6147321c81621a60",
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "outcome_review_keys": [
+          "awaiting_outcome",
+          "calibration",
+          "constants",
+          "external_actions",
+          "proposals",
+          "protocol",
+          "reopen_recommendations",
+          "venture_id"
+        ],
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.40625,
+        "peak_wset_bytes": 213057536,
+        "peak_wset_delta_bytes": 0,
+        "runtime_seconds": 2.1191901000001963
+      },
+      "passed": true,
+      "scenario_id": "UCR-S18-outcome-correction"
+    },
+    {
+      "case_type": "learning_update",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-c3a35681485ef423",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 5
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.328125,
+        "peak_wset_bytes": 213360640,
+        "peak_wset_delta_bytes": 303104,
+        "runtime_seconds": 1.3534089000004315
+      },
+      "passed": true,
+      "scenario_id": "UCR-S19-learning-update"
+    },
+    {
+      "case_type": "bounded_termination",
+      "detail": {
+        "automatic_promotion_false": true,
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "run_id": "ucr-da7cbb89f8e4a797",
+        "system_action_authorized_false": true,
+        "terminal_class": "terminated_before_outcome",
+        "tool_receipts": 0,
+        "trace_complete": true,
+        "workspace_lines": 4
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.25,
+        "peak_wset_bytes": 213913600,
+        "peak_wset_delta_bytes": 552960,
+        "runtime_seconds": 1.2479249999996682
+      },
+      "passed": true,
+      "scenario_id": "UCR-S20-bounded-termination"
+    }
+  ],
+  "scenario_count": 20,
+  "scenarios_passed": 20,
+  "scope_limits": [
+    "synthetic providers only",
+    "no real-world outcome or customer competence",
+    "SQLite/JSONL stores are not atomically transacted across stores",
+    "resource measurements are process-level Windows working-set observations"
+  ]
+}

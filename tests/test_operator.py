@@ -922,16 +922,23 @@ def test_progressive_ladder_no_skips(op):
     al = _loop(op)
     aid = al.begin_action("draft outreach", "act", "analyst-1")
     assert al.stage_of(aid) == "intent"
-    assert al.advance(aid, "analyst-1") == "plan"
-    assert al.advance(aid, "analyst-1") == "simulate"
-    # can't jump past observe to expand — one stage per advance
-    for _ in range(4):
-        al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "observe"
-    al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "expand"
+    assert al.advance(aid, "analyst-1", expected_stage="intent",
+                      result="draft planned") == "plan"
+    assert al.advance(aid, "analyst-1", expected_stage="plan",
+                      result="simulation prepared") == "simulate"
+    # the prior stage must be stated exactly; no implicit skip or replay
     with pytest.raises(RuntimeError):
-        al.advance(aid, "analyst-1")        # top of ladder
+        al.advance(aid, "analyst-1", expected_stage="plan",
+                   result="replay")
+    assert al.advance(aid, "analyst-1", expected_stage="simulate",
+                      result="verification complete") == "verify"
+    assert al.advance(aid, "analyst-1", expected_stage="verify",
+                      result="dry run complete") == "dry_run"
+    # execution entry is evidence-gated, not merely administrative
+    with pytest.raises(PermissionError):
+        al.advance(aid, "analyst-1", expected_stage="dry_run",
+                   result="execute", approval_id=None)
+    assert al.stage_of(aid) == "dry_run"
 
 
 def test_agent_loop_venture_scoping(op):
@@ -942,9 +949,10 @@ def test_agent_loop_venture_scoping(op):
     aid_b = al_b.begin_action("b action", "act", "analyst-1")
     pid_b = al_b.predict("ops", "b pred", 0.5, "a")
     # loop A cannot advance, read, or resolve venture B's rows
-    with pytest.raises(KeyError):
-        al_a.advance(aid_b, "analyst-1")
-    with pytest.raises(KeyError):
+    with pytest.raises(LookupError):
+        al_a.advance(aid_b, "analyst-1", expected_stage="intent",
+                     result="foreign transition")
+    with pytest.raises(LookupError):
         al_a.stage_of(aid_b)
     assert al_a.observe_result(pid_b, "y") == {"error": None,
                                              "resolved": False}
@@ -1235,7 +1243,7 @@ def test_next_question_prefers_discrimination(op):
 
 def _ec(op):
     from ops.executive import ExecutiveCore
-    return ExecutiveCore(op)
+    return ExecutiveCore(op, op.vid)
 
 
 def test_goal_compiler_requires_metrics(op):
