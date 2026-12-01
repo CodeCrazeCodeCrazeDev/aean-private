@@ -40,3 +40,33 @@ Weakness (full fine-tune forgets +0.85) -> candidate (heads-only E-arm,
 5.6% params) -> frozen eval -> improvement (-0.203) -> promotion through
 registry. Meets the cycle shape; full regression suite still owed before
 counting it as CSI cycle 2.
+
+## CORRECTION 2026-12-01 — exploratory E-arm promotion retracted
+
+`scripts/eecla_corrected_eval.py` re-measured all arms under a corrected
+protocol (episode-level holdout, consistent reward L1, checkpoint sha256):
+
+| arm | held-out reward L1 |
+|---|---|
+| A zero-predictor | 0.073 |
+| B 1-NN retrieval | 0.080 |
+| C ridge | 0.306 |
+| D full ranker | 0.329 |
+| E heads-only, before | 0.329 |
+| E heads-only, after citizens fine-tune | 0.191 |
+
+Two honest findings:
+
+1. E-arm heads-only fine-tune DOES transfer without forgetting within its
+   own baseline (-0.137) - that within-arm result survived correction.
+2. BUT no learned or statistical arm beats the trivial ZERO predictor
+   (0.073) on episode-level holdout. The E-arm 'improvement' is relative
+   to its own weak baseline and does NOT meet any promotion bar.
+
+Therefore: the earlier E-arm promotion was methodologically invalid and
+is RETRACTED. The registry demonstration moved a descriptor pointer in a
+temporary kernel only - no operational weights ever changed. The correct
+reading of EECLA so far: the machinery (contract, attribution, dataset,
+gate, registry) is verified; no experiential neural candidate has yet
+earned operational promotion. Reward-L1 on sparse-reward distributions
+is a weak learning target - survival/regret targets are the open fix.
