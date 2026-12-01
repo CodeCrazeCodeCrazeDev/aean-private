@@ -84,3 +84,16 @@ neural learning cycle exists. Small-sample positive results in this
 program have consistently failed to replicate at higher power — the
 preregistration+confirmation machinery is the correct scientific
 instrument and it keeps returning negative.
+
+## Update 2026-12-01d — first positive scoped neural decision value [MEASURED]
+
+`hybrid_routing_eval_h24_v2` (h24, 2 seeds x 4ep, paired): regime-routed
+hybrid (neural only when adaptive ToM rivals present, rules otherwise)
+STRICTLY beats rules in ToM (1.0 vs 0.88), MATCHES in citizens (0.88,
+collapse routed around) and in-dist (tie). Only failure: combined
+regime (0.25 vs 0.75) where neural engages and still loses. Key
+implementation finding: env always builds heuristic rivals — routing
+must key on RecursiveCompetitor TYPE, not presence. World-model
+decision value: POSITIVE-IN-SCOPE for the first time at discriminative
+power. Continual learning proper still negative; combined-regime neural
+engagement is the next diagnosed weakness.
