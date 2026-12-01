@@ -1,0 +1,132 @@
+{
+ "artifact": "neural-promotion-eval-v1",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "protocol": "docs/development/neural_promotion/00_PROTOCOL.json",
+ "run": {
+  "episodes": 2,
+  "horizon": 12,
+  "sims": 8,
+  "depth": 2,
+  "train_episodes": 12,
+  "seeds": 2,
+  "wall_time_s": 1088.817391872406
+ },
+ "per_table": {
+  "in_distribution": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   }
+  },
+  "shifted_tom": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct": {
+    "survival": 0.0,
+    "se": 0.0,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.75,
+    "se": 0.25,
+    "seeds": 2
+   }
+  },
+  "shifted_citizens": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.0,
+    "se": 0.0,
+    "seeds": 2
+   }
+  },
+  "shifted_both": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct": {
+    "survival": 0.0,
+    "se": 0.0,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   }
+  }
+ },
+ "certificate": {
+  "certificate_id": "np-1fa0d33406a0",
+  "ts": 1796142074.436539,
+  "verdict": "reject",
+  "reasons": [
+   "no candidate met the promotion bar with protected regimes intact"
+  ],
+  "per_regime": {
+   "puct": {
+    "verdict": "reject",
+    "wins": [
+     {
+      "regime": "in_distribution",
+      "win": false,
+      "candidate": 0.25,
+      "rules": 0.25
+     },
+     {
+      "regime": "shifted_tom",
+      "win": false,
+      "candidate": 0.0,
+      "rules": 0.25
+     }
+    ],
+    "protected_ok": false
+   },
+   "puct_gru": {
+    "verdict": "reject",
+    "wins": [
+     {
+      "regime": "in_distribution",
+      "win": false,
+      "candidate": 0.25,
+      "rules": 0.25
+     },
+     {
+      "regime": "shifted_tom",
+      "win": true,
+      "candidate": 0.75,
+      "rules": 0.25
+     }
+    ],
+    "protected_ok": false
+   }
+  }
+ },
+ "power_note": "underpowered: 2 episodes x 2 seeds -> survival quantized in 0.25 steps, wide SEs; even a passing verdict would have required confirmation at higher power. The reject verdict is robust to power since the protected-regime violation is large (0.0 vs 0.25).",
+ "interpretation": "puct_gru WON shifted_tom (0.75 vs 0.25, margin +0.50 > +0.10 bar) \u2014 first paired decision-quality win by a neural provider under preregistration \u2014 but collapsed under citizens (0.0 vs 0.25, beyond 0.10 protected margin) -> promote REFUSED. puct (Kimi-WM) won no regime and died in ToM/both -> REJECT. Gate performed as designed: partial wins do not promote when protected regimes break."
+}
