@@ -1,0 +1,69 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "shifted_tom": {
+   "0": {
+    "unified": 0.6666666666666666,
+    "rules": 0.6666666666666666
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0
+   }
+  },
+  "shifted_citizens": {
+   "0": {
+    "unified": 0.3333333333333333,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0
+   }
+  },
+  "shifted_both": {
+   "0": {
+    "unified": 0.0,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "v4: balanced full coverage - 15 mixed + 20 citizen + 10 tom; the zero-sum treadmill test",
+  "aggregate": {
+   "shifted_tom": {
+    "unified": 0.8333333333333333,
+    "rules": 0.8333333333333333
+   },
+   "shifted_citizens": {
+    "unified": 0.5,
+    "rules": 0.6666666666666666
+   },
+   "shifted_both": {
+    "unified": 0.3333333333333333,
+    "rules": 0.6666666666666666
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "config": {
+   "h": 512,
+   "investment_weight": 3.0,
+   "wm_epochs": 120,
+   "buffer_size": 400
+  },
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 76.1274037361145
+}

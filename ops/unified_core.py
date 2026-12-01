@@ -90,7 +90,7 @@ class NeuralTransitionModel(torch.nn.Module):
             perm = torch.randperm(len(X))
             for i in range(0, len(X), batch):
                 b = perm[i:i + batch]
-                err = (self.net(X[b]) - Y[b]) ** 2
+                err = (self(X[b]) - Y[b]) ** 2
                 loss = (err.mean(1) * W[b]).sum() / W[b].sum()
                 opt.zero_grad()
                 loss.backward()
@@ -101,7 +101,7 @@ class NeuralTransitionModel(torch.nn.Module):
     # -- planner transition interface (persist_step protocol) --
     def next_tokens(self, obs, a, p):
         with torch.no_grad():
-            delta = self.net(self._input(obs, a, p).unsqueeze(0))[0]
+            delta = self(self._input(obs, a, p).unsqueeze(0))[0]
         nb = (self._bins(obs) + delta) * self.bins_per_field
         bins = nb.round().clamp(0, self.bins_per_field - 1).long()
         off = torch.arange(self.n_fields) * self.bins_per_field
@@ -109,8 +109,51 @@ class NeuralTransitionModel(torch.nn.Module):
 
     def next_bins(self, obs, a, p):
         with torch.no_grad():
-            delta = self.net(self._input(obs, a, p).unsqueeze(0))[0]
+            delta = self(self._input(obs, a, p).unsqueeze(0))[0]
         return ((self._bins(obs) + delta) * self.bins_per_field).numpy()
+
+
+class MoETransitionModel(NeuralTransitionModel):
+    """Mixture-of-experts action-conditional transition: the measured
+    answer to the zero-sum data-allocation treadmill (unified v2/v3/v4:
+    strict wins in every regime but mutually exclusive in one flat MLP).
+
+    UNIFICATION INVARIANT: the gating network is part of the forward
+    pass - continuous, learned from the input state alone, with NO
+    regime labels and NO decision-time routing. One model, one input
+    interface, internal soft specialization: the architecture remains
+    a single unified world model exactly as a dense network is, just
+    with conditional computation inside it."""
+
+    def __init__(self, n_fields, n_actions, n_params=4, h=128,
+                 bins_per_field=16, n_experts=3):
+        super().__init__(n_fields, n_actions, n_params, h,
+                         bins_per_field)
+        d_in = n_fields + n_actions + n_params
+        self.n_experts = n_experts
+        self.experts = torch.nn.ModuleList([
+            torch.nn.Sequential(
+                torch.nn.Linear(d_in, h), torch.nn.ReLU(),
+                torch.nn.Linear(h, h), torch.nn.ReLU(),
+                torch.nn.Linear(h, n_fields))
+            for _ in range(n_experts)])
+        self.gate = torch.nn.Sequential(
+            torch.nn.Linear(d_in, h), torch.nn.ReLU(),
+            torch.nn.Linear(h, n_experts))
+        # replace the inherited dense net reference point: forward()
+        # uses experts+gate; keep self.net for interface compat
+        del self.net
+
+    def forward(self, x):
+        w = torch.softmax(self.gate(x), dim=-1)          # (B, E)
+        outs = torch.stack([e(x) for e in self.experts]) # (E, B, F)
+        return (outs * w.t().unsqueeze(-1)).sum(0)       # (B, F)
+
+    def gate_entropy(self, x):
+        """audit: how specialized is the gating? high entropy = uniform
+        (no specialization learned); low = experts dividing regimes"""
+        w = torch.softmax(self.gate(x), dim=-1)
+        return -(w * (w + 1e-9).log()).sum(-1).mean().item()
 
 
 class UnifiedCognitiveCore:
