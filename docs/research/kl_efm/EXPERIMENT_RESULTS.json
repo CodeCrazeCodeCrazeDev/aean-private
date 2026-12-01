@@ -152,5 +152,53 @@
       ]
     }
   },
-  "quality_comparison": "NOT_RUN"
+  "quality_comparison": "NOT_RUN",
+  "ranker_parity_follow_up": {
+    "scope": "Synthetic numerical diagnostic; no training or policy promotion",
+    "torch": "2.14.1+cpu",
+    "case_seeds": [
+      961000,
+      961031
+    ],
+    "sims": 16,
+    "depth": 1,
+    "checkpoints": [
+      {
+        "checkpoint": "data/ranker_v2.pt",
+        "window": 1,
+        "cases": 32,
+        "action_changes": 0,
+        "escalation_changes": 0,
+        "score_max_abs_delta": 2.7492642401538703e-07,
+        "score_vectors_changed": 32,
+        "duplicate_row_failures": {
+          "existing": 32,
+          "rowwise": 0
+        }
+      },
+      {
+        "checkpoint": "data/ranker_v3.pt",
+        "window": 4,
+        "cases": 32,
+        "action_changes": 0,
+        "escalation_changes": 0,
+        "score_max_abs_delta": 4.529953003817866e-07,
+        "score_vectors_changed": 30,
+        "duplicate_row_failures": {
+          "existing": 32,
+          "rowwise": 0
+        }
+      }
+    ],
+    "focused": {
+      "control": {
+        "summary": "3 failed, 8 passed in 3.18s",
+        "log_sha256": "54201ea7ee416a9ada96b3d7a3b3421bf19fc69a543af92d2fb11760b825a9a2"
+      },
+      "rowwise": {
+        "summary": "11 passed in 1.26s",
+        "log_sha256": "643f4feb17b76b07213784b6d1fe97aaed0045f592148fe93be56873f5b9634f"
+      }
+    }
+  }
 }

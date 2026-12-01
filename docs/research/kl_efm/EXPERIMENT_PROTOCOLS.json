@@ -25,5 +25,11 @@
   "candidate_evaluation": {
     "status": "NOT_FROZEN",
     "reason": "NAR and URI dependencies"
+  },
+  "ranker_parity_follow_up": {
+    "command": "PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python docs/research/kl_efm/ranker_parity_probe.py RESULT.json",
+    "pytest_command": "python -m pytest tests/test_core_components.py -q -rfsE -p no:cacheprovider",
+    "pytest_candidate": "In an isolated Python process, wrap _RankerBase.__init__ to call the original and assign rowwise_head(head) from the probe to each scalar head's forward before invoking the same tests with pytest.main.",
+    "scope": "Diagnostic only. Original assertions, source, and checkpoints preserved."
   }
 }
