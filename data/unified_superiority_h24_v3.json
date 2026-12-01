@@ -1,0 +1,77 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "shifted_tom": {
+   "0": {
+    "unified": 0.6666666666666666,
+    "rules": 0.6666666666666666
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0
+   }
+  },
+  "shifted_citizens": {
+   "0": {
+    "unified": 1.0,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0
+   }
+  },
+  "shifted_both": {
+   "0": {
+    "unified": 1.0,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "v3: exact capacity-test training config - the measured-working one; v2 changed three variables at once and regressed citizens, violating single-variable discipline",
+  "aggregate": {
+   "shifted_tom": {
+    "unified": 0.6666666666666666,
+    "rules": 0.8333333333333333
+   },
+   "shifted_citizens": {
+    "unified": 1.0,
+    "rules": 0.6666666666666666
+   },
+   "shifted_both": {
+    "unified": 1.0,
+    "rules": 0.6666666666666666
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": true,
+  "unified_superior": false,
+  "config": {
+   "h": 512,
+   "investment_weight": 3.0,
+   "wm_epochs": 120,
+   "buffer_size": 309
+  },
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 84.6826684474945,
+ "annotation": {
+  "config_correction": "run used wm_epochs=80, investment_weight=1.0, 20 citizen episodes - the verdict config field is stale metadata copied from v2 template",
+  "cross_run_dose_pattern": "citizens survival tracks citizen data (5->0.17, 15->0.17, 25->1.0); tom survival tracks tom data (5->tie, 10->+0.17 win, 5->-0.17 loss). Zero-sum data-allocation treadmill: the core interference evidence",
+  "strict_wins": "citizens +0.33, both +0.33 - first time ANY neural architecture beats rules in citizen regimes at h24",
+  "tom_regression": "-0.17 fails non-inferiority: v3 buffer had zero extra tom episodes",
+  "next": "balanced full coverage: 15 mixed + 20 citizen + 10 tom - if it holds everywhere, unification works by data allocation; if all degrade, capacity is binding and MoE is justified",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
