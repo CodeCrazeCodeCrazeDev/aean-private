@@ -1441,5 +1441,9 @@ Capability verdict state: L3+L4 learning measured (coarse); hypothesis-gen quali
 | `ops/unified_core.py` one-imagination/one-path/one-learner | **implemented, 6/6 tests** | b6def73; advisory-only outputs, checkpointed reversible consolidation `[MEASURED]` |
 | h24 superiority evaluation | **negative: not yet superior** | unified >= persist everywhere (+0.33 both) but fails citizens non-inferiority vs rules (0.17 vs 0.67) with only ~5 citizen episodes in mixed buffer `[MEASURED]` |
 | dose-response discriminator | **interference, not dose** | 5x citizen dose: MSE plateaus 0.0236->0.0206, survival worsens; retention perfect; one 128-MLP cannot fit 3 regimes `[MEASURED]` |
-| capacity test (h512) + per-action fit breakdown | **running** | data/unified_capacity_v1.json pending |
-| continual improvement-over-time below ceiling | **open** | blocked on capacity/interference resolution |
+| capacity test (h512) + per-action fit breakdown | **done** | citizens 0.0 -> 0.5 at fixed dose; BUILD error 3-5x other actions; capacity helps decisions without improving explore-heldout fit `[MEASURED]` |
+| noise-floor diagnostic | **done — revised interference diagnosis** | 30-100x train/heldout overfitting gap dominates; interference only ~10-20% of error; explore-heldout MSE does not measure decision-relevant fit `[MEASURED]` |
+| treadmill campaign v1-v4 (flat MLP) | **done — strict wins real but mutually exclusive** | v2 tom-fed wins tom (+0.17); v3 citizen-fed wins citizens+both (+0.33/+0.33, first neural citizen-regime wins at h24); v4 balanced wins nothing — zero-sum data-allocation treadmill proven `[MEASURED]` |
+| **v5 soft-gated MoE — UNIFIED SUPERIORITY** | **POSITIVE at proof scale** | identical v4 data, single-variable model-class change: non-inferior in all evaluated regimes + strict wins in citizens AND both (+0.33 each), tom ties; no routing, no regime labels, one decision path `[MEASURED]` commit `0bb9136` |
+| power/hardening follow-ups | **open** | v5 is 2 seeds x 3 episodes: variance across seeds remains (s0 sweep, s1 tom reversal); in-dist not re-evaluated v3-v5; mean-return analysis not done; synthetic-only as always |
+| continual improvement-over-time below ceiling | **open** | consolidation machinery + superiority proven separately; joint longitudinal study remains |
