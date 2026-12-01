@@ -1,0 +1,189 @@
+# Unified Cognitive Architecture — evidence-derived design
+
+Status: implemented (`ops/unified_core.py`, 6/6 unit tests) —
+superiority evaluation running (`scripts/unified_superiority_h24.py`).
+Every element below is the output of a measured result; nothing in
+this architecture exists for aesthetic reasons.
+
+## The fragmentation the measurements exposed
+
+The pre-unification system had its intelligence scattered across
+mechanisms that could not correct each other:
+
+| Component | Role | Measured defect |
+|---|---|---|
+| persist_step imagination | planner rollouts | actions have NO effects in imagination -> investment can never pay off -> citizen collapse 0.0-0.25 survival |
+| rules policy | operational default | strong everywhere synthetic, but no learning, no adaptation, no competitor modeling |
+| retrieval memory veto | decision-time override | real but unstable (+0.67/-0.33 across seeds); HARMFUL cross-regime (-0.17 in ToM) |
+| regime routing hybrid | patch over the split | works, but is an admission of fragmentation: two architectures plus a detector |
+| BC weight consolidation | continual learning attempt | closed: priors cannot override wrong backup values even at 89% gradient concentration |
+
+Each mechanism was a local patch over the same root cause: **the
+system's imagination of the future did not contain causality**. In a
+world model where actions have no effects, no amount of search,
+prior-tuning, memory vetoing, or routing can discover that investment
+pays off.
+
+## The unification contract
+
+```
+ONE imagination   - neural action-conditional world model
+                    (residual-over-persistence MLP, the probe-
+                    measured winning structure)
+ONE decision path - PUCT over the learned imagination, identical
+                    in every regime; no regime detection exists
+                    at decision time anywhere in the architecture
+ONE memory        - typed experience buffer, append-only; memory
+                    feeds CONSOLIDATION, never decision-time overrides
+ONE learner       - replay-mixed retraining (measured zero-forgetting
+                    structure), checkpointed, reversible
+```
+
+## Evidence chain for each decision
+
+1. `neural_transition_probe_v3`: neural action-conditional transition
+   beats persistence 3.5x on heldout cash prediction — the survival-
+   critical action-responsive field. First neural forecasting win in
+   the program. [MEASURED]
+2. `wm_continual_v1`: same ranker, persist imagination 0.0 citizens
+   survival -> neural imagination 1.0. The collapse was never neural
+   incapacity. [MEASURED]
+3. `wm_continual_powered_v1`: replication under power (4 eps, h20):
+   1.0/1.0 across consolidation cycles vs 0.25 persist; zero forgetting
+   (in-dist retention 1.0). [MEASURED]
+4. `retrieval_confirmation_v1`: memory-as-override is unstable and
+   cross-regime harmful — therefore memory enters ONLY through the
+   training buffer, never at decision time. [MEASURED]
+5. `consolidation_veto_v1`: BC-prior channel closed — therefore the
+   world model, not the policy prior, is the consolidation target.
+   [MEASURED]
+
+## Governance integration
+
+- `decide()` returns an action PROPOSAL: no authority, budget, or
+  execution semantics. Consumption goes through
+  `ops/advisory_interface.py` validation.
+- Every consolidation checkpoints first; `rollback()` restores exact
+  weights. A harmful consolidation is reversible by construction —
+  promotion gates decide whether a consolidation stands.
+- The experience buffer is typed transition data; when fed by real
+  ventures it inherits the EECLA contract (provenance, timestamps,
+  evidence classification, authorization references). Synthetic and
+  real experience never mix in one buffer.
+- `persist_fallback_policy()` is retained permanently as the A/B
+  reference: the fragmented past is measurable against the unified
+  present at any time.
+
+## What this is not (honest limits)
+
+- Superiority over rules is under evaluation NOW (h24, four regimes);
+  the architecture is not promoted by construction, only by evidence.
+- Synthetic-env unification says nothing about real venture
+  performance; real-world evidence remains operator-gated.
+- The world model is small (128-hidden MLP). Scaling claims are
+  unmeasured. The recurrent backbone comparison is still open.
+- Continual learning so far demonstrated as maintenance-at-ceiling
+  plus repair-from-collapse; improvement-over-time below ceiling is
+  part of the h24 discriminative evaluation.
+
+## The treadmill campaign (h24, four regimes) — measured evidence arc
+
+Five powered configurations, one conclusion chain:
+
+| run | training composition | tom | citizens | both | reading |
+|---|---|---|---|---|---|
+| v1 flat h128 | 15 mixed only (~5/regime) | 0.83 tie | 0.17 FAIL | 0.50 fail | undertrained everywhere |
+| v2 flat h512 +inv-weight | +10 cit +5 tom | **1.0 WIN (+0.17)** | 0.17 FAIL | 0.17 FAIL | tom-fed wins tom only |
+| v3 flat h512 | +20 cit, no tom | 0.67 FAIL (−0.17) | **1.0 WIN (+0.33)** | **1.0 WIN (+0.33)** | citizen-fed wins citizen regimes only |
+| v4 flat h512 balanced | +20 cit +10 tom | 0.83 tie | 0.50 marg-fail | 0.33 FAIL | balanced: excellence nowhere |
+| v5 MoE h256x3 | identical to v4 | running | | | single-variable architecture test |
+
+**Measured facts:**
+1. Strict superiority over rules is achievable in EVERY shifted regime —
+   but was mutually exclusive across flat-MLP configurations: the
+   zero-sum data-allocation treadmill `[MEASURED]`
+2. Per-regime performance tracks per-regime buffer representation
+   `[MEASURED]`
+3. Interference is real but small in fit terms (~10-20% of MSE);
+   the dominant statistical pattern is 30-100x train/heldout
+   overfitting on small noisy data `[MEASURED]`
+4. Capacity scaling alone (h128->h512) improved decisions without
+   improving explore-heldout fit — decision-relevant fit is not
+   measured by explore-distribution heldout MSE `[MEASURED]`
+5. Retention is perfect in every configuration: nothing learned is
+   ever forgotten; the problem is simultaneous coverage, not memory
+   `[MEASURED]`
+
+**Architectural consequence:** the flat unified world model cannot be
+simultaneously superior. The measured answer under test: soft-gated
+mixture-of-experts INSIDE the forward pass — continuous learned
+specialization with no regime labels and no decision-time routing,
+preserving the unification contract. If MoE fails the same test at
+the same data, the honest boundary stands: simultaneous superiority
+is beyond this model class at this data scale, and the strict wins
+remain the evidence of what each regime alone can support.
+
+---
+
+## 5. K3xLoop integration arc (measured, Dec 2026)
+
+Goal: superior unified neural architecture fusing Kimi-K3-inspired
+mixture computation with the Loop architecture's weight-shared
+iterative refinement. Four measured iterations, each eliminating a
+wrong answer:
+
+**v1 naive serial refinement — NEGATIVE** `[MEASURED]`
+(`data/k3loop_spotcheck_naive_negative.json`). Loop refined the MoE's
+19-dim OUTPUT blind: context passed to the recurrent core was the
+residual itself, never the input evidence - violating the core's own
+contract `u_k = B(z_k, c, e_k)`. Random `proj_in` scrambled the
+already-good MoE residual. Spotcheck: tom 0.67, citizens 0.0, both 0.0.
+Identity-init cold-start fix partially recovered (citizens 0.0->0.67)
+but insufficient.
+
+**v2 evidence-re-attending serial fusion — fit POSITIVE, decision
+NEGATIVE** `[MEASURED]` (`data/k3loop_fit_probe.json`). MoE inside the
+weight-shared block, evidence re-attention every pass: heldout MSE
+0.0162 vs MoE control 0.0229 (-29%), overfit ratio 4.8x vs 62.5x -
+iterative weight-sharing is a genuine regularizer. BUT citizens/both
+collapsed to 0.0 at decision level. Mechanism isolated by
+`data/k3loop_contrast_probe.json`: iterative mixing DILUTES action
+contrast 3.3x (0.079 vs 0.260 control) - contractive recurrent
+dynamics shrink input-conditioned variation; flat MLP contrast 0.2625
+proves it loop-specific. Input-skip head does NOT restore it; nor
+investment weighting (0.075 both).
+
+**v3 parallel fusion — partial recovery** `[MEASURED]`. Division of
+labor by measurement: loop path refines state dynamics, K3-mixture
+path carries action-conditional effects, summed in one forward pass.
+Probe: contrast 0.127, heldout 0.0217, drifts decreasing. Spotcheck:
+tom 1.00 ret 0.24 (vs v5's 0.06), citizens/both 0.33 - below v5's
+seed-0 1.00, but that reference is the retracted number; fresh-seed
+v5 was citizens 0.17. Powered paired confirm: see
+`data/k3loop_powered_confirm_v1.json` when present.
+
+**Contrast-accuracy probe** `[MEASURED]`
+(`data/contrast_accuracy_probe.json`, n=5-7 weak): high contrast is
+not the objective - flat MLP's large contrast is directionally WRONG
+(sign_acc 0.2, noise-fitting); MoE contrast is the most correct
+(sign_acc 0.6, spearman +0.61). SPEND zero ground-truth effect
+reconfirmed. All models underpredict magnitudes ~10x vs 4-month
+cumulative branching (confounded: one-step vs cumulative).
+
+**v4 decomposed loop-input (state-only) — marginal** `[MEASURED]`:
+contrast 0.137, heldout 0.0192. Architectural separation of
+action-independent drift vs action-conditional correction helps fit
+slightly but does not further restore contrast.
+
+### What the arc establishes
+
+1. Iterative refinement genuinely regularizes state-dynamics fit -
+   the Loop architecture's measured value.
+2. Contractive iteration structurally dilutes action contrast - the
+   precise cost. Any successful fusion must keep causal action
+   effects out of the iterative path.
+3. Contrast magnitude is not correctness; the MoE structure produces
+   the most directionally accurate action effects measured.
+4. The bar for superiority is fresh-seed paired comparison against
+   rules AND the v5-MoE reference - seed-0 spotchecks are not
+   evidence of superiority (v5's retraction proved it).
