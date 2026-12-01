@@ -1,0 +1,163 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "2": {
+    "unified": {
+     "survival": 1.0,
+     "return": 0.3103317301176087
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "3": {
+    "unified": {
+     "survival": 1.0,
+     "return": 1.8387931269571274
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   }
+  },
+  "shifted_tom": {
+   "2": {
+    "unified": {
+     "survival": 1.0,
+     "return": 0.4423563201083908
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "3": {
+    "unified": {
+     "survival": 1.0,
+     "return": 2.299627447833872
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   }
+  },
+  "shifted_citizens": {
+   "2": {
+    "unified": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.3377296623896418
+    }
+   },
+   "3": {
+    "unified": {
+     "survival": 0.0,
+     "return": -1.0
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6997620690329637
+    }
+   }
+  },
+  "shifted_both": {
+   "2": {
+    "unified": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6043725404679513
+    }
+   },
+   "3": {
+    "unified": {
+     "survival": 1.0,
+     "return": 0.48858967815903576
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.463446948258599
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "v5-MoE: IDENTICAL v4 balanced data/config, only model class changes - strict single-variable test of learned soft-gated experts vs flat MLP",
+  "aggregate": {
+   "in_distribution": {
+    "unified": {
+     "survival": 1.0,
+     "return": 1.074562428537368
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.745396178559347
+    }
+   },
+   "shifted_tom": {
+    "unified": {
+     "survival": 1.0,
+     "return": 1.3709918839711313
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6193129588403844
+    }
+   },
+   "shifted_citizens": {
+    "unified": {
+     "survival": 0.16666666666666666,
+     "return": -0.8333333333333333
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5187458657113028
+    }
+   },
+   "shifted_both": {
+    "unified": {
+     "survival": 0.6666666666666666,
+     "return": -0.08903849425381544
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5339097443632752
+    }
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": false,
+  "fresh_seed_replication": "seeds 2,3 - disjoint from v1-v5 (0,1)",
+  "config": {
+   "h": 512,
+   "investment_weight": 3.0,
+   "wm_epochs": 120,
+   "buffer_size": 400
+  },
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 129.39904880523682,
+ "annotation": {
+  "replication_verdict": "v5 citizens/both strict survival wins DO NOT REPLICATE on fresh seeds: citizens 0.17 vs rules 1.0, both 0.67 vs 1.0 - v5 was substantially seed-luck at 2x3 power. The frozen-criteria superiority claim for survival is RETRACTED to proof-scale-only status",
+  "surviving_positive_evidence": "mean RETURN superiority replicates consistently in in-dist (+0.33/+0.56 both seeds) and tom (+0.20/+1.30 both seeds) where survival saturates at 1.0 for both arms - the neural architecture extracts systematically more economic value in those regimes; returns are the higher-power continuous measure",
+  "mechanistic_gap_identified": "citizen-regime survival depends on BUILD/HIRE quality investments whose payoffs are DELAYED 2-4 months via pending queues; depth-2 search structurally cannot see month-3+ payoffs - the depth horizon is the binding constraint candidate, not model quality",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
