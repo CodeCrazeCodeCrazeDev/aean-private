@@ -1,0 +1,47 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "doses": [
+  {
+   "dose": "full",
+   "citizens_survival": 0.5,
+   "per_seed": [
+    0.5,
+    0.5
+   ],
+   "citizen_heldout_mse": 0.02313566766679287,
+   "per_action_mse": {
+    "0": 0.0274147653253749,
+    "10": 0.0022016337607055902,
+    "1": 0.05704926420003176,
+    "5": 0.011250858195126057,
+    "4": 0.01901140622794628,
+    "3": 0.01829843409359455,
+    "6": 0.01214048323163297,
+    "9": 0.00993287549742187,
+    "7": 0.022196408826857805,
+    "8": 0.006171041633933783
+   }
+  }
+ ],
+ "verdict": {
+  "survival_trajectory": [
+   0.5
+  ],
+  "mse_trajectory": [
+   0.02313566766679287
+  ],
+  "survival_strictly_improving": true,
+  "mse_decreasing": true,
+  "final_citizens": 0.5,
+  "rules_reference_h24": 0.67,
+  "reaches_non_inferiority": false,
+  "retention": {
+   "in_dist": 1.0,
+   "tom": 1.0
+  },
+  "retained": true,
+  "positive_dose_response": false,
+  "interpretation": "dose was the constraint - continual learning through one unified model"
+ },
+ "wall_time_s": 29.4400954246521
+}

@@ -1427,3 +1427,19 @@ Remaining queued work packages:
 2. **CSI cycle 2** — needs a WINNABLE diagnosed weakness (failed attempt isn't a cycle). Candidates by tractability: (a) T2 demand-shift detection flat — try richer features (residuals/slopes) through the same battery harness; (b) citizen value-estimation — larger; target a narrow sub-metric. Must run full detect→fix→frozen-eval→review machinery.
 
 Capability verdict state: L3+L4 learning measured (coarse); hypothesis-gen qualified-scoped; reasoning, L5, CSI 2/3 cycles, forecasting superiority, entrepreneurial competence still open — last two operator-gated.
+
+## Unified cognitive architecture work package (2026-12, branch devin/mdp-implementation-ucr)
+
+| Item | Status | Evidence |
+|---|---|---|
+| root-cause diagnosis: persist-imagination blindness | **measured-confirmed** | citizen collapse was never neural incapacity: actions have no effects in persist_step imagination; oracle (action-sensitive) succeeds everywhere `[MEASURED]` |
+| neural action-conditional transition probe | **first neural forecast win over persistence** | cash field 3.5x better (0.0067 vs 0.0237), BUILD-response direction 80%; SPEND shown dead lever at these cash scales even in ground truth (probe v3) `[MEASURED]` |
+| continual neural learning (world-model channel) | **positive, power-replicated** | wm_continual_v1 + powered_v1: citizens 0.0/0.25 -> 1.0/1.0 across consolidation cycles, retention 1.0, weights continually updated `[MEASURED]` |
+| BC-prior consolidation channel | **closed** | even 89% veto-concentrated gradient cannot override wrong backup values (consolidation_veto_v1) `[MEASURED]` |
+| retrieval memory override | **real but unstable; cross-regime harmful** | confirmation: citizens gain +0.67/-0.33 across seeds, ToM transfer -0.17; memory must be regime-tagged, never decision-time `[MEASURED]` |
+| strict hybrid routing | scoped-positive, superseded | 871bec7: hybrid weakly dominated both parents but is fragmentation-by-construction; unified architecture replaces the routing answer |
+| `ops/unified_core.py` one-imagination/one-path/one-learner | **implemented, 6/6 tests** | b6def73; advisory-only outputs, checkpointed reversible consolidation `[MEASURED]` |
+| h24 superiority evaluation | **negative: not yet superior** | unified >= persist everywhere (+0.33 both) but fails citizens non-inferiority vs rules (0.17 vs 0.67) with only ~5 citizen episodes in mixed buffer `[MEASURED]` |
+| dose-response discriminator | **interference, not dose** | 5x citizen dose: MSE plateaus 0.0236->0.0206, survival worsens; retention perfect; one 128-MLP cannot fit 3 regimes `[MEASURED]` |
+| capacity test (h512) + per-action fit breakdown | **running** | data/unified_capacity_v1.json pending |
+| continual improvement-over-time below ceiling | **open** | blocked on capacity/interference resolution |

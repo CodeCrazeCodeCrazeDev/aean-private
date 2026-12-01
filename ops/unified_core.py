@@ -70,21 +70,28 @@ class NeuralTransitionModel(torch.nn.Module):
     def forward(self, x):
         return self.net(x)
 
-    def train_pairs(self, pairs, epochs=60, lr=2e-3, batch=64):
+    def train_pairs(self, pairs, epochs=60, lr=2e-3, batch=64,
+                    investment_weight=1.0):
         """continual consolidation step: replay-mixed batch training.
-        Returns final loss for audit."""
+        investment_weight > 1 upweights investment-action transitions
+        (BUILD/BUY/HIRE/SPEND = 1/2/3/6): measured per-action error is
+        3-5x concentrated there while uniform exploration undersamples
+        the continuous investment-parameter space. Returns final loss."""
         if len(pairs) < 10:
             return None
         X = torch.stack([self._input(o, a, p) for o, a, p, r, d, n in pairs])
         Y = torch.stack([self._bins(n) - self._bins(o)
                          for o, a, p, r, d, n in pairs])
+        W = torch.tensor([investment_weight if a in (1, 2, 3, 6) else 1.0
+                          for o, a, p, r, d, n in pairs])
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
         for _ in range(epochs):
             perm = torch.randperm(len(X))
             for i in range(0, len(X), batch):
                 b = perm[i:i + batch]
-                loss = F.mse_loss(self.net(X[b]), Y[b])
+                err = (self.net(X[b]) - Y[b]) ** 2
+                loss = (err.mean(1) * W[b]).sum() / W[b].sum()
                 opt.zero_grad()
                 loss.backward()
                 opt.step()
@@ -149,7 +156,7 @@ class UnifiedCognitiveCore:
 
     # -- ONE learner, governed --
     def consolidate(self, replay_pairs=(), wm_epochs=60,
-                    ranker_epochs=0, lr=2e-3):
+                    ranker_epochs=0, lr=2e-3, investment_weight=1.0):
         """continual learning step: retrain the world model on
         accumulated experience MIXED with replay (measured zero-
         forgetting structure); optionally joint-update ranker heads.
@@ -158,7 +165,8 @@ class UnifiedCognitiveCore:
         self._checkpoint()
         trainset = list(self.buffer) + list(replay_pairs)
         wm_loss = self.transition.train_pairs(
-            trainset, epochs=wm_epochs, lr=lr)
+            trainset, epochs=wm_epochs, lr=lr,
+            investment_weight=investment_weight)
         rec = {"buffer_size": len(self.buffer),
                "replay_size": len(replay_pairs),
                "wm_final_loss": wm_loss,
