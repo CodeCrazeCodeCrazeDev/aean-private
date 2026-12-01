@@ -30,5 +30,7 @@
    "authority": "advisory only \u2014 no weights swapped into operational inference"
   }
  ],
- "interpretation": "gate correctly rejected harmful + degrading candidates and retained baseline; continual fine-tune was itself harmful (forgetting +0.85, negative transfer) \u2014 honest negative result"
+ "interpretation": "gate correctly rejected harmful + degrading candidates and retained baseline; continual fine-tune was itself harmful (forgetting +0.85, negative transfer) \u2014 honest negative result",
+ "correction": "E-arm within-arm transfer confirmed (-0.137) but fails vs zero-predictor baseline (0.191 vs 0.073); NOT a qualified improvement cycle; promotion retracted",
+ "cycles_status": "machinery demonstrations only; zero qualified positive cycles"
 }
