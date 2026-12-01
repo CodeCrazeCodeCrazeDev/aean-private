@@ -1,0 +1,55 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "memory_stats": {
+  "episodes": 6,
+  "deaths": 5,
+  "memories": 20,
+  "death_actions": {
+   "0": 20
+  },
+  "survive_actions": {
+   "0": 62,
+   "1": 2
+  }
+ },
+ "veto_stats": {
+  "vetoes": 59,
+  "queries": 90
+ },
+ "pre": {
+  "citizens": {
+   "survival": 0.0,
+   "return": -1.0
+  },
+  "in_dist": {
+   "survival": 1.0,
+   "return": 0.5038117248778953
+  }
+ },
+ "post": {
+  "citizens": {
+   "survival": 0.0,
+   "return": -1.0
+  },
+  "in_dist": {
+   "survival": 1.0,
+   "return": 0.5038117248778953
+  }
+ },
+ "verdict": {
+  "citizens_pre": 0.0,
+  "citizens_post": 0.0,
+  "retention_in_dist": {
+   "pre": 1.0,
+   "post": 1.0
+  },
+  "positive_consolidation": false,
+  "veto_transitions": 59,
+  "veto_share_of_training": 0.889894419306184,
+  "final_policy_loss": 0.7618196665071973,
+  "mechanism": "memory-disagreement-concentrated BC+TD into weights",
+  "structural_note": "planner transitions are action-independent persistence; corrective prior is the only channel through which demand generation can enter action selection"
+ },
+ "power_note": "1 round, 2-episode evals - mechanism probe",
+ "wall_time_s": 37.96509575843811
+}

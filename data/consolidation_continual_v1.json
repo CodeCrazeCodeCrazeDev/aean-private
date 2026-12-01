@@ -1,0 +1,84 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "memory_stats": {
+  "episodes": 4,
+  "deaths": 2,
+  "memories": 8,
+  "death_actions": {
+   "1": 4,
+   "0": 4
+  },
+  "survive_actions": {
+   "1": 23,
+   "0": 29
+  }
+ },
+ "pre": {
+  "citizens": {
+   "survival": 0.0,
+   "return": -1.0
+  },
+  "in_dist": {
+   "survival": 1.0,
+   "return": 0.5426715997503259
+  },
+  "tom": {
+   "survival": 1.0,
+   "return": 6.364680627390127
+  }
+ },
+ "cycles": [
+  {
+   "cycle": 1,
+   "citizens": {
+    "survival": 0.0,
+    "return": -1.0
+   },
+   "corrective_pairs": 72,
+   "replay_pairs": 14,
+   "final_policy_loss": 1.762797097827113
+  },
+  {
+   "cycle": 2,
+   "citizens": {
+    "survival": 0.0,
+    "return": -1.0
+   },
+   "corrective_pairs": 72,
+   "replay_pairs": 38,
+   "final_policy_loss": 1.6975822340358386
+  }
+ ],
+ "post": {
+  "in_dist": {
+   "survival": 1.0,
+   "return": 0.5426715997503259
+  },
+  "tom": {
+   "survival": 1.0,
+   "return": 6.364680627390127
+  }
+ },
+ "verdict": {
+  "survival_trajectory_citizens": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "strictly_improving": false,
+  "retention_in_dist": {
+   "pre": 1.0,
+   "post": 1.0
+  },
+  "retention_tom": {
+   "pre": 1.0,
+   "post": 1.0
+  },
+  "retained": true,
+  "weights_changed": true,
+  "mechanism": "episodic memory corrects behavior -> BC+TD consolidation into ranker weights -> repeat",
+  "positive_continual_neural_learning": false
+ },
+ "power_note": "2 cycles, 2-episode evals - mechanism proof only",
+ "wall_time_s": 32.50356483459473
+}
