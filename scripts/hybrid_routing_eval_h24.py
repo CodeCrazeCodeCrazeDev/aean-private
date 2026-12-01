@@ -26,7 +26,9 @@ def hybrid_policy(neural_pick):
         from env.agent_model import RecursiveCompetitor
         adaptive = any(isinstance(c.get("agent"), RecursiveCompetitor)
                        for c in getattr(env, "competitors", []) or [])
-        if adaptive:
+        citizens = getattr(env, "population", None) is not None
+        # strict gate: neural ONLY with adaptive rivals AND no citizens
+        if adaptive and not citizens:
             return neural_pick(env)
         return rules_policy(env)
     return pick
@@ -84,7 +86,7 @@ def main():  # definitive long-horizon config: mortality discriminates policies
         "note": "hybrid must never lose to rules on any table and must "
                 "win on at least one â€” paired worlds, 2 seeds x 4ep"}
     results["wall_time_s"] = time.time() - t0
-    json.dump(results, open("data/hybrid_routing_eval_h24_v2.json", "w"),
+    json.dump(results, open("data/hybrid_routing_eval_h24_v3_strict.json", "w"),
               indent=1)
     print("VERDICT:", json.dumps(results["verdict"]))
     for t in agg:
