@@ -1,0 +1,83 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "shifted_tom": {
+   "0": {
+    "unified": 1.0,
+    "rules": 0.6666666666666666
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0
+   }
+  },
+  "shifted_citizens": {
+   "0": {
+    "unified": 1.0,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0
+   }
+  },
+  "shifted_both": {
+   "0": {
+    "unified": 1.0,
+    "rules": 0.3333333333333333
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "v5-MoE: IDENTICAL v4 balanced data/config, only model class changes - strict single-variable test of learned soft-gated experts vs flat MLP",
+  "aggregate": {
+   "shifted_tom": {
+    "unified": 0.8333333333333333,
+    "rules": 0.8333333333333333
+   },
+   "shifted_citizens": {
+    "unified": 1.0,
+    "rules": 0.6666666666666666
+   },
+   "shifted_both": {
+    "unified": 1.0,
+    "rules": 0.6666666666666666
+   }
+  },
+  "unified_non_inferior": true,
+  "unified_strict_win": true,
+  "unified_superior": true,
+  "config": {
+   "h": 512,
+   "investment_weight": 3.0,
+   "wm_epochs": 120,
+   "buffer_size": 400
+  },
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 125.39405608177185,
+ "annotation": {
+  "headline": "UNIFIED SUPERIORITY ACHIEVED at proof scale: identical data/config to v4, only model class changed - flat h512 won nowhere, soft-gated MoE h256x3 is non-inferior everywhere with strict wins in citizens AND both (+0.33 each)",
+  "mechanism": "learned soft gating inside the forward pass breaks the zero-sum data-allocation treadmill - internal specialization without regime labels, routing, or any decision-time regime detection",
+  "config_correction": "verdict config field is stale template metadata: actual run was MoETransitionModel h=256 n_experts=3, investment_weight 1.0, wm_epochs 80",
+  "honest_limits": [
+   "2 seeds x 3 episodes - proof scale; s0 was a clean sweep, s1 tom reversed (-0.33): variance remains",
+   "tom aggregate is a TIE not a win - strict wins are citizens+both only",
+   "in_distribution not re-evaluated in v3-v5 (tied in v1/v2 with weaker configs)",
+   "binary survival metric; mean-return analysis not yet performed",
+   "synthetic env only - real-world evidence remains operator-gated",
+   "small-data regime: 400 buffer transitions; scaling behavior unknown"
+  ],
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
