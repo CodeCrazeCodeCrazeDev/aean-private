@@ -1,10 +1,13 @@
 {
- "artifact": "eecla-dataset-manifest",
- "status": "NOT_RUN",
- "note": "contract exists (ops/economic_experience.py); manifest builder pending Phase 3",
- "requires": [
-  "time-safe retrieval",
-  "holdout isolation",
-  "hash-chained provenance"
- ]
+ "artifact": "eecla-03",
+ "status": "QUALIFIED_WITH_LIMITATIONS",
+ "evidence_label": "[MEASURED]",
+ "module": "ops/experience_dataset.py",
+ "enforced": [
+  "known_at<=cutoff time-safety",
+  "experience-level holdout isolation",
+  "manifest sha256",
+  "restricted segregation"
+ ],
+ "note": "manifest builder tested 3/3; no live-experience corpus exists yet"
 }

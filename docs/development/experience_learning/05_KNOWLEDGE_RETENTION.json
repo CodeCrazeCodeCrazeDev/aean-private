@@ -1,6 +1,8 @@
 {
- "artifact": "05_knowledge_retention",
- "status": "NOT_RUN",
- "blocked_by": "phase 3 dataset manifest + phase 4 arms",
- "note": "placeholder \u2014 honest NOT_RUN per directive"
+ "artifact": "eecla-05",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "base_reward_before": 1.7202961444854736,
+ "base_reward_after_continual": 2.574256181716919,
+ "forgetting": 0.8539600372314453,
+ "note": "ranker-scale forgetting measurement; not a general claim"
 }

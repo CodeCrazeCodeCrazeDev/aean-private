@@ -1,6 +1,81 @@
 {
- "artifact": "04_training_results",
- "status": "NOT_RUN",
- "blocked_by": "phase 3 dataset manifest + phase 4 arms",
- "note": "placeholder \u2014 honest NOT_RUN per directive"
+ "evidence_label": "[MEASURED synthetic-local]",
+ "arms": {
+  "A_frozen_persistence": {
+   "reward_abs_err": 0.9289978742599487
+  },
+  "D_ranker_base": {
+   "held_out": {
+    "value": 3.2110002040863037,
+    "reward": 1.7202961444854736,
+    "policy": 2.38383412361145,
+    "unc": 1.0467751026153564
+   },
+   "train_final": {
+    "value_loss_history": 0.05465673089027405,
+    "reward_loss_history": 0.1353641188144684,
+    "policy_loss_history": 1.9933257865905762,
+    "unc_loss_history": 0.10075043559074402
+   }
+  },
+  "D_continual_citizens": {
+   "citizen_held_out_before": {
+    "value": 0.7283986806869507,
+    "reward": 0.326775461435318,
+    "policy": 2.442680835723877,
+    "unc": 0.21224400401115417
+   },
+   "citizen_held_out_after": {
+    "value": 1.883965015411377,
+    "reward": 0.4477469325065613,
+    "policy": 2.0320217609405518,
+    "unc": 0.2994893193244934
+   },
+   "base_held_out_before": {
+    "value": 3.2110002040863037,
+    "reward": 1.7202961444854736,
+    "policy": 2.38383412361145,
+    "unc": 1.0467751026153564
+   },
+   "base_held_out_after": {
+    "value": 1.1583160161972046,
+    "reward": 2.574256181716919,
+    "policy": 2.394221305847168,
+    "unc": 1.8154855966567993
+   },
+   "forgetting_reward": 0.8539600372314453,
+   "forward_transfer_reward": -0.12097147107124329
+  }
+ },
+ "cycles": [
+  {
+   "candidate": "improvement_candidate_continual",
+   "base_holdout_reward_loss": 2.574256181716919,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.8539600372314453,
+   "margin": 0.05,
+   "verdict": "reject",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  },
+  {
+   "candidate": "harmful_candidate_negated_rewards",
+   "base_holdout_reward_loss": 2.2173147201538086,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.49701857566833496,
+   "margin": 0.05,
+   "verdict": "reject",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  },
+  {
+   "candidate": "retain_baseline",
+   "base_holdout_reward_loss": 1.7202961444854736,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.0,
+   "margin": 0.05,
+   "verdict": "retain",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  }
+ ],
+ "ts": 1796137268.463214,
+ "wall_time_s": 32.81427597999573
 }

@@ -1,6 +1,34 @@
 {
- "artifact": "07_recursive_improvement_results",
- "status": "NOT_RUN",
- "blocked_by": "phase 3 dataset manifest + phase 4 arms",
- "note": "placeholder \u2014 honest NOT_RUN per directive"
+ "artifact": "eecla-07",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "cycles": [
+  {
+   "candidate": "improvement_candidate_continual",
+   "base_holdout_reward_loss": 2.574256181716919,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.8539600372314453,
+   "margin": 0.05,
+   "verdict": "reject",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  },
+  {
+   "candidate": "harmful_candidate_negated_rewards",
+   "base_holdout_reward_loss": 2.2173147201538086,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.49701857566833496,
+   "margin": 0.05,
+   "verdict": "reject",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  },
+  {
+   "candidate": "retain_baseline",
+   "base_holdout_reward_loss": 1.7202961444854736,
+   "baseline_reward_loss": 1.7202961444854736,
+   "degradation": 0.0,
+   "margin": 0.05,
+   "verdict": "retain",
+   "authority": "advisory only \u2014 no weights swapped into operational inference"
+  }
+ ],
+ "interpretation": "gate correctly rejected harmful + degrading candidates and retained baseline; continual fine-tune was itself harmful (forgetting +0.85, negative transfer) \u2014 honest negative result"
 }

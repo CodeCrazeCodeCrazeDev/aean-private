@@ -1,6 +1,15 @@
 {
- "artifact": "06_closed_loop_trace",
- "status": "NOT_RUN",
- "blocked_by": "phase 3 dataset manifest + phase 4 arms",
- "note": "placeholder \u2014 honest NOT_RUN per directive"
+ "artifact": "eecla-06",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "trace": [
+  "experience_contract(record)",
+  "outcome_verification(attribution)",
+  "dataset_manifest(time-safe split)",
+  "candidate_training(pretrain_ranker)",
+  "frozen_eval(held-out loss + margin)",
+  "promotion_decision(advisory verdict)"
+ ],
+ "executed": true,
+ "isolation": "operational inference untouched; advisory verdicts only",
+ "gap": "provider-version swap path still missing by design"
 }
