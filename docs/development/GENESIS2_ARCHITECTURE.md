@@ -41,7 +41,7 @@ MEASURED-NEGATIVE / OPEN / OPERATOR-GATED / BY-DESIGN.
 | EX | Status |
 |---|---|
 | EX-01 statistical vs small dense | DONE-NEGATIVE `[MEASURED]` — persistence/ridge beat neural WM (NBI) |
-| EX-05 full neural vs residual prediction | contract implemented; experiment NOT_RUN |
+| EX-05 full neural vs residual prediction | DONE-NEGATIVE `[MEASURED]` — normalized residual MLP 0.236 vs persistence 0.177 episode-level holdout; unnormalized variant diverged 7.41 (optimization failure honestly recorded); promotion check correctly refuses |
 | EX-11 frozen vs memory adaptation | partially measured — OD channel/L4 transfer coarse `[MEASURED]` |
 | EX-12 memory vs neural learning | measured negative — no arm beat zero-predictor under corrected eval `[MEASURED]` |
 | EX-13 ordinary vs continual | measured — full FT forgets +0.85; heads-only transfers but fails trivial baseline `[MEASURED]` |
