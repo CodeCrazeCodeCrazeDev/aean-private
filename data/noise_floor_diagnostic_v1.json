@@ -1,0 +1,16 @@
+{
+  "evidence_label": "[MEASURED synthetic-local]",
+  "experiment": "citizens-only training, train/heldout split, h128 vs h512",
+  "results": {
+    "h128": {"train_mse": 0.00058, "heldout_mse": 0.01873},
+    "h512": {"train_mse": 0.00014, "heldout_mse": 0.01850},
+    "mixed_training_heldout_reference": 0.020
+  },
+  "revised_interpretation": {
+    "interference_component": "real but small: mixed 0.020-0.023 vs citizens-only 0.0185 - only ~10-20% of error, NOT the dominant constraint diagnosed in the dose-response experiment",
+    "dominant_pattern": "massive overfitting to small noisy data: 30-100x train/heldout gap; h512 memorizes harder with zero heldout improvement",
+    "implication_for_capacity": "capacity scaling cannot fix generalization; the h512 survival improvement (0.0 -> 0.5) occurred WITHOUT heldout improvement - either small-sample luck (2x2 episodes) or decision-relevant fit diverging from explore-distribution fit",
+    "implication_for_metrics": "explore-distribution heldout MSE does not measure fit where the policy actually goes - a measurement-instrument limitation for all future work",
+    "noise_floor": "citizen dynamics under exploration appear high-aleatoric-noise; conditional-mean prediction may have limited headroom regardless of architecture"
+  }
+}
