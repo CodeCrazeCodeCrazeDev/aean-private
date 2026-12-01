@@ -1,0 +1,67 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "models": {
+  "flat_mlp": {
+   "build": {
+    "sign_acc": 0.2,
+    "spearman": 0.3571428571428572,
+    "gt_mean": 0.19642857142857142,
+    "pred_mean": -0.03739005034523351,
+    "pred_absmean": 0.03742698287325246,
+    "gt_absmean": 0.19642857142857142,
+    "n_varying": 5
+   },
+   "spend": {
+    "sign_acc": null,
+    "spearman": null,
+    "gt_mean": 0.0,
+    "pred_mean": -0.020194223150610924,
+    "pred_absmean": 0.03706119768321514,
+    "gt_absmean": 0.0,
+    "n_varying": 0
+   }
+  },
+  "moe": {
+   "build": {
+    "sign_acc": 0.6,
+    "spearman": 0.6071428571428572,
+    "gt_mean": 0.19642857142857142,
+    "pred_mean": -0.008257342369428702,
+    "pred_absmean": 0.01700618663536651,
+    "gt_absmean": 0.19642857142857142,
+    "n_varying": 5
+   },
+   "spend": {
+    "sign_acc": null,
+    "spearman": null,
+    "gt_mean": 0.0,
+    "pred_mean": -0.018381946187998568,
+    "pred_absmean": 0.02128276215600116,
+    "gt_absmean": 0.0,
+    "n_varying": 0
+   }
+  },
+  "k3loop_v3": {
+   "build": {
+    "sign_acc": 0.4,
+    "spearman": -0.10714285714285716,
+    "gt_mean": 0.19642857142857142,
+    "pred_mean": 0.004014497356755393,
+    "pred_absmean": 0.014042378536292486,
+    "gt_absmean": 0.19642857142857142,
+    "n_varying": 5
+   },
+   "spend": {
+    "sign_acc": null,
+    "spearman": null,
+    "gt_mean": 0.0,
+    "pred_mean": 0.011045865049319608,
+    "pred_absmean": 0.01273664872028998,
+    "gt_absmean": 0.0,
+    "n_varying": 0
+   }
+  }
+ },
+ "probe_states": 7,
+ "note": "sign_acc/spearman vs ground-truth paired branching; pred_absmean vs gt_absmean = contrast CALIBRATION, not just magnitude"
+}
