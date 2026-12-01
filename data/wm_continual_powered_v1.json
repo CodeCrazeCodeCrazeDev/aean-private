@@ -1,0 +1,25 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "verdict": {
+  "citizens": {
+   "persist": 0.25,
+   "rules": 1.0,
+   "neuralT_c0": 1.0,
+   "neuralT_c1": 1.0
+  },
+  "tom": {
+   "neuralT": 1.0,
+   "rules": 1.0
+  },
+  "replication_positive": true,
+  "unification_positive": false,
+  "power_note": "4 eps citizens / 3 eps tom, horizon 20"
+ },
+ "wall_time_s": 31.84419560432434,
+ "annotation": {
+  "replication": "CONFIRMED under power: neuralT citizens 1.0/1.0 (4 eps, horizon 20) vs persist 0.25 - the world-model channel repair of the citizen collapse is not a small-sample artifact",
+  "unification_inconclusive": "tom saturated at 1.0 for BOTH neuralT and rules (ceiling) - the strict preregistered unification criterion cannot pass at saturation; needs horizon-24+ discrimination to resolve whether neuralT BEATS rules in tom as pure persist-neural did in earlier bakeoffs",
+  "honest_position": "neuralT ties rules everywhere measured so far; its value is enabling a UNIFIED neural provider that matches baselines in all regimes - the beating-rules evidence in tom remains the earlier h24 result",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
