@@ -31,5 +31,12 @@
     "pytest_command": "python -m pytest tests/test_core_components.py -q -rfsE -p no:cacheprovider",
     "pytest_candidate": "In an isolated Python process, wrap _RankerBase.__init__ to call the original and assign rowwise_head(head) from the probe to each scalar head's forward before invoking the same tests with pytest.main.",
     "scope": "Diagnostic only. Original assertions, source, and checkpoints preserved."
+  },
+  "publication_verification": {
+    "expanded_focused_command": "python -m pytest -q -rfsE -p pytest_timeout -p no:cacheprovider tests/test_kimi_backbone.py tests/test_looptf_cache.py tests/test_indexer_gate.py tests/test_loop_transformer.py tests/test_loop_ablation.py tests/test_loop_ablation_v2.py tests/test_aean_constitution.py",
+    "full_command": "python -m pytest tests -m 'not live and not network' -q -rfsE -p pytest_timeout -p pytest_asyncio.plugin -p no:cacheprovider --timeout 900 --tb=short",
+    "selector_and_profile_commands": "See nar_reproduction.",
+    "economic_probe": "python docs/research/kl_efm/probe_economic_inputs.py",
+    "ranker_probe": "PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python docs/research/kl_efm/ranker_parity_probe.py RESULT.json"
   }
 }

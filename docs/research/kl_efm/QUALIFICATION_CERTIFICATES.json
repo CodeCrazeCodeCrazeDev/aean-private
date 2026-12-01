@@ -47,5 +47,11 @@
     "Independent review"
   ],
   "qualification_status": "REMEDIATE",
-  "next_program_eligible": false
+  "next_program_eligible": false,
+  "publication_verification": {
+    "evidence": "EXPERIMENT_RESULTS.json#publication_verification",
+    "mandatory_offline_regression": "22 failed, 2369 passed, 8 skipped, 4 errors in 88.81s (0:01:28)",
+    "independent_review": "PENDING",
+    "progression": "REMEDIATE"
+  }
 }

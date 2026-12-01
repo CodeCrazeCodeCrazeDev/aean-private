@@ -236,5 +236,162 @@
     ],
     "economic_prefill_cache_position": 5,
     "repeated_state_rejection": "state/media are consumed during prefill, not incremental steps"
+  },
+  "publication_verification": {
+    "recovered_commit": "ad985fb",
+    "pytest": {
+      "focused": {
+        "summary": "160 passed in 11.51s",
+        "failed_or_error": [],
+        "sha256": "78de9ecea5a8e1d7a10f9deef0dfff1ae7f4ba24a47f3fb6ea27e749acfb53fa"
+      },
+      "full": {
+        "summary": "22 failed, 2369 passed, 8 skipped, 4 errors in 88.81s (0:01:28)",
+        "failed_or_error": [
+          "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+          "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+          "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model\nFAILED",
+          "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss\nFAILED",
+          "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]\nFAILED",
+          "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority\nFAILED",
+          "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound\nFAILED",
+          "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest\nFAILED",
+          "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract\nFAILED",
+          "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+          "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id\nFAILED",
+          "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus\nFAILED",
+          "tests/test_typed_s1_falsification.py::test_artifact_written",
+          "tests/test_forgetting_regression.py::test_identical_checkpoint_passes\nERROR",
+          "tests/test_forgetting_regression.py::test_refreeze_refused",
+          "tests/test_forgetting_regression.py::test_battery_deterministic"
+        ],
+        "sha256": "391fa685d01923d3f07a5963a17e0e5e59c0cb7b372f8d0411542806fb9c1268"
+      },
+      "aean-kl-comparison": {
+        "summary": "5 failed, 40 passed in 6.41s",
+        "failed_or_error": [
+          "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]\nFAILED",
+          "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]\nFAILED",
+          "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate"
+        ],
+        "sha256": "7fa267987fe5d6a8db24821dad0ab75659b13a668159dbd00050a5a5dcd878e6"
+      },
+      "aean-kl-selector": {
+        "summary": "45 passed in 6.48s",
+        "failed_or_error": [],
+        "sha256": "7d502a712d2835d6bf3cb190b5954c2c6f2f4e3f93c6ebb0f8721dc4b07d2e0c"
+      }
+    },
+    "profiles": [
+      {
+        "route": "kimi",
+        "weights": "random_init",
+        "source_commit": "ad985fbc4b8fb014dbae8c6527361e93f2633d10",
+        "python": "3.12.14",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "torch": "2.14.1+cpu",
+        "seed": 71,
+        "batch": 1,
+        "tokens": 32,
+        "forward_samples": 20,
+        "parameter_count": 2237393,
+        "parameter_bytes": 8949572,
+        "init_ms": 29.75327100011782,
+        "process_peak_before_model_bytes": 225607680,
+        "process_peak_after_init_bytes": 240828416,
+        "process_peak_after_inference_bytes": 261468160,
+        "median_forward_ms": 24.679561000084504,
+        "p95_forward_ms": 25.494364000223868,
+        "output_shapes": {
+          "logits": [
+            1,
+            32,
+            512
+          ],
+          "last_hidden": [
+            1,
+            128
+          ],
+          "belief_mean": [
+            1,
+            6
+          ],
+          "belief_logvar": [
+            1,
+            6
+          ],
+          "action_logits": [
+            1,
+            11
+          ],
+          "action_params": [
+            1,
+            11,
+            4
+          ],
+          "value": [
+            1
+          ],
+          "regret": [
+            1
+          ],
+          "uncertainty": [
+            1
+          ],
+          "death_logits": [
+            1,
+            10
+          ],
+          "reward_pred": [
+            1
+          ],
+          "wm_logits": [
+            1,
+            19,
+            16
+          ],
+          "wm_ensemble": [
+            1,
+            3,
+            19,
+            16
+          ]
+        },
+        "cache_tensor_bytes_after_32_tokens": 147456,
+        "cached_vs_full_max_abs_delta": 2.288818359375e-05,
+        "causal_prefix_max_abs_delta": 1.52587890625e-05
+      },
+      {
+        "route": "loop",
+        "weights": "random_init",
+        "source_commit": "ad985fbc4b8fb014dbae8c6527361e93f2633d10",
+        "python": "3.12.14",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "torch": "2.14.1+cpu",
+        "seed": 71,
+        "batch": 1,
+        "tokens": 32,
+        "forward_samples": 20,
+        "parameter_count": 1479542,
+        "parameter_bytes": 5918168,
+        "init_ms": 20.165483999335265,
+        "process_peak_before_model_bytes": 225517568,
+        "process_peak_after_init_bytes": 238772224,
+        "process_peak_after_inference_bytes": 251658240,
+        "median_forward_ms": 18.813276999935624,
+        "p95_forward_ms": 28.848326999650453,
+        "output_shapes": {
+          "logits": [
+            1,
+            32,
+            512
+          ]
+        },
+        "cache_tensor_bytes_after_32_tokens": 91136,
+        "cached_vs_full_max_abs_delta": 4.172325134277344e-07,
+        "causal_prefix_max_abs_delta": 3.8743019104003906e-07
+      }
+    ],
+    "economic_and_ranker_diagnostics_match": true
   }
 }
