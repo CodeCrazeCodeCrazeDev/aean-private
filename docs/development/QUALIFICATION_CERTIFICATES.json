@@ -20,8 +20,8 @@
      "sha256": "6371c92af4be83148089ca39a800428b4f8c5cf599979137a1de7ca35ce70ead"
     }
    ],
-   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open",
-   "ending_commit": null,
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
    "environment_fingerprint": {
     "platform": "Windows-10-10.0.19045-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
@@ -111,8 +111,8 @@
      "sha256": "161353ef2cde3addb8faf41baa12d37647f15cf5d7d8ddee71886a3f62068644"
     }
    ],
-   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open",
-   "ending_commit": null,
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
    "environment_fingerprint": {
     "platform": "Windows-10-10.0.19045-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
@@ -202,8 +202,8 @@
      "sha256": "1d93f7090bd52cdbfbc76b0779b75b9d79036ef922e1d470dc1e3b1aa0b05e57"
     }
    ],
-   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open",
-   "ending_commit": null,
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
    "environment_fingerprint": {
     "platform": "Windows-10-10.0.19045-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
@@ -293,8 +293,8 @@
      "sha256": "5338f286cf2fcbb3c2dd923392b79505b3755eca67a47b985946f3f5c326f86f"
     }
    ],
-   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open",
-   "ending_commit": null,
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
    "environment_fingerprint": {
     "platform": "Windows-10-10.0.19045-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",

@@ -1,6 +1,6 @@
 # UCR qualification certificate — scoped control plane
 
-Date: 2026-12-01. Branch: `devin/megaplan-v2`. Measurement base: `e7adc8a58744bdc4466b915a0a1b332cae83e94a` plus the current UCR remediation diff; replace this line with the ending commit after commit.
+Date: 2026-12-01. Branch: `devin/megaplan-v2`. Measurement base: `e7adc8a58744bdc4466b915a0a1b332cae83e94a`; measured remediation ending commit: `5adcc1bd01b0842d68ed468d52d0d6daa9828f00`. This sentence is a docs-only annotation after that commit; no code or measurement artifact changed.
 
 ## Verdict
 
