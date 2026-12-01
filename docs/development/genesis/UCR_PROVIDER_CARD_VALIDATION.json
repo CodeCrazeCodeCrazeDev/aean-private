@@ -1,0 +1,56 @@
+{
+  "directive": "AEAN-GENESIS-001",
+  "program": "UCR-1",
+  "baseline": "0f54989687442cc8170fbf00d97f539b2e346b0a",
+  "candidate": "44f2fc4",
+  "reproduction": "Apply only the test diff from 44f2fc4 to the baseline, then run the reproduction command below.",
+  "environment": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+  "commands": {
+    "red": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_decision_spine.py -k invalid_scorer",
+    "green": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_decision_spine.py tests/test_decision_trace.py tests/test_aean_constitution.py",
+    "full": "python -m pytest tests -m 'not live and not network' -q -rfsE -p pytest_timeout -p pytest_asyncio.plugin -p no:cacheprovider --timeout 900 --tb=short"
+  },
+  "measurements": {
+    "red": {
+      "summary": "5 failed, 15 deselected in 1.67s",
+      "failed_or_error": [
+        "tests/test_decision_spine.py::test_invalid_scorer_card_preserves_fallback_and_other_scorers[invalid0]\nFAILED",
+        "tests/test_decision_spine.py::test_invalid_scorer_card_preserves_fallback_and_other_scorers[invalid2]\nFAILED",
+        "tests/test_decision_spine.py::test_invalid_scorer_card_preserves_fallback_and_other_scorers[invalid4]\n5"
+      ],
+      "sha256": "d2ac6f4024d3987e579dcd9a5bb0b71de8af72045fbd26039006e968903cc828"
+    },
+    "green": {
+      "summary": "88 passed in 2.72s",
+      "failed_or_error": [],
+      "sha256": "b918e98e1a1ea4eb0d638b12f674886e7fa125f84cfe26303038dc33853e547a"
+    },
+    "full": {
+      "summary": "22 failed, 2375 passed, 8 skipped, 4 errors in 92.56s (0:01:32)",
+      "failed_or_error": [
+        "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+        "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+        "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model\nFAILED",
+        "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss\nFAILED",
+        "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]\nFAILED",
+        "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority\nFAILED",
+        "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound\nFAILED",
+        "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest\nFAILED",
+        "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+        "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus\nFAILED",
+        "tests/test_typed_s1_falsification.py::test_artifact_written",
+        "tests/test_forgetting_regression.py::test_identical_checkpoint_passes\nERROR",
+        "tests/test_forgetting_regression.py::test_refreeze_refused",
+        "tests/test_forgetting_regression.py::test_battery_deterministic"
+      ],
+      "sha256": "dc5204edfb0dbbf7d9b7f47ef2baa03dec148e3e8b8522a4f767a3538fdbbee8"
+    },
+    "new_failure_or_error_ids": []
+  },
+  "frozen_ucr_lifecycle_cases_executed": 0,
+  "qualification_status": "FAILED",
+  "progression": "REPRODUCE_AND_REPAIR",
+  "authority_granted": false
+}

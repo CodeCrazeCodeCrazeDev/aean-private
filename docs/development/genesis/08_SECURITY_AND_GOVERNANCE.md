@@ -1,3 +1,5 @@
 # Security and governance
 
 The regression covers provider exceptions after a partial yield and preserves deterministic advice. The failure report carries a registered provider name instead of its raw exception message. Trusted in-process callables still receive the existing context and are responsible for their own side effects. This is output isolation, not a sandbox, timeout or release gate. The independent kernel, approval paths and Constitution pins remain under their existing policies.
+
+A second regression covers structurally invalid output from a scorer that completes. Invalid text, reference types or non-convertible priority reject the scorer's entire staged batch. This keeps malformed records out of shared merge and scenario attachment, where a bad value could previously abort deterministic reporting. Peer scorers with valid batches still contribute. This check applies to the card fields used by the Decision Spine itself. It does not verify the truth of the recommendation, bound the runtime of a registered scorer, or certify custom payload fields.
