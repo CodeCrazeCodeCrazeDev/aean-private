@@ -129,3 +129,7 @@ The bounded objective review at `5aaa3a8` passed 68 focused tests. The bare offl
 ## Cross-branch replay
 
 The experiment reproduces Devin's lifecycle, AST, evidence-adjustment, outcome-to-decision and learning-transfer suites from its pinned source. The shared offline regression selection also ran against all four pinned tips and the candidate. The original Codex UCR confirmation and fresh paired A/B/C learning comparison remain unexecuted. [Replay evidence and commands](CROSS_BRANCH_REPLAY_RESULTS.json)
+
+## AEAN-GENESIS-001 provider fallback
+
+UCR's existing Decision Spine was tested with an advisory scorer that yields a card before raising. The experiment preserves the unchanged baseline, reproduces the original failure, and replays the corrected fallbacks and mandatory suite. [Genesis experiment evidence](genesis/UCR_PROVIDER_FALLBACK.json)

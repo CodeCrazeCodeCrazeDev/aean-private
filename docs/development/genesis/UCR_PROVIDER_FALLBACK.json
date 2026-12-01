@@ -1,0 +1,64 @@
+{
+  "directive": "AEAN-GENESIS-001",
+  "parent_program": "AEAN-MDP-001",
+  "program": "UCR-1",
+  "baseline_commit": "7301798659dd733d0c7770eaa826aebdaca25102",
+  "freeze_commit": "e94cea3",
+  "candidate_source_commit": "3f2258f1759dbcd4ff00324a79a21b504fb30cdc",
+  "comparison_source_commit": "763a69f151b75663fe52baacb9f4417a4f4ce4cb",
+  "environment": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+  "commands": {
+    "baseline_reproduction": "At baseline, apply only the test diff: git show 3f2258f -- tests/test_decision_spine.py | git apply. Then run python -m pytest -q -p no:cacheprovider tests/test_decision_spine.py::test_failed_scorer_discards_partial_cards_and_preserves_rules",
+    "focused": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_decision_spine.py tests/test_decision_trace.py tests/test_aean_constitution.py",
+    "full": "python -m pytest tests -m 'not live and not network' -q -rfsE -p pytest_timeout -p pytest_asyncio.plugin -p no:cacheprovider --timeout 900 --tb=short",
+    "comparison": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_economic_experience.py tests/test_eecla_p23.py tests/test_provider_registry.py"
+  },
+  "measurements": {
+    "baseline_reproduced": {
+      "summary": "1 failed in 1.76s",
+      "sha256": "c58a34fbb125c92c84fa6ae26884600fe2a9dc75846c93a7522f0c6baef24097",
+      "failed_or_error": [
+        "tests/test_decision_spine.py::test_failed_scorer_discards_partial_cards_and_preserves_rules\n1"
+      ]
+    },
+    "focused": {
+      "summary": "83 passed in 3.47s",
+      "sha256": "b3965a36e397e5a5086d2592f05d0b1eed1722353948b492b5a590fd83b83b36",
+      "failed_or_error": []
+    },
+    "full": {
+      "summary": "22 failed, 2370 passed, 8 skipped, 4 errors in 106.40s (0:01:46)",
+      "sha256": "48df90de16b62df900fa5538a5a4e5924bb2bb140f3f0ce1006a57dcde5afc83",
+      "failed_or_error": [
+        "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+        "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+        "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model\nFAILED",
+        "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss\nFAILED",
+        "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]\nFAILED",
+        "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority\nFAILED",
+        "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound\nFAILED",
+        "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest\nFAILED",
+        "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+        "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus\nFAILED",
+        "tests/test_typed_s1_falsification.py::test_artifact_written",
+        "tests/test_forgetting_regression.py::test_identical_checkpoint_passes\nERROR",
+        "tests/test_forgetting_regression.py::test_refreeze_refused",
+        "tests/test_forgetting_regression.py::test_battery_deterministic"
+      ]
+    },
+    "comparison": {
+      "summary": "12 passed in 0.36s",
+      "sha256": "7ddf902669c1b5b839000cc52807693cf8527cefdbf90c09106c0005990aa0fd",
+      "failed_or_error": []
+    },
+    "new_failure_or_error_ids": [],
+    "frozen_ucr_lifecycle_cases_executed": 0,
+    "economic_quality": "NOT_RUN",
+    "training": "NOT_RUN"
+  },
+  "qualification_status": "FAILED",
+  "progression": "REPRODUCE_AND_REPAIR",
+  "authority_granted": false
+}

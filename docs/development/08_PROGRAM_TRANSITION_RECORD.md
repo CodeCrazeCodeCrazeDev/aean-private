@@ -20,3 +20,7 @@ The Master Intelligence directive starts its own isolated UCR review branch from
 ## Cross-branch candidate
 
 **REPRODUCE_AND_REPAIR.** The branch adds scoped observation-lineage integration. The original UCR gate remains failed and AST remains gated. The independent Devin UCR and AST results are kept with their protocol scopes and constitute no advancement. [Reconciliation and blockers](BRANCH_RECONCILIATION_REPORT.md)
+
+## AEAN-GENESIS-001
+
+**REPRODUCE_AND_REPAIR.** Genesis uses the existing program dependencies and certificates. The advisory fallback remediation is a scoped UCR result. The original lifecycle, mandatory regression and protected-path review remain open. [Genesis program matrix](genesis/13_PROGRAM_QUALIFICATION_MATRIX.md)
