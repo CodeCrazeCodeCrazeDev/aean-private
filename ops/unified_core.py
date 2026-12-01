@@ -156,43 +156,77 @@ class MoETransitionModel(NeuralTransitionModel):
         return -(w * (w + 1e-9).log()).sum(-1).mean().item()
 
 
-class K3LoopTransition(MoETransitionModel):
-    """Kimi-K3-inspired + Loop architecture unified transition model.
+class K3LoopTransition(NeuralTransitionModel):
+    """Kimi-K3-inspired x Loop architecture, fused (v2 - corrected).
 
-    K3-inspired component: the mixture-of-experts backbone (conditional
-    computation through learned soft gating - the measured-superior
-    structure from unified_superiority_h24_v5_moe).
-    Loop component: weight-shared iterative refinement of the state
-    residual through SharedRecurrentCore (aean/recurrent_backbone.py):
-    bounded passes, alpha-gated updates, full recomputation, per-pass
-    drift exposed for audit. Convergence is NEVER treated as evidence
-    of correctness (GENESIS-II contract).
+    Naive v1 (measured regression, data/k3loop_spotcheck_naive_negative.json)
+    refined the MoE's 19-dim OUTPUT blind: the loop never saw the input
+    evidence, violating the recurrent core's own contract
+    u_k = B(z_k, c, e_k). v2 implements the actual fusion:
 
-    The interface is identical to every other transition in this file:
-    the refinement happens INSIDE forward() - one model, one input,
-    no routing, unification contract preserved."""
+        c  = encoder(x)                    immutable evidence embedding
+        z0 = proj_in(c)                    initial representation
+        u_k = MoE-B(z_k, c, e_k)           weight-shared mixture-of-experts
+                                           block, re-attending to evidence
+                                           EVERY pass (K3-style conditional
+                                           computation inside the loop)
+        z_{k+1} = z_k + alpha * u_k        bounded alpha-gated refinement
+        residual = head(z_final)           decode to 19-dim state residual
+
+    Loop contract preserved: weight-sharing across passes, bounded pass
+    count, full recomputation, per-pass drift exposed for audit;
+    convergence never treated as correctness. Unification contract
+    preserved: gating inside forward, no regime labels, no routing -
+    one model, one input interface, one decision path."""
 
     def __init__(self, n_fields, n_actions, n_params=4, h=256,
-                 bins_per_field=16, n_experts=3, loop_passes=2):
+                 bins_per_field=16, n_experts=3, loop_passes=2,
+                 d=64, alpha=0.5):
         super().__init__(n_fields, n_actions, n_params, h,
-                         bins_per_field, n_experts)
-        from aean.recurrent_backbone import SharedRecurrentCore
+                         bins_per_field)
+        del self.net
+        self.d, self.alpha = d, alpha
         self.loop_passes = min(loop_passes, 4)
-        self.loop_core = SharedRecurrentCore(d=n_fields,
-                                             max_passes=self.loop_passes)
-        # refinement cold-start fix: identity-init proj_in so untrained
-        # loop passes are exact pass-through (measured: random proj_in
-        # scrambles the already-good MoE residual -> collapse)
-        with torch.no_grad():
-            self.loop_core.proj_in.weight.copy_(torch.eye(n_fields))
-            self.loop_core.proj_in.bias.zero_()
+        self.n_experts = n_experts
+        d_in = n_fields + n_actions + n_params
+        self.encoder = torch.nn.Sequential(
+            torch.nn.Linear(d_in, d), torch.nn.SiLU())
+        self.proj_in = torch.nn.Linear(d, d)
+        self.pass_emb = torch.nn.Embedding(4, d)
+        blk_in = d * 3                      # [z, c, e_k]
+        self.experts = torch.nn.ModuleList([
+            torch.nn.Sequential(
+                torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
+                torch.nn.Linear(h, d))
+            for _ in range(n_experts)])
+        self.gate = torch.nn.Sequential(
+            torch.nn.Linear(blk_in, h // 2), torch.nn.SiLU(),
+            torch.nn.Linear(h // 2, n_experts))
+        self.head = torch.nn.Linear(d, n_fields)
         self.last_drifts = []
 
     def forward(self, x):
-        z0 = super().forward(x)            # K3-mixture initial residual
-        out = self.loop_core(z0, passes=self.loop_passes)
-        self.last_drifts = out["drifts"]   # audit: refinement stability
-        return out["final"]
+        c = self.encoder(x)                       # immutable evidence
+        z = self.proj_in(c)
+        for k in range(self.loop_passes):
+            e = self.pass_emb.weight[k].expand_as(z)
+            blk_in = torch.cat([z, c, e], dim=-1)  # evidence re-attention
+            w = torch.softmax(self.gate(blk_in), dim=-1)
+            outs = torch.stack([ex(blk_in) for ex in self.experts])
+            u = (outs * w.t().unsqueeze(-1)).sum(0)
+            z = z + self.alpha * u
+            self.last_drifts.append(
+                (self.alpha * u).norm(dim=-1).mean().item())
+        self.last_drifts = self.last_drifts[-self.loop_passes:]
+        return self.head(z)
+
+    def gate_entropy(self, x):
+        c = self.encoder(x)
+        z = self.proj_in(c)
+        e = self.pass_emb.weight[0].expand_as(z)
+        blk_in = torch.cat([z, c, e], dim=-1)
+        w = torch.softmax(self.gate(blk_in), dim=-1)
+        return -(w * (w + 1e-9).log()).sum(-1).mean().item()
 
 
 class UnifiedCognitiveCore:

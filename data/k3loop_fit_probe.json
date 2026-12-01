@@ -1,0 +1,19 @@
+{
+ "moe_control": {
+  "heldout_mse": 0.022867366671562195,
+  "train_mse": 0.00036590915988199413,
+  "gate_entropy": 0.9001218676567078,
+  "overfit_ratio": 62.49465489996734
+ },
+ "k3loop_v2": {
+  "heldout_mse": 0.016203435137867928,
+  "train_mse": 0.0033694154117256403,
+  "gate_entropy": 0.4745922088623047,
+  "drift_per_pass": [
+   0.42799612879753113,
+   0.5494127869606018
+  ],
+  "overfit_ratio": 4.808975195364637
+ },
+ "evidence_label": "[MEASURED synthetic-local]"
+}
