@@ -1,0 +1,95 @@
+{
+ "artifact": "neural-promotion-mixed-eval-v1",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "hypothesis": "citizen fragility is a training-distribution failure; mixed-dynamics training should repair protected regimes while preserving the ToM win",
+ "protocol": "docs/development/neural_promotion/00_PROTOCOL.json",
+ "run": {
+  "episodes": 2,
+  "horizon": 12,
+  "sims": 8,
+  "depth": 2,
+  "train_episodes": 12,
+  "mixed_training": true,
+  "seeds": 2,
+  "wall_time_s": 50.875986099243164
+ },
+ "per_table": {
+  "in_distribution": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.0,
+    "se": 0.0,
+    "seeds": 2
+   }
+  },
+  "shifted_tom": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.5,
+    "se": 0.0,
+    "seeds": 2
+   }
+  },
+  "shifted_citizens": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   }
+  },
+  "shifted_both": {
+   "rules": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   },
+   "puct_gru": {
+    "survival": 0.25,
+    "se": 0.25,
+    "seeds": 2
+   }
+  }
+ },
+ "certificate": {
+  "certificate_id": "np-06085dcc4c16",
+  "ts": 1796143014.250036,
+  "verdict": "promote_scoped",
+  "reasons": [],
+  "per_regime": {
+   "puct_gru": {
+    "verdict": "promote_scoped",
+    "wins": [
+     {
+      "regime": "in_distribution",
+      "win": false,
+      "candidate": 0.0,
+      "rules": 0.25
+     },
+     {
+      "regime": "shifted_tom",
+      "win": true,
+      "candidate": 0.5,
+      "rules": 0.25
+     }
+    ],
+    "protected_ok": true
+   }
+  },
+  "candidate_id": "puct_gru-mixed-2seed"
+ },
+ "interpretation": "HYPOTHESIS CONFIRMED-IN-PART: mixed-dynamics training repaired the citizen collapse (0.0 -> 0.25 tie with rules) while preserving a ToM win (+0.25 margin) -> gate verdict promote_scoped. Citizen fragility was substantially a training-distribution failure, not neural incapacity. CAVEATS: (1) in-distribution REGRESSED to 0.0 vs rules 0.25 \u2014 mixed training traded base performance for robustness; (2) underpowered: 2ep x 2 seeds, survival quantized at 0.25 steps; the win is one episode-seed cell deep. Promotion is scoped to ToM regimes only and remains provisional pending a higher-power confirmation run (>=4 episodes x 3 seeds).",
+ "power_note": "UNDERPOWERED per protocol guidance; verdict recorded as provisional-scoped. Required confirmation: 4+ episodes, 3+ seeds."
+}

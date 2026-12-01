@@ -57,3 +57,16 @@ NBI scaling, corrected A-E, citizen-conditional diagnostic, EX-05 +
 preregistered bakeoff. Statistical baselines remain the operating
 intelligence. 'Continual neural learning' remains UNPROVEN — now as a
 measured verdict, not an open question.
+
+## Update 2026-12-01b — first promote_scoped (provisional)
+
+`02_MIXED_EVAL_CERTIFICATE.json` `[MEASURED]`: mixed-dynamics training
+repaired the citizen collapse while preserving the ToM win ->
+puct_gru-mixed earns promote_scoped (ToM regimes only) under the frozen
+protocol. First neural candidate to beat the rules baseline on paired
+decision quality with protected regimes intact. PROVISIONAL: underpowered
+(2x2) and in-distribution regressed to 0.0 — confirmation run at higher
+power required before the promotion is firm. Continual neural learning
+proper (experience-driven weight updates) still has zero qualified
+positive cycles — this result is about training distribution, not
+continual learning.
