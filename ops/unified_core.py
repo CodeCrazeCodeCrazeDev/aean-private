@@ -157,27 +157,27 @@ class MoETransitionModel(NeuralTransitionModel):
 
 
 class K3LoopTransition(NeuralTransitionModel):
-    """Kimi-K3-inspired x Loop architecture, fused (v2 - corrected).
+    """Kimi-K3-inspired x Loop architecture, parallel fusion (v3).
 
-    Naive v1 (measured regression, data/k3loop_spotcheck_naive_negative.json)
-    refined the MoE's 19-dim OUTPUT blind: the loop never saw the input
-    evidence, violating the recurrent core's own contract
-    u_k = B(z_k, c, e_k). v2 implements the actual fusion:
+    Measured design basis - every component placed where measurement
+    says it works:
+      LOOP path (encoder -> weight-shared evidence-re-attending
+        recurrent refinement -> state head): heldout MSE 0.0162 vs MoE
+        0.0229 (-29%), overfit ratio 4.8x vs 62.5x - iterative weight-
+        sharing regularizes state dynamics (data/k3loop_fit_probe.json)
+      K3-MIXTURE path (soft-gated experts on raw input): action
+        contrast 0.256 preserved - measured survival-critical causal
+        signal for PUCT action ranking
+      WHY parallel: contractive iterative mixing measurably DILUTES
+        action contrast 3.3x (0.079 vs 0.260 - v2 serial fusion,
+        data/k3loop_contrast_probe.json) even with input-skip heads;
+        flat MLP contrast 0.2625 proves shrinkage is loop-specific.
 
-        c  = encoder(x)                    immutable evidence embedding
-        z0 = proj_in(c)                    initial representation
-        u_k = MoE-B(z_k, c, e_k)           weight-shared mixture-of-experts
-                                           block, re-attending to evidence
-                                           EVERY pass (K3-style conditional
-                                           computation inside the loop)
-        z_{k+1} = z_k + alpha * u_k        bounded alpha-gated refinement
-        residual = head(z_final)           decode to 19-dim state residual
-
-    Loop contract preserved: weight-sharing across passes, bounded pass
-    count, full recomputation, per-pass drift exposed for audit;
-    convergence never treated as correctness. Unification contract
-    preserved: gating inside forward, no regime labels, no routing -
-    one model, one input interface, one decision path."""
+    residual = loop_state(x) + moe_action(x) - one model, one forward
+    pass, one input interface, no routing, no regime labels: the
+    unification contract holds exactly as in a dense network. Loop
+    contract holds: weight-sharing, bounded passes, full recomputation,
+    drift audit; convergence never treated as correctness."""
 
     def __init__(self, n_fields, n_actions, n_params=4, h=256,
                  bins_per_field=16, n_experts=3, loop_passes=2,
@@ -189,43 +189,47 @@ class K3LoopTransition(NeuralTransitionModel):
         self.loop_passes = min(loop_passes, 4)
         self.n_experts = n_experts
         d_in = n_fields + n_actions + n_params
+        # ---- LOOP path: iterative refinement of state dynamics ----
         self.encoder = torch.nn.Sequential(
             torch.nn.Linear(d_in, d), torch.nn.SiLU())
         self.proj_in = torch.nn.Linear(d, d)
         self.pass_emb = torch.nn.Embedding(4, d)
         blk_in = d * 3                      # [z, c, e_k]
+        self.loop_block = torch.nn.Sequential(
+            torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
+            torch.nn.Linear(h, d))
+        self.state_head = torch.nn.Linear(d, n_fields)
+        # ---- K3 path: mixture-of-experts action-conditional effects ----
         self.experts = torch.nn.ModuleList([
             torch.nn.Sequential(
-                torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
-                torch.nn.Linear(h, d))
+                torch.nn.Linear(d_in, h), torch.nn.SiLU(),
+                torch.nn.Linear(h, n_fields))
             for _ in range(n_experts)])
         self.gate = torch.nn.Sequential(
-            torch.nn.Linear(blk_in, h // 2), torch.nn.SiLU(),
+            torch.nn.Linear(d_in, h // 2), torch.nn.SiLU(),
             torch.nn.Linear(h // 2, n_experts))
-        self.head = torch.nn.Linear(d, n_fields)
         self.last_drifts = []
 
     def forward(self, x):
-        c = self.encoder(x)                       # immutable evidence
+        # LOOP path: evidence re-attention every pass
+        c = self.encoder(x)
         z = self.proj_in(c)
         for k in range(self.loop_passes):
             e = self.pass_emb.weight[k].expand_as(z)
-            blk_in = torch.cat([z, c, e], dim=-1)  # evidence re-attention
-            w = torch.softmax(self.gate(blk_in), dim=-1)
-            outs = torch.stack([ex(blk_in) for ex in self.experts])
-            u = (outs * w.t().unsqueeze(-1)).sum(0)
+            u = self.loop_block(torch.cat([z, c, e], dim=-1))
             z = z + self.alpha * u
             self.last_drifts.append(
                 (self.alpha * u).norm(dim=-1).mean().item())
         self.last_drifts = self.last_drifts[-self.loop_passes:]
-        return self.head(z)
+        state_part = self.state_head(z)
+        # K3 path: soft-gated experts on raw input (contrast-preserving)
+        w = torch.softmax(self.gate(x), dim=-1)
+        outs = torch.stack([ex(x) for ex in self.experts])
+        action_part = (outs * w.t().unsqueeze(-1)).sum(0)
+        return state_part + action_part
 
     def gate_entropy(self, x):
-        c = self.encoder(x)
-        z = self.proj_in(c)
-        e = self.pass_emb.weight[0].expand_as(z)
-        blk_in = torch.cat([z, c, e], dim=-1)
-        w = torch.softmax(self.gate(blk_in), dim=-1)
+        w = torch.softmax(self.gate(x), dim=-1)
         return -(w * (w + 1e-9).log()).sum(-1).mean().item()
 
 
