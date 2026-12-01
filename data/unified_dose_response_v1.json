@@ -1,0 +1,60 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "doses": [
+  {
+   "dose": 0,
+   "citizens_survival": 0.25,
+   "per_seed": [
+    0.0,
+    0.5
+   ],
+   "citizen_heldout_mse": 0.023637842386960983,
+   "buffer_size": 117
+  },
+  {
+   "dose": 1,
+   "citizens_survival": 0.25,
+   "per_seed": [
+    0.0,
+    0.5
+   ],
+   "citizen_heldout_mse": 0.02036401815712452,
+   "buffer_size": 220
+  },
+  {
+   "dose": 2,
+   "citizens_survival": 0.0,
+   "per_seed": [
+    0.0,
+    0.0
+   ],
+   "citizen_heldout_mse": 0.020637862384319305,
+   "buffer_size": 309
+  }
+ ],
+ "verdict": {
+  "survival_trajectory": [
+   0.25,
+   0.25,
+   0.0
+  ],
+  "mse_trajectory": [
+   0.023637842386960983,
+   0.02036401815712452,
+   0.020637862384319305
+  ],
+  "survival_strictly_improving": false,
+  "mse_decreasing": false,
+  "final_citizens": 0.0,
+  "rules_reference_h24": 0.67,
+  "reaches_non_inferiority": false,
+  "retention": {
+   "in_dist": 1.0,
+   "tom": 1.0
+  },
+  "retained": true,
+  "positive_dose_response": false,
+  "interpretation": "citizen fit plateaus - interference/capacity is the binding constraint"
+ },
+ "wall_time_s": 94.74995422363281
+}
