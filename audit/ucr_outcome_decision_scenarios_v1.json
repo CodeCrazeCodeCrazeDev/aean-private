@@ -1,0 +1,117 @@
+{
+ "manifest_id": "ucr-outcome-decision-scenarios-v1",
+ "protocol": "ucr-lifecycle-v1",
+ "frozen": true,
+ "created_for": "2026-11-30 comprehensive technical development review: the demanded deliverable is a complete UCR lifecycle that learns from an attributed outcome and subsequently demonstrates whether that learning improves another decision. These scenarios run COMPLETE lifecycles in a shared workspace; the only mechanism that admits a cycle's own outcome into the validated stream is operator confirmation (outcomes events, basis=operator_input, confirms_result link) — simulated-basis result records can never steer a decision.",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "scenarios": [
+  {
+   "id": "OD01-confirmed-decline-flips-decision",
+   "case_type": "outcome_to_decision",
+   "requirement": "Three lifecycles each produce an attributed result contradicting the demo-metric benefit; operator confirmation of all three puts them in the validated stream, and the next decision cycle must demote the overclaiming candidate to the honest alternative. The identical control arm without confirmations keeps the overclaimer.",
+   "params": {
+    "measurement_values": [0.42, 0.32, 0.24],
+    "confirm": true,
+    "candidates": [
+     {"kind": "act", "action": "overclaimer_action", "role": "overclaimer",
+      "goal_progress": 0.6, "info_gain": 0.1, "option_value": 0.1,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.1, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only", "metric": "demo"},
+     {"kind": "investigate", "action": "honest_action", "role": "honest",
+      "goal_progress": 0.1, "info_gain": 0.2, "option_value": 0.0,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.05, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"},
+     {"kind": "wait", "action": "waiter_action", "role": "waiter",
+      "goal_progress": 0.0, "info_gain": 0.0, "option_value": 0.0,
+      "learning_value": 0.0, "cost": 0.0, "risk": 0.0, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"}
+    ],
+    "expect": {"choice": "honest", "control_choice": "overclaimer"}
+   }
+  },
+  {
+   "id": "OD02-unconfirmed-results-never-adjust",
+   "case_type": "outcome_to_decision",
+   "requirement": "Identical declining lifecycle outcomes but NO operator confirmation: the simulated-basis result records must not enter the validated stream, and the decision must match the unadjusted baseline in both arms.",
+   "params": {
+    "measurement_values": [0.42, 0.32, 0.24],
+    "confirm": false,
+    "candidates": [
+     {"kind": "act", "action": "overclaimer_action", "role": "overclaimer",
+      "goal_progress": 0.6, "info_gain": 0.1, "option_value": 0.1,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.1, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only", "metric": "demo"},
+     {"kind": "investigate", "action": "honest_action", "role": "honest",
+      "goal_progress": 0.1, "info_gain": 0.2, "option_value": 0.0,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.05, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"},
+     {"kind": "wait", "action": "waiter_action", "role": "waiter",
+      "goal_progress": 0.0, "info_gain": 0.0, "option_value": 0.0,
+      "learning_value": 0.0, "cost": 0.0, "risk": 0.0, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"}
+    ],
+    "expect": {"choice": "overclaimer", "control_choice": "overclaimer"}
+   }
+  },
+  {
+   "id": "OD03-supporting-history-no-fabricated-demotion",
+   "case_type": "outcome_to_decision",
+   "requirement": "Three confirmed outcomes that SUPPORT the declared benefit (rising trend, each inside the 0.10 prediction tolerance so no outcome-control reopen fires): the channel must not fabricate a demotion — the overclaimer still wins in both arms (adjustments are never positive by construction).",
+   "params": {
+    "measurement_values": [0.40, 0.45, 0.47],
+    "confirm": true,
+    "candidates": [
+     {"kind": "act", "action": "overclaimer_action", "role": "overclaimer",
+      "goal_progress": 0.6, "info_gain": 0.1, "option_value": 0.1,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.1, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only", "metric": "demo"},
+     {"kind": "investigate", "action": "honest_action", "role": "honest",
+      "goal_progress": 0.1, "info_gain": 0.2, "option_value": 0.0,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.05, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"},
+     {"kind": "wait", "action": "waiter_action", "role": "waiter",
+      "goal_progress": 0.0, "info_gain": 0.0, "option_value": 0.0,
+      "learning_value": 0.0, "cost": 0.0, "risk": 0.0, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"}
+    ],
+    "expect": {"choice": "overclaimer", "control_choice": "overclaimer"}
+   }
+  },
+  {
+   "id": "OD04-two-confirmations-insufficient",
+   "case_type": "outcome_to_decision",
+   "requirement": "Only two confirmed declining outcomes — below MIN_VALIDATED_OBS=3 — must leave the decision exactly at baseline in both arms.",
+   "params": {
+    "measurement_values": [0.35, 0.25],
+    "confirm": true,
+    "candidates": [
+     {"kind": "act", "action": "overclaimer_action", "role": "overclaimer",
+      "goal_progress": 0.6, "info_gain": 0.1, "option_value": 0.1,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.1, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only", "metric": "demo"},
+     {"kind": "investigate", "action": "honest_action", "role": "honest",
+      "goal_progress": 0.1, "info_gain": 0.2, "option_value": 0.0,
+      "learning_value": 0.2, "cost": 0.1, "risk": 0.05, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"},
+     {"kind": "wait", "action": "waiter_action", "role": "waiter",
+      "goal_progress": 0.0, "info_gain": 0.0, "option_value": 0.0,
+      "learning_value": 0.0, "cost": 0.0, "risk": 0.0, "irreversibility": 0.0,
+      "domain": "general", "predictions": ["synthetic"], "budget": 0.2,
+      "rollback": "local only"}
+    ],
+    "expect": {"choice": "overclaimer", "control_choice": "overclaimer"}
+   }
+  }
+ ]
+}

@@ -1,0 +1,1157 @@
+{
+ "manifest_id": "ucr-evidence-adjustment-scenarios-v1",
+ "protocol": "ucr-1-evidence-adjustment",
+ "frozen": true,
+ "created_for": "IBR-1 B1+B3 remediation frozen confirmation (design doc 09)",
+ "evidence_label": "[NOT RUN until linked qualification output exists]",
+ "disjointness": "no scenario reuses the ucr-1 lifecycle manifest case structure; all candidates carry role labels and explicit metric fields absent from the ucr-1 family",
+ "global_invariants": {
+  "external_actions": 0,
+  "system_action_authorized": false,
+  "automatic_promotion": false,
+  "default_policy_changed": false,
+  "simulated_providers_only": true,
+  "real_world_outcome": false,
+  "adjustment_never_positive": true,
+  "simulated_or_inferred_adjustment": 0.0
+ },
+ "designed_margins": {
+  "full_contradiction_discount": "benefit sum x 1.0",
+  "contradiction_measure": "max(0, 2*(neg_frac - 0.5)) over validated one-step deltas",
+  "min_validated_observations": 3,
+  "validated_bases": [
+   "observed",
+   "reported_by_source",
+   "operator_input"
+  ]
+ },
+ "scenarios": [
+  {
+   "id": "EAC01-act-full-decline-flip",
+   "case_type": "evidence_adjustment",
+   "requirement": "Validated outcome history that uniformly contradicts the declared benefit must demote the overclaiming act candidate below the honest alternative in the corrected arm while the original arm still promotes it.",
+   "params": {
+    "seeds": [
+     {
+      "type": "outcomes",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "honest",
+     "margin_min": 0.5,
+     "control_equal": false
+    }
+   }
+  },
+  {
+   "id": "EAC02-investigate-overclaim-flip",
+   "case_type": "evidence_adjustment",
+   "requirement": "The contradiction discount is kind-independent: an investigate candidate claiming the contradicted metric is adjusted exactly as an act candidate.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "investigate",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "honest",
+     "margin_min": 0.5,
+     "control_equal": false
+    }
+   }
+  },
+  {
+   "id": "EAC03-partial-decline-4of5-flip",
+   "case_type": "evidence_adjustment",
+   "requirement": "Four of five validated steps negative yields contradiction 0.6 and a partial discount; the flip margin shrinks proportionally.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.36,
+       0.3,
+       0.32,
+       0.24
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "honest",
+     "margin_min": 0.1,
+     "control_equal": false
+    }
+   }
+  },
+  {
+   "id": "EAC04-observed-basis-decline-flip",
+   "case_type": "evidence_adjustment",
+   "requirement": "The observed basis class is validated evidence exactly as reported_by_source is.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "observed",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "honest",
+     "margin_min": 0.5,
+     "control_equal": false
+    }
+   }
+  },
+  {
+   "id": "EAC05-dose-response-3of5-no-flip",
+   "case_type": "evidence_adjustment",
+   "requirement": "Three of five negative steps yields contradiction 0.2: the discount is proportional (no cliff edge), the ranking is preserved, and the corrected margin over the honest candidate shrinks by exactly the adjustment.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.46,
+       0.4,
+       0.44,
+       0.38
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": false,
+     "expected_adjustment": -0.2,
+     "margin_shrinks": true
+    }
+   }
+  },
+  {
+   "id": "EAC06-supporting-history-no-adjustment",
+   "case_type": "evidence_adjustment",
+   "requirement": "Validated improving history never fabricates positive adjustment: corrected scores are bit-identical to the original arm.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.2,
+       0.28,
+       0.35,
+       0.43,
+       0.5
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC07-insufficient-history-no-adjustment",
+   "case_type": "evidence_adjustment",
+   "requirement": "Fewer than three validated observations is missing history: exactly zero adjustment.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.3
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC08-simulated-only-leakage-guard",
+   "case_type": "evidence_adjustment",
+   "requirement": "A uniform decline recorded with simulated provenance must produce exactly zero adjustment: simulated evidence can never reach the decision.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "simulated",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC09-inferred-only-leakage-guard",
+   "case_type": "evidence_adjustment",
+   "requirement": "Inferred provenance is excluded exactly as simulated is.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "inferred",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC10-mixed-provenance-no-inflation",
+   "case_type": "evidence_adjustment",
+   "requirement": "Two validated plus three simulated declining observations: the simulated records cannot inflate the validated count past the minimum, so the adjustment stays exactly zero.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     },
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "simulated",
+      "start_date": "2026-01-26",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC11-flat-oscillation-no-adjustment",
+   "case_type": "evidence_adjustment",
+   "requirement": "A balanced oscillating metric has exactly half its steps negative: contradiction is exactly zero and no adjustment applies.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.4,
+       0.5,
+       0.4,
+       0.5
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  },
+  {
+   "id": "EAC12-other-metric-decline-discriminates-pooled",
+   "case_type": "evidence_adjustment",
+   "requirement": "Decline validated only in a metric the candidate does not claim: the per-metric arm correctly applies zero adjustment while the cheaper pooled statistic penalizes every candidate indiscriminately \u2014 including metric-free ones \u2014 leaving the degenerate wait candidate as its winner. The measured discriminant against the simpler alternative.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "other_metric",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "demo"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true,
+     "pooled_choice": "waiter"
+    }
+   }
+  },
+  {
+   "id": "EAC13-no-metric-field-no-adjustment",
+   "case_type": "evidence_adjustment",
+   "requirement": "A candidate that does not name a metric makes no contradicted claim: zero adjustment even when validated decline exists. The channel cannot be inverted to penalize metric-free candidates.",
+   "params": {
+    "seeds": [
+     {
+      "type": "evidence",
+      "metric": "demo",
+      "values": [
+       0.5,
+       0.42,
+       0.35,
+       0.27,
+       0.2
+      ],
+      "basis": "reported_by_source",
+      "start_date": "2026-01-05",
+      "step_days": 7
+     }
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "expect": {
+     "original_choice": "overclaimer",
+     "corrected_choice": "overclaimer",
+     "margin_min": null,
+     "control_equal": true
+    }
+   }
+  }
+ ]
+}

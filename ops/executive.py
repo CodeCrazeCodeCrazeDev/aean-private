@@ -40,7 +40,7 @@ import time
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS objectives(
-  id INTEGER PRIMARY KEY, text TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, text TEXT NOT NULL,
   outcome TEXT, metrics TEXT, constraints TEXT, non_goals TEXT,
   eval_criteria TEXT, budget REAL DEFAULT 0,
   authority_level INTEGER DEFAULT 0,
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS capability_registry(
   permissions TEXT DEFAULT '[]', best_use TEXT,
   updated_at REAL);
 CREATE TABLE IF NOT EXISTS belief_ledger(
-  id INTEGER PRIMARY KEY, claim TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, claim TEXT NOT NULL,
   confidence REAL DEFAULT 0.5, evidence TEXT DEFAULT '[]',
   samples INTEGER DEFAULT 0, successes INTEGER DEFAULT 0,
   contradictions TEXT DEFAULT '[]', assumptions TEXT DEFAULT '[]',
@@ -82,7 +82,18 @@ class ExecutiveCore:
         self.op = op
         self.venture_id = venture_id
         op.db.executescript(SCHEMA)
+        for table in ("objectives", "belief_ledger"):
+            cols = {r["name"] for r in op.db.execute(
+                f"PRAGMA table_info({table})")}
+            if "venture_id" not in cols:
+                op.db.execute(
+                    f"ALTER TABLE {table} ADD COLUMN venture_id INTEGER")
         op.db.commit()
+
+    def _scope_venture_id(self) -> int:
+        if self.venture_id is None:
+            raise PermissionError("venture-scoped executive state requires a venture context")
+        return int(self.venture_id)
 
     # ---------------- goal compiler ----------------
     def compile_goal(self, text: str, outcome: str = "",
@@ -98,10 +109,10 @@ class ExecutiveCore:
             raise ValueError("objective requires >=1 measurable "
                              "metric — drift prevention")
         cur = self.op.db.execute(
-            "INSERT INTO objectives(text,outcome,metrics,constraints,"
+            "INSERT INTO objectives(venture_id,text,outcome,metrics,constraints,"
             "non_goals,eval_criteria,budget,authority_level,status,"
-            "created_at) VALUES(?,?,?,?,?,?,?,?,'active',?)",
-            (text, outcome, json.dumps(metrics),
+            "created_at) VALUES(?,?,?,?,?,?,?,?,?,'active',?)",
+            (self._scope_venture_id(), text, outcome, json.dumps(metrics),
              json.dumps(constraints or []),
              json.dumps(non_goals or []),
              json.dumps(eval_criteria or []), budget,
@@ -111,7 +122,8 @@ class ExecutiveCore:
 
     def goal(self, oid: int) -> dict:
         r = self.op.db.execute(
-            "SELECT * FROM objectives WHERE id=?", (oid,)).fetchone()
+            "SELECT * FROM objectives WHERE id=? AND venture_id=?",
+            (oid, self._scope_venture_id())).fetchone()
         if not r:
             raise KeyError(oid)
         d = dict(r)
@@ -296,10 +308,10 @@ class ExecutiveCore:
                       assumptions: list | None = None,
                       origin: str = "") -> int:
         cur = self.op.db.execute(
-            "INSERT INTO belief_ledger(claim,confidence,evidence,"
+            "INSERT INTO belief_ledger(venture_id,claim,confidence,evidence,"
             "contradictions,assumptions,origin,last_verified,status)"
-            " VALUES(?,?,?,?,?,?,?,'open')",
-            (claim, confidence, json.dumps(evidence or []),
+            " VALUES(?,?,?,?,?,?,?,?,'open')",
+            (self._scope_venture_id(), claim, confidence, json.dumps(evidence or []),
              json.dumps(contradictions or []),
              json.dumps(assumptions or []), origin, time.time()))
         self.op.db.commit()
@@ -308,7 +320,8 @@ class ExecutiveCore:
     def stale_beliefs(self, older_than: float = 86400.0) -> list[dict]:
         rows = self.op.db.execute(
             "SELECT * FROM belief_ledger WHERE status='open' AND "
-            "last_verified<?", (time.time() - older_than,)).fetchall()
+            "venture_id=? AND last_verified<?",
+            (self._scope_venture_id(), time.time() - older_than)).fetchall()
         return [dict(r) for r in rows]
 
     # ---------------- outcome attribution ----------------
@@ -362,7 +375,8 @@ class ExecutiveCore:
         # 1. goal state
         goals = self.op.db.execute(
             "SELECT id,text,status FROM objectives WHERE status="
-            "'active'").fetchall()
+            "'active' AND venture_id=?",
+            (self.venture_id if self.venture_id is not None else -1,)).fetchall()
         out["stages"].append({"stage": "goals",
                               "active": [dict(g) for g in goals]})
 

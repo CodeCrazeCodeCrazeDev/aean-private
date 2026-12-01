@@ -20,6 +20,7 @@ import math
 import os
 import time
 
+from aean.memory import file_snapshot, fsync_dir
 from .audit_emit import emit
 
 CONTRACT = "settlement-v1"
@@ -39,6 +40,7 @@ class SettlementLedger:
     def __init__(self, path: str | None = None, work_orders=None,
                  op=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.work_orders = work_orders
         self.op = op
         self._records: dict[str, dict] = {}
@@ -122,14 +124,25 @@ class SettlementLedger:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
+        self._check_fresh()
         doc = {"contract": CONTRACT, "records": self._records}
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(doc, f, sort_keys=True, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, self.path)
+        fsync_dir(os.path.dirname(self.path))
+        self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -140,8 +153,11 @@ class SettlementLedger:
     def load(cls, path: str, work_orders=None, op=None
              ) -> "SettlementLedger":
         led = cls(path, work_orders=work_orders, op=op)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        led._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"ledger contract {doc.get('contract')!r} != "

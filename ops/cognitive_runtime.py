@@ -143,6 +143,10 @@ def validate_cycle_spec(spec: dict) -> dict:
             if not isinstance(field, dict) or field.get("basis") != "simulated":
                 raise ValueError(
                     f"synthetic_local evidence field {name} basis must be simulated")
+    if "conflicts" in ev and (not isinstance(ev["conflicts"], list)
+                              or not all(isinstance(x, str) and x.strip()
+                                         for x in ev["conflicts"])):
+        raise ValueError("evidence.conflicts must be nonempty text entries")
 
     candidates = validate_action_candidates(spec["candidates"])
     if len(candidates) < 2:
@@ -269,6 +273,7 @@ class UnifiedCognitiveRuntime:
             "SELECT * FROM ucr_receipts WHERE run_id=? ORDER BY step,id",
             (run_id,))]
         prev, out = None, {}
+        failed_stage = None
         for expected_step, row in enumerate(rows):
             stage = STAGES[expected_step] if expected_step < len(STAGES) else None
             output = None
@@ -284,10 +289,19 @@ class UnifiedCognitiveRuntime:
                     "external_actions": row["external_actions"],
                     "created_at": row["created_at"],
                     "prev_hash": row["prev_hash"]}
+            valid_status = row["status"] in ("completed", "failed", "skipped")
+            if valid_status:
+                if row["status"] == "failed":
+                    valid_status = failed_stage is None
+                    failed_stage = stage
+                elif row["status"] == "skipped":
+                    valid_status = failed_stage is not None
+                elif failed_stage is not None:
+                    valid_status = False
             if (row["run_id"] != run_id or row["step"] != expected_step
                     or row["stage"] != stage
                     or row["owner"] != STATE_OWNERS[self._owner_key(stage)]
-                    or row["status"] != "completed"
+                    or not valid_status
                     or row["external_actions"] != 0
                     or row["prev_hash"] != prev
                     or _sha(body) != row["receipt_hash"]
@@ -355,33 +369,56 @@ class UnifiedCognitiveRuntime:
 
         outputs = {}
         receipts = []
+        failure: dict | None = None
         for step, stage in enumerate(STAGES):
             existing = existing_receipts.get(stage)
             if existing:
                 outputs[stage] = existing["output"]
+                if existing["status"] == "failed" and failure is None:
+                    failure = {"stage": stage,
+                               "error_type": outputs[stage].get("error_type"),
+                               "error": outputs[stage].get("error")}
                 receipts.append({"stage": stage,
                                  "receipt_hash": existing["receipt_hash"],
                                  "replayed": True})
                 continue
-            method = getattr(self, "_stage_" + stage)
-            output = method(spec, run_id, outputs)
+            if failure is not None:
+                output = {"skipped": True,
+                          "reason": "upstream stage failure",
+                          "upstream_stage": failure["stage"]}
+                receipt_status = "skipped"
+            else:
+                method = getattr(self, "_stage_" + stage)
+                try:
+                    output = method(spec, run_id, outputs)
+                    receipt_status = "completed"
+                except Exception as exc:
+                    failure = {"stage": stage,
+                               "error_type": type(exc).__name__,
+                               "error": str(exc)[:300]}
+                    output = {"failed": True, **failure,
+                              "external_actions": 0}
+                    receipt_status = "failed"
             rec = self._write_receipt(
                 run_id, step, stage, STATE_OWNERS.get(
                     self._owner_key(stage), "kernel sqlite ucr_receipts"),
-                {"spec_hash": spec_hash, "prior": outputs}, output)
+                {"spec_hash": spec_hash, "prior": outputs}, output,
+                status=receipt_status)
             outputs[stage] = output
             receipts.append({"stage": stage,
                              "receipt_hash": rec["receipt_hash"],
                              "replayed": False})
 
         terminal = outputs["improve_or_terminate"]
-        status = terminal["terminal_status"]
+        status = ("terminated_stage_failure" if failure is not None
+                  else terminal["terminal_status"])
         self.op.db.execute(
             "UPDATE ucr_runs SET status=?,completed_at=?,updated_at=? "
             "WHERE run_id=?", (status, time.time(), time.time(), run_id))
         self.op.db.commit()
         replay = self.replay(run_id)
         return {"protocol": PROTOCOL, "run_id": run_id, "status": status,
+                "failure": failure,
                 "stages": outputs, "receipts": receipts,
                 "replay_valid": replay["valid"],
                 "external_actions": 0, "action_authorized": False,
@@ -406,6 +443,7 @@ class UnifiedCognitiveRuntime:
             (run_id,))]
         prev, valid, bad = None, True, None
         outputs = {}
+        failed_stage = None
         for expected_step, r in enumerate(rows):
             stage = STAGES[expected_step] if expected_step < len(STAGES) else None
             try:
@@ -420,11 +458,20 @@ class UnifiedCognitiveRuntime:
                     "external_actions": r["external_actions"],
                     "created_at": r["created_at"],
                     "prev_hash": r["prev_hash"]}
+            valid_status = r["status"] in ("completed", "failed", "skipped")
+            if valid_status:
+                if r["status"] == "failed":
+                    valid_status = failed_stage is None
+                    failed_stage = stage
+                elif r["status"] == "skipped":
+                    valid_status = failed_stage is not None
+                elif failed_stage is not None:
+                    valid_status = False
             if (r["run_id"] != run_id or r["step"] != expected_step
                     or r["stage"] != stage
                     or (stage is not None and
                         r["owner"] != STATE_OWNERS[self._owner_key(stage)])
-                    or r["status"] != "completed"
+                    or not valid_status
                     or r["external_actions"] != 0
                     or r["prev_hash"] != prev
                     or _sha(body) != r["receipt_hash"]
@@ -540,8 +587,11 @@ class UnifiedCognitiveRuntime:
             verification = "synthetic_fixture_verifier"
         elif status != "committed":
             verification = "independent_verification_required"
+        conflicts = list(ev.get("conflicts") or [])
         return {"artifact_id": artifact_id, "report_id": report_id,
                 "report_status": status, "verification": verification,
+                "conflicts": conflicts, "conflict_count": len(conflicts),
+                "conflict_requires_operator_resolution": bool(conflicts),
                 "grounding": "local source copy and provenance, not truth"}
 
     def _stage_understand(self, spec, run_id, outputs):
@@ -624,8 +674,31 @@ class UnifiedCognitiveRuntime:
                 "kinds": kinds, "competing": len(set(kinds)) >= 2,
                 "contract": "action-candidate-contract-v1"}
 
+    def _belief_source(self):
+        """Decision-time read adapter for the B1+B3 evidence channel.
+
+        Returns a callable mapping a metric name (or None for the pooled
+        comparison arm) to the workspace observation stream as plain
+        dicts. Provenance filtering happens inside AgentLoop — this
+        adapter is plumbing only and cannot widen what counts as
+        validated. The stream is read lazily at decision time so the
+        evaluate stage sees every event written before it."""
+        ws = self._ws()
+
+        def source(metric):
+            names = {metric} if isinstance(metric, str) else set()
+            # metric_stream extracts every numeric field; the per-metric
+            # contract of the evidence channel requires filtering to the
+            # requested field here.
+            return [{"value": o.value, "basis": o.basis,
+                     "observed_at": o.observed_at, "seq": o.seq}
+                    for o in metric_stream(ws.events, names)
+                    if not isinstance(metric, str) or o.field == metric]
+        return source
+
     def _stage_evaluate(self, spec, run_id, outputs):
-        al = AgentLoop(self.op, self.vid)
+        al = AgentLoop(self.op, self.vid,
+                       belief_source=self._belief_source())
         choice = al.choose(spec["candidates"])
         # The deterministic founder policy remains visible as the operating
         # baseline. UCR records its card but does not let either advisory

@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 394 | Section A, tranche-sourced |
-| Weaknesses open / documented-not-fixed | 14 | Section B |
-| Improvements shipped (bounded registry) | 238 | Section C |
+| Weaknesses fixed (verified) | 406 | Section A, tranche-sourced |
+| Weaknesses open / documented-not-fixed | 15 | Section B |
+| Improvements shipped (bounded registry) | 245 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -623,6 +623,24 @@ Source: PLAN_STATUS "architecture hardening tranche 42" (2026-12-01). `[MEASURED
 393. W-393 `inbound._store` wrote raw inbound bytes — the only copy outside the transport — with no file fsync and no dir-entry sync for the new file.
 394. W-394 `ops/recovery` fsynced backup/restore payloads but not their directory entries, and `_copy_exact`-restored store members were never fsynced.
 
+
+### A43. UCR outcome-learning and store freshness boundary (12)
+
+Source: PLAN_STATUS "architecture hardening tranche 45" (2026-12-01). `[MEASURED]` frozen UCR lifecycle/evidence-adjustment/outcome-to-decision suites plus focused runtime/store regression suites.
+
+395. W-395 UCR stage exceptions could terminate a lifecycle without durable failed-stage receipts and explicit downstream skipped receipts.
+396. W-396 replay validation had no explicit terminal-failure semantics, leaving recovered failure chains ambiguous against all-completed replay assumptions.
+397. W-397 decision-time candidate selection had no validated outcome-history input even when attributed outcomes existed in the ledger.
+398. W-398 simulated or unconfirmed result records were not structurally separated from operator-confirmed validated outcomes before decision adjustment.
+399. W-399 attributed result records had no append-only operator-confirmation mechanism that preserved the original evidence basis.
+400. W-400 ledger reload admitted no valid `operator_input` outcome-confirmation path, so a correctly appended confirmation could not survive reload.
+401. W-401 confirmation linkage lacked semantic validation of the referenced result, proposal/metric/value equality, chronology and duplicate confirmations.
+402. W-402 `VentureWorkspace` append did not detect external ledger modification after the workspace was opened.
+403. W-403 JSON registry stores could replace newer on-disk state from stale snapshots, silently losing another writer's update.
+404. W-404 provider send-guard daily counters could overwrite a newer counter file from a stale snapshot.
+405. W-405 inbound IMAP watermark state could overwrite a newer watermark from a stale snapshot.
+406. W-406 evidence conflicts were not explicitly validated and surfaced in UCR grounding output for operator resolution.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -641,8 +659,9 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-12 forecast isolation: neural WM loses to persistence/ridge on most fields (mean bin miss 0.30–0.49 vs 0.08–0.20) — scale decision evidence-gated.
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
+- O-15 stale-write guards are snapshot detection, not cross-process locking or atomic compare-and-swap — a writer can still race in the post-check/pre-replace window; no atomic cross-store or cross-process write protocol is claimed.
 
-## C. Improvements shipped — bounded registry (236)
+## C. Improvements shipped — bounded registry (245)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -889,8 +908,16 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-237 `test_perturbed_registry_and_delayed_reopen` derives outcome `observed_at`/`known_at` from the runtime date — the delayed-event regression exercises the hardened `record_outcomes` chronology invariant regardless of calendar date.
 - I-238 `aean.memory.fsync_dir` + fsynced committed writes — ledger `_append`, waitlist `_store`/`_note_seen`, inbound `_store`, long-horizon journal creation and recovery restores now flush and fsync file data (and the parent dir entry on creation/replace) before returning — a reported commit is durable (`aean/memory.py`; tests/test_ledger_read.py, test_inbound.py, test_landing_waitlist.py).
 
+- I-239 `ucr-lifecycle-scenarios-v1` frozen lifecycle qualification surface -- 20 scenario replay/failure/recovery receipts (`scripts/ucr_lifecycle_qualification.py`; audit result artifact).
+- I-240 `ucr-evidence-adjustment-scenarios-v1` frozen evidence-adjustment surface -- validated-basis filtering, threshold, malformed-candidate and abstention cases (`tests/test_evidence_adjustment.py`; audit result artifact).
+- I-241 `ucr-outcome-decision-scenarios-v1` frozen outcome-to-decision surface -- operator-confirmed outcomes alter a later synthetic decision while unconfirmed arms do not (`tests/test_outcome_to_decision.py`; audit result artifact).
+- I-242 append-only `VentureWorkspace.confirm_result` -- operator confirmation preserves the original result basis and links `confirms_result` without mutation (`aean/memory.py`; tests/test_outcome_to_decision.py).
+- I-243 lazy ledger-backed UCR belief source -- validated outcome history is read at decision time without a second authoritative outcome database (`ops/cognitive_runtime.py`; audit outcome-decision evidence).
+- I-244 evidence-conflict surfacing -- `validate_cycle_spec` carries evidence conflicts into grounding output and operator-resolution flags (`ops/cognitive_runtime.py`; lifecycle qualification evidence).
+- I-245 cross-store stale-write regression harness -- ledger append, JSON registry replace, send counters and IMAP watermarks fail closed on intervening writes (`tests/test_store_staleness.py`).
+
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (394) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (238) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-238) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The fixed-weakness count (406) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (245) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-245) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

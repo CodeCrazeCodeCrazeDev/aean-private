@@ -21,7 +21,7 @@ import os
 import re
 import time
 
-from aean.memory import fsync_dir
+from aean.memory import file_snapshot, fsync_dir
 from .ledger_read import VID_RE
 
 STOP_RE = re.compile(
@@ -329,6 +329,7 @@ def poll_imap(ctx: dict) -> list[dict]:
         return []
     from .providers.mailbox_imap import fetch_new
     state_path = ctx["state_path"]
+    snap = file_snapshot(state_path)
     state = _load_state(state_path)
     msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
     out = []
@@ -349,7 +350,7 @@ def poll_imap(ctx: dict) -> list[dict]:
                 pass  # outcome record still lands; raw stays unretryable
             out.append(rec)
     state["watermark"] = watermark
-    _save_state(state_path, state)
+    _save_state(state_path, state, expected=snap)
     return out
 
 
@@ -362,11 +363,19 @@ def _load_state(path: str) -> dict:
         return {}
 
 
-def _save_state(path: str, state: dict):
+def _save_state(path: str, state: dict,
+                expected: bytes | None = "__sentinel__"):
     import json
+    if expected != "__sentinel__" and \
+            file_snapshot(path) != expected:
+        raise RuntimeError(
+            "imap state changed on disk since read — retry poll")
     os.makedirs(os.path.dirname(os.path.abspath(path)),
                 exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    fsync_dir(os.path.dirname(os.path.abspath(path)))

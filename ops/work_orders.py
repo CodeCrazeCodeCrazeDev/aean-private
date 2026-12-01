@@ -16,6 +16,7 @@ import math
 import os
 import time
 
+from aean.memory import file_snapshot, fsync_dir
 from .audit_emit import emit
 from .outcome_package import settlement_candidate
 
@@ -66,6 +67,7 @@ class WorkOrderRegistry:
     def __init__(self, path: str | None = None, op=None,
                  packages=None, auth=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.op = op
         self.packages = packages
         self.auth = auth
@@ -295,15 +297,26 @@ class WorkOrderRegistry:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
+        self._check_fresh()
         doc = {"contract": CONTRACT,
                "orders": self._orders, "idempotency": self._idem}
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(doc, f, sort_keys=True, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, self.path)
+        fsync_dir(os.path.dirname(self.path))
+        self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -314,8 +327,11 @@ class WorkOrderRegistry:
     def load(cls, path: str, *, op=None, packages=None, auth=None
              ) -> "WorkOrderRegistry":
         reg = cls(path, op=op, packages=packages, auth=auth)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        reg._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"catalog contract {doc.get('contract')!r} != "

@@ -107,6 +107,11 @@ Status `[REPO]` = verified by reading code + tests this session.
 | typed-decision-v1 | `docs/87_AEAN_MODEL_V1_SPEC.md` | `aean/typed_decision.py` + `aean/model_v1.py` | `test_typed_decision.py` (15); aean-model-v1-skeleton: malformed unrepresentable by construction, untrained, seed-preset measured over doc-87 size target |
 | full-system-architecture-v1 | `docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md` | `audit/full_system_architecture_v1.json` + `ops/architecture_registry.py` + `scripts/full_system_architecture.py` | `test_full_system_architecture.py`; canonical architecture fitness checks and integration-gap reconciliation, no authority |
 
+| ucr-1 lifecycle qualification | `audit/ucr_lifecycle_scenarios_v1.json` | `scripts/ucr_lifecycle_qualification.py` | `audit/ucr_lifecycle_qualification_results_v1.json`; 20/20 frozen synthetic-local scenarios, replay/failure/recovery control only |
+| ucr-1-evidence-adjustment | `audit/ucr_evidence_adjustment_scenarios_v1.json` | `ops/agent_loop.py` + `scripts/ucr_lifecycle_qualification.py` | `audit/ucr_evidence_adjustment_results_v1.json`; 13/13 frozen validated-basis decision-adjustment scenarios |
+| ucr-lifecycle-v1 outcome-to-decision | `audit/ucr_outcome_decision_scenarios_v1.json` | `aean/memory.py` + `ops/cognitive_runtime.py` + `ops/agent_loop.py` | `audit/ucr_outcome_decision_results_v1.json`; 4/4 frozen operator-confirmed outcome-to-decision scenarios |
+| ucr-learning-transfer-v1 | `audit/ucr_learning_transfer_scenarios_v1.json` | `scripts/ucr_lifecycle_qualification.py` + `ops/agent_loop.py` | `audit/ucr_learning_transfer_results_v1.json`; 4/4 executed synthetic-local transfer-channel scenarios; conservative cross-family demotion only, no broad transfer claim |
+
 ## Entrepreneur face (human-like AI entrepreneur = workflow fidelity)
 
 | Piece | Module | Role |

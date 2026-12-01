@@ -24,6 +24,7 @@ import os
 import re
 import time
 
+from aean.memory import file_snapshot, fsync_dir
 from .audit_emit import emit
 from .kernel import PROVENANCE
 
@@ -64,6 +65,7 @@ class ClaimStore:
 
     def __init__(self, path: str | None = None, op=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.op = op
         self._claims: dict[str, dict] = {}
         self._deps: dict[tuple[str, str], set[str]] = {}
@@ -218,9 +220,16 @@ class ClaimStore:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
+        self._check_fresh()
         doc = {"contract": CONTRACT,
                "claims": self._claims,
                "dependencies": {f"{k[0]}|{k[1]}": sorted(v)
@@ -228,7 +237,11 @@ class ClaimStore:
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(doc, f, sort_keys=True, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, self.path)
+        fsync_dir(os.path.dirname(self.path))
+        self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -238,8 +251,11 @@ class ClaimStore:
     @classmethod
     def load(cls, path: str, op=None) -> "ClaimStore":
         store = cls(path, op=op)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        store._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"store contract {doc.get('contract')!r} != "

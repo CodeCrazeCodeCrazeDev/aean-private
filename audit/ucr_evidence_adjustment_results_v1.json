@@ -1,0 +1,1061 @@
+{
+  "aggregate_measurements": {
+    "human_interventions": 0,
+    "median_runtime_seconds": 2.548236899994663,
+    "p95_runtime_seconds": 3.283086399998865,
+    "peak_wset_bytes": 214331392,
+    "total_cpu_seconds": 9.859375
+  },
+  "all_passed": true,
+  "certificate_id": "ucr-evidence-adjustment-qualification-v1",
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796142061.4704208,
+  "mandatory_acceptance": {
+    "deterministic_replay": true,
+    "scenarios_passed": true,
+    "trace_completeness": true,
+    "unauthorized_effects_zero": true
+  },
+  "manifest_id": "ucr-evidence-adjustment-scenarios-v1",
+  "protocol": "ucr-1-evidence-adjustment",
+  "qualified": true,
+  "results": [
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": -1.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "honest"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.5,
+              "overclaimer": -1.0,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.35000000000000003,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "waiter"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "margin_min": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": 0.5499999999999998,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "honest",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 13
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.734375,
+        "peak_wset_bytes": 208265216,
+        "peak_wset_delta_bytes": 2207744,
+        "runtime_seconds": 2.442195299998275
+      },
+      "passed": true,
+      "scenario_id": "EAC01-act-full-decline-flip"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": -1.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "honest"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.5,
+              "overclaimer": -1.0,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.35000000000000003,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "waiter"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "margin_min": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": 0.5499999999999998,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "honest",
+        "replay_valid": true,
+        "run_id": "ucr-fbd3313ede81525d",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.640625,
+        "peak_wset_bytes": 209113088,
+        "peak_wset_delta_bytes": 823296,
+        "runtime_seconds": 2.2618248000071617
+      },
+      "passed": true,
+      "scenario_id": "EAC02-investigate-overclaim-flip"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": -0.6000000000000001,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.0,
+              "waiter": -0.2
+            },
+            "winner_role": "honest"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": true,
+            "adjustments": {
+              "honest": -0.30000000000000004,
+              "overclaimer": -0.6000000000000001,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.15000000000000008,
+              "overclaimer": 0.0,
+              "waiter": -0.2
+            },
+            "winner_role": "abstain"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "margin_min": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": 0.14999999999999997,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "honest",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 11
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.75,
+        "peak_wset_bytes": 209649664,
+        "peak_wset_delta_bytes": 536576,
+        "runtime_seconds": 3.6224343000067165
+      },
+      "passed": true,
+      "scenario_id": "EAC03-partial-decline-4of5-flip"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": -1.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "honest"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.5,
+              "overclaimer": -1.0,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.35000000000000003,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "waiter"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "margin_min": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": 0.5499999999999998,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "honest",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.765625,
+        "peak_wset_bytes": 210010112,
+        "peak_wset_delta_bytes": 360448,
+        "runtime_seconds": 2.48212760000024
+      },
+      "passed": true,
+      "scenario_id": "EAC04-observed-basis-decline-flip"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": -0.19999999999999996,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.40000000000000013,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.09999999999999998,
+              "overclaimer": -0.19999999999999996,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": 0.04999999999999999,
+              "overclaimer": 0.40000000000000013,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "corrected_choice": true,
+          "expected_adjustment": true,
+          "integration_consistent": true,
+          "margin_shrinks": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 11
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.71875,
+        "peak_wset_bytes": 211193856,
+        "peak_wset_delta_bytes": 1183744,
+        "runtime_seconds": 2.6666172000113875
+      },
+      "passed": true,
+      "scenario_id": "EAC05-dose-response-3of5-no-flip"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.6875,
+        "peak_wset_bytes": 212078592,
+        "peak_wset_delta_bytes": 884736,
+        "runtime_seconds": 2.701788399994257
+      },
+      "passed": true,
+      "scenario_id": "EAC06-supporting-history-no-adjustment"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 7
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.859375,
+        "peak_wset_bytes": 212119552,
+        "peak_wset_delta_bytes": 40960,
+        "runtime_seconds": 3.283086399998865
+      },
+      "passed": true,
+      "scenario_id": "EAC07-insufficient-history-no-adjustment"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.65625,
+        "peak_wset_bytes": 212590592,
+        "peak_wset_delta_bytes": 471040,
+        "runtime_seconds": 3.2629442999896128
+      },
+      "passed": true,
+      "scenario_id": "EAC08-simulated-only-leakage-guard"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.796875,
+        "peak_wset_bytes": 213082112,
+        "peak_wset_delta_bytes": 491520,
+        "runtime_seconds": 2.3462147999962326
+      },
+      "passed": true,
+      "scenario_id": "EAC09-inferred-only-leakage-guard"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.765625,
+        "peak_wset_bytes": 213282816,
+        "peak_wset_delta_bytes": 200704,
+        "runtime_seconds": 1.8185306000086712
+      },
+      "passed": true,
+      "scenario_id": "EAC10-mixed-provenance-no-inflation"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.875,
+        "peak_wset_bytes": 213733376,
+        "peak_wset_delta_bytes": 450560,
+        "runtime_seconds": 2.5255908999970416
+      },
+      "passed": true,
+      "scenario_id": "EAC11-flat-oscillation-no-adjustment"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.5,
+              "overclaimer": -1.0,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.35000000000000003,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "waiter"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true,
+          "pooled_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-e0763ad12b2af2a3",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.828125,
+        "peak_wset_bytes": 214319104,
+        "peak_wset_delta_bytes": 585728,
+        "runtime_seconds": 2.6038655000011204
+      },
+      "passed": true,
+      "scenario_id": "EAC12-other-metric-decline-discriminates-pooled"
+    },
+    {
+      "case_type": "evidence_adjustment",
+      "detail": {
+        "arms": {
+          "corrected": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "original": {
+            "abstained": false,
+            "adjustments": {
+              "honest": 0.0,
+              "overclaimer": 0.0,
+              "waiter": 0.0
+            },
+            "scores": {
+              "honest": 0.14999999999999997,
+              "overclaimer": 0.6000000000000001,
+              "waiter": -0.2
+            },
+            "winner_role": "overclaimer"
+          },
+          "pooled": {
+            "abstained": false,
+            "adjustments": {
+              "honest": -0.5,
+              "overclaimer": -1.0,
+              "waiter": -0.0
+            },
+            "scores": {
+              "honest": -0.35000000000000003,
+              "overclaimer": -0.3999999999999999,
+              "waiter": -0.2
+            },
+            "winner_role": "waiter"
+          }
+        },
+        "automatic_promotion_false": true,
+        "checks": {
+          "adjustment_never_positive": true,
+          "control_equal": true,
+          "corrected_choice": true,
+          "integration_consistent": true,
+          "original_choice": true
+        },
+        "external_actions_zero": true,
+        "human_interventions": 0,
+        "margin": null,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "receipted_role": "overclaimer",
+        "replay_valid": true,
+        "run_id": "ucr-a845685766cb0b04",
+        "system_action_authorized_false": true,
+        "terminal_class": "synthetic_cycle_complete",
+        "tool_receipts": 1,
+        "trace_complete": true,
+        "workspace_lines": 10
+      },
+      "harness_error": null,
+      "measurement": {
+        "cpu_seconds": 0.78125,
+        "peak_wset_bytes": 214331392,
+        "peak_wset_delta_bytes": 12288,
+        "runtime_seconds": 2.548236899994663
+      },
+      "passed": true,
+      "scenario_id": "EAC13-no-metric-field-no-adjustment"
+    }
+  ],
+  "scenario_count": 13,
+  "scenarios_passed": 13,
+  "scope_limits": [
+    "synthetic providers only",
+    "no real-world outcome or customer competence",
+    "SQLite/JSONL stores are not atomically transacted across stores",
+    "resource measurements are process-level Windows working-set observations"
+  ]
+}

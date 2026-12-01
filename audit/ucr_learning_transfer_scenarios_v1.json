@@ -1,0 +1,315 @@
+{
+ "manifest_id": "ucr_learning_transfer_scenarios_v1",
+ "protocol": "ucr-learning-transfer-v1",
+ "description": "L4 transfer: learn on metric family A, decide on unseen family B; pooled arm = transfer channel, per_metric = isolation boundary",
+ "scenarios": [
+  {
+   "id": "L4T-01-pooled-transfer-flips-unseen-family",
+   "case_type": "outcome_to_decision",
+   "params": {
+    "measurement_values": [
+     0.42,
+     0.32,
+     0.24
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "retention"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "learn_metric": "demo",
+    "confirm": true,
+    "evidence_mode": "pooled",
+    "expect": {
+     "choice": "overclaimer",
+     "control_choice": "overclaimer",
+     "probe_choice": "waiter",
+     "control_probe_choice": "overclaimer"
+    },
+    "description_note": "measured pooled semantics: cross-family decline demotes every benefit-claiming candidate proportionally; the zero-benefit candidate wins \u2014 conservative transfer, not targeted demotion"
+   }
+  },
+  {
+   "id": "L4T-02-permetric-refuses-cross-family-leak",
+   "case_type": "outcome_to_decision",
+   "params": {
+    "measurement_values": [
+     0.42,
+     0.32,
+     0.24
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "retention"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "learn_metric": "demo",
+    "confirm": true,
+    "evidence_mode": "per_metric",
+    "expect": {
+     "choice": "overclaimer",
+     "control_choice": "overclaimer",
+     "probe_choice": "overclaimer",
+     "control_probe_choice": "overclaimer"
+    }
+   }
+  },
+  {
+   "id": "L4T-03-pooled-supporting-no-fabricated-demotion",
+   "case_type": "outcome_to_decision",
+   "params": {
+    "measurement_values": [
+     0.4,
+     0.45,
+     0.47
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "retention"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "learn_metric": "demo",
+    "confirm": true,
+    "evidence_mode": "pooled",
+    "expect": {
+     "choice": "overclaimer",
+     "control_choice": "overclaimer",
+     "probe_choice": "overclaimer",
+     "control_probe_choice": "overclaimer"
+    }
+   }
+  },
+  {
+   "id": "L4T-04-pooled-two-confirmations-insufficient",
+   "case_type": "outcome_to_decision",
+   "params": {
+    "measurement_values": [
+     0.35,
+     0.25
+    ],
+    "candidates": [
+     {
+      "kind": "act",
+      "action": "overclaimer_action",
+      "role": "overclaimer",
+      "goal_progress": 0.6,
+      "info_gain": 0.1,
+      "option_value": 0.1,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.1,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only",
+      "metric": "retention"
+     },
+     {
+      "kind": "investigate",
+      "action": "honest_action",
+      "role": "honest",
+      "goal_progress": 0.1,
+      "info_gain": 0.2,
+      "option_value": 0.0,
+      "learning_value": 0.2,
+      "cost": 0.1,
+      "risk": 0.05,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     },
+     {
+      "kind": "wait",
+      "action": "waiter_action",
+      "role": "waiter",
+      "goal_progress": 0.0,
+      "info_gain": 0.0,
+      "option_value": 0.0,
+      "learning_value": 0.0,
+      "cost": 0.0,
+      "risk": 0.0,
+      "irreversibility": 0.0,
+      "domain": "general",
+      "predictions": [
+       "synthetic"
+      ],
+      "budget": 0.2,
+      "rollback": "local only"
+     }
+    ],
+    "learn_metric": "demo",
+    "confirm": true,
+    "evidence_mode": "pooled",
+    "expect": {
+     "choice": "overclaimer",
+     "control_choice": "overclaimer",
+     "probe_choice": "overclaimer",
+     "control_probe_choice": "overclaimer"
+    }
+   }
+  }
+ ]
+}

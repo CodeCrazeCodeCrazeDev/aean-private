@@ -27,13 +27,33 @@ def artifact_content_hashes(op, content):
     return {op._hash(content), op._legacy_hash(content)}
 
 
-def review_context(op, row, *, principal_id=None):
+def _require_transactional_research_read(op, venture_id, principal_id):
+    """Authorize a read inside a caller-managed transaction.
+
+    ``require_tenant_read`` appends its own audit event and commits. Stage
+    transitions must not commit a read audit separately from the state
+    transition they serve, so transactional callers use the authorization
+    decision directly and let the transition's single audit event record
+    the evidence reference.
+    """
+    if not op.db.in_transaction:
+        raise RuntimeError('transactional evidence read requires an open transaction')
+    if not op.tenant_access_decision(
+            venture_id, principal_id, 'data:research:read', 0)['allowed']:
+        raise PermissionError('research read denied')
+
+
+def review_context(op, row, *, principal_id=None, audit_access=True):
     """Fingerprint the locally stored source versions and report metadata.
 
     This establishes what was reviewed, not that the source is authentic.
     No raw excerpts are duplicated into the verification log.
     """
-    op.require_tenant_read(row['venture_id'], principal_id, 'research')
+    if audit_access:
+        op.require_tenant_read(row['venture_id'], principal_id, 'research')
+    else:
+        _require_transactional_research_read(
+            op, row['venture_id'], principal_id)
     artifacts = []
     for aid in json.loads(row['evidence']):
         artifact = op.db.execute('SELECT * FROM artifacts WHERE id=? AND venture_id=?',
@@ -48,8 +68,11 @@ def review_context(op, row, *, principal_id=None):
 
 
 def report_snapshot(op, report_id, venture_id, *, empirical_only=True,
-                    principal_id=None):
-    op.require_tenant_read(venture_id, principal_id, 'research')
+                    principal_id=None, audit_access=True):
+    if audit_access:
+        op.require_tenant_read(venture_id, principal_id, 'research')
+    else:
+        _require_transactional_research_read(op, venture_id, principal_id)
     row = op.db.execute('SELECT * FROM reports WHERE id=? AND venture_id=?',
                         (report_id, venture_id)).fetchone()
     if not row or row['status'] not in ('verified', 'committed'):
@@ -67,7 +90,7 @@ def report_snapshot(op, report_id, venture_id, *, empirical_only=True,
             or review['verifier_id'] == row['agent_id'] or op.agent_role(review['verifier_id']) is None):
         raise PermissionError('current independent supported review required')
     context_hash, artifacts = review_context(
-        op, row, principal_id=principal_id)
+        op, row, principal_id=principal_id, audit_access=audit_access)
     if review['context_hash'] != context_hash:
         raise PermissionError('source version or report metadata changed; a fresh review is required')
     return dict(id=report_id, content_hash=row['content_hash'], provenance=row['provenance'],

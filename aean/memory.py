@@ -21,6 +21,16 @@ from datetime import date, datetime, timezone
 from dataclasses import dataclass, field, asdict
 
 
+def file_snapshot(path: str):
+    """Exact bytes of a file at read time, or None if unreadable/missing.
+    Used to detect external writes between open and commit."""
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
 def fsync_dir(path: str):
     """Best-effort directory fsync so a newly created file's directory
     entry is durable. Directory fsync is POSIX-only — no-op elsewhere."""
@@ -139,6 +149,7 @@ class VentureWorkspace:
             raise ValueError("venture id is required")
         self.path = path
         self._events = self._read_events(path)
+        self._snap = file_snapshot(path)
         self._verify_loaded_events()
         if self._events:
             first = self._events[0]
@@ -490,7 +501,16 @@ class VentureWorkspace:
         elif kind == "outcomes":
             cls._event_text(event, "proposal_id", event_id)
             cls._event_text(event, "source_id", event_id)
-            if event.get("basis") != "reported_by_source":
+            confirms = event.get("confirms_result")
+            if event.get("basis") == "operator_input":
+                if not isinstance(confirms, str) or not confirms.strip():
+                    raise ValueError(
+                        f"event {event_id} lacks a confirmed result")
+            elif event.get("basis") == "reported_by_source":
+                if confirms is not None:
+                    raise ValueError(
+                        f"event {event_id} has invalid confirmation basis")
+            else:
                 raise ValueError(f"event {event_id} has invalid basis")
             metrics = event.get("metrics")
             if (not isinstance(metrics, dict) or not metrics
@@ -671,6 +691,30 @@ class VentureWorkspace:
                 if outcome_day < proposal_day:
                     raise ValueError(
                         f"outcomes {event_id} predates its proposal")
+                confirms = event.get("confirms_result")
+                if confirms is not None:
+                    confirmed = outcome_records.get(confirms)
+                    if confirmed is None or confirmed.get("kind") != "result":
+                        raise ValueError(
+                            f"outcomes {event_id} confirms a missing result")
+                    if confirmed["proposal_id"] != event["proposal_id"]:
+                        raise ValueError(
+                            f"outcomes {event_id} confirms a different proposal")
+                    if any(existing.get("confirms_result") == confirms
+                           for existing in outcome_records.values()
+                           if existing.get("kind") == "outcomes"):
+                        raise ValueError(
+                            f"result {confirms} has duplicate confirmations")
+                    metric = confirmed["metric"]
+                    expected = {metric: confirmed["metric_value"]}
+                    if event["metrics"] != expected:
+                        raise ValueError(
+                            f"outcomes {event_id} does not match its result")
+                    result_day = cls._iso_date(
+                        confirmed["observed_at"], "result observed_at")
+                    if outcome_day < result_day:
+                        raise ValueError(
+                            f"outcomes {event_id} predates its result")
                 outcome_records[event_id] = event
             elif kind == "correction":
                 if event["evidence_id"] not in evidence:
@@ -736,13 +780,18 @@ class VentureWorkspace:
         event["id"] = event["hash"][:16]
         event["hash"] = self._hash({k: v for k, v in event.items() if k != "hash"})
         line = json.dumps(event, sort_keys=True, allow_nan=False) + "\n"
-        created = not os.path.exists(self.path)
-        with open(self.path, "a", encoding="utf-8") as f:
+        if file_snapshot(self.path) != self._snap:
+            raise ValueError(
+                "venture ledger changed on disk since open — reopen "
+                "before appending")
+        created = self._snap is None
+        with open(self.path, "a", encoding="utf-8", newline="") as f:
             f.write(line)
             f.flush()
             os.fsync(f.fileno())
         if created:
             fsync_dir(os.path.dirname(self.path))
+        self._snap = (self._snap or b"") + line.encode("utf-8")
         self._events.append(event)
         return copy.deepcopy(event)
 
@@ -1202,6 +1251,43 @@ class VentureWorkspace:
                             metric=proposal["metric"], metric_value=metric_value,
                             observed_at=observed_at, known_at=known_at,
                             source_id=source_id, basis=basis)
+
+    def confirm_result(self, result_id: str, confirmed_by: str,
+                       *, observed_at: str | None = None,
+                       known_at: str | None = None) -> dict:
+        """Operator confirmation of an attributed outcome.
+
+        A measured ``result`` keeps the basis it was recorded with
+        (simulated for synthetic fixtures, reported_by_source for real
+        feeds). Only when the operator attests the realized value does it
+        enter the validated outcome stream — as a separate append-only
+        ``outcomes`` event with basis ``operator_input`` linked to the
+        result via ``confirms_result``. The original record is never
+        mutated or re-based.
+        """
+        result = self._find(result_id, "result")
+        if not isinstance(confirmed_by, str) or not confirmed_by.strip():
+            raise ValueError("confirmation requires an operator identity")
+        value = result["metric_value"]
+        if (not isinstance(value, (int, float)) or isinstance(value, bool)
+                or not math.isfinite(value)):
+            raise ValueError("cannot confirm a non-finite outcome")
+        if any(e["kind"] == "outcomes"
+               and e.get("confirms_result") == result_id
+               for e in self._events):
+            raise ValueError("result already confirmed")
+        observed_at = observed_at or result["observed_at"]
+        known_at = known_at or date.today().isoformat()
+        self._dates(observed_at, known_at)
+        if self._iso_date(observed_at, "observed_at") < self._iso_date(
+                result["observed_at"], "result observed_at"):
+            raise ValueError("confirmation cannot predate the result")
+        return self._append(
+            "outcomes", proposal_id=result["proposal_id"],
+            metrics={result["metric"]: value},
+            observed_at=observed_at, known_at=known_at,
+            source_id=f"operator-confirm:{result_id}:{confirmed_by.strip()}",
+            basis="operator_input", confirms_result=result_id)
 
     def draft_artifact(self, proposal_id: str, kind: str,
                        content: str, request_id: str) -> dict:
