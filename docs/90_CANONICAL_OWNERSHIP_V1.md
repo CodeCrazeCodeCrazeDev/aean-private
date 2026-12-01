@@ -40,6 +40,12 @@ Examples:
 
 The full machine-readable map is `ops/canonical_ownership.py::OWNERSHIP`.
 
+The proposed business-state ownership contract is now documented separately in
+`docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` and
+`audit/business_state_ownership_contract_v1.json`. It is a proposed operator-review
+artifact only. Until implemented and qualified, unified business state remains
+unowned and this registry must keep `canonical_ownership_complete:false`.
+
 ## Drift checks
 
 `audit_canonical_ownership()` is read-only and fails closed when no

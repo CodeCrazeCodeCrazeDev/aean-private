@@ -13,6 +13,15 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | S2 Gate A + selection pilot | prepared-not-started; WP-S2.2 + WP-S2.3 agent prep done; WP-S2.6 done | Gate-A facts + reviewers + consenting owner still required; **`followup_due` shipped**: `selection_closeout.followups_due()` (anchor=review_approved_at, per-checkpoint outcome matching) + founder_tick p1 card + wired into `scripts/founder_tick.py`/`weekly_report.py`; 6 closeout + 9 tick tests green `[MEASURED]`; **WP-S2.2** `scripts/gate_a_review_packets.py` assembles private reviewer packets from validated intake `[MEASURED]`; **WP-S2.3 prep** `scripts.commercial_readiness check` validates control JSON without writing records `[MEASURED]` |
 | S3–S8 gated roadmap | specified, not opened | each needs prior stage's real evidence + operator decision |
 
+
+## Business-state ownership contract checkpoint (2026-12-01)
+
+| Item | Status | Evidence |
+|---|---|---|
+| canonical business-state ownership contract | **proposed; operator review required; not implemented** | `docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` + `audit/business_state_ownership_contract_v1.json` define the proposed kernel-SQLite owner, source boundaries, required state envelope, core variables, provenance/unknown semantics, temporal ordering, append-only versioning, conflict/staleness/correction handling, read/write authority boundaries, privacy constraints and explicit non-claims. It rejects lifecycle-position snapshots, projections, unions, scenario inputs and simulations as canonical economic state `[REPO]` |
+| pre-implementation semantic tests | **red-phase gate written; default regression remains green through strict xfail** | `tests/test_business_state_contract.py`: normal focused run **5 passed, 12 xfailed in 2.73s** `[MEASURED]`; forced red-phase run with `--runxfail` produced the expected **12 failed, 5 passed in 4.19s** `[MEASURED]`. First failures are the still-missing registry owner (`business_state.status == missing`) and absent `ops.business_state` module. These failures are evidence of the unimplemented contract, not a regression or qualification `[MEASURED]` |
+| ownership completeness | **unchanged: incomplete** | no owner, migration, backfill, cross-store atomicity, crash-recovery qualification or external-action authority was added; `canonical_ownership_complete` must remain false `[REPO]` |
+
 ## Architecture vNext reconciliation addendum (2026-11-29)
 
 | Item | Status | Notes |

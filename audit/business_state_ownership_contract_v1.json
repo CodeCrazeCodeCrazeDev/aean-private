@@ -1,0 +1,706 @@
+{
+  "protocol_id": "business-state-ownership-contract-v1",
+  "as_of": "2026-12-01",
+  "status": "proposed_operator_review_required",
+  "implemented": false,
+  "implementation_allowed_before_operator_acceptance": false,
+  "claim_boundary": "This is a proposed ownership and semantic contract only. It does not implement business-state ownership, qualify migration, authorize external action, or make canonical_ownership_complete true.",
+  "scope": {
+    "venture_count": "one_operator_selected_venture_at_a_time",
+    "business_model": "narrow_b2b_software_or_service_first",
+    "deployment_shape": "local_modular_monolith",
+    "state_meaning": "normalized source-backed current economic and operating state, not lifecycle position, raw evidence, a forecast, a simulation, or a report",
+    "currency_scope": "v1 supports one currency per monetary variable per venture version; mixed-currency inputs fail closed and multi-currency representation requires a later contract version"
+  },
+  "authority": {
+    "mutates_existing_records": false,
+    "authorizes_external_actions": false,
+    "authorizes_spending": false,
+    "authorizes_model_self_writes": false,
+    "external_action_boundary": "unchanged; every consequential action remains behind the existing operator approval and protected-action gates"
+  },
+  "ownership_decision": {
+    "canonical_owner": "sqlite:kernel.business_state",
+    "owner_scope": "normalized current business-state assertions, per-venture version lineage, input manifests, conflict records and reconciliation status only",
+    "logical_tables": [
+      "business_state_versions",
+      "business_state_values",
+      "business_state_sources",
+      "business_state_conflicts",
+      "business_state_invalidation_links"
+    ],
+    "single_write_path": "ops.business_state.BusinessStateService.append_version",
+    "single_read_path": "ops.business_state.BusinessStateService.current",
+    "raw_records_not_owned": [
+      "venture JSONL evidence, experiment proposals, reviews, results, outcomes, artifacts, corrections and reopens",
+      "kernel SQLite source artifacts, reports, verifications, financial journal entries, commercial cases, permissions, approvals and receipts",
+      "marketplace and registry JSON catalogs",
+      "private contact, consent, provider and credential state",
+      "hypothesis, forecast, simulation and decision records"
+    ],
+    "rejected_owner_candidates": [
+      {
+        "candidate": "donor lifecycle-position snapshot artifacts",
+        "reason": "project_venture emits workflow position, not cash, obligations, customers, inventory, capacity, participants, commitments or operating constraints"
+      },
+      {
+        "candidate": "venture JSONL ledger as the sole owner",
+        "reason": "it already owns venture experiment history; copying kernel commercial and financial state into JSONL would duplicate authority and mix evidentiary roles"
+      },
+      {
+        "candidate": "store union or projection tables",
+        "reason": "they are derived read models and cannot overwrite or masquerade as source truth"
+      },
+      {
+        "candidate": "economic-model scenario inputs",
+        "reason": "scenario defaults are assumptions for analysis, not observed business facts"
+      }
+    ],
+    "historical_read_path": "ops.business_state.BusinessStateService.as_of",
+    "reduction_rationale": "the owner owns versioned normalization/reduction assertions and reconciliation status, not the underlying facts; variable truth remains no stronger than cited source evidence, distinguishing canonical state from recomputed read-only projections",
+    "audit_read_paths": [
+      "ops.business_state.BusinessStateService.version_count",
+      "ops.business_state.BusinessStateService.version_by_hash"
+    ]
+  },
+  "required_interface_fields": [
+    "contract",
+    "state_version",
+    "venture_id",
+    "kernel_venture_id",
+    "valid_at",
+    "known_at",
+    "recorded_at",
+    "supersedes",
+    "previous_state_hash",
+    "state_hash",
+    "input_fingerprint",
+    "source_manifest",
+    "variables",
+    "belief_distributions",
+    "assumptions",
+    "constraints",
+    "evidence_refs",
+    "entity_refs",
+    "unknowns",
+    "conflicts",
+    "data_basis",
+    "simulation_basis",
+    "reconciliation_status",
+    "write_receipt"
+  ],
+  "core_variables": [
+    {
+      "name": "venture_status",
+      "value_type": "category",
+      "units": null,
+      "required_key": true,
+      "unknown_allowed": false,
+      "meaning": "operator-visible lifecycle-independent operating status such as active, paused, wound_down or closed"
+    },
+    {
+      "name": "cash_recorded_minor",
+      "value_type": "integer",
+      "units": "currency_minor",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "balance derivable from internal authoritative financial records; not an externally reconciled bank balance"
+    },
+    {
+      "name": "cash_reconciled_minor",
+      "value_type": "integer",
+      "units": "currency_minor",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "cash reconciled to an operator-approved statement or provider record; normally unknown without that evidence"
+    },
+    {
+      "name": "monthly_revenue_recorded_minor",
+      "value_type": "integer",
+      "units": "currency_minor_per_month",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "recorded revenue over the stated accounting period, never projected or simulated revenue"
+    },
+    {
+      "name": "monthly_cost_recorded_minor",
+      "value_type": "integer",
+      "units": "currency_minor_per_month",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "recorded cost over the stated accounting period, never projected or simulated cost"
+    },
+    {
+      "name": "cash_reserve_required_minor",
+      "value_type": "integer",
+      "units": "currency_minor",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "operator-declared reserve floor or contractual reserve requirement, labelled as declared rather than measured cash"
+    },
+    {
+      "name": "operator_capacity_minutes_per_month",
+      "value_type": "integer",
+      "units": "minutes_per_month",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "available operator capacity declared for the period"
+    },
+    {
+      "name": "committed_operator_minutes_per_month",
+      "value_type": "integer",
+      "units": "minutes_per_month",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "operator minutes already committed to obligations"
+    },
+    {
+      "name": "active_customers",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "count of currently active customer relationships supported by commercial records or explicit unknown"
+    },
+    {
+      "name": "paying_customers",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "count of customers with verified payment records; reported payment claims alone are insufficient"
+    },
+    {
+      "name": "qualified_leads",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "count of leads meeting the current consented qualification criteria"
+    },
+    {
+      "name": "open_customer_commitments",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "count of unresolved commitments owed to customers or prospects"
+    },
+    {
+      "name": "delivery_capacity_units_per_month",
+      "value_type": "integer",
+      "units": "units_per_month",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "currently supportable delivery volume, with method and source explicit"
+    },
+    {
+      "name": "inventory_units",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "saleable inventory units, or not_applicable for a pure service venture"
+    },
+    {
+      "name": "unresolved_obligations_count",
+      "value_type": "integer",
+      "units": "count",
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "count of open legal, financial, customer, product or operational obligations represented by references, not copied sensitive content"
+    },
+    {
+      "name": "contact_allowed",
+      "value_type": "boolean",
+      "units": null,
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "whether the currently approved consent and authority envelope permits customer contact at all; never per-contact permission"
+    },
+    {
+      "name": "regulatory_status",
+      "value_type": "category",
+      "units": null,
+      "required_key": true,
+      "unknown_allowed": true,
+      "meaning": "unknown, not_reviewed, review_required, reviewed_no_action, escalated or blocked; no legal conclusion is inferred"
+    }
+  ],
+  "variable_value_shape": {
+    "required_fields": [
+      "value",
+      "unknown_status",
+      "units",
+      "currency",
+      "epistemic_basis",
+      "verification_status",
+      "source_refs",
+      "derivation",
+      "observed_at",
+      "known_at",
+      "valid_for_period",
+      "freshness"
+    ],
+    "unknown_statuses": [
+      "known",
+      "unknown",
+      "not_applicable",
+      "conflicted",
+      "stale"
+    ],
+    "epistemic_bases": [
+      "observed",
+      "reported_by_source",
+      "operator_input",
+      "inferred",
+      "proxy",
+      "simulated",
+      "counterfactual",
+      "missing"
+    ],
+    "verification_statuses": [
+      "unverified",
+      "verified",
+      "disputed",
+      "withdrawn",
+      "not_applicable"
+    ],
+    "invariants": [
+      "unknown, not_applicable or missing evidence must never be serialized as zero, false, empty string or a fabricated default",
+      "a stale value may retain its last known value only when unknown_status is stale and the stale reason, source tip and last-known timestamps are explicit",
+      "conflicted requires at least two independent conflicting source refs and a conflict record id",
+      "epistemic_basis is the weakest input basis after derivation; derivation never upgrades reported, inferred, proxy or simulated input into observed fact",
+      "numeric variables require units; currency_minor variables require an ISO-4217 currency and no mixed-currency aggregation",
+      "simulated and counterfactual values are prohibited in variables; they may appear only in assumptions or belief_distributions with simulation labels",
+      "observed_at must not be after known_at; known_at must not be after recorded_at for a source-backed value",
+      "valid_for_period must declare period_start and period_end for rates such as monthly revenue, cost and capacity",
+      "v1 rejects mixed-currency inputs for the same monetary variable rather than converting, aggregating or choosing a currency silently"
+    ]
+  },
+  "version_envelope": {
+    "invariants": [
+      "state_version is a positive integer strictly monotonic per venture",
+      "duplicate or reused state_version values are rejected",
+      "supersedes must reference the immediately preceding accepted version or be null only for version 1",
+      "previous_state_hash and state_hash form a per-venture append-only chain",
+      "input_fingerprint is a canonical hash of the ordered source_manifest, contract version and normalization rules",
+      "valid_at is nondecreasing in append order for v1; older historical reconstruction is outside v1 until a migration/backfill protocol is qualified",
+      "valid_at and known_at are timezone-aware timestamps; valid_at must not be in the future and must not be after known_at",
+      "recorded_at is the commit time of the canonical version and is never rewritten",
+      "same ordered source inputs, normalization rule version and contract version must replay to the same state_hash",
+      "state_hash and input_fingerprint exclude volatile database row ids and wall-clock commit/receipt times; recorded_at is metadata outside the deterministic content hash",
+      "external contract timestamps serialize as timezone-aware ISO-8601; database storage representation is implementation detail and must round-trip without changing meaning",
+      "venture_id is the stable venture identity/slug and kernel_venture_id is the local kernel integer; every write must verify their binding rather than treating either as interchangeable"
+    ],
+    "idempotency": "append_version requires an idempotency key; reuse with an identical canonical payload returns the original receipt and reuse with any different payload fails closed",
+    "immutability": "accepted versions are never updated or deleted; corrections append a new version and link affected prior versions"
+  },
+  "source_reference_shape": {
+    "required_fields": [
+      "store",
+      "record_kind",
+      "record_locator",
+      "venture_scope",
+      "data_basis",
+      "content_hash",
+      "observed_at",
+      "known_at",
+      "independence_token"
+    ],
+    "allowed_stores": [
+      "sqlite:kernel",
+      "jsonl:venture",
+      "json:catalog",
+      "artifact:kernel",
+      "private:scoped"
+    ],
+    "invariants": [
+      "every source ref must belong to the same venture scope as the state version",
+      "cross-venture references are rejected rather than filtered silently",
+      "copied evidence has the same independence_token as its source and cannot count as independent confirmation",
+      "private refs store scoped locators and hashes only, never raw personal data",
+      "withdrawn, corrected or superseded source refs invalidate dependent normalized values until a new version is appended"
+    ]
+  },
+  "source_boundaries": {
+    "financial_records": "financial journal and verified commercial payment/cost records may feed recorded financial variables; provider or operator statement reconciliation is required before cash_reconciled_minor is known",
+    "legacy_cash_ledger": "ops/venture.py cash_ledger entries are legacy operational evidence only unless explicitly reconciled to the financial journal; they are not automatically the same fact as cash_reconciled_minor",
+    "commercial_records": "commercial cases, orders, delivery and retention records may feed customer and commitment variables only within their existing ownership scope",
+    "venture_jsonl": "evidence, experiment and outcome events may support state variables but remain owned by the hash-chained venture ledger",
+    "operating_constraints": "operator-reported constraints may feed capacity and contact constraints as reported/operator input, not measured feasibility",
+    "economic_model_inputs": "scenario inputs and defaults are assumptions only and must not populate observed variables",
+    "lifecycle_projection": "workflow position is a derived read model and must not populate canonical economic state",
+    "forecast_or_simulation": "forecast and simulation artifacts are derived futures and must never be read as current state"
+  },
+  "write_semantics": [
+    "all writes enter through one service boundary in the kernel SQLite store",
+    "a write validates the target venture, actor permission, input schema, provenance, temporal ordering, unit consistency, cross-venture scope and conflict status before commit",
+    "validation and insertion occur in one SQLite transaction for the canonical state tables; no partial version is visible after failure",
+    "because authoritative inputs span SQLite, JSONL, JSON and private stores, this contract does not claim atomic cross-store writes or crash recovery",
+    "a crash before commit leaves no visible canonical version; a crash after commit leaves a complete hash-chain entry whose input manifest can be reconciled",
+    "writes are allowed only through authorized local workflows; cognitive, forecasting, learning and executive components may propose inputs but have no direct write authority",
+    "no write may alter source evidence, raw financial records, commercial records, lifecycle projections, forecasts or decision history",
+    "no migration or backfill is part of v1 until a separately qualified migration protocol exists",
+    "implementation tests may inject pre-commit faults through an explicit disabled-by-default test seam; production construction has no fault injection enabled"
+  ],
+  "read_semantics": [
+    "current returns the newest accepted version for the venture and recomputes source-tip freshness at read time",
+    "stale inputs are exposed as stale; a stale current state is not silently presented as fresh",
+    "as_of reads return the newest version whose valid_at is not after the requested time and must not leak later corrections into historical interpretation",
+    "reads are tenant-scoped and require the caller to have access to the venture; the kernel integer id and venture slug binding must both match",
+    "reads never write, repair, backfill or canonicalize projections as a side effect",
+    "source freshness is evaluated through explicit scoped read-only source-state readers; test readers may be injected but never mutate sources",
+    "before the first accepted version, current and as_of return an explicit absent result rather than a fabricated empty or zero state"
+  ],
+  "conflict_semantics": [
+    "there is no automatic source precedence across independent authoritative inputs for the same variable",
+    "conflicting inputs either reject the write or are explicitly represented as unknown_status=conflicted with a durable conflict record; silent selection is forbidden",
+    "operator resolution appends a new version and does not edit the conflicted version",
+    "divergent source fingerprints, duplicate imported rows, copied ledgers or changed input manifests must be detectable during reconciliation",
+    "conflicts block use of the affected variable for consequential decision support until resolved or explicitly treated as unknown"
+  ],
+  "privacy_and_security": [
+    "canonical state stores aggregate counts, money amounts, capacities, constraints and typed references; it must not duplicate customer names, emails, phone numbers, message text or secrets",
+    "entity_refs use aliases, hashes and scoped locators only",
+    "provider credentials and private-store contents remain outside the canonical state store",
+    "personal-data deletion or withdrawal requires dependent state invalidation or a new version under the future migration/retention protocol"
+  ],
+  "projection_and_decision_boundaries": [
+    "lifecycle, order, viability, union-view and report projections remain read-only derived models",
+    "no projection may overwrite canonical state and no canonical state may overwrite a projection's source",
+    "decision support may consume current canonical state only with its unknown, stale and conflict labels intact",
+    "a state read is evidence for decisions but is not approval, execution authority, causal proof or a verified real-world outcome",
+    "models may not treat existence of a versioned artifact as evidence of correctness"
+  ],
+  "operator_decisions_required": [
+    {
+      "decision": "accept kernel SQLite business_state tables as the canonical owner",
+      "proposed_default": "accept for the narrow first-venture scope because transactional validation and tenant scoping already exist there",
+      "status": "requires_operator_acceptance"
+    },
+    {
+      "decision": "declare the authoritative relationship between financial journal entries and the legacy cash ledger",
+      "proposed_default": "financial journal plus verified commercial records own recorded finance; legacy cash entries remain evidence until reconciled",
+      "status": "requires_operator_acceptance"
+    },
+    {
+      "decision": "declare initial writer authority",
+      "proposed_default": "operator-triggered local service only; no autonomous model writes",
+      "status": "requires_operator_acceptance"
+    },
+    {
+      "decision": "approve retention and deletion semantics for normalized participant references",
+      "proposed_default": "aliases and hashes only, with dependent invalidation on withdrawal",
+      "status": "requires_operator_acceptance"
+    },
+    {
+      "decision": "approve a future migration/backfill protocol",
+      "proposed_default": "no migration in v1; historical reconstruction is replay-only after semantic tests pass",
+      "status": "requires_operator_acceptance"
+    },
+    {
+      "decision": "accept the v1 single-currency-per-monetary-variable limitation or require multi-currency representation before implementation",
+      "proposed_default": "accept fail-closed single-currency v1 for the first narrow venture; defer multi-currency representation to a later contract version",
+      "status": "requires_operator_acceptance"
+    }
+  ],
+  "non_goals": [
+    "unifying or merging all stores",
+    "cross-store atomic writes",
+    "automatic migration of existing ventures",
+    "claiming externally reconciled accounting truth",
+    "real-time operational autonomy",
+    "general entrepreneurial competence",
+    "external business actions",
+    "legal, tax, privacy or compliance conclusions"
+  ],
+  "semantic_acceptance_tests": [
+    "owner registration exactly once in canonical ownership",
+    "append-only monotonic version chain and idempotent retry",
+    "unknown distinct from zero with per-variable provenance",
+    "temporal ordering and no future valid_at",
+    "cross-venture source rejection",
+    "conflicting independent financial inputs fail closed",
+    "simulation/projection/economic assumptions cannot populate actual state",
+    "stale source tips are explicit at read time",
+    "source correction invalidates dependent current state without rewriting history",
+    "deterministic replay from a source manifest",
+    "tenant-scoped reads and no model write authority",
+    "crash or validation failure leaves no partial canonical version",
+    "entity refs reject private content and retain only scoped aliases/hashes",
+    "explicit absent state before first version and no automatic migration/backfill"
+  ],
+  "auxiliary_record_shapes": {
+    "assumptions": {
+      "required_fields": [
+        "value",
+        "epistemic_basis",
+        "source_refs",
+        "introduced_at",
+        "owner",
+        "expires_or_review_by"
+      ],
+      "invariant": "assumptions are explicit inputs to reasoning, never observed state facts; simulated and counterfactual values must retain those labels here"
+    },
+    "belief_distributions": {
+      "required_fields": [
+        "target_variable",
+        "distribution_type",
+        "parameters",
+        "calibration_scope",
+        "model_version",
+        "evidence_refs",
+        "as_of"
+      ],
+      "invariant": "a belief distribution is a calibrated or explicitly uncalibrated estimate about a variable, not the variable value itself"
+    },
+    "constraints": {
+      "required_fields": [
+        "constraint_id",
+        "kind",
+        "severity",
+        "value_or_expression",
+        "source_refs",
+        "valid_from",
+        "valid_until",
+        "authority_status"
+      ],
+      "invariant": "hard constraints fail closed; absence of a recorded permission is a denial constraint, while absence of operational evidence is unknown rather than feasibility"
+    },
+    "forecasts": {
+      "invariant": "forecasts are separate derived artifacts; canonical state may reference them but must not store forecast values as current variables"
+    }
+  },
+  "envelope_consistency_invariants": [
+    "unknowns must list every variable whose unknown_status is unknown, stale or conflicted, with reason and affected decision-criticality",
+    "conflicts must list every conflicted variable and reference durable conflict records; no conflicted variable may be absent from conflicts",
+    "evidence_refs must be the deduplicated union of source refs used by variables, assumptions, constraints and entity refs",
+    "entity_refs must contain only scoped aliases, hashes and typed locators needed to explain aggregate state; they must not embed private content",
+    "a zero count or zero money amount is a positive measurement only when the input manifest declares completeness of the authoritative scope for that variable; otherwise the value is unknown",
+    "synthetic, demo, simulated, draft or fixture inputs must not populate real venture state; a wholly synthetic rehearsal state must be labelled synthetic end-to-end and cannot mix with real venture records",
+    "state facts, assumptions, belief distributions, constraints and forecasts are disjoint semantic roles even when they concern the same economic quantity",
+    "data_basis must be consistent across the envelope and all source refs; mixed real/synthetic/demo inputs are forbidden"
+  ],
+  "normalization_rule_contract": {
+    "rule_version": "v1-proposed",
+    "negative_zero_rule": "zero is permitted only when the authoritative source scope is complete for the variable and the completeness assertion is part of source_manifest",
+    "fixture_rule": "synthetic fixtures are forbidden in real venture state; synthetic rehearsal state must be labelled synthetic end-to-end",
+    "variable_derivations": {
+      "venture_status": {
+        "allowed_sources": [
+          "kernel ventures row",
+          "operator wind-down or pause record"
+        ],
+        "derivation": "direct scoped status copy with source reference; never inferred from lifecycle stage",
+        "fallback": "reject write because the kernel venture identity/status scope is required"
+      },
+      "cash_recorded_minor": {
+        "allowed_sources": [
+          "financial_accounts",
+          "financial_journal_entries",
+          "financial_journal_lines"
+        ],
+        "derivation": "per currency, sum debit-minus-credit for cash asset accounts over immutable posted journal entries in the declared complete journal scope",
+        "excluded_sources": [
+          "legacy cash_ledger unless reconciled",
+          "synthetic_fixture entries",
+          "provider claims not imported as records"
+        ],
+        "fallback": "unknown when no complete journal scope exists"
+      },
+      "cash_reconciled_minor": {
+        "allowed_sources": [
+          "financial_provider_records",
+          "financial_reconciliations",
+          "operator-approved statement reconciliation artifact"
+        ],
+        "derivation": "copy the reconciled statement balance only for the reconciled account/currency/as-of scope; do not compute it from unreconciled journal entries",
+        "fallback": "unknown"
+      },
+      "monthly_revenue_recorded_minor": {
+        "allowed_sources": [
+          "financial_journal_entries",
+          "financial_journal_lines",
+          "verified commercial payment records"
+        ],
+        "derivation": "per currency and declared period, sum posted revenue-account credit-minus-debit lines, with reversals included as posted entries",
+        "fallback": "unknown when the period or journal scope is incomplete"
+      },
+      "monthly_cost_recorded_minor": {
+        "allowed_sources": [
+          "financial_journal_entries",
+          "financial_journal_lines",
+          "verified commercial expense records"
+        ],
+        "derivation": "per currency and declared period, sum posted expense-account debit-minus-credit lines, with reversals included as posted entries",
+        "fallback": "unknown when the period or journal scope is incomplete"
+      },
+      "cash_reserve_required_minor": {
+        "allowed_sources": [
+          "operator operating-constraint record",
+          "financial account minimum_balance_minor",
+          "contractual obligation record"
+        ],
+        "derivation": "copy the strictest active declared reserve constraint per currency; label as operator_input or reported_by_source",
+        "fallback": "unknown; absence of a reserve record is not zero reserve"
+      },
+      "operator_capacity_minutes_per_month": {
+        "allowed_sources": [
+          "dated operator operating-constraint record"
+        ],
+        "derivation": "copy the operator-declared capacity for the period as operator_input",
+        "fallback": "unknown"
+      },
+      "committed_operator_minutes_per_month": {
+        "allowed_sources": [
+          "typed obligation or work-commitment records within a declared complete scope"
+        ],
+        "derivation": "sum committed minutes for open obligations in the period",
+        "fallback": "unknown when obligation coverage is incomplete"
+      },
+      "active_customers": {
+        "allowed_sources": [
+          "commercial cases/events",
+          "customer relationship records"
+        ],
+        "derivation": "count distinct scoped customer aliases with active relationships in a declared complete commercial scope",
+        "fallback": "unknown when commercial coverage is incomplete"
+      },
+      "paying_customers": {
+        "allowed_sources": [
+          "verified commercial payment events",
+          "reconciled financial customer_payment entries"
+        ],
+        "derivation": "count distinct scoped customer aliases with verified payment evidence; customer or operator payment claims alone are insufficient",
+        "fallback": "unknown when payment coverage is incomplete"
+      },
+      "qualified_leads": {
+        "allowed_sources": [
+          "consented contact records",
+          "commercial qualification records"
+        ],
+        "derivation": "count distinct aliases satisfying the current operator-declared qualification criteria inside a declared complete lead scope",
+        "fallback": "unknown when lead coverage is incomplete"
+      },
+      "open_customer_commitments": {
+        "allowed_sources": [
+          "commercial obligations",
+          "outcome-order obligations",
+          "typed support or delivery commitments"
+        ],
+        "derivation": "count open typed commitment references without copying private content",
+        "fallback": "unknown when commitment coverage is incomplete"
+      },
+      "delivery_capacity_units_per_month": {
+        "allowed_sources": [
+          "operator capacity declaration",
+          "measured delivery capability record"
+        ],
+        "derivation": "copy declared capacity or use a validated measurement with method reference; never infer capacity from demand or lifecycle stage",
+        "fallback": "unknown"
+      },
+      "inventory_units": {
+        "allowed_sources": [
+          "inventory records for inventory-bearing ventures"
+        ],
+        "derivation": "count saleable units in the declared complete inventory scope",
+        "fallback": "not_applicable for a pure service venture only when that business-model fact is explicit; otherwise unknown"
+      },
+      "unresolved_obligations_count": {
+        "allowed_sources": [
+          "financial obligations",
+          "commercial commitments",
+          "outcome orders",
+          "risk or compliance obligation records"
+        ],
+        "derivation": "count open typed obligation references across declared complete obligation scopes without copying sensitive content",
+        "fallback": "unknown when any in-scope obligation family is incomplete"
+      },
+      "contact_allowed": {
+        "allowed_sources": [
+          "tenant permission snapshot",
+          "operator-approved contact scope",
+          "suppression or withdrawal records"
+        ],
+        "derivation": "true only when the current venture-level authority envelope affirmatively permits a contact class; absence of authority is false for action permission, not evidence of customer consent",
+        "fallback": "false for action gating, but unknown for analysis when the permission snapshot itself is unavailable"
+      },
+      "regulatory_status": {
+        "allowed_sources": [
+          "operator regulatory review record",
+          "qualified-human review reference",
+          "escalation record"
+        ],
+        "derivation": "copy review status; never infer legality, compliance or safety from silence",
+        "fallback": "not_reviewed or unknown, never compliant-by-default"
+      }
+    }
+  },
+  "source_manifest_shape": {
+    "required_fields": [
+      "contract",
+      "normalization_rules",
+      "sources",
+      "completeness"
+    ],
+    "source_entry_required_fields": [
+      "source_ref",
+      "tip_fingerprint",
+      "read_at",
+      "scope_complete"
+    ],
+    "completeness_entry_required_fields": [
+      "variable",
+      "scope_id",
+      "complete_scope",
+      "basis_ref"
+    ],
+    "invariants": [
+      "sources are ordered canonically before fingerprinting",
+      "every source entry carries the source-tip fingerprint observed during normalization",
+      "completeness is per variable and per scope; a global claim that all business data are complete is invalid",
+      "a variable requiring completeness may be zero or aggregate-valued only when its completeness entry has complete_scope true and a scoped basis_ref",
+      "unknown values do not require completeness, but the reason for unknown must still be explicit",
+      "fixture or synthetic completeness scopes are forbidden for real venture state"
+    ]
+  },
+  "migration_backfill_contract": {
+    "v1_behavior": "no automatic migration or backfill",
+    "existing_records": "existing source records remain in their current owning stores and are not rewritten, reinterpreted or copied merely because this contract exists",
+    "initial_state": "canonical business state is empty until an authorized local workflow explicitly appends a version with a complete input manifest",
+    "pre_first_version_as_of": "as_of before the first accepted version returns an explicit absent result, never a fabricated empty or zero state",
+    "future_backfill_requirements": [
+      "separately reviewed migration protocol and operator approval",
+      "dry-run replay with counts, hashes, unknowns, conflicts and divergent-source report",
+      "append-only reconstructed versions bound to immutable source manifests",
+      "no source mutation and no deletion of prior canonical versions",
+      "partial migration invisible until the enclosing transaction commits",
+      "post-migration reconciliation and rollback-by-invalidation rather than history rewrite"
+    ]
+  },
+  "permission_contract": {
+    "write_action": "business_state:write",
+    "read_action": "business_state:read",
+    "initial_writer_principals": [
+      "operator"
+    ],
+    "model_principals_may_write": false,
+    "permission_checks_fail_closed": true,
+    "self_grant_prohibited": true,
+    "note": "initial writer authority remains an operator decision; if the operator rejects operator-only writes, this field must be amended before implementation"
+  },
+  "data_basis_contract": {
+    "allowed_values": [
+      "real_venture_records",
+      "synthetic_rehearsal",
+      "demo_fixture"
+    ],
+    "mixed_fixture_classes_prohibited": true,
+    "invariants": [
+      "real venture canonical state may use only non-fixture authoritative source records",
+      "synthetic_rehearsal and demo_fixture states are test artifacts, must be labelled end-to-end, and must never be written into a real venture scope",
+      "fixture status does not upgrade evidence: a synthetic observed-looking value remains synthetic and cannot support real-world claims"
+    ]
+  }
+}

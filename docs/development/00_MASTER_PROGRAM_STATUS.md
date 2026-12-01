@@ -14,6 +14,10 @@ Date: 2026-12-01. Branch: `devin/megaplan-v2`. Baseline commit: `e7adc8a58744bdc
 
 Requirement traceability `[REPO]`: 4 `QUALIFIED-SCOPED`, 17 `PARTIAL`, 14 `BLOCKED_EXTERNAL`, 1 `IN_PROGRESS`, 64 `NOT_RUN` out of R001-R100. These statuses are active-branch evidence only.
 
+## Canonical business-state contract checkpoint
+
+A proposed `business-state-ownership-contract-v1` now exists in `docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` and `audit/business_state_ownership_contract_v1.json`, bounded by the accepted ownership ADR. It is explicitly not implemented and requires operator review. The semantic red-phase gate is `tests/test_business_state_contract.py`; forced execution currently fails as expected because the registry still reports `business_state` missing and `ops.business_state` does not exist. Canonical ownership therefore remains incomplete and the UCR progression verdict is unchanged.
+
 ## Current progression verdict
 
 `HOLD_FOR_EVIDENCE` for full UCR advancement. The narrow frozen control-plane qualification passed, but mandatory program exit is incomplete while canonical ownership, fresh full regression, reconciliation and independent review remain open. Independent authorized local remediation may continue; no dependent operational promotion is permitted.
