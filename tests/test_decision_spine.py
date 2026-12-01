@@ -352,3 +352,30 @@ def test_failed_scorer_discards_partial_cards_and_preserves_rules(tmp_path, monk
     model_cards = [card for card in report["cards"] if card["basis"] == "model_output"]
     assert report["arms"]["model"]["status"] == "partial"
     assert [card["kind"] for card in model_cards] == ["complete"]
+
+
+@pytest.mark.parametrize("invalid", [
+    {"kind": ["unhashable"]},
+    {"title": 12},
+    {"priority": float("inf")},
+    {"proposal_id": ["unhashable"]},
+    {"metric": ["unhashable"]},
+])
+def test_invalid_scorer_card_preserves_fallback_and_other_scorers(tmp_path, monkeypatch, invalid):
+    vdir, vid, _, _ = make_venture(tmp_path)
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    ctx["corpus"]["gate"]["met"] = True
+    fallback = spine.run(ctx)["cards"]
+    valid = {"kind": "model_pick", "priority": 2, "title": "t", "detail": "d"}
+    monkeypatch.setattr(spine, "_MODEL_SCORERS", {
+        "invalid": lambda _ctx: [valid, valid | invalid],
+        "healthy": lambda _ctx: [dict(valid, kind="healthy_pick")],
+    })
+
+    report = spine.run(ctx)
+    assert report["arms"]["model"]["status"] == "partial"
+    assert [c for c in report["cards"] if c["basis"] != "model_output"] == fallback
+    assert [c["kind"] for c in report["cards"] if c["basis"] == "model_output"] == ["healthy_pick"]
+    assert report["authorizes"] is False
+    assert report["external_actions"] == 0

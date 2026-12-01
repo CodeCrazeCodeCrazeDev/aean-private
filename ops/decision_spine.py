@@ -314,6 +314,13 @@ def _arm_model(ctx: dict) -> dict:
         try:
             for raw in fn(ctx) or []:
                 raw = dict(raw)
+                if any(not isinstance(raw.get(key), str)
+                       for key in ("kind", "title", "detail")):
+                    raise ValueError("invalid scorer card text")
+                if any(raw.get(key) is not None and not isinstance(raw[key], str)
+                       for key in ("proposal_id", "metric")):
+                    raise ValueError("invalid scorer card reference")
+                raw["priority"] = int(raw["priority"])
                 raw["_arm"] = f"model:{name}"
                 raw["basis"] = "model_output"
                 provider_cards.append(raw)
