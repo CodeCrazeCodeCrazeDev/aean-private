@@ -68,3 +68,18 @@ EX-02..EX-10/14/15 unrun; residual world model is a contract, not yet a
 trained mechanism; State-ledger integration into the Kimi backbone's
 cache lifecycle NOT_RUN (full recomputation is the correct current
 default); operator-gated items unchanged.
+
+## Ten-item execution agenda — status (2026-12-01)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Typed advisory interfaces | DONE-NEW `ops/advisory_interface.py` — neural output is data never authority; abstain explicit; unlabeled advice dropped; forbidden authority-shaped keys rejected. 4/4 `[MEASURED]` |
+| 2 | Fragmented state ownership | DONE-SCOPED — canonical ownership registry + business_state owner; documented partial families |
+| 3 | Execution/security/recovery boundaries | DONE — AST 16/16, UCR recovery equivalence, kernel atomic pairs `[MEASURED]` |
+| 4 | Qualified entrepreneurial experience | OPERATOR-GATED — Gate A inputs required |
+| 5 | Weight-shared recurrent backbone | DONE-NEW `aean/recurrent_backbone.py` — GENESIS-II v0 defaults (dense FFN, standard residual, pass embeddings, full recomputation, bounded passes). Substrate for EX-02 `[MEASURED]` |
+| 6 | Recurrence vs sequential comparison | NOT_RUN — backbone substrate now exists; needs preregistered matched-parameter training run (multi-hour) |
+| 7 | World-model forecasting/decision value | MEASURED-NEGATIVE — persistence/ridge stand; EX-05 residual negative |
+| 8 | Qualified experiences to candidate training | DONE — EECLA chain (contract/dataset/registry) verified end-to-end |
+| 9 | Continual learning + retention | MEASURED — forgetting quantified; heads-only transfers but fails trivial baseline; zero qualified promotions |
+| 10 | Recursive improvement + ecosystem intelligence | PARTIAL/BLOCKED — CSI machinery verified, cycles not yet positive; EEI operator-gated |
