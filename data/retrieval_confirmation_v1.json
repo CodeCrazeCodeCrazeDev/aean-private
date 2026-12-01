@@ -1,0 +1,135 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": [
+  {
+   "memory": {
+    "episodes": 6,
+    "deaths": 3,
+    "memories": 12,
+    "death_actions": {
+     "5": 5,
+     "0": 7
+    },
+    "survive_actions": {
+     "5": 21,
+     "8": 17,
+     "0": 44,
+     "10": 1
+    }
+   },
+   "regimes": {
+    "citizens": {
+     "pure_neural": {
+      "survival": 1.0,
+      "return": 0.0
+     },
+     "retrieval_augmented": {
+      "survival": 0.6666666666666666,
+      "return": -0.06299407981338416
+     },
+     "rules": {
+      "survival": 0.6666666666666666,
+      "return": 0.2158523158762684
+     }
+    },
+    "tom": {
+     "pure_neural": {
+      "survival": 1.0,
+      "return": 2.7700100637890652
+     },
+     "retrieval_augmented": {
+      "survival": 0.6666666666666666,
+      "return": 0.24449320920540432
+     },
+     "rules": {
+      "survival": 0.6666666666666666,
+      "return": 0.24449320920540432
+     }
+    }
+   },
+   "veto_stats": {
+    "vetoes": 89,
+    "queries": 102
+   }
+  },
+  {
+   "memory": {
+    "episodes": 6,
+    "deaths": 2,
+    "memories": 8,
+    "death_actions": {
+     "8": 2,
+     "0": 6
+    },
+    "survive_actions": {
+     "5": 42,
+     "0": 42,
+     "8": 7,
+     "10": 1
+    }
+   },
+   "regimes": {
+    "citizens": {
+     "pure_neural": {
+      "survival": 0.3333333333333333,
+      "return": -0.6666666666666666
+     },
+     "retrieval_augmented": {
+      "survival": 1.0,
+      "return": 0.21384287811012637
+     },
+     "rules": {
+      "survival": 1.0,
+      "return": 0.2429524120967871
+     }
+    },
+    "tom": {
+     "pure_neural": {
+      "survival": 1.0,
+      "return": 2.3923128061598713
+     },
+     "retrieval_augmented": {
+      "survival": 1.0,
+      "return": 0.6279171668698607
+     },
+     "rules": {
+      "survival": 1.0,
+      "return": 0.749846891823711
+     }
+    }
+   },
+   "veto_stats": {
+    "vetoes": 65,
+    "queries": 108
+   }
+  }
+ ],
+ "verdict": {
+  "citizens_gain_per_seed": [
+   -0.33333333333333337,
+   0.6666666666666667
+  ],
+  "tom_gain_per_seed": [
+   -0.33333333333333337,
+   0.0
+  ],
+  "replication_positive": false,
+  "transfer_harmful": true,
+  "transfer_positive": false,
+  "transfer_neutral": false,
+  "mean_tom_gain": -0.16666666666666669,
+  "retr_citizens_mean": 0.8333333333333333,
+  "rules_citizens_mean": 0.8333333333333333,
+  "beats_trivial": true,
+  "power_note": "2 seeds x 3 episodes per arm-regime, horizon 18",
+  "architectural_implication": "memory is regime-specific: retrieval must be regime-tagged or regime-conditioned before cross-regime deployment"
+ },
+ "wall_time_s": 34.92745590209961,
+ "annotation": {
+  "headline": "MIXED at confirmation power: the retrieval effect is REAL but UNSTABLE - citizen gain +0.67 in seed8 but -0.33 in seed7 (small noisy memories sometimes veto beneficial actions); replication criterion (gain>0 in both seeds) FAILS",
+  "transfer_answer": "citizens-gathered memory is HARMFUL in tom (mean gain -0.17): WAIT-vetoes that rescue citizen survival suppress adaptive-competitor behavior. Memory is regime-specific and must be regime-tagged before any cross-regime use",
+  "comparison_to_world_model_channel": "retrieval: unstable gain, cross-regime harmful, ties rules at best. neuralT world model: stable citizen repair under power (1.0/1.0 at h20), no cross-regime harm measured. The world-model channel is the stronger continual-learning mechanism",
+  "what_the_mechanism_proof_got_right": "the effect exists - seed8 replicated +0.67 exactly; but mechanism proofs at 1 seed cannot see variance, which is why confirmation runs are mandatory",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
