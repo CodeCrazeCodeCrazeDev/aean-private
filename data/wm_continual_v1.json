@@ -1,0 +1,58 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "cycles": [
+  {
+   "cycle": 0,
+   "citizens": {
+    "survival": 1.0,
+    "return": 0.07452382543544064
+   },
+   "experience_transitions": 78
+  },
+  {
+   "cycle": 1,
+   "citizens": {
+    "survival": 1.0,
+    "return": 0.7414427139608291
+   },
+   "experience_transitions": 114
+  }
+ ],
+ "retention": {
+  "survival": 1.0,
+  "return": 1.083328620212061
+ },
+ "verdict": {
+  "survival_trajectory": [
+   0.0,
+   1.0,
+   1.0
+  ],
+  "persist_baseline": 0.0,
+  "neuralT_beats_persist": true,
+  "non_decreasing_across_cycles": true,
+  "retention_in_dist": {
+   "survival": 1.0,
+   "return": 1.083328620212061
+  },
+  "retained": true,
+  "weights_continually_updated": true,
+  "mechanism": "experience -> neural action-conditional world model -> action-sensitive search -> decisions",
+  "positive_continual_neural_learning": true
+ },
+ "power_note": "2 cycles, 2-episode evals - mechanism proof only",
+ "wall_time_s": 35.467217206954956,
+ "annotation": {
+  "significance": "structural diagnosis confirmed causally: the citizen collapse was NEVER neural incapacity - it was action-independent persistence imagination. Same ranker + action-conditional neural world model: 0.0 -> 1.0 survival in the hardest regime. World-model value is positive and decisive.",
+  "continual_loop_verified": "experience accumulated across cycles, weights retrained, performance maintained at ceiling with zero forgetting (in-dist retention 1.0)",
+  "honest_limits": [
+   "2-episode evals - mechanism proof, not powered confirmation",
+   "ceiling hit at cycle 0: continual learning shown as MAINTENANCE under accumulation, not improvement-over-time (no headroom left at horizon 18)",
+   "ties rules in citizens rather than beating them - the neural provider now matches the trivial baseline in its worst regime",
+   "retention tested in-dist only, not ToM",
+   "explore-heavy off-policy collection, not on-policy"
+  ],
+  "next": "powered replication: more episodes/seeds, horizon 20-24 for headroom, ToM unification test - does neuralT preserve the ToM advantage and make routing unnecessary?",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
