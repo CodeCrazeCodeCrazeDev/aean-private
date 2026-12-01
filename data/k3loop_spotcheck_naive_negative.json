@@ -1,0 +1,26 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "regimes": {
+  "shifted_tom": {
+   "survival": 0.6666666666666666,
+   "return": -0.2548841702606302,
+   "v5_seed0_reference": 1.0
+  },
+  "shifted_citizens": {
+   "survival": 0.0,
+   "return": -0.9862757573689048,
+   "v5_seed0_reference": 1.0
+  },
+  "shifted_both": {
+   "survival": 0.0,
+   "return": -0.9845311026140172,
+   "v5_seed0_reference": 1.0
+  }
+ },
+ "wall_time_s": 100.76818895339966,
+ "annotation": {
+  "verdict": "NEGATIVE at proof scale: naive loop refinement DEGRADES the measured-superior behavior (tom 0.67 vs v5-ref 1.0, citizens 0.0). Cold-start mechanism: the randomly-initialized loop core corrupts already-good MoE residuals before it is trained; standard fixes are end-to-end loop training with more epochs or near-zero alpha initialization",
+  "honest_status": "integration structurally verified (8/8 tests) but superiority NOT demonstrated for the K3+Loop combination; the flat-MoE remains the best measured unified architecture",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}

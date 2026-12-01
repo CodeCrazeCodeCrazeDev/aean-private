@@ -180,6 +180,12 @@ class K3LoopTransition(MoETransitionModel):
         self.loop_passes = min(loop_passes, 4)
         self.loop_core = SharedRecurrentCore(d=n_fields,
                                              max_passes=self.loop_passes)
+        # refinement cold-start fix: identity-init proj_in so untrained
+        # loop passes are exact pass-through (measured: random proj_in
+        # scrambles the already-good MoE residual -> collapse)
+        with torch.no_grad():
+            self.loop_core.proj_in.weight.copy_(torch.eye(n_fields))
+            self.loop_core.proj_in.bias.zero_()
         self.last_drifts = []
 
     def forward(self, x):
