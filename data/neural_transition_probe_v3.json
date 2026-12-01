@@ -1,0 +1,109 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "rows": [
+  {
+   "spend_minus_wait_gt": 0.0,
+   "spend_minus_wait_neural": 0.027349725365638733,
+   "build_minus_wait_gt": 0.0,
+   "build_minus_wait_neural": -0.012938402593135834,
+   "price_minus_wait_gt": 0.0,
+   "price_minus_wait_neural": 0.00812298059463501
+  },
+  {
+   "spend_minus_wait_gt": 0.0,
+   "spend_minus_wait_neural": 0.008401958271861076,
+   "build_minus_wait_gt": 0.0,
+   "build_minus_wait_neural": -0.03260699659585953,
+   "price_minus_wait_gt": 0.0,
+   "price_minus_wait_neural": 0.015247507020831108
+  },
+  {
+   "spend_minus_wait_gt": 0.0,
+   "spend_minus_wait_neural": 0.008401958271861076,
+   "build_minus_wait_gt": 0.0625,
+   "build_minus_wait_neural": -0.03260699659585953,
+   "price_minus_wait_gt": 0.0,
+   "price_minus_wait_neural": 0.015247507020831108
+  },
+  {
+   "spend_minus_wait_gt": 0.0,
+   "spend_minus_wait_neural": 0.008617263287305832,
+   "build_minus_wait_gt": 0.0,
+   "build_minus_wait_neural": -0.030897708609700203,
+   "price_minus_wait_gt": -0.0625,
+   "price_minus_wait_neural": 0.016093607991933823
+  },
+  {
+   "spend_minus_wait_gt": 0.0,
+   "spend_minus_wait_neural": 0.012242242693901062,
+   "build_minus_wait_gt": 0.0,
+   "build_minus_wait_neural": -0.028763843700289726,
+   "price_minus_wait_gt": 0.0,
+   "price_minus_wait_neural": 0.013875775039196014
+  }
+ ],
+ "verdict": {
+  "per_action": {
+   "spend": {
+    "sign_acc": null,
+    "spearman": null,
+    "gt_mean_effect": 0.0,
+    "gt_effect_varies": false
+   },
+   "build": {
+    "sign_acc": 0.8,
+    "spearman": -0.3,
+    "gt_mean_effect": 0.0125,
+    "gt_effect_varies": true
+   },
+   "price": {
+    "sign_acc": 0.0,
+    "spearman": -0.39999999999999997,
+    "gt_mean_effect": -0.0125,
+    "gt_effect_varies": true
+   }
+  },
+  "per_field_heldout": {
+   "field0": {
+    "neural": 0.006730054505169392,
+    "persistence": 0.023681640625
+   },
+   "field1": {
+    "neural": 0.005345617886632681,
+    "persistence": 0.001953125
+   },
+   "field6": {
+    "neural": 0.000996382674202323,
+    "persistence": 0.000732421875
+   },
+   "field12": {
+    "neural": 0.0006482361350208521,
+    "persistence": 0.000244140625
+   },
+   "field16": {
+    "neural": 0.00047210889169946313,
+    "persistence": 0.00048828125
+   }
+  },
+  "neural_sign_accuracy": 0.8,
+  "neural_response_spearman": -0.3,
+  "neural_residual_mse": 0.008404244668781757,
+  "persistence_residual_mse": 0.017244037240743637,
+  "spend_coverage": 6,
+  "probe_states": 5,
+  "positive_probe": true,
+  "note": "multi-step paired probe (rules-follow-4), executable-cash states; build=strong immediate effect control, spend=subtle delayed effect test"
+ },
+ "wall_time_s": 11.490036487579346,
+ "annotation": {
+  "significance": "FIRST neural forecasting win over persistence in this program: cash field 0.0067 vs 0.0237 (3.5x) - cash is the survival-critical action-responsive field that persistence structurally cannot predict",
+  "env_fact": "SPEND has zero measurable demand effect even in 4-month paired ground-truth rollouts at these cash scales - the citizen problem is cash/revenue management, not marketing; WAIT-starvation deaths come from never taking cash-positive actions",
+  "caveats": [
+   "5 probe states",
+   "magnitude ordering poor (negative spearman)",
+   "PRICE direction wrong",
+   "explore-heavy training distribution"
+  ],
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
