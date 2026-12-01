@@ -1,0 +1,196 @@
+"""UnifiedCognitiveCore: ONE architecture for all regimes.
+
+Every design decision here is derived from a measured result, not
+architectural preference:
+
+  [MEASURED] persist-imagination is the citizen-collapse cause:
+    actions have no effects in search imagination, so investment can
+    never pay off (wm_continual_v1: 0.0 -> 1.0 when fixed)
+  [MEASURED] a neural action-conditional transition beats persistence
+    3.5x on cash prediction (neural_transition_probe_v3)
+  [MEASURED] BC-prior consolidation cannot override wrong backup
+    values - the imagination itself must be correct
+    (consolidation_veto_v1)
+  [MEASURED] replay-mixed retraining has zero forgetting
+    (consolidation runs: in-dist retention 1.0 -> 1.0)
+  [MEASURED] episodic retrieval memory is regime-specific and harms
+    cross-regime transfer (retrieval_confirmation_v1) - memory here is
+    the training BUFFER, not a decision-time override
+  [MEASURED] routing/hybrid patching becomes unnecessary when the
+    imagination is unified (wm_continual_powered_v1)
+
+Unification contract:
+  ONE imagination   - neural action-conditional world model
+  ONE decision path - PUCT over that imagination, same every regime
+  ONE memory        - typed experience buffer feeding consolidation
+  ONE learner       - replay-mixed retraining, checkpointed, with
+                      rollback (governance-native: a bad consolidation
+                      is reversible, unlike deployment-time routing)
+
+This module is advisory infrastructure: decide() returns an action
+PROPOSAL. It carries no authority, budget, or execution semantics
+(ops/advisory_interface.py governs how proposals may be consumed).
+"""
+import copy
+import torch
+import torch.nn.functional as F
+
+from eval.baselines import puct_ranker
+from belief import PersistTransition
+from training.ranker_pretrain import pretrain_ranker
+
+
+class NeuralTransitionModel(torch.nn.Module):
+    """Residual-over-persistence action-conditional transition.
+    Input: normed bins | action one-hot | params. Output: next-state
+    residual. The probe-measured winning structure."""
+
+    def __init__(self, n_fields, n_actions, n_params=4, h=128,
+                 bins_per_field=16):
+        super().__init__()
+        self.n_fields, self.n_actions = n_fields, n_actions
+        self.bins_per_field = bins_per_field
+        self.net = torch.nn.Sequential(
+            torch.nn.Linear(n_fields + n_actions + n_params, h),
+            torch.nn.ReLU(),
+            torch.nn.Linear(h, h), torch.nn.ReLU(),
+            torch.nn.Linear(h, n_fields))
+
+    def _bins(self, obs):
+        off = torch.arange(self.n_fields, device=obs.device) \
+            * self.bins_per_field
+        return (obs[0] - off).float() / self.bins_per_field
+
+    def _input(self, obs, a, p):
+        return torch.cat([
+            self._bins(obs),
+            F.one_hot(torch.tensor(a), self.n_actions).float(),
+            torch.tensor((p or [0.0] * 4)[:4]).float()])
+
+    def forward(self, x):
+        return self.net(x)
+
+    def train_pairs(self, pairs, epochs=60, lr=2e-3, batch=64):
+        """continual consolidation step: replay-mixed batch training.
+        Returns final loss for audit."""
+        if len(pairs) < 10:
+            return None
+        X = torch.stack([self._input(o, a, p) for o, a, p, r, d, n in pairs])
+        Y = torch.stack([self._bins(n) - self._bins(o)
+                         for o, a, p, r, d, n in pairs])
+        opt = torch.optim.AdamW(self.parameters(), lr=lr)
+        last = None
+        for _ in range(epochs):
+            perm = torch.randperm(len(X))
+            for i in range(0, len(X), batch):
+                b = perm[i:i + batch]
+                loss = F.mse_loss(self.net(X[b]), Y[b])
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+                last = loss.item()
+        return last
+
+    # -- planner transition interface (persist_step protocol) --
+    def next_tokens(self, obs, a, p):
+        with torch.no_grad():
+            delta = self.net(self._input(obs, a, p).unsqueeze(0))[0]
+        nb = (self._bins(obs) + delta) * self.bins_per_field
+        bins = nb.round().clamp(0, self.bins_per_field - 1).long()
+        off = torch.arange(self.n_fields) * self.bins_per_field
+        return (off + bins).unsqueeze(0)
+
+    def next_bins(self, obs, a, p):
+        with torch.no_grad():
+            delta = self.net(self._input(obs, a, p).unsqueeze(0))[0]
+        return ((self._bins(obs) + delta) * self.bins_per_field).numpy()
+
+
+class UnifiedCognitiveCore:
+    """The one-architecture cognitive core.
+
+    State:
+      ranker      - prior/value/reward/uncertainty heads
+      transition  - neural action-conditional world model
+      buffer      - typed experience transitions, append-only,
+                    regime-tagged (regime tags are metadata for
+                    analysis, NOT a routing signal)
+      checkpoints - consolidation rollback stack (governance)
+    """
+
+    def __init__(self, ranker, n_fields=19, n_actions=11,
+                 bins_per_field=16, max_checkpoints=4):
+        self.ranker = ranker
+        self.transition = NeuralTransitionModel(
+            n_fields, n_actions, bins_per_field=bins_per_field)
+        self.buffer = []
+        self.checkpoints = []
+        self.max_checkpoints = max_checkpoints
+        self.consolidation_log = []
+
+    # -- ONE decision path, all regimes --
+    def decide(self, env, n_sims=8, depth=2):
+        """action proposal via PUCT over the learned imagination.
+        Advisory only - no authority semantics."""
+        pol = puct_ranker(self.ranker, self.transition,
+                          n_sims=n_sims, depth=depth)
+        return pol(env)
+
+    # -- ONE memory --
+    def observe(self, transition):
+        """append a typed experience transition
+        (obs, a, params, reward, done, next_obs). Regime tags live in
+        the transition metadata if the caller adds them - they are
+        analysis metadata, never routing signals."""
+        self.buffer.append(transition)
+
+    def observe_many(self, pairs):
+        self.buffer.extend(pairs)
+
+    # -- ONE learner, governed --
+    def consolidate(self, replay_pairs=(), wm_epochs=60,
+                    ranker_epochs=0, lr=2e-3):
+        """continual learning step: retrain the world model on
+        accumulated experience MIXED with replay (measured zero-
+        forgetting structure); optionally joint-update ranker heads.
+        Checkpoints first - a harmful consolidation is reversible.
+        Returns audit record."""
+        self._checkpoint()
+        trainset = list(self.buffer) + list(replay_pairs)
+        wm_loss = self.transition.train_pairs(
+            trainset, epochs=wm_epochs, lr=lr)
+        rec = {"buffer_size": len(self.buffer),
+               "replay_size": len(replay_pairs),
+               "wm_final_loss": wm_loss,
+               "ranker_updated": False}
+        if ranker_epochs and len(trainset) >= 10:
+            pretrain_ranker(self.ranker, trainset, epochs=ranker_epochs,
+                            lr=3e-4)
+            rec["ranker_updated"] = True
+        self.consolidation_log.append(rec)
+        return rec
+
+    # -- governance --
+    def _checkpoint(self):
+        snap = {"transition": copy.deepcopy(self.transition.state_dict()),
+                "ranker": copy.deepcopy(self.ranker.state_dict()),
+                "buffer_size": len(self.buffer)}
+        self.checkpoints.append(snap)
+        if len(self.checkpoints) > self.max_checkpoints:
+            self.checkpoints.pop(0)
+
+    def rollback(self):
+        """undo the most recent consolidation. Governance invariant:
+        a harmful candidate is reversible, never promoted silently."""
+        if not self.checkpoints:
+            raise RuntimeError("no checkpoint to roll back to")
+        snap = self.checkpoints.pop()
+        self.transition.load_state_dict(snap["transition"])
+        self.ranker.load_state_dict(snap["ranker"])
+        return {"restored_buffer_size": snap["buffer_size"]}
+
+    def persist_fallback_policy(self, n_sims=8, depth=2):
+        """comparison baseline: the SAME ranker over persistence -
+        the measured-collapse configuration, kept for A/B evidence."""
+        return puct_ranker(self.ranker, PersistTransition(),
+                           n_sims=n_sims, depth=depth)
