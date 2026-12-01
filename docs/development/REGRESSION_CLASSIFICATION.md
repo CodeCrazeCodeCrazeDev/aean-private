@@ -25,6 +25,10 @@ python -m pytest tests -q -p pytest_timeout --timeout 900
 | Marketplace brain-drill focused suite after receipt re-pin | **7 passed in 3.54s** | `[MEASURED]` failure repaired |
 | Second full offline suite | **2826 passed, 1 skipped in 1079.03s** | `[MEASURED]` passing mandatory baseline |
 | Business-state owner full offline suite | **2847 passed, 1 skipped in 1313.93s** | `[MEASURED]` passing regression for the bounded owner package; not a new UCR qualification measurement |
+| Business-state contract + real-source integration selection | **37 passed in 7.88s** | `[MEASURED]` passing bounded reader/failure-recovery gate |
+| Business-state ownership/program focused selection | **70 passed in 17.23s** | `[MEASURED]` passing final focused regression before the integration-review full suite |
+| Business-state source-reader integration full offline suite | **2863 passed, 1 skipped, 0 failed in 1145.76s** | `[MEASURED]` passing regression for the bounded reader/failure-recovery package; pytest exited 0 despite the documented Windows `pyarrow` access-violation trace, so this is not production or real-world qualification |
+| Post-annotation ownership/program focused selection | **70 passed in 18.95s** | `[MEASURED]` passing focused verification after the regression-result documentation annotation; documentation-only delta, not a new qualification measurement |
 
 ## Failure protocol record for the two full-suite failures
 

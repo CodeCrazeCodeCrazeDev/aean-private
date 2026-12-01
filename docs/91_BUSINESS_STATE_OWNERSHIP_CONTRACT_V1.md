@@ -340,6 +340,42 @@ replay, tenant/permission failure, historical reads, immutability and absence
 of partial writes. Passing these tests is a local semantic gate only; it is not
 production qualification.
 
+### 13.1 Real source-state reader integration review
+
+`ops/business_state_sources.py` now provides the explicit read-only
+`RealSourceStateReader` required by writes and current-state reconciliation.
+The v1 resolver covers only declared physical records: selected kernel SQLite
+rows (kernel venture rows, financial accounts/journal entries/journal lines,
+provider/reconciliation rows, commercial rows and reports), kernel artifact
+rows, and hash-verified venture-JSONL evidence/proposal/review/result/outcomes/
+artifact/correction events. `json:catalog`, `private:scoped`, unmapped ledgers,
+logical record kinds without physical resolvers, missing/ambiguous rows,
+cross-venture rows and malformed chains fail closed.
+
+`tests/test_business_state_integration.py` is the bounded integration gate. It
+uses isolated synthetic-labelled rows in real local kernel-SQLite and
+venture-JSONL stores through their normal write shapes, then measures that:
+
+- reader-only resolution leaves source stores byte-unchanged before the
+  intentional business-state append;
+- kernel row tip advancement marks current state stale while `as_of` remains
+  historically faithful;
+- financial journal reversal invalidates dependent current state, rejects reuse
+  of the superseded source for a new write, and permits recovery only through a
+  new append-only version linked to the invalidated state;
+- venture-JSONL evidence correction invalidates dependent current state and
+  replacement evidence recovers through a new append-only version;
+- unsupported logical records and cross-venture references fail closed;
+- corrupted venture-JSONL causes an explicit read failure rather than silent
+  freshness.
+
+This is a narrow reader/reconciliation integration measurement. It is not an
+automatic economic normalizer or accounting reducer: callers still supply the
+normalized variable assertions and derivation claims. It does not make all
+logical source kinds available, does not prove correct financial interpretation,
+does not migrate or backfill records, and does not qualify cross-store recovery
+or production operation.
+
 ## 14. Claim boundary
 
 This implementation is intentionally conservative. It establishes only a
@@ -355,5 +391,7 @@ not establish:
 - real entrepreneurial competence;
 - external-action authority.
 
-Those claims remain blocked until migration, reconciliation, failure recovery,
-real-source integration and measured outcome evidence are complete.
+Those claims remain blocked until migration policy, broader reconciliation,
+cross-store failure recovery, complete semantic source integration and measured
+outcome evidence are complete. The bounded reader integration above does not
+close those gates.

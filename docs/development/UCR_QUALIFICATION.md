@@ -50,6 +50,8 @@ The fresh mandatory full offline regression baseline for the scoped UCR remediat
 
 The later bounded business-state implementation checkpoint reran the whole repository suite at **2847 passed, 1 skipped, 0 failed in 1313.93s** `[MEASURED]`. That is regression evidence for the bounded owner package, not a new UCR qualification measurement.
 
+The business-state source-reader integration checkpoint then added explicit real source resolution and failure/recovery tests. Contract + integration selection: **37 passed in 7.88s** `[MEASURED]`; ownership/program focused selection: **70 passed in 17.23s** `[MEASURED]`; whole-repository regression: **2863 passed, 1 skipped, 0 failed in 1145.76s** `[MEASURED]` with pytest exit 0 despite the documented Windows `pyarrow` access-violation trace. The frozen UCR manifests were replayed against this package with **20/20 lifecycle, 13/13 evidence-adjustment, 4/4 outcome-to-decision and 4/4 learning-transfer scenarios passed** `[MEASURED]`. These replays preserve the scoped control-plane verdict; they are not a broader UCR or production qualification measurement.
+
 ## Reproduction commands
 
 Run from repository root with `PYTHONPATH=.` and `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`. Use scratch output paths so committed receipts are not overwritten.
@@ -64,7 +66,7 @@ python -m pytest -p pytest_timeout tests/test_outcome_to_decision.py tests/test_
 
 ## Residual blockers
 
-- `canonical_ownership_complete:false` remains open. A bounded operator-written kernel-SQLite business-state owner now exists for normalized v1 assertions, but it is not production-qualified, migration/backfill is absent, real-source operational integration is incomplete, and standalone forecast/observation/capability ownership gaps remain (inventory O-7; see `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md`).
+- `canonical_ownership_complete:false` remains open. A bounded operator-written kernel-SQLite business-state owner now exists for normalized v1 assertions and explicit read-only source resolution is test-integrated, but it is not production-qualified, migration/backfill is absent, automatic economic normalization/reduction and complete logical source coverage are absent, cross-store recovery is unqualified, and standalone forecast/observation/capability ownership gaps remain (inventory O-7; see `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md`).
 - SQLite and JSONL remain separate authoritative stores. Artifact/report pairs are atomic within SQLite only; cross-store consistency uses reconciliation, not atomicity.
 - Snapshot stale-write guards are detection, not cross-process locks or atomic compare-and-swap; a post-check/pre-replace race remains outside the qualified boundary.
 - The master-side constitution/governance file series is absent pending bounded branch reconciliation.

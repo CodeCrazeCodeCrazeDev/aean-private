@@ -113,6 +113,7 @@ VARIABLE_ALLOWED_RECORD_KINDS = {
     "operator_capacity_minutes_per_month": {
         "dated_operator_operating_constraint_record",
         "operator_operating_constraint_record",
+        "venture_evidence_event",
     },
     "committed_operator_minutes_per_month": {
         "typed_obligation_record", "work_commitment_record",
@@ -454,6 +455,7 @@ class BusinessStateService:
                 "fresh": True,
                 "stale_variables": [],
                 "invalidated_sources": [],
+                "stale_sources": [],
             },
             "write_receipt": {
                 "idempotency_key": idempotency_key,
@@ -937,6 +939,9 @@ class BusinessStateService:
         source_state = self._read_source_state(ref)
         if source_state.get("status") in {"withdrawn", "corrected", "superseded"}:
             raise ValueError("withdrawn or corrected source cannot authorize a new version")
+        if source_state.get("tip") != ref["content_hash"]:
+            raise ValueError(
+                "source tip has advanced; new versions must fingerprint the current source")
         return ref
 
     def _validate_source_manifest(self, manifest: Any, venture_slug: str,
@@ -1236,7 +1241,8 @@ class BusinessStateService:
     def _read_source_state(self, ref: dict) -> dict:
         reader = self.source_state_reader
         if reader is None:
-            return {"status": "active", "tip": ref.get("content_hash")}
+            raise ValueError(
+                "explicit source_state_reader is required; missing readers fail closed")
         if hasattr(reader, "read"):
             result = reader.read(ref)
         elif callable(reader):
@@ -1245,32 +1251,47 @@ class BusinessStateService:
             raise ValueError("source_state_reader must be callable or expose read()")
         if not isinstance(result, dict):
             raise ValueError("source_state_reader returned a non-object")
-        status = result.get("status", "active")
+        if "status" not in result or "tip" not in result:
+            raise ValueError("source_state_reader result requires status and tip")
+        status = result["status"]
         if status not in {"active", "withdrawn", "corrected", "superseded"}:
             raise ValueError("source_state_reader returned an unknown source status")
-        tip = result.get("tip", ref.get("content_hash"))
-        if tip is not None and (not isinstance(tip, str) or
-                                not re.fullmatch(r"sha256:[0-9a-f]{64}", tip)):
+        tip = result["tip"]
+        if not isinstance(tip, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", tip):
             raise ValueError("source_state_reader returned an invalid source tip")
         return {"status": status, "tip": tip}
 
     def _iter_payload_refs(self, payload: dict):
-        seen = set()
+        """Yield every validated provenance-bearing source reference once."""
+        candidates = []
         for variable in payload.get("variables", {}).values():
-            for ref in variable.get("source_refs") or []:
-                key = (ref.get("store"), ref.get("record_kind"),
-                       ref.get("record_locator"), ref.get("content_hash"))
-                if key not in seen:
-                    seen.add(key)
-                    yield ref
+            candidates.extend(variable.get("source_refs") or [])
         for row in payload.get("entity_refs") or []:
-            ref = row.get("source_ref")
-            if ref:
-                key = (ref.get("store"), ref.get("record_kind"),
-                       ref.get("record_locator"), ref.get("content_hash"))
-                if key not in seen:
-                    seen.add(key)
-                    yield ref
+            if row.get("source_ref"):
+                candidates.append(row["source_ref"])
+        for row in payload.get("assumptions", {}).values():
+            candidates.extend(row.get("source_refs") or [])
+        for row in payload.get("belief_distributions", {}).values():
+            candidates.extend(row.get("evidence_refs") or [])
+        for row in payload.get("constraints", {}).values():
+            candidates.extend(row.get("source_refs") or [])
+        candidates.extend(payload.get("evidence_refs") or [])
+        manifest = payload.get("source_manifest") or {}
+        for row in manifest.get("sources") or []:
+            if row.get("source_ref"):
+                candidates.append(row["source_ref"])
+        for row in manifest.get("financial_inputs") or []:
+            if row.get("source_ref"):
+                candidates.append(row["source_ref"])
+        seen = set()
+        for ref in candidates:
+            if not isinstance(ref, dict):
+                continue
+            key = (ref.get("store"), ref.get("record_kind"),
+                   ref.get("record_locator"), ref.get("content_hash"))
+            if key not in seen:
+                seen.add(key)
+                yield ref
 
     def _invalidated_previous_states(self, venture_id: int) -> list[str]:
         rows = self.op.db.execute(
@@ -1293,13 +1314,22 @@ class BusinessStateService:
         payload = json.loads(row["payload_json"])
         stale_variables = []
         invalidated_sources = []
+        stale_sources = []
         checked_at = _iso_now(self.clock)
+        state_cache = {}
+
+        def read_state(ref):
+            key = _canonical_json(ref)
+            if key not in state_cache:
+                state_cache[key] = self._read_source_state(ref)
+            return state_cache[key]
+
         variables = copy.deepcopy(payload["variables"])
         for name, variable in variables.items():
             variable_stale = False
             variable_invalid = False
             for ref in variable.get("source_refs") or []:
-                state = self._read_source_state(ref)
+                state = read_state(ref)
                 if state.get("status") in {"withdrawn", "corrected", "superseded"}:
                     variable_invalid = True
                     invalidated_sources.append(ref["record_locator"])
@@ -1320,6 +1350,14 @@ class BusinessStateService:
                 variable["freshness"]["stale_reason"] = "source_tip_advanced"
                 stale_variables.append(name)
         payload["variables"] = variables
+
+        for ref in self._iter_payload_refs(payload):
+            state = read_state(ref)
+            if state.get("status") in {"withdrawn", "corrected", "superseded"}:
+                invalidated_sources.append(ref["record_locator"])
+            elif state.get("tip") != ref.get("content_hash"):
+                stale_sources.append(ref["record_locator"])
+
         prior_unknowns = {
             row.get("variable"): row for row in payload.get("unknowns", [])
             if isinstance(row, dict)
@@ -1342,7 +1380,7 @@ class BusinessStateService:
         payload["unknowns"] = unknowns
         if invalidated_sources:
             status = "invalidated"
-        elif stale_variables:
+        elif stale_variables or stale_sources:
             status = "stale"
         else:
             status = payload.get("reconciliation_status", {}).get("status", "current")
@@ -1350,9 +1388,10 @@ class BusinessStateService:
                 status = "current"
         payload["reconciliation_status"] = {
             "status": status,
-            "fresh": not stale_variables and not invalidated_sources,
+            "fresh": not stale_variables and not invalidated_sources and not stale_sources,
             "stale_variables": sorted(set(stale_variables)),
             "invalidated_sources": sorted(set(invalidated_sources)),
+            "stale_sources": sorted(set(stale_sources)),
             "checked_at": checked_at,
         }
         return payload

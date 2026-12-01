@@ -48,6 +48,34 @@ v1 assertions only. It does not perform migration/backfill, does not synchronize
 or merge source stores, and is not production-qualified. Forecast ownership and
 other family gaps still keep `canonical_ownership_complete:false`.
 
+### Business-state reader integration reassessment (2026-12-01)
+
+`ops/business_state_sources.py` adds explicit read-only real source-state
+resolution for a narrow set of physical kernel-SQLite, kernel-artifact and
+venture-JSONL records. The integration tests measure freshness, correction,
+reversal, unsupported-source and corrupted-ledger behavior without migration.
+This reduces one business-state integration defect: provenance claims can no
+longer rely on an implicit always-active test reader, and writes reject stale or
+superseded source tips.
+
+The ownership verdict is intentionally unchanged:
+
+- `business_state` remains **scoped**, not complete or production-qualified;
+- automatic economic normalization/reduction is still absent — callers supply
+  normalized assertions and derivation claims;
+- many logical source kinds still have no physical resolver and fail closed, so
+  dependent variables remain unknown rather than fabricated;
+- `forecasts` remains `derived_only` because forecast artifacts still have no
+  canonical versioned owner;
+- `observations` remains `scoped_partial` because PerceptionFabric rows still
+  lack the required subject/currency/period/correction/ownership fields;
+- `capability_measurements` remains `scoped_partial` because frozen evaluation
+  artifacts still are not current capability truth;
+- cross-store atomicity, migration/backfill, crash-recovery qualification and
+  real-world competence remain unclaimed.
+
+Accordingly `canonical_ownership_complete` remains false.
+
 ## Drift checks
 
 `audit_canonical_ownership()` is read-only and fails closed when no

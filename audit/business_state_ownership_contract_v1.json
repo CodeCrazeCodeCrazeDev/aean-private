@@ -19,6 +19,37 @@
     "authorizes_model_self_writes": false,
     "external_action_boundary": "unchanged; every consequential action remains behind the existing operator approval and protected-action gates"
   },
+  "real_source_reader": {
+    "protocol": "business-state-source-reader-v1",
+    "implementation": "ops.business_state_sources.RealSourceStateReader",
+    "required_for_writes_and_current_reconciliation": true,
+    "read_only": true,
+    "mutates_source_stores": false,
+    "migrates_or_backfills": false,
+    "covered_record_resolution": {
+      "sqlite:kernel": [
+        "financial account, journal entry, journal line, provider record and reconciliation rows",
+        "kernel venture rows",
+        "commercial case/event rows",
+        "kernel report rows"
+      ],
+      "artifact:kernel": [
+        "kernel artifact rows"
+      ],
+      "jsonl:venture": [
+        "evidence, proposal, review, result, outcomes, artifact and correction events"
+      ]
+    },
+    "unsupported_fail_closed": [
+      "json:catalog",
+      "private:scoped",
+      "logical record kinds without explicit physical resolvers",
+      "unmapped venture ledgers",
+      "missing, ambiguous, cross-venture, malformed or hash-invalid source records",
+      "missing, malformed or unknown status/tip results from an injected source-state reader"
+    ],
+    "integration_boundary": "the reader resolves and fingerprints real local source records for freshness/correction reconciliation only; it does not implement automatic economic normalization, accounting reduction, semantic qualification, cross-store atomicity, migration or production operation"
+  },
   "ownership_decision": {
     "canonical_owner": "sqlite:kernel.business_state",
     "owner_scope": "normalized current business-state assertions, per-venture version lineage, input manifests, conflict records and reconciliation status only",
@@ -547,9 +578,10 @@
       },
       "operator_capacity_minutes_per_month": {
         "allowed_sources": [
-          "dated operator operating-constraint record"
+          "dated operator operating-constraint record",
+          "hash-chained venture evidence event explicitly identified by the operator as capacity evidence"
         ],
-        "derivation": "copy the operator-declared capacity for the period as operator_input",
+        "derivation": "copy the operator-declared capacity for the period without upgrading the evidence basis; a venture evidence event remains only reported/operator evidence, not automatic economic normalization",
         "fallback": "unknown"
       },
       "committed_operator_minutes_per_month": {

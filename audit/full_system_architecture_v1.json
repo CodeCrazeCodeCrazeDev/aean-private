@@ -516,9 +516,13 @@
         "ops/store_consistency.py",
         "ops/canonical_ownership.py",
         "docs/68_STORE_CONSISTENCY_V1.md",
-        "docs/90_CANONICAL_OWNERSHIP_V1.md"
+        "docs/90_CANONICAL_OWNERSHIP_V1.md",
+        "ops/business_state.py",
+        "ops/business_state_sources.py",
+        "tests/test_business_state_integration.py",
+        "docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md"
       ],
-      "remaining_gap": "Read-side adapters, consistency checks and canonical ownership declarations exist, but there is no atomic cross-store write boundary, migration, crash-recovery qualification or complete semantic reconciliation.",
+      "remaining_gap": "Read-side adapters, consistency checks, canonical ownership declarations and a bounded business-state reader exist, but there is no atomic cross-store write boundary, migration, crash-recovery qualification, automatic economic normalization or complete semantic reconciliation.",
       "next_change": "qualify migration and transaction boundaries before production; do not bulk-merge stores",
       "operator_or_external_input_required": false
     },

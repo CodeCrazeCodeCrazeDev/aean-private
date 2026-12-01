@@ -234,7 +234,7 @@ class _SourceStateReader:
     def read(self, source_ref: dict) -> dict:
         locator = source_ref["record_locator"]
         if locator in self.withdrawn:
-            return {"status": "withdrawn", "tip": None}
+            return {"status": "withdrawn", "tip": source_ref.get("content_hash")}
         return {
             "status": "active",
             "tip": self.tips.get(locator, source_ref.get("content_hash")),
@@ -246,9 +246,7 @@ def _service(op: Operator, source_state_reader=None, fault_injector=None):
     for row in op.db.execute("SELECT id FROM ventures").fetchall():
         op.grant(row["id"], "business_state:write", 1, "operator")
         op.grant(row["id"], "business_state:read", 1, "operator")
-    kwargs = {}
-    if source_state_reader is not None:
-        kwargs["source_state_reader"] = source_state_reader
+    kwargs = {"source_state_reader": source_state_reader or _SourceStateReader()}
     if fault_injector is not None:
         kwargs["fault_injector"] = fault_injector
     return BusinessStateService(op, **kwargs)
@@ -954,3 +952,90 @@ def test_business_state_permission_actions_fail_closed_without_grant():
         service.append_version(vid, **_payload())
     with pytest.raises(PermissionError):
         service.current(vid, principal_id="operator")
+
+
+def test_missing_source_reader_fails_closed_even_with_operator_grants():
+    from ops.business_state import BusinessStateService
+
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    op.grant(vid, "business_state:write", 1, "operator")
+    op.grant(vid, "business_state:read", 1, "operator")
+    service = BusinessStateService(op)
+
+    with pytest.raises(ValueError, match="explicit source_state_reader"):
+        service.append_version(vid, **_payload())
+    assert service.version_count(vid, principal_id="operator") == 0
+
+
+def test_write_rejects_source_tip_that_advanced_after_fingerprinting():
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    reader = _SourceStateReader()
+    service = _service(op, reader)
+    stale_tip = "sha256:" + hashlib.sha256(b"advanced-source").hexdigest()
+    reader.tips["fin:cash-recorded"] = stale_tip
+
+    with pytest.raises(ValueError, match="source tip has advanced"):
+        service.append_version(vid, **_payload())
+    assert service.version_count(vid, principal_id="operator") == 0
+
+
+def test_payload_level_provenance_is_reconciled_not_only_variable_refs():
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    reader = _SourceStateReader()
+    service = _service(op, reader)
+    assumption_ref = _source_ref(locator="assumption:capacity")
+    assumptions = {
+        "capacity-assumption": {
+            "value": "operator capacity remains limited",
+            "epistemic_basis": "reported_by_source",
+            "source_refs": [assumption_ref],
+            "introduced_at": BASE,
+            "owner": "operator",
+            "expires_or_review_by": LATER,
+        }
+    }
+    accepted = service.append_version(vid, **_payload(
+        idempotency_key="payload-level-provenance",
+        assumptions=assumptions,
+    ))
+    assert accepted["reconciliation_status"]["fresh"] is True
+
+    reader.tips["assumption:capacity"] = "sha256:" + hashlib.sha256(
+        b"assumption-tip-advanced").hexdigest()
+    stale = service.current(vid, principal_id="operator")
+    assert stale["reconciliation_status"]["status"] == "stale"
+    assert stale["reconciliation_status"]["fresh"] is False
+    assert stale["reconciliation_status"]["stale_variables"] == []
+    assert "assumption:capacity" in stale["reconciliation_status"]["stale_sources"]
+
+    reader.withdrawn.add("assumption:capacity")
+    invalidated = service.current(vid, principal_id="operator")
+    assert invalidated["reconciliation_status"]["status"] == "invalidated"
+    assert "assumption:capacity" in \
+        invalidated["reconciliation_status"]["invalidated_sources"]
+
+
+@pytest.mark.parametrize("reader_result", [
+    {},
+    {"tip": "sha256:" + "0" * 64},
+    {"status": "active"},
+    {"status": "active", "tip": None},
+    {"status": "unknown", "tip": "sha256:" + "0" * 64},
+    {"status": "active", "tip": "not-a-sha256"},
+    "not-an-object",
+])
+def test_malformed_source_reader_results_fail_closed(reader_result):
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+
+    class MalformedReader:
+        def read(self, _ref):
+            return reader_result
+
+    service = _service(op, MalformedReader())
+    with pytest.raises(ValueError, match="source_state_reader"):
+        service.append_version(vid, **_payload())
+    assert service.version_count(vid, principal_id="operator") == 0

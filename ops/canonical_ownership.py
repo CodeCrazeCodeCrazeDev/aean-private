@@ -136,6 +136,8 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
         "known_gaps": [
             "no automatic migration or backfill is authorized in contract v1",
             "derived projections must not overwrite source-store state",
+            "real source reader coverage is bounded and unsupported logical records fail closed",
+            "automatic economic normalization/reduction is not implemented by the owner or reader",
             "cross-store atomic writes and production qualification are not claimed",
         ],
     },

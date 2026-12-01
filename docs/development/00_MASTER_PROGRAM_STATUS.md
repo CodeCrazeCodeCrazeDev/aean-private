@@ -1,6 +1,6 @@
 # Master program status
 
-Date: 2026-12-01. Branch: `devin/megaplan-v2`. Baseline commit before this checkpoint: `2e5020b59e19c2ebd971887b2e368f3318b5901f`.
+Date: 2026-12-01. Branch: `devin/megaplan-v2`. Baseline commit before this checkpoint: `37e26aa93246df3758ad8b6874b1d45c164060cc`.
 
 | Program | Active-branch state | Evidence |
 |---|---|---|
@@ -26,6 +26,21 @@ Measured implementation evidence `[MEASURED]`:
 - whole-repository regression: **2847 passed, 1 skipped, 0 failed in 1313.93s**; pytest exited 0 despite the documented Windows `pyarrow` import-chain access-violation trace (inventory O-9).
 
 The measured gate covers append-only monotonic versions, deterministic hashing/replay, idempotency, unknown-versus-zero semantics, provenance/unit/temporal validation, financial conflict failure, fixture/projection exclusion, privacy-safe entity references, tenant/permission failure, stale/corrected source handling, historical reads, immutability and no partial writes. It does **not** qualify production use, migration/backfill, real-source operational integration, crash recovery across stores, autonomous writes, multi-currency state or external action. `canonical_ownership_complete` remains false because forecast ownership is missing and observation/capability ownership remain partial.
+
+## Business-state source-reader integration checkpoint
+
+The follow-on qualification/integration review added `ops/business_state_sources.py`, an explicit read-only real source-state resolver for narrowly declared kernel-SQLite, kernel-artifact and venture-JSONL records. `ops/business_state.py` now fails closed without a reader, rejects stale/corrected/superseded source tips for new writes, and reconciles the whole payload evidence union rather than only variable provenance.
+
+Measured integration evidence `[MEASURED]`:
+
+- contract + real-source integration selection: **37 passed in 7.88s**;
+- whole-repository regression: **2863 passed, 1 skipped, 0 failed in 1145.76s**; pytest exited 0 despite the documented Windows `pyarrow` import-chain access-violation trace (inventory O-9);
+- source resolution is read-only before intentional business-state writes; kernel row tip changes mark current state stale while `as_of` remains historically faithful;
+- financial reversal and JSONL evidence correction invalidate dependent current state, reject stale source reuse and recover only through append-only correction versions;
+- unsupported logical records, cross-venture rows, unmapped stores and corrupted venture ledgers fail closed;
+- canonical ownership audit on real local stores remains `valid:true` but `canonical_ownership_complete:false`; full-system architecture remains `valid:true` but production-unqualified and real-world-competence-unproven.
+
+This checkpoint does not implement automatic economic normalization/reduction, complete logical source coverage, migration/backfill, cross-store atomicity, production integration, autonomous writing or external action. Forecast ownership remains missing and observation/capability ownership remain partial.
 
 ## Current progression verdict
 

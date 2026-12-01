@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 406 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 412 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
-| Improvements shipped (bounded registry) | 246 | Section C |
+| Improvements shipped (bounded registry) | 248 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -641,6 +641,17 @@ Source: PLAN_STATUS "architecture hardening tranche 45" (2026-12-01). `[MEASURED
 405. W-405 inbound IMAP watermark state could overwrite a newer watermark from a stale snapshot.
 406. W-406 evidence conflicts were not explicitly validated and surfaced in UCR grounding output for operator resolution.
 
+### A44. Business-state source reconciliation boundary (6)
+
+Source: PLAN_STATUS "Business-state source-reader qualification/integration review" (2026-12-01). `[MEASURED]` business-state contract + integration selection and focused ownership/program regression.
+
+407. W-407 `BusinessStateService` accepted a missing source-state reader as though every cited source were active at its recorded hash, making unverifiable provenance indistinguishable from live source-backed state.
+408. W-408 new business-state versions did not reject a source whose tip had advanced after the fingerprint was captured, allowing stale source content to authorize a new assertion.
+409. W-409 current-read reconciliation checked only variable and entity provenance, so corrected assumptions, constraints, belief evidence, explicit evidence refs and source-manifest rows could remain silently fresh.
+410. W-410 no explicit physical resolver existed for real kernel-SQLite or venture-JSONL source records; integration status could not distinguish active, corrected, superseded, missing, ambiguous or cross-venture records.
+411. W-411 corrupted or semantically invalid venture-JSONL could be treated as usable provenance instead of causing an explicit fail-closed read.
+412. W-412 malformed source-reader results that omitted `status` or `tip` could be interpreted as active evidence instead of failing closed.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -651,7 +662,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-4 O(T²) indexer scoring + dense-materialized gather — reference kernels; production kernels out of scope.
 - O-5 MTP is training-signal only — no speculative decode.
 - O-6 single decode cache per model instance — no concurrent decode sessions (reference).
-- O-7 `canonical_ownership_complete:false` — the bounded v1 `business_state` owner is implemented but remains production-unqualified, migration/backfill-free and not operationally integrated; forecast artifacts have no canonical versioned owner; observation/capability ownership partial. Further qualification/integration evidence and operator decisions remain required.
+- O-7 `canonical_ownership_complete:false` — the bounded v1 `business_state` owner is implemented and bounded read-only real source resolution is test-integrated, but production use, migration/backfill, automatic economic normalization, complete logical source coverage and cross-store crash recovery remain unqualified; forecast artifacts have no canonical versioned owner; observation/capability ownership partial. Further evidence and operator decisions remain required.
 - O-8 `docs/disk-inventory.md` — untracked scratch files (`probe_batchint.py`, `prof_fb.py`) await operator disposition; no deletion without it.
 - O-9 pyarrow import-chain access-violation during full suite — environment/runtime issue (pytest exits 0); not a repo fix.
 - O-10 Gate-3 "defer under shift" not met — uncertainty head lags ~5 steps; unmarked-dynamics-shift detectability stays below |d|~1 under rules (outcome-side control is the declared bound).
@@ -916,9 +927,11 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-244 evidence-conflict surfacing -- `validate_cycle_spec` carries evidence conflicts into grounding output and operator-resolution flags (`ops/cognitive_runtime.py`; lifecycle qualification evidence).
 - I-245 cross-store stale-write regression harness -- ledger append, JSON registry replace, send counters and IMAP watermarks fail closed on intervening writes (`tests/test_store_staleness.py`).
 - I-246 bounded `business-state-ownership-contract-v1` owner -- kernel-SQLite append-only normalized business-state service with provenance/temporal/conflict/privacy/idempotency/immutability validation and explicit absent/stale/corrected-source semantics (`ops/business_state.py`; `tests/test_business_state_contract.py`).
+- I-247 `business-state-source-reader-v1` -- explicit read-only physical source resolution and fingerprinting for bounded kernel-SQLite, kernel-artifact and venture-JSONL records, with unsupported logical records fail-closed (`ops/business_state_sources.py`; `tests/test_business_state_integration.py`).
+- I-248 business-state failure/recovery integration gate -- kernel tip staleness, financial reversal, JSONL correction, append-only recovery, cross-venture/unsupported rejection and corrupted-ledger failure are measured against real local stores (`tests/test_business_state_integration.py`).
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (406) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (246) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-246) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The fixed-weakness count (412) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (248) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-248) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
