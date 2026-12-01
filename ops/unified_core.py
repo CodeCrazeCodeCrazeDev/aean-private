@@ -98,6 +98,64 @@ class NeuralTransitionModel(torch.nn.Module):
                 last = loss.item()
         return last
 
+    def train_pairs_unrolled(self, pairs, epochs=60, lr=2e-3, batch=64,
+                             investment_weight=1.0, unroll=2,
+                             step_weight=0.5):
+        """multi-step consistency training (MuZero-style): the planner
+        unrolls the model depth>=2 in imagination, but one-step training
+        never penalizes compounding error - measured: depth-3 rollouts
+        amplify model error, all models underpredict action effects 10x.
+        Chains are detected by exact obs<-next token linkage; unrolling
+        proceeds in continuous normalized-bin space (differentiable).
+        loss = loss_step1 + step_weight * loss_step2."""
+        if len(pairs) < 10:
+            return None
+        # link chains: index pairs by obs-tuple, find continuation
+        def key(t):
+            if hasattr(t, 'flatten'):
+                return tuple(torch.as_tensor(t).flatten().tolist())
+            return tuple(torch.tensor(t).flatten().tolist())
+        by_obs = {}
+        for i, (o, a, p, r, d, n) in enumerate(pairs):
+            by_obs.setdefault(key(o), i)
+        chains = []
+        for i, (o, a, p, r, d, n) in enumerate(pairs):
+            j = by_obs.get(key(n))
+            if j is not None and j != i:
+                chains.append((i, j))
+        if not chains:
+            return self.train_pairs(pairs, epochs, lr, batch,
+                                    investment_weight)
+        X0 = torch.stack([self._input(*pairs[i][:3]) for i, j in chains])
+        A1 = torch.stack([self._input(*pairs[j][:3]) for i, j in chains])
+        Y1 = torch.stack([self._bins(pairs[i][5]) - self._bins(pairs[i][0])
+                          for i, j in chains])
+        Y2 = torch.stack([self._bins(pairs[j][5]) - self._bins(pairs[i][5])
+                          for i, j in chains])
+        W = torch.tensor([investment_weight if pairs[i][1] in (1, 2, 3, 6)
+                          else 1.0 for i, j in chains])
+        nf16 = self.bins_per_field
+        nstate = self.n_fields
+        opt = torch.optim.AdamW(self.parameters(), lr=lr)
+        last = None
+        for _ in range(epochs):
+            perm = torch.randperm(len(X0))
+            for bi in range(0, len(X0), batch):
+                b = perm[bi:bi + batch]
+                d1 = self(X0[b])
+                loss1 = ((d1 - Y1[b]) ** 2).mean(1)
+                # unrolled step: continuous predicted state + true action
+                pred1 = X0[b][:, :nstate] + d1     # normed bins evolve
+                x1 = torch.cat([pred1, A1[b][:, nstate:]], dim=-1)
+                d2 = self(x1)
+                loss2 = ((d2 - Y2[b]) ** 2).mean(1)
+                loss = ((loss1 + step_weight * loss2) * W[b]).sum() / W[b].sum()
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+                last = loss.item()
+        return last
+
     # -- planner transition interface (persist_step protocol) --
     def next_tokens(self, obs, a, p):
         with torch.no_grad():
@@ -276,7 +334,8 @@ class UnifiedCognitiveCore:
 
     # -- ONE learner, governed --
     def consolidate(self, replay_pairs=(), wm_epochs=60,
-                    ranker_epochs=0, lr=2e-3, investment_weight=1.0):
+                    ranker_epochs=0, lr=2e-3, investment_weight=1.0,
+                    unrolled=False):
         """continual learning step: retrain the world model on
         accumulated experience MIXED with replay (measured zero-
         forgetting structure); optionally joint-update ranker heads.
@@ -284,9 +343,10 @@ class UnifiedCognitiveCore:
         Returns audit record."""
         self._checkpoint()
         trainset = list(self.buffer) + list(replay_pairs)
-        wm_loss = self.transition.train_pairs(
-            trainset, epochs=wm_epochs, lr=lr,
-            investment_weight=investment_weight)
+        trainer = (self.transition.train_pairs_unrolled if unrolled
+                   else self.transition.train_pairs)
+        wm_loss = trainer(trainset, epochs=wm_epochs, lr=lr,
+                          investment_weight=investment_weight)
         rec = {"buffer_size": len(self.buffer),
                "replay_size": len(replay_pairs),
                "wm_final_loss": wm_loss,
