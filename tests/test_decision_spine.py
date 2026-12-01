@@ -323,3 +323,32 @@ def test_cli_runs_bounded_objective_review_and_waits_without_alert(tmp_path, cap
     assert report["objective_review"]["decision"]["verdict"] == "wait"
     assert report["objective_review"]["action_authorized"] is False
     assert report["executes"] is False
+
+
+def test_failed_scorer_discards_partial_cards_and_preserves_rules(tmp_path, monkeypatch):
+    vdir, vid, _, _ = make_venture(tmp_path)
+    ctx = spine.build_context(str(vdir), vid, today=TODAY,
+                              private_dir=str(tmp_path / "nope"))
+    ctx["corpus"]["gate"]["met"] = True
+    fallback = spine.run(ctx)["cards"]
+
+    def broken(_ctx):
+        yield {"kind": "partial", "priority": 1, "title": "partial", "detail": "draft"}
+        raise RuntimeError("synthetic private provider error")
+
+    monkeypatch.setattr(spine, "_MODEL_SCORERS", {"broken": broken})
+    report = spine.run(ctx)
+    assert report["cards"] == fallback
+    assert report["arms"]["model"]["status"] == "error"
+    assert "synthetic private provider error" not in report["arms"]["model"]["detail"]
+    assert report["authorizes"] is False
+    assert report["external_actions"] == 0
+
+    def healthy(_ctx):
+        return [{"kind": "complete", "priority": 1, "title": "complete", "detail": "draft"}]
+
+    monkeypatch.setitem(spine._MODEL_SCORERS, "healthy", healthy)
+    report = spine.run(ctx)
+    model_cards = [card for card in report["cards"] if card["basis"] == "model_output"]
+    assert report["arms"]["model"]["status"] == "partial"
+    assert [card["kind"] for card in model_cards] == ["complete"]

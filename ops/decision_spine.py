@@ -310,18 +310,23 @@ def _arm_model(ctx: dict) -> dict:
                            f"{gate.get('required_ventures')} ventures")}
     cards, errors = [], []
     for name, fn in _MODEL_SCORERS.items():
+        provider_cards = []
         try:
             for raw in fn(ctx) or []:
                 raw = dict(raw)
                 raw["_arm"] = f"model:{name}"
                 raw["basis"] = "model_output"
-                cards.append(raw)
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{name}: {str(e)[:120]}")
+                provider_cards.append(raw)
+        except Exception:  # noqa: BLE001
+            errors.append(name)
+        else:
+            cards.extend(provider_cards)
     detail = f"{len(cards)} model card(s)"
+    status = "ok"
     if errors:
-        detail += " | errors: " + "; ".join(errors)
-    return {"cards": cards, "status": "ok", "detail": detail}
+        detail += " | failed scorers: " + "; ".join(errors)
+        status = "partial" if cards else "error"
+    return {"cards": cards, "status": status, "detail": detail}
 
 
 def _arm_corpus_gate(ctx: dict) -> dict:
