@@ -1,0 +1,6 @@
+{
+ "artifact": "04_training_results",
+ "status": "NOT_RUN",
+ "blocked_by": "phase 3 dataset manifest + phase 4 arms",
+ "note": "placeholder \u2014 honest NOT_RUN per directive"
+}

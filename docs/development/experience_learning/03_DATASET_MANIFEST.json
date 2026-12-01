@@ -1,0 +1,10 @@
+{
+ "artifact": "eecla-dataset-manifest",
+ "status": "NOT_RUN",
+ "note": "contract exists (ops/economic_experience.py); manifest builder pending Phase 3",
+ "requires": [
+  "time-safe retrieval",
+  "holdout isolation",
+  "hash-chained provenance"
+ ]
+}
