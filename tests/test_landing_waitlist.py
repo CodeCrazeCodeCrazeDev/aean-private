@@ -232,3 +232,25 @@ def test_ingest_rejects_invalid_venture_id(tmp_path, env):
     assert r["action"] == "invalid_venture"
     assert not os.path.exists(
         os.path.join(env["private"], "escape.jsonl"))
+
+
+def test_waitlist_writes_fsync(env, monkeypatch):
+    """Waitlist jsonl + seen-state are the private record of consented
+    signups — appends fsync before returning; seen-state fsyncs the
+    tmp file before replace and the dir entry after."""
+    import os as _os
+    import ops.waitlist as wl
+    calls = {"fsync": 0, "dir": 0}
+    real = _os.fsync
+    monkeypatch.setattr(wl.os, "fsync",
+                        lambda fd: (calls.__setitem__(
+                            "fsync", calls["fsync"] + 1), real(fd))[1])
+    monkeypatch.setattr(wl, "fsync_dir",
+                        lambda d: calls.__setitem__("dir", calls["dir"] + 1))
+    r = waitlist.ingest({"email": "later@x.com", "consent": "yes",
+                         "source_id": "form:fs"}, {
+        "contact_book": env["book"], "ws": env["ws"],
+        "private_dir": env["private"], "venture": "v"})
+    assert r["action"] == "ingested"
+    assert calls["fsync"] >= 2  # ledger line + seen-state tmp
+    assert calls["dir"] >= 2    # new .jsonl entry + seen-state replace

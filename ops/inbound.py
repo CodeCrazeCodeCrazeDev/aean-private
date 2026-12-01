@@ -21,6 +21,7 @@ import os
 import re
 import time
 
+from aean.memory import fsync_dir
 from .ledger_read import VID_RE
 
 STOP_RE = re.compile(
@@ -97,6 +98,9 @@ def _store(private_dir: str, venture: str, sub: str,
     with open(path, mode, **({} if mode == "wb"
                              else {"encoding": "utf-8"})) as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    fsync_dir(d)
     return path
 
 

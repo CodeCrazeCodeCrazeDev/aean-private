@@ -1959,3 +1959,19 @@ Fix applied to the fixture only, **not** to the invariant: the event now carries
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **389 verified fixed weaknesses** and **237 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: `tests/test_operator.py::test_perturbed_registry_and_delayed_reopen` **1 passed in 79.22s**; consumer selection `tests/test_operator.py tests/test_staged_measurement.py tests/test_staged_restart.py` **304 passed in 87.62s**. `[NOT RUN]` fresh whole-repo suite is running in the background for the post-fix baseline; not claimed until it completes.
+
+## architecture hardening tranche 44: durable committed appends (2026-12-01, branch `devin/megaplan-v2`)
+
+Forty-fourth scoped hardening tranche — durability of the write boundaries that *commit* evidence. `ops/long_horizon`'s journal already set the convention (`write → flush → os.fsync`) and the kernel's SQLite `commit()` fsyncs; the canonical venture ledger and two private-store writers did not, so a crash or power loss could silently drop an append the caller believed was committed — worse for the audit ledger than the kernel store.
+
+1. W-390 `VentureWorkspace._append` wrote each hash-chained ledger line without `flush`/`fsync` — a crash could drop or truncate the last committed event; readers would then fail closed on a ledger the operator believed was durable.
+2. W-391 genesis/creation appends had no parent-directory fsync — a new ledger's directory entry itself could be lost on power failure.
+3. W-392 `ops/waitlist._store` appended consented-signup records with no fsync; `_note_seen` tmp+replace fsynced neither the tmp file nor the replaced dir entry.
+4. W-393 `ops/inbound._store` wrote raw message bytes (the only copy outside the transport) with no fsync and no dir-entry sync for the new file.
+5. W-394 `ops/recovery` fsynced backup/restore payloads but not their directory entries, and `_copy_exact`-restored store members were never fsynced at all.
+
+Fixes: `VentureWorkspace._append` now flushes + fsyncs every append and fsyncs the parent dir when it creates the ledger file; shared `fsync_dir` helper (best-effort, POSIX `O_DIRECTORY`, no-op on Windows). `waitlist._store`/`_note_seen` and `inbound._store` follow the same contract; `ops/long_horizon` and `ops/recovery` gained dir-entry syncs (and `_copy_exact` restores a file fsync). No read paths changed; `LedgerView` verification unchanged.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **394 verified fixed weaknesses** and **238 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `tests/test_ledger_read.py tests/test_inbound.py tests/test_landing_waitlist.py` **55 passed in 20.48s** incl. three new fsync regressions (`test_appends_fsync_before_return`, `test_inbound_store_fsyncs_written_bytes`, `test_waitlist_writes_fsync` — counting patches on `os.fsync`/`fsync_dir` assert the durable contract, not just file contents); adjacent `tests/test_venture_lifecycle.py tests/test_long_horizon.py tests/test_recovery.py tests/test_evidence_chain.py tests/test_audit_replay.py` **81 passed in 54.34s**. `[NOT RUN]` fresh whole-repo suite will run post-commit — the append hot path now pays one fsync per event; duration impact reported there, not claimed here. `[REPO]` durability hardening of committed writes only; no semantics changed.

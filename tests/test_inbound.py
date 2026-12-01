@@ -361,3 +361,21 @@ def test_inbound_rejects_invalid_venture_id(tmp_path):
     ctx["op"] = None
     out = inbound.poll_imap(ctx)
     assert out[0]["action"] == "invalid_venture"
+
+
+def test_inbound_store_fsyncs_written_bytes(tmp_path, monkeypatch):
+    """Private inbound stores hold raw message bytes — the only copy
+    outside the transport. _store must fsync the file (and its new
+    directory entry) before returning the path."""
+    import os as _os
+    import ops.inbound as ib
+    calls = {"fsync": 0, "dir": 0}
+    real = _os.fsync
+    monkeypatch.setattr(ib.os, "fsync",
+                        lambda fd: (calls.__setitem__(
+                            "fsync", calls["fsync"] + 1), real(fd))[1])
+    monkeypatch.setattr(ib, "fsync_dir",
+                        lambda d: calls.__setitem__("dir", calls["dir"] + 1))
+    path = ib._store(str(tmp_path), "v", "inbound-raw", b"raw-eml", ".eml")
+    assert calls["fsync"] == 1 and calls["dir"] == 1
+    assert open(path, "rb").read() == b"raw-eml"

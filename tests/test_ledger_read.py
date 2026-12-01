@@ -253,3 +253,25 @@ def test_malformed_nested_rows_render_bounded_diagnostics(tmp_path):
     assert any(row.get("field") == "fields"
                and row.get("error") == "fields is not an object"
                for row in drift)
+
+
+def test_appends_fsync_before_return(tmp_path, monkeypatch):
+    """Committed ledger appends must reach stable storage: every
+    _append flushes and fsyncs the file before returning, and the
+    parent directory is synced when the ledger file is created."""
+    import aean.memory as mem
+    calls = {"fsync": 0, "dir": 0}
+    real_fsync = os.fsync
+    def counting(fd):
+        calls["fsync"] += 1
+        return real_fsync(fd)
+    monkeypatch.setattr(mem.os, "fsync", counting)
+    monkeypatch.setattr(mem, "fsync_dir",
+                        lambda d: calls.__setitem__("dir", calls["dir"] + 1))
+
+    from aean.memory import VentureWorkspace
+    p = tmp_path / "w.jsonl"
+    ws = VentureWorkspace(str(p), "v1", business_type="svc")
+    assert calls["fsync"] == 1 and calls["dir"] == 1
+    ws.add_evidence("c", "s", "2024-01-01", "2024-01-02", "observed")
+    assert calls["fsync"] == 2 and calls["dir"] == 1

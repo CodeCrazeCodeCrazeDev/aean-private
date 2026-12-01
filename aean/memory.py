@@ -15,9 +15,26 @@ import copy
 import hashlib
 import json
 import math
+import os
 import time
 from datetime import date, datetime, timezone
 from dataclasses import dataclass, field, asdict
+
+
+def fsync_dir(path: str):
+    """Best-effort directory fsync so a newly created file's directory
+    entry is durable. Directory fsync is POSIX-only — no-op elsewhere."""
+    odir = getattr(os, "O_DIRECTORY", 0)
+    if not odir:
+        return
+    try:
+        fd = os.open(path or ".", os.O_RDONLY | odir)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 @dataclass
@@ -719,8 +736,13 @@ class VentureWorkspace:
         event["id"] = event["hash"][:16]
         event["hash"] = self._hash({k: v for k, v in event.items() if k != "hash"})
         line = json.dumps(event, sort_keys=True, allow_nan=False) + "\n"
+        created = not os.path.exists(self.path)
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(line)
+            f.flush()
+            os.fsync(f.fileno())
+        if created:
+            fsync_dir(os.path.dirname(self.path))
         self._events.append(event)
         return copy.deepcopy(event)
 

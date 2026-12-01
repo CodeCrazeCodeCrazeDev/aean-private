@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
+from aean.memory import fsync_dir
+
 ACTION_KINDS = {"act", "investigate", "ask", "wait", "delegate", "abstain"}
 META_DECISIONS = {"continue", "ask", "stop", "replan"}
 TERMINAL_EVENT = "run_end"
@@ -91,10 +93,13 @@ class HashChainJournal:
         event["hash"] = _event_hash(event)
         line = canonical_json(event)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        created = not self.path.exists()
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(line + "\n")
             f.flush()
             os.fsync(f.fileno())
+        if created:
+            fsync_dir(str(self.path.parent))
         self.events.append(event)
         return event
 

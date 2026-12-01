@@ -18,6 +18,7 @@ import json
 import os
 import time
 
+from aean.memory import fsync_dir
 from .ledger_read import VID_RE
 
 TRUTHY = {"yes", "true", "1", "on", "y"}
@@ -27,8 +28,13 @@ def _store(private_dir: str, venture: str, record: dict) -> str:
     d = os.path.join(private_dir, "waitlist")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{venture}.jsonl")
+    created = not os.path.exists(path)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    if created:
+        fsync_dir(d)
     return path
 
 
@@ -53,7 +59,10 @@ def _note_seen(private_dir: str, venture: str, source_id: str,
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(seen, f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    fsync_dir(os.path.dirname(path))
 
 
 def _signup_evidence(ws, alias: str, source_id: str):
