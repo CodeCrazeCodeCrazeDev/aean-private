@@ -424,7 +424,7 @@ def test_canonical_ownership_blockers_are_exposed_without_authority(world):
     assert ownership["canonical_ownership_complete"] is False
     assert ownership["atomic_cross_store_writes"] is False
     assert ownership["merges_stores"] is False
-    assert "business_state has no authoritative unified owner" in \
+    assert "business_state has no authoritative unified owner" not in \
         ownership["completion_blockers"]
 
     text = render(doc)

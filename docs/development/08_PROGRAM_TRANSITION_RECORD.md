@@ -14,6 +14,10 @@ Date: 2026-12-01. Branch: `devin/megaplan-v2`.
 
 The measured scoped control plane passes its frozen synthetic-local contracts, but full UCR exit remains blocked by canonical business-state ownership, incomplete branch reconciliation, absent independent review, and lack of real-world evidence. Advancement to dependent operational promotion is not authorized. Independent AST hardening and bounded canonical-ownership design may proceed as local engineering work.
 
+## Business-state implementation addendum
+
+The contract-design task above was completed and the operator accepted the six bounded v1 decisions. `ops/business_state.py` now implements the smallest kernel-SQLite owner and `ops/canonical_ownership.py` registers `sqlite:kernel.business_state` for versioned normalized venture state assertions. This is a scoped local implementation only: no migration/backfill, real-source operational integration, autonomous writes, external action, production qualification or complete canonical ownership is claimed.
+
 ## Next exact development task
 
-Design the canonical business-state ownership contract and failing semantic tests before implementation, using `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md` as the bounding decision record. Do not treat the lifecycle-position projection as economic business-state truth.
+Perform evidence-gated qualification and integration review of the bounded business-state owner: connect explicit real source-state readers without migration, test failure/recovery behavior honestly, update UCR qualification evidence, and then reassess the still-open forecast/observation/capability ownership gaps. Do not treat the lifecycle-position projection as economic business-state truth.

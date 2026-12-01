@@ -24,6 +24,7 @@ python -m pytest tests -q -p pytest_timeout --timeout 900
 | First full offline suite after remediation | **2824 passed, 2 failed, 1 skipped in 1122.97s** | `[MEASURED]` two introduced frozen-receipt tripwires |
 | Marketplace brain-drill focused suite after receipt re-pin | **7 passed in 3.54s** | `[MEASURED]` failure repaired |
 | Second full offline suite | **2826 passed, 1 skipped in 1079.03s** | `[MEASURED]` passing mandatory baseline |
+| Business-state owner full offline suite | **2847 passed, 1 skipped in 1313.93s** | `[MEASURED]` passing regression for the bounded owner package; not a new UCR qualification measurement |
 
 ## Failure protocol record for the two full-suite failures
 
@@ -48,4 +49,4 @@ Decision after focused verification: `FIX_VERIFIED`: the second full offline sui
 
 ## Environment note
 
-The first full suite emitted the already-documented Windows `pyarrow` import-chain access-violation trace around the neural/model import region and pytest continued. This is inventory item O-9, an environment/runtime issue. It is not counted as a repository test pass/fail beyond pytest's own test outcomes.
+The first full suite and the later business-state owner full suite emitted the already-documented Windows `pyarrow` import-chain access-violation trace around the neural/model import region and pytest continued. This is inventory item O-9, an environment/runtime issue. It is not counted as a repository test pass/fail beyond pytest's own test outcomes.

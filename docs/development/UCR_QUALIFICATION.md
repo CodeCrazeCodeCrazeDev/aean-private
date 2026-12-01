@@ -46,7 +46,9 @@ This is an L3 synthetic decision-change measurement only. It does not demonstrat
 
 `[MEASURED]` 9 passed in `tests/test_outcome_to_decision.py`; 31 passed with `tests/test_evidence_adjustment.py`; 62 passed across canonical ownership/bridge/staleness; 341 passed across cognitive runtime, UCR audit findings, operator, executive decision envelope, store consistency and recovery. `py_compile` passed for changed Python files.
 
-The fresh mandatory full offline regression baseline is **2826 passed, 1 skipped, 0 failed in 1079.03s** `[MEASURED]`; classification is recorded in `REGRESSION_CLASSIFICATION.md`.
+The fresh mandatory full offline regression baseline for the scoped UCR remediation endpoint is **2826 passed, 1 skipped, 0 failed in 1079.03s** `[MEASURED]`; classification is recorded in `REGRESSION_CLASSIFICATION.md`.
+
+The later bounded business-state implementation checkpoint reran the whole repository suite at **2847 passed, 1 skipped, 0 failed in 1313.93s** `[MEASURED]`. That is regression evidence for the bounded owner package, not a new UCR qualification measurement.
 
 ## Reproduction commands
 
@@ -62,7 +64,7 @@ python -m pytest -p pytest_timeout tests/test_outcome_to_decision.py tests/test_
 
 ## Residual blockers
 
-- `canonical_ownership_complete:false` remains open; unified business state and standalone forecast ownership are not closed (inventory O-7; see `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md`).
+- `canonical_ownership_complete:false` remains open. A bounded operator-written kernel-SQLite business-state owner now exists for normalized v1 assertions, but it is not production-qualified, migration/backfill is absent, real-source operational integration is incomplete, and standalone forecast/observation/capability ownership gaps remain (inventory O-7; see `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md`).
 - SQLite and JSONL remain separate authoritative stores. Artifact/report pairs are atomic within SQLite only; cross-store consistency uses reconciliation, not atomicity.
 - Snapshot stale-write guards are detection, not cross-process locks or atomic compare-and-swap; a post-check/pre-replace race remains outside the qualified boundary.
 - The master-side constitution/governance file series is absent pending bounded branch reconciliation.

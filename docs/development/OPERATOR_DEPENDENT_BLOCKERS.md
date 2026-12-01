@@ -4,7 +4,7 @@ Date: 2026-12-01. Branch: `devin/megaplan-v2`.
 
 | Blocker | Required operator input | Consequence until resolved |
 |---|---|---|
-| Canonical business-state ownership | Review proposed `business-state-ownership-contract-v1` (`docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` + audit JSON): accept/amend kernel-SQLite owner, financial-journal vs legacy cash-ledger relationship, initial writer authority, retention/deletion semantics no-migration/backfill boundary and single-currency v1 limitation | UCR full program advancement remains `HOLD_FOR_EVIDENCE`; `canonical_ownership_complete:false` |
+| Business-state operation beyond the bounded v1 owner | The six contract decisions are accepted and the local kernel-SQLite owner is implemented; operator approval is still required before any migration/backfill, production use, autonomous writer expansion, multi-currency representation or real-source operational integration | UCR full program advancement remains `HOLD_FOR_EVIDENCE`; the v1 owner is scoped/unqualified and `canonical_ownership_complete:false` because forecast, observation and capability ownership gaps remain |
 | Master/development branch reconciliation | Review conflicted `AGENTS.md`, `README.md`, plan/status and governance-file integration | Constitution/governance series remains absent from active branch even though master copy is binding |
 | Real entrepreneurial evidence | Select venture/market, approve Gate-A controls, participant consent, recruitment boundaries and prospective pilot review | ECA remains `BLOCKED_EXTERNAL`; no real usefulness or revenue claim |
 | Protected external action | Explicit scoped approval for each action class and payload | Agent remains draft/analysis-only; no send/deploy/publish/spend authority |

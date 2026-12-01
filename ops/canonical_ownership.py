@@ -16,9 +16,10 @@ would make those boundaries ambiguous:
 
 ``valid`` means the declared boundaries are internally consistent for
 the supplied stores. ``canonical_ownership_complete`` is separately and
-structurally false while unified business state has no authoritative owner and
-forecast artifacts have no canonical versioned owner. A valid audit is therefore not a
-claim that state unification is finished.
+structurally false while forecast artifacts have no canonical versioned owner
+and observation/capability ownership remain partial. A valid audit is therefore
+not a claim that state unification, migration, production qualification or
+cross-store recovery is finished.
 """
 from __future__ import annotations
 
@@ -117,8 +118,15 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
         ],
     },
     "business_state": {
-        "status": "missing",
-        "authoritative_scopes": [],
+        "status": "scoped",
+        "authoritative_scopes": [
+            {
+                "scope": "versioned normalized venture economic and operating state assertions",
+                "owner": "sqlite:kernel.business_state",
+                "backend": "sqlite",
+                "write_path": "ops.business_state.BusinessStateService.append_version",
+            },
+        ],
         "derived_or_projected": [
             "ops.lifecycle_projection",
             "ops.order_projection",
@@ -126,8 +134,9 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "ops.store_adapters.union_view",
         ],
         "known_gaps": [
-            "no authoritative unified business-state record exists",
+            "no automatic migration or backfill is authorized in contract v1",
             "derived projections must not overwrite source-store state",
+            "cross-store atomic writes and production qualification are not claimed",
         ],
     },
     "hypotheses": {
@@ -663,7 +672,6 @@ def audit_canonical_ownership(*, kernel_db: str | Path | None = None,
         "missing": statuses.count("missing"),
         "canonical_ownership_complete": False,
         "completion_blockers": [
-            "business_state has no authoritative unified owner",
             "forecast artifacts have no canonical versioned owner",
             "observation and capability ownership remain partial",
         ],

@@ -33,7 +33,7 @@
  "open_blockers": [
   {
    "id": "O-7-canonical-business-state",
-   "reason": "no authoritative unified business-state owner; donor projection rejected as insufficient",
+   "reason": "bounded v1 kernel-SQLite business-state owner implemented but production-unqualified, migration/backfill-free and not operationally integrated; forecast/observation/capability ownership gaps remain",
    "status": "OPEN"
   },
   {

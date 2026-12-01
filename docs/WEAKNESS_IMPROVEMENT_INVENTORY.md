@@ -20,7 +20,7 @@ Section D states the residual gap.
 |---|---|---|
 | Weaknesses fixed (verified) | 406 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
-| Improvements shipped (bounded registry) | 245 | Section C |
+| Improvements shipped (bounded registry) | 246 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -651,7 +651,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-4 O(T²) indexer scoring + dense-materialized gather — reference kernels; production kernels out of scope.
 - O-5 MTP is training-signal only — no speculative decode.
 - O-6 single decode cache per model instance — no concurrent decode sessions (reference).
-- O-7 `canonical_ownership_complete:false` — `business_state` has no authoritative unified owner; forecast artifacts have no canonical versioned owner; observation/capability ownership partial. Architecture-scale ownership decision → operator.
+- O-7 `canonical_ownership_complete:false` — the bounded v1 `business_state` owner is implemented but remains production-unqualified, migration/backfill-free and not operationally integrated; forecast artifacts have no canonical versioned owner; observation/capability ownership partial. Further qualification/integration evidence and operator decisions remain required.
 - O-8 `docs/disk-inventory.md` — untracked scratch files (`probe_batchint.py`, `prof_fb.py`) await operator disposition; no deletion without it.
 - O-9 pyarrow import-chain access-violation during full suite — environment/runtime issue (pytest exits 0); not a repo fix.
 - O-10 Gate-3 "defer under shift" not met — uncertainty head lags ~5 steps; unmarked-dynamics-shift detectability stays below |d|~1 under rules (outcome-side control is the declared bound).
@@ -661,7 +661,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 - O-15 stale-write guards are snapshot detection, not cross-process locking or atomic compare-and-swap — a writer can still race in the post-check/pre-replace window; no atomic cross-store or cross-process write protocol is claimed.
 
-## C. Improvements shipped — bounded registry (245)
+## C. Improvements shipped — bounded registry (246)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -915,9 +915,10 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-243 lazy ledger-backed UCR belief source -- validated outcome history is read at decision time without a second authoritative outcome database (`ops/cognitive_runtime.py`; audit outcome-decision evidence).
 - I-244 evidence-conflict surfacing -- `validate_cycle_spec` carries evidence conflicts into grounding output and operator-resolution flags (`ops/cognitive_runtime.py`; lifecycle qualification evidence).
 - I-245 cross-store stale-write regression harness -- ledger append, JSON registry replace, send counters and IMAP watermarks fail closed on intervening writes (`tests/test_store_staleness.py`).
+- I-246 bounded `business-state-ownership-contract-v1` owner -- kernel-SQLite append-only normalized business-state service with provenance/temporal/conflict/privacy/idempotency/immutability validation and explicit absent/stale/corrected-source semantics (`ops/business_state.py`; `tests/test_business_state_contract.py`).
 
 ## D. Residual gap — what this inventory does and does not establish
 
 - The fixed-weakness count (406) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (245) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-245) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The improvement registry (246) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-246) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

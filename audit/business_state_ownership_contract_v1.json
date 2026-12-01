@@ -1,10 +1,10 @@
 {
   "protocol_id": "business-state-ownership-contract-v1",
   "as_of": "2026-12-01",
-  "status": "proposed_operator_review_required",
-  "implemented": false,
+  "status": "implemented_scoped_unqualified",
+  "implemented": true,
   "implementation_allowed_before_operator_acceptance": false,
-  "claim_boundary": "This is a proposed ownership and semantic contract only. It does not implement business-state ownership, qualify migration, authorize external action, or make canonical_ownership_complete true.",
+  "claim_boundary": "This bounded local implementation does not qualify migration, cross-store crash recovery, autonomous writing, production use, real-world economic competence, or external action, and does not make canonical_ownership_complete true.",
   "scope": {
     "venture_count": "one_operator_selected_venture_at_a_time",
     "business_model": "narrow_b2b_software_or_service_first",
@@ -377,32 +377,32 @@
     {
       "decision": "accept kernel SQLite business_state tables as the canonical owner",
       "proposed_default": "accept for the narrow first-venture scope because transactional validation and tenant scoping already exist there",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     },
     {
       "decision": "declare the authoritative relationship between financial journal entries and the legacy cash ledger",
       "proposed_default": "financial journal plus verified commercial records own recorded finance; legacy cash entries remain evidence until reconciled",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     },
     {
       "decision": "declare initial writer authority",
       "proposed_default": "operator-triggered local service only; no autonomous model writes",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     },
     {
       "decision": "approve retention and deletion semantics for normalized participant references",
       "proposed_default": "aliases and hashes only, with dependent invalidation on withdrawal",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     },
     {
-      "decision": "approve a future migration/backfill protocol",
+      "decision": "accept the no-migration/backfill v1 boundary and defer any future migration protocol",
       "proposed_default": "no migration in v1; historical reconstruction is replay-only after semantic tests pass",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     },
     {
       "decision": "accept the v1 single-currency-per-monetary-variable limitation or require multi-currency representation before implementation",
       "proposed_default": "accept fail-closed single-currency v1 for the first narrow venture; defer multi-currency representation to a later contract version",
-      "status": "requires_operator_acceptance"
+      "status": "accepted_by_operator"
     }
   ],
   "non_goals": [
@@ -483,7 +483,7 @@
     "data_basis must be consistent across the envelope and all source refs; mixed real/synthetic/demo inputs are forbidden"
   ],
   "normalization_rule_contract": {
-    "rule_version": "v1-proposed",
+    "rule_version": "v1",
     "negative_zero_rule": "zero is permitted only when the authoritative source scope is complete for the variable and the completeness assertion is part of source_manifest",
     "fixture_rule": "synthetic fixtures are forbidden in real venture state; synthetic rehearsal state must be labelled synthetic end-to-end",
     "variable_derivations": {
@@ -702,5 +702,19 @@
       "synthetic_rehearsal and demo_fixture states are test artifacts, must be labelled end-to-end, and must never be written into a real venture scope",
       "fixture status does not upgrade evidence: a synthetic observed-looking value remains synthetic and cannot support real-world claims"
     ]
-  }
+  },
+  "operator_acceptance": {
+    "accepted_at": "2026-12-01",
+    "evidence": "operator instruction in development session; recorded in docs/DECISIONS.md",
+    "accepted_decisions": [
+      "accept kernel SQLite business_state tables as the canonical owner",
+      "declare the authoritative relationship between financial journal entries and the legacy cash ledger",
+      "declare initial writer authority",
+      "approve retention and deletion semantics for normalized participant references",
+      "accept the no-migration/backfill v1 boundary and defer any future migration protocol",
+      "accept the v1 single-currency-per-monetary-variable limitation or require multi-currency representation before implementation"
+    ],
+    "authority_note": "acceptance permits bounded local implementation only; it does not authorize migration, external action, spending or autonomous model writes"
+  },
+  "implementation_allowed_now": true
 }

@@ -1,15 +1,16 @@
 """Semantic contract tests for canonical business-state ownership.
 
-The implementation-facing tests are deliberately strict-xfail while no owner
-exists. Run with ``--runxfail`` for the red-phase pre-implementation gate; run
-normally to keep the repository regression baseline green. These tests define
-proposed behavior only; they do not claim that the owner exists.
+These tests enforce the accepted v1 ownership boundary. Passing them means the
+local kernel-SQLite owner implements the contract semantics; it does not qualify
+production use, migration, cross-store recovery, external action, or real-world
+economic competence.
 """
 from __future__ import annotations
 
 import copy
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -20,10 +21,6 @@ from ops.kernel import Operator
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "audit" / "business_state_ownership_contract_v1.json"
-PENDING = pytest.mark.xfail(
-    reason="canonical business-state owner is not implemented",
-    strict=True,
-)
 BASE = "2026-12-01T00:00:00+00:00"
 LATER = "2026-12-01T00:01:00+00:00"
 
@@ -53,7 +50,7 @@ def _value(value, *, units=None, basis="reported_by_source",
            unknown_status="known", source_refs=None, currency=None,
            observed_at=BASE, known_at=BASE) -> dict:
     refs = source_refs if source_refs is not None else [_source_ref()]
-    return {
+    result = {
         "value": value,
         "unknown_status": unknown_status,
         "units": units,
@@ -71,48 +68,82 @@ def _value(value, *, units=None, basis="reported_by_source",
         "valid_for_period": {"period_start": BASE, "period_end": LATER},
         "freshness": {"as_of": BASE, "max_age_seconds": 86400},
     }
+    if not refs:
+        result["derivation"] = {
+            "kind": "no_evidence",
+            "method": "missing",
+            "inputs": [],
+        }
+    if unknown_status == "unknown":
+        result["unknown_reason"] = "no complete authoritative source scope"
+    return result
 
 
-def _money(value: int, locator: str = "fin:1") -> dict:
+def _money(value: int, locator: str = "fin:1", *,
+           record_kind: str = "financial_journal_entry",
+           units: str = "currency_minor") -> dict:
     return _value(
         value,
-        units="currency_minor",
+        units=units,
         currency="USD",
-        source_refs=[_source_ref(locator=locator)],
+        source_refs=[_source_ref(locator=locator, record_kind=record_kind)],
     )
 
 
-def _count(value: int, locator: str) -> dict:
-    return _value(value, units="count", source_refs=[_source_ref(locator=locator)])
+def _count(value: int, locator: str, *,
+           record_kind: str = "financial_journal_entry") -> dict:
+    return _value(value, units="count", source_refs=[
+        _source_ref(locator=locator, record_kind=record_kind)])
 
 
-def _minutes(value: int, locator: str) -> dict:
-    return _value(value, units="minutes_per_month", source_refs=[_source_ref(locator=locator)])
+def _minutes(value: int, locator: str, *,
+             record_kind: str = "financial_journal_entry") -> dict:
+    return _value(value, units="minutes_per_month", source_refs=[
+        _source_ref(locator=locator, record_kind=record_kind)])
 
 
 def _core_variables() -> dict:
     return {
-        "venture_status": _value("active", source_refs=[_source_ref(locator="venture:1")]),
+        "venture_status": _value("active", source_refs=[
+            _source_ref(locator="venture:1", record_kind="kernel_ventures_row")]),
         "cash_recorded_minor": _money(10_000, "fin:cash-recorded"),
         "cash_reconciled_minor": _value(
             None, units="currency_minor", currency="USD", basis="missing",
             unknown_status="unknown", source_refs=[]),
-        "monthly_revenue_recorded_minor": _money(0, "fin:revenue"),
-        "monthly_cost_recorded_minor": _money(2_000, "fin:cost"),
-        "cash_reserve_required_minor": _money(5_000, "operator:reserve"),
-        "operator_capacity_minutes_per_month": _minutes(4_000, "operator:capacity"),
-        "committed_operator_minutes_per_month": _minutes(1_000, "operator:committed"),
-        "active_customers": _count(0, "commercial:active"),
-        "paying_customers": _count(0, "commercial:paying"),
-        "qualified_leads": _count(0, "commercial:leads"),
-        "open_customer_commitments": _count(0, "commercial:commitments"),
-        "delivery_capacity_units_per_month": _count(4, "ops:delivery-capacity"),
+        "monthly_revenue_recorded_minor": _money(
+            0, "fin:revenue", units="currency_minor_per_month"),
+        "monthly_cost_recorded_minor": _money(
+            2_000, "fin:cost", units="currency_minor_per_month"),
+        "cash_reserve_required_minor": _money(
+            5_000, "operator:reserve", record_kind="operator_operating_constraint_record"),
+        "operator_capacity_minutes_per_month": _minutes(
+            4_000, "operator:capacity",
+            record_kind="dated_operator_operating_constraint_record"),
+        "committed_operator_minutes_per_month": _minutes(
+            1_000, "operator:committed", record_kind="work_commitment_record"),
+        "active_customers": _count(
+            0, "commercial:active", record_kind="customer_relationship_record"),
+        "paying_customers": _count(
+            0, "commercial:paying", record_kind="verified_commercial_payment_event"),
+        "qualified_leads": _count(
+            0, "commercial:leads", record_kind="commercial_qualification_record"),
+        "open_customer_commitments": _count(
+            0, "commercial:commitments", record_kind="commercial_obligation"),
+        "delivery_capacity_units_per_month": _value(
+            4, units="units_per_month", source_refs=[
+                _source_ref(locator="ops:delivery-capacity",
+                            record_kind="operator_capacity_declaration")]),
         "inventory_units": _value(
             None, units="count", basis="missing", unknown_status="unknown",
             source_refs=[]),
-        "unresolved_obligations_count": _count(0, "ops:obligations"),
-        "contact_allowed": _value(False, source_refs=[_source_ref(locator="consent:scope")]),
-        "regulatory_status": _value("not_reviewed", source_refs=[_source_ref(locator="regulatory:status")]),
+        "unresolved_obligations_count": _count(
+            0, "ops:obligations", record_kind="financial_obligation"),
+        "contact_allowed": _value(False, source_refs=[
+            _source_ref(locator="consent:scope",
+                        record_kind="operator_approved_contact_scope")]),
+        "regulatory_status": _value("not_reviewed", source_refs=[
+            _source_ref(locator="regulatory:status",
+                        record_kind="operator_regulatory_review_record")]),
     }
 
 
@@ -212,6 +243,9 @@ class _SourceStateReader:
 
 def _service(op: Operator, source_state_reader=None, fault_injector=None):
     from ops.business_state import BusinessStateService
+    for row in op.db.execute("SELECT id FROM ventures").fetchall():
+        op.grant(row["id"], "business_state:write", 1, "operator")
+        op.grant(row["id"], "business_state:read", 1, "operator")
     kwargs = {}
     if source_state_reader is not None:
         kwargs["source_state_reader"] = source_state_reader
@@ -220,17 +254,18 @@ def _service(op: Operator, source_state_reader=None, fault_injector=None):
     return BusinessStateService(op, **kwargs)
 
 
-def test_contract_is_machine_readable_and_explicitly_unimplemented():
+def test_contract_is_machine_readable_and_bounded():
     contract = _contract()
 
     assert contract["protocol_id"] == "business-state-ownership-contract-v1"
-    assert contract["status"] == "proposed_operator_review_required"
-    assert contract["implemented"] is False
+    assert contract["status"] == "implemented_scoped_unqualified"
+    assert contract["implemented"] is True
     assert contract["implementation_allowed_before_operator_acceptance"] is False
     assert contract["authority"]["mutates_existing_records"] is False
     assert contract["authority"]["authorizes_external_actions"] is False
     assert contract["authority"]["authorizes_model_self_writes"] is False
-    assert "does not implement" in contract["claim_boundary"]
+    assert "does not qualify migration" in contract["claim_boundary"]
+    assert "external action" in contract["claim_boundary"]
     assert contract["migration_backfill_contract"]["v1_behavior"] == "no automatic migration or backfill"
     assert "explicit absent result" in contract["migration_backfill_contract"]["pre_first_version_as_of"]
     permissions = contract["permission_contract"]
@@ -331,7 +366,6 @@ def test_contract_binds_normalization_zero_and_auxiliary_semantics():
         contract["auxiliary_record_shapes"]["constraints"]["invariant"]
 
 
-@PENDING
 def test_registry_declares_exactly_one_kernel_business_state_owner():
     entry = copy.deepcopy(OWNERSHIP["business_state"])
 
@@ -345,7 +379,6 @@ def test_registry_declares_exactly_one_kernel_business_state_owner():
     assert any("lifecycle" in item for item in entry["derived_or_projected"])
 
 
-@PENDING
 def test_append_only_version_chain_and_idempotent_retry():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -359,7 +392,7 @@ def test_append_only_version_chain_and_idempotent_retry():
     retry = service.append_version(vid, **_payload())
     assert retry["state_version"] == first["state_version"] == 1
     assert retry["state_hash"] == first["state_hash"]
-    assert service.version_count(vid) == 1
+    assert service.version_count(vid, principal_id="operator") == 1
 
     changed = _payload(idempotency_key="bs-contract-test-1")
     changed["variables"]["qualified_leads"]["value"] = 1
@@ -383,7 +416,6 @@ def test_append_only_version_chain_and_idempotent_retry():
     assert current["variables"]["qualified_leads"]["value"] == 1
 
 
-@PENDING
 def test_unknown_is_not_zero_and_every_known_value_has_provenance():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -407,8 +439,69 @@ def test_unknown_is_not_zero_and_every_known_value_has_provenance():
     with pytest.raises(ValueError):
         service.append_version(vid, **_payload(variables=no_provenance))
 
+    no_reason = _core_variables()
+    del no_reason["cash_reconciled_minor"]["unknown_reason"]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=no_reason, idempotency_key="missing-unknown-reason"))
 
-@PENDING
+    mismatched_derivation = _core_variables()
+    mismatched_derivation["cash_recorded_minor"]["derivation"]["inputs"] = [
+        "fin:unreferenced"]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=mismatched_derivation,
+            idempotency_key="mismatched-derivation"))
+
+    missing_derivation_inputs = _core_variables()
+    missing_derivation_inputs["cash_recorded_minor"]["derivation"]["inputs"] = []
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=missing_derivation_inputs,
+            idempotency_key="missing-derivation-inputs"))
+
+    wrong_authority_kind = _core_variables()
+    wrong_authority_kind["cash_recorded_minor"]["source_refs"] = [
+        _source_ref(locator="fin:cash-recorded", record_kind="kernel_ventures_row")]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=wrong_authority_kind, idempotency_key="wrong-authority-kind"))
+
+    legacy_cash = _core_variables()
+    legacy_cash["cash_recorded_minor"]["source_refs"] = [
+        _source_ref(locator="legacy:cash", record_kind="legacy_venture_cash_ledger_entries")]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=legacy_cash, idempotency_key="legacy-cash-authority"))
+
+    incomplete_zero = _payload(idempotency_key="incomplete-zero")
+    for entry in incomplete_zero["source_manifest"]["completeness"]:
+        if entry["variable"] == "active_customers":
+            entry["complete_scope"] = False
+    with pytest.raises(ValueError):
+        service.append_version(vid, **incomplete_zero)
+
+    mixed_basis = _payload(idempotency_key="mixed-data-basis")
+    mixed_basis["variables"]["active_customers"]["source_refs"][0]["data_basis"] = \
+        "demo_fixture"
+    with pytest.raises(ValueError):
+        service.append_version(vid, **mixed_basis)
+
+    email_locator = _core_variables()
+    email_locator["active_customers"]["source_refs"] = [
+        _source_ref(locator="customer:person@example.com",
+                    record_kind="customer_relationship_record")]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=email_locator, idempotency_key="email-source-locator"))
+
+    duplicate_manifest = _payload(idempotency_key="duplicate-manifest-source")
+    duplicate_manifest["source_manifest"]["sources"].append(
+        copy.deepcopy(duplicate_manifest["source_manifest"]["sources"][0]))
+    with pytest.raises(ValueError):
+        service.append_version(vid, **duplicate_manifest)
+
+
 def test_temporal_ordering_units_and_future_validity_are_enforced():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -418,6 +511,11 @@ def test_temporal_ordering_units_and_future_validity_are_enforced():
                       known_at="2999-01-01T00:01:00+00:00")
     with pytest.raises(ValueError):
         service.append_version(vid, **future)
+
+    numeric_time = _payload(valid_at=1_764_571_200, known_at=LATER,
+                            idempotency_key="numeric-time")
+    with pytest.raises(ValueError):
+        service.append_version(vid, **numeric_time)
 
     inverted = _core_variables()
     inverted["cash_recorded_minor"]["observed_at"] = LATER
@@ -435,6 +533,33 @@ def test_temporal_ordering_units_and_future_validity_are_enforced():
     with pytest.raises(ValueError):
         service.append_version(vid, **_payload(variables=missing_currency, idempotency_key="missing-currency"))
 
+    wrong_rate_units = _core_variables()
+    wrong_rate_units["monthly_revenue_recorded_minor"]["units"] = "currency_minor"
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=wrong_rate_units, idempotency_key="wrong-rate-units"))
+
+    unknown_venture_status = _core_variables()
+    unknown_venture_status["venture_status"].update({
+        "value": None,
+        "unknown_status": "unknown",
+        "unknown_reason": "kernel status unavailable",
+    })
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=unknown_venture_status,
+            idempotency_key="unknown-venture-status"))
+
+    mistyped_stale = _core_variables()
+    mistyped_stale["cash_recorded_minor"].update({
+        "unknown_status": "stale",
+        "stale_reason": "source tip advanced",
+        "value": "10000",
+    })
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=mistyped_stale, idempotency_key="mistyped-stale"))
+
     base = _payload(idempotency_key="temporal-base")
     service.append_version(vid, **base)
     regression = _payload(
@@ -446,7 +571,6 @@ def test_temporal_ordering_units_and_future_validity_are_enforced():
         service.append_version(vid, **regression)
 
 
-@PENDING
 def test_cross_venture_source_reference_is_rejected():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -461,7 +585,6 @@ def test_cross_venture_source_reference_is_rejected():
         service.append_version(vid, **_payload(variables=variables))
 
 
-@PENDING
 def test_conflicting_independent_financial_inputs_fail_closed():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -500,8 +623,36 @@ def test_conflicting_independent_financial_inputs_fail_closed():
     with pytest.raises(ValueError):
         service.append_version(vid, **_payload(variables=unresolved))
 
+    selected_conflict = _core_variables()
+    selected_refs = [
+        _source_ref(locator="journal:conflict-a", value_token="conflict-a"),
+        _source_ref(locator="journal:conflict-b", value_token="conflict-b"),
+    ]
+    selected_conflict["cash_recorded_minor"].update({
+        "unknown_status": "conflicted",
+        "conflict_id": "conflict:cash:1",
+        "source_refs": selected_refs,
+        "value": 10_000,
+    })
+    selected_conflict["cash_recorded_minor"]["derivation"]["inputs"] = [
+        ref["record_locator"] for ref in selected_refs]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            variables=selected_conflict, idempotency_key="selected-conflict"))
 
-@PENDING
+    explicit_conflict = copy.deepcopy(selected_conflict)
+    explicit_conflict["cash_recorded_minor"]["value"] = None
+    explicit_conflict["cash_recorded_minor"]["derivation"] = {
+        "kind": "comparison",
+        "method": "independent_source_conflict",
+        "inputs": [ref["record_locator"] for ref in selected_refs],
+    }
+    accepted = service.append_version(vid, **_payload(
+        variables=explicit_conflict, idempotency_key="explicit-conflict"))
+    assert accepted["conflicts"][0]["variable"] == "cash_recorded_minor"
+    assert accepted["variables"]["cash_recorded_minor"]["value"] is None
+
+
 def test_simulation_projection_and_scenario_inputs_cannot_populate_actual_state():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -556,7 +707,6 @@ def test_simulation_projection_and_scenario_inputs_cannot_populate_actual_state(
         "simulated"
 
 
-@PENDING
 def test_entity_refs_reject_private_content_and_keep_scoped_aliases():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -571,6 +721,17 @@ def test_entity_refs_reject_private_content_and_keep_scoped_aliases():
     with pytest.raises(ValueError):
         service.append_version(vid, **_payload(entity_refs=[private_ref]))
 
+    nested_private_ref = {
+        "role": "customer",
+        "entity_alias": "customer-alias-1",
+        "alias_hash": "sha256:" + hashlib.sha256(b"customer-alias-1").hexdigest(),
+        "details": {"contact": {"email": "person@example.com"}},
+        "source_ref": _source_ref(locator="commercial:customer-1"),
+    }
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            entity_refs=[nested_private_ref], idempotency_key="nested-private-ref"))
+
     scoped_ref = {
         "role": "customer",
         "entity_alias": "customer-alias-1",
@@ -584,7 +745,6 @@ def test_entity_refs_reject_private_content_and_keep_scoped_aliases():
     assert "person@example.com" not in json.dumps(accepted)
 
 
-@PENDING
 def test_stale_source_tip_and_correction_are_explicit_without_rewrite():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -594,12 +754,14 @@ def test_stale_source_tip_and_correction_are_explicit_without_rewrite():
 
     locator = first["variables"]["cash_recorded_minor"]["source_refs"][0][
         "record_locator"]
-    reader.tips[locator] = "tip-2"
+    reader.tips[locator] = "sha256:" + hashlib.sha256(b"tip-2").hexdigest()
     stale = service.current(vid, principal_id="operator")
     assert stale["reconciliation_status"]["status"] == "stale"
     assert stale["reconciliation_status"]["fresh"] is False
     assert stale["variables"]["cash_recorded_minor"]["unknown_status"] == "stale"
     assert stale["variables"]["cash_recorded_minor"]["freshness"]["stale"] is True
+    assert any(row["variable"] == "cash_recorded_minor"
+               for row in stale["unknowns"])
 
     reader.withdrawn.add(locator)
     invalidated = service.current(vid, principal_id="operator")
@@ -613,18 +775,24 @@ def test_stale_source_tip_and_correction_are_explicit_without_rewrite():
     correction["variables"]["cash_recorded_minor"]["value"] = 9_500
     correction["variables"]["cash_recorded_minor"]["source_refs"] = [
         _source_ref(locator="fin:cash-correction", value_token="correction")]
+    correction["variables"]["cash_recorded_minor"]["derivation"]["inputs"] = [
+        "fin:cash-correction"]
     correction["source_manifest"]["sources"] = _manifest_sources(
         correction["variables"])
     correction["source_manifest"]["completeness"] = _completeness_entries(
         correction["variables"])
     corrected = service.append_version(vid, **correction)
     assert corrected["invalidates"] == [first["state_hash"]]
-    assert service.version_count(vid) == 2
-    assert service.version_by_hash(first["state_hash"])["state_hash"] == \
+    assert service.version_count(vid, principal_id="operator") == 2
+    assert service.version_by_hash(vid, first["state_hash"], principal_id="operator")["state_hash"] == \
         first["state_hash"]
+    historical = service.as_of(vid, BASE, principal_id="operator")
+    assert historical["state_hash"] == first["state_hash"]
+    assert historical["variables"]["cash_recorded_minor"]["unknown_status"] == "known"
+    assert ("invalidated" not in
+        historical["variables"]["cash_recorded_minor"]["freshness"])
 
 
-@PENDING
 def test_interrupted_write_leaves_no_partial_visible_version():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -636,11 +804,10 @@ def test_interrupted_write_leaves_no_partial_visible_version():
     service = _service(op, fault_injector=fail_before_commit)
     with pytest.raises(RuntimeError, match="injected"):
         service.append_version(vid, **_payload())
-    assert service.version_count(vid) == 0
+    assert service.version_count(vid, principal_id="operator") == 0
     assert service.current(vid, principal_id="operator")["status"] == "absent"
 
 
-@PENDING
 def test_deterministic_replay_and_no_partial_version_after_validation_failure():
     op_a = Operator(":memory:")
     op_b = Operator(":memory:")
@@ -656,15 +823,14 @@ def test_deterministic_replay_and_no_partial_version_after_validation_failure():
 
     invalid = _payload(idempotency_key="invalid-no-partial")
     invalid["variables"]["cash_recorded_minor"]["currency"] = None
-    before = service_a.version_count(vid_a)
+    before = service_a.version_count(vid_a, principal_id="operator")
     with pytest.raises(ValueError):
         service_a.append_version(vid_a, **invalid)
-    assert service_a.version_count(vid_a) == before
+    assert service_a.version_count(vid_a, principal_id="operator") == before
     assert service_a.current(vid_a, principal_id="operator")["state_hash"] == \
         first_a["state_hash"]
 
 
-@PENDING
 def test_reads_are_tenant_scoped_and_models_have_no_write_authority():
     op = Operator(":memory:")
     vid = op.create_venture("contract-v")
@@ -679,3 +845,112 @@ def test_reads_are_tenant_scoped_and_models_have_no_write_authority():
     with pytest.raises(PermissionError):
         service.append_version(vid, **_payload(
             actor="model-worker", idempotency_key="model-write-attempt"))
+    with pytest.raises(PermissionError):
+        service.version_count(vid, principal_id="model-worker")
+    with pytest.raises(PermissionError):
+        service.version_by_hash(
+            vid, accepted["state_hash"], principal_id="model-worker")
+
+def test_as_of_returns_historical_versions_without_rewrite():
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    service = _service(op)
+    first = service.append_version(vid, **_payload())
+    second_payload = _payload(
+        idempotency_key="as-of-second",
+        valid_at=LATER,
+        known_at="2026-12-01T00:02:00+00:00",
+    )
+    second_payload["variables"]["qualified_leads"]["value"] = 1
+    second = service.append_version(vid, **second_payload)
+
+    early = service.as_of(vid, "2026-12-01T00:00:30+00:00",
+                          principal_id="operator")
+    late = service.as_of(vid, "2026-12-01T00:01:30+00:00",
+                         principal_id="operator")
+
+    assert early["state_hash"] == first["state_hash"]
+    assert late["state_hash"] == second["state_hash"]
+    first_by_hash = service.version_by_hash(
+        vid, first["state_hash"], principal_id="operator")
+    assert first_by_hash["variables"]["qualified_leads"]["value"] == 0
+
+
+def test_accepted_owner_rows_are_immutable():
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    service = _service(op)
+    accepted = service.append_version(vid, **_payload())
+
+    with pytest.raises(sqlite3.DatabaseError):
+        op.db.execute(
+            "UPDATE business_state_versions SET valid_at=? WHERE state_hash=?",
+            ("2999-01-01T00:00:00+00:00", accepted["state_hash"]))
+    op.db.rollback()
+    with pytest.raises(sqlite3.DatabaseError):
+        op.db.execute(
+            "DELETE FROM business_state_versions WHERE state_hash=?",
+            (accepted["state_hash"],))
+    op.db.rollback()
+
+    accepted_by_hash = service.version_by_hash(
+        vid, accepted["state_hash"], principal_id="operator")
+    assert accepted_by_hash["state_hash"] == accepted["state_hash"]
+
+
+def test_auxiliary_records_validate_and_contribute_to_evidence_union():
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    service = _service(op)
+    beliefs = {
+        "cash-belief": {
+            "target_variable": "cash_recorded_minor",
+            "distribution_type": "normal",
+            "parameters": {"mean": 10_000, "sd": 100},
+            "calibration_scope": "uncalibrated",
+            "model_version": "manual-v0",
+            "evidence_refs": [_source_ref(locator="belief:evidence")],
+            "as_of": BASE,
+        }
+    }
+    constraints = {
+        "contact-gate": {
+            "constraint_id": "contact-gate",
+            "kind": "permission",
+            "severity": "hard",
+            "value_or_expression": "contact_allowed must be true before outreach",
+            "source_refs": [_source_ref(locator="constraint:source")],
+            "valid_from": BASE,
+            "valid_until": LATER,
+            "authority_status": "operator_recorded",
+        }
+    }
+
+    accepted = service.append_version(vid, **_payload(
+        idempotency_key="auxiliary-union",
+        belief_distributions=beliefs,
+        constraints=constraints,
+    ))
+    locators = {ref["record_locator"] for ref in accepted["evidence_refs"]}
+    assert "belief:evidence" in locators
+    assert "constraint:source" in locators
+
+    malformed = copy.deepcopy(constraints)
+    del malformed["contact-gate"]["authority_status"]
+    with pytest.raises(ValueError):
+        service.append_version(vid, **_payload(
+            idempotency_key="auxiliary-malformed",
+            constraints=malformed,
+        ))
+
+def test_business_state_permission_actions_fail_closed_without_grant():
+    from ops.business_state import BusinessStateService
+
+    op = Operator(":memory:")
+    vid = op.create_venture("contract-v")
+    service = BusinessStateService(op)
+
+    with pytest.raises(PermissionError):
+        service.append_version(vid, **_payload())
+    with pytest.raises(PermissionError):
+        service.current(vid, principal_id="operator")

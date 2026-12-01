@@ -1,24 +1,25 @@
 # 91 — Business-State Ownership Contract v1
 
-Status: **proposed; operator review required**  
+Status: **accepted and implemented for the bounded v1 scope; unqualified for production or autonomous use**
 Protocol id: `business-state-ownership-contract-v1`  
 Machine-readable contract: `audit/business_state_ownership_contract_v1.json`  
 Bounding ADR: `docs/development/ARCHITECTURAL_DECISION_RECORDS/ADR-2026-12-01-business-state-ownership.md`  
-Implementation status: **not implemented**
+Implementation: `ops/business_state.py`
 
-This document is a design contract and test gate. It does **not** close the
-canonical-ownership gap, authorize migration, create external-action authority,
-or make `canonical_ownership_complete` true.
+The operator accepted the six bounded v1 decisions on 2026-12-01. The local
+kernel-SQLite owner now exists and the semantic test gate is active, but this
+document still does **not** authorize migration, production use, autonomous
+writes, external action, or make `canonical_ownership_complete` true.
 
 ## 1. Decision being made
 
 AEAN needs one authoritative owner for **normalized current economic and
-operating business state** within one venture scope. The proposed owner is the
-kernel SQLite store, in dedicated `business_state` tables, because the kernel
-already provides transactional validation, tenant scoping, approvals, receipts
-and audit events.
+operating business state** within one venture scope. The accepted v1 owner is
+the kernel SQLite store, in dedicated `business_state` tables, because the
+kernel already provides transactional validation, tenant scoping, approvals,
+receipts and audit events.
 
-The owner would own only:
+The owner owns only:
 
 - normalized per-venture business-state versions;
 - per-variable provenance, unknown/stale/conflict labels and temporal metadata;
@@ -27,12 +28,12 @@ The owner would own only:
 - explicit invalidation links when source corrections affect dependent state;
 - reconciliation status for the canonical reduction.
 
-It would not own raw evidence, experiment history, financial journal entries,
+It does not own raw evidence, experiment history, financial journal entries,
 commercial cases, marketplace catalogs, private contact state, hypotheses,
 forecasts, simulations or decision records. Those remain in their existing
 scoped stores.
 
-The important distinction is that the owner would own the **versioned reduction
+The important distinction is that the owner owns the **versioned reduction
 decision**: which scoped inputs were read, which values remain unknown, which
 conflicts blocked normalization, and which fingerprints define the snapshot. It
 does not create facts or upgrade evidence. This differs from a read-only
@@ -199,11 +200,11 @@ beliefs or forecast artifacts.
 
 ## 8. Version and write semantics
 
-The proposed single write path is:
+The single write path is:
 
 `ops.business_state.BusinessStateService.append_version`
 
-The proposed single read path is:
+The single read path is:
 
 `ops.business_state.BusinessStateService.current` for current reads and
 `ops.business_state.BusinessStateService.as_of` for historical reads.
@@ -293,47 +294,37 @@ evidence for a decision; it is not approval, authority, causal proof or a
 verified outcome. Cognitive, forecasting, learning and executive components may
 propose inputs but may not write canonical state directly.
 
-The proposed permission actions are `business_state:write` and
-`business_state:read`, checked fail-closed per venture. Initial writer authority
-is operator-only; model principals never write and no component may grant itself
-either permission. This remains one of the open operator decisions below.
+The permission actions are `business_state:write` and
+`business_state:read`, checked fail-closed per venture through the kernel
+permission and tenant-access paths. Initial writer authority is operator-only;
+model principals never write and no component may grant itself either
+permission. An explicit operator grant is required even for the operator
+principal.
 
-## 12. Open operator decisions
+## 12. Accepted operator decisions
 
-The machine-readable contract records proposed defaults, but these remain open
-operator decisions:
+The operator accepted the six v1 decisions on 2026-12-01:
 
-1. Accept kernel SQLite `business_state` tables as the canonical owner.
-2. Declare the relationship between the financial journal and the legacy cash
-   ledger. Proposed default: financial journal plus verified commercial records
-   own recorded finance; legacy cash entries remain evidence until reconciled.
-3. Declare initial writer authority. Proposed default: operator-triggered local
-   service only; no autonomous model writes.
-4. Approve retention/deletion semantics for normalized participant references.
-   Proposed default: aliases and hashes only, with dependent invalidation on
-   withdrawal.
-5. Approve a future migration/backfill protocol. Proposed default: no migration
-   in v1; historical reconstruction is replay-only after semantic tests pass.
-6. Accept the v1 single-currency-per-monetary-variable limitation or require
-   multi-currency representation before implementation. Proposed default: fail
-   closed on mixed-currency v1 inputs and defer multi-currency support.
+1. Kernel SQLite `business_state` tables are the canonical owner for the
+   bounded v1 scope.
+2. Financial journal plus verified commercial records own recorded finance;
+   legacy cash entries remain evidence until reconciled.
+3. Initial writes are operator-triggered local service calls only; autonomous
+   model writes remain prohibited.
+4. Participant references use aliases/hashes only, with dependent invalidation
+   on withdrawal.
+5. v1 performs no automatic migration or backfill; historical reconstruction
+   requires a separately reviewed protocol.
+6. v1 fails closed on mixed-currency monetary inputs; multi-currency support
+   requires a later contract version.
 
-Implementation should not begin until these are accepted or amended.
+Acceptance permits the bounded local implementation only. It grants no external
+action, migration, spending or operational authority.
 
-## 13. Pre-implementation semantic tests
+## 13. Semantic tests
 
-`tests/test_business_state_contract.py` is the semantic test gate. The
-implementation-facing tests are marked strict `xfail` because no owner exists
-yet. They can be forced to run as red-phase tests with:
-
-```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-OPENBLAS_NUM_THREADS=1 PYTHONPATH=. \
-python -m pytest tests/test_business_state_contract.py --runxfail -q
-```
-
-The normal test command keeps the repository regression baseline green while
-preserving the pending semantic gate:
+`tests/test_business_state_contract.py` is the active semantic test gate. Run it
+with:
 
 ```bash
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
@@ -341,21 +332,28 @@ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. \
 python -m pytest tests/test_business_state_contract.py -q
 ```
 
-When an implementation starts passing those tests, strict xfail becomes XPASS
-and the markers must be removed deliberately as part of implementation review.
+The tests cover owner registration, monotonic append-only versions,
+idempotency, unknown-versus-zero semantics, provenance, temporal ordering,
+cross-venture rejection, financial conflicts, simulation/projection exclusion,
+participant-reference privacy, source staleness/correction, deterministic
+replay, tenant/permission failure, historical reads, immutability and absence
+of partial writes. Passing these tests is a local semantic gate only; it is not
+production qualification.
 
 ## 14. Claim boundary
 
-This contract is intentionally conservative. It does not establish:
+This implementation is intentionally conservative. It establishes only a
+bounded local canonical owner for operator-written normalized v1 state. It does
+not establish:
 
-- a working canonical owner;
 - migration or rollback competence;
 - complete canonical ownership;
 - atomic cross-store behavior;
 - externally reconciled accounting truth;
 - autonomous operations;
+- production competence;
 - real entrepreneurial competence;
 - external-action authority.
 
-Those claims remain blocked until implementation, migration, reconciliation,
-failure recovery and measured semantic tests are complete.
+Those claims remain blocked until migration, reconciliation, failure recovery,
+real-source integration and measured outcome evidence are complete.

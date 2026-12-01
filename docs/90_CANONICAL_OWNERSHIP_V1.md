@@ -36,15 +36,17 @@ Examples:
 | legacy `wo-*` work orders | the `work-order-v1` JSON catalog |
 | audited `ord-*` outcome orders and realized outcome-order outcomes | the SQLite outcome-order tables |
 | forecasts and simulated futures | derived artifacts only; never observations or truth |
-| unified business state | **no authoritative owner exists yet** |
+| versioned normalized venture economic/operating business-state assertions | SQLite kernel `business_state` tables through `ops.business_state.BusinessStateService.append_version` |
 
 The full machine-readable map is `ops/canonical_ownership.py::OWNERSHIP`.
 
-The proposed business-state ownership contract is now documented separately in
+The bounded business-state ownership contract is documented separately in
 `docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` and
-`audit/business_state_ownership_contract_v1.json`. It is a proposed operator-review
-artifact only. Until implemented and qualified, unified business state remains
-unowned and this registry must keep `canonical_ownership_complete:false`.
+`audit/business_state_ownership_contract_v1.json`; the local implementation is
+`ops/business_state.py`. The owner covers operator-written, versioned normalized
+v1 assertions only. It does not perform migration/backfill, does not synchronize
+or merge source stores, and is not production-qualified. Forecast ownership and
+other family gaps still keep `canonical_ownership_complete:false`.
 
 ## Drift checks
 
@@ -76,7 +78,6 @@ rather than invented as empty truth.
 checks. It does **not** mean state unification is complete.
 `canonical_ownership_complete` is structurally false in this protocol because:
 
-- unified business state has no authoritative owner;
 - forecast artifacts have no canonical versioned owner;
 - observation and capability ownership remain partial;
 - cross-store atomic writes, semantic reconciliation, migration, rollback and

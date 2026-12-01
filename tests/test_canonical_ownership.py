@@ -25,7 +25,7 @@ def test_registry_covers_founder_loop_families_without_overclaiming():
     assert any("at least one authoritative store" in error
                for error in audit["errors"])
     assert audit["summary"]["families"] == 9
-    assert audit["ownership_map"]["business_state"]["status"] == "missing"
+    assert audit["ownership_map"]["business_state"]["status"] == "scoped"
     assert audit["ownership_map"]["forecasts"]["status"] == "derived_only"
     assert audit["canonical_ownership_complete"] is False
     assert audit["summary"]["canonical_ownership_complete"] is False
