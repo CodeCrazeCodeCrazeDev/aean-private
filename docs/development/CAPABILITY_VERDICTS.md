@@ -70,3 +70,17 @@ power required before the promotion is firm. Continual neural learning
 proper (experience-driven weight updates) still has zero qualified
 positive cycles — this result is about training distribution, not
 continual learning.
+
+## Update 2026-12-01c — provisional promotion REFUTED at higher power
+
+`03_MIXED_CONFIRM_CERTIFICATE.json` `[MEASURED]` (4ep x 3 seeds): ToM
+margin shrank to +0.09 (below bar), citizens collapsed again (0.08 vs
+0.5). The 2x2 promote_scoped was a small-sample artifact — RETRACTED.
+`continual_decision_eval_v1` `[MEASURED]`: heads-only continual update
+DEGRADED citizens survival (1.0 -> 0.5, adaptation_gain -0.5);
+positive_continual_learning=false. Standing verdict: NO neural provider
+has beaten rules robustly at adequate power; no positive continual
+neural learning cycle exists. Small-sample positive results in this
+program have consistently failed to replicate at higher power — the
+preregistration+confirmation machinery is the correct scientific
+instrument and it keeps returning negative.

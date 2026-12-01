@@ -1,0 +1,95 @@
+{
+ "artifact": "neural-promotion-mixed-confirm-v1",
+ "evidence_label": "[MEASURED synthetic-local]",
+ "hypothesis": "citizen fragility is a training-distribution failure; mixed-dynamics training should repair protected regimes while preserving the ToM win",
+ "protocol": "docs/development/neural_promotion/00_PROTOCOL.json",
+ "run": {
+  "episodes": 4,
+  "horizon": 12,
+  "sims": 8,
+  "depth": 2,
+  "train_episodes": 16,
+  "mixed_training": true,
+  "seeds": 3,
+  "wall_time_s": 194.0401327610016
+ },
+ "per_table": {
+  "in_distribution": {
+   "rules": {
+    "survival": 0.4166666666666667,
+    "se": 0.16666666666666666,
+    "seeds": 3
+   },
+   "puct_gru": {
+    "survival": 0.4166666666666667,
+    "se": 0.16666666666666666,
+    "seeds": 3
+   }
+  },
+  "shifted_tom": {
+   "rules": {
+    "survival": 0.3333333333333333,
+    "se": 0.08333333333333333,
+    "seeds": 3
+   },
+   "puct_gru": {
+    "survival": 0.4166666666666667,
+    "se": 0.16666666666666666,
+    "seeds": 3
+   }
+  },
+  "shifted_citizens": {
+   "rules": {
+    "survival": 0.5,
+    "se": 0.14433756729740646,
+    "seeds": 3
+   },
+   "puct_gru": {
+    "survival": 0.08333333333333333,
+    "se": 0.08333333333333333,
+    "seeds": 3
+   }
+  },
+  "shifted_both": {
+   "rules": {
+    "survival": 0.5,
+    "se": 0.14433756729740646,
+    "seeds": 3
+   },
+   "puct_gru": {
+    "survival": 0.16666666666666666,
+    "se": 0.08333333333333333,
+    "seeds": 3
+   }
+  }
+ },
+ "certificate": {
+  "certificate_id": "np-eb36eaa8163d",
+  "ts": 1796143499.577097,
+  "verdict": "reject",
+  "reasons": [
+   "no candidate met the promotion bar with protected regimes intact"
+  ],
+  "per_regime": {
+   "puct_gru": {
+    "verdict": "reject",
+    "wins": [
+     {
+      "regime": "in_distribution",
+      "win": false,
+      "candidate": 0.4166666666666667,
+      "rules": 0.4166666666666667
+     },
+     {
+      "regime": "shifted_tom",
+      "win": false,
+      "candidate": 0.4166666666666667,
+      "rules": 0.3333333333333333
+     }
+    ],
+    "protected_ok": false
+   }
+  }
+ },
+ "interpretation": "HIGHER-POWER CONFIRMATION REFUTES the provisional promotion: at 4ep x 3 seeds the ToM win shrank to +0.09 (below the +0.10 bar) and citizens collapsed again (0.08 vs rules 0.5). The 2x2 mixed-training 'repair' was a small-sample artifact. RETRACTION of the provisional promote_scoped: neural providers remain unpromoted. This is the protocol working as designed \u2014 provisional verdicts must confirm at higher power."
+}
