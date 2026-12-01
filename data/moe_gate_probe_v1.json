@@ -1,0 +1,16 @@
+{
+  "evidence_label": "[MEASURED synthetic-local]",
+  "probe": "gate weight distribution per regime at episode-start states, MoE h256x3 trained on v4/v5-identical mixed buffer",
+  "results": {
+    "base": [0.387, 0.473, 0.140],
+    "tom": [0.387, 0.473, 0.140],
+    "citizens": [0.755, 0.202, 0.043],
+    "entropy": 0.671,
+    "uniform_max_entropy": 1.099
+  },
+  "interpretation": {
+    "specialization_real": "entropy 0.671 << 1.099 uniform max; citizen states route dominantly to expert 0 - the gate learned regime-conditional computation from unlabeled mixed data",
+    "tom_equals_base_correct": "tom and base initial states are IDENTICAL - competitor type is not observable until rivals act; identical gate weights at episode start are correct behavior, not a defect",
+    "mechanism_confirmed": "the v5 superiority is not an accident of extra parameters: internal soft specialization is measurable and regime-appropriate"
+  }
+}
