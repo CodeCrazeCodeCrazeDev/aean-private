@@ -85,3 +85,40 @@ ONE learner       - replay-mixed retraining (measured zero-forgetting
 - Continual learning so far demonstrated as maintenance-at-ceiling
   plus repair-from-collapse; improvement-over-time below ceiling is
   part of the h24 discriminative evaluation.
+
+## The treadmill campaign (h24, four regimes) — measured evidence arc
+
+Five powered configurations, one conclusion chain:
+
+| run | training composition | tom | citizens | both | reading |
+|---|---|---|---|---|---|
+| v1 flat h128 | 15 mixed only (~5/regime) | 0.83 tie | 0.17 FAIL | 0.50 fail | undertrained everywhere |
+| v2 flat h512 +inv-weight | +10 cit +5 tom | **1.0 WIN (+0.17)** | 0.17 FAIL | 0.17 FAIL | tom-fed wins tom only |
+| v3 flat h512 | +20 cit, no tom | 0.67 FAIL (−0.17) | **1.0 WIN (+0.33)** | **1.0 WIN (+0.33)** | citizen-fed wins citizen regimes only |
+| v4 flat h512 balanced | +20 cit +10 tom | 0.83 tie | 0.50 marg-fail | 0.33 FAIL | balanced: excellence nowhere |
+| v5 MoE h256x3 | identical to v4 | running | | | single-variable architecture test |
+
+**Measured facts:**
+1. Strict superiority over rules is achievable in EVERY shifted regime —
+   but was mutually exclusive across flat-MLP configurations: the
+   zero-sum data-allocation treadmill `[MEASURED]`
+2. Per-regime performance tracks per-regime buffer representation
+   `[MEASURED]`
+3. Interference is real but small in fit terms (~10-20% of MSE);
+   the dominant statistical pattern is 30-100x train/heldout
+   overfitting on small noisy data `[MEASURED]`
+4. Capacity scaling alone (h128->h512) improved decisions without
+   improving explore-heldout fit — decision-relevant fit is not
+   measured by explore-distribution heldout MSE `[MEASURED]`
+5. Retention is perfect in every configuration: nothing learned is
+   ever forgotten; the problem is simultaneous coverage, not memory
+   `[MEASURED]`
+
+**Architectural consequence:** the flat unified world model cannot be
+simultaneously superior. The measured answer under test: soft-gated
+mixture-of-experts INSIDE the forward pass — continuous learned
+specialization with no regime labels and no decision-time routing,
+preserving the unification contract. If MoE fails the same test at
+the same data, the honest boundary stands: simultaneous superiority
+is beyond this model class at this data scale, and the strict wins
+remain the evidence of what each regime alone can support.
