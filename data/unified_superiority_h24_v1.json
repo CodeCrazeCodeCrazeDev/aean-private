@@ -1,0 +1,107 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "0": {
+    "unified": 0.6666666666666666,
+    "rules": 0.6666666666666666,
+    "persist": 0.3333333333333333
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0,
+    "persist": 0.6666666666666666
+   }
+  },
+  "shifted_tom": {
+   "0": {
+    "unified": 0.6666666666666666,
+    "rules": 0.6666666666666666,
+    "persist": 0.6666666666666666
+   },
+   "1": {
+    "unified": 1.0,
+    "rules": 1.0,
+    "persist": 1.0
+   }
+  },
+  "shifted_citizens": {
+   "0": {
+    "unified": 0.0,
+    "rules": 0.3333333333333333,
+    "persist": 0.0
+   },
+   "1": {
+    "unified": 0.3333333333333333,
+    "rules": 1.0,
+    "persist": 0.3333333333333333
+   }
+  },
+  "shifted_both": {
+   "0": {
+    "unified": 0.3333333333333333,
+    "rules": 0.3333333333333333,
+    "persist": 0.0
+   },
+   "1": {
+    "unified": 0.6666666666666666,
+    "rules": 1.0,
+    "persist": 0.3333333333333333
+   }
+  }
+ },
+ "verdict": {
+  "aggregate": {
+   "in_distribution": {
+    "unified": 0.6666666666666666,
+    "rules": 0.8333333333333333,
+    "persist": 0.5
+   },
+   "shifted_tom": {
+    "unified": 0.8333333333333333,
+    "rules": 0.8333333333333333,
+    "persist": 0.8333333333333333
+   },
+   "shifted_citizens": {
+    "unified": 0.16666666666666666,
+    "rules": 0.6666666666666666,
+    "persist": 0.16666666666666666
+   },
+   "shifted_both": {
+    "unified": 0.5,
+    "rules": 0.6666666666666666,
+    "persist": 0.16666666666666666
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "fragmentation_cost": {
+   "in_distribution": 0.167,
+   "shifted_tom": 0.0,
+   "shifted_citizens": 0.0,
+   "shifted_both": 0.333
+  },
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2",
+  "consolidation": {
+   "buffer_size": 117,
+   "replay_size": 0,
+   "wm_final_loss": 0.0004084427491761744,
+   "ranker_updated": false
+  }
+ },
+ "wall_time_s": 207.156076669693,
+ "annotation": {
+  "verdict_summary": "unification is NOT yet superior: fails non-inferiority in citizens (0.17 vs rules 0.67). BUT fragmentation cost is never negative: unified >= persist-imagination in every regime (+0.33 in both, +0.17 in-dist) - the world model never hurts, it insufficiently helps",
+  "dose_hypothesis": "mixed buffer held only ~5 citizen episodes vs 20 in the powered replication that achieved 1.0. Two live explanations: (a) dose - insufficient citizen experience; (b) interference - one small MLP cannot fit three dynamics regimes simultaneously. The dose-response experiment discriminates them",
+  "seed_variance_warning": "seed0 citizens 0.0 vs seed1 0.33 for BOTH unified and persist - high variance at 3 episodes; all findings need this power caveat",
+  "rules_mortality_at_h24": "rules dropped 1.0 -> 0.67 in citizens at horizon 24 - the discriminative regime is genuinely hard for everyone",
+  "evidence_label": "[MEASURED synthetic-local]"
+ }
+}
