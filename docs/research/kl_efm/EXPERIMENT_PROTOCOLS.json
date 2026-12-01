@@ -1,0 +1,29 @@
+{
+  "nar_reproduction": {
+    "source": "943e8eb5ac822e21d342b4c86d9260e309074557",
+    "environment": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+    "focused": "python -m pytest -q -rfsE -p pytest_timeout -p no:cacheprovider tests/test_kimi_backbone.py tests/test_looptf_cache.py tests/test_indexer_gate.py tests/test_loop_transformer.py",
+    "offline_regression": "python -m pytest tests -m 'not live and not network' -q -rfsE -p pytest_timeout -p pytest_asyncio.plugin -p no:cacheprovider --timeout 900 --tb=short",
+    "devin_cache": {
+      "revision": "5222bb5e0d4f59343960b4aabf30b8f7a48b2ea8",
+      "command": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_looptf_cache.py tests/test_indexer_gate.py"
+    },
+    "selector_control": {
+      "revision": "5222bb5e0d4f59343960b4aabf30b8f7a48b2ea8",
+      "change": "Replace the entire class LightningIndexer through the boundary just before def causal_depthwise_conv in aean/loop_transformer.py with the corresponding source at the review commit.",
+      "command": "python -m pytest -q -rfsE -p no:cacheprovider tests/test_looptf_cache.py tests/test_indexer_gate.py"
+    },
+    "profile": "python docs/research/kl_efm/profile_tiny.py ROUTE OUTPUT.json",
+    "profile_routes": [
+      "kimi",
+      "loop"
+    ],
+    "profile_seed": 71,
+    "clock": "perf_counter, 20 warm forward samples per process",
+    "acceptance": "Original repository assertions and existing NAR exit gate. Probe deltas are descriptive."
+  },
+  "candidate_evaluation": {
+    "status": "NOT_FROZEN",
+    "reason": "NAR and URI dependencies"
+  }
+}

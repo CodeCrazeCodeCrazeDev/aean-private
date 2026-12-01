@@ -1,0 +1,51 @@
+{
+  "program": "NAR",
+  "source_commit": "943e8eb5ac822e21d342b4c86d9260e309074557",
+  "architecture_version": "existing Kimi tiny and existing Loop tiny",
+  "checkpoint_fingerprint": null,
+  "configuration": {
+    "batch": 1,
+    "tokens": 32,
+    "seed": 71,
+    "device": "CPU"
+  },
+  "dataset_fingerprints": [],
+  "baseline": [
+    "kimi",
+    "loop"
+  ],
+  "candidate": null,
+  "acceptance_thresholds": "Repository assertions and user-specified NAR exit gate preserved.",
+  "measurements": "EXPERIMENT_RESULTS.json",
+  "resource_measurements": "EXPERIMENT_RESULTS.json",
+  "confidence_intervals": null,
+  "failed_tests": [
+    "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+    "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+    "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model\nFAILED",
+    "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss\nFAILED",
+    "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]\nFAILED",
+    "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority\nFAILED",
+    "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound\nFAILED",
+    "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest\nFAILED",
+    "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract\nFAILED",
+    "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+    "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id\nFAILED",
+    "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus\nFAILED",
+    "tests/test_typed_s1_falsification.py::test_artifact_written",
+    "tests/test_forgetting_regression.py::test_identical_checkpoint_passes\nERROR",
+    "tests/test_forgetting_regression.py::test_refreeze_refused",
+    "tests/test_forgetting_regression.py::test_battery_deterministic"
+  ],
+  "regression_results": "22 failed, 2369 passed, 8 skipped, 4 errors in 89.70s (0:01:29)",
+  "security_results": "No operational integration changes",
+  "rejected_hypotheses": [
+    "Devin cache failures require a change beyond the indexer to reproduce passing parity under the tested cases."
+  ],
+  "remaining_blockers": [
+    "Mandatory regression gate",
+    "Independent review"
+  ],
+  "qualification_status": "REMEDIATE",
+  "next_program_eligible": false
+}

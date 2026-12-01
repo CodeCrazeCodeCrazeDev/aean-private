@@ -1,0 +1,31 @@
+{
+  "source_commit": "943e8eb5ac822e21d342b4c86d9260e309074557",
+  "routes": [
+    {
+      "name": "kimi_k3_compact",
+      "entry": "aean.model.build_model",
+      "checkpoint": "unavailable",
+      "weights_used": "random_init",
+      "economic_heads": true
+    },
+    {
+      "name": "loop_tf_tiny",
+      "entry": "aean.loop_transformer.LoopTransformer",
+      "checkpoint": "unavailable",
+      "weights_used": "random_init",
+      "economic_heads": false
+    }
+  ],
+  "checkpoint_inventory": [
+    {
+      "path": "data/ranker_v2.pt",
+      "sha256": "eea9c151481fe468d82efac59af5eb12da88abfcac9fb62bfb10efeae305f895",
+      "compatible_with_profiled_routes": false
+    },
+    {
+      "path": "data/ranker_v3.pt",
+      "sha256": "ad6d7dee50b22eedea29b51c3277a10370cb9aadc0b57d1b143a5151546a022c",
+      "compatible_with_profiled_routes": false
+    }
+  ]
+}

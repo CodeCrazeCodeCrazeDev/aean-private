@@ -1,0 +1,156 @@
+{
+  "profiles": [
+    {
+      "route": "kimi",
+      "weights": "random_init",
+      "source_commit": "943e8eb5ac822e21d342b4c86d9260e309074557",
+      "python": "3.12.14",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "torch": "2.14.1+cpu",
+      "seed": 71,
+      "batch": 1,
+      "tokens": 32,
+      "forward_samples": 20,
+      "parameter_count": 2237393,
+      "parameter_bytes": 8949572,
+      "init_ms": 54.28124099989873,
+      "process_peak_before_model_bytes": 225415168,
+      "process_peak_after_init_bytes": 240644096,
+      "process_peak_after_inference_bytes": 261246976,
+      "median_forward_ms": 24.443297000061648,
+      "p95_forward_ms": 26.391851999960636,
+      "output_shapes": {
+        "logits": [
+          1,
+          32,
+          512
+        ],
+        "last_hidden": [
+          1,
+          128
+        ],
+        "belief_mean": [
+          1,
+          6
+        ],
+        "belief_logvar": [
+          1,
+          6
+        ],
+        "action_logits": [
+          1,
+          11
+        ],
+        "action_params": [
+          1,
+          11,
+          4
+        ],
+        "value": [
+          1
+        ],
+        "regret": [
+          1
+        ],
+        "uncertainty": [
+          1
+        ],
+        "death_logits": [
+          1,
+          10
+        ],
+        "reward_pred": [
+          1
+        ],
+        "wm_logits": [
+          1,
+          19,
+          16
+        ],
+        "wm_ensemble": [
+          1,
+          3,
+          19,
+          16
+        ]
+      },
+      "cache_tensor_bytes_after_32_tokens": 147456,
+      "cached_vs_full_max_abs_delta": 2.288818359375e-05,
+      "causal_prefix_max_abs_delta": 1.52587890625e-05
+    },
+    {
+      "route": "loop",
+      "weights": "random_init",
+      "source_commit": "943e8eb5ac822e21d342b4c86d9260e309074557",
+      "python": "3.12.14",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "torch": "2.14.1+cpu",
+      "seed": 71,
+      "batch": 1,
+      "tokens": 32,
+      "forward_samples": 20,
+      "parameter_count": 1479542,
+      "parameter_bytes": 5918168,
+      "init_ms": 22.71409599961771,
+      "process_peak_before_model_bytes": 225157120,
+      "process_peak_after_init_bytes": 238546944,
+      "process_peak_after_inference_bytes": 251342848,
+      "median_forward_ms": 16.742968500011557,
+      "p95_forward_ms": 18.677454000226135,
+      "output_shapes": {
+        "logits": [
+          1,
+          32,
+          512
+        ]
+      },
+      "cache_tensor_bytes_after_32_tokens": 91136,
+      "cached_vs_full_max_abs_delta": 4.172325134277344e-07,
+      "causal_prefix_max_abs_delta": 3.8743019104003906e-07
+    }
+  ],
+  "pytest": {
+    "devin": {
+      "sha256": "54ca841659d7134a4254eef1871909698eb56fbd44b39f1f75084b200b511526",
+      "summary": "5 failed, 40 passed in 6.17s",
+      "failed_or_error": [
+        "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]\nFAILED",
+        "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]\nFAILED",
+        "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate"
+      ]
+    },
+    "selector": {
+      "sha256": "22dfa5e15dd280efe0959fdeb380ff54c79958d88ab8d7bc2584248b435e6501",
+      "summary": "45 passed in 6.57s",
+      "failed_or_error": []
+    },
+    "tests": {
+      "sha256": "d6ee53e60fdd40b0477fddf54ff3ca692f70684fc98e207a857f7d7c8d2e3554",
+      "summary": "115 passed in 9.58s",
+      "failed_or_error": []
+    },
+    "full": {
+      "sha256": "8ef2fc7d6bb9dffba8345ddfb764a7cf4c7299544a0fd451052eda0bfc812b9c",
+      "summary": "22 failed, 2369 passed, 8 skipped, 4 errors in 89.70s (0:01:29)",
+      "failed_or_error": [
+        "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+        "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+        "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model\nFAILED",
+        "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss\nFAILED",
+        "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]\nFAILED",
+        "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority\nFAILED",
+        "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound\nFAILED",
+        "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest\nFAILED",
+        "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+        "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id\nFAILED",
+        "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus\nFAILED",
+        "tests/test_typed_s1_falsification.py::test_artifact_written",
+        "tests/test_forgetting_regression.py::test_identical_checkpoint_passes\nERROR",
+        "tests/test_forgetting_regression.py::test_refreeze_refused",
+        "tests/test_forgetting_regression.py::test_battery_deterministic"
+      ]
+    }
+  },
+  "quality_comparison": "NOT_RUN"
+}

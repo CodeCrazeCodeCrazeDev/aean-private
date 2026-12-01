@@ -1,0 +1,3 @@
+# Unified representation interface
+
+**Proposed.** Reuse Kimi's state encoder and economic heads. Expose the normalized Loop hidden sequence from the existing full-forward path in a later change. Use versioned input field ordering, explicit validity, and a decision-time cutoff outside tensor storage. Require true prefix visibility and reject unsupported mask, width, cache, and experience combinations before computation. Match checkpoint keys and preserve the existing Kimi entry points. Padding, economic field validity and observation provenance need independent tests. See the NAR certificate for gating.
