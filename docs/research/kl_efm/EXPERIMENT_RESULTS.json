@@ -200,5 +200,41 @@
         "log_sha256": "643f4feb17b76b07213784b6d1fe97aaed0045f592148fe93be56873f5b9634f"
       }
     }
+  },
+  "economic_input_reconstruction": {
+    "seed": 71,
+    "torch": "2.14.1+cpu",
+    "accepted_widths_and_action_shapes": {
+      "18": [
+        1,
+        11
+      ],
+      "19": [
+        1,
+        11
+      ],
+      "20": [
+        1,
+        11
+      ]
+    },
+    "swapped_overflow_fields_max_action_logit_delta": 2.086162567138672e-07,
+    "nonfinite_outputs": [
+      "logits",
+      "last_hidden",
+      "belief_mean",
+      "belief_logvar",
+      "action_logits",
+      "action_params",
+      "value",
+      "regret",
+      "uncertainty",
+      "death_logits",
+      "reward_pred",
+      "wm_logits",
+      "wm_ensemble"
+    ],
+    "economic_prefill_cache_position": 5,
+    "repeated_state_rejection": "state/media are consumed during prefill, not incremental steps"
   }
 }
