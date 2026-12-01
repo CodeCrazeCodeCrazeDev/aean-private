@@ -45,6 +45,19 @@
    },
    "forgetting_reward": 0.8539600372314453,
    "forward_transfer_reward": -0.12097147107124329
+  },
+  "B_retrieval_1nn": {
+   "reward_abs_err": 0.26601389050483704
+  },
+  "C_ridge_statistical": {
+   "reward_abs_err": 0.3063419759273529
+  },
+  "E_param_efficient_heads_only": {
+   "trainable_frac": 0.05637362010982121,
+   "base_reward_before": 0.4601917862892151,
+   "base_reward_after_continual": 0.2569136619567871,
+   "forgetting": -0.20327812433242798,
+   "note": "heads-only fine-tune on citizens pairs"
   }
  },
  "cycles": [
