@@ -1,0 +1,33 @@
+{
+  "artifact": "neural-promotion-protocol-v1",
+  "frozen_at": "2026-12-01",
+  "status": "PREREGISTERED — no valid promotion may use pre-protocol data",
+  "question": "does a neural provider improve PAIRED DECISION QUALITY over rules?",
+  "metrics": {
+    "primary": "episode survival rate on paired worlds (same axes draws)",
+    "secondary": "mean normalized return; decision regret vs env_oracle",
+    "rejected_metrics": ["reward L1 on sparse distributions",
+                         "training loss", "simulated profit"]
+  },
+  "arms": {
+    "baseline": "rules",
+    "candidates": ["puct (Kimi-inspired WM search)",
+                   "puct_gru/puct_mlp (small ranker + persist transition)"]
+  },
+  "regimes": {
+    "scored": ["in_distribution", "shifted_tom"],
+    "protected": ["shifted_citizens", "shifted_both"]
+  },
+  "promotion_bar": {
+    "win": "candidate survival > rules survival + 0.10 on a scored regime, paired seeds",
+    "protected_margin": "candidate survival within 0.10 of rules on BOTH protected regimes",
+    "resource_cap": "median decision time <= 2x rules budget allowance on 8GB CPU host",
+    "scope": "promotion is PER-REGIME and advisory; a regime-scoped provider label is recorded in the registry"
+  },
+  "validity": {
+    "seeds": ">= 2 training seeds, mean +/- SE reported",
+    "pairing": "identical axes draws across arms",
+    "preregistration": "results collected BEFORE this protocol are exploratory only and cannot justify promotion",
+    "checkpoint_lineage": "sha256 of every candidate checkpoint recorded"
+  }
+}
