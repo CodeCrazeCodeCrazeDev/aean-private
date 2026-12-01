@@ -156,6 +156,39 @@ class MoETransitionModel(NeuralTransitionModel):
         return -(w * (w + 1e-9).log()).sum(-1).mean().item()
 
 
+class K3LoopTransition(MoETransitionModel):
+    """Kimi-K3-inspired + Loop architecture unified transition model.
+
+    K3-inspired component: the mixture-of-experts backbone (conditional
+    computation through learned soft gating - the measured-superior
+    structure from unified_superiority_h24_v5_moe).
+    Loop component: weight-shared iterative refinement of the state
+    residual through SharedRecurrentCore (aean/recurrent_backbone.py):
+    bounded passes, alpha-gated updates, full recomputation, per-pass
+    drift exposed for audit. Convergence is NEVER treated as evidence
+    of correctness (GENESIS-II contract).
+
+    The interface is identical to every other transition in this file:
+    the refinement happens INSIDE forward() - one model, one input,
+    no routing, unification contract preserved."""
+
+    def __init__(self, n_fields, n_actions, n_params=4, h=256,
+                 bins_per_field=16, n_experts=3, loop_passes=2):
+        super().__init__(n_fields, n_actions, n_params, h,
+                         bins_per_field, n_experts)
+        from aean.recurrent_backbone import SharedRecurrentCore
+        self.loop_passes = min(loop_passes, 4)
+        self.loop_core = SharedRecurrentCore(d=n_fields,
+                                             max_passes=self.loop_passes)
+        self.last_drifts = []
+
+    def forward(self, x):
+        z0 = super().forward(x)            # K3-mixture initial residual
+        out = self.loop_core(z0, passes=self.loop_passes)
+        self.last_drifts = out["drifts"]   # audit: refinement stability
+        return out["final"]
+
+
 class UnifiedCognitiveCore:
     """The one-architecture cognitive core.
 

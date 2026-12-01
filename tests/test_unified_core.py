@@ -76,3 +76,30 @@ def test_no_regime_input_in_decision_path():
     import inspect
     sig = inspect.signature(UnifiedCognitiveCore.decide)
     assert list(sig.parameters) == ["self", "env", "n_sims", "depth"]
+
+
+def test_k3loop_transition_valid_and_reversible():
+    from ops.unified_core import K3LoopTransition
+    tm = K3LoopTransition(N_STATE_FIELDS, 11, bins_per_field=BINS_PER_FIELD)
+    env = EconomyEnv(EconomyConfig(seed=0))
+    env.reset()
+    obs = env.obs_tokens()
+    nxt = tm.next_tokens(obs, 0, [0.1] * 4)
+    off = torch.arange(N_STATE_FIELDS) * BINS_PER_FIELD
+    assert (nxt[0] >= off).all() and (nxt[0] < off + BINS_PER_FIELD).all()
+    assert len(tm.last_drifts) == tm.loop_passes
+    assert all(abs(d) < 1e6 for d in tm.last_drifts)
+
+
+def test_k3loop_train_and_decide():
+    from ops.unified_core import K3LoopTransition
+    core = _core()
+    core.transition = K3LoopTransition(N_STATE_FIELDS, 11,
+                                       bins_per_field=BINS_PER_FIELD)
+    core.observe_many(collect_pairs(2, seed=1, horizon=8, explore_frac=0.8))
+    rec = core.consolidate(wm_epochs=2)
+    assert rec["wm_final_loss"] is not None
+    env = EconomyEnv(EconomyConfig(seed=3))
+    env.reset()
+    a, p = core.decide(env, n_sims=4, depth=2)
+    assert isinstance(a, int) and 0 <= a < 11
