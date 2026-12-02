@@ -69,3 +69,19 @@ The next frozen comparison used 192 held-out snapshots across 64 newly seeded wo
 The absolute forecast non-inferiority requirement passed for all three initializations. The correction increased action-effect error by approximately 1.0–1.9% relative to ridge, so all seeds failed the primary gate. No follow-on policy comparison was executed. This rejects the tested small correction and scale. It does not settle whether a different economic representation carries useful signal.
 
 Reproduce with `python /path/to/genesis/probe_k3loop_ridge_residual.py /tmp/k3loop-ridge-residual.json` under the same detached source and environment. The full probe ran in 9.49 seconds on Linux CPU. [Machine evidence](K3LOOP_RIDGE_RESIDUAL_RESULTS.json)
+
+### Decision headroom and direct six-step values
+
+The exact simulator probe evaluated 192 snapshots. The rules action and four fixed alternatives shared identical starting states and random-number states. The maximum mean six-step gain over rules by regime was 0.0714, 0.0745, 0.2042 and 0.1853, compared with one-step gains of 0.0047, 0.0071, 0.0040 and 0.0069. The oracle changed its selected action between horizons at 77% of citizens-shift snapshots and 75% under combined shift. This identifies delayed decision signal in the simulator. The oracle has privileged state and outcome access, and these gains are not a deployable policy result.
+
+Reproduce with `python /path/to/genesis/probe_k3loop_decision_headroom.py /tmp/k3-headroom.json` in the pinned source checkout. [Headroom results](K3LOOP_DECISION_HEADROOM_RESULTS.json)
+
+The direct-value model has 34,119 parameters. Its frozen snapshot screen used 191 held-out decision points. Mean oracle regret was 0.09212 for rules, 0.05182 for paired ridge, and 0.04098–0.04212 across three neural training seeds. All three neural arms passed the 5% pooled regret-improvement gate and the per-regime regret margin. Snapshot decisions were taken from rules-guided trajectories. That evaluation cannot establish what happens when the candidate visits states created by its own choices. [Snapshot results](K3LOOP_DIRECT_VALUE_RESULTS.json)
+
+Reproduce with `python /path/to/genesis/probe_k3loop_direct_value.py /tmp/k3-direct-value.json`. The follow-up uses `python /path/to/genesis/confirm_k3loop_direct_policy.py /tmp/k3-policy.json`. Both use the original pinned Devin checkout and the offline environment documented above.
+
+#### Full-episode result
+
+All three neural seeds failed both comparisons on 192 fresh paired worlds. Mean return was **0.868–0.999 lower than rules** and **0.385–0.516 lower than ridge**. All per-regime safety screens failed. Neural survival in the combined-shift regime was 33.3%, compared with 75.0% for ridge and 83.3% for rules. The failure appeared when the selector controlled its own trajectory. The snapshot improvement did not transfer to the full episode. This run does not isolate which action sequence or distribution change drove the failure.
+
+Reject unrestricted deployment of the direct-value selector. Preserve rules and persistence as operating defaults. A useful follow-up is to measure state visitation, chosen actions and delayed outcomes before proposing a new controller. No provider, authorization path, or promotion state changed. [Paired episode results](K3LOOP_DIRECT_POLICY_RESULTS.json)

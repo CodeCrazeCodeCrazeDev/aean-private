@@ -1,0 +1,57 @@
+{
+  "training_snapshots": {
+    "in_distribution": 96,
+    "shifted_tom": 96,
+    "shifted_citizens": 96,
+    "shifted_both": 96
+  },
+  "heldout_snapshots": {
+    "in_distribution": 48,
+    "shifted_tom": 48,
+    "shifted_citizens": 48,
+    "shifted_both": 47
+  },
+  "mean_oracle_regret": {
+    "rules": {
+      "in_distribution": 0.04082212969660759,
+      "shifted_tom": 0.10358645766973495,
+      "shifted_citizens": 0.10098301619291306,
+      "shifted_both": 0.12374228984117508,
+      "pooled": 0.0921187773346901
+    },
+    "ridge": {
+      "in_distribution": 0.027422050014138222,
+      "shifted_tom": 0.04615500569343567,
+      "shifted_citizens": 0.04340346157550812,
+      "shifted_both": 0.09111163020133972,
+      "pooled": 0.05181838199496269
+    },
+    "neural": {
+      "71": {
+        "in_distribution": 0.026784444227814674,
+        "shifted_tom": 0.04074591025710106,
+        "shifted_citizens": 0.0326647125184536,
+        "shifted_both": 0.06882224977016449,
+        "pooled": 0.0421152301132679
+      },
+      "72": {
+        "in_distribution": 0.022888988256454468,
+        "shifted_tom": 0.04057895764708519,
+        "shifted_citizens": 0.0302558746188879,
+        "shifted_both": 0.07082740217447281,
+        "pooled": 0.04098236560821533
+      },
+      "73": {
+        "in_distribution": 0.021102190017700195,
+        "shifted_tom": 0.05509850010275841,
+        "shifted_citizens": 0.027104681357741356,
+        "shifted_both": 0.06431196630001068,
+        "pooled": 0.04178701713681221
+      }
+    }
+  },
+  "parameter_count": 34119,
+  "advance_to_episode_evaluation": true,
+  "wall_seconds": 10.252292029000046,
+  "peak_rss_kib_linux": 316192
+}

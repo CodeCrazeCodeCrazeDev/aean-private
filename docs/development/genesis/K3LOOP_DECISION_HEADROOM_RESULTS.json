@@ -1,0 +1,71 @@
+{
+  "regimes": {
+    "in_distribution": {
+      "snapshots": 48,
+      "gain_by_horizon": {
+        "1": {
+          "mean": 0.00470565781666389,
+          "median": 0.0028358527215517366,
+          "fraction_above_0_05": 0.0
+        },
+        "6": {
+          "mean": 0.0714280436067841,
+          "median": 0.01782408711212393,
+          "fraction_above_0_05": 0.3125
+        }
+      },
+      "different_action_by_horizon": 0.25
+    },
+    "shifted_tom": {
+      "snapshots": 48,
+      "gain_by_horizon": {
+        "1": {
+          "mean": 0.007135421961851524,
+          "median": 0.004878604843710815,
+          "fraction_above_0_05": 0.0
+        },
+        "6": {
+          "mean": 0.0745441371990039,
+          "median": 0.044227882762788356,
+          "fraction_above_0_05": 0.4166666666666667
+        }
+      },
+      "different_action_by_horizon": 0.2916666666666667
+    },
+    "shifted_citizens": {
+      "snapshots": 48,
+      "gain_by_horizon": {
+        "1": {
+          "mean": 0.004047292389705523,
+          "median": 0.0,
+          "fraction_above_0_05": 0.020833333333333332
+        },
+        "6": {
+          "mean": 0.20418996828574026,
+          "median": 0.17599723968166064,
+          "fraction_above_0_05": 0.7083333333333334
+        }
+      },
+      "different_action_by_horizon": 0.7708333333333334
+    },
+    "shifted_both": {
+      "snapshots": 48,
+      "gain_by_horizon": {
+        "1": {
+          "mean": 0.0069011252955777785,
+          "median": 0.0,
+          "fraction_above_0_05": 0.0625
+        },
+        "6": {
+          "mean": 0.18532413183711785,
+          "median": 0.13716098141597202,
+          "fraction_above_0_05": 0.7083333333333334
+        }
+      },
+      "different_action_by_horizon": 0.75
+    }
+  },
+  "eligible_for_direct_value_research": true,
+  "wall_seconds": 3.737196451999921,
+  "peak_rss_kib_linux": 221928
+}
