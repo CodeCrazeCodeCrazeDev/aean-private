@@ -64,3 +64,7 @@ Both clearance arms passed the synthetic screen with one fewer recovery false al
 ## ND015 disposition
 
 Matching the calibration allowance eliminated the case for the cleared-value feature. Drop it from this warning design, preserve prior receipts, and do not train or start real-ledger verification under this failed gate. [Matched results](ND015_MATCHED_CLEARANCE_REVIEW.md)
+
+## ND016 prospective handoff
+
+The synthetic arrears line is closed. Source audit identified a usable journal and reversal substrate but did not establish invoice allocation, as-of obligation completeness, or a permitted pilot export. No prospective forecast pairs exist. [Ledger feasibility and shadow protocol](ND016_LEDGER_FEASIBILITY_AND_SHADOW_PROTOCOL.md)
