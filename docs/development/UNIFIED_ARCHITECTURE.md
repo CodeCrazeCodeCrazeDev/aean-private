@@ -1002,3 +1002,27 @@ near-ceiling model does not close the citizens/both survival gap, the residual
 deficit is definitively value/planning-side, not representational. Powered
 paired-init decision confirm is the next gate. Capacity remains marginal even
 post-routing.
+
+## Ruin-sensitive ranker: REJECTED, worst slow-regime result (2026-12-02) [MEASURED]
+
+`scripts/ruinranker_decision_confirm.py` — the value-side separation hypothesis:
+collapse-terminal episodes (passive policy, 16/16 died, 291 pairs) added to
+RANKER training only, transition model kept clean. Motivation: successful-manifold
+data rarely contains terminal transitions, so TD-bootstrapped value underprices
+the -1.0 death penalty. Result (seeds 5-7):
+
+| regime | ruin-ranker | rules |
+|---|---|---|
+| in_distribution | 1.00/+1.47 | 0.78/+0.52 |
+| shifted_tom | 1.00/+6.36 | 0.78/+0.49 |
+| shifted_citizens | **0.33/-0.57** | 0.89/+0.29 |
+| shifted_both | **0.44/-0.56** | 0.89/+0.31 |
+
+Falsified decisively: worst slow-regime survival ever measured. Passive-policy
+death states apparently teach 'low-cash states are hopeless' rather than
+'avoid the brink early' — or the terminal-heavy value scale destabilizes search.
+Consistent with the campaign's invariant: value-side interventions do not
+transfer to slow-regime decisions, and collapse-distribution data harms whatever
+component consumes it. ELIMINATED. The causal story concentrates further on
+representation: the powered citdata confirm (fit-closed model) is the
+remaining gate for the unified claim.
