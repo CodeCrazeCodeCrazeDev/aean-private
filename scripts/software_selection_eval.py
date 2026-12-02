@@ -24,7 +24,7 @@ PERMISSIONS = ("software:catalog", "software:selection", "software:review")
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
 def freeze(suite: Path) -> dict:

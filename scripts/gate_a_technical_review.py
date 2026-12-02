@@ -53,7 +53,7 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
 def packet_files() -> list[str]:
@@ -106,7 +106,10 @@ def assemble_packet(out_dir: Path) -> dict[str, Any]:
             source = ROOT / name
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            # canonical LF bytes: the packet is a portable artifact, so its
+            # raw bytes must hash identically on any checkout - raw and
+            # line-ending-normalized digests coincide inside the packet.
+            target.write_bytes(source.read_bytes().replace(b'\r\n', b'\n'))
             hashes[name] = _sha(target)
         manifest = {
             "protocol_id": "gate-a-technical-review-packet-v1",
