@@ -1,0 +1,139 @@
+{
+  "thresholds": {
+    "tracker": 0.5,
+    "persistence_tracker": 0.787,
+    "persistence_ridge": 0.815,
+    "clearance_tracker": 0.794,
+    "clearance_ridge": 0.799
+  },
+  "holdout": {
+    "persistent": {
+      "tracker": {
+        "misses": 400,
+        "false_alarms": 2,
+        "caught": 23,
+        "positive": 423
+      },
+      "persistence_tracker": {
+        "misses": 231,
+        "false_alarms": 12,
+        "caught": 192,
+        "positive": 423
+      },
+      "persistence_ridge": {
+        "misses": 244,
+        "false_alarms": 11,
+        "caught": 179,
+        "positive": 423
+      },
+      "clearance_tracker": {
+        "misses": 258,
+        "false_alarms": 8,
+        "caught": 165,
+        "positive": 423
+      },
+      "clearance_ridge": {
+        "misses": 227,
+        "false_alarms": 11,
+        "caught": 196,
+        "positive": 423
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "misses": 112,
+        "false_alarms": 3,
+        "caught": 29,
+        "positive": 141
+      },
+      "persistence_tracker": {
+        "misses": 81,
+        "false_alarms": 24,
+        "caught": 60,
+        "positive": 141
+      },
+      "persistence_ridge": {
+        "misses": 82,
+        "false_alarms": 22,
+        "caught": 59,
+        "positive": 141
+      },
+      "clearance_tracker": {
+        "misses": 89,
+        "false_alarms": 24,
+        "caught": 52,
+        "positive": 141
+      },
+      "clearance_ridge": {
+        "misses": 80,
+        "false_alarms": 28,
+        "caught": 61,
+        "positive": 141
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "misses": 15,
+        "false_alarms": 4,
+        "caught": 32,
+        "positive": 47
+      },
+      "persistence_tracker": {
+        "misses": 20,
+        "false_alarms": 15,
+        "caught": 27,
+        "positive": 47
+      },
+      "persistence_ridge": {
+        "misses": 19,
+        "false_alarms": 15,
+        "caught": 28,
+        "positive": 47
+      },
+      "clearance_tracker": {
+        "misses": 20,
+        "false_alarms": 13,
+        "caught": 27,
+        "positive": 47
+      },
+      "clearance_ridge": {
+        "misses": 21,
+        "false_alarms": 17,
+        "caught": 26,
+        "positive": 47
+      }
+    }
+  },
+  "comparisons": {
+    "clearance_tracker": {
+      "recovering_alarms_prevented": 0,
+      "persistent_catches_lost": 27,
+      "extra_false_alarms": {
+        "recovering": 21,
+        "ordinary": 9
+      },
+      "incumbent_extra_false_alarms": {
+        "recovering": 21,
+        "ordinary": 11
+      },
+      "passed": false
+    },
+    "clearance_ridge": {
+      "recovering_alarms_prevented": -6,
+      "persistent_catches_lost": -17,
+      "extra_false_alarms": {
+        "recovering": 25,
+        "ordinary": 13
+      },
+      "incumbent_extra_false_alarms": {
+        "recovering": 19,
+        "ordinary": 11
+      },
+      "passed": false
+    }
+  },
+  "passes": false,
+  "neural_training": false,
+  "wall_seconds": 5.121014332999039,
+  "peak_rss_kib_linux": 704024
+}

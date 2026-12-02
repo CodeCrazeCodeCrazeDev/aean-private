@@ -60,3 +60,7 @@ Both frozen and conservatively selected thresholds exceeded the recovering budge
 ## ND014 disposition
 
 Both clearance arms passed the synthetic screen with one fewer recovery false alarm than their fixed incumbents. Give the incumbents the same calibration allowance in an independent comparison to isolate the new observation from changed thresholds. Production invoice-level coverage remains unverified. [Results](ND014_CLEARED_VALUE_REVIEW.md)
+
+## ND015 disposition
+
+Matching the calibration allowance eliminated the case for the cleared-value feature. Drop it from this warning design, preserve prior receipts, and do not train or start real-ledger verification under this failed gate. [Matched results](ND015_MATCHED_CLEARANCE_REVIEW.md)

@@ -12,3 +12,4 @@
 {"id": "ND012", "contract": "EXPERIMENT_CONTRACTS/ND012_THRESHOLD_SELECTION.md", "results": "BENCHMARK_RESULTS/ND012.json", "verdict": "BUDGET_FEASIBLE_COMPARATIVE_INCONCLUSIVE", "neural_training": false, "authority_granted": false}
 {"id": "ND013", "contract": "EXPERIMENT_CONTRACTS/ND013_THRESHOLD_REPLICATION.md", "results": "BENCHMARK_RESULTS/ND013.json", "verdict": "RECOVERY_BUDGET_NOT_REPLICATED", "neural_training": false, "authority_granted": false}
 {"id": "ND014", "contract": "EXPERIMENT_CONTRACTS/ND014_CLEARED_VALUE.md", "results": "BENCHMARK_RESULTS/ND014.json", "verdict": "SYNTHETIC_SCREEN_PASS_SIGNAL_EFFECT_UNISOLATED", "neural_training": false, "authority_granted": false}
+{"id": "ND015", "contract": "EXPERIMENT_CONTRACTS/ND015_MATCHED_CLEARANCE.md", "results": "BENCHMARK_RESULTS/ND015.json", "verdict": "DROP_CLEARANCE_FEATURE", "neural_training": false, "authority_granted": false}
