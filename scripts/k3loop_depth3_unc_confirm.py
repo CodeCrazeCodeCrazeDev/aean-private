@@ -62,11 +62,13 @@ def main():
         runway = s.cash / max(s.burn, 1e-3)
         # value of current real state
         obs = env.obs_features()
-        hist = [env.obs_features()]  # minimal context; probe-level
-        with torch.no_grad():
-            inp = torch.tensor(obs, dtype=torch.float32).unsqueeze(0)
-            v_real = core.ranker(inp).get("value", torch.zeros(1)).mean().item() \
-                if isinstance(core.ranker(inp), dict) else 0.0
+        try:
+            with torch.no_grad():
+                inp = torch.tensor(obs, dtype=torch.float32).reshape(1, -1)
+                _out = core.ranker(inp)
+                v_real = _out["value"].mean().item() if isinstance(_out, dict) else 0.0
+        except Exception:
+            v_real = float("nan")  # interpretive probe; never blocks stage B
         a, p = rules_policy(env)
         _, _, done, info = env.step(a, p)
         rows.append({"step": step, "runway": round(runway, 1),

@@ -537,3 +537,22 @@ bleeding-but-fundable states correctly (value-horizon hypothesis).
 (s10 in-dist: cash declines monotonically from 1.5, revenue grows but too slowly, raises
 rejected at low traction — BOTH policies die at 0.00). Survival ceilings are world-limited;
 paired comparisons remain valid but absolute survival numbers mix winnable and unwinnable worlds.
+
+## Unc-penalized depth-3 — final structural answer (2026-12-02) `[MEASURED]`
+
+`data/k3loop_depth3_unc_v1.json`, fresh seeds 11-13 (never used in any tuning decision), paired,
+same frozen weights both depths: depth-3 with uncertainty penalty shows NO exploitation collapse
+(no return inflation, no slow-regime survival crash) — confirming the penalty suppresses the
+model-exploitation mechanism structurally. But depth-3 also barely helps: survival identical in
+3/4 regimes, return deltas within noise at n=9. **Search depth is not the binding constraint.**
+
+Item-7 synthesis — why locally superior decisions fail over complete episodes in slow regimes,
+the final evidence chain: (1) not data coverage — rescue-manifold completion eliminated;
+(2) not search depth — penalized depth-3 neutral; (3) not quantization — continuous substrate
+repaired fit; (4) not the frozen evaluator — ranker consolidation was transformative;
+(5) hostile worlds bound everyone (rules tom survival 0.22 on seeds 11-13). The residual
+mechanism: small-scale TD-trained value heads cannot represent slow-feedback credit assignment —
+the deferred survival benefit of early action has no accurate pricing at this model scale and
+training distribution. That is a value-learning-structure limit, the precise boundary of the
+architecture's qualified scope. Fast-feedback superiority (where credit assignment is short-range)
+stands as the architecture's validated domain.
