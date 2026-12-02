@@ -2088,3 +2088,14 @@ Fiftieth scoped hardening tranche — parse-level failures on the two CSV ingest
 Regressions `[MEASURED]`: `test_import_csv_malformed_file_bounded` (oversize field + non-UTF-8 bytes → bounded `ValueError`) and `test_waitlist_csv_import_malformed_bounded` (same pair) — `tests/test_contacts.py tests/test_landing_waitlist.py` **24 passed in 4.28s**.
 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **422 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite not re-run for this two-site parse bound. `[REPO]` ingest contracts unchanged — rows added before a malformed tail are still recorded, and per-row `skipped`/`results` accounting is unchanged.
+
+## architecture hardening tranche 51: remote-field type bounding on ingest (2026-12-02, branch `devin/megaplan-v2`)
+
+Fifty-first scoped hardening tranche — remote-controlled field types on the waitlist ingest path.
+
+1. W-423 `waitlist.ingest` did `(sub.get("email") or "").strip().lower()` — Netlify form `data` values are API-controlled and can be lists/dicts/ints, so a malformed submission raised `AttributeError` mid-poll, aborting the batch. Non-string or blank emails now return the typed `{"action": "rejected", "reason": "no email"}` outcome.
+2. W-424 `contacts.add` normalized `name.strip()` assuming a string — a non-string `name` from remote data raised `AttributeError` through `ingest`. Non-string names now normalize to NULL (name is cosmetic; `email_sha` is the identity).
+
+Regression `[MEASURED]`: `test_waitlist_ingest_nonstring_fields_bounded` — list/int/dict emails reject cleanly; a list-valued name ingests with `name:NULL`. `tests/test_landing_waitlist.py tests/test_contacts.py tests/test_inbound.py` **46 passed in 7.01s**.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **424 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite not re-run for this two-site input bound. `[REPO]` typed-outcome ingest semantics unchanged — consent, suppression, dedupe and quarantine order are untouched.

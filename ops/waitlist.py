@@ -90,11 +90,12 @@ def ingest(sub: dict, ctx: dict) -> dict:
         or sub.get("bot-field") or sub.get("bot_field")
     if honeypot:
         return {"action": "spam_dropped"}
-    email = (sub.get("email") or "").strip().lower()
+    raw_email = sub.get("email")
+    if not isinstance(raw_email, str) or not raw_email.strip():
+        return {"action": "rejected", "reason": "no email"}
+    email = raw_email.strip().lower()
     consent = str(sub.get("consent") or "").strip().lower()
     source_id = sub.get("source_id") or f"manual:{int(time.time())}"
-    if not email:
-        return {"action": "rejected", "reason": "no email"}
     sha = sha256_email(email)
     seen = _seen(private_dir, venture)
     if source_id in seen["source_ids"] or sha in seen["email_shas"]:

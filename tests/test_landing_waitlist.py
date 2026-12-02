@@ -268,3 +268,17 @@ def test_waitlist_csv_import_malformed_bounded(env):
     bad.write_bytes(b"Email,Name\n\xff\xfex@x.com,y\n")
     with pytest.raises(ValueError, match="malformed csv"):
         waitlist.import_csv(str(bad), ctx)
+
+
+def test_waitlist_ingest_nonstring_fields_bounded(env):
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    # remote form data can carry non-string values — reject, don't crash
+    for bad in (["a@b.com"], 12345, {"x": 1}):
+        r = waitlist.ingest({"email": bad, "consent": "yes"}, ctx)
+        assert r["action"] == "rejected" and r["reason"] == "no email"
+    # non-string name degrades to NULL instead of crashing contacts.add
+    r = waitlist.ingest({"email": "list@y.com", "consent": "yes",
+                         "name": ["Ann"], "source_id": "ns-1"}, ctx)
+    assert r["action"] == "ingested"
+    assert env["book"]._resolve("list@y.com")["name"] is None
