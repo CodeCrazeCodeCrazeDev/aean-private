@@ -325,3 +325,49 @@ with substrate precision - precision amplifies whatever bias the
 model has. Substrate precision is only safe where the model is
 honest; model honesty is a causal-identification property of the
 training data, not an architectural property.
+
+### The ranker-staleness root cause and the breakthrough
+
+**Bit-identity discovery** `[MEASURED]` — pricevar and contstack eval
+rows were bit-identical across all regimes and seeds: decisions were
+INSENSITIVE to world-model training data. The cause: PUCT's reward/
+value/prior all come from the ranker, which was pretrained on 8
+collapse-dominated exploration episodes and never retrained
+(ranker_epochs=0 in every run of the campaign). The evaluation model
+had never seen a healthy company - patient investment was unvalued,
+and every world-model improvement was bottlenecked upstream.
+
+**Ranker consolidation** `[MEASURED]` — retraining the ranker on the
+full manifold buffer transformed behavior at probe scale: degenerate
+PRICE-death episodes became BUILD-led survival (2/2). Powered 4-seed
+paired eval (`data/k3loop_rankerret_4seed_v1.json`):
+
+  regime      k3loop surv/ret   rules surv/ret
+  in_dist     1.00 / +3.89      0.92 / +1.17
+  tom         1.00 / +5.15      0.92 / +1.01
+  citizens    1.00 / +0.89      1.00 / +0.55
+  both        0.92 / +0.76      1.00 / +0.55
+
+  unified_non_inferior: TRUE; return_superior: TRUE - the first in
+  program history, UNANIMOUS across all four regimes (returns positive
+  in all 16 seed x regime cells; survival perfect in 15/16). Strict
+  survival win not yet met (+0.083 margins below the +0.1 threshold).
+
+**Behavioral verification** `[MEASURED]` — the policy is no longer
+degenerate: phased strategies (cut burn early, monetize during growth,
+interleave BUILD for quality) with real compounding valuation
+trajectories in ground-truth execution.
+
+**Cumulative defect chain repaired** (each measured, each necessary):
+  1. blind refinement -> evidence re-attention
+  2. contrast dilution -> parallel fusion
+  3. non-Markovian obs -> execution-history window
+  4. collapse-prior data -> successful-manifold data
+  5. quantization floor -> continuous substrate (recursion + ranker)
+  6. elasticity unidentifiability -> price-varied manifold data
+  7. ranker staleness -> ranker consolidation on full buffer
+
+**Replication status**: 6-seed powered replication running
+(`data/k3loop_rankerret_6seed_v1.json`). The superiority claim holds
+only if the pattern survives fresh power - the machinery has caught
+three prior false positives exactly this way.
