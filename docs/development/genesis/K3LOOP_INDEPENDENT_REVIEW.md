@@ -107,3 +107,9 @@ A privileged simulator oracle gained 0.610 mean 24-step return over the best fix
 The fixed comparator and ridge chose PRICE(0.2) in all 192 worlds. One neural seed switched some in-distribution and competitor-shift worlds to PRICE(0.35), improving pooled return by 0.111 over fixed and ridge (one-sided adjusted bootstrap lower bound 0.011). The other two seeds exactly matched fixed and ridge. All seeds failed the survival screen against rules in the citizens shift, where survival fell from 93.75% to 87.50%. The candidate failed the frozen gate. The ridge comparator included action intercepts but no explicit state-by-action interactions. A stronger statistical ablation could test whether the positive seed's behavior needs a neural model.
 
 Reproduce with `python /path/to/genesis/probe_k3loop_opening_ceiling.py /tmp/k3loop-opening-ceiling.json` and `python /path/to/genesis/confirm_k3loop_adaptive_opening.py /tmp/k3loop-adaptive-opening.json` in the pinned checkout. [Ceiling results](K3LOOP_OPENING_CEILING_RESULTS.json) · [Adaptive comparison](K3LOOP_ADAPTIVE_OPENING_RESULTS.json)
+
+#### Stronger statistical control
+
+With 192 fresh held-out worlds and the same training data, interaction ridge gained 0.135 pooled mean return over additive ridge. The three neural seeds trailed interaction ridge by 0.030, 0.135 and 0.135, and all failed the frozen superiority gate. The return advantage from the prior positive seed did not survive the stronger statistical comparison. Interaction ridge itself also trailed rules in in-distribution return by about 0.176, so this diagnostic does not support changing operating defaults.
+
+Reproduce with `python /path/to/genesis/confirm_k3loop_adaptive_opening.py /tmp/k3loop-interaction-ridge.json --holdout-seed 988000 --interaction-control`. [Full paired evidence](K3LOOP_INTERACTION_RIDGE_RESULTS.json)

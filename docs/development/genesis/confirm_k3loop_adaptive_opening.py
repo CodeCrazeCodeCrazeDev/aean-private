@@ -52,18 +52,32 @@ def dataset(first_seed, worlds):
     return contexts
 
 
+def interaction_features(rows):
+    state = rows[..., :19]
+    action_indicators = rows[..., -len(MENU):]
+    products = state.unsqueeze(-2) * action_indicators.unsqueeze(-1)
+    return torch.cat((rows, products.flatten(-2)), dim=-1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--holdout-seed", type=int, default=987000)
+    parser.add_argument("--interaction-control", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     start = time.perf_counter()
     train = dataset(986000, 64)
-    heldout = dataset(987000, 48)
+    heldout = dataset(args.holdout_seed, 48)
     x = torch.cat([row[0] for row in train.values()])
     y = torch.cat([row[1] for row in train.values()]).unsqueeze(-1)
     fixed = y.mean(0).argmax().item()
     rankers = {"ridge": fit_ridge(x, y)}
+    baselines = ["rules", "fixed", "ridge"]
+    if args.interaction_control:
+        interaction = fit_ridge(interaction_features(x), y)
+        rankers["interaction_ridge"] = lambda rows: interaction(interaction_features(rows))
+        baselines.append("interaction_ridge")
     for seed in (71, 72, 73):
         torch.manual_seed(seed)
         model = OpeningValue()
@@ -91,20 +105,20 @@ def main():
     comparisons = {}
     for arm in ("neural_71", "neural_72", "neural_73"):
         comparisons[arm] = {}
-        for baseline in ("rules", "fixed", "ridge"):
+        for baseline in baselines:
             delta = torch.tensor([group[arm]["returns"] for group in rows.values()]) - torch.tensor(
                 [group[baseline]["returns"] for group in rows.values()]
             )
             lower = torch.gather(delta[:, None].expand(-1, 10000, -1), 2, draws).mean(
                 dim=(0, 2)
-            ).quantile(0.05 / 9).item()
+            ).quantile(0.05 / (3 * len(baselines))).item()
             safe = all(group[arm]["survival"] >= group[baseline]["survival"] - 0.05
                        and group[arm]["return"] >= group[baseline]["return"] - 0.10
                        for group in aggregates.values())
             mean = delta.mean().item()
             comparisons[arm][baseline] = {"delta": mean, "lower_bound": lower,
                                            "screen": safe, "passed": mean >= 0.05 and lower > 0 and safe}
-    result = {"fixed_action": MENU[fixed][0], "regimes": aggregates, "comparisons": comparisons,
+    result = {"holdout_seed": args.holdout_seed, "baselines": baselines, "fixed_action": MENU[fixed][0], "regimes": aggregates, "comparisons": comparisons,
               "passed": all(c["passed"] for group in comparisons.values() for c in group.values()),
               "worlds_by_regime_and_arm": rows, "wall_seconds": time.perf_counter() - start}
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
