@@ -1,0 +1,199 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.1651150780627412
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.2128179023954109
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   }
+  },
+  "shifted_tom": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.1686429781512315
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.7860530430856828
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   }
+  },
+  "shifted_citizens": {
+   "2": {
+    "k3loop": {
+     "survival": 0.3333333333333333,
+     "return": -0.49999516867612814
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.3377296623896418
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.22565900069172448
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6997620690329637
+    }
+   }
+  },
+  "shifted_both": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.2170783578754786
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6043725404679513
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.24680054285427763
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.463446948258599
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+  "aggregate": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6889664902290761
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.745396178559347
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.47734801061845716
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6193129588403844
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": -0.13716808399220182
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5187458657113028
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.23193945036487812
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5339097443632752
+    }
+   }
+  },
+  "v5moe_paired_reference": {
+   "in_distribution": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.3103317301176087
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 1.8387931269571274
+    }
+   },
+   "shifted_tom": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.4423563201083908
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 2.299627447833872
+    }
+   },
+   "shifted_citizens": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 0.0,
+     "return": -1.0
+    }
+   },
+   "shifted_both": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 0.48858967815903576
+    }
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": false,
+  "fresh_seed_replication": "seeds 2,3 - disjoint from training, identical axes to v5 confirm",
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 90.66970324516296,
+ "analysis": {
+  "vs_v3_nohist_paired": "both survival 0.83->1.00 (full survival), both return -0.06->+0.23, tom return +0.34->+0.48: the non-Markovian repair (hist_k=5 execution window) is validated [MEASURED]",
+  "remaining_gap": "citizens-only survival still 0.67 vs rules 1.0 - 2 deaths in 6 episodes. in-dist return dropped +0.93->+0.69 (slightly below rules +0.75)",
+  "progression": "citizens/both survival: v5-moe 0.17/0.67 -> v3-fused-loop 0.67/0.83 -> v3+hist 0.67/1.00",
+  "unified_superior": false
+ }
+}

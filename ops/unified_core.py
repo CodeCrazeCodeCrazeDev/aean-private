@@ -46,26 +46,59 @@ class NeuralTransitionModel(torch.nn.Module):
     residual. The probe-measured winning structure."""
 
     def __init__(self, n_fields, n_actions, n_params=4, h=128,
-                 bins_per_field=16):
+                 bins_per_field=16, hist_k=0):
         super().__init__()
         self.n_fields, self.n_actions = n_fields, n_actions
         self.bins_per_field = bins_per_field
+        # non-Markovian repair (measured: investment payoffs are invisible
+        # in observable state - pending queue/marketing stock unobserved;
+        # WAIT steps show nonzero quality drift 0.012, all quality jumps
+        # trace to investments 1-4 steps back). hist_k>0 appends the last
+        # hist_k (action one-hot + param) pairs to every input; feedback
+        # delay is 1-5 months so hist_k=5 covers all in-flight effects.
+        self.hist_k = hist_k
+        self.hist_dim = hist_k * (n_actions + 1)
+        self._hist_feat = torch.zeros(self.hist_dim)
+        d_in = n_fields + n_actions + n_params + self.hist_dim
         self.net = torch.nn.Sequential(
-            torch.nn.Linear(n_fields + n_actions + n_params, h),
+            torch.nn.Linear(d_in, h),
             torch.nn.ReLU(),
             torch.nn.Linear(h, h), torch.nn.ReLU(),
             torch.nn.Linear(h, n_fields))
+
+    def set_history(self, action_params):
+        """decision-time context: recent executed (action, param0) pairs,
+        most recent LAST. Static during a depth-2 search - imagined new
+        investments cannot mature within the search horizon (delay 1-5),
+        so the pending queue evolves only through real already-pending
+        items, exactly what this window encodes."""
+        feats = []
+        for a, p0 in action_params[-self.hist_k:]:
+            oh = [0.0] * self.n_actions
+            if 0 <= int(a) < self.n_actions:
+                oh[int(a)] = 1.0
+            feats.extend(oh + [float(p0)])
+        need = self.hist_dim - len(feats)
+        self._hist_feat = torch.tensor([0.0] * need + feats
+                                       if need > 0 else feats[:self.hist_dim])
+
+    def historyless_copy_input(self, obs, a, p):
+        return self._input(obs, a, p)
 
     def _bins(self, obs):
         off = torch.arange(self.n_fields, device=obs.device) \
             * self.bins_per_field
         return (obs[0] - off).float() / self.bins_per_field
 
-    def _input(self, obs, a, p):
-        return torch.cat([
+    def _input(self, obs, a, p, hist=None):
+        base = torch.cat([
             self._bins(obs),
             F.one_hot(torch.tensor(a), self.n_actions).float(),
             torch.tensor((p or [0.0] * 4)[:4]).float()])
+        if self.hist_dim:
+            h = hist if hist is not None else self._hist_feat
+            base = torch.cat([base, h])
+        return base
 
     def forward(self, x):
         return self.net(x)
@@ -79,7 +112,9 @@ class NeuralTransitionModel(torch.nn.Module):
         the continuous investment-parameter space. Returns final loss."""
         if len(pairs) < 10:
             return None
-        X = torch.stack([self._input(o, a, p) for o, a, p, r, d, n in pairs])
+        hists = self._reconstruct_histories(pairs) if self.hist_dim             else [None] * len(pairs)
+        X = torch.stack([self._input(o, a, p, hists[i])
+                         for i, (o, a, p, r, d, n) in enumerate(pairs)])
         Y = torch.stack([self._bins(n) - self._bins(o)
                          for o, a, p, r, d, n in pairs])
         W = torch.tensor([investment_weight if a in (1, 2, 3, 6) else 1.0
@@ -97,6 +132,41 @@ class NeuralTransitionModel(torch.nn.Module):
                 opt.step()
                 last = loss.item()
         return last
+
+    def _reconstruct_histories(self, pairs):
+        """per-pair execution history: walk obs<-next chains; each
+        transition's history = the (action, param0) pairs of the hist_k
+        transitions preceding it in its episode. Zero-padded at episode
+        starts. Falls back to zeros when chains can't be linked."""
+        if not self.hist_dim:
+            return [None] * len(pairs)
+        def key(t):
+            return tuple(torch.as_tensor(t).flatten().tolist())
+        by_obs = {}
+        for i, (o, a, p, r, d, n) in enumerate(pairs):
+            by_obs.setdefault(key(o), []).append(i)
+        # inverse link: who precedes me? predecessor's next == my obs
+        pred = {}
+        for i, (o, a, p, r, d, n) in enumerate(pairs):
+            for j in by_obs.get(key(n), []):
+                pred[j] = i
+        out = []
+        for i, (o, a, p, r, d, n) in enumerate(pairs):
+            seq = []
+            cur = i
+            for _ in range(self.hist_k):
+                if cur not in pred:
+                    break
+                cur = pred[cur]
+                pa, pp = pairs[cur][1], pairs[cur][2]
+                p0 = float(pp[0]) if pp else 0.0
+                oh = [0.0] * self.n_actions
+                if 0 <= int(pa) < self.n_actions:
+                    oh[int(pa)] = 1.0
+                seq = oh + [p0] + seq
+            need = self.hist_dim - len(seq)
+            out.append(torch.tensor([0.0] * need + seq))
+        return out
 
     def train_pairs_unrolled(self, pairs, epochs=60, lr=2e-3, batch=64,
                              investment_weight=1.0, unroll=2,
@@ -184,10 +254,10 @@ class MoETransitionModel(NeuralTransitionModel):
     with conditional computation inside it."""
 
     def __init__(self, n_fields, n_actions, n_params=4, h=128,
-                 bins_per_field=16, n_experts=3):
+                 bins_per_field=16, n_experts=3, hist_k=0):
         super().__init__(n_fields, n_actions, n_params, h,
-                         bins_per_field)
-        d_in = n_fields + n_actions + n_params
+                         bins_per_field, hist_k=hist_k)
+        d_in = n_fields + n_actions + n_params + self.hist_dim
         self.n_experts = n_experts
         self.experts = torch.nn.ModuleList([
             torch.nn.Sequential(
@@ -239,14 +309,14 @@ class K3LoopTransition(NeuralTransitionModel):
 
     def __init__(self, n_fields, n_actions, n_params=4, h=256,
                  bins_per_field=16, n_experts=3, loop_passes=2,
-                 d=64, alpha=0.5):
+                 d=64, alpha=0.5, hist_k=0):
         super().__init__(n_fields, n_actions, n_params, h,
-                         bins_per_field)
+                         bins_per_field, hist_k=hist_k)
         del self.net
         self.d, self.alpha = d, alpha
         self.loop_passes = min(loop_passes, 4)
         self.n_experts = n_experts
-        d_in = n_fields + n_actions + n_params
+        d_in = n_fields + n_actions + n_params + self.hist_dim
         # ---- LOOP path: iterative refinement of state dynamics ----
         self.encoder = torch.nn.Sequential(
             torch.nn.Linear(d_in, d), torch.nn.SiLU())
@@ -316,10 +386,23 @@ class UnifiedCognitiveCore:
     # -- ONE decision path, all regimes --
     def decide(self, env, n_sims=8, depth=2):
         """action proposal via PUCT over the learned imagination.
-        Advisory only - no authority semantics."""
+        Advisory only - no authority semantics. Threads execution
+        history into the transition when it is history-conditioned
+        (non-Markovian repair): reset at episode start (month 0)."""
+        if getattr(self.transition, "hist_dim", 0):
+            month = int(getattr(env.state, "month", 0))
+            if month == 0 or not hasattr(self, "_ephist"):
+                self._ephist = []
+            self.transition.set_history(self._ephist)
         pol = puct_ranker(self.ranker, self.transition,
                           n_sims=n_sims, depth=depth)
-        return pol(env)
+        out = pol(env)
+        if getattr(self.transition, "hist_dim", 0):
+            a, p = out
+            p0 = float(p[0]) if p else 0.0
+            self._ephist = (getattr(self, "_ephist", [])
+                            + [(int(a), p0)])[-self.transition.hist_k:]
+        return out
 
     # -- ONE memory --
     def observe(self, transition):
