@@ -496,3 +496,44 @@ two causal identification failures isolated and one repaired (price elasticity);
 levers measured and eliminated (multi-step training, depth-3 twice, DAGGER-without-expert,
 continuous-targets-only, midbal data tuning, unpenalized search at scale). The remaining gap is
 one well-identified data-manifold defect. Synthetic proof-scale throughout; no real-world claims.
+
+## Rescue-manifold mechanism measurements (2026-12-02, pre-experiment) `[MEASURED]`
+
+Before the rescue-data experiment, the brink mechanics were measured directly across 150 random
+citizens worlds with an aggressive-expansion probe policy:
+- 50% of episodes enter the brink (runway < 2.5 months) — the near-death region is world-dependent,
+  not policy-dependent: easy worlds never bleed regardless of aggression (revenue keeps pace with burn)
+- **RAISE approval at the brink is only 7%** (27/373 attempts) — investors reject in low-traction
+  states; raising at the brink is mostly futile *in the env's true causal structure*
+- rescue is rare but real: 17/75 brink episodes rescued-and-survived; 34/75 died
+- the survival hard-gate (actions rejected if post-cash < 3 months burn) means passive burn erosion,
+  not spending, drives companies into the brink
+
+Implication: the correct survival behavior is raising EARLY while fundable (what rules does at
+runway < 6), and the model's failure is that it has never seen the near-death manifold at all —
+neither the futile brink raises nor the rare rescues — so its extrapolation there is uninformative
+prior. The rescue-manifold experiment tests whether honest coverage of this region (mostly-rejected
+raises, rare rescues, descent states, deaths) repairs hard-world survival or correctly teaches the
+planner to raise early.
+
+## Rescue-manifold experiment — ELIMINATED (2026-12-02) `[MEASURED]`
+
+`data/k3loop_rescue_confirm_v1.json`: brink-stratified rescue data (52 episodes across regimes)
+DEGRADED performance on dev seeds 5-7 vs the pre-rescue selected artifact (in-dist survival
+0.67 vs 0.89, tom 0.67 vs 0.89, citizens 0.56 vs 0.67) and showed no repair on confirmatory
+seeds 8-10. Mechanism: brink episodes are failure-heavy (45% die) — adding them re-introduces
+the collapse prior that cost survival twice before in this campaign. Worse: since brink raises
+are 7% futile in true env dynamics, honest brink data mostly teaches "brink = death" — correct
+causal knowledge that cannot improve decisions, because by the brink it is already too late.
+The survival lever is EARLY raising, which the training data already covers.
+
+**This elimination refines the diagnosis to its final form**: the slow-regime deficit is not a
+data-coverage problem in the brink region. The residual hypotheses are decision-structural:
+depth-2 search sees raise's dilution cost immediately but its survival benefit materializes
+beyond the search horizon, so everything depends on the leaf value head pricing
+bleeding-but-fundable states correctly (value-horizon hypothesis).
+
+**World-hostility artifact characterized** `[MEASURED]`: some eval axes are unfundable bleeders
+(s10 in-dist: cash declines monotonically from 1.5, revenue grows but too slowly, raises
+rejected at low traction — BOTH policies die at 0.00). Survival ceilings are world-limited;
+paired comparisons remain valid but absolute survival numbers mix winnable and unwinnable worlds.
