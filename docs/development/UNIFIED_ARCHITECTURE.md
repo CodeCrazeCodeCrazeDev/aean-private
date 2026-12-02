@@ -1026,3 +1026,23 @@ transfer to slow-regime decisions, and collapse-distribution data harms whatever
 component consumes it. ELIMINATED. The causal story concentrates further on
 representation: the powered citdata confirm (fit-closed model) is the
 remaining gate for the unified claim.
+
+## PRE-REGISTERED: powered citdata decision criteria (2026-12-02, before results)
+
+`scripts/powered_citdata.py` running. The representational deficit is closed at
+fit level (citizen 0.0095); this experiment is the decisive test of whether
+representation was the binding constraint on slow-regime DECISIONS.
+
+PROMOTE (unified superiority claim earned at synthetic level) iff ALL of:
+  a. hard_citdata beats its paired hard control in citizens AND both survival
+     in aggregate and in at least 2/3 pairs (direction consistency);
+  b. citizens+both aggregate survival deficit vs rules shrinks to <= 0.05
+     (parity within measurement noise at n=27/regime/arm);
+  c. in_distribution and shifted_tom survival remain >= rules - 0.05
+     (fast-regime superiority not sacrificed).
+PARTIAL: (a) holds but deficit 0.05-0.15 — representation was part of the
+story; residual is search/noise-side; next lever is the planner layer.
+REJECT: (a) fails — near-ceiling fit does NOT transfer to decisions;
+representation is exonerated and the deficit is definitively located in the
+search/simulation layer (compounding imagination noise in high-aleatoric
+regimes), redirecting the campaign to planner-level interventions.
