@@ -44,3 +44,7 @@ Refinancing is closed. Dated invoice features did not give the neural model a ro
 ## ND010 disposition
 
 The day-zero unpaid share substantially improved the persistent-shock primary task but exceeded the false-alarm budget under partial persistence and ordinary payments. Keep neural training gated. The next falsifiable signal should distinguish temporary arrears from persistent disruption using only pre-forecast observations. [Results](ND010_DATED_PAYMENT_WARNING_REVIEW.md)
+
+## ND011 disposition
+
+The dated persistence signal improves detection in the primary regime but exceeds the false-alarm budget in recovery and ordinary payments. It does not earn a neural trial. [Results](ND011_ARREARS_PERSISTENCE_REVIEW.md)

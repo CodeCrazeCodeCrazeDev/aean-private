@@ -46,10 +46,11 @@ def fit_components(data, warning):
     return np.stack(estimates), counts[:, 1] / counts.sum(1)
 
 
-def shared_cash(data, warning, components, mixture, seed):
+def shared_cash(data, warning, components, mixture, seed, *, mixture_index=None):
     rng = np.random.default_rng(seed)
     cadence = components[:, buckets(data)]
-    posterior = mixture[warning_bin(warning)]
+    index = warning_bin(warning) if mixture_index is None else mixture_index
+    posterior = mixture[index]
     shared = rng.random((len(warning), 64)) < posterior[:, None]
     paths = np.where(shared[:, :, None, None], cadence[1, :, None], cadence[0, :, None])
     draws = rng.random((len(warning), 64, data["due"].shape[1], 1))
