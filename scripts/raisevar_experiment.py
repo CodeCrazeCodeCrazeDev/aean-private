@@ -139,7 +139,10 @@ def full_experiment():
     core.consolidate(wm_epochs=80)
     pretrain_ranker(core.ranker, list(core.buffer), epochs=3)
     core.unc_weight = 1.0
-    print("instance ready; raise calibration probe:", flush=True)
+    torch.save({"transition": core.transition.state_dict(),
+                "ranker": core.ranker.state_dict()},
+               "data/raisevar_core_weights.pt")
+    print("instance ready (weights cached); raise calibration probe:", flush=True)
     probe = raise_calibration_probe(core, "raisevar_augmented")
     for row in probe["rows"]:
         print(f"  traction {row['traction']}: imagined dcash {row['imagined_cash_delta']:+.4f} "
