@@ -1,0 +1,66 @@
+{
+  "heldout_snapshots": {
+    "in_distribution": 91,
+    "shifted_tom": 95,
+    "shifted_citizens": 93,
+    "shifted_both": 95
+  },
+  "train_snapshots": 1125,
+  "baselines": {
+    "zero": {
+      "in_distribution": 0.036492448300123215,
+      "shifted_tom": 0.040072567760944366,
+      "shifted_citizens": 0.05020441487431526,
+      "shifted_both": 0.046178411692380905,
+      "pooled": 0.04359278827905655
+    },
+    "ridge": {
+      "in_distribution": 0.030186420306563377,
+      "shifted_tom": 0.031744811683893204,
+      "shifted_citizens": 0.0440329983830452,
+      "shifted_both": 0.041624151170253754,
+      "pooled": 0.03741542994976044
+    },
+    "ridge_interactions": {
+      "in_distribution": 0.02989421784877777,
+      "shifted_tom": 0.031804315745830536,
+      "shifted_citizens": 0.04412459954619408,
+      "shifted_both": 0.04195393621921539,
+      "pooled": 0.03749150037765503
+    },
+    "ridge_compact": {
+      "in_distribution": 0.029952354729175568,
+      "shifted_tom": 0.03181537613272667,
+      "shifted_citizens": 0.043426260352134705,
+      "shifted_both": 0.04103360325098038,
+      "pooled": 0.03704097867012024
+    }
+  },
+  "neural_by_seed": {
+    "71": {
+      "in_distribution": 0.030663184821605682,
+      "shifted_tom": 0.03212890401482582,
+      "shifted_citizens": 0.04388882964849472,
+      "shifted_both": 0.04149377718567848,
+      "pooled": 0.03751400485634804
+    },
+    "72": {
+      "in_distribution": 0.03050759620964527,
+      "shifted_tom": 0.03165224567055702,
+      "shifted_citizens": 0.04333513230085373,
+      "shifted_both": 0.040937282145023346,
+      "pooled": 0.03706212341785431
+    },
+    "73": {
+      "in_distribution": 0.03102504275739193,
+      "shifted_tom": 0.03205699846148491,
+      "shifted_citizens": 0.04377233237028122,
+      "shifted_both": 0.04127051681280136,
+      "pooled": 0.03747434541583061
+    }
+  },
+  "advances": false,
+  "parameters": 6825,
+  "wall_seconds": 22.115602308000234,
+  "peak_rss_kib_linux": 316500
+}

@@ -113,3 +113,11 @@ Reproduce with `python /path/to/genesis/probe_k3loop_opening_ceiling.py /tmp/k3l
 With 192 fresh held-out worlds and the same training data, interaction ridge gained 0.135 pooled mean return over additive ridge. The three neural seeds trailed interaction ridge by 0.030, 0.135 and 0.135, and all failed the frozen superiority gate. The return advantage from the prior positive seed did not survive the stronger statistical comparison. Interaction ridge itself also trailed rules in in-distribution return by about 0.176, so this diagnostic does not support changing operating defaults.
 
 Reproduce with `python /path/to/genesis/confirm_k3loop_adaptive_opening.py /tmp/k3loop-interaction-ridge.json --holdout-seed 988000 --interaction-control`. [Full paired evidence](K3LOOP_INTERACTION_RIDGE_RESULTS.json)
+
+## Delayed effects outside the opening-policy family
+
+The 6,825-parameter GRU shares a sequence encoder across three intervention heads. It forecasts normalized six-step effects on cash, product quality and revenue, relative to WAIT, from six observed rows and executed actions. Targets come from paired simulator rollouts. Controls use the identical observable histories. The original probe scored 186 held-out snapshots. Pooled effect RMSE was 0.04435 for zero effects, 0.03827 for ridge and 0.03767–0.03825 across the three GRU seeds. All fell short of the frozen 5% improvement requirement. In-distribution non-inferiority failed for two seeds. These are synthetic paired state forecasts, with no closed-loop policy result.
+
+The data-dose test used 1,125 training snapshots and 374 fresh held-out snapshots. The strongest pooled comparator was compact-history ridge at **0.03704** RMSE. GRU errors were **0.03706–0.03751**. The additional data did not produce a neural win. The tested sequence architecture remains unqualified. A future sequence comparison has to justify a materially different information source or inductive bias.
+
+From the pinned detached source, use `python /path/to/genesis/probe_delayed_sequence_forecasts.py /tmp/delayed-effect.json` and repeat with `--data-dose` and a separate output path. [Initial results](K3LOOP_DELAYED_EFFECT_RESULTS.json) · [Data-dose results](K3LOOP_DELAYED_EFFECT_DOSE_RESULTS.json)

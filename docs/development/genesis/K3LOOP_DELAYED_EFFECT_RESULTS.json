@@ -1,0 +1,52 @@
+{
+  "heldout_snapshots": {
+    "in_distribution": 46,
+    "shifted_tom": 45,
+    "shifted_citizens": 48,
+    "shifted_both": 47
+  },
+  "train_snapshots": 283,
+  "baselines": {
+    "zero": {
+      "in_distribution": 0.03852929547429085,
+      "shifted_tom": 0.042884428054094315,
+      "shifted_citizens": 0.047759417444467545,
+      "shifted_both": 0.047344107180833817,
+      "pooled": 0.04435200244188309
+    },
+    "ridge": {
+      "in_distribution": 0.030152661725878716,
+      "shifted_tom": 0.034607041627168655,
+      "shifted_citizens": 0.04560092091560364,
+      "shifted_both": 0.040461719036102295,
+      "pooled": 0.03827432915568352
+    }
+  },
+  "neural_by_seed": {
+    "71": {
+      "in_distribution": 0.03067644312977791,
+      "shifted_tom": 0.033954501152038574,
+      "shifted_citizens": 0.043947283178567886,
+      "shifted_both": 0.040211208164691925,
+      "pooled": 0.03766509145498276
+    },
+    "72": {
+      "in_distribution": 0.03141320124268532,
+      "shifted_tom": 0.03425310552120209,
+      "shifted_citizens": 0.04346456751227379,
+      "shifted_both": 0.040491193532943726,
+      "pooled": 0.03781164437532425
+    },
+    "73": {
+      "in_distribution": 0.03139819577336311,
+      "shifted_tom": 0.034102797508239746,
+      "shifted_citizens": 0.045271873474121094,
+      "shifted_both": 0.04023438319563866,
+      "pooled": 0.03825114294886589
+    }
+  },
+  "advances": false,
+  "parameters": 6825,
+  "wall_seconds": 7.692544483000347,
+  "peak_rss_kib_linux": 313544
+}
