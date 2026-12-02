@@ -853,3 +853,14 @@ Continuation blueprint (priority order):
   3. Value-side: TD-bootstrap on successful-manifold data underprices ruin
      in slow regimes (untested directly now that transition fidelity is
      partially repaired).
+
+## Variance decomposition refinement (2026-12-02) [MEASURED]
+
+VST test-phase citizens survival by instance x seed: s10 all instances
+0.67, s11 all 0.33 (seed-determined harshness, zero instance variance),
+s12 splits 0.0 vs 1.0 BY INSTANCE. The dominant variance is
+instance x seed INTERACTION, not additive noise: whether instance
+differences matter depends on the seed's structure. Implication for the
+powered protocol: paired-init controls training stochasticity but
+interaction variance persists - effects should be read per-seed as well as
+aggregated, and null results at n=3 axes/cell remain weak evidence.
