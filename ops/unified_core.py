@@ -287,7 +287,20 @@ class NeuralTransitionModel(torch.nn.Module):
         Output clamped to the token-representable normalized range."""
         with torch.no_grad():
             delta = self(self._input(obs, a, p).unsqueeze(0))[0]
-        return (obs[0].float() + delta).clamp(0.0, 1.0).unsqueeze(0)
+        out = (obs[0].float() + delta).clamp(0.0, 1.0)
+        if getattr(self, "ontology_constrained", False):
+            # enforce exactly-validated hard constraints [MEASURED ontology
+            # v2 2026-12-02]: month advances exactly one step; equity moves
+            # only on RAISE(5); team moves only on HIRE(3)/FIRE(4). The
+            # constraints are exact in real dynamics - enforcement removes
+            # noise and closes imagination-exploitation channels.
+            horizon = getattr(self, "horizon_months", 24)
+            out[9] = min(1.0, obs[0].float()[9] + 1.0 / horizon)
+            if int(a) != 5:
+                out[11] = obs[0].float()[11]
+            if int(a) not in (3, 4):
+                out[2] = obs[0].float()[2]
+        return out.unsqueeze(0)
 
 
 class MoETransitionModel(NeuralTransitionModel):
