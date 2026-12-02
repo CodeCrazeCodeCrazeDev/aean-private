@@ -746,3 +746,26 @@ identical-architecture transition models (citizen-only vs canonical-mixed)
 with same init, evaluate both on the SAME citizen eval set; if mixed is
 materially worse, interference confirmed; then measure gate specialization
 in the trained mixed model.
+
+## INTERFERENCE CONFIRMED + gate specialization failure (2026-12-02) [MEASURED]
+
+`data/interference_confirm_v1.json` - identical architecture/init/eval-set:
+citizen-only training 0.0106 vs canonical-mixed 0.0376 citizen heldout -
+3.6x degradation purely from cross-regime training interference. The
+citizen regime is perfectly learnable; the mixed-training process destroys
+it. Gate analysis: expert weights near-uniform across regimes (citizen
+[0.21,0.39,0.39] vs mixed [0.31,0.34,0.36]) - the MoE fails to specialize
+despite regime information present in input field 13.
+
+This is the campaign's first mechanistic breakthrough on the slow-regime
+deficit: not unpredictability (noise floor refuted as primary cause), not
+data volume, not representation - but capacity allocation failure under
+mixed training with ineffective regime gating. Recontextualizes: oracle
+success everywhere (perfect model = no interference), noise load-bearing
+in citizens (starved capacity), all value-side repairs failing (the defect
+is in the transition model, not the value composition).
+
+Repair test (fit-level, running): capacity (6 experts) vs optimization
+(citizen-upweighted loss) vs control - whichever closes citizen fit in
+mixed training without degrading other regimes earns the decision-level
+confirm.
