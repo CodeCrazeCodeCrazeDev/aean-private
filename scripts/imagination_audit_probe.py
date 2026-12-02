@@ -30,7 +30,7 @@ def audit_core(core, n_episodes=12, horizon=12, seed=0, label="core"):
             t = obs[0].tolist()
             if hk:
                 core.transition.set_history(list(hist))
-            nxt = core.transition.next_cont(obs, a, torch.tensor(p).float())
+            nxt = core.transition.next_cont(obs, a, p)
             t1 = nxt[0].tolist()
             for cid, detail in audit_transition(t, t1, a):
                 counts[cid] = counts.get(cid, 0) + 1
@@ -44,10 +44,20 @@ def audit_core(core, n_episodes=12, horizon=12, seed=0, label="core"):
             "violation_rate": rate, "per_depth": {str(k): v for k, v in per_depth.items()}}
 
 if __name__ == "__main__":
+    # audit the ADOPTED clean-stack configuration: reset-filtered training data
+    import training.wm_pretrain as wm
+    _ocp, _ocpm = wm.collect_pairs, wm.collect_pairs_mixed
+    def cp_f(*a, **k): return wm.drop_reset_transients(_ocp(*a, **k))
+    def cpm_f(*a, **k): return wm.drop_reset_transients(_ocpm(*a, **k))
+    import scripts.train_cont_cache as tcc
+    tcc.collect_pairs = cp_f
+    tcc.collect_pairs_mixed = cpm_f
+    import scripts.k3loop_pricevar_confirm as pvc
+    pvc.collect_pairs = cp_f
     t0 = time.time()
     print("training probe core (small, canonical pipeline) ...", flush=True)
     torch.manual_seed(1001)
-    from scripts.train_cont_cache import build_cont_core
+    from scripts.train_cont_cache import build_cont_core  # patched clean
     from scripts.k3loop_pricevar_confirm import train_pricevar
     from training.ranker_pretrain import pretrain_ranker
     core = build_cont_core()
