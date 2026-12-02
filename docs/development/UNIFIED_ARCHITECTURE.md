@@ -686,3 +686,32 @@ Remaining live directions, in order of evidence support:
      learn aggregation implicitly; the ontology knows the decomposition
   2. uncertainty pricing calibrated for irreducible stochastic regimes
   3. capacity scaling (weak prior - noise floor argument)
+
+## Validate-select-test verdict (2026-12-02) [MEASURED]
+
+`data/validate_select_test_v1.json` - 3 independent instances, validation
+seeds {8,9}, disjoint test seeds {10,11,12}, all paired vs rules:
+
+1. **Instance selection anti-predicts at this power**: validation-best
+   inst3001 (0.958) is test-worst (0.417); inst3002 (0.917 val) is
+   test-best (0.750). Validation->test ranking correlation is NEGATIVE in
+   this run - validation measurement noise (n=6 eps/regime) dominates true
+   instance differences. The validate-select-test deployment pattern as
+   instantiated does not work at this measurement power.
+2. **Selected instance test vs rules**: in_dist 0.67/-0.22 vs 0.33/-0.54
+   and tom 0.44/+0.02 vs 0.11/-0.81 - fast-regime superiority robust across
+   fresh hostile seeds; citizens 0.33/-0.50 vs 0.89/+0.30 and both
+   0.22/-0.74 vs 0.67/-0.17 - slow-regime inversion catastrophic and robust.
+3. **The asymmetry is the dominant, regime-invariant fact of the
+   architecture**: superiority in fast-feedback economics is real and
+   replication-backed; inferiority in population-driven slow-feedback
+   economics is equally robust. No unified superiority claim is possible.
+
+Standing qualified claim (2026-12-02): the K3Loop continuous
+history-conditioned architecture is superior to rules in fast-feedback
+economic regimes (in-distribution + adaptive competitors), replication- and
+fresh-seed-backed; it is inferior in citizen-population slow-feedback
+regimes, where the operating policy remains rules. The bottleneck is
+precisely characterized: stochastic-population model fidelity at an
+apparently irreducible noise floor, immune to data scaling, where every
+value-side repair has failed to transfer.
