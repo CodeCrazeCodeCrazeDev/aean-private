@@ -1,0 +1,198 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "2": {
+    "k3loop": {
+     "survival": 0.3333333333333333,
+     "return": -0.6084970986802282
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6903658685079503
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   }
+  },
+  "shifted_tom": {
+   "2": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": -0.20330310527494078
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6903658685079503
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   }
+  },
+  "shifted_citizens": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.19769377516436815
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.3377296623896418
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": -0.0008184694466385478
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6997620690329637
+    }
+   }
+  },
+  "shifted_both": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.23527816358738382
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6043725404679513
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": -0.0008184694466385478
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.463446948258599
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+  "aggregate": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": 0.04093438491386109
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.745396178559347
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 0.8333333333333333,
+     "return": 0.24353138161650478
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6193129588403844
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 0.8333333333333333,
+     "return": 0.0984376528588648
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5187458657113028
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 0.8333333333333333,
+     "return": 0.11722984707037264
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5339097443632752
+    }
+   }
+  },
+  "v5moe_paired_reference": {
+   "in_distribution": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.3103317301176087
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 1.8387931269571274
+    }
+   },
+   "shifted_tom": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.4423563201083908
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 2.299627447833872
+    }
+   },
+   "shifted_citizens": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 0.0,
+     "return": -1.0
+    }
+   },
+   "shifted_both": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 0.48858967815903576
+    }
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": false,
+  "fresh_seed_replication": "seeds 2,3 - disjoint from training, identical axes to v5 confirm",
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 135.5718846321106,
+ "analysis": {
+  "verdict": "NET NEGATIVE - DAGGER without expert correction eliminated",
+  "mechanism": "on-policy neural episodes are dominated by the policy's own degenerate patterns; raw consequences without expert labels add more failure-manifold data, diluting the rules-successful rebalance",
+  "detail": "in_dist survival 1.00->0.67, citizens 1.00->0.83, tom degraded; canonical config remains k3loop_balanced (no DAGGER)"
+ }
+}
