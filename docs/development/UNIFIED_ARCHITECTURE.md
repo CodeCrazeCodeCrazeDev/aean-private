@@ -556,3 +556,37 @@ the deferred survival benefit of early action has no accurate pricing at this mo
 training distribution. That is a value-learning-structure limit, the precise boundary of the
 architecture's qualified scope. Fast-feedback superiority (where credit assignment is short-range)
 stands as the architecture's validated domain.
+
+## CORRECTION — ontology-driven data repair superseded the value-structure conclusion (2026-12-02) `[MEASURED]`
+
+The item-7 synthesis above attributed the slow-regime survival deficit to value-learning-structure
+limits. The ontology campaign partially falsified that: a substantial fraction of the deficit was
+**training-data contamination**, not architecture.
+
+Chain: (1) ontology validation (`ontology/economic_ontology_v1.json` v2, source-validated structural
+equations) discovered that `reset()` initializes only cash — burn/churn carry dataclass placeholders
+until the first market clearing, making ~4-7% of all training transitions off-manifold initialization
+noise; (2) `drop_reset_transients` filter (fit-level verdict adopt: held-out dynamic loss 0.01635 vs
+0.01730); (3) single-variable decision confirm `data/k3loop_cleanstack_confirm_v1.json` — identical
+pipeline/seeds (manual_seed 1001), bit-identical rules rows, seeds 5-7:
+
+| regime | frozen inst1 | clean-stack | rules |
+|---|---|---|---|
+| in_dist | 0.89/+0.57 | 0.89/+0.55 | 0.78/+0.52 |
+| tom | 0.89/+1.14 | 0.89/+6.52 | 0.78/+0.49 |
+| citizens | 0.67/+0.27 | **0.89/+0.40** | 0.89/+0.29 |
+| both | 0.56/+0.05 | **0.78/+0.19** | 0.89/+0.31 |
+
+Citizens survival reaches rules parity with superior returns; both improves +0.22. First slow-regime
+repair with no fast-regime cost — and it came from ontology validation of data, not architecture
+search. Cautions: (a) one training instance — training stochasticity confound not eliminated;
+(b) tom s5 +18.39 unaudited for exploitation (imagination-audit probe running);
+(c) both-regime survival deficit −0.11 remains, concentrated in hostile seed s6 where rules also
+degrades. **unified_superior still not claimed.**
+
+Ontology campaign summary: v1 guessed causal edges falsified by measurement (R2 0.0-0.01); v2
+source-derived structure validated exactly (revenue identity at machine precision, team/equity
+action-exclusivity exact); hidden-state inventory (pending queue, marketing stock, receivables,
+price latency) structurally explains the hist_k=5 non-Markovian repair; hard constraints now
+executable over imagined futures (`ontology/imagination_audit.py`) — the ontology operates inside
+the reasoning loop, not just over real data.
