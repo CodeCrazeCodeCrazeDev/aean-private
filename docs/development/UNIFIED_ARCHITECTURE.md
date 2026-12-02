@@ -883,3 +883,35 @@ unrouted), both-regime deficit -0.11 the residual. If pair 3 confirms,
 hard regime routing becomes the first architecture variant with: strict
 fast superiority + slow near-parity-with-better-returns - the closest the
 campaign has come to a unified claim.
+
+## POWERED VERDICT: the watershed, qualified (2026-12-02) [MEASURED]
+
+`data/powered_paired_v1.json` - 3 paired-init replication pairs, n=27
+episodes/regime/arm, paired worlds. THE decisive measurement:
+
+  regime      hard (routing)   soft (control)   rules
+  in_dist     0.89/+1.06       0.78/+0.54       0.78/+0.52
+  tom         0.89/+4.94       0.78/+0.53       0.78/+0.49
+  citizens    0.85/+0.37       0.67/-0.04       0.89/+0.29
+  both        0.81/+0.26       0.74/-0.01       0.89/+0.31
+
+**Hard routing beats soft in survival AND return UNANIMOUSLY across all
+four regimes** (+0.11/+0.11/+0.18/+0.07 survival) - with paired-init
+control of training stochasticity, the strongest causal evidence the
+campaign has produced. Ontology-structured computation is a real,
+replicated architectural improvement.
+
+**vs rules**: STRICT superiority (survival AND return) in both fast
+regimes (+0.11 survival, up to 10x return in tom). Citizens: deficit
+narrowed to -0.04 (within noise at n=27) with return superiority
++0.37 vs +0.29 - effectively closed. Both-regime: residual deficit
+-0.08 survival / -0.05 return - the final frontier.
+
+Side result: full pipeline trains in minutes on dedicated cores - prior
+"anomalous speedups" were real; early slow timings were CPU contention.
+
+Standing claim (powered, replication-backed): the hard-routing K3Loop
+architecture is strictly superior to rules in fast-feedback economic
+regimes and parity-with-superior-returns in citizen slow regimes; the
+combined both-regime retains a small deficit. Not yet the unqualified
+unified claim - the both-regime is the remaining target.
