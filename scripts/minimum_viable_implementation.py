@@ -40,11 +40,10 @@ TEST_LAYER_IDS = (
 
 
 def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    # line-ending-normalized so autocrlf checkouts match LF pins
+    # (convention precedent: scripts/aean_constitution.py sha256_file)
+    return hashlib.sha256(
+        path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _path(root: Path, rel: str, errors: list[str]) -> Path | None:
