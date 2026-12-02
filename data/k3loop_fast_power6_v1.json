@@ -1,0 +1,215 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.21707906971797317
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.8259359970798613
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   },
+   "4": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.5378822050651124
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 3.089515298907036
+    }
+   },
+   "5": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.43948004812538494
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 0.113104926872398
+    }
+   },
+   "6": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": 0.30268158155379016
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 1.0025548187665079
+    }
+   },
+   "7": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.5082867296176126
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.45009607864427076
+    }
+   }
+  },
+  "shifted_tom": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.2333642181681689
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6339342038845285
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   },
+   "4": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.0755142201706607
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 2.569152329022054
+    }
+   },
+   "5": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": 0.08169278263668926
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 0.2315165964788942
+    }
+   },
+   "6": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": 0.20887840769429514
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 0.7846016881449804
+    }
+   },
+   "7": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.3766324667636167
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.4540427710394855
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+  "aggregate": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 0.9444444444444445,
+     "return": 0.6385576051932891
+    },
+    "rules": {
+     "survival": 0.8888888888888888,
+     "return": 1.0243439133848178
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 0.8888888888888888,
+     "return": 0.4350027165529931
+    },
+    "rules": {
+     "survival": 0.8888888888888888,
+     "return": 0.8796565503943637
+    }
+   }
+  },
+  "v5moe_paired_reference": {
+   "in_distribution": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.3103317301176087
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 1.8387931269571274
+    }
+   },
+   "shifted_tom": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.4423563201083908
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 2.299627447833872
+    }
+   },
+   "shifted_citizens": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 0.0,
+     "return": -1.0
+    }
+   },
+   "shifted_both": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 0.48858967815903576
+    }
+   }
+  },
+  "unified_non_inferior": true,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": false,
+  "fresh_seed_replication": "seeds 2,3,4,5 - disjoint from training, 4-seed power, identical axes to v5 confirm",
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "4 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 99.43259811401367,
+ "analysis": {
+  "verdict": "strict survival superiority NOT confirmed at n=18 power - the 4-seed +0.083 edge shrank to +0.056/0.0: threshold artifact was noise",
+  "non_inferior": "reconfirmed in fast regimes at n=18",
+  "returns": "fullbal conservative tradeoff confirmed: neural trails rules +0.64/+0.44 vs +1.02/+0.88 in fast regimes",
+  "final_honest_position": "unified neural K3xLoop architecture achieves PARITY everywhere incl citizens (a first) but superiority is not demonstrated on preregistered gates at power"
+ }
+}
