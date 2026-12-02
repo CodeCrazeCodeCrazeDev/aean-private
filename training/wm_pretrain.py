@@ -709,3 +709,22 @@ if __name__ == "__main__":
     fid = measure_fidelity(model, env)
     print(json.dumps({k: v for k, v in fid.items() if k != "per_state"},
                      indent=2))
+
+
+def drop_reset_transients(pairs: list) -> list:
+    """Filter first-step transitions (month==0 in obs_t) - reset artifacts.
+
+    reset() initializes only cash; burn/churn carry dataclass placeholder
+    values until the first market clearing, so first-step transitions are
+    off-manifold initialization noise rather than economic dynamics
+    [MEASURED 2026-12-02, ontology validation]. ~4% of collected pairs.
+    Opt-in for training ingestion; measurement code keeps raw pairs.
+    month is field index 9 in both obs_tokens and obs_features layouts."""
+    MONTH_IDX = 9
+    clean = []
+    for tup in pairs:
+        obs_t = tup[0]
+        row = obs_t[0] if obs_t.dim() > 1 else obs_t
+        if float(row[MONTH_IDX]) > 0.0:
+            clean.append(tup)
+    return clean
