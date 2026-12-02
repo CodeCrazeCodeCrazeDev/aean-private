@@ -1046,3 +1046,25 @@ REJECT: (a) fails — near-ceiling fit does NOT transfer to decisions;
 representation is exonerated and the deficit is definitively located in the
 search/simulation layer (compounding imagination noise in high-aleatoric
 regimes), redirecting the campaign to planner-level interventions.
+
+## Analysis note: why near-ceiling one-step fit may not transfer (pre-registered 2026-12-02)
+
+If citdata fails the decision gate despite citizen fit 0.0095, the candidate
+explanations in priority order:
+  1. ACTION-MANIFOLD EXTRAPOLATION: fit was measured on held-out transitions
+     from the SAME explore-heavy collection distribution; the planner queries
+     action states outside that manifold. One-step in-distribution fit says
+     nothing about action-conditional extrapolation error. Measurement gap:
+     no experiment has evaluated fit under the neural policy's OWN action
+     distribution. This is the next fit-level measurement if citdata rejects.
+  2. CERTAINTY-EQUIVALENT PLANNING: imagination composes mean predictions;
+     in high-aleatoric regimes the mean trajectory is survivable while the
+     distribution has lethal mass. Rules' robustness may be precisely
+     not trusting point predictions. Interventions: unc_weight sweep,
+     quantile/worst-case rollouts, depth reduction.
+  3. VALUE-SCALE DISTORTION: slow regimes compound small monthly rewards over
+     horizon 24; the value head must rank states differing by fractions of a
+     bin. Reward-head ordering defects measured early in the campaign (sign
+     accuracy 0.29-0.42) may persist in exactly the regimes where margins
+     are thin — pairwise supervision amplified fast regimes but was rejected
+     for slow, the inversion signature of this defect.
