@@ -2077,3 +2077,14 @@ Forty-ninth scoped hardening tranche — uncaught-traceback inputs on the outrea
 Regressions `[MEASURED]`: `test_compose_bounds_template_vars` (collision → `ValueError`, non-identifier key → `ValueError`, extra vars accepted) and `test_compose_whitespace_name_does_not_crash` (ingest normalization plus a legacy-row SQL update) in `tests/test_send_guard.py`; suite **22 passed in 5.07s**; adjacent `tests/test_approval_exec_spacing.py tests/test_tenant_contacts.py tests/test_tenant_contact_commands.py` **29 passed in 33.82s**.
 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **420 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite not re-run for this two-site input-bounding change. `[REPO]` composition/ingest input bounding only — send eligibility, caps, templates and the approval gate are unchanged; no external action authorized.
+
+## architecture hardening tranche 50: bounded CSV ingestion (2026-12-02, branch `devin/megaplan-v2`)
+
+Fiftieth scoped hardening tranche — parse-level failures on the two CSV ingestion paths.
+
+1. W-421 `contacts.import_csv` catches per-row `ValueError`/`PermissionError` but `csv.Error` (a field exceeding the 128KB parser limit) and `UnicodeDecodeError` are raised by `DictReader` iteration itself — outside the per-row handler — aborting the import with a foreign traceback. The loop is now wrapped: both surface as `ValueError("malformed csv near line N: …")`.
+2. W-422 `waitlist.import_csv` same class — a malformed Netlify export aborted partway after partial ingest. Same bound.
+
+Regressions `[MEASURED]`: `test_import_csv_malformed_file_bounded` (oversize field + non-UTF-8 bytes → bounded `ValueError`) and `test_waitlist_csv_import_malformed_bounded` (same pair) — `tests/test_contacts.py tests/test_landing_waitlist.py` **24 passed in 4.28s**.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **422 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite not re-run for this two-site parse bound. `[REPO]` ingest contracts unchanged — rows added before a malformed tail are still recorded, and per-row `skipped`/`results` accounting is unchanged.

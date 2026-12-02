@@ -158,27 +158,32 @@ def import_csv(path: str, ctx: dict) -> dict:
     those rows quarantine, not ingest."""
     out = {"ingested": 0, "results": []}
     with open(path, encoding="utf-8-sig", newline="") as f:
-        for i, row in enumerate(csv.DictReader(f), start=2):
-            low = {k.strip().lower(): v for k, v in row.items()
-                   if k is not None}
-            sub = {"email": low.get("email"),
-                   "name": low.get("name") or low.get("first name"),
-                   "consent": low.get("consent"),
-                   "submitted_at": (low.get("created at")
-                                    or low.get("created_at")),
-                   "source_id": "csv:" + (low.get("id")
-                                          or low.get("number")
-                                          or f"line-{i}"),
-                   "fields": {k: v for k, v in low.items()
-                              if k not in ("email", "name",
-                                           "first name", "consent",
-                                           "created at", "created_at",
-                                           "id", "number", "title",
-                                           "last name")}}
-            r = ingest(sub, ctx)
-            out["results"].append(r)
-            if r["action"] == "ingested":
-                out["ingested"] += 1
+        i = 1
+        try:
+            for i, row in enumerate(csv.DictReader(f), start=2):
+                low = {k.strip().lower(): v for k, v in row.items()
+                       if k is not None}
+                sub = {"email": low.get("email"),
+                       "name": low.get("name") or low.get("first name"),
+                       "consent": low.get("consent"),
+                       "submitted_at": (low.get("created at")
+                                        or low.get("created_at")),
+                       "source_id": "csv:" + (low.get("id")
+                                              or low.get("number")
+                                              or f"line-{i}"),
+                       "fields": {k: v for k, v in low.items()
+                                  if k not in ("email", "name",
+                                               "first name", "consent",
+                                               "created at",
+                                               "created_at",
+                                               "id", "number", "title",
+                                               "last name")}}
+                r = ingest(sub, ctx)
+                out["results"].append(r)
+                if r["action"] == "ingested":
+                    out["ingested"] += 1
+        except (csv.Error, UnicodeDecodeError) as e:
+            raise ValueError(f"malformed csv near line {i}: {e}")
     return out
 
 

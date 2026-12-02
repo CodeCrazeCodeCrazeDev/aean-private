@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 420 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 422 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -660,6 +660,8 @@ Source: PLAN_STATUS "Business-state source-reader qualification/integration revi
 418. W-418 `aean/weights.ExternalK3Provider` buffered an unbounded K3-endpoint response — same class.
 419. W-419 `send_guard.compose` splatted caller `vars` into `str.format` alongside `greeting`/`sender` — colliding or non-identifier keys raised uncaught `TypeError`.
 420. W-420 `contacts.add` stored whitespace-only names verbatim; `compose` then crashed with `IndexError` on `name.split()[0]` — uncaught by `queue_approval`.
+421. W-421 `contacts.import_csv` let `csv.Error` (field over the 128KB limit) and `UnicodeDecodeError` escape as foreign tracebacks past its per-row handler, killing the import with no line context.
+422. W-422 `waitlist.import_csv` same unbounded-parse class — a malformed submission CSV aborted iteration with `csv.Error`/`UnicodeDecodeError` after partial ingest.
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -943,6 +945,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (420) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (422) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

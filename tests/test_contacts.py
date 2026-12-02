@@ -103,3 +103,14 @@ def test_import_csv(book, tmp_path):
     # warm without assertion refuses everything
     out = book.import_csv(str(p), "v")
     assert out["added"] == 0
+
+
+def test_import_csv_malformed_file_bounded(book, tmp_path):
+    p = tmp_path / "huge.csv"
+    p.write_text("email,name\nhuge@x.com," + "x" * 200_000 + "\n")
+    with pytest.raises(ValueError, match="malformed csv"):
+        book.import_csv(str(p), "v", operator_assertion=True)
+    bad = tmp_path / "bad.csv"
+    bad.write_bytes(b"email,name\n\xff\xfex@x.com,y\n")
+    with pytest.raises(ValueError, match="malformed csv"):
+        book.import_csv(str(bad), "v", operator_assertion=True)

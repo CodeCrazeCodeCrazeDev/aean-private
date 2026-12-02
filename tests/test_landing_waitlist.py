@@ -254,3 +254,17 @@ def test_waitlist_writes_fsync(env, monkeypatch):
     assert r["action"] == "ingested"
     assert calls["fsync"] >= 2  # ledger line + seen-state tmp
     assert calls["dir"] >= 2    # new .jsonl entry + seen-state replace
+
+
+def test_waitlist_csv_import_malformed_bounded(env):
+    csv_path = env["tmp"] / "huge.csv"
+    csv_path.write_text(
+        "Email,Name\nh@x.com," + "x" * 200_000 + "\n", encoding="utf-8")
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    with pytest.raises(ValueError, match="malformed csv"):
+        waitlist.import_csv(str(csv_path), ctx)
+    bad = env["tmp"] / "bad.csv"
+    bad.write_bytes(b"Email,Name\n\xff\xfex@x.com,y\n")
+    with pytest.raises(ValueError, match="malformed csv"):
+        waitlist.import_csv(str(bad), ctx)
