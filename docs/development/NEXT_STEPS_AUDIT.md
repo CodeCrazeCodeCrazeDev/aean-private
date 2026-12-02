@@ -30,3 +30,20 @@ team action-exclusive, bounds), overall and per depth step.
   clean-stack rows: `data/k3loop_cleanstack_confirm_v1.json`.
 - Pre-existing baseline failures in full suite are documented in
   docs/development/REGRESSION_CLASSIFICATION.md — do not mask them.
+
+## AUDIT RESULT (2026-12-02) `[MEASURED]` — preliminary, magnitude-blind
+`data/imagination_audit_v1.json`: 144 imagined transitions (12 eps x 12 steps,
+random actions, clean-stack core). Violations at strict tolerance: month 143/144,
+equity_only_on_raise 129/144, team_only_on_hirefire 114/144, equity_nonincreasing 33/144.
+INTERPRETATION LIMIT: tol 1e-4 conflates noise-floor with structural drift — equity/team
+deltas in reality are exactly zero off-mechanism, so any prediction noise violates.
+The month result is the diagnostic one: even the deterministic clock is not advanced
+exactly (tol 5%), meaning MSE training spreads loss across fields and exact constraints
+are never enforced — consistent with the architecture's softmax-expert continuous deltas.
+REQUIRED FOLLOW-UP: magnitude-aware audit — record violation magnitudes, separate
+noise-floor (<1e-3 normalized) from macroscopic drift; only macroscopic drift on
+exploited fields (customers/revenue/cash) indicates planner exploitation. Then decide:
+ontology-constrained imagination (hard-clamp exact constraints in next_cont: month
+exactly +1/scale, equity freeze off-raise, team freeze off-hire/fire) is a cheap,
+principled repair candidate — the constraints are validated exact, so enforcing them
+cannot hurt honest dynamics; single-variable paired confirm would measure it.
