@@ -15,6 +15,8 @@ import urllib.request
 
 import torch
 
+_MAX_RESPONSE = 16 * 1024 * 1024
+
 
 def save_checkpoint(model, path: str, meta: dict | None = None):
     torch.save({"cfg": vars(model.cfg), "state": model.state_dict(),
@@ -92,4 +94,7 @@ class ExternalK3Provider:
                      **({"Authorization": f"Bearer {self.api_key}"}
                         if self.api_key else {})})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read())
+            data = r.read(_MAX_RESPONSE + 1)
+        if len(data) > _MAX_RESPONSE:
+            raise ValueError("endpoint response exceeds the size bound")
+        return json.loads(data)

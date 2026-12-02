@@ -219,6 +219,32 @@ def test_external_provider_refuses_without_endpoint():
         p.generate('hello')
 
 
+def test_external_provider_rejects_oversized_response():
+    """A K3 endpoint returning more than the size bound fails closed
+    instead of being buffered into memory."""
+    import aean.weights as w
+    from unittest.mock import patch
+
+    class _Resp:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
+
+    p = ExternalK3Provider(endpoint="http://127.0.0.1:1")
+    with patch("aean.weights._MAX_RESPONSE", 16),             patch("aean.weights.urllib.request.urlopen",
+                  return_value=_Resp(b" " * 64)):
+        with pytest.raises(ValueError, match="size bound"):
+            p.generate("hello")
+
+
 @pytest.mark.parametrize('change', [
     {'kda_conv_size': 1}, {'kda_gate_space': 'cubic'},
     {'kda_log_gate_lb': 0.5},

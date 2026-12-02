@@ -749,6 +749,34 @@ def test_escalation_http_live():
     assert "raise now" in res["response"]
 
 
+def test_escalation_http_oversized_response_fails_closed():
+    """An endpoint returning more than the size bound is rejected with a
+    bounded endpoint error rather than buffered into memory."""
+    import aean.escalation as esc
+    from unittest.mock import patch
+
+    class _Resp:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
+
+    body = b'{"choices": []}' + b" " * 64
+    ad = esc.HTTPEndpointAdapter("http://127.0.0.1:1", model="m")
+    with patch("aean.escalation._MAX_RESPONSE", 16),             patch("aean.escalation.urllib.request.urlopen",
+                  return_value=_Resp(body)):
+        res = ad("cash low", "uncertainty")
+    assert not res["handled"]
+    assert "size bound" in res["note"]
+
+
 def test_qat_agreement():
     """Quantized model must agree with fp32 on most actions -- the real
     QAT quality gate, not just 'forward doesn't NaN'."""

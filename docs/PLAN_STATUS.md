@@ -35,15 +35,15 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 Important boundary: the integration tests validate source resolution and failure semantics, not correct economic interpretation. They do not implement automatic accounting reduction or semantic normalization; callers still supply normalized assertions and derivation claims. Unsupported real logical records fail closed and their variables remain unknown rather than fabricated.
 
-## Economic normalization contract design checkpoint (2026-12-02)
+## Economic normalization draft implementation checkpoint (2026-12-02)
 
 | Item | Status | Evidence |
 |---|---|---|
-| normalization/reduction contract | **proposed; implementation blocked pending operator acceptance** | `audit/economic_normalization_contract_v1.json` + `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` define the bounded draft-only reduction contract for all 17 canonical business-state variables, including logical scopes, physical readers, accounting/sign/reversal rules, completeness declarations, deterministic scope snapshots, zero-vs-unknown semantics, conflicts, staleness/correction, privacy and fail-closed fallback `[REPO]` |
-| semantic red tests | **strict-xfail gate created; forced red phase green as expected** | `tests/test_economic_normalization_contract.py`: **5 passed, 10 xfailed** normally and **10 failed, 5 passed** under `--runxfail` because `ops.business_state_normalization` is intentionally absent `[MEASURED]` |
-| source coverage | **explicitly incomplete** | the contract maps current scope-reader needs and missing registries; provider statement balances, typed reserve/capacity/commitment/relationship/lead/obligation/inventory/contact/regulatory scopes remain unavailable, so corresponding variables must stay unknown or blocked rather than fabricated `[REPO]` |
-| authority boundary | **unchanged** | normalizer is draft-only; `BusinessStateService.append_version` remains the only operator-triggered write path; no migration/backfill, production reliance, autonomous writes, external actions, multi-currency aggregation or `canonical_ownership_complete` closure is claimed `[REPO]` |
-| focused verification | **green** | focused contract/business-state/ownership/program selection: **75 passed, 10 xfailed in 38.13s** `[MEASURED]`; `contract_coverage verify`: **148 rows, 394 declared paths, 39 audit contracts, all green** `[MEASURED]`; canonical ownership audit `valid:true`, `canonical_ownership_complete:false`, `mutates:false`, `authorizes:false` `[MEASURED]`; architecture verification `valid:true`, 24 gaps, `production_qualified:false`, `external_actions_authorized:false` `[MEASURED]` |
+| normalization/reduction contract | **accepted; bounded draft implementation exists** | `audit/economic_normalization_contract_v1.json`, `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` and `ops/business_state_normalization.py` define and implement the read-only draft reducer for declared scopes over all 17 canonical variables. The builder resolves explicit source scopes, produces an `append_version`-compatible payload and manifest, preserves unknown/conflict/staleness semantics, and returns deterministic request/run/payload fingerprints `[REPO]` |
+| semantic tests | **active implementation gate green** | `tests/test_economic_normalization_contract.py`: **17 passed in 2.07s** `[MEASURED]`; focused contract/business-state/ownership/program selection: **87 passed in 21.65s** `[MEASURED]` |
+| implemented scopes | **narrow and explicit** | `KernelScopeReader` supports read-only `venture_row` and `journal_lines` scopes. Journal reduction uses posted journal lines, target-account signs, full-entry balance checks, period bounds where applicable, reversal-aware source status, single-currency fail-closed behavior and deterministic scope tips `[REPO]` |
+| missing scopes | **still explicit unknowns/blockers** | provider reconciled cash, cash reserves, typed commitments, customer/lead/commitment/obligation unions, inventory where applicable, contact permission and regulatory review remain unknown or blocked until accepted typed scopes exist; `real_venture_records` requests are blocked in this implementation `[REPO]` |
+| authority boundary | **unchanged** | the normalizer never calls `BusinessStateService.append_version`, never mutates source or canonical stores, never authorizes actions, never migrates/backfills and remains `synthetic_rehearsal`-only by default `[REPO]` |
 
 ## Architecture vNext reconciliation addendum (2026-11-29)
 
@@ -2052,3 +2052,17 @@ Sweep result `[REPO]`: all remaining `--venture` script consumers pass the id to
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **415 verified fixed weaknesses** and **249 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `tests/test_go_live_preflight.py tests/test_landing_waitlist.py tests/test_decision_report_marketplace.py` **22 passed in 20.09s**; live probes — `venture_decision_report --venture ../escape` → `error: invalid venture id` exit 2, `--venture aean-beta` → `chain VERIFIED | 42 records`; `go_live_preflight --venture ../escape` → bounded exit 2; `build_landing --venture ../escape` → bounded exit 2; real `go_live_preflight` run still reports `authorizes:false, go:false`. `[NOT RUN]` whole-repo suite not re-run for this three-site parse-time guard; the last full suite (2863/0f) covered the pre-change surface. `[REPO]` parse-time input validation only; no ledger/store semantics changed.
+
+## architecture hardening tranche 48: bounded remote response reads (2026-12-02, branch `devin/megaplan-v2`)
+
+Forty-eighth scoped hardening tranche — the last unbounded-read seam on remote-controlled bytes. Every `urlopen` call site in the tree was re-audited; three runtime paths buffered entire response bodies into memory with no size cap.
+
+1. W-416 `env/edgar._get` read the full SEC response with `r.read()` — a hostile or pathological endpoint could exhaust local memory. Now reads `_MAX_RESPONSE + 1` (64MB — comfortably above SEC's largest public JSON, `company_tickers.json` ~20MB) and raises `ValueError("EDGAR response exceeds the size bound")` on overflow.
+2. W-417 `aean/escalation.HTTPEndpointAdapter` read the full `/chat/completions` response — bounded to 16MB; overflow surfaces as the existing bounded `endpoint error` result (`handled:false`), matching its fail-closed convention.
+3. W-418 `aean/weights.ExternalK3Provider.generate` same class on the operator-configured K3 endpoint — bounded to 16MB, raises `ValueError` on overflow.
+
+Left unbounded intentionally `[REPO]`: `scripts/download_moonvit.py` and `scripts/moonvit_real_image_probe.py` are developer-run weight-download utilities whose payloads are expected to exceed any sane JSON cap; the probe already streams chunks to disk. `eval/workflow_pilot.py` only monkeypatches `urlopen` for offline enforcement.
+
+Regressions `[MEASURED]`: `test_get_rejects_oversized_response` (edgar — oversize fails closed, exact-bound still parses), `test_escalation_http_oversized_response_fails_closed` (bounded `endpoint error`, `handled:false`), `test_external_provider_rejects_oversized_response` (`ValueError`). `tests/test_edgar_boundaries.py` **6 passed in 10.69s**; the four escalation/provider tests **4 passed in 10.86s**. `full_system_architecture verify` valid:true; `contract_coverage verify` rows=148, declared_paths=395, audits=39 — all green.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **418 verified fixed weaknesses** and **250 bounded improvements** (I-250). `[NOT RUN]` whole-repo suite not re-run for this three-site bounded-read change; `[REPO]` read-size bounding only — no fetch semantics, timeouts, or response handling changed.

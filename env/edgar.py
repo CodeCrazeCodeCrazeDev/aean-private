@@ -67,10 +67,16 @@ def _bounded_identifier(value, pattern: re.Pattern, field: str) -> str:
     return value
 
 
+_MAX_RESPONSE = 64 * 1024 * 1024
+
+
 def _get(url: str) -> dict:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=20) as r:
-        payload = json.loads(r.read())
+        data = r.read(_MAX_RESPONSE + 1)
+    if len(data) > _MAX_RESPONSE:
+        raise ValueError("EDGAR response exceeds the size bound")
+    payload = json.loads(data)
     if not isinstance(payload, dict):
         raise ValueError("EDGAR response must be a JSON object")
     return payload

@@ -170,3 +170,36 @@ def test_build_corpus_reports_per_record_failures(tmp_path):
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(rows) == 1
     assert rows[0]["meta"]["source"] == "sec-edgar"
+
+
+class _Resp:
+    def __init__(self, data):
+        self._data = data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, n=-1):
+        return self._data if n < 0 else self._data[:n]
+
+
+def test_get_rejects_oversized_response():
+    """EDGAR responses are size-bounded: a body past the bound fails
+    closed instead of being buffered into memory."""
+    import env.edgar as edgar
+
+    body = b'{"x": 1}' + b" " * 32
+    with patch("env.edgar._MAX_RESPONSE", 16), \
+            patch("env.edgar.urllib.request.urlopen",
+                  return_value=_Resp(body)):
+        with pytest.raises(ValueError, match="size bound"):
+            edgar._get("https://www.sec.gov/files/x.json")
+
+    ok = b'{"x": 1}'
+    with patch("env.edgar._MAX_RESPONSE", 16), \
+            patch("env.edgar.urllib.request.urlopen",
+                  return_value=_Resp(ok)):
+        assert edgar._get("https://www.sec.gov/files/x.json") == {"x": 1}
