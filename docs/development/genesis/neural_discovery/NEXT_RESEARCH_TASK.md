@@ -24,3 +24,7 @@ The next falsifiable hypothesis is that correctly recorded actions and chronolog
 ## ND004 disposition
 
 Search coverage and edge substitution both merit isolation. The grid lacked the exact rules terms, but its available financing candidate still beat the selected action on six-step return in 33 of 59 disagreements. Unmodified extra search selected neither financing arm. See the [ND004 review](ND004_REFINANCING_REVIEW.md).
+
+## ND005 disposition
+
+None of the tested changes earned confirmation. Keep corrected provenance as a record-integrity requirement. The settlement probe does not identify individual receipts and the shared-depth screen did not match stored parameter count. The pending falsifiable policy question is ND004's search coverage versus edge fidelity intervention. [Ordered comparison results](ND005_ORDERED_REVIEW.md)

@@ -1,0 +1,338 @@
+{
+  "provenance": {
+    "legacy": {
+      "71": {
+        "fit": {
+          "seconds": 1.9647421519985073,
+          "first_epoch_loss": 0.01738357008434832,
+          "last_epoch_loss": 0.006278146029217169,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.07621269673109055,
+          "shifted_tom": 0.06831192970275879,
+          "shifted_citizens": 0.09643290936946869,
+          "shifted_both": 0.08979997783899307,
+          "pooled": 0.0839586853981018
+        }
+      },
+      "72": {
+        "fit": {
+          "seconds": 0.9339484140000422,
+          "first_epoch_loss": 0.023390993883367628,
+          "last_epoch_loss": 0.0062839409583830275,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.07506441324949265,
+          "shifted_tom": 0.06805023550987244,
+          "shifted_citizens": 0.09699013829231262,
+          "shifted_both": 0.09149916470050812,
+          "pooled": 0.08426909893751144
+        }
+      },
+      "73": {
+        "fit": {
+          "seconds": 0.9828432600006636,
+          "first_epoch_loss": 0.0195658359589288,
+          "last_epoch_loss": 0.006379544094670564,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.07959489524364471,
+          "shifted_tom": 0.06873185932636261,
+          "shifted_citizens": 0.0974617525935173,
+          "shifted_both": 0.0921931117773056,
+          "pooled": 0.08577139675617218
+        }
+      }
+    },
+    "executed_history": {
+      "71": {
+        "fit": {
+          "seconds": 0.9410171919989807,
+          "first_epoch_loss": 0.01737500636954792,
+          "last_epoch_loss": 0.006097859870351385,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.08185002207756042,
+          "shifted_tom": 0.06818743795156479,
+          "shifted_citizens": 0.09658356755971909,
+          "shifted_both": 0.09033876657485962,
+          "pooled": 0.08545808494091034
+        }
+      },
+      "72": {
+        "fit": {
+          "seconds": 1.084733015999518,
+          "first_epoch_loss": 0.023395078693283722,
+          "last_epoch_loss": 0.006164264377730433,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.0834108367562294,
+          "shifted_tom": 0.06820332258939743,
+          "shifted_citizens": 0.09721755236387253,
+          "shifted_both": 0.09033851325511932,
+          "pooled": 0.08603842556476593
+        }
+      },
+      "73": {
+        "fit": {
+          "seconds": 0.9402915889986616,
+          "first_epoch_loss": 0.019553383564925753,
+          "last_epoch_loss": 0.0063277385124820285,
+          "params": 16847
+        },
+        "rmse": {
+          "in_distribution": 0.08481740951538086,
+          "shifted_tom": 0.06889697909355164,
+          "shifted_citizens": 0.09792397916316986,
+          "shifted_both": 0.09288538247346878,
+          "pooled": 0.08738373219966888
+        }
+      }
+    }
+  },
+  "settlement_refinancing": {
+    "state": {
+      "in_distribution": {
+        "cash_rmse": 0.0850459635257721,
+        "approval_brier": 0.12222439050674438,
+        "snapshots": 41,
+        "approved": 12
+      },
+      "shifted_tom": {
+        "cash_rmse": 0.09136421978473663,
+        "approval_brier": 0.13215729594230652,
+        "snapshots": 35,
+        "approved": 13
+      },
+      "shifted_citizens": {
+        "cash_rmse": 0.1140335351228714,
+        "approval_brier": 0.058170318603515625,
+        "snapshots": 45,
+        "approved": 2
+      },
+      "shifted_both": {
+        "cash_rmse": 0.08872079104185104,
+        "approval_brier": 0.07818835228681564,
+        "snapshots": 38,
+        "approved": 8
+      }
+    },
+    "state_history": {
+      "in_distribution": {
+        "cash_rmse": 0.08245465904474258,
+        "approval_brier": 0.13568727672100067,
+        "snapshots": 41,
+        "approved": 12
+      },
+      "shifted_tom": {
+        "cash_rmse": 0.1014934852719307,
+        "approval_brier": 0.13358964025974274,
+        "snapshots": 35,
+        "approved": 13
+      },
+      "shifted_citizens": {
+        "cash_rmse": 0.12205003947019577,
+        "approval_brier": 0.06405045837163925,
+        "snapshots": 45,
+        "approved": 2
+      },
+      "shifted_both": {
+        "cash_rmse": 0.0909394770860672,
+        "approval_brier": 0.09741213172674179,
+        "snapshots": 38,
+        "approved": 8
+      }
+    }
+  },
+  "value": {
+    "ridge_delayed": {
+      "regret": {
+        "in_distribution": 0.01590784266591072,
+        "shifted_tom": 0.04929257929325104,
+        "shifted_citizens": 0.0988779366016388,
+        "shifted_both": 0.06480696052312851,
+        "pooled": 0.05842536315321922
+      },
+      "inference_seconds": 0.0004800339993380476
+    },
+    "wait": {
+      "regret": {
+        "in_distribution": 0.01590784266591072,
+        "shifted_tom": 0.04929257929325104,
+        "shifted_citizens": 0.0988779366016388,
+        "shifted_both": 0.06480696052312851,
+        "pooled": 0.05842536315321922
+      },
+      "inference_seconds": 9.548399975756183e-05
+    },
+    "ordinary_forecast": {
+      "71": {
+        "fit": {
+          "seconds": 0.10478780600169557,
+          "first_epoch_loss": 0.08727448241552338,
+          "last_epoch_loss": 0.0539860213175416,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.028571754693984985,
+          "shifted_tom": 0.053248777985572815,
+          "shifted_citizens": 0.05281079187989235,
+          "shifted_both": 0.05566595122218132,
+          "pooled": 0.04733924940228462
+        },
+        "inference_seconds": 0.0004065829998580739
+      },
+      "72": {
+        "fit": {
+          "seconds": 0.10650694699870655,
+          "first_epoch_loss": 0.08039568027015775,
+          "last_epoch_loss": 0.05424259905703366,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.02904835343360901,
+          "shifted_tom": 0.04886053875088692,
+          "shifted_citizens": 0.03826631233096123,
+          "shifted_both": 0.05468449369072914,
+          "pooled": 0.0421452596783638
+        },
+        "inference_seconds": 0.0003640790018835105
+      },
+      "73": {
+        "fit": {
+          "seconds": 0.10505991500031087,
+          "first_epoch_loss": 0.08043588325381279,
+          "last_epoch_loss": 0.050172013230621815,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.032688580453395844,
+          "shifted_tom": 0.049915920943021774,
+          "shifted_citizens": 0.0367901436984539,
+          "shifted_both": 0.05400221422314644,
+          "pooled": 0.04273540526628494
+        },
+        "inference_seconds": 0.0003682650021801237
+      }
+    },
+    "ordinary_delayed": {
+      "71": {
+        "fit": {
+          "seconds": 0.10225152299972251,
+          "first_epoch_loss": 0.30533275194466114,
+          "last_epoch_loss": 0.164354695007205,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.01591951958835125,
+          "shifted_tom": 0.026215754449367523,
+          "shifted_citizens": 0.0988779366016388,
+          "shifted_both": 0.06973819434642792,
+          "pooled": 0.05452711507678032
+        },
+        "inference_seconds": 0.0006600950000574812
+      },
+      "72": {
+        "fit": {
+          "seconds": 0.10912819700024556,
+          "first_epoch_loss": 0.29209030978381634,
+          "last_epoch_loss": 0.16287337709218264,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.01199411228299141,
+          "shifted_tom": 0.031940657645463943,
+          "shifted_citizens": 0.09882631152868271,
+          "shifted_both": 0.07013455778360367,
+          "pooled": 0.05485520884394646
+        },
+        "inference_seconds": 0.00037537599928327836
+      },
+      "73": {
+        "fit": {
+          "seconds": 0.10572776199842338,
+          "first_epoch_loss": 0.2959228940308094,
+          "last_epoch_loss": 0.15418689046055079,
+          "params": 5185
+        },
+        "regret": {
+          "in_distribution": 0.03708723187446594,
+          "shifted_tom": 0.051453426480293274,
+          "shifted_citizens": 0.03436991572380066,
+          "shifted_both": 0.08702117949724197,
+          "pooled": 0.05141444876790047
+        },
+        "inference_seconds": 0.00040138499753084034
+      }
+    },
+    "shared_delayed": {
+      "71": {
+        "fit": {
+          "seconds": 0.09518677400046727,
+          "first_epoch_loss": 0.29308685287833214,
+          "last_epoch_loss": 0.16445769928395748,
+          "params": 4129
+        },
+        "regret": {
+          "in_distribution": 0.027311624959111214,
+          "shifted_tom": 0.05010624974966049,
+          "shifted_citizens": 0.03927244991064072,
+          "shifted_both": 0.06872518360614777,
+          "pooled": 0.04561202973127365
+        },
+        "inference_seconds": 0.0005133339982421603
+      },
+      "72": {
+        "fit": {
+          "seconds": 0.09196247400177526,
+          "first_epoch_loss": 0.30976778641343117,
+          "last_epoch_loss": 0.15031886659562588,
+          "params": 4129
+        },
+        "regret": {
+          "in_distribution": 0.03426377847790718,
+          "shifted_tom": 0.0332503505051136,
+          "shifted_citizens": 0.09523115307092667,
+          "shifted_both": 0.060136254876852036,
+          "pooled": 0.057478971779346466
+        },
+        "inference_seconds": 0.00045653800043510273
+      },
+      "73": {
+        "fit": {
+          "seconds": 0.0928231650032103,
+          "first_epoch_loss": 0.3226643893867731,
+          "last_epoch_loss": 0.14985074941068888,
+          "params": 4129
+        },
+        "regret": {
+          "in_distribution": 0.014802903868258,
+          "shifted_tom": 0.05024123936891556,
+          "shifted_citizens": 0.08989524096250534,
+          "shifted_both": 0.08064672350883484,
+          "pooled": 0.0595925934612751
+        },
+        "inference_seconds": 0.00039296300019486807
+      }
+    }
+  },
+  "counts": {
+    "train_transitions": 1023,
+    "test_transitions": 689,
+    "mismatched_legacy_actions_train": 67,
+    "train_snapshots": 236,
+    "test_snapshots": {
+      "in_distribution": 41,
+      "shifted_tom": 35,
+      "shifted_citizens": 45,
+      "shifted_both": 38
+    }
+  },
+  "wall_seconds": 13.369221867000306,
+  "peak_rss_kib_linux": 319568
+}
