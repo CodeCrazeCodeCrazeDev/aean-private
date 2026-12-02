@@ -282,3 +282,29 @@ def test_waitlist_ingest_nonstring_fields_bounded(env):
                          "name": ["Ann"], "source_id": "ns-1"}, ctx)
     assert r["action"] == "ingested"
     assert env["book"]._resolve("list@y.com")["name"] is None
+
+    # non-dict fields degrade to {} instead of AttributeError
+    r = waitlist.ingest({"email": "flds@y.com", "consent": "yes",
+                         "fields": ["x"], "source_id": "ns-2"}, ctx)
+    assert r["action"] == "ingested"
+
+
+def test_netlify_request_deep_json_bounded():
+    """A deeply-nested remote JSON body degrades to the raw-text record
+    instead of escaping as RecursionError."""
+    from unittest.mock import patch
+
+    class _Resp:
+        text = "deep"
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            raise RecursionError()
+
+    with patch("ops.providers.netlify_api.httpx.request",
+               return_value=_Resp()):
+        out = netlify_api._request("GET", "https://api.netlify.com/x",
+                                   "tok")
+    assert out == {"raw": "deep"}

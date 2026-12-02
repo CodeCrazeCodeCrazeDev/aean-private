@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 424 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 426 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -664,6 +664,8 @@ Source: PLAN_STATUS "Business-state source-reader qualification/integration revi
 422. W-422 `waitlist.import_csv` same unbounded-parse class — a malformed submission CSV aborted iteration with `csv.Error`/`UnicodeDecodeError` after partial ingest.
 423. W-423 `waitlist.ingest` called `.strip()` on `sub['email']` unguarded — Netlify `data` values can be lists/dicts/ints, so a remote-controlled submission crashed the poll with `AttributeError`.
 424. W-424 `contacts.add` called `name.strip()` unguarded — a non-string name from remote form data raised `AttributeError` on the ingest path.
+425. W-425 `waitlist.ingest` called `fields.get()` on `sub['fields']` unguarded — a non-dict truthy value raised `AttributeError`.
+426. W-426 `netlify_api._request` caught only `ValueError` on `r.json()` — a deeply-nested remote body escaped as `RecursionError`.
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -947,6 +949,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (424) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (426) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

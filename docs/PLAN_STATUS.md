@@ -2099,3 +2099,14 @@ Fifty-first scoped hardening tranche — remote-controlled field types on the wa
 Regression `[MEASURED]`: `test_waitlist_ingest_nonstring_fields_bounded` — list/int/dict emails reject cleanly; a list-valued name ingests with `name:NULL`. `tests/test_landing_waitlist.py tests/test_contacts.py tests/test_inbound.py` **46 passed in 7.01s**.
 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **424 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite not re-run for this two-site input bound. `[REPO]` typed-outcome ingest semantics unchanged — consent, suppression, dedupe and quarantine order are untouched.
+
+## architecture hardening tranche 52: residual remote-input bounds (2026-12-02, branch `devin/megaplan-v2`)
+
+Fifty-second scoped hardening tranche — two same-class foreign-exception escapes left by tranche 51.
+
+1. W-425 `waitlist.ingest` did `fields.get("bot-field")` on `sub["fields"]` — a non-dict truthy value (only reachable through the direct ingest API; both remote paths construct dicts) raised `AttributeError`. Non-dict `fields` now degrade to `{}`.
+2. W-426 `netlify_api._request` caught only `ValueError` on `r.json()` — a deeply-nested remote body raised `RecursionError` through the read-only helpers. Now caught into the existing `{"raw": text}` fallback.
+
+Regressions `[MEASURED]`: `test_waitlist_ingest_nonstring_fields_bounded` extended for `fields:[...]` → ingested; `test_netlify_request_deep_json_bounded` — `RecursionError` → `{"raw": "deep"}`. `tests/test_landing_waitlist.py` **15 passed in 5.23s**.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **426 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite is running against HEAD for an independent measurement.

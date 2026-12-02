@@ -85,7 +85,9 @@ def ingest(sub: dict, ctx: dict) -> dict:
     private_dir, venture = ctx["private_dir"], ctx["venture"]
     if not VID_RE.match(venture or ""):
         return {"action": "invalid_venture"}
-    fields = sub.get("fields") or {}
+    fields = sub.get("fields")
+    if not isinstance(fields, dict):
+        fields = {}
     honeypot = fields.get("bot-field") or fields.get("bot_field") \
         or sub.get("bot-field") or sub.get("bot_field")
     if honeypot:
