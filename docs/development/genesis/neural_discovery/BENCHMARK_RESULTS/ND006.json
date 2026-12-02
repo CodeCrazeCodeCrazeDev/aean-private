@@ -1,0 +1,1332 @@
+{
+  "checkpoint_sha256": "99abc6c29bda4df5b65fdee8b378cc468202763b27f55457ccc779a453ac5fae",
+  "source": "6f7ba428bd4f1d8a1b16b5eefdde47cfa5b78fb6",
+  "records": {
+    "shifted_citizens": [
+      {
+        "seed": 999000,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1157751424610614,
+          "reward_only": -0.922884821112823,
+          "endpoint_only": -1.1110146601498125,
+          "both": -0.9181243388015742,
+          "real_six_step": 0.13888110428683212
+        },
+        "chosen": {
+          "nominal": -1.0034226436913014,
+          "reward_only": -0.8788544418942544,
+          "endpoint_only": -1.0120331047475337,
+          "both": -0.8874649029504869,
+          "real_six_step": 0.12246208546351486
+        }
+      },
+      {
+        "seed": 999001,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1163505375385285,
+          "reward_only": -0.8886468125692857,
+          "endpoint_only": -1.0963780936598777,
+          "both": -0.8686743686906349,
+          "real_six_step": 0.06782084180016423
+        },
+        "chosen": {
+          "nominal": -0.9901741787791252,
+          "reward_only": -0.7983104140438512,
+          "endpoint_only": -0.9701099637150764,
+          "both": -0.7782461989798024,
+          "real_six_step": 0.08408295484879502
+        }
+      },
+      {
+        "seed": 999002,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1004514545202255,
+          "reward_only": -0.9353831011450182,
+          "endpoint_only": -1.0594653995335102,
+          "both": -0.8943970461583028,
+          "real_six_step": 0.1702117775096729
+        },
+        "chosen": {
+          "nominal": -0.9759117202460765,
+          "reward_only": -0.8812503363391745,
+          "endpoint_only": -0.9338509310781955,
+          "both": -0.8391895471712935,
+          "real_six_step": 0.08185858900701376
+        }
+      },
+      {
+        "seed": 999003,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.062045112401247,
+          "reward_only": -0.7613145015966784,
+          "endpoint_only": -1.0649548937380313,
+          "both": -0.7642242829334627,
+          "real_six_step": 0.48218967351473474
+        },
+        "chosen": {
+          "nominal": -0.9572248576581478,
+          "reward_only": -0.7732880970676842,
+          "endpoint_only": -0.967484833151102,
+          "both": -0.7835480725606384,
+          "real_six_step": 0.36975009956770694
+        }
+      },
+      {
+        "seed": 999004,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.113894387334585,
+          "reward_only": -0.8535593300621414,
+          "endpoint_only": -1.0940079049766065,
+          "both": -0.8336728477041626,
+          "real_six_step": 0.2925870231883212
+        },
+        "chosen": {
+          "nominal": -0.9892406910657883,
+          "reward_only": -0.8767242013151396,
+          "endpoint_only": -0.9865524300932884,
+          "both": -0.8740359403426398,
+          "real_six_step": 0.25230807485916357
+        }
+      },
+      {
+        "seed": 999005,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0687292930483818,
+          "reward_only": -0.9095553468307361,
+          "endpoint_only": -1.053923362493515,
+          "both": -0.8947494162758693,
+          "real_six_step": 0.00553544062774249
+        },
+        "chosen": {
+          "nominal": -0.975418464243412,
+          "reward_only": -0.8695643166652197,
+          "endpoint_only": -0.9612998493015765,
+          "both": -0.8554457017233843,
+          "real_six_step": -0.7681599887985131
+        }
+      },
+      {
+        "seed": 999006,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0953561614453793,
+          "reward_only": -0.9268678616834652,
+          "endpoint_only": -1.0523389293253422,
+          "both": -0.8838506295634281,
+          "real_six_step": 0.09546181913018162
+        },
+        "chosen": {
+          "nominal": -0.9909049142897128,
+          "reward_only": -0.8471798404205371,
+          "endpoint_only": -0.9567688305675983,
+          "both": -0.8130437566984225,
+          "real_six_step": 0.18110008790212667
+        }
+      },
+      {
+        "seed": 999007,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0834318488836288,
+          "reward_only": -0.9176839970432602,
+          "endpoint_only": -1.0682644818723201,
+          "both": -0.9025166300319516,
+          "real_six_step": 0.4329496701605359
+        },
+        "chosen": {
+          "nominal": -0.9822247855365276,
+          "reward_only": -0.8755759216926307,
+          "endpoint_only": -0.9739178256690502,
+          "both": -0.8672689618251532,
+          "real_six_step": 0.5699354435899657
+        }
+      },
+      {
+        "seed": 999008,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0692956355214118,
+          "reward_only": -0.9148537542073688,
+          "endpoint_only": -1.0718687790632249,
+          "both": -0.9174268977491817,
+          "real_six_step": 0.03245203136454607
+        },
+        "chosen": {
+          "nominal": -1.1363764971494674,
+          "reward_only": -1.1047569167973315,
+          "endpoint_only": -0.6980428144335746,
+          "both": -0.6615200064040465,
+          "real_six_step": 0.045917200962751606
+        }
+      },
+      {
+        "seed": 999009,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0931066484749317,
+          "reward_only": -0.891527080966029,
+          "endpoint_only": -1.0770530386269093,
+          "both": -0.8754734711180066,
+          "real_six_step": 0.43292088576345905
+        },
+        "chosen": {
+          "nominal": -0.9864487193524837,
+          "reward_only": -0.692774984354649,
+          "endpoint_only": -0.9978940816223622,
+          "both": -0.7042203466245275,
+          "real_six_step": 0.6562934531049887
+        }
+      },
+      {
+        "seed": 999010,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0665674860775471,
+          "reward_only": -0.914424120242022,
+          "endpoint_only": -1.0394468952715397,
+          "both": -0.8873035294360145,
+          "real_six_step": 0.47245560266401887
+        },
+        "chosen": {
+          "nominal": -0.9638126868009567,
+          "reward_only": -0.851005701248583,
+          "endpoint_only": -0.9460307016968728,
+          "both": -0.833223716144499,
+          "real_six_step": 0.4104933218823143
+        }
+      },
+      {
+        "seed": 999011,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0311771309375761,
+          "reward_only": -0.8806776219814616,
+          "endpoint_only": -1.0619204242527482,
+          "both": -0.9114209152966338,
+          "real_six_step": -0.767689922497686
+        },
+        "chosen": {
+          "nominal": -0.9294759000837802,
+          "reward_only": -0.8192032857447463,
+          "endpoint_only": -0.945773838609457,
+          "both": -0.8355012242704231,
+          "real_six_step": -0.811676816403963
+        }
+      },
+      {
+        "seed": 999012,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0462791603803634,
+          "reward_only": -0.7399134590287954,
+          "endpoint_only": -1.0480997909605503,
+          "both": -0.7417340896089822,
+          "real_six_step": 0.7250718836691445
+        },
+        "chosen": {
+          "nominal": -0.9403300687670708,
+          "reward_only": -0.6638511950483345,
+          "endpoint_only": -0.9780989143252372,
+          "both": -0.701620040606501,
+          "real_six_step": 0.7987178110591087
+        }
+      },
+      {
+        "seed": 999013,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.953912203758955,
+          "reward_only": -0.531469183100588,
+          "endpoint_only": -0.9632401584088802,
+          "both": -0.5407971377505132,
+          "real_six_step": 0.604233555681007
+        },
+        "chosen": {
+          "nominal": -0.9511933645606041,
+          "reward_only": -0.5056490055751215,
+          "endpoint_only": -0.9612362307310105,
+          "both": -0.5156918717455279,
+          "real_six_step": 0.5745562527683102
+        }
+      },
+      {
+        "seed": 999014,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.092240517884493,
+          "reward_only": -0.732903985222142,
+          "endpoint_only": -1.100224933773279,
+          "both": -0.7408884011109282,
+          "real_six_step": 0.6454687689662839
+        },
+        "chosen": {
+          "nominal": -0.9585986994206905,
+          "reward_only": -0.745868726970084,
+          "endpoint_only": -0.9591509403288365,
+          "both": -0.74642096787823,
+          "real_six_step": 0.4122792291935999
+        }
+      },
+      {
+        "seed": 999015,
+        "month": 6,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.9504873092472553,
+          "reward_only": -0.4972252922654838,
+          "endpoint_only": -0.9379385948181153,
+          "both": -0.4846765778363437,
+          "real_six_step": 0.5951536840564732
+        },
+        "chosen": {
+          "nominal": -0.973130719512701,
+          "reward_only": -0.7117626455275349,
+          "endpoint_only": -0.9841479955613612,
+          "both": -0.7227799215761951,
+          "real_six_step": 0.3773327107249239
+        }
+      },
+      {
+        "seed": 999016,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0935155341029166,
+          "reward_only": -0.8908224623791221,
+          "endpoint_only": -1.055443940460682,
+          "both": -0.8527508687368872,
+          "real_six_step": 0.17810385611284466
+        },
+        "chosen": {
+          "nominal": -0.9896888732910156,
+          "reward_only": -0.8531269542986806,
+          "endpoint_only": -0.9835702204704284,
+          "both": -0.8470083014780936,
+          "real_six_step": 0.08786991661523855
+        }
+      },
+      {
+        "seed": 999017,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0110226865112781,
+          "reward_only": -0.8349650846478553,
+          "endpoint_only": -1.008619744628668,
+          "both": -0.832562142765245,
+          "real_six_step": 0.2256024052300398
+        },
+        "chosen": {
+          "nominal": -1.0026241201162338,
+          "reward_only": -0.811806085009015,
+          "endpoint_only": -0.991730030477047,
+          "both": -0.800911995369828,
+          "real_six_step": 0.18056444804915392
+        }
+      },
+      {
+        "seed": 999018,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.9884035968780517,
+          "reward_only": -0.9207997623771393,
+          "endpoint_only": -0.9826302963495254,
+          "both": -0.915026461848613,
+          "real_six_step": 0.008564208140931649
+        },
+        "chosen": {
+          "nominal": -1.0036882400512694,
+          "reward_only": -0.9129371691653374,
+          "endpoint_only": -0.978298821747303,
+          "both": -0.8875477508613708,
+          "real_six_step": -0.8591858069005749
+        }
+      },
+      {
+        "seed": 999019,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.980426527261734,
+          "reward_only": -0.8915771614034291,
+          "endpoint_only": -0.9259708721935749,
+          "both": -0.83712150633527,
+          "real_six_step": 0.11009557712256585
+        },
+        "chosen": {
+          "nominal": -1.0017006121575833,
+          "reward_only": -0.909340962634933,
+          "endpoint_only": -0.947936145812273,
+          "both": -0.8555764962896228,
+          "real_six_step": 0.22088064232222684
+        }
+      },
+      {
+        "seed": 999020,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.068639758080244,
+          "reward_only": -0.9278803109499142,
+          "endpoint_only": -1.0431103698909283,
+          "both": -0.9023509227605984,
+          "real_six_step": 0.01283905097764163
+        },
+        "chosen": {
+          "nominal": -0.9660255935788153,
+          "reward_only": -0.8680880751127606,
+          "endpoint_only": -0.9520521126687527,
+          "both": -0.8541145942026979,
+          "real_six_step": -0.8160858854799975
+        }
+      },
+      {
+        "seed": 999021,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.115522971302271,
+          "reward_only": -0.9557070415113348,
+          "endpoint_only": -1.126984041184187,
+          "both": -0.9671681113932508,
+          "real_six_step": 0.08894572860843897
+        },
+        "chosen": {
+          "nominal": -0.9822172424197197,
+          "reward_only": -0.8740721861356656,
+          "endpoint_only": -1.0001336029171943,
+          "both": -0.8919885466331403,
+          "real_six_step": 0.08961321733659428
+        }
+      },
+      {
+        "seed": 999022,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0224350219964982,
+          "reward_only": -0.8630745484065077,
+          "endpoint_only": -1.0656352047622204,
+          "both": -0.90627473117223,
+          "real_six_step": 0.02848097176275613
+        },
+        "chosen": {
+          "nominal": -0.9362448212504386,
+          "reward_only": -0.8292475581277322,
+          "endpoint_only": -0.9474169141054154,
+          "both": -0.8404196509827089,
+          "real_six_step": -0.765710139112827
+        }
+      },
+      {
+        "seed": 999024,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0883206360042093,
+          "reward_only": -0.9426247779405138,
+          "endpoint_only": -1.0468455471098421,
+          "both": -0.9011496890461466,
+          "real_six_step": 0.011538315696167003
+        },
+        "chosen": {
+          "nominal": -0.9832303550839424,
+          "reward_only": -0.8882701766907322,
+          "endpoint_only": -0.945128099322319,
+          "both": -0.8501679209291089,
+          "real_six_step": 0.021061004243254796
+        }
+      },
+      {
+        "seed": 999025,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.069341671615839,
+          "reward_only": -0.910499672009936,
+          "endpoint_only": -1.0562597052752971,
+          "both": -0.8974177056693942,
+          "real_six_step": 0.1667267697474582
+        },
+        "chosen": {
+          "nominal": -0.9751097893714904,
+          "reward_only": -0.8631435535741425,
+          "endpoint_only": -0.9865171736478806,
+          "both": -0.8745509378505326,
+          "real_six_step": 0.1314945115809536
+        }
+      },
+      {
+        "seed": 999026,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0926503568887709,
+          "reward_only": -0.9332844583647028,
+          "endpoint_only": -1.0781837537884713,
+          "both": -0.918817855264403,
+          "real_six_step": 0.22078232516158963
+        },
+        "chosen": {
+          "nominal": -0.991434209048748,
+          "reward_only": -0.8213578927773995,
+          "endpoint_only": -0.9815194782614707,
+          "both": -0.8114431619901223,
+          "real_six_step": 0.4447136411476611
+        }
+      },
+      {
+        "seed": 999027,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1032153199613095,
+          "reward_only": -0.9428393878050337,
+          "endpoint_only": -1.058506614714861,
+          "both": -0.8981306825585853,
+          "real_six_step": 0.6127948212211147
+        },
+        "chosen": {
+          "nominal": -0.9985685765743255,
+          "reward_only": -0.8771289667979354,
+          "endpoint_only": -0.9981981566548348,
+          "both": -0.8767585468784447,
+          "real_six_step": 0.5154313883621747
+        }
+      },
+      {
+        "seed": 999029,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0588369847834112,
+          "reward_only": -0.9146102411545612,
+          "endpoint_only": -1.053205429315567,
+          "both": -0.9089786856867172,
+          "real_six_step": 0.003188306110932799
+        },
+        "chosen": {
+          "nominal": -0.9545248074829578,
+          "reward_only": -0.8362397038002054,
+          "endpoint_only": -0.96049262419343,
+          "both": -0.8422075205106774,
+          "real_six_step": 0.029649459788227975
+        }
+      },
+      {
+        "seed": 999030,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.9804969304800033,
+          "reward_only": -0.8042157764556089,
+          "endpoint_only": -0.9888215345144271,
+          "both": -0.8125403804900327,
+          "real_six_step": 0.506729054915656
+        },
+        "chosen": {
+          "nominal": -1.1070074260234832,
+          "reward_only": -1.078810698129426,
+          "endpoint_only": -0.6763302358984947,
+          "both": -0.5764438052880668,
+          "real_six_step": 0.3526575747482484
+        }
+      },
+      {
+        "seed": 999031,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0839004503190517,
+          "reward_only": -0.9373504769310201,
+          "endpoint_only": -1.0493592500686646,
+          "both": -0.9028092766806328,
+          "real_six_step": -0.7673387507018946
+        },
+        "chosen": {
+          "nominal": -0.9791158168017864,
+          "reward_only": -0.8710257132354626,
+          "endpoint_only": -0.9564266015589237,
+          "both": -0.8483364979926,
+          "real_six_step": -0.7691397197594952
+        }
+      }
+    ],
+    "shifted_both": [
+      {
+        "seed": 999100,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1024400146305562,
+          "reward_only": -0.9061703069161616,
+          "endpoint_only": -1.0650724662840365,
+          "both": -0.8688027585696421,
+          "real_six_step": 0.13807542364553804
+        },
+        "chosen": {
+          "nominal": -0.9973332419991492,
+          "reward_only": -0.8592995949967407,
+          "endpoint_only": -1.010422524213791,
+          "both": -0.8723888772113824,
+          "real_six_step": 0.14253582003304993
+        }
+      },
+      {
+        "seed": 999101,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.996975132152438,
+          "reward_only": -0.8616711699440748,
+          "endpoint_only": -0.9930870678275823,
+          "both": -0.857783105619219,
+          "real_six_step": 0.06764739417202184
+        },
+        "chosen": {
+          "nominal": -0.9847216027975081,
+          "reward_only": -0.8347396086742295,
+          "endpoint_only": -0.9768107759952545,
+          "both": -0.8268287818719758,
+          "real_six_step": 0.14258785105848093
+        }
+      },
+      {
+        "seed": 999102,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.108637944161892,
+          "reward_only": -0.9504422088637854,
+          "endpoint_only": -1.091116425693035,
+          "both": -0.9329206903949285,
+          "real_six_step": 0.024332744072003865
+        },
+        "chosen": {
+          "nominal": -0.976873714774847,
+          "reward_only": -0.8741180872201038,
+          "endpoint_only": -0.9656126479804517,
+          "both": -0.8628570204257083,
+          "real_six_step": 0.030422535367718606
+        }
+      },
+      {
+        "seed": 999103,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0950331404805183,
+          "reward_only": -0.9476216967800786,
+          "endpoint_only": -1.0723624300956724,
+          "both": -0.924950986395233,
+          "real_six_step": 0.05027817290759226
+        },
+        "chosen": {
+          "nominal": -0.9900679877400398,
+          "reward_only": -0.8808141191302259,
+          "endpoint_only": -0.9790034274756907,
+          "both": -0.8697495588658768,
+          "real_six_step": 0.08209589939378738
+        }
+      },
+      {
+        "seed": 999104,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1189121016860009,
+          "reward_only": -0.8192274313157981,
+          "endpoint_only": -1.136809096634388,
+          "both": -0.8371244262641853,
+          "real_six_step": 0.5054276800704457
+        },
+        "chosen": {
+          "nominal": -0.9862035249173642,
+          "reward_only": -0.8453682078854943,
+          "endpoint_only": -1.0070525826513768,
+          "both": -0.8662172656195068,
+          "real_six_step": 0.5726856032395826
+        }
+      },
+      {
+        "seed": 999105,
+        "month": 5,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.2325369983911514,
+          "reward_only": -1.1799989692629813,
+          "endpoint_only": -0.8188932073116302,
+          "both": -0.738737301371476,
+          "real_six_step": 0.5777120373128811
+        },
+        "chosen": {
+          "nominal": -1.1374929144978523,
+          "reward_only": -1.130653540231533,
+          "endpoint_only": -0.7191517943143845,
+          "both": -0.5374574092541005,
+          "real_six_step": 0.5654251616636218
+        }
+      },
+      {
+        "seed": 999106,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0922798140347003,
+          "reward_only": -0.92937234769155,
+          "endpoint_only": -1.0491173402965068,
+          "both": -0.8862098739533565,
+          "real_six_step": 0.005217731200403308
+        },
+        "chosen": {
+          "nominal": -0.99138935521245,
+          "reward_only": -0.8757221036708565,
+          "endpoint_only": -0.958783042281866,
+          "both": -0.8431157907402724,
+          "real_six_step": -0.7708456743721654
+        }
+      },
+      {
+        "seed": 999107,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0784831191599369,
+          "reward_only": -0.8610149124009182,
+          "endpoint_only": -1.0526857332885264,
+          "both": -0.8352175265295079,
+          "real_six_step": 0.20926779972295162
+        },
+        "chosen": {
+          "nominal": -0.975259335488081,
+          "reward_only": -0.8465860380243361,
+          "endpoint_only": -0.958063481003046,
+          "both": -0.829390183539301,
+          "real_six_step": 0.4903015965459397
+        }
+      },
+      {
+        "seed": 999108,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0988740505278112,
+          "reward_only": -0.9077900168803411,
+          "endpoint_only": -1.1018391312658786,
+          "both": -0.9107550976184088,
+          "real_six_step": 0.24197318802342152
+        },
+        "chosen": {
+          "nominal": -0.9925317385792732,
+          "reward_only": -0.815916086394052,
+          "endpoint_only": -0.9851388326287269,
+          "both": -0.8085231804435057,
+          "real_six_step": 0.5663010408584399
+        }
+      },
+      {
+        "seed": 999109,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.057182382494211,
+          "reward_only": -0.9045221495494965,
+          "endpoint_only": -1.0700149098038674,
+          "both": -0.9173546768591526,
+          "real_six_step": 0.029520894223183873
+        },
+        "chosen": {
+          "nominal": -0.9570866602659225,
+          "reward_only": -0.8295488342653039,
+          "endpoint_only": -0.9958447626233101,
+          "both": -0.8683069366226914,
+          "real_six_step": 0.08210020848865848
+        }
+      },
+      {
+        "seed": 999110,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0981858803331852,
+          "reward_only": -0.9350422595882482,
+          "endpoint_only": -1.0865228708088397,
+          "both": -0.9233792500639028,
+          "real_six_step": -0.7649348659786394
+        },
+        "chosen": {
+          "nominal": -0.9921762125194072,
+          "reward_only": -0.8564513173345647,
+          "endpoint_only": -0.9888488884270191,
+          "both": -0.8531239932421766,
+          "real_six_step": 0.014039343602521421
+        }
+      },
+      {
+        "seed": 999111,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0029957395792009,
+          "reward_only": -0.8592738936300208,
+          "endpoint_only": -0.9937219008803367,
+          "both": -0.8500000549311568,
+          "real_six_step": 0.29430666054297994
+        },
+        "chosen": {
+          "nominal": -1.0072270296514034,
+          "reward_only": -0.8532713758390176,
+          "endpoint_only": -0.9962717233598232,
+          "both": -0.8423160695474373,
+          "real_six_step": 0.28850172604787855
+        }
+      },
+      {
+        "seed": 999112,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.2271398574113845,
+          "reward_only": -1.1591884201894456,
+          "endpoint_only": -0.7700622597336768,
+          "both": -0.6876160172417244,
+          "real_six_step": 0.2576916822335586
+        },
+        "chosen": {
+          "nominal": -1.1344494640827179,
+          "reward_only": -1.0993726390689134,
+          "endpoint_only": -0.6799113354086876,
+          "both": -0.6236295252217071,
+          "real_six_step": 0.18436746552461347
+        }
+      },
+      {
+        "seed": 999113,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.087103535681963,
+          "reward_only": -0.8909415239545696,
+          "endpoint_only": -1.0733700799942016,
+          "both": -0.8772080682668083,
+          "real_six_step": 0.1300910342096182
+        },
+        "chosen": {
+          "nominal": -0.9817919738590717,
+          "reward_only": -0.8457294423560999,
+          "endpoint_only": -0.9762996889650821,
+          "both": -0.8402371574621104,
+          "real_six_step": 0.23390939313419434
+        }
+      },
+      {
+        "seed": 999114,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1130103686451913,
+          "reward_only": -0.9486336841042875,
+          "endpoint_only": -1.0958118245005606,
+          "both": -0.931435139959657,
+          "real_six_step": 0.06413709870830404
+        },
+        "chosen": {
+          "nominal": -0.9808557496964931,
+          "reward_only": -0.8958644996088262,
+          "endpoint_only": -0.9519133986532688,
+          "both": -0.8669221485656019,
+          "real_six_step": 0.0525953160226162
+        }
+      },
+      {
+        "seed": 999115,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.9657641007006168,
+          "reward_only": -0.8774292788609117,
+          "endpoint_only": -0.965708478540182,
+          "both": -0.877373656700477,
+          "real_six_step": 0.681015474856446
+        },
+        "chosen": {
+          "nominal": -0.9810379508137703,
+          "reward_only": -0.8471519048158744,
+          "endpoint_only": -0.9564763021469116,
+          "both": -0.8225902561490157,
+          "real_six_step": 0.45240036311834686
+        }
+      },
+      {
+        "seed": 999116,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0873187159001827,
+          "reward_only": -0.9030635212803584,
+          "endpoint_only": -1.0922248701751234,
+          "both": -0.9079696755552988,
+          "real_six_step": 0.01126586652058123
+        },
+        "chosen": {
+          "nominal": -1.1341106563806533,
+          "reward_only": -1.0948593534560163,
+          "endpoint_only": -0.6974144384264945,
+          "both": -0.6586182238686795,
+          "real_six_step": 0.023930741664420305
+        }
+      },
+      {
+        "seed": 999117,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0796391823887825,
+          "reward_only": -0.908121151312013,
+          "endpoint_only": -1.0444991025328636,
+          "both": -0.872981071456094,
+          "real_six_step": 0.1455820079624271
+        },
+        "chosen": {
+          "nominal": -0.9714185111224651,
+          "reward_only": -0.851397141658697,
+          "endpoint_only": -0.9747258241474628,
+          "both": -0.8547044546836947,
+          "real_six_step": 0.08090330578090674
+        }
+      },
+      {
+        "seed": 999118,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.2292568504810333,
+          "reward_only": -1.1565642958053743,
+          "endpoint_only": -0.7913800871372223,
+          "both": -0.7167179077210213,
+          "real_six_step": -0.8073569250418372
+        },
+        "chosen": {
+          "nominal": -1.1378922954201698,
+          "reward_only": -1.1063615833887255,
+          "endpoint_only": -0.7007057525217533,
+          "both": -0.6665330332945061,
+          "real_six_step": 0.030272080702670616
+        }
+      },
+      {
+        "seed": 999119,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.072235178947449,
+          "reward_only": -0.9268807500195544,
+          "endpoint_only": -1.043092179298401,
+          "both": -0.8977377503705065,
+          "real_six_step": 0.02884857889545441
+        },
+        "chosen": {
+          "nominal": -0.9710231399536133,
+          "reward_only": -0.863671889611151,
+          "endpoint_only": -0.9503303514420987,
+          "both": -0.8429791010996364,
+          "real_six_step": -0.812531524219137
+        }
+      },
+      {
+        "seed": 999120,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.9850905264914035,
+          "reward_only": -0.6911509885142579,
+          "endpoint_only": -0.9808373139798641,
+          "both": -0.6868977760027185,
+          "real_six_step": 0.13267152502357293
+        },
+        "chosen": {
+          "nominal": -0.989136783182621,
+          "reward_only": -0.6836826960570185,
+          "endpoint_only": -0.9816962164640426,
+          "both": -0.6762421293384402,
+          "real_six_step": 0.16814886809313484
+        }
+      },
+      {
+        "seed": 999121,
+        "month": 3,
+        "original_action": 0,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 0,
+        "raise": {
+          "nominal": -1.140982706397772,
+          "reward_only": -0.996673719882965,
+          "endpoint_only": -1.1302434335649014,
+          "both": -0.9859344470500946,
+          "real_six_step": 0.04522085533816641
+        },
+        "chosen": {
+          "nominal": -1.1017793855071067,
+          "reward_only": -0.9738281591236592,
+          "endpoint_only": -1.0763431671261787,
+          "both": -0.948391940742731,
+          "real_six_step": 0.03521516431175742
+        }
+      },
+      {
+        "seed": 999122,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0558055186271669,
+          "reward_only": -0.843169285661401,
+          "endpoint_only": -1.048293191790581,
+          "both": -0.835656958824815,
+          "real_six_step": 0.12594770893193513
+        },
+        "chosen": {
+          "nominal": -1.1340888187289238,
+          "reward_only": -1.0163013408484607,
+          "endpoint_only": -0.6787724101543426,
+          "both": -0.5183247396924409,
+          "real_six_step": 0.47262233829007877
+        }
+      },
+      {
+        "seed": 999123,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1028143294155597,
+          "reward_only": -0.9252499064815076,
+          "endpoint_only": -1.0840525551140308,
+          "both": -0.9064881321799787,
+          "real_six_step": 0.16060384108885362
+        },
+        "chosen": {
+          "nominal": -1.366861999183893,
+          "reward_only": -1.2396568004263275,
+          "endpoint_only": -1.0034706981480122,
+          "both": -0.8762654993904466,
+          "real_six_step": 0.19101130477431066
+        }
+      },
+      {
+        "seed": 999125,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0747522763907909,
+          "reward_only": -0.9241504896723683,
+          "endpoint_only": -1.0399235515296459,
+          "both": -0.8893217648112233,
+          "real_six_step": 0.02192886886850052
+        },
+        "chosen": {
+          "nominal": -0.9755620849132537,
+          "reward_only": -0.8699621157787483,
+          "endpoint_only": -0.9727483782172203,
+          "both": -0.8671484090827148,
+          "real_six_step": -0.8524950201230725
+        }
+      },
+      {
+        "seed": 999126,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.067224516570568,
+          "reward_only": -0.9126605518049771,
+          "endpoint_only": -1.0410541287064552,
+          "both": -0.8864901639408642,
+          "real_six_step": 0.14229648263535766
+        },
+        "chosen": {
+          "nominal": -0.9651262198388576,
+          "reward_only": -0.8572866428865605,
+          "endpoint_only": -0.9494361443817616,
+          "both": -0.8415965674294645,
+          "real_six_step": 0.04776437549237914
+        }
+      },
+      {
+        "seed": 999127,
+        "month": 3,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.091297102123499,
+          "reward_only": -0.9092676178156492,
+          "endpoint_only": -1.0755762569606304,
+          "both": -0.8935467726527808,
+          "real_six_step": 0.2707153361316693
+        },
+        "chosen": {
+          "nominal": -0.9873936909437179,
+          "reward_only": -0.8414696874538151,
+          "endpoint_only": -0.9578658010065555,
+          "both": -0.8119417975166527,
+          "real_six_step": 0.302993120102428
+        }
+      },
+      {
+        "seed": 999128,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -0.997355437502265,
+          "reward_only": -0.9348339397107728,
+          "endpoint_only": -1.0052257042378185,
+          "both": -0.9427042064463265,
+          "real_six_step": -0.00724572896679757
+        },
+        "chosen": {
+          "nominal": -1.0012415918707847,
+          "reward_only": -0.9384680970074911,
+          "endpoint_only": -1.0076879528164864,
+          "both": -0.9449144579531927,
+          "real_six_step": -0.015134561901688395
+        }
+      },
+      {
+        "seed": 999129,
+        "month": 2,
+        "original_action": 1,
+        "original_raise_visits": 0,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.0771429707109927,
+          "reward_only": -0.9357553770236613,
+          "endpoint_only": -1.075323469787836,
+          "both": -0.9339358761005045,
+          "real_six_step": 0.004533573252417977
+        },
+        "chosen": {
+          "nominal": -0.9825339768826961,
+          "reward_only": -0.8756214693034914,
+          "endpoint_only": -0.9872423873841762,
+          "both": -0.8803298798049716,
+          "real_six_step": -0.8102012766090319
+        }
+      },
+      {
+        "seed": 999131,
+        "month": 4,
+        "original_action": 1,
+        "original_raise_visits": 1,
+        "forced_raise_visits": 1,
+        "forced_action": 1,
+        "raise": {
+          "nominal": -1.1079951120913027,
+          "reward_only": -0.6862395810616861,
+          "endpoint_only": -1.0945742486417291,
+          "both": -0.6728187176121125,
+          "real_six_step": 0.6447976989061818
+        },
+        "chosen": {
+          "nominal": -0.9815241193771362,
+          "reward_only": -0.6817214616469598,
+          "endpoint_only": -0.9694946706295013,
+          "both": -0.6696920128993249,
+          "real_six_step": 0.7901123035276061
+        }
+      }
+    ]
+  },
+  "wall_seconds": 13.779507496998121,
+  "peak_rss_kib_linux": 238892
+}

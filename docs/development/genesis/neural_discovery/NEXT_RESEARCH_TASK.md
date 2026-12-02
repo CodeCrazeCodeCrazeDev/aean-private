@@ -28,3 +28,7 @@ Search coverage and edge substitution both merit isolation. The grid lacked the 
 ## ND005 disposition
 
 None of the tested changes earned confirmation. Keep corrected provenance as a record-integrity requirement. The settlement probe does not identify individual receipts and the shared-depth screen did not match stored parameter count. The pending falsifiable policy question is ND004's search coverage versus edge fidelity intervention. [Ordered comparison results](ND005_ORDERED_REVIEW.md)
+
+## ND006 disposition
+
+A root visit alone did not change selection. Separate realized reward and endpoint substitutions under frozen uncertainty penalties did not reliably favor financing. See the [ND006 review](ND006_REFINANCING_ISOLATION_REVIEW.md).
