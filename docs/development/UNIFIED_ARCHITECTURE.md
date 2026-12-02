@@ -1099,3 +1099,24 @@ corrected dagger v2 uses seeded episodes and an episode-level train/eval split
 (v1 also evaluated the retrained model on its own training data - circular;
 its 'PROMOTED' verdict is void). Both corrections were caught pre-decision;
 no conclusions were drawn from the flawed runs. Running corrected measurement.
+
+## MANIFOLD HYPOTHESIS REFUTED; DEFICIT IS LONG-HORIZON CREDIT ASSIGNMENT (2026-12-02) [MEASURED]
+
+Corrected dagger v2 (seeded episodes, episode-level split, n=48 heldout):
+  baseline on-policy eval fit: 0.016362 — BETTER than explore fit (0.024186)
+  dagger-retrained:              0.016497 (unchanged), explore 0.023430
+The 2.28x 'extrapolation deficit' was unseeded episode-difficulty noise. The
+model generalizes FINE to deployment-distribution transitions. DAGGER correctly
+null. ELIMINATED: action-manifold extrapolation as the transfer blocker.
+
+The causal chain now stands: representation near-ceiling (0.0095), generalizes
+on-policy (0.0164), yet decisions fail in slow regimes. Remaining candidate,
+now by far the strongest: LONG-HORIZON CREDIT ASSIGNMENT. In fast regimes
+consequences arrive within PUCT depth (2 months); in slow regimes they arrive
+at month 5-15, beyond search depth, so the leaf value head must carry all
+long-run information in imagined states — and small misalignments there are
+uncorrectable by search. Testable corollaries: (a) decision quality in
+citizens should be depth-insensitive past the value head's accuracy horizon;
+(b) the value head's error in imagined citizen states should exceed its error
+in real states. Next measurement: value-head accuracy in imagined vs real
+slow-regime states (cheap, decisive).
