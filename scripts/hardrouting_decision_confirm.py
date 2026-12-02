@@ -29,6 +29,7 @@ def main():
     print("training hard-routing instance ...", flush=True)
     torch.manual_seed(4001)
     core = tcc.build_cont_core()
+    core.transition.hard_regime_routing = True  # active during ALL training
     pvc.train_pricevar(core)
     rv = []
     for seed, cfgpop in ((401, 64), (402, 64), (403, 0)):
@@ -36,8 +37,6 @@ def main():
         rv += collect_raisevar(8, seed=seed, cfg=cfg)
     core.observe_many(rv)
     core.consolidate(wm_epochs=80)
-    # the single variable: hard regime routing in transition + imagination
-    core.transition.hard_regime_routing = True
     pretrain_ranker(core.ranker, list(core.buffer), epochs=3)
     core.unc_weight = 1.0
     torch.save({"transition": core.transition.state_dict(),
