@@ -415,3 +415,40 @@ dose, data interpolation, continuous targets, multi-step training,
 DAGGER - all eliminated with cause. Remaining headroom is not
 architectural but identificational: richer causal variation in the
 training distribution, and beyond that, real-world evidence.
+
+### Frozen-artifact correction (supersedes watershed enthusiasm)
+
+`data/k3loop_frozen_artifact_6seed_v1.json` `[MEASURED]` — the
+methodologically cleanest measurement of the campaign: train ONCE,
+freeze, evaluate the fixed artifact. Every prior eval retrained from
+scratch, confounding pipeline variance with policy quality.
+
+  regime      d2 surv/ret      d2_unc surv/ret    rules surv/ret
+  in_dist     0.89 / +5.16     0.89 / +1.18       0.89 / +1.02
+  tom         0.94 / +4.20     0.94 / +1.51       0.89 / +0.88
+  citizens    0.72 / +0.41     0.78 / +0.56       0.94 / +0.44
+  both        0.67 / +0.42     0.72 / +0.51       0.94 / +0.45
+
+Three corrections to the record:
+
+1. TRAINING-INSTANCE VARIANCE IS LARGE. The watershed 4-seed instance
+   was a favorable draw. The architecture CAN produce strictly
+   superior policies, but does not do so reliably - trainability
+   variance is itself the frontier property.
+2. THE UNCERTAINTY PENALTY IS VALIDATED. On frozen weights it
+   suppresses exploitation spikes (+26.87 -> +3.23 in identical
+   worlds) while improving slow-regime survival AND returns. The
+   unpenalized big returns were substantially exploitation inflation.
+   d2_unc is the honest operating configuration.
+3. THE HONEST VERdict ON SUPERIORITY: the frozen artifact is
+   competitive-not-dominant - modest return superiority everywhere,
+   survival deficit in slow regimes. The architecture's demonstrated
+   CEILING is strict superiority; its RELIABILITY is unproven. The
+   correct scientific claim is: superiority is achievable by this
+   architecture, not yet reliably produced by its training pipeline.
+
+Variance probe running: 3 independent instances, same data, measuring
+how large the instance-to-instance spread actually is. If large:
+ensemble-of-instances is the mechanistically correct answer (variance
+reduction + disagreement-as-uncertainty). If small: the deficit is
+systematic and the answer lies elsewhere.
