@@ -518,5 +518,353 @@
    "measured_effect": "SPEND effects accumulate invisibly"
   }
  ],
- "validation_protocol": "ontology/validate.py measures constraint-violation rates on real episodes and edge coverage: fraction of systematic field-deltas explainable by declared parents (lagged-correlation screen, split-half). Outputs are measured artifacts, not asserted truth."
+ "validation_protocol": "ontology/validate.py measures constraint-violation rates on real episodes and edge coverage: fraction of systematic field-deltas explainable by declared parents (lagged-correlation screen, split-half). Outputs are measured artifacts, not asserted truth.",
+ "structural_equations": {
+  "month": {
+   "kind": "identity",
+   "update": "month += 1 per step, deterministic",
+   "parents": [],
+   "actions": [],
+   "hidden_state": [],
+   "stochastic": false,
+   "provenance": "env/economy.py step()"
+  },
+  "burn": {
+   "kind": "identity",
+   "update": "burn = team*salary_per_head*(1+0.5*capital_intensity) + fixed_cost + compliance_cost + tech_debt*0.02",
+   "parents": [
+    "team",
+    "tech_debt"
+   ],
+   "actions": [],
+   "hidden_state": [],
+   "stochastic": false,
+   "provenance": "env/economy.py _burn()"
+  },
+  "revenue": {
+   "kind": "identity",
+   "update": "revenue = sum(customers) * eff_price (billed this month)",
+   "parents": [
+    "customers",
+    "price"
+   ],
+   "actions": [],
+   "hidden_state": [
+    "price_latency_queue"
+   ],
+   "stochastic": false,
+   "provenance": "env/economy.py _clear_market()"
+  },
+  "share": {
+   "kind": "identity",
+   "update": "share = sum(customers)/(sum(customers)+sum(competitor_shares)+eps)",
+   "parents": [
+    "customers"
+   ],
+   "actions": [],
+   "hidden_state": [],
+   "stochastic": false,
+   "provenance": "env/economy.py _share()"
+  },
+  "cash": {
+   "kind": "causal",
+   "update": "cash += settled_revenue - burn - immediate_spends + raise_injections; reg shock multiplies by (1-0.4*regulatory_load)",
+   "parents": [
+    "revenue",
+    "burn",
+    "cash"
+   ],
+   "actions": [
+    "BUILD",
+    "BUY",
+    "SPEND",
+    "RAISE",
+    "KILL"
+   ],
+   "hidden_state": [
+    "receivables_pipeline"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "reg_shock",
+    "raise_approval"
+   ],
+   "provenance": "env/economy.py _credit_cash/_apply_action/_step_macro"
+  },
+  "product_quality": {
+   "kind": "causal",
+   "update": "+pending BUILD/BUY deliveries (delayed by feedback_delay); -tech_debt*0.01/month decay; PIVOT halves",
+   "parents": [
+    "tech_debt",
+    "product_quality"
+   ],
+   "actions": [
+    "BUILD",
+    "BUY",
+    "PIVOT"
+   ],
+   "hidden_state": [
+    "pending_delivery_queue"
+   ],
+   "stochastic": false,
+   "provenance": "env/economy.py _apply_action/_flush_pending/_clear_market"
+  },
+  "team": {
+   "kind": "causal",
+   "update": "HIRE: team += team*p0; FIRE: team *= max(0.3, 1-p0) - purely action-driven",
+   "parents": [
+    "team"
+   ],
+   "actions": [
+    "HIRE",
+    "FIRE"
+   ],
+   "hidden_state": [],
+   "stochastic": false,
+   "provenance": "env/economy.py _apply_action"
+  },
+  "team_quality": {
+   "kind": "causal",
+   "update": "mixture update when delayed hire ramp flushes; hire quality q~N(0.5,0.15)",
+   "parents": [
+    "team_quality"
+   ],
+   "actions": [
+    "HIRE"
+   ],
+   "hidden_state": [
+    "pending_delivery_queue"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "hire_quality_draw"
+   ],
+   "provenance": "env/economy.py _flush_pending"
+  },
+  "reputation": {
+   "kind": "causal",
+   "update": "+delayed BUY/PARTNER increments; FIRE x0.95; PIVOT x0.7; reg shock x0.8",
+   "parents": [
+    "reputation"
+   ],
+   "actions": [
+    "BUY",
+    "PARTNER",
+    "FIRE",
+    "PIVOT"
+   ],
+   "hidden_state": [
+    "pending_delivery_queue"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "reg_shock"
+   ],
+   "provenance": "env/economy.py _apply_action/_step_macro"
+  },
+  "tech_debt": {
+   "kind": "causal",
+   "update": "BUILD adds spend*0.05; no decay",
+   "parents": [
+    "tech_debt"
+   ],
+   "actions": [
+    "BUILD"
+   ],
+   "hidden_state": [],
+   "stochastic": false,
+   "provenance": "env/economy.py _apply_action"
+  },
+  "customers": {
+   "kind": "causal",
+   "update": "per-segment: -churn(installed, whale shocks) + acquisition pool*share of nonlinear attractiveness exp(-price_sens*(eff_price-1))*(0.3+0.7*pq*tq)*(0.5+0.5*rep)*network*channel",
+   "parents": [
+    "customers",
+    "price",
+    "product_quality",
+    "team_quality",
+    "reputation",
+    "competitor_price"
+   ],
+   "actions": [
+    "PRICE",
+    "SPEND",
+    "PIVOT"
+   ],
+   "hidden_state": [
+    "marketing_stock",
+    "price_latency_queue"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "whale_churn",
+    "segment_demand_shock"
+   ],
+   "provenance": "env/economy.py _clear_market"
+  },
+  "churn": {
+   "kind": "causal",
+   "update": "mean per-segment churned/(customers+churned); whale events catastrophic and rare",
+   "parents": [
+    "customers"
+   ],
+   "actions": [],
+   "hidden_state": [],
+   "stochastic": true,
+   "stochastic_sources": [
+    "whale_churn"
+   ],
+   "provenance": "env/economy.py _clear_market"
+  },
+  "price": {
+   "kind": "causal",
+   "update": "PRICE action sets price*(0.5+p0) clipped [0.1,50]; market-visible eff_price lags by price_latency_months",
+   "parents": [
+    "price"
+   ],
+   "actions": [
+    "PRICE"
+   ],
+   "hidden_state": [
+    "price_latency_queue"
+   ],
+   "stochastic": false,
+   "provenance": "env/economy.py _apply_action/_apply_price_queue"
+  },
+  "equity": {
+   "kind": "causal",
+   "update": "equity *= (1-dilution) only on approved RAISE; monotone non-increasing",
+   "parents": [
+    "equity"
+   ],
+   "actions": [
+    "RAISE"
+   ],
+   "hidden_state": [],
+   "stochastic": true,
+   "stochastic_sources": [
+    "raise_approval"
+   ],
+   "provenance": "env/economy.py _apply_action"
+  },
+  "regime": {
+   "kind": "exogenous",
+   "update": "3-state Markov chain over REGIME_T; unpredictable beyond transition matrix",
+   "parents": [
+    "regime"
+   ],
+   "actions": [],
+   "hidden_state": [],
+   "stochastic": true,
+   "stochastic_sources": [
+    "markov_transition"
+   ],
+   "provenance": "env/economy.py _step_macro"
+  },
+  "competitor_price": {
+   "kind": "behavioral",
+   "update": "competitor agents react to leader eff_price and own state; ToM-dependent policy, not physics",
+   "parents": [
+    "price",
+    "competitor_price"
+   ],
+   "actions": [],
+   "hidden_state": [
+    "competitor_agent_state"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "competitor_policy"
+   ],
+   "provenance": "env/economy.py _step_competitors"
+  },
+  "subscribed_frac": {
+   "kind": "causal",
+   "update": "citizen-substrate statistic: emerges from population micro-decisions (needs/personality/memory/goals)",
+   "parents": [
+    "price",
+    "product_quality",
+    "competitor_price"
+   ],
+   "actions": [
+    "PRICE"
+   ],
+   "hidden_state": [
+    "citizen_micro_state"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "citizen_decisions"
+   ],
+   "provenance": "env/economy.py population.step",
+   "substrate": "citizen"
+  },
+  "subscriber_sat": {
+   "kind": "causal",
+   "update": "citizen-substrate satisfaction statistic",
+   "parents": [
+    "product_quality",
+    "price"
+   ],
+   "actions": [],
+   "hidden_state": [
+    "citizen_micro_state"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "citizen_decisions"
+   ],
+   "provenance": "env/economy.py population.step",
+   "substrate": "citizen"
+  },
+  "at_risk_frac": {
+   "kind": "causal",
+   "update": "citizen-substrate churn-risk statistic",
+   "parents": [
+    "price",
+    "product_quality",
+    "competitor_price"
+   ],
+   "actions": [],
+   "hidden_state": [
+    "citizen_micro_state"
+   ],
+   "stochastic": true,
+   "stochastic_sources": [
+    "citizen_decisions"
+   ],
+   "provenance": "env/economy.py population.step",
+   "substrate": "citizen"
+  }
+ },
+ "version": "economic-ontology-v2",
+ "hidden_state_inventory": {
+  "pending_delivery_queue": "BUILD/BUY/HIRE effects delayed by feedback_delay; not in 19-field observation",
+  "marketing_stock": "SPEND accumulates into channel stock decaying x0.5/month; not in observation",
+  "receivables_pipeline": "revenue settles D months after billing when settle_delay_months>0",
+  "price_latency_queue": "commanded price becomes market-visible after price_latency_months",
+  "citizen_micro_state": "per-citizen needs/memory/goals under citizen substrate",
+  "competitor_agent_state": "rival policy internals under ToM",
+  "measured_note": "hidden state explains the empirically discovered non-Markovian observability that motivated hist_k=5 history conditioning [cross-validated with UNIFIED_ARCHITECTURE.md]"
+ },
+ "epistemic_note_v2": "v1 edges were guessed and measured near-zero predictive value (R2_declared 0.0-0.01 on 9 moving fields). v2 structure derived from env source inspection [REPO]; distinguishes identity/causal/behavioral/exogenous edge kinds. Linear screens understate fit for nonlinear identities (revenue=customers*eff_price).",
+ "validation_results_v2": {
+  "evidence": "[MEASURED] 2026-12-02, ~740 real transitions, seeds 52-53, aggregate+citizen substrates",
+  "validated_exactly": {
+   "revenue_identity": "revenue_obs/(customers_obs*price_obs) = 3.000 exactly, std 0.000 (scale-invariant identity holds; 3.0 is the price/3 normalization)",
+   "team_causal": "team delta exactly zero except HIRE/FIRE steps (0.000000 vs mean 0.0372) - action-driven structure confirmed",
+   "equity_causal": "equity delta nonzero ONLY on RAISE steps (0.0000 elsewhere); only 13.2% of RAISE steps dilute, consistent with measured low approval",
+   "month_identity": "month strictly increasing in 100% of non-terminal transitions",
+   "burn_raw_level": "stored burn equals fresh _burn() in 106/106 instrumented raw-state steps"
+  },
+  "falsified_and_corrected": {
+   "v1_guessed_edges": "R2_declared 0.0-0.01 on moving fields - guessed causal edges had no predictive value; replaced by source-validated structure",
+   "month_scale_60": "stale constant, actual normalization is cfg.horizon_months - validator caught ontology defect as designed"
+  },
+  "discovered_anomalies": {
+   "reset_transient": "first-step transitions show burn/churn jumping from dataclass-default placeholders to equation-consistent values: reset() initializes only cash, derived fields inconsistent until first market clearing. ~4% of training transitions are off-manifold initialization artifacts [MEASURED]. Implication: small but real world-model training contamination; ontology now records initial-state caveat",
+   "clock_config_dependence": "month normalization varies with cfg.horizon_months across mixed-config training data - mild representational inconsistency, recorded"
+  },
+  "hidden_state_confirmed": "pending queue, marketing stock, receivables, price latency are structural non-Markovian channels - cross-validates the empirically discovered need for hist_k=5 history conditioning"
+ }
 }
