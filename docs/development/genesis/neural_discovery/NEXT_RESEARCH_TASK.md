@@ -56,3 +56,7 @@ The frozen persistence threshold preserved half the sensitivity gain within budg
 ## ND013 disposition
 
 Both frozen and conservatively selected thresholds exceeded the recovering budget on new worlds. Preserve the thresholds and stop retuning this signal on these holdouts. Ground a distinct leading-recovery feature before reopening this capability. [Replication](ND013_THRESHOLD_REPLICATION_REVIEW.md)
+
+## ND014 disposition
+
+Both clearance arms passed the synthetic screen with one fewer recovery false alarm than their fixed incumbents. Give the incumbents the same calibration allowance in an independent comparison to isolate the new observation from changed thresholds. Production invoice-level coverage remains unverified. [Results](ND014_CLEARED_VALUE_REVIEW.md)

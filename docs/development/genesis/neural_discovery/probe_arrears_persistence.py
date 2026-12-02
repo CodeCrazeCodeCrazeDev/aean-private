@@ -23,7 +23,7 @@ def persistence_signal(due, payment):
     return remains.sum(1) / count.clip(min=1), count == 0
 
 
-def simulate(seed, n, pattern):
+def simulate(seed, n, pattern, *, include_monitoring=False):
     rng = np.random.default_rng(seed + 30000)
     data = generate(seed, n, 0)
     affected = rng.random(n) < {"persistent": 0.48, "recovering": 0.55, "ordinary": 0.12}[pattern]
@@ -46,7 +46,12 @@ def simulate(seed, n, pattern):
     data["pay"] += 18 * future[:, None]
     receipts = (data["amount"][..., None] * (data["pay"][..., None] <= HORIZONS)).sum(1)
     data["targets"] = (data["cash"][:, None] + receipts < data["obligations"]).any(1)
-    return data, warning, remain, empty
+    result = (data, warning, remain, empty)
+    if include_monitoring:
+        # Retain only payments observable as of day zero.
+        paid_asof = np.where(old_pay <= 0, old_pay, np.nan)
+        return result, (old_due, paid_asof, rng.lognormal(2.2, 0.55, size=old_due.shape))
+    return result
 
 
 def merged(base, n):
