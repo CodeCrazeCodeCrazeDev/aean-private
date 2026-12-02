@@ -977,3 +977,28 @@ cost. Diminishing returns on architecture-side interference routing -
 not promoted to decision-level testing. The remaining fit gap to the
 0.0106 citizen-only ceiling is substantially data-volume-per-regime and
 irreducible mixture effects.
+
+## POST-ROUTING DATA SCAN: REPRESENTATIONAL DEFICIT CLOSED (2026-12-02) [MEASURED]
+
+`scripts/postrouting_repair_fit.py` — the elimination-list reset experiment. Data
+scaling and capacity had been eliminated in the SOFT-gated regime where extra
+data amplified interference; hard routing structurally blocks interference, so
+both variables were retested. Same init seed, identical eval sets, routing ON
+during training:
+
+| arm | citizen heldout | base heldout |
+|---|---|---|
+| routed control | 0.024186 | 0.015600 |
+| routed + 3x citizen data | **0.009466** | **0.014196** |
+| routed + 6 experts | 0.022873 | 0.013705 |
+
+Citizen fit reaches 0.0095 — BETTER than the single-regime citizen-only ceiling
+(0.0106) — while base fit simultaneously improves. No interference shifting;
+both regimes gain. Interpretation: interference was masking the value of
+citizen data; once routing blocks cross-regime contamination, per-expert data
+volume was the binding constraint. The representational deficit in slow regimes
+is CLOSED at fit level. The decision-level question is now sharp: if the
+near-ceiling model does not close the citizens/both survival gap, the residual
+deficit is definitively value/planning-side, not representational. Powered
+paired-init decision confirm is the next gate. Capacity remains marginal even
+post-routing.
