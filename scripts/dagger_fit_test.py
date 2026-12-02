@@ -1,4 +1,6 @@
-"""DAGGER-style distribution-matching test: the textbook remedy for the
+"""DAGGER-style distribution-matching test v2 [corrected: episode-level
+train/eval split - v1 evaluated on training data, void]. The remedy for the
+action-manifold extrapolation hypothesis. Original docstring:
 confirmed action-manifold extrapolation deficit (2.28x) [MEASURED].
 Fit-level gate: does adding on-policy transitions to training close the
 on-policy error without degrading explore-fit? Decision confirm follows
@@ -53,9 +55,10 @@ def main():
     print("collecting on-policy citizen transitions ...", flush=True)
     tr.eval()
     onpol = []
-    rngseeds = (211, 212, 213)
+    rngseeds = (211, 212, 213, 214, 215, 216)
+    torch.manual_seed(0)  # env construction determinism
     for sd in rngseeds:
-        env = EconomyEnv(EconomyConfig(citizen_population=64, horizon_months=24))
+        env = EconomyEnv(EconomyConfig(citizen_population=64, horizon_months=24, seed=sd * 1000 + 7))
         env.reset(axes=None)
         while True:
             obs_t = env.obs_features()
@@ -75,11 +78,14 @@ def main():
                 if score > best_score:
                     best_a, best_p, best_score = a, p, score
             _, r, done, _ = env.step(best_a, best_p)
-            onpol.append((obs_t, best_a, best_p, r, done, env.obs_features()))
+            onpol.append((obs_t, best_a, best_p, r, done, env.obs_features(), sd))
             if done:
                 break
-    print(f"on-policy pairs {len(onpol)}", flush=True)
-    fit_onpol = heldout_loss(core, onpol[:300])
+    train_seeds = {211, 212, 213, 214}
+    onpol_tr = [p[:6] for p in onpol if p[6] in train_seeds]
+    onpol_ev = [p[:6] for p in onpol if p[6] not in train_seeds]
+    print(f"on-policy pairs {len(onpol)} (train {len(onpol_tr)} eval {len(onpol_ev)})", flush=True)
+    fit_onpol = heldout_loss(core, onpol_ev[:300])
     print(f"fit on ON-POLICY citizen transitions: {fit_onpol:.6f}", flush=True)
     ratio = fit_onpol / max(fit_explore, 1e-9)
     print(f"RATIO on-policy/explore: {ratio:.2f}", flush=True)
@@ -92,7 +98,7 @@ def main():
     core2 = Shim(); core2.transition = tr2
     opt2 = torch.optim.AdamW(tr2.parameters(), lr=1e-3)
     tr2.train()
-    aug = mixed + onpol
+    aug = mixed + onpol_tr
     hists2 = tr2._reconstruct_histories(aug) if tr2.hist_dim else [None] * len(aug)
     X2 = torch.stack([tr2._input(o, a, p, hists2[i]) for i, (o, a, p, r, d, n) in enumerate(aug)])
     Y2 = torch.stack([tr2._bins(n) - tr2._bins(o) for o, a, p, r, d, n in aug])
@@ -103,7 +109,7 @@ def main():
             loss = ((tr2(X2[idx]) - Y2[idx]) ** 2).mean()
             opt2.zero_grad(); loss.backward(); opt2.step()
     fit2_explore = heldout_loss(core2, citval_explore)
-    fit2_onpol = heldout_loss(core2, onpol[:300])
+    fit2_onpol = heldout_loss(core2, onpol_ev[:300])
     print(f"RETRAINED fit explore {fit2_explore:.6f} onpolicy {fit2_onpol:.6f} "
           f"(baseline {fit_explore:.6f}/{fit_onpol:.6f})", flush=True)
     verdict = ("PROMOTED - on-policy gap closed, explore intact"

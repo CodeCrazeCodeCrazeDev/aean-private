@@ -1088,3 +1088,14 @@ blend action-shift and state-shift, but either way the model is worst precisely
 where deployment operates. The textbook remedy is distribution matching:
 DAGGER-style on-policy data collection and retraining — untested in this
 campaign and now the primary mechanistically-justified direction.
+
+## CORRECTION: action-manifold measurement instability (2026-12-02) [MEASURED]
+
+The 2.28x on-policy/explore fit ratio did NOT replicate in the dagger v1 rerun
+(0.84x on a different on-policy episode sample): the eval episodes were env-seed
+uncontrolled, so the ratio conflates extrapolation with episode-difficulty
+sampling noise. The 'CONFIRMED' label above is downgraded to INDICATIVE. The
+corrected dagger v2 uses seeded episodes and an episode-level train/eval split
+(v1 also evaluated the retrained model on its own training data - circular;
+its 'PROMOTED' verdict is void). Both corrections were caught pre-decision;
+no conclusions were drawn from the flawed runs. Running corrected measurement.
