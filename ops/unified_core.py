@@ -395,6 +395,12 @@ class K3LoopTransition(NeuralTransitionModel):
         self.loop_block = torch.nn.Sequential(
             torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
             torch.nn.Linear(h, d))
+        # optional regime-routed loop: dedicated citizen-regime block
+        # [MEASURED motivation: residual interference after expert routing -
+        # the shared loop path is the remaining cross-regime channel]
+        self.loop_block_citizen = torch.nn.Sequential(
+            torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
+            torch.nn.Linear(h, d))
         self.state_head = torch.nn.Linear(d, n_fields)
         # ---- K3 path: mixture-of-experts action-conditional effects ----
         self.experts = torch.nn.ModuleList([
@@ -411,9 +417,17 @@ class K3LoopTransition(NeuralTransitionModel):
         # LOOP path: evidence re-attention every pass
         c = self.encoder(x)
         z = self.proj_in(c)
+        routed = getattr(self, "hard_loop_routing", False)
+        if routed:
+            cit = ((x[:, 16].abs() + x[:, 17].abs() + x[:, 18].abs()) > 0
+                   ).float().unsqueeze(-1)                    # (B,1)
         for k in range(self.loop_passes):
             e = self.pass_emb.weight[k].expand_as(z)
-            u = self.loop_block(torch.cat([z, c, e], dim=-1))
+            blk_in = torch.cat([z, c, e], dim=-1)
+            if routed:
+                u = cit * self.loop_block_citizen(blk_in) + (1.0 - cit) * self.loop_block(blk_in)
+            else:
+                u = self.loop_block(blk_in)
             z = z + self.alpha * u
             self.last_drifts.append(
                 (self.alpha * u).norm(dim=-1).mean().item())
