@@ -55,3 +55,17 @@ On a separate set of 96 held-out snapshots, fitting models to residual and paire
 The current result supports testing the paired training objective independently of depth. A further depth increase is unsupported by these data. Keep rules and persistence as operational defaults, and ridge as the stronger measured forecast comparator. The constitutional review, UCR lifecycle gate and mandatory regression status are unchanged.
 
 The direct objective probe is `python /path/to/genesis/probe_k3loop_paired_target.py /tmp/k3-paired-target.json` in the same detached worktree and environment.
+
+### Ridge plus a bounded neural correction
+
+The next frozen comparison used 192 held-out snapshots across 64 newly seeded worlds. The candidate adds a 16,847-parameter one-pass neural correction to paired ridge. The standalone neural control has 177,743 parameters. All learned arms used the same data and objective.
+
+| Method | Pooled absolute RMSE | Pooled action-effect RMSE |
+| --- | ---: | ---: |
+| Paired ridge | 0.07313 | 0.02450 |
+| Standalone one pass, three seeds | 0.07517–0.07663 | 0.02490–0.02553 |
+| Ridge plus one-pass correction, three seeds | 0.07320–0.07376 | 0.02474–0.02496 |
+
+The absolute forecast non-inferiority requirement passed for all three initializations. The correction increased action-effect error by approximately 1.0–1.9% relative to ridge, so all seeds failed the primary gate. No follow-on policy comparison was executed. This rejects the tested small correction and scale. It does not settle whether a different economic representation carries useful signal.
+
+Reproduce with `python /path/to/genesis/probe_k3loop_ridge_residual.py /tmp/k3loop-ridge-residual.json` under the same detached source and environment. The full probe ran in 9.49 seconds on Linux CPU. [Machine evidence](K3LOOP_RIDGE_RESIDUAL_RESULTS.json)

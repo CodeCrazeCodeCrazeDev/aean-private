@@ -1,0 +1,214 @@
+{
+  "train_snapshots": {
+    "in_distribution": 59,
+    "shifted_tom": 60,
+    "shifted_citizens": 60,
+    "shifted_both": 59
+  },
+  "holdout_snapshots": {
+    "in_distribution": 48,
+    "shifted_tom": 48,
+    "shifted_citizens": 48,
+    "shifted_both": 48
+  },
+  "torch": "2.14.1+cpu",
+  "baseline_rmse": {
+    "persistence": {
+      "in_distribution": {
+        "absolute": 0.06751564890146255,
+        "effects": 0.02059207856655121
+      },
+      "shifted_tom": {
+        "absolute": 0.0551651306450367,
+        "effects": 0.020487815141677856
+      },
+      "shifted_citizens": {
+        "absolute": 0.10212500393390656,
+        "effects": 0.04406476020812988
+      },
+      "shifted_both": {
+        "absolute": 0.11666091531515121,
+        "effects": 0.03046341985464096
+      },
+      "pooled": {
+        "absolute": 0.0889393612742424,
+        "effects": 0.030469276010990143
+      }
+    },
+    "ridge": {
+      "in_distribution": {
+        "absolute": 0.06211017444729805,
+        "effects": 0.010655604302883148
+      },
+      "shifted_tom": {
+        "absolute": 0.05106892064213753,
+        "effects": 0.01072760485112667
+      },
+      "shifted_citizens": {
+        "absolute": 0.08218463510274887,
+        "effects": 0.03983916714787483
+      },
+      "shifted_both": {
+        "absolute": 0.09039343893527985,
+        "effects": 0.024201473221182823
+      },
+      "pooled": {
+        "absolute": 0.07312830537557602,
+        "effects": 0.024502521380782127
+      }
+    }
+  },
+  "per_seed": {
+    "71": {
+      "standalone": {
+        "in_distribution": {
+          "absolute": 0.06432259827852249,
+          "effects": 0.011256895028054714
+        },
+        "shifted_tom": {
+          "absolute": 0.05089443176984787,
+          "effects": 0.010367046110332012
+        },
+        "shifted_citizens": {
+          "absolute": 0.08514585345983505,
+          "effects": 0.0404214970767498
+        },
+        "shifted_both": {
+          "absolute": 0.09287466108798981,
+          "effects": 0.024737294763326645
+        },
+        "pooled": {
+          "absolute": 0.07517173886299133,
+          "effects": 0.024899922311306
+        }
+      },
+      "ridge_plus_neural": {
+        "in_distribution": {
+          "absolute": 0.062058765441179276,
+          "effects": 0.00977967120707035
+        },
+        "shifted_tom": {
+          "absolute": 0.050782207399606705,
+          "effects": 0.010229041799902916
+        },
+        "shifted_citizens": {
+          "absolute": 0.08286275714635849,
+          "effects": 0.04061609134078026
+        },
+        "shifted_both": {
+          "absolute": 0.09021343290805817,
+          "effects": 0.02455563098192215
+        },
+        "pooled": {
+          "absolute": 0.0732031837105751,
+          "effects": 0.02476348914206028
+        }
+      },
+      "effect_gate": false,
+      "forecast_gate": true
+    },
+    "72": {
+      "standalone": {
+        "in_distribution": {
+          "absolute": 0.06531991064548492,
+          "effects": 0.01193412858992815
+        },
+        "shifted_tom": {
+          "absolute": 0.054154954850673676,
+          "effects": 0.010736810974776745
+        },
+        "shifted_citizens": {
+          "absolute": 0.08472340553998947,
+          "effects": 0.041214894503355026
+        },
+        "shifted_both": {
+          "absolute": 0.09535384178161621,
+          "effects": 0.02552056312561035
+        },
+        "pooled": {
+          "absolute": 0.07659938186407089,
+          "effects": 0.025532672181725502
+        }
+      },
+      "ridge_plus_neural": {
+        "in_distribution": {
+          "absolute": 0.06239333003759384,
+          "effects": 0.011988339014351368
+        },
+        "shifted_tom": {
+          "absolute": 0.05155603215098381,
+          "effects": 0.00962789449840784
+        },
+        "shifted_citizens": {
+          "absolute": 0.08380217105150223,
+          "effects": 0.04076694697141647
+        },
+        "shifted_both": {
+          "absolute": 0.09049809724092484,
+          "effects": 0.024356726557016373
+        },
+        "pooled": {
+          "absolute": 0.07376256585121155,
+          "effects": 0.024958020076155663
+        }
+      },
+      "effect_gate": false,
+      "forecast_gate": true
+    },
+    "73": {
+      "standalone": {
+        "in_distribution": {
+          "absolute": 0.06753097474575043,
+          "effects": 0.011139264330267906
+        },
+        "shifted_tom": {
+          "absolute": 0.05171474069356918,
+          "effects": 0.010915281251072884
+        },
+        "shifted_citizens": {
+          "absolute": 0.08479928225278854,
+          "effects": 0.04106491431593895
+        },
+        "shifted_both": {
+          "absolute": 0.09518493711948395,
+          "effects": 0.024932390078902245
+        },
+        "pooled": {
+          "absolute": 0.07662561535835266,
+          "effects": 0.025254594162106514
+        }
+      },
+      "ridge_plus_neural": {
+        "in_distribution": {
+          "absolute": 0.062246959656476974,
+          "effects": 0.010377534665167332
+        },
+        "shifted_tom": {
+          "absolute": 0.051239848136901855,
+          "effects": 0.010184013284742832
+        },
+        "shifted_citizens": {
+          "absolute": 0.08248118311166763,
+          "effects": 0.04045472294092178
+        },
+        "shifted_both": {
+          "absolute": 0.09023314714431763,
+          "effects": 0.02451118640601635
+        },
+        "pooled": {
+          "absolute": 0.07322119176387787,
+          "effects": 0.024742625653743744
+        }
+      },
+      "effect_gate": false,
+      "forecast_gate": true
+    }
+  },
+  "parameter_counts": {
+    "standalone": 177743,
+    "correction": 16847
+  },
+  "advance_to_policy": false,
+  "wall_seconds": 9.488595976,
+  "peak_rss_kib_linux": 321372
+}
