@@ -121,3 +121,9 @@ The 6,825-parameter GRU shares a sequence encoder across three intervention head
 The data-dose test used 1,125 training snapshots and 374 fresh held-out snapshots. The strongest pooled comparator was compact-history ridge at **0.03704** RMSE. GRU errors were **0.03706–0.03751**. The additional data did not produce a neural win. The tested sequence architecture remains unqualified. A future sequence comparison has to justify a materially different information source or inductive bias.
 
 From the pinned detached source, use `python /path/to/genesis/probe_delayed_sequence_forecasts.py /tmp/delayed-effect.json` and repeat with `--data-dose` and a separate output path. [Initial results](K3LOOP_DELAYED_EFFECT_RESULTS.json) · [Data-dose results](K3LOOP_DELAYED_EFFECT_DOSE_RESULTS.json)
+
+### Observable commitments
+
+An isolated fixture confirmed that the commitment estimate uses cash observed before the executed action and lands in the correct dated slot. On 373 fresh held-out snapshots, compact-history ridge scored 0.03766 pooled RMSE. Ridge with explicit commitment features scored 0.03824. The 3,241-parameter neural model using those same features scored 0.03758–0.03869 across three seeds. The best neural seed improved on compact-history ridge by about 0.21%, and no seed reached the frozen 5% threshold. The reconstructed features estimate spending commitments. They do not recover exact settlement timing or the simulator's outstanding queue.
+
+Reproduce in the pinned detached checkout with `python /path/to/genesis/probe_delayed_commitment_forecasts.py /tmp/genesis-delayed-commitments.json`. [Measured results](K3LOOP_DELAYED_COMMITMENT_RESULTS.json)
