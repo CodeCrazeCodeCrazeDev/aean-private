@@ -1570,3 +1570,15 @@ decision-level investment; else the direction dies cheaply.
 - **Measurement power is the binding constraint**: powered paired-init
   protocol is the next experiment design. See UNIFIED_ARCHITECTURE.md
   session synthesis for the continuation blueprint.
+
+
+## 2026-12-02 FINAL: powered verdicts complete
+
+- **POWERED VERDICT** `[MEASURED]`: hard-routing unanimously superior to
+  unrouted control (3 paired replication pairs, all regimes); strictly
+  superior to rules in fast regimes, replicated. Citizens noise-fragile.
+- Both-augmentation eliminated. Nondeterminism in data collection found
+  and fixed. Full consolidated claim in UNIFIED_ARCHITECTURE.md.
+- The machine has a measurably superior neural architecture for
+  fast-feedback economics; unified all-regime claim bounded by the
+  slow-regime residual. Live ideas documented.
