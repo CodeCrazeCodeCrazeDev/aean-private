@@ -1142,3 +1142,43 @@ planner-layer result: mean-rollout imagination is unsuited to stochastic slow
 regimes. The architecturally novel, mechanistically-justified direction is
 DISTRIBUTIONAL IMAGINATION: quantile/sampled next-state prediction with
 risk-sensitive planning, rather than mean rollouts with bolted-on uncertainty.
+
+## NEXT ARCHITECTURE: distributional imagination — implementation-ready spec (2026-12-02)
+
+The mechanistic chain is complete: representation near-ceiling and
+generalizing (0.0095/0.0164), yet decisions fail in slow regimes because
+mean-rollout imagination is structurally unrepresentative in high-aleatoric
+dynamics [MEASURED compounding probe: citizen error 6x base at depth 6].
+The next architecture iteration, in dependency order:
+
+1. HETEROSCEDASTIC VARIANCE HEAD on K3LoopTransition. Per-field log-variance
+   output mirroring the mean delta output (both loop and expert paths feed
+   the summed prediction; the variance head attaches to the shared trunk
+   output — one variance per field for the final summed delta). Train with
+   Gaussian NLL: loss = mean over fields of 0.5*(err^2/exp(logvar) + logvar),
+   replacing or mixing with the current MSE in train_pairs behind an opt-in
+   flag (default off, consistent with routing flag discipline).
+2. CALIBRATION GATE (fit-level, cheap): predicted variance must be higher in
+   deep citizen states than base states (the compounding-probe signature),
+   and empirical error must correlate with predicted variance (binning test).
+   No decision-level investment until calibration is measured.
+3. SAMPLED IMAGINATION: in the decide()/PUCT rollout path, replace mean-delta
+   application with delta ~ N(mean, diag(exp(logvar))) sampling. Each PUCT
+   simulation then samples a stochastic future; the search becomes a Monte
+   Carlo estimator of the action-value distribution rather than a
+   certainty-equivalent proxy. Integration point: wherever imagination
+   applies the transition delta inside the search loop (single seam).
+4. RISK-SENSITIVE AGGREGATION: compare action-value mean vs mean-minus-
+   lambda*std aggregation in PUCT backing-up; lambda swept {0, 0.5, 1.0}
+   because ruin asymmetry (death penalty -1.0) implies downside should weigh
+   more than upside in slow regimes.
+5. POWERED PAIRED DECISION CONFIRM: same protocol as powered_citdata —
+   paired seeds 5001-5003, eval seeds 5-7, arms = canonical routed vs
+   distributional, pre-registered criteria mirroring the citdata gate.
+
+Eliminated directions (do not retest without new mechanism evidence):
+data scaling alone, capacity, loss upweighting, pairwise ranker supervision,
+both-regime augmentation, ruin-terminal value augmentation, DAGGER/on-policy
+distribution matching, action-manifold repairs, loop-path routing, soft
+gating. Live: distributional imagination (this spec), depth/unc interaction
+diagnostics.
