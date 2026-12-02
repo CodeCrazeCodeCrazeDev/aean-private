@@ -10,3 +10,4 @@
 {"id": "ND010", "contract": "EXPERIMENT_CONTRACTS/ND010_DATED_PAYMENT_WARNING.md", "results": "BENCHMARK_RESULTS/ND010.json", "verdict": "PRIMARY_PASS_PROTECTED_FAIL", "neural_training": false, "authority_granted": false}
 {"id": "ND011", "contract": "EXPERIMENT_CONTRACTS/ND011_ARREARS_PERSISTENCE.md", "results": "BENCHMARK_RESULTS/ND011.json", "verdict": "PRIMARY_PASS_PROTECTED_FAIL", "neural_training": false, "authority_granted": false}
 {"id": "ND012", "contract": "EXPERIMENT_CONTRACTS/ND012_THRESHOLD_SELECTION.md", "results": "BENCHMARK_RESULTS/ND012.json", "verdict": "BUDGET_FEASIBLE_COMPARATIVE_INCONCLUSIVE", "neural_training": false, "authority_granted": false}
+{"id": "ND013", "contract": "EXPERIMENT_CONTRACTS/ND013_THRESHOLD_REPLICATION.md", "results": "BENCHMARK_RESULTS/ND013.json", "verdict": "RECOVERY_BUDGET_NOT_REPLICATED", "neural_training": false, "authority_granted": false}

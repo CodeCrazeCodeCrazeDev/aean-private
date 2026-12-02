@@ -1,0 +1,247 @@
+{
+  "calibration_limits": {
+    "recovering": 29,
+    "ordinary": 21
+  },
+  "calibration_counts": {
+    "persistent": {
+      "tracker": {
+        "misses": 409,
+        "false_alarms": 4,
+        "caught": 30,
+        "positive": 439
+      },
+      "persistence_tracker": {
+        "misses": 197,
+        "false_alarms": 24,
+        "caught": 242,
+        "positive": 439
+      },
+      "persistence_ridge": {
+        "misses": 185,
+        "false_alarms": 26,
+        "caught": 254,
+        "positive": 439
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "misses": 137,
+        "false_alarms": 9,
+        "caught": 32,
+        "positive": 169
+      },
+      "persistence_tracker": {
+        "misses": 87,
+        "false_alarms": 26,
+        "caught": 82,
+        "positive": 169
+      },
+      "persistence_ridge": {
+        "misses": 88,
+        "false_alarms": 26,
+        "caught": 81,
+        "positive": 169
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "misses": 15,
+        "false_alarms": 1,
+        "caught": 38,
+        "positive": 53
+      },
+      "persistence_tracker": {
+        "misses": 18,
+        "false_alarms": 20,
+        "caught": 35,
+        "positive": 53
+      },
+      "persistence_ridge": {
+        "misses": 21,
+        "false_alarms": 21,
+        "caught": 32,
+        "positive": 53
+      }
+    }
+  },
+  "arms": {
+    "frozen": {
+      "thresholds": {
+        "tracker": 0.5,
+        "persistence_tracker": 0.77,
+        "persistence_ridge": 0.787
+      },
+      "metrics": {
+        "persistent": {
+          "tracker": {
+            "misses": 353,
+            "false_alarms": 1,
+            "caught": 45,
+            "positive": 398
+          },
+          "persistence_tracker": {
+            "misses": 162,
+            "false_alarms": 23,
+            "caught": 236,
+            "positive": 398
+          },
+          "persistence_ridge": {
+            "misses": 159,
+            "false_alarms": 18,
+            "caught": 239,
+            "positive": 398
+          }
+        },
+        "recovering": {
+          "tracker": {
+            "misses": 119,
+            "false_alarms": 1,
+            "caught": 36,
+            "positive": 155
+          },
+          "persistence_tracker": {
+            "misses": 82,
+            "false_alarms": 32,
+            "caught": 73,
+            "positive": 155
+          },
+          "persistence_ridge": {
+            "misses": 88,
+            "false_alarms": 34,
+            "caught": 67,
+            "positive": 155
+          }
+        },
+        "ordinary": {
+          "tracker": {
+            "misses": 12,
+            "false_alarms": 3,
+            "caught": 37,
+            "positive": 49
+          },
+          "persistence_tracker": {
+            "misses": 17,
+            "false_alarms": 15,
+            "caught": 32,
+            "positive": 49
+          },
+          "persistence_ridge": {
+            "misses": 19,
+            "false_alarms": 15,
+            "caught": 30,
+            "positive": 49
+          }
+        }
+      },
+      "extra_false_alarms": {
+        "persistence_tracker": {
+          "recovering": 31,
+          "ordinary": 12
+        },
+        "persistence_ridge": {
+          "recovering": 33,
+          "ordinary": 12
+        }
+      },
+      "qualifies": {
+        "persistence_tracker": false,
+        "persistence_ridge": false
+      },
+      "jointly_comparable": false,
+      "descriptive_ridge_minus_tracker_catches": 3,
+      "ridge_matches_or_beats": false
+    },
+    "conservative": {
+      "thresholds": {
+        "tracker": 0.5,
+        "persistence_tracker": 0.77,
+        "persistence_ridge": 0.785
+      },
+      "metrics": {
+        "persistent": {
+          "tracker": {
+            "misses": 353,
+            "false_alarms": 1,
+            "caught": 45,
+            "positive": 398
+          },
+          "persistence_tracker": {
+            "misses": 162,
+            "false_alarms": 23,
+            "caught": 236,
+            "positive": 398
+          },
+          "persistence_ridge": {
+            "misses": 156,
+            "false_alarms": 19,
+            "caught": 242,
+            "positive": 398
+          }
+        },
+        "recovering": {
+          "tracker": {
+            "misses": 119,
+            "false_alarms": 1,
+            "caught": 36,
+            "positive": 155
+          },
+          "persistence_tracker": {
+            "misses": 82,
+            "false_alarms": 32,
+            "caught": 73,
+            "positive": 155
+          },
+          "persistence_ridge": {
+            "misses": 87,
+            "false_alarms": 34,
+            "caught": 68,
+            "positive": 155
+          }
+        },
+        "ordinary": {
+          "tracker": {
+            "misses": 12,
+            "false_alarms": 3,
+            "caught": 37,
+            "positive": 49
+          },
+          "persistence_tracker": {
+            "misses": 17,
+            "false_alarms": 15,
+            "caught": 32,
+            "positive": 49
+          },
+          "persistence_ridge": {
+            "misses": 19,
+            "false_alarms": 15,
+            "caught": 30,
+            "positive": 49
+          }
+        }
+      },
+      "extra_false_alarms": {
+        "persistence_tracker": {
+          "recovering": 31,
+          "ordinary": 12
+        },
+        "persistence_ridge": {
+          "recovering": 33,
+          "ordinary": 12
+        }
+      },
+      "qualifies": {
+        "persistence_tracker": false,
+        "persistence_ridge": false
+      },
+      "jointly_comparable": false,
+      "descriptive_ridge_minus_tracker_catches": 6,
+      "ridge_matches_or_beats": false
+    }
+  },
+  "tracker_and_ridge_compared": false,
+  "ridge_challenger_supported": false,
+  "neural_training": false,
+  "wall_seconds": 3.612953333002224,
+  "peak_rss_kib_linux": 600608
+}

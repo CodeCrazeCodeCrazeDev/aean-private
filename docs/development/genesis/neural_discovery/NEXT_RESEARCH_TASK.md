@@ -52,3 +52,7 @@ The dated persistence signal improves detection in the primary regime but exceed
 ## ND012 disposition
 
 The frozen persistence threshold preserved half the sensitivity gain within budget. No learned or unpaid-share challenger held its recovering false-alarm budget, so comparative superiority remains unverified. Preserve these thresholds and require an independent budget-matched replicate before any neural trial. [ND012 evidence](ND012_THRESHOLD_REVIEW.md)
+
+## ND013 disposition
+
+Both frozen and conservatively selected thresholds exceeded the recovering budget on new worlds. Preserve the thresholds and stop retuning this signal on these holdouts. Ground a distinct leading-recovery feature before reopening this capability. [Replication](ND013_THRESHOLD_REPLICATION_REVIEW.md)
