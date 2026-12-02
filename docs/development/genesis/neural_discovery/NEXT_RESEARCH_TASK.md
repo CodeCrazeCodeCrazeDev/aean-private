@@ -36,3 +36,7 @@ A root visit alone did not change selection. Separate realized reward and endpoi
 ## ND007 and ND008 disposition
 
 Exact continuation helped with the penalty off. A small learned head and ridge both reduced RMSE relative to the old leaf, but the neural candidate missed the decision gate. Retain the uncertainty-penalized reference. Reopening requires a distinct falsifiable hypothesis. [Factorial and learned leaf review](ND007_008_REFINANCING_REVIEW.md)
+
+## ND009 disposition
+
+Refinancing is closed. Dated invoice features did not give the neural model a robust advantage over the tracker or ridge. Test an observable warning of correlated delay only under a distinct fresh contract. [Cash-shortfall results](ND009_CASH_SHORTFALL_REVIEW.md)

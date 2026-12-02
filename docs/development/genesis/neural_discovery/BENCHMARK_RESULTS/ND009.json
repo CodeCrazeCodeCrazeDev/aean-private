@@ -1,0 +1,255 @@
+{
+  "metrics": {
+    "tracker": {
+      "ordinary": {
+        "worlds": 768,
+        "positive": 38,
+        "missed_shortfalls": 4,
+        "false_alarms": 10,
+        "miss_rate": 0.10526315789473684,
+        "false_alarm_rate": 0.0136986301369863,
+        "ece": 0.02542877904345506,
+        "brier": 0.013474863953888416,
+        "log_loss": 0.052897971123456955
+      },
+      "correlated_shock": {
+        "worlds": 768,
+        "positive": 207,
+        "missed_shortfalls": 177,
+        "false_alarms": 8,
+        "miss_rate": 0.855072463768116,
+        "false_alarm_rate": 0.0142602495543672,
+        "ece": 0.2133399034637106,
+        "brier": 0.2249664068222046,
+        "log_loss": 1.003059983253479
+      },
+      "persistent_distress": {
+        "worlds": 768,
+        "positive": 226,
+        "missed_shortfalls": 140,
+        "false_alarms": 4,
+        "miss_rate": 0.6194690265486725,
+        "false_alarm_rate": 0.007380073800738007,
+        "ece": 0.15732605316393108,
+        "brier": 0.1518959254026413,
+        "log_loss": 0.5772000551223755
+      }
+    },
+    "interaction_ridge": {
+      "ordinary": {
+        "worlds": 768,
+        "positive": 38,
+        "missed_shortfalls": 6,
+        "false_alarms": 8,
+        "miss_rate": 0.15789473684210525,
+        "false_alarm_rate": 0.010958904109589041,
+        "ece": 0.025197975133417663,
+        "brier": 0.013054919429123402,
+        "log_loss": 0.05598289892077446
+      },
+      "correlated_shock": {
+        "worlds": 768,
+        "positive": 207,
+        "missed_shortfalls": 178,
+        "false_alarms": 7,
+        "miss_rate": 0.8599033816425121,
+        "false_alarm_rate": 0.012477718360071301,
+        "ece": 0.21485974082121642,
+        "brier": 0.22695064544677734,
+        "log_loss": 0.9210097193717957
+      },
+      "persistent_distress": {
+        "worlds": 768,
+        "positive": 226,
+        "missed_shortfalls": 140,
+        "false_alarms": 3,
+        "miss_rate": 0.6194690265486725,
+        "false_alarm_rate": 0.005535055350553505,
+        "ece": 0.1602067736358844,
+        "brier": 0.1625666618347168,
+        "log_loss": 0.5849981904029846
+      }
+    },
+    "neural_71": {
+      "ordinary": {
+        "worlds": 768,
+        "positive": 38,
+        "missed_shortfalls": 16,
+        "false_alarms": 7,
+        "miss_rate": 0.42105263157894735,
+        "false_alarm_rate": 0.009589041095890411,
+        "ece": 0.028691181924654287,
+        "brier": 0.020912757143378258,
+        "log_loss": 0.08357584476470947
+      },
+      "correlated_shock": {
+        "worlds": 768,
+        "positive": 207,
+        "missed_shortfalls": 187,
+        "false_alarms": 4,
+        "miss_rate": 0.9033816425120773,
+        "false_alarm_rate": 0.0071301247771836,
+        "ece": 0.21346566044661122,
+        "brier": 0.22314216196537018,
+        "log_loss": 0.8815285563468933
+      },
+      "persistent_distress": {
+        "worlds": 768,
+        "positive": 226,
+        "missed_shortfalls": 155,
+        "false_alarms": 3,
+        "miss_rate": 0.6858407079646017,
+        "false_alarm_rate": 0.005535055350553505,
+        "ece": 0.1678450020649061,
+        "brier": 0.16490015387535095,
+        "log_loss": 0.5834732055664062
+      }
+    },
+    "neural_72": {
+      "ordinary": {
+        "worlds": 768,
+        "positive": 38,
+        "missed_shortfalls": 13,
+        "false_alarms": 7,
+        "miss_rate": 0.34210526315789475,
+        "false_alarm_rate": 0.009589041095890411,
+        "ece": 0.03169192265625667,
+        "brier": 0.019377518445253372,
+        "log_loss": 0.08322655409574509
+      },
+      "correlated_shock": {
+        "worlds": 768,
+        "positive": 207,
+        "missed_shortfalls": 190,
+        "false_alarms": 7,
+        "miss_rate": 0.9178743961352657,
+        "false_alarm_rate": 0.012477718360071301,
+        "ece": 0.21484694030474738,
+        "brier": 0.22670972347259521,
+        "log_loss": 0.8788984417915344
+      },
+      "persistent_distress": {
+        "worlds": 768,
+        "positive": 226,
+        "missed_shortfalls": 158,
+        "false_alarms": 2,
+        "miss_rate": 0.6991150442477876,
+        "false_alarm_rate": 0.0036900369003690036,
+        "ece": 0.1704429429907974,
+        "brier": 0.16963888704776764,
+        "log_loss": 0.5849702954292297
+      }
+    },
+    "neural_73": {
+      "ordinary": {
+        "worlds": 768,
+        "positive": 38,
+        "missed_shortfalls": 18,
+        "false_alarms": 8,
+        "miss_rate": 0.47368421052631576,
+        "false_alarm_rate": 0.010958904109589041,
+        "ece": 0.03184747065623503,
+        "brier": 0.021209023892879486,
+        "log_loss": 0.08432257175445557
+      },
+      "correlated_shock": {
+        "worlds": 768,
+        "positive": 207,
+        "missed_shortfalls": 190,
+        "false_alarms": 5,
+        "miss_rate": 0.9178743961352657,
+        "false_alarm_rate": 0.008912655971479501,
+        "ece": 0.21688178754154058,
+        "brier": 0.22417016327381134,
+        "log_loss": 0.8877406120300293
+      },
+      "persistent_distress": {
+        "worlds": 768,
+        "positive": 226,
+        "missed_shortfalls": 156,
+        "false_alarms": 4,
+        "miss_rate": 0.6902654867256637,
+        "false_alarm_rate": 0.007380073800738007,
+        "ece": 0.16618658761402288,
+        "brier": 0.1668333262205124,
+        "log_loss": 0.581798255443573
+      }
+    }
+  },
+  "comparisons": {
+    "neural_71": {
+      "tracker": {
+        "brier_improvement": -0.006205969490110874,
+        "lower_bound": -0.011269370093941689,
+        "protected": false,
+        "pass": false
+      },
+      "interaction_ridge": {
+        "brier_improvement": -0.0021276159677654505,
+        "lower_bound": -0.0071499845944345,
+        "protected": false,
+        "pass": false
+      }
+    },
+    "neural_72": {
+      "tracker": {
+        "brier_improvement": -0.008462987840175629,
+        "lower_bound": -0.01380930282175541,
+        "protected": false,
+        "pass": false
+      },
+      "interaction_ridge": {
+        "brier_improvement": -0.004384632688015699,
+        "lower_bound": -0.009659278206527233,
+        "protected": false,
+        "pass": false
+      }
+    },
+    "neural_73": {
+      "tracker": {
+        "brier_improvement": -0.007291784510016441,
+        "lower_bound": -0.012670271098613739,
+        "protected": false,
+        "pass": false
+      },
+      "interaction_ridge": {
+        "brier_improvement": -0.003213430754840374,
+        "lower_bound": -0.008435779251158237,
+        "protected": false,
+        "pass": false
+      }
+    }
+  },
+  "dataset": [
+    [
+      20261,
+      4096,
+      0
+    ],
+    [
+      20262,
+      1024,
+      0
+    ],
+    [
+      20263,
+      768,
+      0
+    ],
+    [
+      20264,
+      768,
+      2
+    ],
+    [
+      20265,
+      768,
+      3
+    ]
+  ],
+  "neural_parameters": 5345,
+  "advances": false,
+  "wall_seconds": 3.470916968999518,
+  "peak_rss_kib_linux": 467776,
+  "torch": "2.14.1+cpu"
+}
