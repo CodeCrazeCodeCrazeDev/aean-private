@@ -187,3 +187,60 @@ slightly but does not further restore contrast.
 4. The bar for superiority is fresh-seed paired comparison against
    rules AND the v5-MoE reference - seed-0 spotchecks are not
    evidence of superiority (v5's retraction proved it).
+
+## 6. Root-cause completion and the path to citizens survival (Dec 2026)
+
+The K3xLoop integration arc exposed that architecture alone could not
+close the citizen-regime gap. Three deeper structural defects were
+isolated, each by measurement:
+
+**Non-Markovian observable state** `[MEASURED]` — the `pending`
+investment queue and marketing stock are unobservable. WAIT steps show
+nonzero quality drift (0.012); all quality jumps trace to investments
+1-4 steps back. Investment payoff is invisible in observable state at
+decision time; the transition is non-Markovian in obs space. Repair:
+`hist_k=5` execution window (last-5 action+param pairs) threaded into
+the transition input - reconstructed from chains at training, tracked
+at decision time, static during depth-2 search (imagined investments
+cannot mature within horizon at feedback_delay 1-5). Result: both-regime
+survival 0.83 -> 1.00, returns positive. `9738d2c`
+
+**Collapse-prior training distribution** `[MEASURED]` — exploration
+kills companies: 88% of training transitions are near-death, 100% have
+zero revenue bins. Imagination therefore predicted customers/revenue
+0.000 for EVERY action - when all actions share one dead end, PUCT has
+no ranking signal and behavior degenerates (price-churn trap, SPEND
+addiction - both measured in death diagnostics). Repair: rules-policy
+successful-manifold episodes in the training mix. Result: citizens
+survival 1.00 at 2-seed power, return parity. `5a3f13d`
+
+**DAGGER-without-expert** `[MEASURED]` — net negative: on-policy data
+without correction labels just adds failure-manifold data. Eliminated.
+
+**4-seed power revision** `[MEASURED]` — at higher power the picture
+decomposed by regime feedback speed:
+  fast feedback (in_dist, tom): survival TIE with rules (0.92/0.92 -
+  rules is NOT at ceiling at power, dies in some worlds) and large
+  RETURN SUPERIORITY: +1.62 vs +1.17 in-dist, +1.21 vs +1.01 tom.
+  slow feedback (citizens, both): survival gap real - 0.67/0.50 vs
+  rules 1.00; the 2-seed citizens 1.00 was partly luck.
+`447a401`
+
+**Quantization floor** `[MEASURED]` — the residual mechanism: a small
+company's economic life happens in bins 0-2 of 16 (revenue 0.1/5 =
+bin 0). Decision-relevant signal is below the quantization floor of
+the token interface the ranker/planner share. The env exposes
+continuous `obs_features` but the ranker is token-dependent. Scoped
+next surgery: continuous imagination recursion with quantize-only-for-
+scoring - dynamics precision is what compounds; evaluative scoring
+tolerates bin precision.
+
+### Architecture status summary
+
+The machine HAS a unified neural K3xLoop architecture: one world model
+(parallel loop+mixture fusion), one decision path (PUCT over learned
+imagination), one memory, one continual learner, no routing, no regime
+labels. It is empirically SUPERIOR in fast-feedback regimes at power
+(survival-equal, large return superiority) and remains inferior in
+slow-feedback survival. The boundary is measured, mechanistically
+diagnosed, and the repair is scoped - not yet implemented.
