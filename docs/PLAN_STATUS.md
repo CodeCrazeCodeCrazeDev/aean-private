@@ -1493,3 +1493,30 @@ Capability verdict state: L3+L4 learning measured (coarse); hypothesis-gen quali
 | UCR lifecycle qualification (work item 2) | **20/20 PASS - complete** | direct harness run on current branch: all_passed true, scenario_count 20, scenarios_passed 20 `[MEASURED]` |
 | test-failure inventory resolution (work item 1, partial) | **clusters closing** | forgetting regression 5/5 green, nanbeige backbone 19/19 green after snapshot restore from mega worktree (18MB, fail-closed design intact - no auto-download), all REGRESSION_CLASSIFICATION missing artifacts verified present; full-suite re-inventory queued after raisevar completes `[MEASURED]` |
 | **RAISEVAR IDENTIFICATION REPAIR - WATERSHED** | **non-inferior survival everywhere + unanimous return superiority on hard test seeds** | seeds 5-7 paired: in_dist 1.00/+1.82, tom 1.00/+7.52 (strict survival wins +0.22 over rules), citizens 0.89 TIE/+0.32, both 0.89 TIE/+0.32 - both-deficit CLOSED (cleanstack 0.78 -> 0.89); the survivorship-bias repair (random-timed raises span the approval boundary, collapse tails truncated) is the second causal-identification repair to succeed after price elasticity; cautions: single training instance, tom s6 +13.66 exploitation audit pending, fit-level probe showed residual raise optimism `[MEASURED]` |
+
+
+## 2026-12-02 replication verdict + validate-select-test (architecture campaign)
+
+**Replication instance (seed 2002) deflates the raisevar watershed partially**
+`[MEASURED]` (`data/raisevar_replication_v1.json`):
+
+- ToM superiority REPLICATES: replication instance survival 0.89 vs rules
+  0.78, return +1.69 vs +0.49 — even the weaker instance beats rules.
+  Most robust measured effect of the campaign.
+- Slow-regime repair does NOT replicate: citizens/both survival deficits
+  (-0.11) reappear; original instance's uniform strength partly luck.
+- In-distribution drops to rules-par in replication (0.78/0.78 survival tie,
+  return +0.45 vs +0.52).
+- Instance variance dominates hostile worlds; validate-select-test is
+  essential, not optional.
+- Residual defect: raise imagination still optimistic at low traction in
+  both instances (fit-level identification repair partial).
+
+**Launched**: `scripts/validate_select_test.py` — the deployment-honest
+qualification. 3 independent instances (seeds 3001-3003), validation seeds
+{8,9} (fresh), selection by mean validation survival, test on disjoint seeds
+{10,11,12}. Output: `data/validate_select_test_v1.json` (written
+incrementally). Est. ~3h. Decision rules: if the SELECTED instance beats
+rules on test survival+returns, the deployment claim is qualified; the
+validation->test ranking correlation across instances additionally measures
+whether selection carries signal at all.
