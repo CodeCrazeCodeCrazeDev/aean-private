@@ -23,6 +23,7 @@ def train_one(train_seed, hard):
     from training.ranker_pretrain import pretrain_ranker
     from scripts.raisevar_replication import collect_raisevar
     torch.manual_seed(train_seed)
+    import random as _r; _r.seed(train_seed)  # deterministic data collection [REPO: wm_pretrain uses global random]
     core = tcc.build_cont_core()
     if hard:
         core.transition.hard_regime_routing = True

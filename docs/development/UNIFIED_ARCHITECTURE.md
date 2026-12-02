@@ -915,3 +915,14 @@ architecture is strictly superior to rules in fast-feedback economic
 regimes and parity-with-superior-returns in citizen slow regimes; the
 combined both-regime retains a small deficit. Not yet the unqualified
 unified claim - the both-regime is the remaining target.
+
+## Training-pipeline nondeterminism found (2026-12-02) [REPO]
+
+`training/wm_pretrain.py` line 30-31 uses python's global random module -
+auto-seeded from OS entropy, so data collection differs across identical-
+seed runs. Explains cross-experiment instance discrepancies (hard arm
+pair-5001 citizens 0.56 in bothaug run vs 0.89 in powered run). Implication:
+paired-init designs share torch init but NOT data unless global random is
+also seeded - within-pair comparisons remain valid (iid noise) but noisier
+than designed. Fixed in powered scripts via explicit random.seed; a proper
+fix threading rng through collect_pairs is the durable repair.
