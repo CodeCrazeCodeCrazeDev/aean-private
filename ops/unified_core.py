@@ -421,6 +421,24 @@ class K3LoopTransition(NeuralTransitionModel):
         state_part = self.state_head(z)
         # K3 path: soft-gated experts on raw input (contrast-preserving)
         w = torch.softmax(self.gate(x), dim=-1)
+        if getattr(self, "hard_regime_routing", False):
+            # hard regime routing [MEASURED motivation 2026-12-02]: soft
+            # gating fails to specialize (near-uniform weights) and mixed
+            # training degrades citizen-regime fit 3.6x (interference).
+            # Regime is OBSERVABLE in the input: citizen summary fields
+            # 16-18 are structurally zero in non-population regimes - so
+            # learned gating is unnecessary. The ontology's regime taxonomy
+            # wired in as structural prior: the last expert is dedicated to
+            # citizen-regime transitions, the rest to non-citizen.
+            cit = ((x[:, 16].abs() + x[:, 17].abs() + x[:, 18].abs()) > 0
+                   ).float().unsqueeze(-1)                    # (B,1)
+            mask = torch.ones_like(w)
+            mask[:, -1] = 0.0
+            noncit_w = w * mask
+            noncit_w = noncit_w / noncit_w.sum(-1, keepdim=True).clamp(min=1e-9)
+            cit_w = torch.zeros_like(w)
+            cit_w[:, -1] = 1.0
+            w = cit * cit_w + (1.0 - cit) * noncit_w
         outs = torch.stack([ex(x) for ex in self.experts])
         action_part = (outs * w.t().unsqueeze(-1)).sum(0)
         return state_part + action_part
