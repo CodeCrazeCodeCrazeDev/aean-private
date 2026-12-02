@@ -47,7 +47,7 @@ def main():
         for reg, cfg in REGIMES.items():
             for name, pol in arms.items():
                 res = evaluate_policy(f"{name}_{reg}", pol, axes, cfg=cfg,
-                                      horizon=H, seed_base=1000 * seed)
+                                      horizon=H, seed_base=5000 + seed * 100)
                 table.setdefault(reg, {})[name] = res
                 per_seed.setdefault(seed, {}).setdefault(reg, {})[name] = {
                     "survival": res.survival_rate,
@@ -77,7 +77,7 @@ def main():
     rsw = any(agg[r]["k3loop"]["return"] > agg[r]["rules"]["return"] + 0.1
               for r in REGIMES)
     verdict = {
-        "config_note": "CONTINUOUS-SUBSTRATE K3Loop: RankerCont + continuous recursion (no quantization anywhere); paired-identical axes to fullbal token run - single variable is substrate precision",
+        "config_note": "CONTINUOUS-SUBSTRATE K3Loop: RankerCont + continuous recursion (no quantization anywhere); paired-identical axes to fullbal token run (seed_base 5000+seed*100, corrected after v1 protocol violation) - single variable is substrate precision",
         "unified_non_inferior": ni,
         "unified_strict_win": sw,
         "unified_superior": ni and sw,
