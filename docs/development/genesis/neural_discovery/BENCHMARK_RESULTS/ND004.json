@@ -1,0 +1,3434 @@
+{
+  "source": "6f7ba428bd4f1d8a1b16b5eefdde47cfa5b78fb6",
+  "checkpoint": "99abc6c29bda4df5b65fdee8b378cc468202763b27f55457ccc779a453ac5fae",
+  "records": {
+    "shifted_citizens": [
+      {
+        "seed": 996000,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0860516676306724,
+          "exact": -0.5055077848460138,
+          "actual_six_step_return": 0.20176648483360649,
+          "reward_error": -0.0753788246173113,
+          "cash_feature_error": 0.01652415841817856
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1010652735829352,
+          "exact": -0.5055077848460138,
+          "actual_six_step_return": 0.20176648483360649,
+          "reward_error": -0.080939073707506,
+          "cash_feature_error": 0.015978142619132996
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9809643070399761,
+          "exact": -0.4924790447953653,
+          "actual_six_step_return": 0.19449783229640888,
+          "reward_error": -0.02995252850344242,
+          "cash_feature_error": 0.016965188086032867
+        }
+      },
+      {
+        "seed": 996001,
+        "month": 5,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9998407551646232,
+          "exact": -0.567623879550008,
+          "actual_six_step_return": 0.051262093808877134,
+          "reward_error": -0.08500475961576438,
+          "cash_feature_error": -0.09612980484962463
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -1.0171092303097247,
+          "exact": -0.5631296858479572,
+          "actual_six_step_return": 0.05435069621881913,
+          "reward_error": -0.09104609269510246,
+          "cash_feature_error": -0.14675229787826538
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.1039648175239563,
+          "exact": -0.5639270074854248,
+          "actual_six_step_return": 0.05344200368022821,
+          "reward_error": -0.009024921670162563,
+          "cash_feature_error": 0.005227960646152496
+        }
+      },
+      {
+        "seed": 996002,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0860910093784333,
+          "exact": -0.5037246648509248,
+          "actual_six_step_return": 0.01049051681040738,
+          "reward_error": -0.07384365719637098,
+          "cash_feature_error": -0.010067164897918701
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0994749027490616,
+          "exact": -0.5037246648509248,
+          "actual_six_step_return": 0.01049051681040738,
+          "reward_error": -0.07948031944116773,
+          "cash_feature_error": -0.011051788926124573
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9870911109447479,
+          "exact": -0.51531835878049,
+          "actual_six_step_return": -0.8122766134488406,
+          "reward_error": -0.029376665853591288,
+          "cash_feature_error": 0.04214371740818024
+        }
+      },
+      {
+        "seed": 996003,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.090485850274563,
+          "exact": -0.4916182720112929,
+          "actual_six_step_return": 0.09457476325770249,
+          "reward_error": -0.08092960390900535,
+          "cash_feature_error": 0.010658465325832367
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1055508494377135,
+          "exact": -0.4916182720112929,
+          "actual_six_step_return": 0.09457476325770249,
+          "reward_error": -0.08656800958966178,
+          "cash_feature_error": 0.009950093924999237
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.986524241566658,
+          "exact": -0.483065526557896,
+          "actual_six_step_return": 0.05398336066248148,
+          "reward_error": -0.04641431223784923,
+          "cash_feature_error": -0.009039975702762604
+        }
+      },
+      {
+        "seed": 996004,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1094096001982687,
+          "exact": -0.5326744514351643,
+          "actual_six_step_return": 0.14223354357280643,
+          "reward_error": -0.06738875591342464,
+          "cash_feature_error": 0.026721619069576263
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.124824977517128,
+          "exact": -0.5326744514351643,
+          "actual_six_step_return": 0.14223354357280643,
+          "reward_error": -0.07297669136111751,
+          "cash_feature_error": 0.02624467760324478
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.004349418580532,
+          "exact": -0.5332184010149409,
+          "actual_six_step_return": 0.15211074533985594,
+          "reward_error": -0.013236851705075162,
+          "cash_feature_error": 0.037150852382183075
+        }
+      },
+      {
+        "seed": 996005,
+        "month": 3,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9827432912588119,
+          "exact": -0.27979265507446854,
+          "actual_six_step_return": 0.9980016511234664,
+          "reward_error": -0.2071676222171953,
+          "cash_feature_error": -0.17702414095401764
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9995247149467468,
+          "exact": -0.2606133862364486,
+          "actual_six_step_return": 1.0080089055162393,
+          "reward_error": -0.21312401867772846,
+          "cash_feature_error": -0.2349308878183365
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9892269310355186,
+          "exact": -0.2637235865983636,
+          "actual_six_step_return": 0.9772339275137629,
+          "reward_error": -0.07658775255375502,
+          "cash_feature_error": -0.012155041098594666
+        }
+      },
+      {
+        "seed": 996006,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0948211163282395,
+          "exact": -0.5036590958326529,
+          "actual_six_step_return": -0.8064523244937515,
+          "reward_error": -0.0700342932360706,
+          "cash_feature_error": 0.02147262543439865
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1096337392926214,
+          "exact": -0.5036590958326529,
+          "actual_six_step_return": -0.8064523244937515,
+          "reward_error": -0.07552018553190801,
+          "cash_feature_error": 0.020799703896045685
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9920949035882949,
+          "exact": -0.5073677111384388,
+          "actual_six_step_return": -0.847784660114669,
+          "reward_error": -0.02750209473907303,
+          "cash_feature_error": 0.038036540150642395
+        }
+      },
+      {
+        "seed": 996007,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1060453942418098,
+          "exact": -0.4720840182310552,
+          "actual_six_step_return": 0.5520661869353961,
+          "reward_error": -0.10762703115028978,
+          "cash_feature_error": 0.005012206733226776
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1215785014629365,
+          "exact": -0.4720840182310552,
+          "actual_six_step_return": 0.5520661869353961,
+          "reward_error": -0.11336327785534502,
+          "cash_feature_error": 0.00453551858663559
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.0017953303456306,
+          "exact": -0.41347474007154467,
+          "actual_six_step_return": 1.038602859847325,
+          "reward_error": -0.05609117380011118,
+          "cash_feature_error": 0.008309759199619293
+        }
+      },
+      {
+        "seed": 996008,
+        "month": 4,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1226248365640639,
+          "exact": -0.5747657708803766,
+          "actual_six_step_return": 0.0031156937847058377,
+          "reward_error": -0.06491568244543103,
+          "cash_feature_error": 0.011521503329277039
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1374144902825356,
+          "exact": -0.5747657708803766,
+          "actual_six_step_return": 0.0031156937847058377,
+          "reward_error": -0.07066769457902936,
+          "cash_feature_error": 0.01092211902141571
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9925631460547446,
+          "exact": -0.5381194810180343,
+          "actual_six_step_return": 0.07504948596204836,
+          "reward_error": -0.006350186982627969,
+          "cash_feature_error": 0.02320341020822525
+        }
+      },
+      {
+        "seed": 996009,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0744289636611937,
+          "exact": -0.49077028160694725,
+          "actual_six_step_return": 0.10892041508677902,
+          "reward_error": -0.08000162070071658,
+          "cash_feature_error": 0.003959476947784424
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0889197805523871,
+          "exact": -0.49077028160694725,
+          "actual_six_step_return": 0.10892041508677902,
+          "reward_error": -0.08555789118087252,
+          "cash_feature_error": 0.0035012662410736084
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9706741762161254,
+          "exact": -0.48572403940471787,
+          "actual_six_step_return": 0.06459587893558423,
+          "reward_error": -0.0399541258131375,
+          "cash_feature_error": 0.01934109255671501
+        }
+      },
+      {
+        "seed": 996010,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0941964650154112,
+          "exact": -0.5117453181224644,
+          "actual_six_step_return": 0.005750685057061463,
+          "reward_error": -0.07708272034789568,
+          "cash_feature_error": 0.009544268250465393
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1092868810892105,
+          "exact": -0.5117453181224644,
+          "actual_six_step_return": 0.005750685057061463,
+          "reward_error": -0.08267037267352587,
+          "cash_feature_error": 0.008903548121452332
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9902026903629303,
+          "exact": -0.5095466874462603,
+          "actual_six_step_return": 0.0028177720006710982,
+          "reward_error": -0.022404604053560227,
+          "cash_feature_error": 0.02589821070432663
+        }
+      },
+      {
+        "seed": 996011,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9857369266450405,
+          "exact": -0.5010351013745354,
+          "actual_six_step_return": 0.032162603625314576,
+          "reward_error": -0.08453857785921554,
+          "cash_feature_error": -0.12621837854385376
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -1.0017349553108215,
+          "exact": -0.49598393203945407,
+          "actual_six_step_return": 0.03856923474844365,
+          "reward_error": -0.0935934493090726,
+          "cash_feature_error": -0.17663288116455078
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.0045107850432395,
+          "exact": -0.49899393741887693,
+          "actual_six_step_return": 0.03494614887169017,
+          "reward_error": -0.02941548060525242,
+          "cash_feature_error": 0.03221048414707184
+        }
+      },
+      {
+        "seed": 996012,
+        "month": 2,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1073535510897634,
+          "exact": -0.44695022535709833,
+          "actual_six_step_return": 0.40100357197329817,
+          "reward_error": -0.06252402261438983,
+          "cash_feature_error": 0.0056400299072265625
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1232869791984559,
+          "exact": -0.44695022535709833,
+          "actual_six_step_return": 0.40100357197329817,
+          "reward_error": -0.06833595231714862,
+          "cash_feature_error": 0.004594400525093079
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9751490166783332,
+          "exact": -0.3966728880088292,
+          "actual_six_step_return": 0.16370177670927238,
+          "reward_error": -0.0312692785672829,
+          "cash_feature_error": 0.008381679654121399
+        }
+      },
+      {
+        "seed": 996013,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0108787912130355,
+          "exact": -0.44583551361114204,
+          "actual_six_step_return": 0.2930607246963798,
+          "reward_error": -0.09642117400409535,
+          "cash_feature_error": 0.002203896641731262
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0262325948476791,
+          "exact": -0.44583551361114204,
+          "actual_six_step_return": 0.2930607246963798,
+          "reward_error": -0.10201822896243885,
+          "cash_feature_error": 0.0028899982571601868
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9270145824551582,
+          "exact": -0.4293174971503658,
+          "actual_six_step_return": 0.3922561911697119,
+          "reward_error": -0.04924637393306544,
+          "cash_feature_error": 0.01704367622733116
+        }
+      },
+      {
+        "seed": 996014,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.981356433480978,
+          "exact": -0.49448667908721833,
+          "actual_six_step_return": 0.2024804106923055,
+          "reward_error": -0.07727994311355849,
+          "cash_feature_error": -0.13835807144641876
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9853650197386742,
+          "exact": -0.49317548834936775,
+          "actual_six_step_return": 0.21143523389462426,
+          "reward_error": -0.08528649570769789,
+          "cash_feature_error": -0.1890353113412857
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9964166364073752,
+          "exact": -0.49128912589570195,
+          "actual_six_step_return": 0.2225790555322868,
+          "reward_error": -0.021003477951804,
+          "cash_feature_error": 0.03351505473256111
+        }
+      },
+      {
+        "seed": 996015,
+        "month": 4,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9802967724204062,
+          "exact": -0.5091172879073996,
+          "actual_six_step_return": 0.061633044638749156,
+          "reward_error": -0.08199963005380652,
+          "cash_feature_error": -0.14004312455654144
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9966830879449844,
+          "exact": -0.5079689692702727,
+          "actual_six_step_return": 0.06450401565317719,
+          "reward_error": -0.08779059382276556,
+          "cash_feature_error": -0.19285011291503906
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9830105876922607,
+          "exact": -0.5443853335261546,
+          "actual_six_step_return": 0.008345245235741865,
+          "reward_error": -0.005166074736454047,
+          "cash_feature_error": -0.001564808189868927
+        }
+      },
+      {
+        "seed": 996016,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1024284851551056,
+          "exact": -0.5349895196133446,
+          "actual_six_step_return": 0.016733918143434185,
+          "reward_error": -0.07101202603515189,
+          "cash_feature_error": 0.012336693704128265
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1177339723706243,
+          "exact": -0.5349895196133446,
+          "actual_six_step_return": 0.016733918143434185,
+          "reward_error": -0.07666749354537528,
+          "cash_feature_error": 0.011618465185165405
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9986520829796791,
+          "exact": -0.5131848796182465,
+          "actual_six_step_return": 0.019539672359567932,
+          "reward_error": -0.028030207716784883,
+          "cash_feature_error": -0.0059012845158576965
+        }
+      },
+      {
+        "seed": 996017,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1054530811309813,
+          "exact": -0.5579264732954526,
+          "actual_six_step_return": 0.01841754944879761,
+          "reward_error": -0.0567588718575333,
+          "cash_feature_error": 0.006572633981704712
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1209846639633176,
+          "exact": -0.5579264732954526,
+          "actual_six_step_return": 0.01841754944879761,
+          "reward_error": -0.062432623092541537,
+          "cash_feature_error": 0.005611017346382141
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.0000480636954308,
+          "exact": -0.491861738807997,
+          "actual_six_step_return": 0.012199278368538267,
+          "reward_error": -0.029225554125533654,
+          "cash_feature_error": 0.035578787326812744
+        }
+      },
+      {
+        "seed": 996018,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.036233959197998,
+          "exact": -0.49190604091232004,
+          "actual_six_step_return": 0.0013152585321202976,
+          "reward_error": -0.06752188295800873,
+          "cash_feature_error": -0.0038777515292167664
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.050041652172804,
+          "exact": -0.49190604091232004,
+          "actual_six_step_return": 0.0013152585321202976,
+          "reward_error": -0.0728468129106302,
+          "cash_feature_error": -0.0038597658276557922
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.1370713233947753,
+          "exact": -0.485262995474931,
+          "actual_six_step_return": 0.013049195368640267,
+          "reward_error": -0.029747975774107198,
+          "cash_feature_error": 0.0028294436633586884
+        }
+      },
+      {
+        "seed": 996019,
+        "month": 4,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1161117339134217,
+          "exact": -0.42386581648793664,
+          "actual_six_step_return": 0.31545077760346835,
+          "reward_error": -0.07853740350319251,
+          "cash_feature_error": -0.003042280673980713
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1327934703230857,
+          "exact": -0.42386581648793664,
+          "actual_six_step_return": 0.31545077760346835,
+          "reward_error": -0.08438096837116583,
+          "cash_feature_error": -0.0041107237339019775
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9898595982789993,
+          "exact": -0.5222617655259184,
+          "actual_six_step_return": 0.10165656644597419,
+          "reward_error": 0.0007017114098122612,
+          "cash_feature_error": 0.0209500789642334
+        }
+      },
+      {
+        "seed": 996020,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0892198067903518,
+          "exact": -0.5279516295903162,
+          "actual_six_step_return": 0.07197765542968745,
+          "reward_error": -0.06389595374571098,
+          "cash_feature_error": 0.038807615637779236
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.104370832145214,
+          "exact": -0.5279516295903162,
+          "actual_six_step_return": 0.07197765542968745,
+          "reward_error": -0.06942555114732994,
+          "cash_feature_error": 0.03918156027793884
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.98860595703125,
+          "exact": -0.5125556779517156,
+          "actual_six_step_return": 0.04790332596180426,
+          "reward_error": -0.016490336108636334,
+          "cash_feature_error": 0.02085958421230316
+        }
+      },
+      {
+        "seed": 996021,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1067885041236876,
+          "exact": -0.5015683430815053,
+          "actual_six_step_return": 0.07480700459178163,
+          "reward_error": -0.08060723223096382,
+          "cash_feature_error": 0.008164823055267334
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1223280107975007,
+          "exact": -0.5015683430815053,
+          "actual_six_step_return": 0.07480700459178163,
+          "reward_error": -0.08633339084989082,
+          "cash_feature_error": 0.007445216178894043
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.002363594472408,
+          "exact": -0.5120630467038433,
+          "actual_six_step_return": 0.07191110475089725,
+          "reward_error": -0.033906605439296605,
+          "cash_feature_error": 0.014244504272937775
+        }
+      },
+      {
+        "seed": 996022,
+        "month": 3,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1026415386795998,
+          "exact": -0.23609947731041275,
+          "actual_six_step_return": 0.4379728050017291,
+          "reward_error": -0.16730162806003612,
+          "cash_feature_error": 0.0021767988801002502
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1184368398785591,
+          "exact": -0.23609947731041275,
+          "actual_six_step_return": 0.4379728050017291,
+          "reward_error": -0.17315586215942425,
+          "cash_feature_error": 0.0014379620552062988
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9711819180846214,
+          "exact": -0.32834582555083486,
+          "actual_six_step_return": 0.4100528838944382,
+          "reward_error": -0.07419690215398124,
+          "cash_feature_error": 0.0008675083518028259
+        }
+      },
+      {
+        "seed": 996023,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.080446307361126,
+          "exact": -0.5140753751559025,
+          "actual_six_step_return": -0.7679925597556567,
+          "reward_error": -0.07104769254782563,
+          "cash_feature_error": 0.012038782238960266
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0957477962970734,
+          "exact": -0.5140753751559025,
+          "actual_six_step_return": -0.7679925597556567,
+          "reward_error": -0.07670630420306092,
+          "cash_feature_error": 0.011876270174980164
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9727743628621102,
+          "exact": -0.5382581749040246,
+          "actual_six_step_return": -0.775375554418193,
+          "reward_error": -0.028043850313214116,
+          "cash_feature_error": -0.002590551972389221
+        }
+      },
+      {
+        "seed": 996024,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1152889025211334,
+          "exact": -0.5184519667120033,
+          "actual_six_step_return": 0.004440943597493355,
+          "reward_error": -0.0853893304623076,
+          "cash_feature_error": 0.035430438816547394
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1313097459077834,
+          "exact": -0.5184519667120033,
+          "actual_six_step_return": 0.004440943597493355,
+          "reward_error": -0.09107297606834855,
+          "cash_feature_error": 0.03563355654478073
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.009272097349167,
+          "exact": -0.5480011362306095,
+          "actual_six_step_return": -0.8144795050351381,
+          "reward_error": -0.03737070731588463,
+          "cash_feature_error": 0.0373869463801384
+        }
+      },
+      {
+        "seed": 996025,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1043245974183082,
+          "exact": -0.515698396245054,
+          "actual_six_step_return": 0.02529012290424321,
+          "reward_error": -0.05044804337061994,
+          "cash_feature_error": 0.004340752959251404
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1195136195421218,
+          "exact": -0.515698396245054,
+          "actual_six_step_return": 0.02529012290424321,
+          "reward_error": -0.05598716261424177,
+          "cash_feature_error": 0.003353506326675415
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.000162962079048,
+          "exact": -0.5599908251751097,
+          "actual_six_step_return": -0.8042775355902205,
+          "reward_error": -0.023256996882728143,
+          "cash_feature_error": 0.033602483570575714
+        }
+      },
+      {
+        "seed": 996027,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0916594994068145,
+          "exact": -0.5143631033335079,
+          "actual_six_step_return": 0.012891320017451087,
+          "reward_error": -0.06005073463972155,
+          "cash_feature_error": -0.003055289387702942
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.105883287191391,
+          "exact": -0.5143631033335079,
+          "actual_six_step_return": 0.012891320017451087,
+          "reward_error": -0.06565477824266497,
+          "cash_feature_error": -0.0034670084714889526
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9919590294361114,
+          "exact": -0.5207875234046973,
+          "actual_six_step_return": 0.0828068774450255,
+          "reward_error": -0.018897529236501787,
+          "cash_feature_error": 0.03630184382200241
+        }
+      },
+      {
+        "seed": 996028,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1020654752850532,
+          "exact": -0.5031046978286289,
+          "actual_six_step_return": 0.01889340512327216,
+          "reward_error": -0.05800442123519553,
+          "cash_feature_error": 0.015132531523704529
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1176414501667022,
+          "exact": -0.5031046978286289,
+          "actual_six_step_return": 0.01889340512327216,
+          "reward_error": -0.06361990892993583,
+          "cash_feature_error": 0.014267176389694214
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9958713668584823,
+          "exact": -0.5146460116887845,
+          "actual_six_step_return": -0.7781376537659833,
+          "reward_error": -0.005950075156030063,
+          "cash_feature_error": 0.05096536874771118
+        }
+      },
+      {
+        "seed": 996029,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -0.9430716879665851,
+          "exact": -0.3889342858035856,
+          "actual_six_step_return": 0.512045351394221,
+          "reward_error": -0.11222439020513783,
+          "cash_feature_error": 0.0156424418091774
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -0.9586603589355945,
+          "exact": -0.3889342858035856,
+          "actual_six_step_return": 0.512045351394221,
+          "reward_error": -0.11780424922346364,
+          "cash_feature_error": 0.016074873507022858
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9709156486392021,
+          "exact": -0.3687975969014175,
+          "actual_six_step_return": 0.33421723288227195,
+          "reward_error": -0.01968940625622384,
+          "cash_feature_error": 0.011906102299690247
+        }
+      },
+      {
+        "seed": 996030,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0745688691735267,
+          "exact": -0.45518645179480427,
+          "actual_six_step_return": 0.2454798124529876,
+          "reward_error": -0.0867920982126008,
+          "cash_feature_error": 0.007285661995410919
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0892813193798065,
+          "exact": -0.45518645179480427,
+          "actual_six_step_return": 0.2454798124529876,
+          "reward_error": -0.09240189366376504,
+          "cash_feature_error": 0.0068677812814712524
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9695750822126865,
+          "exact": -0.4854692838898803,
+          "actual_six_step_return": 0.21992578559849696,
+          "reward_error": -0.04039524316022447,
+          "cash_feature_error": 0.01636991649866104
+        }
+      },
+      {
+        "seed": 996031,
+        "month": 3,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9806614032387733,
+          "exact": -0.5149536829330482,
+          "actual_six_step_return": 0.2721254760095345,
+          "reward_error": -0.1002509464666908,
+          "cash_feature_error": -0.13334259390830994
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9970592953264713,
+          "exact": -0.5133946901773309,
+          "actual_six_step_return": 0.2853572649573032,
+          "reward_error": -0.10604159731126478,
+          "cash_feature_error": -0.18574026226997375
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9869716629385947,
+          "exact": -0.5142561615278501,
+          "actual_six_step_return": 0.2887273957368268,
+          "reward_error": -0.0211367765523447,
+          "cash_feature_error": 0.0030748099088668823
+        }
+      }
+    ],
+    "shifted_both": [
+      {
+        "seed": 996100,
+        "month": 1,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1117935249209403,
+          "exact": -0.394809942603794,
+          "actual_six_step_return": 0.44972457325164106,
+          "reward_error": -0.08167650445892258,
+          "cash_feature_error": -0.013500981032848358
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1329911446571348,
+          "exact": -0.394809942603794,
+          "actual_six_step_return": 0.44972457325164106,
+          "reward_error": -0.08745985373451157,
+          "cash_feature_error": -0.014634013175964355
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9969152644276619,
+          "exact": -0.4552084609575655,
+          "actual_six_step_return": 0.2703837001807106,
+          "reward_error": -0.03584246062418922,
+          "cash_feature_error": 0.035319894552230835
+        }
+      },
+      {
+        "seed": 996102,
+        "month": 2,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0975843426585197,
+          "exact": -0.4937350837867123,
+          "actual_six_step_return": -0.7439714445265528,
+          "reward_error": -0.08473488688468933,
+          "cash_feature_error": 0.028900206089019775
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.113109045624733,
+          "exact": -0.4937350837867123,
+          "actual_six_step_return": -0.7439714445265528,
+          "reward_error": -0.08961844444274902,
+          "cash_feature_error": 0.026366129517555237
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.008523597717285,
+          "exact": -0.5009785245358944,
+          "actual_six_step_return": 0.02319252274337909,
+          "reward_error": -0.025744229555130005,
+          "cash_feature_error": 0.026744097471237183
+        }
+      },
+      {
+        "seed": 996103,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0901551628112793,
+          "exact": -0.5314280537266469,
+          "actual_six_step_return": 0.17430883475477066,
+          "reward_error": -0.07032629314848807,
+          "cash_feature_error": -0.0009124577045440674
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1049327340722084,
+          "exact": -0.5314280537266469,
+          "actual_six_step_return": 0.17430883475477066,
+          "reward_error": -0.0757498687882128,
+          "cash_feature_error": -0.0019115209579467773
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9866492089629173,
+          "exact": -0.5101030200192338,
+          "actual_six_step_return": 0.22299707487832585,
+          "reward_error": -0.026948891252762893,
+          "cash_feature_error": 0.028976894915103912
+        }
+      },
+      {
+        "seed": 996104,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0639661721885205,
+          "exact": -0.5183197504266321,
+          "actual_six_step_return": 0.028139195010140002,
+          "reward_error": -0.07585010734997094,
+          "cash_feature_error": 0.000804416835308075
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0793301996588707,
+          "exact": -0.5183197504266321,
+          "actual_six_step_return": 0.028139195010140002,
+          "reward_error": -0.08138807920418084,
+          "cash_feature_error": 0.0006164237856864929
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9554392653703689,
+          "exact": -0.520469260032775,
+          "actual_six_step_return": 0.08129369550217072,
+          "reward_error": -0.030216376913566528,
+          "cash_feature_error": 0.013888761401176453
+        }
+      },
+      {
+        "seed": 996105,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0935003846883773,
+          "exact": -0.5244051763986854,
+          "actual_six_step_return": 0.10092670758754765,
+          "reward_error": -0.07770771917419428,
+          "cash_feature_error": 0.05938122421503067
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1091074553132056,
+          "exact": -0.5244051763986854,
+          "actual_six_step_return": 0.10092670758754765,
+          "reward_error": -0.08329580363349909,
+          "cash_feature_error": 0.05946270376443863
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9835855895280837,
+          "exact": -0.49482476413964127,
+          "actual_six_step_return": 0.13024309747949314,
+          "reward_error": -0.03513816383199686,
+          "cash_feature_error": 0.032134078443050385
+        }
+      },
+      {
+        "seed": 996106,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9771858122944831,
+          "exact": -0.4147798291708322,
+          "actual_six_step_return": 0.23502014263489643,
+          "reward_error": -0.07973915960405313,
+          "cash_feature_error": -0.14709103107452393
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.993287878036499,
+          "exact": -0.41476541048201515,
+          "actual_six_step_return": 0.2399691394728079,
+          "reward_error": -0.08539146806810342,
+          "cash_feature_error": -0.1997547149658203
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.0050423714518546,
+          "exact": -0.4153086944797701,
+          "actual_six_step_return": 0.22575682242327724,
+          "reward_error": -0.02122975854411973,
+          "cash_feature_error": 0.02054668217897415
+        }
+      },
+      {
+        "seed": 996107,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0892537701129914,
+          "exact": -0.4335896437586516,
+          "actual_six_step_return": 0.12597905115322852,
+          "reward_error": -0.08401871517346275,
+          "cash_feature_error": 0.008745089173316956
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1042419910430907,
+          "exact": -0.4335896437586516,
+          "actual_six_step_return": 0.12597905115322852,
+          "reward_error": -0.08962682679341209,
+          "cash_feature_error": 0.008053183555603027
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9850916478037834,
+          "exact": -0.4278168432246221,
+          "actual_six_step_return": 0.2622849754914062,
+          "reward_error": -0.03644862341693875,
+          "cash_feature_error": 0.03200715035200119
+        }
+      },
+      {
+        "seed": 996108,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0711221295595168,
+          "exact": -0.4636730628262394,
+          "actual_six_step_return": 0.2500634404547206,
+          "reward_error": -0.0767913979410175,
+          "cash_feature_error": 0.0038416534662246704
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0851653654873372,
+          "exact": -0.4636730628262394,
+          "actual_six_step_return": 0.2500634404547206,
+          "reward_error": -0.08220279933204686,
+          "cash_feature_error": 0.003345295786857605
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9694730350375175,
+          "exact": -0.4748896537778836,
+          "actual_six_step_return": 0.4166234626195259,
+          "reward_error": -0.026761833232930562,
+          "cash_feature_error": 0.02039191871881485
+        }
+      },
+      {
+        "seed": 996109,
+        "month": 3,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.977641773968935,
+          "exact": -0.5022173616398563,
+          "actual_six_step_return": 0.025876129050281006,
+          "reward_error": -0.07312197251242335,
+          "cash_feature_error": -0.1435878574848175
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": true,
+          "imagined": -0.9935686932504176,
+          "exact": -0.4885425658618412,
+          "actual_six_step_return": 0.03802981337166374,
+          "reward_error": -0.0882187893843427,
+          "cash_feature_error": -0.19690197706222534
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9671816417574882,
+          "exact": -0.4946638809526912,
+          "actual_six_step_return": 0.06852698368743361,
+          "reward_error": 0.013963778209592478,
+          "cash_feature_error": 0.0068510547280311584
+        }
+      },
+      {
+        "seed": 996110,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1020576351881026,
+          "exact": -0.5288180479911717,
+          "actual_six_step_return": -0.7785445816919682,
+          "reward_error": -0.06896155356446623,
+          "cash_feature_error": 0.029088623821735382
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1169663271307946,
+          "exact": -0.5288180479911717,
+          "actual_six_step_return": -0.7785445816919682,
+          "reward_error": -0.0744194465784204,
+          "cash_feature_error": 0.02894727885723114
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9991807141900062,
+          "exact": -0.5204285582051807,
+          "actual_six_step_return": 0.043558844310591385,
+          "reward_error": -0.027032912066377403,
+          "cash_feature_error": 0.004236131906509399
+        }
+      },
+      {
+        "seed": 996111,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0353719474375247,
+          "exact": -0.4825737527522206,
+          "actual_six_step_return": 0.0865583701854469,
+          "reward_error": -0.07046806963540311,
+          "cash_feature_error": 0.006421323865652084
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0502502870559693,
+          "exact": -0.4825737527522206,
+          "actual_six_step_return": 0.0865583701854469,
+          "reward_error": -0.07587148400403257,
+          "cash_feature_error": 0.007075931876897812
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.136380684375763,
+          "exact": -0.48596057235938434,
+          "actual_six_step_return": 0.07081104633042973,
+          "reward_error": -0.027004223872716428,
+          "cash_feature_error": 0.017864465713500977
+        }
+      },
+      {
+        "seed": 996112,
+        "month": 3,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.098170688152313,
+          "exact": -0.4786199295180239,
+          "actual_six_step_return": 0.014373966182883493,
+          "reward_error": -0.10540868270582138,
+          "cash_feature_error": 0.015244171023368835
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.113842107951641,
+          "exact": -0.4786199295180239,
+          "actual_six_step_return": 0.014373966182883493,
+          "reward_error": -0.11120271611398636,
+          "cash_feature_error": 0.01463349163532257
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9657217025756836,
+          "exact": -0.507013456598338,
+          "actual_six_step_return": -0.0020272267596767174,
+          "reward_error": -0.029727388454129144,
+          "cash_feature_error": 0.014186173677444458
+        }
+      },
+      {
+        "seed": 996113,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0927584755420685,
+          "exact": -0.5010462328923723,
+          "actual_six_step_return": 0.07319833240646319,
+          "reward_error": -0.07783557329682925,
+          "cash_feature_error": 0.019159264862537384
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.10773257791996,
+          "exact": -0.5010462328923723,
+          "actual_six_step_return": 0.07319833240646319,
+          "reward_error": -0.08342552040128329,
+          "cash_feature_error": 0.018495909869670868
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9889083778858184,
+          "exact": -0.4995576864209931,
+          "actual_six_step_return": -0.7356301211388533,
+          "reward_error": -0.024238480303983713,
+          "cash_feature_error": 0.0426865890622139
+        }
+      },
+      {
+        "seed": 996114,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0977298280596732,
+          "exact": -0.49285379873125945,
+          "actual_six_step_return": 0.07738422158337009,
+          "reward_error": -0.07728381288444316,
+          "cash_feature_error": -0.0077401697635650635
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1128351113200186,
+          "exact": -0.49285379873125945,
+          "actual_six_step_return": 0.07738422158337009,
+          "reward_error": -0.08280145955478466,
+          "cash_feature_error": -0.008278131484985352
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9976916560530662,
+          "exact": -0.4815073934972964,
+          "actual_six_step_return": -0.01427452298950141,
+          "reward_error": -0.02355415678687926,
+          "cash_feature_error": 0.04263237863779068
+        }
+      },
+      {
+        "seed": 996115,
+        "month": 4,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -0.9962868572771548,
+          "exact": -0.19099761155133999,
+          "actual_six_step_return": 1.2124692739002878,
+          "reward_error": -0.1899002980561541,
+          "cash_feature_error": -0.006673991680145264
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0128430043160916,
+          "exact": -0.19099761155133999,
+          "actual_six_step_return": 1.2124692739002878,
+          "reward_error": -0.19581941181138024,
+          "cash_feature_error": -0.0070415884256362915
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9865354424715042,
+          "exact": -0.20830225570269045,
+          "actual_six_step_return": 0.9883217068319461,
+          "reward_error": -0.1593560167495302,
+          "cash_feature_error": 0.0051968395709991455
+        }
+      },
+      {
+        "seed": 996116,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.038319710344076,
+          "exact": -0.4691954681335795,
+          "actual_six_step_return": 0.20624701314740418,
+          "reward_error": -0.0845878289213335,
+          "cash_feature_error": -0.00022491812705993652
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0525576072931289,
+          "exact": -0.4691954681335795,
+          "actual_six_step_return": 0.20624701314740418,
+          "reward_error": -0.09009340565110797,
+          "cash_feature_error": -0.0001912042498588562
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9373304416239261,
+          "exact": -0.4535922672677905,
+          "actual_six_step_return": 0.16571625560778883,
+          "reward_error": -0.03454776497892323,
+          "cash_feature_error": -0.009293116629123688
+        }
+      },
+      {
+        "seed": 996117,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.028627437353134,
+          "exact": -0.47007041795527715,
+          "actual_six_step_return": 0.06341382076802843,
+          "reward_error": -0.06637138994933908,
+          "cash_feature_error": -0.0012436658143997192
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0420814625918866,
+          "exact": -0.47007041795527715,
+          "actual_six_step_return": 0.06341382076802843,
+          "reward_error": -0.0716298011183912,
+          "cash_feature_error": -0.0012285560369491577
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.1378075748682022,
+          "exact": -0.46785325203806655,
+          "actual_six_step_return": 0.10127498779211551,
+          "reward_error": -0.03157728004226773,
+          "cash_feature_error": 0.005655210465192795
+        }
+      },
+      {
+        "seed": 996118,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0401969075202941,
+          "exact": -0.48986088146150286,
+          "actual_six_step_return": 0.2794674571945755,
+          "reward_error": -0.06958784512469353,
+          "cash_feature_error": -0.003276608884334564
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0550172349810598,
+          "exact": -0.48986088146150286,
+          "actual_six_step_return": 0.2794674571945755,
+          "reward_error": -0.07507458678671898,
+          "cash_feature_error": -0.0032664909958839417
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9366264253854751,
+          "exact": -0.4724631833160384,
+          "actual_six_step_return": 0.367218823299898,
+          "reward_error": -0.03730968929995065,
+          "cash_feature_error": 0.006029568612575531
+        }
+      },
+      {
+        "seed": 996119,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1013811427354812,
+          "exact": -0.5355187342484998,
+          "actual_six_step_return": -0.7709662946621698,
+          "reward_error": -0.06754742572263575,
+          "cash_feature_error": 0.01957077533006668
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1171720394492148,
+          "exact": -0.5355187342484998,
+          "actual_six_step_return": -0.7709662946621698,
+          "reward_error": -0.07314935336068965,
+          "cash_feature_error": 0.01852550357580185
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -1.0054013934731483,
+          "exact": -0.5360597967209395,
+          "actual_six_step_return": -0.8584557138396548,
+          "reward_error": -0.024213081588330406,
+          "cash_feature_error": 0.03661128133535385
+        }
+      },
+      {
+        "seed": 996120,
+        "month": 2,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1174492874741553,
+          "exact": -0.49769583733512784,
+          "actual_six_step_return": -0.7147908288384676,
+          "reward_error": -0.08267191575717918,
+          "cash_feature_error": 0.026413820683956146
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.133932049870491,
+          "exact": -0.49769583733512784,
+          "actual_six_step_return": -0.7147908288384676,
+          "reward_error": -0.0886082701559066,
+          "cash_feature_error": 0.024846144020557404
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9882480767369269,
+          "exact": -0.5357900015058976,
+          "actual_six_step_return": -0.868463050179189,
+          "reward_error": -0.02315611587333448,
+          "cash_feature_error": 0.021762341260910034
+        }
+      },
+      {
+        "seed": 996121,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0936314252018928,
+          "exact": -0.5000489424809861,
+          "actual_six_step_return": 0.02989759287310537,
+          "reward_error": -0.0733330562868277,
+          "cash_feature_error": 0.011703021824359894
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1089566791057586,
+          "exact": -0.5000489424809861,
+          "actual_six_step_return": 0.02989759287310537,
+          "reward_error": -0.07905347795869506,
+          "cash_feature_error": 0.011003158986568451
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9888689455389976,
+          "exact": -0.4731918539663367,
+          "actual_six_step_return": 0.06590819713873453,
+          "reward_error": -0.0413948488643915,
+          "cash_feature_error": 0.01531490683555603
+        }
+      },
+      {
+        "seed": 996123,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.044269456267357,
+          "exact": -0.5017396628878029,
+          "actual_six_step_return": 0.016431137223107555,
+          "reward_error": -0.07912438498831437,
+          "cash_feature_error": -0.004880577325820923
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0586419591307639,
+          "exact": -0.5017396628878029,
+          "actual_six_step_return": 0.016431137223107555,
+          "reward_error": -0.08486337350702927,
+          "cash_feature_error": -0.005267694592475891
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9602363976836205,
+          "exact": -0.4831269732935275,
+          "actual_six_step_return": -0.7677234429810599,
+          "reward_error": -0.034054073555216266,
+          "cash_feature_error": 0.034586310386657715
+        }
+      },
+      {
+        "seed": 996124,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.070484566092491,
+          "exact": -0.4916809569043464,
+          "actual_six_step_return": 0.015290987613541859,
+          "reward_error": -0.07192620016992338,
+          "cash_feature_error": -0.01918196678161621
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0842949026823043,
+          "exact": -0.4916809569043464,
+          "actual_six_step_return": 0.015290987613541859,
+          "reward_error": -0.07728321232259519,
+          "cash_feature_error": -0.02019190788269043
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9768213912844658,
+          "exact": -0.49299007472814044,
+          "actual_six_step_return": 0.022834335870380734,
+          "reward_error": -0.029691862235280364,
+          "cash_feature_error": 0.03152450919151306
+        }
+      },
+      {
+        "seed": 996126,
+        "month": 4,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1293398058414459,
+          "exact": -0.46476077205022426,
+          "actual_six_step_return": 0.35405666970086236,
+          "reward_error": -0.10128492157634293,
+          "cash_feature_error": -0.0028938651084899902
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.144562700688839,
+          "exact": -0.46476077205022426,
+          "actual_six_step_return": 0.35405666970086236,
+          "reward_error": -0.10719588439639603,
+          "cash_feature_error": -0.003565683960914612
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9959863281249999,
+          "exact": -0.4757479926527044,
+          "actual_six_step_return": 0.24464591620692416,
+          "reward_error": -0.024723932484157843,
+          "cash_feature_error": 0.018505260348320007
+        }
+      },
+      {
+        "seed": 996128,
+        "month": 2,
+        "raise_visits": 1,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1133590611815452,
+          "exact": -0.4734666628705891,
+          "actual_six_step_return": 0.19821855560453966,
+          "reward_error": -0.07584374610656548,
+          "cash_feature_error": 0.0047238171100616455
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1293416169285773,
+          "exact": -0.4734666628705891,
+          "actual_six_step_return": 0.19821855560453966,
+          "reward_error": -0.08166026536697198,
+          "cash_feature_error": 0.003832414746284485
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9812295025587081,
+          "exact": -0.4912935901450718,
+          "actual_six_step_return": 0.23432381781910894,
+          "reward_error": -0.02749883074308734,
+          "cash_feature_error": 0.010392740368843079
+        }
+      },
+      {
+        "seed": 996129,
+        "month": 3,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 10,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0514581172168254,
+          "exact": -0.525568544465825,
+          "actual_six_step_return": 0.06899016901073776,
+          "reward_error": -0.061475822474647356,
+          "cash_feature_error": -0.0040138885378837585
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.0656458494067191,
+          "exact": -0.525568544465825,
+          "actual_six_step_return": 0.06899016901073776,
+          "reward_error": -0.0668846161624678,
+          "cash_feature_error": -0.004021927714347839
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9524499869346618,
+          "exact": -0.5225264830140388,
+          "actual_six_step_return": 0.06369687263545673,
+          "reward_error": -0.016770034328719784,
+          "cash_feature_error": 0.009951479732990265
+        }
+      },
+      {
+        "seed": 996130,
+        "month": 4,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -0.958969468474388,
+          "exact": -0.4016869526474648,
+          "actual_six_step_return": 0.16316286523244822,
+          "reward_error": -0.1508888313389402,
+          "cash_feature_error": -0.02503558248281479
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -0.9741815854609012,
+          "exact": -0.4016869526474648,
+          "actual_six_step_return": 0.16316286523244822,
+          "reward_error": -0.15649403723245675,
+          "cash_feature_error": -0.025473564863204956
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.9860544377565383,
+          "exact": -0.41618430002011486,
+          "actual_six_step_return": 0.20589558954817028,
+          "reward_error": -0.08205782898452504,
+          "cash_feature_error": 0.003744952380657196
+        }
+      },
+      {
+        "seed": 996131,
+        "month": 2,
+        "raise_visits": 0,
+        "rules_terms_in_grid": false,
+        "large_budget_action": 1,
+        "grid_raise": {
+          "choice": [
+            5,
+            [
+              0.3,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.096849539577961,
+          "exact": -0.4809307017806057,
+          "actual_six_step_return": 0.2619292844886255,
+          "reward_error": -0.08135327482557672,
+          "cash_feature_error": -0.0019612908363342285
+        },
+        "rules_raise": {
+          "choice": [
+            5,
+            [
+              0.4,
+              0.2,
+              0,
+              0
+            ]
+          ],
+          "approved": false,
+          "imagined": -1.1122184187173842,
+          "exact": -0.4809307017806057,
+          "actual_six_step_return": 0.2619292844886255,
+          "reward_error": -0.0869981029067077,
+          "cash_feature_error": -0.002903684973716736
+        },
+        "chosen": {
+          "choice": [
+            1,
+            [
+              0.25,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "approved": null,
+          "imagined": -0.991462504863739,
+          "exact": -0.4808235544872884,
+          "actual_six_step_return": 0.5249336753446598,
+          "reward_error": -0.034864776663279334,
+          "cash_feature_error": 0.030144214630126953
+        }
+      }
+    ]
+  },
+  "wall_seconds": 17.115943852000782,
+  "peak_rss_kib_linux": 238540
+}

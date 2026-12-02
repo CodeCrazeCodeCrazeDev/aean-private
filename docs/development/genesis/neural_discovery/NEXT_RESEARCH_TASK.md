@@ -20,3 +20,7 @@ The next distinct hypothesis is that action-set coverage, limited search visits 
 4. **Architecture ablation.** Defer shared-depth versus ordinary depth until the earlier sources of error are controlled. Parameter and compute matching are required.
 
 The next falsifiable hypothesis is that correctly recorded actions and chronology materially improve slow-regime outcomes under the same small architecture. The full chronological training migration, fresh retraining and confirmation are pending operator review. No architecture training takes place in this phase.
+
+## ND004 disposition
+
+Search coverage and edge substitution both merit isolation. The grid lacked the exact rules terms, but its available financing candidate still beat the selected action on six-step return in 33 of 59 disagreements. Unmodified extra search selected neither financing arm. See the [ND004 review](ND004_REFINANCING_REVIEW.md).
