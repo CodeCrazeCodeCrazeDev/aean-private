@@ -1,0 +1,8 @@
+{
+  "source": "6f7ba428bd4f1d8a1b16b5eefdde47cfa5b78fb6",
+  "path": "data/frozen_artifact_v1.pt",
+  "sha256": "99abc6c29bda4df5b65fdee8b378cc468202763b27f55457ccc779a453ac5fae",
+  "size_bytes": 1148053,
+  "loading": "weights_only and strict state dict",
+  "scope": "synthetic research comparison only"
+}
