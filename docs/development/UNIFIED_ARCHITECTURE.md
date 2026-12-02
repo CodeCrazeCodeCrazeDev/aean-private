@@ -966,3 +966,14 @@ both-regime augmentation, loss upweighting, capacity scaling, pairwise
 ordering supervision, imagination constraints, trait-moment features.
 Live remaining ideas: loop-path routing/regime-embedding, uncertainty
 pricing for irreducible stochasticity, ruin-sensitive value learning.
+
+## Loop-path routing fit test: marginal, diminishing returns (2026-12-02) [MEASURED]
+
+`data/loop_routing_fit_v1.json`: full routing (experts+loop) citizen
+0.0204 vs expert-only-routing 0.0242 (-16%) but base degrades
+0.0156->0.0168 (+8%). Residual interference exists in the loop path but
+splitting fragments training data per regime; the gain does not clear the
+cost. Diminishing returns on architecture-side interference routing -
+not promoted to decision-level testing. The remaining fit gap to the
+0.0106 citizen-only ceiling is substantially data-volume-per-regime and
+irreducible mixture effects.
