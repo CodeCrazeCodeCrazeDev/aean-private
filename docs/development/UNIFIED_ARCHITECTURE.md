@@ -278,3 +278,50 @@ Reward is valuation delta (telescoping: return ~= final valuation).
 The open question is behavioral: where does the neural compounding
 diverge from rules' patient RAISE/BUILD/HIRE/WAIT allocation?
 `data/indist_behavior_diag_v1.json` (running)
+
+### The continuous-substrate campaign (decisive arc)
+
+**Behavioral diagnosis** `[MEASURED]` — the token-substrate k3loop
+policy is degenerate: PRICE x24 every episode in-distribution.
+Valuation peaks mid-episode then decays; the policy never adapts.
+`data/indist_behavior_diag_v1.json`
+
+**Imagination-collapse probe** `[MEASURED]` — the structural cause:
+token recursion rounds each imagined step to integer bins, and
+small-company economics lives in bins 0-2 of 16. Revenue/customers
+collapse to exactly bin 0 in ONE imagined step for EVERY action -
+the demand side of the economy is quantized out of imagination.
+
+**Continuous stack implemented** — `next_cont` recursion (no
+quantization anywhere), `RankerCont` continuous-input ranker,
+unquantized continuous training. persist_step was already
+substrate-agnostic. Stage-A probe: imagined revenue nonzero 12/12
+(vs 0/12 token); WAIT-only calibration near-perfect in ALL regimes
+(mean bias +-0.004). `6f2c047`
+
+**Continuous paired verdict** `[MEASURED]` — regime-split: tom return
++4.16 vs rules +1.01 with strict survival win; citizens/both
+catastrophic 0.08 survival (no_demand deaths, price-churn). NOTE:
+a protocol violation (wrong seed_base) was caught by comparing rules
+rows across runs and corrected before interpretation - the pairing
+machinery works.
+
+**Calibration probe** `[MEASURED]` — WAIT-only imagination accurate
+everywhere; the optimism is purely ACTION-CONDITIONAL. Root cause is
+a causal identification failure: rules never prices, so successful-
+manifold training data contains zero price variation in healthy
+companies; elasticity is unidentifiable and imagination treats price
+as free demand leverage. The token substrate survived citizens only
+because its blindness acted as accidental pessimism.
+
+**Elasticity-identification repair** `[MEASURED fit-level]` —
+price-varied successful-manifold data (rules+price policy). Imagined
+price response now tracks reality quantitatively: dip 0.038 vs real
+0.034, recovery 0.050 vs real 0.045 (was 4x optimistic). Decision-
+level powered confirm: `data/k3loop_pricevar_4seed_v1.json`.
+
+**Methodological principle established**: planner exploitation scales
+with substrate precision - precision amplifies whatever bias the
+model has. Substrate precision is only safe where the model is
+honest; model honesty is a causal-identification property of the
+training data, not an architectural property.
