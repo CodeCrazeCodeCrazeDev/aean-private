@@ -47,3 +47,21 @@ ontology-constrained imagination (hard-clamp exact constraints in next_cont: mon
 exactly +1/scale, equity freeze off-raise, team freeze off-hire/fire) is a cheap,
 principled repair candidate — the constraints are validated exact, so enforcing them
 cannot hurt honest dynamics; single-variable paired confirm would measure it.
+
+
+## ONTOCONSTR VERDICT + decomposition in flight (2026-12-02) `[MEASURED]`
+Full-bundle constraint ELIMINATED per preregistered rule: citizens 0.89->0.67,
+both 0.78->0.67 (seeds 5-7 paired vs cleanstack), though fast regimes preserved
+with honest returns (tom +1.05 vs exploit-inflated +6.52, still 2x rules).
+Decomposition running: `scripts/k3loop_ocdecomp_confirm.py` — constraints
+{equity,team} only, month unconstrained, writes `data/k3loop_ocdecomp_confirm_v1.json`.
+- if slow-regime survival restored to cleanstack levels: adopt {equity,team}
+  (noise suppression without horizon interference); aging-composition hypothesis confirmed
+- if degradation persists: constraints interact destructively regardless; freeze the
+  ontology's role to audit/measurement (not imagination control) and pursue the
+  investor-rejection identification repair instead (raise-varied successful-manifold
+  data — the analog of the price-elasticity repair, avoiding the rescue-manifold
+  experiment's failure-heavy contamination by keeping episodes on the success manifold)
+NOTE: clean-stack both-deficit is concentrated entirely in hostile seed s6 where
+rules also degrades (0.67); s5/s7 both were 1.00/1.00 — the residual gap is at the
+power limit of n=9 paired measurement.
