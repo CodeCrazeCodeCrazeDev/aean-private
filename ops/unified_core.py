@@ -144,8 +144,11 @@ class NeuralTransitionModel(torch.nn.Module):
         hists = self._reconstruct_histories(pairs) if self.hist_dim             else [None] * len(pairs)
         cont = self._is_continuous(pairs[0][0])
         if cont:
-            # inputs quantized (deployment match), targets continuous
-            X = torch.stack([self._input_cont(o, a, p, hists[i])
+            # fully continuous substrate: inputs AND targets continuous.
+            # the continuous imagination stack perceives obs_features
+            # directly at decision time (no quantization anywhere), so
+            # unquantized inputs ARE the deployment-matched ones
+            X = torch.stack([self._input(o, a, p, hists[i])
                              for i, (o, a, p, r, d, n) in enumerate(pairs)])
         else:
             X = torch.stack([self._input(o, a, p, hists[i])
@@ -274,6 +277,17 @@ class NeuralTransitionModel(torch.nn.Module):
         with torch.no_grad():
             delta = self(self._input(obs, a, p).unsqueeze(0))[0]
         return ((self._bins(obs) + delta) * self.bins_per_field).numpy()
+
+    def next_cont(self, obs, a, p):
+        """continuous imagination step: normalized-feature state in/out,
+        no quantization anywhere in the recursion - sub-bin precision
+        compounds across steps instead of being rounded away (measured:
+        token recursion collapses small-company revenue/customers to
+        bin 0 in ONE step, erasing the demand side from imagination).
+        Output clamped to the token-representable normalized range."""
+        with torch.no_grad():
+            delta = self(self._input(obs, a, p).unsqueeze(0))[0]
+        return (obs[0].float() + delta).clamp(0.0, 1.0).unsqueeze(0)
 
 
 class MoETransitionModel(NeuralTransitionModel):
@@ -429,8 +443,13 @@ class UnifiedCognitiveCore:
             if month == 0 or not hasattr(self, "_ephist"):
                 self._ephist = []
             self.transition.set_history(self._ephist)
-        pol = puct_ranker(self.ranker, self.transition,
-                          n_sims=n_sims, depth=depth)
+        if getattr(self, "continuous", False):
+            from eval.baselines import puct_ranker_cont
+            pol = puct_ranker_cont(self.ranker, self.transition,
+                                   n_sims=n_sims, depth=depth)
+        else:
+            pol = puct_ranker(self.ranker, self.transition,
+                              n_sims=n_sims, depth=depth)
         out = pol(env)
         if getattr(self.transition, "hist_dim", 0):
             a, p = out

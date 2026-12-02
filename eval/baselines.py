@@ -152,6 +152,22 @@ def puct_ranker(ranker, transition, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def puct_ranker_cont(ranker, transition, n_sims: int = 16, depth: int = 2):
+    """Continuous-imagination arm of puct_ranker: identical search, but
+    the root observation is obs_features (full precision) and the
+    recursion never quantizes (persist_step dispatches to next_cont).
+    Single variable vs puct_ranker: the substrate precision."""
+    from functools import partial
+    from aean.planner import puct_plan, persist_step
+    step = partial(persist_step, transition=transition)
+    def pick(env):
+        pr = puct_plan(ranker, env.obs_features(), action_grid(env),
+                       n_sims=n_sims, depth=depth, step_fn=step,
+                       memo_edges=True)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def voi_probe(model, depth: int = 2):
     """E4 arm: every step, choose the action with the highest
     information-per-cost (ensemble disagreement / ACTION_COST) — the

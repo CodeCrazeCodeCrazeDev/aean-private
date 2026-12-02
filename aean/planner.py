@@ -622,9 +622,15 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
             or not _finite_tensor(out.get("reward_pred"))):
         raise UnmeasurableFutures(
             "non-finite value/reward — cannot score persisted state")
-    nxt = (obs.clone() if transition is None
-           else transition.next_tokens(obs, action_idx,
-                                       params or [0.0] * 4))
+    if transition is None:
+        nxt = obs.clone()
+    elif obs.is_floating_point() and hasattr(transition, "next_cont"):
+        # continuous imagination substrate: recursion carries normalized
+        # features at full precision; quantization never enters the loop
+        nxt = transition.next_cont(obs, action_idx, params or [0.0] * 4)
+    else:
+        nxt = transition.next_tokens(obs, action_idx,
+                                     params or [0.0] * 4)
     if not isinstance(nxt, torch.Tensor) or nxt.ndim != 2:
         raise UnmeasurableFutures(
             "transition returned malformed next-state tokens")
