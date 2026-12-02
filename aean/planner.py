@@ -651,6 +651,33 @@ def persist_step(model, obs: torch.Tensor, action_idx: int,
     return nxt, out["value"], dead, out["reward_pred"]
 
 
+def persist_step_unc(model, obs: torch.Tensor, action_idx: int,
+                     params: list | None = None,
+                     transition=None, unc_weight: float = 1.0) -> tuple:
+    """persist_step with uncertainty-penalized edge rewards:
+    r_eff = r_pred - unc_weight * unc, where unc is the model's OWN
+    reward-error estimate in reward units (trained on realized absolute
+    reward error). Principled untuned default unc_weight=1.0: distrust
+    each imagined reward by exactly its expected error magnitude.
+
+    Mechanistic justification [MEASURED]: planner exploitation scales
+    with search precision/depth precisely because the planner trusts
+    imagination where it is least accurate (depth-3 retest: citizens
+    collapse with return inflation in fast regimes). The penalty makes
+    exploit-seeking trajectories - which wander off the training
+    manifold where reward error is highest - cost their expected error.
+    """
+    nxt, value, dead, r_pred = persist_step(model, obs, action_idx,
+                                            params, transition)
+    with torch.inference_mode():
+        out = model(with_action(obs, action_idx, params or [0.0] * 4))
+    unc = out.get("uncertainty")
+    if not _finite_tensor(unc):
+        raise UnmeasurableFutures(
+            "non-finite uncertainty - cannot penalize edge reward")
+    return nxt, value, dead, r_pred - unc_weight * unc
+
+
 def puct_plan(model, obs: torch.Tensor, candidates: list,
               n_sims: int = 32, depth: int = 2, c_puct: float = 1.5,
               gamma: float = 0.95,

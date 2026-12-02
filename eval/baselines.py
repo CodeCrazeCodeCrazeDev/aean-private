@@ -168,6 +168,24 @@ def puct_ranker_cont(ranker, transition, n_sims: int = 16, depth: int = 2):
     return pick
 
 
+def puct_ranker_cont_unc(ranker, transition, n_sims: int = 16, depth: int = 2,
+                         unc_weight: float = 1.0):
+    """Uncertainty-penalized continuous PUCT: identical to
+    puct_ranker_cont except edge rewards carry the model's own
+    reward-error penalty (persist_step_unc). Single decision-time
+    variable - training unchanged."""
+    from functools import partial
+    from aean.planner import puct_plan, persist_step_unc
+    step = partial(persist_step_unc, transition=transition,
+                   unc_weight=unc_weight)
+    def pick(env):
+        pr = puct_plan(ranker, env.obs_features(), action_grid(env),
+                       n_sims=n_sims, depth=depth, step_fn=step,
+                       memo_edges=True)
+        return pr.action_idx, list(pr.params)
+    return pick
+
+
 def voi_probe(model, depth: int = 2):
     """E4 arm: every step, choose the action with the highest
     information-per-cost (ensemble disagreement / ACTION_COST) — the

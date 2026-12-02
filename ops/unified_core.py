@@ -444,9 +444,16 @@ class UnifiedCognitiveCore:
                 self._ephist = []
             self.transition.set_history(self._ephist)
         if getattr(self, "continuous", False):
-            from eval.baselines import puct_ranker_cont
-            pol = puct_ranker_cont(self.ranker, self.transition,
-                                   n_sims=n_sims, depth=depth)
+            unc_w = getattr(self, "unc_weight", 0.0)
+            if unc_w:
+                from eval.baselines import puct_ranker_cont_unc
+                pol = puct_ranker_cont_unc(self.ranker, self.transition,
+                                           n_sims=n_sims, depth=depth,
+                                           unc_weight=unc_w)
+            else:
+                from eval.baselines import puct_ranker_cont
+                pol = puct_ranker_cont(self.ranker, self.transition,
+                                       n_sims=n_sims, depth=depth)
         else:
             pol = puct_ranker(self.ranker, self.transition,
                               n_sims=n_sims, depth=depth)
