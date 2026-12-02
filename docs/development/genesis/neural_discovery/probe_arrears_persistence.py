@@ -83,14 +83,7 @@ def prepare(item, tracker, components, single, joint, seed):
     return single_x, joint_x, base, torch.from_numpy(share).float(), torch.from_numpy(persist).float()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    torch.set_num_threads(1)
-    start = time.perf_counter()
-    parts = [merged(20400, 2048), merged(20410, 512)]
-    parts.extend(simulate(20420 + i, 1024, p) for i, p in enumerate(PATTERNS))
+def calibrated_predictions(parts):
     data, warning, remain, empty = parts[0]
     tracker = fit_tracker(data)
     components, single = fit_components(data, warning)
@@ -105,7 +98,19 @@ def main():
            "persistence_tracker": [p.logit(eps=0.01) for p in new[1:]],
            "unpaid_ridge": [sr(x) for x in xs[1:]], "persistence_ridge": [jr(x) for x in xj[1:]]}
     predictions = {k: calibrate(values[0], y[1], values[1:]) for k, values in raw.items()}
-    metrics = {p: {k: measurements(values[i], y[i + 2]) for k, values in predictions.items()}
+    return predictions, y[2:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    start = time.perf_counter()
+    parts = [merged(20400, 2048), merged(20410, 512)]
+    parts.extend(simulate(20420 + i, 1024, p) for i, p in enumerate(PATTERNS))
+    predictions, truth = calibrated_predictions(parts)
+    metrics = {p: {k: measurements(values[i], truth[i]) for k, values in predictions.items()}
                for i, p in enumerate(PATTERNS)}
     primary = metrics["persistent"]
     misses = lambda arm: primary[arm]["missed_shortfalls"]

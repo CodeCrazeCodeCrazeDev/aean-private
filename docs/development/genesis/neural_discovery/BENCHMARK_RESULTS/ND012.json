@@ -1,0 +1,511 @@
+{
+  "thresholds": {
+    "tracker": 0.5,
+    "unpaid_tracker": 0.468,
+    "persistence_tracker": 0.77,
+    "unpaid_ridge": 0.519,
+    "persistence_ridge": 0.787
+  },
+  "calibration_limits": {
+    "recovering": 26,
+    "ordinary": 26
+  },
+  "calibration_counts": {
+    "persistent": {
+      "tracker": {
+        "misses": 391,
+        "false_alarms": 6,
+        "caught": 29,
+        "positive": 420
+      },
+      "unpaid_tracker": {
+        "misses": 351,
+        "false_alarms": 7,
+        "caught": 69,
+        "positive": 420
+      },
+      "persistence_tracker": {
+        "misses": 200,
+        "false_alarms": 29,
+        "caught": 220,
+        "positive": 420
+      },
+      "unpaid_ridge": {
+        "misses": 350,
+        "false_alarms": 8,
+        "caught": 70,
+        "positive": 420
+      },
+      "persistence_ridge": {
+        "misses": 189,
+        "false_alarms": 31,
+        "caught": 231,
+        "positive": 420
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "misses": 126,
+        "false_alarms": 1,
+        "caught": 26,
+        "positive": 152
+      },
+      "unpaid_tracker": {
+        "misses": 114,
+        "false_alarms": 22,
+        "caught": 38,
+        "positive": 152
+      },
+      "persistence_tracker": {
+        "misses": 94,
+        "false_alarms": 23,
+        "caught": 58,
+        "positive": 152
+      },
+      "unpaid_ridge": {
+        "misses": 113,
+        "false_alarms": 26,
+        "caught": 39,
+        "positive": 152
+      },
+      "persistence_ridge": {
+        "misses": 90,
+        "false_alarms": 26,
+        "caught": 62,
+        "positive": 152
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "misses": 21,
+        "false_alarms": 1,
+        "caught": 46,
+        "positive": 67
+      },
+      "unpaid_tracker": {
+        "misses": 12,
+        "false_alarms": 7,
+        "caught": 55,
+        "positive": 67
+      },
+      "persistence_tracker": {
+        "misses": 26,
+        "false_alarms": 10,
+        "caught": 41,
+        "positive": 67
+      },
+      "unpaid_ridge": {
+        "misses": 11,
+        "false_alarms": 6,
+        "caught": 56,
+        "positive": 67
+      },
+      "persistence_ridge": {
+        "misses": 28,
+        "false_alarms": 10,
+        "caught": 39,
+        "positive": 67
+      }
+    }
+  },
+  "holdout": {
+    "persistent": {
+      "tracker": {
+        "misses": 397,
+        "false_alarms": 1,
+        "caught": 34,
+        "positive": 431
+      },
+      "unpaid_tracker": {
+        "misses": 368,
+        "false_alarms": 7,
+        "caught": 63,
+        "positive": 431
+      },
+      "persistence_tracker": {
+        "misses": 216,
+        "false_alarms": 25,
+        "caught": 215,
+        "positive": 431
+      },
+      "unpaid_ridge": {
+        "misses": 357,
+        "false_alarms": 7,
+        "caught": 74,
+        "positive": 431
+      },
+      "persistence_ridge": {
+        "misses": 197,
+        "false_alarms": 26,
+        "caught": 234,
+        "positive": 431
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "misses": 151,
+        "false_alarms": 1,
+        "caught": 28,
+        "positive": 179
+      },
+      "unpaid_tracker": {
+        "misses": 130,
+        "false_alarms": 35,
+        "caught": 49,
+        "positive": 179
+      },
+      "persistence_tracker": {
+        "misses": 104,
+        "false_alarms": 23,
+        "caught": 75,
+        "positive": 179
+      },
+      "unpaid_ridge": {
+        "misses": 127,
+        "false_alarms": 44,
+        "caught": 52,
+        "positive": 179
+      },
+      "persistence_ridge": {
+        "misses": 104,
+        "false_alarms": 27,
+        "caught": 75,
+        "positive": 179
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "misses": 20,
+        "false_alarms": 5,
+        "caught": 34,
+        "positive": 54
+      },
+      "unpaid_tracker": {
+        "misses": 7,
+        "false_alarms": 10,
+        "caught": 47,
+        "positive": 54
+      },
+      "persistence_tracker": {
+        "misses": 23,
+        "false_alarms": 17,
+        "caught": 31,
+        "positive": 54
+      },
+      "unpaid_ridge": {
+        "misses": 8,
+        "false_alarms": 16,
+        "caught": 46,
+        "positive": 54
+      },
+      "persistence_ridge": {
+        "misses": 27,
+        "false_alarms": 20,
+        "caught": 27,
+        "positive": 54
+      }
+    }
+  },
+  "holdout_fixed_threshold_reference": {
+    "persistent": {
+      "tracker": {
+        "misses": 397,
+        "false_alarms": 1,
+        "caught": 34,
+        "positive": 431
+      },
+      "unpaid_tracker": {
+        "misses": 382,
+        "false_alarms": 2,
+        "caught": 49,
+        "positive": 431
+      },
+      "persistence_tracker": {
+        "misses": 42,
+        "false_alarms": 40,
+        "caught": 389,
+        "positive": 431
+      },
+      "unpaid_ridge": {
+        "misses": 354,
+        "false_alarms": 9,
+        "caught": 77,
+        "positive": 431
+      },
+      "persistence_ridge": {
+        "misses": 49,
+        "false_alarms": 39,
+        "caught": 382,
+        "positive": 431
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "misses": 151,
+        "false_alarms": 1,
+        "caught": 28,
+        "positive": 179
+      },
+      "unpaid_tracker": {
+        "misses": 137,
+        "false_alarms": 17,
+        "caught": 42,
+        "positive": 179
+      },
+      "persistence_tracker": {
+        "misses": 64,
+        "false_alarms": 52,
+        "caught": 115,
+        "positive": 179
+      },
+      "unpaid_ridge": {
+        "misses": 123,
+        "false_alarms": 64,
+        "caught": 56,
+        "positive": 179
+      },
+      "persistence_ridge": {
+        "misses": 67,
+        "false_alarms": 46,
+        "caught": 112,
+        "positive": 179
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "misses": 20,
+        "false_alarms": 5,
+        "caught": 34,
+        "positive": 54
+      },
+      "unpaid_tracker": {
+        "misses": 9,
+        "false_alarms": 7,
+        "caught": 45,
+        "positive": 54
+      },
+      "persistence_tracker": {
+        "misses": 8,
+        "false_alarms": 33,
+        "caught": 46,
+        "positive": 54
+      },
+      "unpaid_ridge": {
+        "misses": 6,
+        "false_alarms": 16,
+        "caught": 48,
+        "positive": 54
+      },
+      "persistence_ridge": {
+        "misses": 12,
+        "false_alarms": 31,
+        "caught": 42,
+        "positive": 54
+      }
+    }
+  },
+  "holdout_probabilistic_metrics": {
+    "persistent": {
+      "tracker": {
+        "worlds": 1024,
+        "positive": 431,
+        "missed_shortfalls": 397,
+        "false_alarms": 1,
+        "miss_rate": 0.9211136890951276,
+        "false_alarm_rate": 0.0016863406408094434,
+        "ece": 0.2205331059285527,
+        "brier": 0.280228853225708,
+        "log_loss": 0.7958366870880127
+      },
+      "unpaid_tracker": {
+        "worlds": 1024,
+        "positive": 431,
+        "missed_shortfalls": 382,
+        "false_alarms": 2,
+        "miss_rate": 0.8863109048723898,
+        "false_alarm_rate": 0.003372681281618887,
+        "ece": 0.19896923418309598,
+        "brier": 0.19381651282310486,
+        "log_loss": 0.54961097240448
+      },
+      "persistence_tracker": {
+        "worlds": 1024,
+        "positive": 431,
+        "missed_shortfalls": 42,
+        "false_alarms": 40,
+        "miss_rate": 0.09744779582366589,
+        "false_alarm_rate": 0.06745362563237774,
+        "ece": 0.07519609681912698,
+        "brier": 0.08220751583576202,
+        "log_loss": 0.31109941005706787
+      },
+      "unpaid_ridge": {
+        "worlds": 1024,
+        "positive": 431,
+        "missed_shortfalls": 354,
+        "false_alarms": 9,
+        "miss_rate": 0.8213457076566125,
+        "false_alarm_rate": 0.01517706576728499,
+        "ece": 0.19730335587928494,
+        "brier": 0.19645845890045166,
+        "log_loss": 0.5575402975082397
+      },
+      "persistence_ridge": {
+        "worlds": 1024,
+        "positive": 431,
+        "missed_shortfalls": 49,
+        "false_alarms": 39,
+        "miss_rate": 0.1136890951276102,
+        "false_alarm_rate": 0.0657672849915683,
+        "ece": 0.06705367375616333,
+        "brier": 0.08179637044668198,
+        "log_loss": 0.3015540838241577
+      }
+    },
+    "recovering": {
+      "tracker": {
+        "worlds": 1024,
+        "positive": 179,
+        "missed_shortfalls": 151,
+        "false_alarms": 1,
+        "miss_rate": 0.8435754189944135,
+        "false_alarm_rate": 0.001183431952662722,
+        "ece": 0.046528845715329226,
+        "brier": 0.12924130260944366,
+        "log_loss": 0.42647674679756165
+      },
+      "unpaid_tracker": {
+        "worlds": 1024,
+        "positive": 179,
+        "missed_shortfalls": 137,
+        "false_alarms": 17,
+        "miss_rate": 0.7653631284916201,
+        "false_alarm_rate": 0.020118343195266272,
+        "ece": 0.093625506704484,
+        "brier": 0.13031505048274994,
+        "log_loss": 0.41527557373046875
+      },
+      "persistence_tracker": {
+        "worlds": 1024,
+        "positive": 179,
+        "missed_shortfalls": 64,
+        "false_alarms": 52,
+        "miss_rate": 0.3575418994413408,
+        "false_alarm_rate": 0.06153846153846154,
+        "ece": 0.04214475591288647,
+        "brier": 0.09126967936754227,
+        "log_loss": 0.32805100083351135
+      },
+      "unpaid_ridge": {
+        "worlds": 1024,
+        "positive": 179,
+        "missed_shortfalls": 123,
+        "false_alarms": 64,
+        "miss_rate": 0.6871508379888268,
+        "false_alarm_rate": 0.0757396449704142,
+        "ece": 0.07927045575593183,
+        "brier": 0.1345028281211853,
+        "log_loss": 0.42420122027397156
+      },
+      "persistence_ridge": {
+        "worlds": 1024,
+        "positive": 179,
+        "missed_shortfalls": 67,
+        "false_alarms": 46,
+        "miss_rate": 0.3743016759776536,
+        "false_alarm_rate": 0.054437869822485205,
+        "ece": 0.04598604549960328,
+        "brier": 0.09199605882167816,
+        "log_loss": 0.328311026096344
+      }
+    },
+    "ordinary": {
+      "tracker": {
+        "worlds": 1024,
+        "positive": 54,
+        "missed_shortfalls": 20,
+        "false_alarms": 5,
+        "miss_rate": 0.37037037037037035,
+        "false_alarm_rate": 0.005154639175257732,
+        "ece": 0.17607660188514274,
+        "brier": 0.046927228569984436,
+        "log_loss": 0.2253694385290146
+      },
+      "unpaid_tracker": {
+        "worlds": 1024,
+        "positive": 54,
+        "missed_shortfalls": 9,
+        "false_alarms": 7,
+        "miss_rate": 0.16666666666666666,
+        "false_alarm_rate": 0.007216494845360825,
+        "ece": 0.09482222004771756,
+        "brier": 0.0318385511636734,
+        "log_loss": 0.1384981870651245
+      },
+      "persistence_tracker": {
+        "worlds": 1024,
+        "positive": 54,
+        "missed_shortfalls": 8,
+        "false_alarms": 33,
+        "miss_rate": 0.14814814814814814,
+        "false_alarm_rate": 0.03402061855670103,
+        "ece": 0.05530581209313823,
+        "brier": 0.027235619723796844,
+        "log_loss": 0.10405087471008301
+      },
+      "unpaid_ridge": {
+        "worlds": 1024,
+        "positive": 54,
+        "missed_shortfalls": 6,
+        "false_alarms": 16,
+        "miss_rate": 0.1111111111111111,
+        "false_alarm_rate": 0.016494845360824743,
+        "ece": 0.09321488077057438,
+        "brier": 0.029649734497070312,
+        "log_loss": 0.1401819884777069
+      },
+      "persistence_ridge": {
+        "worlds": 1024,
+        "positive": 54,
+        "missed_shortfalls": 12,
+        "false_alarms": 31,
+        "miss_rate": 0.2222222222222222,
+        "false_alarm_rate": 0.031958762886597936,
+        "ece": 0.05783727250127413,
+        "brier": 0.029709894210100174,
+        "log_loss": 0.11271911859512329
+      }
+    }
+  },
+  "holdout_extra_false_alarms": {
+    "unpaid_tracker": {
+      "recovering": 34,
+      "ordinary": 5
+    },
+    "persistence_tracker": {
+      "recovering": 22,
+      "ordinary": 12
+    },
+    "unpaid_ridge": {
+      "recovering": 43,
+      "ordinary": 11
+    },
+    "persistence_ridge": {
+      "recovering": 26,
+      "ordinary": 15
+    }
+  },
+  "eligible_challengers": [],
+  "persistent_gain": 181,
+  "fixed_threshold_gain": 355,
+  "checks": {
+    "persistence_budget_pass": true,
+    "persistent_gain_at_least_25": true,
+    "at_least_half_fixed_threshold_gain_preserved": true,
+    "wins_by_25_vs_best_eligible_challenger": false
+  },
+  "passes": false,
+  "neural_training": false,
+  "wall_seconds": 3.4786371900008817,
+  "peak_rss_kib_linux": 601012
+}

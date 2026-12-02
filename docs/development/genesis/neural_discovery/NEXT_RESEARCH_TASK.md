@@ -48,3 +48,7 @@ The day-zero unpaid share substantially improved the persistent-shock primary ta
 ## ND011 disposition
 
 The dated persistence signal improves detection in the primary regime but exceeds the false-alarm budget in recovery and ordinary payments. It does not earn a neural trial. [Results](ND011_ARREARS_PERSISTENCE_REVIEW.md)
+
+## ND012 disposition
+
+The frozen persistence threshold preserved half the sensitivity gain within budget. No learned or unpaid-share challenger held its recovering false-alarm budget, so comparative superiority remains unverified. Preserve these thresholds and require an independent budget-matched replicate before any neural trial. [ND012 evidence](ND012_THRESHOLD_REVIEW.md)
