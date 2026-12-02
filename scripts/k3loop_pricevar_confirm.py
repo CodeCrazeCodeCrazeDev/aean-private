@@ -51,6 +51,16 @@ def main():
     rec = train_pricevar(core)
     print(f"  consolidated: buffer {rec['buffer_size']}, "
           f"wm loss {rec['wm_final_loss']}", flush=True)
+    # ranker-staleness repair [MEASURED root cause]: the ranker's
+    # reward/value/prior heads drive every PUCT decision but were only
+    # pretrained on 8 collapse-dominated exploration episodes - the
+    # evaluation model never saw a healthy company, so patient investment
+    # was unvalued and degenerate exploits dominated. Retrain on the
+    # full manifold buffer (behavioral probe: PRICE-degenerate deaths
+    # become BUILD-led survival)
+    from training.ranker_pretrain import pretrain_ranker
+    pretrain_ranker(core.ranker, list(core.buffer), epochs=3)
+    print("  ranker consolidated on full buffer", flush=True)
 
     def unified_pol(env):
         return core.decide(env, n_sims=8, depth=2)
@@ -90,7 +100,7 @@ def main():
     rsw = any(agg[r]["k3loop"]["return"] > agg[r]["rules"]["return"] + 0.1
               for r in REGIMES)
     verdict = {
-        "config_note": "CONTINUOUS-SUBSTRATE + elasticity-identification repair (price-varied successful-manifold data); paired-identical axes to contstack and fullbal token runs",
+        "config_note": "CONTINUOUS-SUBSTRATE + elasticity-identification repair + RANKER-STALENESS repair (ranker retrained on full manifold buffer); paired-identical axes",
         "unified_non_inferior": ni,
         "unified_strict_win": sw,
         "unified_superior": ni and sw,
@@ -107,7 +117,7 @@ def main():
     out = {"evidence_label": "[MEASURED] synthetic-local paired-seed evaluation",
            "per_seed": per_seed, "verdict": verdict,
            "wall_time_s": time.time() - t0}
-    json.dump(out, open("data/k3loop_pricevar_4seed_v1.json", "w"), indent=1)
+    json.dump(out, open("data/k3loop_rankerret_4seed_v1.json", "w"), indent=1)
     print("DONE", flush=True)
 
 if __name__ == "__main__":
