@@ -590,3 +590,46 @@ action-exclusivity exact); hidden-state inventory (pending queue, marketing stoc
 price latency) structurally explains the hist_k=5 non-Markovian repair; hard constraints now
 executable over imagined futures (`ontology/imagination_audit.py`) — the ontology operates inside
 the reasoning loop, not just over real data.
+
+## Replication verdict — the watershed deflates, partially (2026-12-02) [MEASURED]
+
+Independent replication instance (training seed 2002, identical pipeline,
+identical eval seeds 5-7, paired worlds) of the raisevar-augmented
+clean-stack architecture. Aggregate (n=9 episodes/regime/instance):
+
+| regime | original instance | replication instance | rules |
+|---|---|---|---|
+| in_distribution | 1.00/+1.82 | 0.78/+0.45 | 0.78/+0.52 |
+| shifted_tom | 1.00/+7.52 | 0.89/+1.69 | 0.78/+0.49 |
+| shifted_citizens | 0.89/+0.32 | 0.78/+0.45 | 0.89/+0.29 |
+| shifted_both | 0.89/+0.32 | 0.78/+0.32 | 0.89/+0.31 |
+
+Verdict decomposition:
+
+1. **ToM superiority REPLICATES.** Even the weaker instance beats rules on
+   survival (+0.11) and return (3.4x). Across both instances and the entire
+   campaign history, the architecture's advantage against adaptive competitors
+   is the most robust measured effect — consistent with the earliest PUCT-era
+   finding that neural computation is justified for exactly this sub-problem.
+2. **The slow-regime repair does NOT replicate.** Citizens/both survival
+   deficits (-0.11) reappear in the independent instance. The original
+   instance's uniform strength was partly instance luck. Raisevar augmentation
+   did not structurally fix slow-feedback regimes.
+3. **In-distribution drops to rules-par** in the replication (survival tie,
+   return slightly below). The original instance's +1.82 was not reproducible.
+4. **Post-hoc instance-selection evidence (n=2, weak):** instance ranking on
+   non-hostile seeds (s5/s7) predicts ranking on the hostile seed (s6) —
+   the original instance dominates the replication on both. This is the first
+   direct (if weak) evidence that validate-select-test instance selection
+   carries real signal rather than pure noise. Formal measurement with fresh
+   disjoint seeds is the decisive next experiment.
+
+Standing honest claim after replication: the architecture is superior to
+rules **specifically against adaptive competitors** (ToM), replication-backed,
+with instance-dependent performance elsewhere. Slow-feedback regimes remain
+the open structural problem. Validate-select-test deployment is not optional:
+instance variance on hard worlds is large enough to determine superiority.
+
+Residual world-model defect (both instances): raise imagination remains
+optimistic at low traction (probe: imagined dcash positive where real is
+negative at traction <0.1) — identification repair partial at fit level.
