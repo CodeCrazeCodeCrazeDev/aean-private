@@ -58,6 +58,14 @@ This reduces one business-state integration defect: provenance claims can no
 longer rely on an implicit always-active test reader, and writes reject stale or
 superseded source tips.
 
+The draft-only normalization/reduction contract is now proposed in
+`docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` and
+`audit/economic_normalization_contract_v1.json`, with strict-xfail implementation
+tests in `tests/test_economic_normalization_contract.py`. It maps logical scopes
+to physical readers and defines reduction/completeness semantics, but
+`ops.business_state_normalization` is intentionally absent pending operator
+acceptance.
+
 The ownership verdict is intentionally unchanged:
 
 - `business_state` remains **scoped**, not complete or production-qualified;

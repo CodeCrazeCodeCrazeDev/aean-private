@@ -24,6 +24,12 @@ The evidence-gated integration review is complete within a narrow local boundary
 
 The ownership reassessment is unchanged: `business_state` remains scoped, `forecasts` derived-only, observations/capability partial, and `canonical_ownership_complete:false`. Automatic economic normalization/reduction, complete logical-source coverage, migration/backfill, cross-store atomicity, crash-recovery qualification, production use, autonomous writing and external action remain unclaimed.
 
+## Economic normalization contract-design addendum
+
+The design gate is now proposed but not accepted or implemented. `audit/economic_normalization_contract_v1.json` and `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` map all 17 canonical variables to logical source scopes and physical readers, define scope declarations and deterministic scope snapshots, journal sign/period/reversal rules, completeness and zero-vs-unknown semantics, conflict/staleness/correction behavior, privacy boundaries and fail-closed fallbacks. `tests/test_economic_normalization_contract.py` adds the strict-xfail implementation gate: normal mode is green and forced `--runxfail` fails because `ops.business_state_normalization` is intentionally absent.
+
+This addendum does not implement a reducer and does not authorize real-record drafts, migration/backfill, production use, autonomous writes, external action, or closure of `canonical_ownership_complete`.
+
 ## Next exact development task
 
-Design the automatic economic normalization/reduction contract and failing semantic tests before implementation. The design must map each business-state variable to authoritative logical source scopes and physical readers, define accounting/reduction rules and completeness evidence, preserve unknown/conflict/staleness semantics, and explicitly prohibit migration/backfill, production reliance, autonomous writes and external action unless separately approved. Do not treat the lifecycle-position projection as economic business-state truth.
+Operator review of `economic-normalization-contract-v1`: accept or amend the draft-only reduction contract, the durable scope-declaration carrier, the missing typed registries to build first, the provider statement-balance representation, and whether initial normalizer output is limited to synthetic rehearsal or may produce real-record drafts. If accepted, implement `ops.business_state_normalization` against the strict semantic tests without widening write or external-action authority.

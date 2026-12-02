@@ -35,6 +35,16 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 Important boundary: the integration tests validate source resolution and failure semantics, not correct economic interpretation. They do not implement automatic accounting reduction or semantic normalization; callers still supply normalized assertions and derivation claims. Unsupported real logical records fail closed and their variables remain unknown rather than fabricated.
 
+## Economic normalization contract design checkpoint (2026-12-02)
+
+| Item | Status | Evidence |
+|---|---|---|
+| normalization/reduction contract | **proposed; implementation blocked pending operator acceptance** | `audit/economic_normalization_contract_v1.json` + `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` define the bounded draft-only reduction contract for all 17 canonical business-state variables, including logical scopes, physical readers, accounting/sign/reversal rules, completeness declarations, deterministic scope snapshots, zero-vs-unknown semantics, conflicts, staleness/correction, privacy and fail-closed fallback `[REPO]` |
+| semantic red tests | **strict-xfail gate created; forced red phase green as expected** | `tests/test_economic_normalization_contract.py`: **5 passed, 10 xfailed** normally and **10 failed, 5 passed** under `--runxfail` because `ops.business_state_normalization` is intentionally absent `[MEASURED]` |
+| source coverage | **explicitly incomplete** | the contract maps current scope-reader needs and missing registries; provider statement balances, typed reserve/capacity/commitment/relationship/lead/obligation/inventory/contact/regulatory scopes remain unavailable, so corresponding variables must stay unknown or blocked rather than fabricated `[REPO]` |
+| authority boundary | **unchanged** | normalizer is draft-only; `BusinessStateService.append_version` remains the only operator-triggered write path; no migration/backfill, production reliance, autonomous writes, external actions, multi-currency aggregation or `canonical_ownership_complete` closure is claimed `[REPO]` |
+| focused verification | **green** | focused contract/business-state/ownership/program selection: **75 passed, 10 xfailed in 38.13s** `[MEASURED]`; `contract_coverage verify`: **148 rows, 394 declared paths, 39 audit contracts, all green** `[MEASURED]`; canonical ownership audit `valid:true`, `canonical_ownership_complete:false`, `mutates:false`, `authorizes:false` `[MEASURED]`; architecture verification `valid:true`, 24 gaps, `production_qualified:false`, `external_actions_authorized:false` `[MEASURED]` |
+
 ## Architecture vNext reconciliation addendum (2026-11-29)
 
 | Item | Status | Notes |

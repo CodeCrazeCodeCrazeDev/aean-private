@@ -29,6 +29,9 @@ python -m pytest tests -q -p pytest_timeout --timeout 900
 | Business-state ownership/program focused selection | **70 passed in 17.23s** | `[MEASURED]` passing final focused regression before the integration-review full suite |
 | Business-state source-reader integration full offline suite | **2863 passed, 1 skipped, 0 failed in 1145.76s** | `[MEASURED]` passing regression for the bounded reader/failure-recovery package; pytest exited 0 despite the documented Windows `pyarrow` access-violation trace, so this is not production or real-world qualification |
 | Post-annotation ownership/program focused selection | **70 passed in 18.95s** | `[MEASURED]` passing focused verification after the regression-result documentation annotation; documentation-only delta, not a new qualification measurement |
+| Economic-normalization contract tests | **5 passed, 10 xfailed in 1.37s** | `[MEASURED]` strict-xfail design gate; normal suite remains green |
+| Economic-normalization forced red phase | **10 failed, 5 passed in 1.86s** | `[MEASURED]` intended pre-implementation failures because `ops.business_state_normalization` is absent; not a regression failure |
+| Economic-normalization design focused selection | **75 passed, 10 xfailed in 38.13s** | `[MEASURED]` passing focused contract/business-state/ownership/program verification; xfail rows remain the unimplemented reducer gate |
 
 ## Failure protocol record for the two full-suite failures
 

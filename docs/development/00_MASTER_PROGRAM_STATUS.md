@@ -1,6 +1,6 @@
 # Master program status
 
-Date: 2026-12-01. Branch: `devin/megaplan-v2`. Baseline commit before this checkpoint: `37e26aa93246df3758ad8b6874b1d45c164060cc`.
+Date: 2026-12-02. Branch: `devin/megaplan-v2`. Baseline commit before this checkpoint: `7c2d922fe9cd3fd5b0c391b2a614dc3df21ad102`.
 
 | Program | Active-branch state | Evidence |
 |---|---|---|
@@ -41,6 +41,12 @@ Measured integration evidence `[MEASURED]`:
 - canonical ownership audit on real local stores remains `valid:true` but `canonical_ownership_complete:false`; full-system architecture remains `valid:true` but production-unqualified and real-world-competence-unproven.
 
 This checkpoint does not implement automatic economic normalization/reduction, complete logical source coverage, migration/backfill, cross-store atomicity, production integration, autonomous writing or external action. Forecast ownership remains missing and observation/capability ownership remain partial.
+
+## Economic normalization contract-design checkpoint
+
+`audit/economic_normalization_contract_v1.json` and `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` now define the proposed bounded reduction contract for all 17 canonical variables, including logical source scopes, physical reader availability, accounting/sign/reversal rules, scope declarations, completeness/zero semantics, deterministic snapshots, conflict/staleness/correction handling and privacy boundaries. `tests/test_economic_normalization_contract.py` is the strict-xfail implementation gate: **5 passed, 10 xfailed** normally and **10 failed, 5 passed** under `--runxfail` because `ops.business_state_normalization` is intentionally absent `[MEASURED]`.
+
+This is a proposed design gate only. It does not implement the reducer, qualify real-record normalization, add source coverage, migrate/backfill, widen write authority, authorize external action, or close `canonical_ownership_complete`.
 
 ## Current progression verdict
 

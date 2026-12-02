@@ -376,6 +376,22 @@ logical source kinds available, does not prove correct financial interpretation,
 does not migrate or backfill records, and does not qualify cross-store recovery
 or production operation.
 
+### 13.2 Economic normalization contract design
+
+`docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` and
+`audit/economic_normalization_contract_v1.json` define the proposed
+`economic-normalization-contract-v1` design gate. They map all 17 canonical
+variables to logical scopes and physical readers, define scope declarations,
+journal accounting rules, deterministic scope snapshots, zero-vs-unknown
+semantics, conflict/staleness handling, privacy boundaries and fail-closed
+fallbacks. The contract is deliberately unimplemented and does not authorize a
+reducer, source migration, canonical writes or external action.
+
+`tests/test_economic_normalization_contract.py` is the implementation-facing
+semantic gate. Its contract-shape tests pass now; the proposed normalizer cases
+remain strict-xfail and fail under `--runxfail` because
+`ops.business_state_normalization` does not exist.
+
 ## 14. Claim boundary
 
 This implementation is intentionally conservative. It establishes only a
