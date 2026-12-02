@@ -1520,3 +1520,26 @@ incrementally). Est. ~3h. Decision rules: if the SELECTED instance beats
 rules on test survival+returns, the deployment claim is qualified; the
 validation->test ranking correlation across instances additionally measures
 whether selection carries signal at all.
+
+
+## 2026-12-02 late verdicts (architecture campaign)
+
+**VST complete** `[MEASURED]` (`data/validate_select_test_v1.json`):
+instance selection anti-predicts at this power (val-best test-worst);
+fast-regime superiority robust on fresh hostile seeds, slow-regime
+inversion catastrophic and robust. Asymmetry is the regime-invariant
+dominant fact. Qualified claim stands: superior in fast-feedback regimes
+(replication-backed), inferior in citizen regimes — no unified claim.
+
+**Pairwise-ranker decision confirm: REJECTED** `[MEASURED]` — head-level
+ordering gain +0.149 does not transfer; citizens survival 0.67 vs rules
+0.89. Not adopted.
+
+**Citizen data scaling: eliminated** `[MEASURED]` — 3x data degrades fit.
+
+**Running**: trait-moment representation fit test — the last live direction
+and deepest ontology-neural fusion: citizen demand elasticity depends on
+latent trait DISTRIBUTIONS invisible in current observables; oracle-trait
+upper-bound probe measures whether structured population statistics close
+the fit gap. Fit-level gate: improvement <0.85x control justifies the
+decision-level investment; else the direction dies cheaply.
