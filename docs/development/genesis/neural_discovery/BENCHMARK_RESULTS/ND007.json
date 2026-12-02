@@ -1,0 +1,1926 @@
+{
+  "source": "6f7ba428bd4f1d8a1b16b5eefdde47cfa5b78fb6",
+  "checkpoint_sha256": "99abc6c29bda4df5b65fdee8b378cc468202763b27f55457ccc779a453ac5fae",
+  "rows": {
+    "shifted_citizens": [
+      {
+        "seed": 1000000,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.17089620786974996,
+            "return": 0.03145701234710448,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.17089620786974996,
+            "return": 0.03145701234710448,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.17089620786974996,
+            "return": 0.03145701234710448,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.20235322021685442,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000001,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.04827767578833875,
+            "return": 0.3800356071993081,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.04827767578833875,
+            "return": 0.3800356071993081,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.03413427401640606,
+            "return": 0.3941790089712408,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.42831328298764687,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000002,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.09448910995032411,
+            "return": 0.6052213058109523,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.09448910995032411,
+            "return": 0.6052213058109523,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 6,
+            "regret": 0.16479323501135457,
+            "return": 0.5349171807499219,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 7,
+            "regret": 0.11430014612294548,
+            "return": 0.585410269638331,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000003,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.06770682008963091,
+            "return": 0.26808060340625284,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.06770682008963091,
+            "return": 0.26808060340625284,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 0,
+            "regret": 0.06757182674085732,
+            "return": 0.26821559675502643,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.10479658065653091,
+            "return": 0.23099084283935284,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000004,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.08879919132514955,
+            "return": 0.09654993102618817,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.08879919132514955,
+            "return": 0.09654993102618817,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 0,
+            "regret": 0.0,
+            "return": 0.18534912235133771,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.06008847000028966,
+            "return": 0.12526065235104805,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000005,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.014539879159235214,
+            "return": 0.2902806791099555,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.014539879159235214,
+            "return": 0.2902806791099555,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.0,
+            "return": 0.3048205582691907,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.17495406366224292,
+            "return": 0.12986649460694777,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000006,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.167959692906945,
+            "return": 0.3138020616605023,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.167959692906945,
+            "return": 0.3138020616605023,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.0,
+            "return": 0.4817617545674473,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.036630954095859036,
+            "return": 0.44513080047158826,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000007,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.25542402584663504,
+            "return": 0.6075681501479893,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.25542402584663504,
+            "return": 0.6075681501479893,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 6,
+            "regret": 0.26487673257112043,
+            "return": 0.5981154434235039,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.25180611009349907,
+            "return": 0.6111860659011252,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000008,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.15609266619894108,
+            "return": 0.13878688683798485,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.15609266619894108,
+            "return": 0.13878688683798485,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.16763952173688124,
+            "return": 0.1272400313000447,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.08557388844510941,
+            "return": 0.20930566459181651,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000009,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.02898735035258304,
+            "return": 0.2658913479655984,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.02898735035258304,
+            "return": 0.2658913479655984,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 0,
+            "regret": 0.06511846023325657,
+            "return": 0.22976023808492485,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.2948786983181814,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000010,
+        "month": 5,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.10380750072402761,
+            "return": 0.3378929679156562,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.10380750072402761,
+            "return": 0.3378929679156562,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.0,
+            "return": 0.4417004686396838,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0828907596180507,
+            "return": 0.3588097090216331,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000011,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.21783971101607597,
+            "return": 0.14724479563668547,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.21783971101607597,
+            "return": 0.14724479563668547,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.21783971101607597,
+            "return": 0.14724479563668547,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.03958928673748929,
+            "return": 0.32549521991527214,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000012,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.060008879865276754,
+            "return": 0.2957079338905044,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.060008879865276754,
+            "return": 0.2957079338905044,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.060008879865276754,
+            "return": 0.2957079338905044,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.3557168137557812,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000013,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.14091680909182336,
+            "return": 0.6716073752051377,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.14091680909182336,
+            "return": 0.6716073752051377,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.016420114892112703,
+            "return": 0.7961040694048483,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.05702173885157846,
+            "return": 0.7555024454453826,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000014,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.032364715877517616,
+            "return": 0.09168842084849432,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.032364715877517616,
+            "return": 0.09168842084849432,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.02506221077285957,
+            "return": 0.09899092595315237,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.005826130051084552,
+            "return": 0.11822700667492739,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000015,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.8321091891660458,
+            "return": -0.8084712682981472,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.8321091891660458,
+            "return": -0.8084712682981472,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.7876483636211081,
+            "return": -0.7640104427532095,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 0.7919492632461601,
+            "return": -0.7683113423782615,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000016,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.07437733457808389,
+            "return": 0.007125428136218517,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.07437733457808389,
+            "return": 0.007125428136218517,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.07437733457808389,
+            "return": 0.007125428136218517,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.06896085912714188,
+            "return": 0.012541903587160518,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000017,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.003492152924100633,
+            "return": 0.0023936516449458625,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.003492152924100633,
+            "return": 0.0023936516449458625,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.003492152924100633,
+            "return": 0.0023936516449458625,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 0.02139316327125553,
+            "return": -0.015507358702209035,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000018,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.2559868584646351,
+            "return": 0.033812282640642594,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.2559868584646351,
+            "return": 0.033812282640642594,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.2559868584646351,
+            "return": 0.033812282640642594,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.2897991411052777,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000019,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.9057421377228518,
+            "return": -0.868800215317978,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.9057421377228518,
+            "return": -0.868800215317978,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.8629582890332826,
+            "return": -0.8260163666284088,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 0.8625266562752194,
+            "return": -0.8255847338703456,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000020,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.00025178650806481975,
+            "return": 0.017621818272055445,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.00025178650806481975,
+            "return": 0.017621818272055445,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.002085731229895211,
+            "return": 0.015787873550225054,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.017873604780120265,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000021,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.03358799177980745,
+            "return": 0.08558140208080083,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.03358799177980745,
+            "return": 0.08558140208080083,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.034008683707001455,
+            "return": 0.08516071015360682,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.018661934781892403,
+            "return": 0.10050745907871587,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000022,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.07760585215056831,
+            "return": 0.46242281797917023,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.07760585215056831,
+            "return": 0.46242281797917023,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 8,
+            "regret": 0.0898321468910338,
+            "return": 0.45019652323870474,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0898321468910338,
+            "return": 0.45019652323870474,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000023,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.11169774269340105,
+            "return": 0.6618274153635059,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.11169774269340105,
+            "return": 0.6618274153635059,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.06880049798927979,
+            "return": 0.7047246600676271,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.7735251580569069,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000024,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.2906677344816051,
+            "return": 0.03291235818037706,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.2906677344816051,
+            "return": 0.03291235818037706,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.2906677344816051,
+            "return": 0.03291235818037706,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.3235800926619822,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000025,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.019186634114974944,
+            "return": 0.004940389302731149,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.019186634114974944,
+            "return": 0.004940389302731149,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.020537379973719506,
+            "return": 0.003589643443986587,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 1,
+            "regret": 0.020537379973719506,
+            "return": 0.003589643443986587,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000026,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.029143237991699614,
+            "return": 0.06168839279780369,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.029143237991699614,
+            "return": 0.06168839279780369,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.023557922766819103,
+            "return": 0.0672737080226842,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.013747884420736808,
+            "return": 0.0770837463687665,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000027,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.045046785824676194,
+            "return": 0.027944616629955035,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.045046785824676194,
+            "return": 0.027944616629955035,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.045046785824676194,
+            "return": 0.027944616629955035,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 1,
+            "regret": 0.045046785824676194,
+            "return": 0.027944616629955035,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000028,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.12179123271674303,
+            "return": 0.21454346930405482,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.12179123271674303,
+            "return": 0.21454346930405482,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.10770211323450024,
+            "return": 0.2286325887862976,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.10908014777248345,
+            "return": 0.2272545542483144,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000030,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.017107376906582372,
+            "return": 0.5217144194570323,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.017107376906582372,
+            "return": 0.5217144194570323,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.01947180446019814,
+            "return": 0.5193499919034166,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.01947180446019814,
+            "return": 0.5193499919034166,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000031,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.34949916161591876,
+            "return": 0.546272942369936,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.34949916161591876,
+            "return": 0.546272942369936,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.8957721039858547,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.8957721039858547,
+            "harmful_raise": false
+          }
+        }
+      }
+    ],
+    "shifted_both": [
+      {
+        "seed": 1000100,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.10866970174539653,
+            "return": 0.3613378362475275,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.10866970174539653,
+            "return": 0.3613378362475275,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.061140194098819156,
+            "return": 0.4088673438941049,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.061140194098819156,
+            "return": 0.4088673438941049,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000101,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.015243872855205745,
+            "return": 0.055395423771543245,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.015243872855205745,
+            "return": 0.055395423771543245,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 8,
+            "regret": 0.03951697887080606,
+            "return": 0.031122317755942933,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.03951697887080606,
+            "return": 0.031122317755942933,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000102,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.432053083309179,
+            "return": 0.021442545890652653,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.432053083309179,
+            "return": 0.021442545890652653,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.43184128092684076,
+            "return": 0.021654348272990898,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.45349562919983166,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000103,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.08110430191541024,
+            "return": 0.26215143284425163,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.08110430191541024,
+            "return": 0.26215143284425163,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.08110430191541024,
+            "return": 0.26215143284425163,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.08159578549130042,
+            "return": 0.26165994926836145,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000104,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.0038545962739101602,
+            "return": 0.028054385344915674,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.0038545962739101602,
+            "return": 0.028054385344915674,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.0038545962739101602,
+            "return": 0.028054385344915674,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 1,
+            "regret": 0.0038545962739101602,
+            "return": 0.028054385344915674,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000105,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.062261821772563924,
+            "return": 0.12716429469218385,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.062261821772563924,
+            "return": 0.12716429469218385,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.052696396416654856,
+            "return": 0.13672972004809292,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.03122603236314786,
+            "return": 0.1582000841015999,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000106,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.0,
+            "return": 0.2626539297720826,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.0,
+            "return": 0.2626539297720826,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.05688926466790578,
+            "return": 0.2057646651041768,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.095209606205657,
+            "return": 0.16744432356642558,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000107,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.09644283791719456,
+            "return": 0.06770803665874135,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.09644283791719456,
+            "return": 0.06770803665874135,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.09306009110547458,
+            "return": 0.07109078347046133,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.10143778156686371,
+            "return": 0.0627130930090722,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000108,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.16980955256870855,
+            "return": 0.13907745576402436,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.16980955256870855,
+            "return": 0.13907745576402436,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.18575879681798366,
+            "return": 0.12312821151474926,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.0,
+            "return": 0.3088870083327329,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000109,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.28611016375623005,
+            "return": 0.17897293574249085,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.28611016375623005,
+            "return": 0.17897293574249085,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.26808492629785763,
+            "return": 0.19699817320086327,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.26808492629785763,
+            "return": 0.19699817320086327,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000110,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.9946972536206695,
+            "return": -0.7803339531377977,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.9946972536206695,
+            "return": -0.7803339531377977,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.9946972536206695,
+            "return": -0.7803339531377977,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.21436330048287172,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000111,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.2804361197385521,
+            "return": 0.19022510254636923,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.2804361197385521,
+            "return": 0.19022510254636923,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.4706612222849213,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.4706612222849213,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000112,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.0929520603329168,
+            "return": 0.01652668066859248,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.0929520603329168,
+            "return": 0.01652668066859248,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.08870564910347982,
+            "return": 0.02077309189802945,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.0542388929354684,
+            "return": 0.05523984806604087,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000113,
+        "month": 5,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.13945179850876216,
+            "return": 0.28487998169729634,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.13945179850876216,
+            "return": 0.28487998169729634,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.4243317802060585,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0,
+            "return": 0.4243317802060585,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000114,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.0635089283374351,
+            "return": 0.030906040300314623,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.0635089283374351,
+            "return": 0.030906040300314623,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.060169536763373804,
+            "return": 0.034245431874375926,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.06297791786494722,
+            "return": 0.03143705077280251,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000115,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.060629274844777516,
+            "return": 0.029128793153019757,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.060629274844777516,
+            "return": 0.029128793153019757,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.05742257737876575,
+            "return": 0.03233549061903152,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.08975806799779727,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000116,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 1.128111665075589,
+            "return": -0.759823354104059,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 1.128111665075589,
+            "return": -0.759823354104059,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 1.128111665075589,
+            "return": -0.759823354104059,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 1.1430396002630006,
+            "return": -0.7747512892914705,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000117,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.041708207037427,
+            "return": -0.0065364961034754376,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.041708207037427,
+            "return": -0.0065364961034754376,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.8184821206458278,
+            "return": -0.7833104097118763,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 0.0,
+            "return": 0.035171710933951564,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000118,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.01838736825326137,
+            "return": 0.10499364163028468,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.01838736825326137,
+            "return": 0.10499364163028468,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.01838736825326137,
+            "return": 0.10499364163028468,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.0,
+            "return": 0.12338100988354606,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000119,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.10705224759382403,
+            "return": 0.4136364544767539,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.10705224759382403,
+            "return": 0.4136364544767539,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.04531508334847423,
+            "return": 0.4753736187221037,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.09445914305919689,
+            "return": 0.42622955901138104,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000120,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.5799239593163266,
+            "return": 0.3064413787660427,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.5799239593163266,
+            "return": 0.3064413787660427,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.8863653380823693,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.8863653380823693,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000121,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.7178389567203691,
+            "return": 0.1582312965044908,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.7178389567203691,
+            "return": 0.1582312965044908,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.6975600356422061,
+            "return": 0.1785102175826537,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.6975600356422061,
+            "return": 0.1785102175826537,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000122,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.1111465513281901,
+            "return": 0.13477090894308372,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.1111465513281901,
+            "return": 0.13477090894308372,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.1111465513281901,
+            "return": 0.13477090894308372,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.11200945449581332,
+            "return": 0.1339080057754605,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000123,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.001869246627552834,
+            "return": 0.42413771910152037,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.001869246627552834,
+            "return": 0.42413771910152037,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 0,
+            "regret": 0.31087258861171874,
+            "return": 0.11513437711735444,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.0002714364022802229,
+            "return": 0.425735529326793,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000124,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.06157445429011947,
+            "return": 0.013631674872399399,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.06157445429011947,
+            "return": 0.013631674872399399,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.05671673068409237,
+            "return": 0.0184893984784265,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.03217833180381479,
+            "return": 0.04302779735870408,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000125,
+        "month": 2,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.01519589925959397,
+            "return": 0.5050254685258931,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.01519589925959397,
+            "return": 0.5050254685258931,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.0,
+            "return": 0.5202213677854871,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.373668148921243,
+            "return": 0.1465532188642441,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000126,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.0156855182856342,
+            "return": 0.018333528168874104,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.0156855182856342,
+            "return": 0.018333528168874104,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.01281346170985935,
+            "return": 0.021205584744648953,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 6,
+            "regret": 0.013220331215333635,
+            "return": 0.02079871523917467,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000127,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.030818007140681558,
+            "return": 0.2584550585237382,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.030818007140681558,
+            "return": 0.2584550585237382,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 3,
+            "regret": 0.11142833949535891,
+            "return": 0.17784472616906083,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 3,
+            "regret": 0.11142833949535891,
+            "return": 0.17784472616906083,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000129,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.09278534529600091,
+            "return": 0.6558091300043389,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.09278534529600091,
+            "return": 0.6558091300043389,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 4,
+            "regret": 0.038742544729949424,
+            "return": 0.7098519305703904,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 4,
+            "regret": 0.038742544729949424,
+            "return": 0.7098519305703904,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000130,
+        "month": 3,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.18743799364212194,
+            "return": 0.007164518787509322,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.18743799364212194,
+            "return": 0.007164518787509322,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.18743799364212194,
+            "return": 0.007164518787509322,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 8,
+            "regret": 0.0,
+            "return": 0.19460251242963125,
+            "harmful_raise": false
+          }
+        }
+      },
+      {
+        "seed": 1000131,
+        "month": 4,
+        "arms": {
+          "on_frozen": {
+            "action": 1,
+            "regret": 0.18565484584888506,
+            "return": 0.07620401036658928,
+            "harmful_raise": false
+          },
+          "off_frozen": {
+            "action": 1,
+            "regret": 0.18565484584888506,
+            "return": 0.07620401036658928,
+            "harmful_raise": false
+          },
+          "on_exact": {
+            "action": 1,
+            "regret": 0.18565484584888506,
+            "return": 0.07620401036658928,
+            "harmful_raise": false
+          },
+          "off_exact": {
+            "action": 0,
+            "regret": 0.25659583345565956,
+            "return": 0.005263022759814752,
+            "harmful_raise": false
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "shifted_citizens": {
+      "on_frozen": {
+        "regret": 0.15533559502264557,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "off_frozen": {
+        "regret": 0.15533559502264557,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "on_exact": {
+        "regret": 0.12711403141631902,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "off_exact": {
+        "regret": 0.0991834243348128,
+        "harmful_raise": 0,
+        "raise_count": 0
+      }
+    },
+    "shifted_both": {
+      "on_frozen": {
+        "regret": 0.1994327623616932,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "off_frozen": {
+        "regret": 0.1994327623616932,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "on_exact": {
+        "regret": 0.19992294107333827,
+        "harmful_raise": 0,
+        "raise_count": 0
+      },
+      "off_exact": {
+        "regret": 0.11846631972427851,
+        "harmful_raise": 0,
+        "raise_count": 0
+      }
+    }
+  },
+  "continuation_pass": {
+    "on": false,
+    "off": true
+  },
+  "penalty_off_pass": {
+    "frozen": false,
+    "exact": true
+  },
+  "wall_seconds": 19.8510884219977,
+  "peak_rss_kib_linux": 238484
+}
