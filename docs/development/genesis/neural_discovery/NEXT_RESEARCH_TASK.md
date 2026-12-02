@@ -40,3 +40,7 @@ Exact continuation helped with the penalty off. A small learned head and ridge b
 ## ND009 disposition
 
 Refinancing is closed. Dated invoice features did not give the neural model a robust advantage over the tracker or ridge. Test an observable warning of correlated delay only under a distinct fresh contract. [Cash-shortfall results](ND009_CASH_SHORTFALL_REVIEW.md)
+
+## ND010 disposition
+
+The day-zero unpaid share substantially improved the persistent-shock primary task but exceeded the false-alarm budget under partial persistence and ordinary payments. Keep neural training gated. The next falsifiable signal should distinguish temporary arrears from persistent disruption using only pre-forecast observations. [Results](ND010_DATED_PAYMENT_WARNING_REVIEW.md)

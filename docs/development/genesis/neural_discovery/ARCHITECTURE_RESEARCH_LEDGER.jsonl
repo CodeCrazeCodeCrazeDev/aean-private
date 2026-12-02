@@ -7,3 +7,4 @@
 {"id": "ND007", "contract": "EXPERIMENT_CONTRACTS/ND007_PENALTY_HORIZON.md", "results": "BENCHMARK_RESULTS/ND007.json", "verdict": "ORACLE_SCREEN_PASSED_PENALTY_OFF_ONLY", "authority_granted": false}
 {"id": "ND008", "contract": "EXPERIMENT_CONTRACTS/ND008_LEARNED_CONTINUATION.md", "results": "BENCHMARK_RESULTS/ND008.json", "verdict": "LEARNED_HEAD_NO_ADVANCE", "authority_granted": false}
 {"id": "ND009", "contract": "EXPERIMENT_CONTRACTS/ND009_CASH_SHORTFALL.md", "results": "BENCHMARK_RESULTS/ND009.json", "hypothesis": "Neural model adds calibrated shortfall warning value with dated evidence", "verdict": "NO_ADVANCE", "full_episodes": "NOT_RUN_FORECAST_GATE", "authority_granted": false}
+{"id": "ND010", "contract": "EXPERIMENT_CONTRACTS/ND010_DATED_PAYMENT_WARNING.md", "results": "BENCHMARK_RESULTS/ND010.json", "verdict": "PRIMARY_PASS_PROTECTED_FAIL", "neural_training": false, "authority_granted": false}
