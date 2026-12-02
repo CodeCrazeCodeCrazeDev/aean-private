@@ -1,0 +1,198 @@
+{
+ "evidence_label": "[MEASURED synthetic-local]",
+ "per_seed": {
+  "in_distribution": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.2254910332633809
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.828511899641713
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   }
+  },
+  "shifted_tom": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.3116592656127947
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6263530980660716
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   }
+  },
+  "shifted_citizens": {
+   "2": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.1443373844163274
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.3377296623896418
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.8842881513261482
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6997620690329637
+    }
+   }
+  },
+  "shifted_both": {
+   "2": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": -0.25593733968882026
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6043725404679513
+    }
+   },
+   "3": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.574123520638287
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.463446948258599
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+  "aggregate": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.527001466452547
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.745396178559347
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.4690061818394332
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6193129588403844
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.5143127678712378
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5187458657113028
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 0.8333333333333333,
+     "return": 0.15909309047473336
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5339097443632752
+    }
+   }
+  },
+  "v5moe_paired_reference": {
+   "in_distribution": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.3103317301176087
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 1.8387931269571274
+    }
+   },
+   "shifted_tom": {
+    "2": {
+     "survival": 1.0,
+     "return": 0.4423563201083908
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 2.299627447833872
+    }
+   },
+   "shifted_citizens": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 0.0,
+     "return": -1.0
+    }
+   },
+   "shifted_both": {
+    "2": {
+     "survival": 0.3333333333333333,
+     "return": -0.6666666666666666
+    },
+    "3": {
+     "survival": 1.0,
+     "return": 0.48858967815903576
+    }
+   }
+  },
+  "unified_non_inferior": false,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": false,
+  "fresh_seed_replication": "seeds 2,3 - disjoint from training, identical axes to v5 confirm",
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "2 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 69.70258164405823,
+ "analysis": {
+  "breakthrough": "citizens survival 1.00 on fresh seeds - first time any neural architecture has survived the citizen regime at power (v5-MoE 0.17, v3-nohist 0.67). collapse-prior repair validated: rules-policy successful-manifold data rebalanced the 88%-dead training distribution",
+  "remaining_gaps": "both 0.83 (1 death in 6 eps); returns trail rules everywhere (survival-first conservatism trades value extraction); strict survival win structurally impossible at rules=1.0 ceiling - superiority must come through returns",
+  "power_caveat": "6 episodes per regime; seed variance large (citizens s2 0.33 vs s3 1.0 in prior iteration). proof-scale, not qualification"
+ }
+}
