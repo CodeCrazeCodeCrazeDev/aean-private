@@ -244,3 +244,37 @@ labels. It is empirically SUPERIOR in fast-feedback regimes at power
 (survival-equal, large return superiority) and remains inferior in
 slow-feedback survival. The boundary is measured, mechanistically
 diagnosed, and the repair is scoped - not yet implemented.
+
+### Post-frontier evidence (December continuation)
+
+**fullbal successful-manifold for ALL regimes** `[MEASURED]` — adding
+rules-policy trajectories for citizens AND both AND tom (not just
+citizens) closed the slow-feedback survival gap: `unified_non_inferior:
+true` at 4-seed power, the first unified neural architecture at parity
+with rules in every regime. `5ce3894`
+
+**6-seed resolution** `[MEASURED]` — the marginal fast-regime survival
+edge (+0.083 at n=12) shrank to +0.056/0.0 at n=18: noise, not signal.
+Survival verdict: parity, not superiority. `dcd03ab`
+
+**Data-composition frontier** `[MEASURED]` — midbal (half rules dose)
+catastrophically negative (in-dist 0.08): the successful-manifold dose
+threshold is sharp, not smooth. Frontier-through-data-tuning is a dead
+end. `af59885`
+
+**Continuous-target training** `[MEASURED]` — ELIMINATED. Paired 4-seed
+test on bit-identical axes (rules rows identical across both runs):
+continuous targets improved NO regime; citizens/both survival dropped
+1.00->0.92, returns flat-to-down. Mechanism: fine-grained targets are
+unusable when decision-time imagination perceives state through the
+16-bin token interface - the model cannot use precision it cannot see.
+The binding constraint is the recursion/INPUT interface, not the
+targets. Full continuous recursion requires deep ranker surgery and is
+scoped but not yet justified by any positive measurement. `9e737c3`
+
+**The remaining measured gap** — fullbal in_dist/tom: neural survival
+1.00 vs rules 0.92 but neural return +0.78/+0.63 vs rules +1.17/+1.01.
+Reward is valuation delta (telescoping: return ~= final valuation).
+The open question is behavioral: where does the neural compounding
+diverge from rules' patient RAISE/BUILD/HIRE/WAIT allocation?
+`data/indist_behavior_diag_v1.json` (running)
