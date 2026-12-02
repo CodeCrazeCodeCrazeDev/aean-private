@@ -1120,3 +1120,25 @@ citizens should be depth-insensitive past the value head's accuracy horizon;
 (b) the value head's error in imagined citizen states should exceed its error
 in real states. Next measurement: value-head accuracy in imagined vs real
 slow-regime states (cheap, decisive).
+
+## ERROR-COMPOUNDING PROBE: imagination fails exactly where slow regimes are decided (2026-12-02) [MEASURED]
+
+`scripts/openloop_compound_test.py` — per-depth one-step error along real
+episode trajectories, canonical routed model (n=3 episodes/regime, noisy but
+directionally strong):
+
+  base:     {1: 0.0069, 2: 0.0082, 3: 0.0060, 4: 0.0080, 5: 0.0057, 6: 0.0072} — flat
+  citizens: {1: 0.0250, 2: 0.0189, 3: 0.0075, 4: 0.0201, 5: 0.0079, 6: 0.0419} — depth-6 spike 6x base
+
+Base-regime prediction is uniformly accurate at all depths; citizen-regime
+error oscillates and explodes in deep-episode states — exactly where months of
+compounded population dynamics determine survival. Two candidate mechanisms,
+both pointing the same direction: (a) aleatoric noise compounding makes the
+MEAN trajectory unrepresentative in deep states — certainty-equivalent planning
+is structurally wrong there; (b) successful-manifold data truncates collapse
+tails, so pre-collapse deep states are off-manifold in TIME. Either way the
+architectural implication is the same and it is the campaign's first principled
+planner-layer result: mean-rollout imagination is unsuited to stochastic slow
+regimes. The architecturally novel, mechanistically-justified direction is
+DISTRIBUTIONAL IMAGINATION: quantile/sampled next-state prediction with
+risk-sensitive planning, rather than mean rollouts with bolted-on uncertainty.
