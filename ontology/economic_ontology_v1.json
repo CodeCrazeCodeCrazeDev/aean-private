@@ -1,0 +1,522 @@
+{
+ "protocol_id": "economic-ontology-v1",
+ "epistemic_status": "DECLARED structure - every edge/constraint carries validation status; the ontology expands through validation, never by fiat",
+ "created": "2026-12-02",
+ "entity_types": {
+  "venture": {
+   "description": "the focal company - the decision-maker's firm",
+   "fields": [
+    "cash",
+    "product_quality",
+    "team",
+    "team_quality",
+    "reputation",
+    "tech_debt",
+    "revenue",
+    "burn",
+    "price",
+    "equity"
+   ],
+   "lifecycle_states": {
+    "fundable": "traction sufficient that investors plausibly approve raises",
+    "bleeding": "cash declining month over month; runway finite and shrinking",
+    "brink": "runway < 2.5 months - raise approval here measured at 7 percent [MEASURED]",
+    "dead": "terminal: bankrupt | burn_bloat | competitor_crush | regulated_out | whale_churn | no_demand | stagnation | dilution_death"
+   }
+  },
+  "market": {
+   "description": "demand-side aggregate or citizen population",
+   "fields": [
+    "customers",
+    "churn",
+    "share",
+    "competitor_price",
+    "subscribed_frac",
+    "subscriber_sat",
+    "at_risk_frac"
+   ]
+  },
+  "competitor": {
+   "description": "rival firms; tom_competitors mode models the founder back",
+   "observable_via": [
+    "competitor_price",
+    "share"
+   ]
+  },
+  "investor": {
+   "description": "capital provider; approval is a function of traction, growth, regime, difficulty, ask",
+   "measured_mechanics": "approval at the brink (low traction): 7 percent across 373 attempts [MEASURED 2026-12-02]"
+  },
+  "macro_regime": {
+   "description": "Markov macro state affecting demand and fundraising",
+   "fields": [
+    "regime",
+    "month"
+   ]
+  }
+ },
+ "field_definitions": {
+  "cash": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "fast",
+   "scale": 5.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "capital"
+  },
+  "product_quality": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "meso",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "team": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "meso",
+   "scale": 20.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "headcount"
+  },
+  "team_quality": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "slow",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "reputation": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "slow",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "tech_debt": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "slow",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "revenue": {
+   "entity": "venture",
+   "role": "flow",
+   "timescale": "fast",
+   "scale": 5.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "capital-per-month"
+  },
+  "burn": {
+   "entity": "venture",
+   "role": "flow",
+   "timescale": "fast",
+   "scale": 2.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "capital-per-month"
+  },
+  "churn": {
+   "entity": "market",
+   "role": "flow",
+   "timescale": "fast",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction-per-month"
+  },
+  "month": {
+   "entity": "macro_regime",
+   "role": "clock",
+   "timescale": "fast",
+   "scale": "horizon_months",
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "months",
+   "normalization_note": "obs normalizes month/horizon_months - the scale IS the episode horizon (24 in canonical eval); FIELD_SCHEMA's 60.0 constant was stale, caught by constraint validation [MEASURED 2026-12-02]",
+   "measured_note": "delta per step measured exactly 1/horizon_months within episodes; config-dependent across episodes [MEASURED]"
+  },
+  "price": {
+   "entity": "venture",
+   "role": "policy_variable",
+   "timescale": "fast",
+   "scale": 3.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "capital-per-unit"
+  },
+  "equity": {
+   "entity": "venture",
+   "role": "stock",
+   "timescale": "slow",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction-retained"
+  },
+  "customers": {
+   "entity": "market",
+   "role": "stock",
+   "timescale": "fast",
+   "scale": 5.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "subscribers"
+  },
+  "regime": {
+   "entity": "macro_regime",
+   "role": "state",
+   "timescale": "slow",
+   "scale": 2.0,
+   "bounds": [
+    0,
+    2
+   ],
+   "units": "index"
+  },
+  "competitor_price": {
+   "entity": "market",
+   "role": "observable_of_competitor",
+   "timescale": "meso",
+   "scale": 3.0,
+   "bounds": [
+    0,
+    null
+   ],
+   "units": "capital-per-unit"
+  },
+  "share": {
+   "entity": "market",
+   "role": "stock",
+   "timescale": "meso",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "subscribed_frac": {
+   "entity": "market",
+   "role": "stock",
+   "timescale": "fast",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "subscriber_sat": {
+   "entity": "market",
+   "role": "latent_satisfaction",
+   "timescale": "meso",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  },
+  "at_risk_frac": {
+   "entity": "market",
+   "role": "stock",
+   "timescale": "fast",
+   "scale": 1.0,
+   "bounds": [
+    0,
+    1
+   ],
+   "units": "fraction"
+  }
+ },
+ "causal_edges": [
+  {
+   "parent": "price",
+   "child": "customers",
+   "status": "declared",
+   "sign": "negative",
+   "mechanism": "demand elasticity; price cuts grow customers with a J-curve revenue dip [MEASURED probe 2026-12-02]"
+  },
+  {
+   "parent": "price",
+   "child": "revenue",
+   "status": "declared",
+   "sign": "positive_direct_negative_indirect",
+   "mechanism": "revenue = price x customers - opposing effects create the J-curve"
+  },
+  {
+   "parent": "product_quality",
+   "child": "customers",
+   "status": "declared",
+   "sign": "positive"
+  },
+  {
+   "parent": "product_quality",
+   "child": "revenue",
+   "status": "declared",
+   "sign": "positive"
+  },
+  {
+   "parent": "reputation",
+   "child": "customers",
+   "status": "declared",
+   "sign": "positive"
+  },
+  {
+   "parent": "customers",
+   "child": "revenue",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "accounting identity component"
+  },
+  {
+   "parent": "customers",
+   "child": "share",
+   "status": "declared",
+   "sign": "positive"
+  },
+  {
+   "parent": "team",
+   "child": "burn",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "salary_per_head x team + fixed"
+  },
+  {
+   "parent": "burn",
+   "child": "cash",
+   "status": "declared",
+   "sign": "negative",
+   "mechanism": "cash conservation"
+  },
+  {
+   "parent": "revenue",
+   "child": "cash",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "cash conservation"
+  },
+  {
+   "parent": "cash",
+   "child": "team",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "runway constrains hiring"
+  },
+  {
+   "parent": "tech_debt",
+   "child": "product_quality",
+   "status": "declared",
+   "sign": "negative"
+  },
+  {
+   "parent": "regime",
+   "child": "revenue",
+   "status": "declared",
+   "sign": "regime_dependent"
+  },
+  {
+   "parent": "regime",
+   "child": "cash",
+   "status": "declared",
+   "sign": "regime_dependent",
+   "mechanism": "macro -> fundraising climate"
+  },
+  {
+   "parent": "competitor_price",
+   "child": "share",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "higher rival price -> relatively attractive offer"
+  },
+  {
+   "parent": "month",
+   "child": "team",
+   "status": "declared",
+   "sign": "positive",
+   "mechanism": "tenure effects"
+  },
+  {
+   "parent": "product_quality",
+   "child": "subscriber_sat",
+   "status": "declared",
+   "sign": "positive",
+   "regime_scope": "citizen_population mode"
+  },
+  {
+   "parent": "price",
+   "child": "at_risk_frac",
+   "status": "declared",
+   "sign": "positive",
+   "regime_scope": "citizen_population mode"
+  },
+  {
+   "parent": "subscriber_sat",
+   "child": "at_risk_frac",
+   "status": "declared",
+   "sign": "negative",
+   "regime_scope": "citizen_population mode"
+  },
+  {
+   "parent": "at_risk_frac",
+   "child": "churn",
+   "status": "declared",
+   "sign": "positive",
+   "regime_scope": "citizen_population mode"
+  },
+  {
+   "parent": "subscribed_frac",
+   "child": "customers",
+   "status": "declared",
+   "sign": "positive",
+   "regime_scope": "citizen_population mode"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "month_increments",
+   "kind": "temporal_identity",
+   "statement": "month strictly increases by exactly one env-step per transition; normalized increment is 1/cfg.horizon_months which VARIES by episode config",
+   "severity": "hard-in-raw-units",
+   "measured_note": "normalization is episode-config-dependent: mixed-horizon training data gives the clock field inconsistent semantics [MEASURED 2026-12-02]; mild representational inconsistency, recorded not repaired"
+  },
+  {
+   "id": "cash_conservation_approx",
+   "kind": "conservation",
+   "statement": "cash_{t+1} ~= cash_t + revenue - burn + approved_raise - spend_outlay",
+   "severity": "soft",
+   "note": "approximate in normalized units; spend/raise are action-conditional"
+  },
+  {
+   "id": "equity_monotone_nonincreasing",
+   "kind": "monotonicity",
+   "statement": "equity_{t+1} <= equity_t + eps (dilution only decreases retained fraction)",
+   "severity": "hard"
+  },
+  {
+   "id": "fraction_bounds",
+   "kind": "bounds",
+   "statement": "quality/reputation/tech_debt/equity/churn/share/sat/fractions in [0,1] plus tolerance",
+   "severity": "hard"
+  },
+  {
+   "id": "nonnegative_flows",
+   "kind": "bounds",
+   "statement": "revenue >= 0, burn >= 0, customers >= 0, price >= 0",
+   "severity": "hard"
+  },
+  {
+   "id": "runway_derivation",
+   "kind": "derived_quantity",
+   "statement": "runway_months = cash / max(burn, eps); lifecycle brink at runway < 2.5",
+   "severity": "definition"
+  }
+ ],
+ "action_vocabulary": {
+  "0": {
+   "name": "PRICE",
+   "target_relation": "venture-prices-in-market",
+   "param_semantics": "price *= (0.5 + p0)"
+  },
+  "1": {
+   "name": "BUILD",
+   "target_relation": "venture-invests-in-product",
+   "param_semantics": "pending quality improvement, delayed"
+  },
+  "2": {
+   "name": "PARTNER",
+   "target_relation": "venture-allies-external",
+   "param_semantics": "delayed reputation effect"
+  },
+  "3": {
+   "name": "HIRE",
+   "target_relation": "venture-employs-team",
+   "param_semantics": "team += n; quality mix delayed"
+  },
+  "4": {
+   "name": "FIRE",
+   "target_relation": "venture-employs-team",
+   "param_semantics": "team *= (1-p0), reputation *0.95"
+  },
+  "5": {
+   "name": "RAISE",
+   "target_relation": "investor-funds-venture",
+   "param_semantics": "ask p0*3.0; approval traction-dependent; success: cash += amount, equity *= (1-dilution)"
+  },
+  "6": {
+   "name": "SPEND",
+   "target_relation": "venture-markets-to-market",
+   "param_semantics": "marketing stock += spend (unobservable stock)"
+  },
+  "7": {
+   "name": "PIVOT",
+   "target_relation": "venture-repositions",
+   "param_semantics": "spec resampled; quality *0.5; reputation *0.7"
+  },
+  "8": {
+   "name": "KILL",
+   "target_relation": "venture-terminates",
+   "param_semantics": "voluntary termination"
+  },
+  "9": {
+   "name": "EXPLORE_RESERVE",
+   "target_relation": "reserved",
+   "param_semantics": "reserved"
+  },
+  "10": {
+   "name": "WAIT",
+   "target_relation": "none",
+   "param_semantics": "no intervention; passive dynamics only"
+  }
+ },
+ "known_unobservables": [
+  {
+   "name": "pending_investment_queue",
+   "measured_effect": "non-Markovian observability defect; repair: hist_k=5 execution window [MEASURED]"
+  },
+  {
+   "name": "marketing_stock",
+   "measured_effect": "SPEND effects accumulate invisibly"
+  }
+ ],
+ "validation_protocol": "ontology/validate.py measures constraint-violation rates on real episodes and edge coverage: fraction of systematic field-deltas explainable by declared parents (lagged-correlation screen, split-half). Outputs are measured artifacts, not asserted truth."
+}
