@@ -1560,3 +1560,13 @@ decision-level investment; else the direction dies cheaply.
 - **RUNNING**: hard-routing decision confirm (seeds 5-7, 4 regimes, paired
   vs rules) — the canonical gate. `data/hardrouting_confirm_v1.json`.
   Verdict decides whether the slow-regime inversion finally closes.
+
+## 2026-12-02 session-end state (architecture campaign)
+
+- Hard-routing decision confirm: FAILS gate in slow regimes BUT within
+  instance-variance band - verdict statistically unresolvable at current
+  power. Fast regimes strong throughout.
+- Imagination-routing audit: refuted (routing consistent in imagination).
+- **Measurement power is the binding constraint**: powered paired-init
+  protocol is the next experiment design. See UNIFIED_ARCHITECTURE.md
+  session synthesis for the continuation blueprint.

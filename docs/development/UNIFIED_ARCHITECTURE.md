@@ -825,3 +825,31 @@ inversion robust; interference mechanism confirmed; fit repair verified;
 decision transfer unproven. Next defined steps: (1) imagination-routing
 audit (cheap), (2) powered protocol redesign, (3) loop-path routing if
 imagination audit clears.
+
+## Imagination-routing audit: hypothesis refuted (2026-12-02) [MEASURED]
+
+Imagined citizen fields 16-18 remain strongly nonzero through 6-step
+rollouts (`data/imagination_routing_audit.json`) - routing is consistent in
+imagination; the misrouting hypothesis is refuted. The fit-decision gap is
+not a routing artifact.
+
+## SESSION SYNTHESIS: measurement power is now the binding constraint
+
+The hardrouting citizens verdict (0.67) sits inside the measured
+instance-variance band (replication spread: citizens 0.78-0.89 on identical
+eval worlds; VST instance test spread 0.417-0.750 on shared seeds).
+**Single-instance n=9/regime decision experiments cannot resolve the effect
+sizes that fit-level repairs plausibly produce.** This is now the binding
+constraint on the entire architecture program - not any modeling question.
+
+Continuation blueprint (priority order):
+  1. POWERED PROTOCOL: paired-init instance design - train arms with the
+     SAME manual_seed (shared init, shared data order), reducing comparison
+     variance to the intervention's direct effect; 3 paired replications
+     minimum; more axes per cell (eval cheaper than training).
+  2. Loop-path interference: the shared loop state dynamics are still
+     unrouted - fit gap 0.0234 vs 0.0106 ceiling suggests residual
+     interference there; route or regime-embed the loop path.
+  3. Value-side: TD-bootstrap on successful-manifold data underprices ruin
+     in slow regimes (untested directly now that transition fidelity is
+     partially repaired).
