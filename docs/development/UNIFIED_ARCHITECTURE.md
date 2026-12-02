@@ -452,3 +452,47 @@ how large the instance-to-instance spread actually is. If large:
 ensemble-of-instances is the mechanistically correct answer (variance
 reduction + disagreement-as-uncertainty). If small: the deficit is
 systematic and the answer lies elsewhere.
+
+## Final qualification verdict (2026-12-02) — validate-select-test on disjoint hard seeds `[MEASURED]`
+
+The closing measurement of the continuous-substrate campaign: three instances trained independently,
+validated on seeds 2-4, winner frozen-selected by validation return sum **before** any test-seed
+measurement (`inst1`, +6.16 vs inst2 +4.99, inst0 +0.57), then evaluated on disjoint seeds 5-7 —
+the hard worlds — against rules on identical axes (`data/k3loop_selected_artifact_test_v1.json`,
+unc-penalized depth-2, horizon 24, 8 sims):
+
+| regime | k3loop_sel surv/ret | rules surv/ret | verdict |
+|---|---|---|---|
+| in_distribution | **0.89** / **+0.57** | 0.78 / +0.52 | strict superiority: survival AND return |
+| shifted_tom | **0.89** / **+1.14** | 0.78 / +0.49 | strict superiority: survival AND return |
+| shifted_citizens | 0.67 / +0.27 | 0.89 / +0.29 | deficit: survival −0.22, return parity |
+| shifted_both | 0.56 / +0.05 | 0.89 / +0.31 | deficit: survival −0.33, return inferior |
+
+**What is established robustly** (replicated across independent training instances, frozen weights,
+unc-penalty on/off, seeds 2-7, paired axes throughout):
+1. **Fast-feedback regimes (in_dist, tom): strict superiority** — survival AND returns, consistent
+   across every measurement of the campaign after the ranker-consolidation repair. Behaviorally
+   validated compounding (phased FIRE/PRICE/BUILD strategies), not degenerate repetition.
+2. **Slow-feedback regimes (citizens, both): structural deficit on hard worlds** — seed-hardness
+   dependent, not instance dependent (gentle seeds: 9/9 instance×seed cells survive; hard seeds:
+   even the validation-selected instance dies). Every repair closed part of the gap
+   (0.17 → 1.00 gentle / ~0.6-0.78 hard) but none closed it fully.
+
+**What is not established**: overall superiority. The preregistered `unified_superior` criterion
+is not met; the deficit is real, measured at power, and survives the strongest honest selection
+pipeline. The instance-to-instance variance probe additionally shows extraction variance is large
+even at equal survival — single-instance results are never sufficient evidence.
+
+**Diagnosed residual mechanism** (citizens/both hard-world deaths): rules survives by serial
+RAISE at the brink (cash injects 0.55→1.77 at low traction); the neural policy never raises in
+bleeding states — rescue-trajectory data (near-death → RAISE → recovery) is absent from the
+successful-manifold training distribution because the rules data-generating policy raises early
+and never enters the near-death manifold. This is the same identification failure shape as the
+price-elasticity defect: behavior absent from the manifold cannot be learned.
+
+**Campaign epilogue**: five structural defects found and repaired by measurement (blind refinement,
+contrast dilution, non-Markovian observability, collapse-prior data, frozen primitive evaluator);
+two causal identification failures isolated and one repaired (price elasticity); eight candidate
+levers measured and eliminated (multi-step training, depth-3 twice, DAGGER-without-expert,
+continuous-targets-only, midbal data tuning, unpenalized search at scale). The remaining gap is
+one well-identified data-manifold defect. Synthetic proof-scale throughout; no real-world claims.
