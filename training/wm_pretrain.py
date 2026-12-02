@@ -86,7 +86,7 @@ def collect_pairs_mixed(n_episodes: int, seed: int = 0,
         c2 = EconomyConfig(**{**vars(c), "horizon_months": horizon})
         pairs += collect_pairs(n_episodes=per, seed=seed + i * 1000,
                                horizon=horizon, explore_frac=explore_frac,
-                               cfg=c2)
+                               cfg=c2, policy_fn=policy_fn, obs_fn=obs_fn)
     random.Random(seed).shuffle(pairs)
     return pairs
 

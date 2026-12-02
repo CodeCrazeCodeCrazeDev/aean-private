@@ -86,13 +86,42 @@ class NeuralTransitionModel(torch.nn.Module):
         return self._input(obs, a, p)
 
     def _bins(self, obs):
+        if obs.dtype.is_floating_point:
+            # continuous obs_features input (quantization-floor repair):
+            # already in normalized scale, same as detokenized bins
+            return obs[0].float()
         off = torch.arange(self.n_fields, device=obs.device) \
             * self.bins_per_field
         return (obs[0] - off).float() / self.bins_per_field
 
+    @staticmethod
+    def _is_continuous(obs):
+        return bool(obs.dtype.is_floating_point)
+
+    def _quantize_like_tokens(self, cont):
+        """simulate deployment-time token quantization on continuous
+        inputs: floor-binning exactly as env.obs_tokens does - training
+        inputs then match decision-time inputs while TARGETS stay
+        continuous (small-company economics is below the bin floor)."""
+        return (cont * self.bins_per_field).floor().clamp(
+            0, self.bins_per_field - 1) / self.bins_per_field
+
     def _input(self, obs, a, p, hist=None):
         base = torch.cat([
             self._bins(obs),
+            F.one_hot(torch.tensor(a), self.n_actions).float(),
+            torch.tensor((p or [0.0] * 4)[:4]).float()])
+        if self.hist_dim:
+            h = hist if hist is not None else self._hist_feat
+            base = torch.cat([base, h])
+        return base
+
+    def _input_cont(self, obs, a, p, hist=None):
+        """continuous-obs input with deployment-matched quantization of
+        the STATE portion only (actions/params exact)."""
+        q = self._quantize_like_tokens(obs[0].float())
+        base = torch.cat([
+            q,
             F.one_hot(torch.tensor(a), self.n_actions).float(),
             torch.tensor((p or [0.0] * 4)[:4]).float()])
         if self.hist_dim:
@@ -113,8 +142,14 @@ class NeuralTransitionModel(torch.nn.Module):
         if len(pairs) < 10:
             return None
         hists = self._reconstruct_histories(pairs) if self.hist_dim             else [None] * len(pairs)
-        X = torch.stack([self._input(o, a, p, hists[i])
-                         for i, (o, a, p, r, d, n) in enumerate(pairs)])
+        cont = self._is_continuous(pairs[0][0])
+        if cont:
+            # inputs quantized (deployment match), targets continuous
+            X = torch.stack([self._input_cont(o, a, p, hists[i])
+                             for i, (o, a, p, r, d, n) in enumerate(pairs)])
+        else:
+            X = torch.stack([self._input(o, a, p, hists[i])
+                             for i, (o, a, p, r, d, n) in enumerate(pairs)])
         Y = torch.stack([self._bins(n) - self._bins(o)
                          for o, a, p, r, d, n in pairs])
         W = torch.tensor([investment_weight if a in (1, 2, 3, 6) else 1.0
