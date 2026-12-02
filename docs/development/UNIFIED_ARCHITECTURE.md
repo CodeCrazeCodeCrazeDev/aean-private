@@ -864,3 +864,22 @@ differences matter depends on the seed's structure. Implication for the
 powered protocol: paired-init controls training stochasticity but
 interaction variance persists - effects should be read per-seed as well as
 aggregated, and null results at n=3 axes/cell remain weak evidence.
+
+## Powered paired-init protocol - two-pair interim reading (2026-12-02) [MEASURED]
+
+`data/powered_paired_v1.json` (2 of 3 pairs complete, n=18 eps/regime/arm,
+paired-init controls training stochasticity):
+
+  in_dist:  hard 0.83/+0.95  soft 0.78/+0.64  rules 0.78/+0.52
+  tom:      hard 0.83/+4.94  soft 0.72/+0.42  rules 0.78/+0.49
+  citizens: hard 0.83/+0.32  soft 0.72/+0.09  rules 0.89/+0.29
+  both:     hard 0.78/+0.23  soft 0.83/+0.11  rules 0.89/+0.31
+
+Interim reading: hard routing beats soft survival in 3/4 regimes
+(+0.05/+0.11/+0.11, -0.05 both) and return in ALL FOUR regimes. vs rules:
+strict superiority in both fast regimes (survival AND return), citizens
+return superiority with deficit narrowed to -0.06 (from -0.11/-0.22
+unrouted), both-regime deficit -0.11 the residual. If pair 3 confirms,
+hard regime routing becomes the first architecture variant with: strict
+fast superiority + slow near-parity-with-better-returns - the closest the
+campaign has come to a unified claim.
