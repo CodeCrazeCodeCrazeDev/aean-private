@@ -18,9 +18,9 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 412 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 415 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
-| Improvements shipped (bounded registry) | 248 | Section C |
+| Improvements shipped (bounded registry) | 249 | Section C |
 
 ## A. Weaknesses — fixed (verified)
 
@@ -652,6 +652,10 @@ Source: PLAN_STATUS "Business-state source-reader qualification/integration revi
 411. W-411 corrupted or semantically invalid venture-JSONL could be treated as usable provenance instead of causing an explicit fail-closed read.
 412. W-412 malformed source-reader results that omitted `status` or `tip` could be interpreted as active evidence instead of failing closed.
 
+413. W-413 `venture_decision_report` interpolated `--venture` into the ledger read path and the `-decision-report.md` write path with no VID validation — traversal read and write outside `data/ventures`.
+414. W-414 `go_live_preflight --venture` died on an unhandled `ValueError` traceback inside `load_venture` on invalid ids.
+415. W-415 `build_landing --venture` same bounded-traceback class; the positioning path was constructed before `load_venture` gated.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -672,7 +676,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 - O-15 stale-write guards are snapshot detection, not cross-process locking or atomic compare-and-swap — a writer can still race in the post-check/pre-replace window; no atomic cross-store or cross-process write protocol is claimed.
 
-## C. Improvements shipped — bounded registry (246)
+## C. Improvements shipped — bounded registry (249)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -929,9 +933,10 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-246 bounded `business-state-ownership-contract-v1` owner -- kernel-SQLite append-only normalized business-state service with provenance/temporal/conflict/privacy/idempotency/immutability validation and explicit absent/stale/corrected-source semantics (`ops/business_state.py`; `tests/test_business_state_contract.py`).
 - I-247 `business-state-source-reader-v1` -- explicit read-only physical source resolution and fingerprinting for bounded kernel-SQLite, kernel-artifact and venture-JSONL records, with unsupported logical records fail-closed (`ops/business_state_sources.py`; `tests/test_business_state_integration.py`).
 - I-248 business-state failure/recovery integration gate -- kernel tip staleness, financial reversal, JSONL correction, append-only recovery, cross-venture/unsupported rejection and corrupted-ledger failure are measured against real local stores (`tests/test_business_state_integration.py`).
+- I-249 `venture_decision_report`, `go_live_preflight` and `build_landing` validate `--venture` against `VID_RE` at parse time — the last `--venture`-to-path interpolation sites now exit 2 with typed argparse errors instead of traversal or unhandled `ValueError` tracebacks.
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (412) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (248) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-248) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The fixed-weakness count (415) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The improvement registry (249) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-249) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

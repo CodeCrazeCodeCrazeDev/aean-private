@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from ops.ledger_read import VID_RE  # noqa: E402
 from ops.ledger_read import load as ledger_view_load  # noqa: E402
 
 LEDGER = "data/ventures/{vid}.jsonl"
@@ -203,6 +204,8 @@ def main():
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
     args = ap.parse_args()
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
     path = LEDGER.format(vid=args.venture)
     recs, ok = load_ledger(path)
     extra = marketplace_lines(args.marketplace, args.db,

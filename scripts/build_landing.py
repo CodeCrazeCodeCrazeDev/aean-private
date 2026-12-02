@@ -35,6 +35,9 @@ def main(argv=None) -> int:
                     help="also print the page_deploy approval payload")
     ap.add_argument("--prev-deploy", default=None)
     args = ap.parse_args(argv)
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
 
     pos = args.positioning or os.path.join(
         args.ventures_dir, f"{args.venture}-positioning-v1.md")

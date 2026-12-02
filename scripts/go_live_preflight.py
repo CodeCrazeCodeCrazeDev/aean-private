@@ -89,6 +89,9 @@ def main(argv=None) -> int:
     ap.add_argument("--site-dir", default="site")
     ap.add_argument("--venture", default="aean-beta")
     args = ap.parse_args(argv)
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
     print(json.dumps(preflight(
         args.ventures_dir, args.private_dir, args.kernel_db,
         args.repo_root, args.site_dir, args.venture),
