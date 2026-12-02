@@ -177,12 +177,23 @@ def compose(contact_book, to_alias: str, template_id: str,
     if not sender or not sender.strip():
         raise ValueError("sender identity is required (no anonymous "
                          "outreach)")
+    vars = dict(vars or {})
+    clash = sorted(set(vars) & {"greeting", "sender"})
+    if clash:
+        raise ValueError(f"template vars may not override {clash}")
+    if not all(isinstance(k, str) and k.isidentifier() for k in vars):
+        raise ValueError("template vars must map identifier names")
     name = ""
     row = contact_book._resolve(to_alias)
     if row is not None and row["name"]:
-        name = f" {row['name'].split()[0]}"
-    body = tpl["body"].format(greeting=name, sender=sender.strip(),
-                              **(vars or {}))
+        parts = row["name"].split()
+        if parts:
+            name = f" {parts[0]}"
+    try:
+        body = tpl["body"].format(greeting=name, sender=sender.strip(),
+                                  **vars)
+    except (KeyError, IndexError, AttributeError, ValueError) as e:
+        raise ValueError(f"template substitution failed: {e}")
     hits = lint(body)
     if hits:
         raise ValueError("copylint violations in composed body: "

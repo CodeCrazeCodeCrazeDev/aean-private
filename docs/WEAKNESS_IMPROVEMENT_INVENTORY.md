@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 418 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 420 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -658,6 +658,8 @@ Source: PLAN_STATUS "Business-state source-reader qualification/integration revi
 416. W-416 `env/edgar._get` buffered an unbounded SEC response body into memory — a hostile or pathological endpoint could exhaust local memory.
 417. W-417 `aean/escalation.HTTPEndpointAdapter` buffered an unbounded operator-endpoint response — same remote-controlled memory-exhaustion seam.
 418. W-418 `aean/weights.ExternalK3Provider` buffered an unbounded K3-endpoint response — same class.
+419. W-419 `send_guard.compose` splatted caller `vars` into `str.format` alongside `greeting`/`sender` — colliding or non-identifier keys raised uncaught `TypeError`.
+420. W-420 `contacts.add` stored whitespace-only names verbatim; `compose` then crashed with `IndexError` on `name.split()[0]` — uncaught by `queue_approval`.
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -941,6 +943,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (418) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (420) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

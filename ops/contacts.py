@@ -106,6 +106,8 @@ class ContactBook:
                 "the operator attests to the relationship")
         if basis == "public_invite" and not proof_ref:
             raise ValueError("public_invite basis needs a proof_ref URL")
+        if name is not None:
+            name = name.strip() or None
         if self.is_suppressed(email):
             raise PermissionError(
                 "address is suppressed — suppression wins; remove the "

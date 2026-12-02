@@ -122,3 +122,37 @@ def test_smtp_env_absent_is_dry_run(monkeypatch):
               "AEAN_SMTP_PASS", "AEAN_FROM"):
         monkeypatch.delenv(k, raising=False)
     assert smtp_config_from_env() is None
+
+
+def test_compose_bounds_template_vars(book, tmp_path):
+    # vars colliding with reserved fields fail as ValueError, not TypeError
+    with pytest.raises(ValueError, match="override"):
+        send_guard.compose(book, "contact-001", "warm-research-v1",
+                           "peterson", vars={"sender": "mallory"},
+                           private_dir=str(tmp_path))
+    with pytest.raises(ValueError, match="identifier"):
+        send_guard.compose(book, "contact-001", "warm-research-v1",
+                           "peterson", vars={1: "x"},
+                           private_dir=str(tmp_path))
+    # harmless extra vars are still accepted
+    p = send_guard.compose(book, "contact-001", "warm-research-v1",
+                           "peterson", vars={"extra": "x"},
+                           private_dir=str(tmp_path))
+    assert p["to_alias"] == "contact-001"
+
+
+def test_compose_whitespace_name_does_not_crash(book, tmp_path):
+    book.add("v", "blank@x.com", "warm_operator", name="   ",
+             operator_assertion=True)
+    row = book._resolve("contact-002")
+    assert row["name"] is None  # whitespace-only normalized at ingest
+    p = send_guard.compose(book, "contact-002", "warm-research-v1",
+                           "peterson", private_dir=str(tmp_path))
+    assert p["body"].startswith("Hi,")
+    # legacy rows written before normalization still cannot crash compose
+    book.db.execute("UPDATE contacts SET name='   ' WHERE alias=?",
+                    ("contact-002",))
+    book.db.commit()
+    p = send_guard.compose(book, "contact-002", "warm-research-v1",
+                           "peterson", private_dir=str(tmp_path))
+    assert p["body"].startswith("Hi,")
