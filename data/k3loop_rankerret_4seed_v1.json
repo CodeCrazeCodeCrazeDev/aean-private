@@ -1,0 +1,231 @@
+{
+ "evidence_label": "[MEASURED] synthetic-local paired-seed evaluation",
+ "per_seed": {
+  "2": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.4919351290417737
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.2058358990341033
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 4.229169981127419
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.23916618432112716
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6382990417414196
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.3377296623896418
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.4838052898346224
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6043725404679513
+    }
+   }
+  },
+  "3": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 5.6486389079712795
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 1.2849564580845907
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 5.7767296746289505
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.9994597333596417
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.0138307363833323
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6997620690329637
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6372919211320883
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.463446948258599
+    }
+   }
+  },
+  "4": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 6.305684306907335
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 3.089515298907036
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 8.752776117409763
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 2.569152329022054
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.2858018064496173
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.7321826249994589
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.6602168172112686
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.6917749052308663
+    }
+   }
+  },
+  "5": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 2.1255445191047424
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 0.113104926872398
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 1.8398482836515393
+    },
+    "rules": {
+     "survival": 0.6666666666666666,
+     "return": 0.2315165964788942
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.6225294697373834
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.4467823790253225
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 0.6666666666666666,
+     "return": 0.25539967539490505
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.44704677662381487
+    }
+   }
+  }
+ },
+ "verdict": {
+  "config_note": "CONTINUOUS-SUBSTRATE + elasticity-identification repair + RANKER-STALENESS repair (ranker retrained on full manifold buffer); paired-identical axes",
+  "unified_non_inferior": true,
+  "unified_strict_win": false,
+  "unified_superior": false,
+  "return_superior": true,
+  "aggregate": {
+   "in_distribution": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 3.8929507157562826
+    },
+    "rules": {
+     "survival": 0.9166666666666666,
+     "return": 1.173353145724532
+    }
+   },
+   "shifted_tom": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 5.1496310142044175
+    },
+    "rules": {
+     "survival": 0.9166666666666666,
+     "return": 1.009823710795429
+    }
+   },
+   "shifted_citizens": {
+    "k3loop": {
+     "survival": 1.0,
+     "return": 0.8901152635779381
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5541141838618467
+    }
+   },
+   "shifted_both": {
+    "k3loop": {
+     "survival": 0.9166666666666666,
+     "return": 0.759178425893221
+    },
+    "rules": {
+     "survival": 1.0,
+     "return": 0.5516602926453079
+    }
+   }
+  },
+  "fresh_seed_replication": "seeds 2,3,4,5 - disjoint from training, 4-seed power",
+  "structural_unification": {
+   "regime_detection_at_decision_time": false,
+   "routing": false,
+   "one_world_model_all_regimes": true,
+   "one_decision_path": true
+  },
+  "power_note": "4 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+ },
+ "wall_time_s": 649.3891494274139
+}
