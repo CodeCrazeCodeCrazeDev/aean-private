@@ -1,0 +1,1408 @@
+{
+  "checkpoint_sha256": "99abc6c29bda4df5b65fdee8b378cc468202763b27f55457ccc779a453ac5fae",
+  "torch": "2.14.1+cpu",
+  "regimes": {
+    "in_distribution": {
+      "rules": {
+        "survived": 0.8888888888888888,
+        "return": 1.0243439133848178,
+        "decision_ms": 0.0007610478394797091
+      },
+      "k3loop": {
+        "survived": 0.8888888888888888,
+        "return": 1.1840651402279476,
+        "decision_ms": 29.029253937650243
+      },
+      "persistence": {
+        "survived": 1,
+        "return": 0.3797712700848586,
+        "decision_ms": 0.6393118009479318
+      }
+    },
+    "shifted_tom": {
+      "rules": {
+        "survived": 0.8888888888888888,
+        "return": 0.8796565503943637,
+        "decision_ms": 0.0007836278917308706
+      },
+      "k3loop": {
+        "survived": 0.9444444444444444,
+        "return": 1.5073876260443648,
+        "decision_ms": 28.904883643479952
+      },
+      "persistence": {
+        "survived": 1,
+        "return": 3.739341221551043,
+        "decision_ms": 0.6557916180840779
+      }
+    },
+    "shifted_citizens": {
+      "rules": {
+        "survived": 0.9444444444444444,
+        "return": 0.43979194195780447,
+        "decision_ms": 0.0007429629965406127
+      },
+      "k3loop": {
+        "survived": 0.7777777777777778,
+        "return": 0.5607354727760054,
+        "decision_ms": 26.649252288822737
+      },
+      "persistence": {
+        "survived": 0.05555555555555555,
+        "return": -0.9444444444444444,
+        "decision_ms": 0.6763788295225296
+      }
+    },
+    "shifted_both": {
+      "rules": {
+        "survived": 0.9444444444444444,
+        "return": 0.44891785532576667,
+        "decision_ms": 0.0007274930053595368
+      },
+      "k3loop": {
+        "survived": 0.7222222222222222,
+        "return": 0.513840070151977,
+        "decision_ms": 26.708200366368292
+      },
+      "persistence": {
+        "survived": 0.05555555555555555,
+        "return": -0.9444444444444444,
+        "decision_ms": 0.6810801696006428
+      }
+    }
+  },
+  "worlds": {
+    "in_distribution": {
+      "rules": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.23029238987088266,
+          "decision_ms": 0.0007406662613599716
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.21166467970600725,
+          "decision_ms": 0.0006418749762815423
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.17555062752542,
+          "decision_ms": 0.0005812500300332127
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.12981980019524855,
+          "decision_ms": 0.0005924587943203127
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 3.224461158501605,
+          "decision_ms": 0.0006167084999712339
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.500588415556918,
+          "decision_ms": 0.0006552081686095335
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 4.3415692861505395,
+          "decision_ms": 0.0018239582762665425
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.839857450055787,
+          "decision_ms": 0.0006034162349048225
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 4.087119160514781,
+          "decision_ms": 0.0005924583395729618
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.5240314463342768,
+          "decision_ms": 0.0006764998943253886
+        },
+        {
+          "seed": 5501,
+          "survived": false,
+          "return": -0.9766425850779308,
+          "decision_ms": 0.0005689411516547861
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.791925919360848,
+          "decision_ms": 0.0006158332629032278
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.07427378337599448,
+          "decision_ms": 0.0006651662260992453
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.987024595385037,
+          "decision_ms": 0.0006245463737286627
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 3.920415268308566,
+          "decision_ms": 0.0006171665821360269
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.34388791125140517,
+          "decision_ms": 0.000648083490280745
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.5503168913542352,
+          "decision_ms": 0.0018014999720132134
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.45608343332717205,
+          "decision_ms": 0.0006331245761733347
+        }
+      ],
+      "k3loop": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.3787823856000286,
+          "decision_ms": 27.92583070807571
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.2897371645774663,
+          "decision_ms": 26.58233445845326
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.2544652532896581,
+          "decision_ms": 27.862257874858187
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.21960909312868213,
+          "decision_ms": 27.367032541557517
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 3.8162651566167254,
+          "decision_ms": 28.22477379186239
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.8552741178785113,
+          "decision_ms": 26.89176400008364
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 3.6917364707473626,
+          "decision_ms": 29.021154666528066
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.8320407668767863,
+          "decision_ms": 30.767242791929068
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 5.159241213664794,
+          "decision_ms": 30.128273166610597
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 1.2354445716777827,
+          "decision_ms": 27.813284374587965
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.10098247931323077,
+          "decision_ms": 29.173524958423513
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.7298593641083568,
+          "decision_ms": 28.377849833153352
+        },
+        {
+          "seed": 5600,
+          "survived": false,
+          "return": -0.9730308599947565,
+          "decision_ms": 28.37765821076525
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9871341498543541,
+          "decision_ms": 25.986106250456942
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 3.8612300551907035,
+          "decision_ms": 28.832005666572513
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.4774213313804255,
+          "decision_ms": 30.787187458220917
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.7010133950784936,
+          "decision_ms": 34.645761459159985
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.6702347148231613,
+          "decision_ms": 33.762528666405466
+        }
+      ],
+      "persistence": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.17232471572596983,
+          "decision_ms": 0.601394749234411
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.10194056057491432,
+          "decision_ms": 0.6154487496132788
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.2436849821238744,
+          "decision_ms": 0.6379802918369629
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.26226437465269586,
+          "decision_ms": 0.6107191247792798
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 1.785660754741259,
+          "decision_ms": 0.635659707919937
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.2070925420957225,
+          "decision_ms": 0.6082117089742193
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 0.6835844088794745,
+          "decision_ms": 0.6794890832679812
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 1.0509109649663342,
+          "decision_ms": 0.6616741670768533
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.3542853344803405,
+          "decision_ms": 0.6288518748078786
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.0011975209709967122,
+          "decision_ms": 0.6803195836558492
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.002054012202502289,
+          "decision_ms": 0.6311413332393082
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.5358132294144382,
+          "decision_ms": 0.6371866663054485
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.0015209100647567047,
+          "decision_ms": 0.6221463756143445
+        },
+        {
+          "seed": 5601,
+          "survived": true,
+          "return": 0.0011305924204273985,
+          "decision_ms": 0.6429712922605783
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 0.801228087170721,
+          "decision_ms": 0.642794791929191
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.0715116797518677,
+          "decision_ms": 0.6341099582035289
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.5399461913763927,
+          "decision_ms": 0.6644475412637499
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.01973199991476673,
+          "decision_ms": 0.6730654170799729
+        }
+      ]
+    },
+    "shifted_tom": {
+      "rules": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.29557503945046376,
+          "decision_ms": 0.000599916802457301
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.29502161138027866,
+          "decision_ms": 0.0006531666561689539
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.12690190213263902,
+          "decision_ms": 0.0005997085281705949
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.1963475419297574,
+          "decision_ms": 0.0006442498185303217
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 2.21976464903325,
+          "decision_ms": 0.0005850420166098047
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.5822670091159177,
+          "decision_ms": 0.0006255836524360348
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 6.679634286722115,
+          "decision_ms": 0.0006000411000665432
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.6393025762013248,
+          "decision_ms": 0.0006176669558044523
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.38852012414272213,
+          "decision_ms": 0.0006526249004915977
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.459972837072502,
+          "decision_ms": 0.0006941249921510462
+        },
+        {
+          "seed": 5501,
+          "survived": false,
+          "return": -0.9793835644073736,
+          "decision_ms": 0.0005836469319868175
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 1.2139605167715541,
+          "decision_ms": 0.0005949583889256852
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.07009237257711362,
+          "decision_ms": 0.0006522915706833979
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9872543986774398,
+          "decision_ms": 0.0034963635367934003
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 3.2709670905352675,
+          "decision_ms": 0.0006096664340778565
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.30401999881907676,
+          "decision_ms": 0.0006472500899690203
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.5706419404091552,
+          "decision_ms": 0.0006292492192490803
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.48746637389022457,
+          "decision_ms": 0.0006197504565837638
+        }
+      ],
+      "k3loop": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.597413420933495,
+          "decision_ms": 27.376772374585318
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.4568391362304663,
+          "decision_ms": 27.295826999610046
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.2544652532896581,
+          "decision_ms": 27.165067750047456
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.21960909312868213,
+          "decision_ms": 26.50256708299518
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 3.8162651566167254,
+          "decision_ms": 26.68741212482928
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.8552741178785113,
+          "decision_ms": 26.62432766692291
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 6.2074615892484815,
+          "decision_ms": 29.18349875047473
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.8320407668767863,
+          "decision_ms": 28.141602082996542
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 2.7698414420824764,
+          "decision_ms": 28.873208124878147
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 4.594031372921781,
+          "decision_ms": 28.65113808335688
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.10098247931323077,
+          "decision_ms": 29.297563208425952
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 1.0866179977595716,
+          "decision_ms": 30.005181041512213
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.08921154382384427,
+          "decision_ms": 27.47740354107009
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9860157412010663,
+          "decision_ms": 26.55676525076463
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 3.8612300551907035,
+          "decision_ms": 27.918736082938267
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.4774213313804255,
+          "decision_ms": 30.45741599999019
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.8356795141522991,
+          "decision_ms": 39.65567295866398
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 1.0646087391724965,
+          "decision_ms": 32.41774645857731
+        }
+      ],
+      "persistence": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.26314055474903075,
+          "decision_ms": 0.6359815417151063
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.15688400871862468,
+          "decision_ms": 0.6505147090744382
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.39904034839175023,
+          "decision_ms": 0.6205727499946079
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.3673034039121514,
+          "decision_ms": 0.6004302914940732
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 16.977958951708896,
+          "decision_ms": 0.599622749784127
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 6.660084055000468,
+          "decision_ms": 0.701831583379923
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 21.878537287665278,
+          "decision_ms": 0.6128117909914484
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 1.363414200030366,
+          "decision_ms": 0.7651450418961758
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.7636304329144155,
+          "decision_ms": 0.6376828750944696
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.0021676234739167223,
+          "decision_ms": 0.6088339167339049
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.04102950813172436,
+          "decision_ms": 0.695403291653444
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.9930694438799744,
+          "decision_ms": 0.644428708559038
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.002013219718403925,
+          "decision_ms": 0.6842308751705181
+        },
+        {
+          "seed": 5601,
+          "survived": true,
+          "return": 0.002424114999366942,
+          "decision_ms": 0.6268006248622745
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 14.478170149556727,
+          "decision_ms": 0.6557270832369492
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.240907518991422,
+          "decision_ms": 0.7487216248591722
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 2.636353628186009,
+          "decision_ms": 0.6663374583695258
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.0820135378902464,
+          "decision_ms": 0.6491722086442072
+        }
+      ]
+    },
+    "shifted_citizens": {
+      "rules": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 0.6273730784982078,
+          "decision_ms": 0.0007452501146569072
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.2018650501632399,
+          "decision_ms": 0.0006997500652990615
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.18395085850747786,
+          "decision_ms": 0.0007115830461164782
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.749610132686716,
+          "decision_ms": 0.0007337498573178891
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 1.1361987025984395,
+          "decision_ms": 0.0007022913450782653
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.21347737181373566,
+          "decision_ms": 0.000559541907326396
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 1.4304276347782126,
+          "decision_ms": 0.0006939997850471021
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.5070716123531627,
+          "decision_ms": 0.0007549165275122505
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.25904862786700167,
+          "decision_ms": 0.000756958494700181
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.3708458157059384,
+          "decision_ms": 0.000746083666551082
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.06054966672504915,
+          "decision_ms": 0.0006930834691350659
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.90895165464498,
+          "decision_ms": 0.0008212085352473272
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.4620315071315473,
+          "decision_ms": 0.0013199166157088864
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9667593531736292,
+          "decision_ms": 0.0006459167707362212
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 0.13310169593519983,
+          "decision_ms": 0.0006527499560130915
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.10638166738015514,
+          "decision_ms": 0.000713958646277509
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.5854703847475881,
+          "decision_ms": 0.0006863330478760569
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.9466588468774586,
+          "decision_ms": 0.0007360420871312575
+        }
+      ],
+      "k3loop": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 1.7852577098796882,
+          "decision_ms": 27.388741457950044
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.38569433462898206,
+          "decision_ms": 27.659450291594112
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.28890654367854307,
+          "decision_ms": 23.345780958152318
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.35181770082943364,
+          "decision_ms": 26.21796149984827
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 1.7840899534565304,
+          "decision_ms": 27.407309291447746
+        },
+        {
+          "seed": 5302,
+          "survived": false,
+          "return": -0.977415639371904,
+          "decision_ms": 25.205479555653355
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 2.251513463126104,
+          "decision_ms": 28.31365933267686
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 1.5708740245924435,
+          "decision_ms": 29.5371982914124
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.24731336384422942,
+          "decision_ms": 29.033776166670577
+        },
+        {
+          "seed": 5500,
+          "survived": false,
+          "return": -0.9629223717127902,
+          "decision_ms": 26.18170181813184
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.09090273080248848,
+          "decision_ms": 21.399239124851494
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 2.1485641008555882,
+          "decision_ms": 30.398738333436388
+        },
+        {
+          "seed": 5600,
+          "survived": false,
+          "return": -0.9363416378812129,
+          "decision_ms": 24.807957249549872
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9829352457503324,
+          "decision_ms": 23.487095286067674
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 0.9014553166008946,
+          "decision_ms": 29.550978791424615
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.7127229684129501,
+          "decision_ms": 27.503232708568248
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.17936505945416528,
+          "decision_ms": 23.397215166824026
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 1.254376134522297,
+          "decision_ms": 28.851025874549425
+        }
+      ],
+      "persistence": [
+        {
+          "seed": 5200,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.65192049964935
+        },
+        {
+          "seed": 5201,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6169073329753397
+        },
+        {
+          "seed": 5202,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6803865384986588
+        },
+        {
+          "seed": 5300,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6253527145807831
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 0.0,
+          "decision_ms": 0.6513612085351875
+        },
+        {
+          "seed": 5302,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.686620467119307
+        },
+        {
+          "seed": 5400,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6585425006051082
+        },
+        {
+          "seed": 5401,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6376708233266767
+        },
+        {
+          "seed": 5402,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.628844001039397
+        },
+        {
+          "seed": 5500,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6493206920612675
+        },
+        {
+          "seed": 5501,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.7115366153392153
+        },
+        {
+          "seed": 5502,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.746989562685485
+        },
+        {
+          "seed": 5600,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6429672301657354
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.706076799906441
+        },
+        {
+          "seed": 5602,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.9068261676172066
+        },
+        {
+          "seed": 5700,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6114622352898176
+        },
+        {
+          "seed": 5701,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.7059560761822817
+        },
+        {
+          "seed": 5702,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6560774658282753
+        }
+      ]
+    },
+    "shifted_both": {
+      "rules": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 1.3027859335138747,
+          "decision_ms": 0.0007436245444599384
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.14587282132883314,
+          "decision_ms": 0.0007107914825610351
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.3644588665611458,
+          "decision_ms": 0.0007135834797130277
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.09307782177517714,
+          "decision_ms": 0.0007364998661311498
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 1.0999871194384496,
+          "decision_ms": 0.0008424998062158314
+        },
+        {
+          "seed": 5302,
+          "survived": true,
+          "return": 0.19727590356217053,
+          "decision_ms": 0.0006855416359030642
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 1.3092044754724341,
+          "decision_ms": 0.0007635829509429944
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 0.5070716123531627,
+          "decision_ms": 0.0007014162595927095
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.25904862786700167,
+          "decision_ms": 0.0007427083801303525
+        },
+        {
+          "seed": 5500,
+          "survived": true,
+          "return": 0.6630920672617371,
+          "decision_ms": 0.0006597083483939059
+        },
+        {
+          "seed": 5501,
+          "survived": true,
+          "return": 0.05850154294089788,
+          "decision_ms": 0.0006485003420190575
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 0.6195467196688098,
+          "decision_ms": 0.0007418752829835285
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.4620315071315473,
+          "decision_ms": 0.000686458254980001
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9667593531736292,
+          "decision_ms": 0.0007044169857787589
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 0.32848859858272933,
+          "decision_ms": 0.0007962497268939236
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.10470789995441189,
+          "decision_ms": 0.0007348330655077007
+        },
+        {
+          "seed": 5701,
+          "survived": true,
+          "return": 0.5854703847475881,
+          "decision_ms": 0.0006981251014318938
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 0.9466588468774586,
+          "decision_ms": 0.0007844585828327885
+        }
+      ],
+      "k3loop": [
+        {
+          "seed": 5200,
+          "survived": true,
+          "return": 2.108706286417624,
+          "decision_ms": 28.00772737555235
+        },
+        {
+          "seed": 5201,
+          "survived": true,
+          "return": 0.26285690570346704,
+          "decision_ms": 28.762187666567723
+        },
+        {
+          "seed": 5202,
+          "survived": true,
+          "return": 0.4136855695933716,
+          "decision_ms": 24.285022166926257
+        },
+        {
+          "seed": 5300,
+          "survived": true,
+          "return": 0.9806919600650921,
+          "decision_ms": 26.595322500421997
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 1.0914621246932088,
+          "decision_ms": 28.117909083296883
+        },
+        {
+          "seed": 5302,
+          "survived": false,
+          "return": -0.977415639371904,
+          "decision_ms": 21.37574677827716
+        },
+        {
+          "seed": 5400,
+          "survived": true,
+          "return": 3.067436164031985,
+          "decision_ms": 31.611916041735334
+        },
+        {
+          "seed": 5401,
+          "survived": true,
+          "return": 1.5708740245924435,
+          "decision_ms": 28.947285583399207
+        },
+        {
+          "seed": 5402,
+          "survived": true,
+          "return": 0.6522088336143533,
+          "decision_ms": 25.300347083430097
+        },
+        {
+          "seed": 5500,
+          "survived": false,
+          "return": -0.9646002087743172,
+          "decision_ms": 22.716123949794564
+        },
+        {
+          "seed": 5501,
+          "survived": false,
+          "return": -0.9647251398035273,
+          "decision_ms": 22.017089091439793
+        },
+        {
+          "seed": 5502,
+          "survived": true,
+          "return": 1.7676524449415094,
+          "decision_ms": 30.062935374947603
+        },
+        {
+          "seed": 5600,
+          "survived": true,
+          "return": 0.183016891296827,
+          "decision_ms": 26.982585499960503
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -0.9829352457503324,
+          "decision_ms": 25.242316143703647
+        },
+        {
+          "seed": 5602,
+          "survived": true,
+          "return": 0.3640935722663445,
+          "decision_ms": 26.851826541284634
+        },
+        {
+          "seed": 5700,
+          "survived": true,
+          "return": 0.4891520785767383,
+          "decision_ms": 30.087315332821163
+        },
+        {
+          "seed": 5701,
+          "survived": false,
+          "return": -0.9838458685096989,
+          "decision_ms": 23.486663214238693
+        },
+        {
+          "seed": 5702,
+          "survived": true,
+          "return": 1.170806509152401,
+          "decision_ms": 30.297287166831666
+        }
+      ],
+      "persistence": [
+        {
+          "seed": 5200,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6539375835927785
+        },
+        {
+          "seed": 5201,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.7152375328587368
+        },
+        {
+          "seed": 5202,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6401583847876352
+        },
+        {
+          "seed": 5300,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6909389045350032
+        },
+        {
+          "seed": 5301,
+          "survived": true,
+          "return": 0.0,
+          "decision_ms": 0.7735838754949024
+        },
+        {
+          "seed": 5302,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6805324665037915
+        },
+        {
+          "seed": 5400,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6629409999732161
+        },
+        {
+          "seed": 5401,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6605751173885758
+        },
+        {
+          "seed": 5402,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6642961331332723
+        },
+        {
+          "seed": 5500,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6856148460288891
+        },
+        {
+          "seed": 5501,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6374318464412891
+        },
+        {
+          "seed": 5502,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6876062498122337
+        },
+        {
+          "seed": 5600,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6885460766520387
+        },
+        {
+          "seed": 5601,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.7269713991263416
+        },
+        {
+          "seed": 5602,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6591690001490255
+        },
+        {
+          "seed": 5700,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6839026468429331
+        },
+        {
+          "seed": 5701,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6878619225552449
+        },
+        {
+          "seed": 5702,
+          "survived": false,
+          "return": -1.0,
+          "decision_ms": 0.6601380669356633
+        }
+      ]
+    }
+  },
+  "transition_parameters": 177743,
+  "ranker_parameters": 105390,
+  "wall_seconds": 46.17518302600001,
+  "peak_rss_kib_linux": 237672
+}

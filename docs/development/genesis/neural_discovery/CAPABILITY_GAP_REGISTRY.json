@@ -1,0 +1,28 @@
+{
+  "gaps": [
+    {
+      "id": "slow_regime_survival",
+      "status": "REPRODUCED",
+      "evidence": "BENCHMARK_RESULTS/ND001.json"
+    },
+    {
+      "id": "leaf_value_drives_financing_loss",
+      "status": "DIAGNOSTIC_NO_ADVANCE",
+      "evidence": "BENCHMARK_RESULTS/ND002.json"
+    },
+    {
+      "id": "training_reproducibility",
+      "status": "OPEN",
+      "reason": "Stored weights reproduced; selected-instance bytes and independent training confirmation are separate."
+    },
+    {
+      "id": "retention_and_prospective_neural_learning",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "protected_runtime",
+      "status": "BLOCKED",
+      "evidence": "../13_PROGRAM_QUALIFICATION_MATRIX.md"
+    }
+  ]
+}

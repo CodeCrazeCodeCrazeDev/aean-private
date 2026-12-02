@@ -1,0 +1,7 @@
+{
+  "torch": "2.14.1+cpu",
+  "wall_seconds": 46.17518302600001,
+  "peak_rss_kib_linux": 237672,
+  "transition_parameters": 177743,
+  "ranker_parameters": 105390
+}

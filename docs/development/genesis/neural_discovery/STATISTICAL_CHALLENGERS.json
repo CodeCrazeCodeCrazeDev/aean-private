@@ -1,0 +1,29 @@
+{
+  "operating_defaults": [
+    "rules",
+    "persistence"
+  ],
+  "controls": [
+    {
+      "name": "continuous persistence with same ranker",
+      "evidence": "BENCHMARK_RESULTS/ND001.json"
+    },
+    {
+      "name": "rules",
+      "evidence": "BENCHMARK_RESULTS/ND001.json"
+    },
+    {
+      "name": "compact-history ridge",
+      "evidence": "../K3LOOP_DELAYED_EFFECT_DOSE_RESULTS.json"
+    },
+    {
+      "name": "state-action interaction ridge",
+      "evidence": "../K3LOOP_INTERACTION_RIDGE_RESULTS.json"
+    },
+    {
+      "name": "EWMA",
+      "scope": "time-series forecasting, distinct from episode controller",
+      "source": "belief/summary.py"
+    }
+  ]
+}

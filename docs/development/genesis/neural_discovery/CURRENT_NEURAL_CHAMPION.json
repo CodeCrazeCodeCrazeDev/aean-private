@@ -1,0 +1,21 @@
+{
+  "revision": 1,
+  "operating_authority": false,
+  "references": [
+    {
+      "task": "synthetic closed-loop economic decisions",
+      "candidate": "continuous K3Loop with uncertainty penalty 1.0",
+      "state": "experimental_reference",
+      "checkpoint_manifest": "CHECKPOINT_MANIFESTS/ND001.json",
+      "benchmark": "BENCHMARK_RESULTS/ND001.json"
+    },
+    {
+      "task": "paired six-step delayed-effect prediction",
+      "candidate": "32-wide GRU, seed 72 in the data-dose diagnostic",
+      "state": "measured_unqualified_reference",
+      "checkpoint_available": false,
+      "benchmark": "../K3LOOP_DELAYED_EFFECT_DOSE_RESULTS.json",
+      "comparison": "compact-history ridge remains stronger"
+    }
+  ]
+}
