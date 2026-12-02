@@ -1,0 +1,971 @@
+{
+  "source_commit": "b7b4a3f0f56fe3f0fcb61f5c3703bf5d8f245c2a",
+  "genesis_baseline": "4e5c5bcf215c684940a2336f3e213157a93a8dd6",
+  "frozen_candidate_commits": [
+    "8c99d98",
+    "abefd99",
+    "8ec420b"
+  ],
+  "execution_scope": "Detached comparison checkout, synthetic-only, Linux x86_64, Python 3.12.14",
+  "original": {
+    "evidence_label": "[MEASURED synthetic-local]",
+    "per_seed": {
+      "in_distribution": {
+        "2": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.19648179705021088
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.2058358990341033
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 1.0483033804389397
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 1.2849564580845905
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 7.995048300112785
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 3.089515298907036
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": -0.1757751620163662
+          },
+          "rules": {
+            "survival": 0.6666666666666666,
+            "return": 0.113104926872398
+          }
+        }
+      },
+      "shifted_tom": {
+        "2": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.20899845559923538
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.23916618432112716
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.45577651397223945
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.9994597333596417
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 1.8141169353616668
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 2.569152329022054
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": -0.574023726171682
+          },
+          "rules": {
+            "survival": 0.6666666666666666,
+            "return": 0.2315165964788942
+          }
+        }
+      },
+      "shifted_citizens": {
+        "2": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": 0.17015115016908214
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.3377296623896418
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6997620690329637
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.7321826249994589
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.4467823790253225
+          }
+        }
+      },
+      "shifted_both": {
+        "2": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": 0.16626910756593208
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6043725404679512
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.46344694825859906
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6917749052308663
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.4470467766238149
+          }
+        }
+      }
+    },
+    "verdict": {
+      "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+      "aggregate": {
+        "in_distribution": {
+          "k3loop": {
+            "survival": 0.9166666666666666,
+            "return": 2.2660145788963924
+          },
+          "rules": {
+            "survival": 0.9166666666666666,
+            "return": 1.1733531457245319
+          }
+        },
+        "shifted_tom": {
+          "k3loop": {
+            "survival": 0.8333333333333334,
+            "return": 0.4762170446903649
+          },
+          "rules": {
+            "survival": 0.9166666666666666,
+            "return": 1.0098237107954293
+          }
+        },
+        "shifted_citizens": {
+          "k3loop": {
+            "survival": 0.16666666666666666,
+            "return": -0.7074622124577294
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.5541141838618467
+          }
+        },
+        "shifted_both": {
+          "k3loop": {
+            "survival": 0.25,
+            "return": -0.6250993897751836
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.5516602926453078
+          }
+        }
+      },
+      "v5moe_paired_reference": {
+        "in_distribution": {
+          "2": {
+            "survival": 1.0,
+            "return": 0.3103317301176087
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 1.8387931269571274
+          }
+        },
+        "shifted_tom": {
+          "2": {
+            "survival": 1.0,
+            "return": 0.4423563201083908
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 2.299627447833872
+          }
+        },
+        "shifted_citizens": {
+          "2": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "3": {
+            "survival": 0.0,
+            "return": -1.0
+          }
+        },
+        "shifted_both": {
+          "2": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 0.48858967815903576
+          }
+        }
+      },
+      "unified_non_inferior": false,
+      "unified_strict_win": false,
+      "unified_superior": false,
+      "return_superior": false,
+      "fresh_seed_replication": "seeds 2,3,4,5 - disjoint from training, 4-seed power, identical axes to v5 confirm",
+      "structural_unification": {
+        "regime_detection_at_decision_time": false,
+        "routing": false,
+        "one_world_model_all_regimes": true,
+        "one_decision_path": true
+      },
+      "power_note": "4 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+    },
+    "wall_time_s": 24.583635568618774,
+    "independent_replay": {
+      "arm": "original",
+      "seed": 71,
+      "torch": "2.14.1+cpu",
+      "peak_rss_kib_linux": 328300,
+      "history_audit": null
+    }
+  },
+  "trace": {
+    "evidence_label": "[MEASURED synthetic-local]",
+    "per_seed": {
+      "in_distribution": {
+        "2": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.1961211425240702
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.2058358990341033
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 1.8870939578067745
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 1.2849564580845905
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 3.902777707687392
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 3.089515298907036
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": 0.5245482766454269
+          },
+          "rules": {
+            "survival": 0.6666666666666666,
+            "return": 0.113104926872398
+          }
+        }
+      },
+      "shifted_tom": {
+        "2": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.23656246504742207
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.23916618432112716
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 1.328232532788753
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.9994597333596417
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 2.8642559555656555
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 2.569152329022054
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": 0.4412769281006587
+          },
+          "rules": {
+            "survival": 0.6666666666666666,
+            "return": 0.2315165964788942
+          }
+        }
+      },
+      "shifted_citizens": {
+        "2": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.3377296623896418
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6997620690329637
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": 0.4897816910367229
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.7321826249994589
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.0,
+            "return": -1.0
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.4467823790253225
+          }
+        }
+      },
+      "shifted_both": {
+        "2": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.4996024408992654
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6043725404679512
+          }
+        },
+        "3": {
+          "k3loop": {
+            "survival": 1.0,
+            "return": 0.4842633676424885
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.46344694825859906
+          }
+        },
+        "4": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": 0.4897816910367229
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.6917749052308663
+          }
+        },
+        "5": {
+          "k3loop": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.4470467766238149
+          }
+        }
+      }
+    },
+    "verdict": {
+      "config_note": "fused K3Loop v2: MoE inside weight-shared evidence-re-attending recurrent block; identical data/config/axes to v5-MoE confirm - paired",
+      "aggregate": {
+        "in_distribution": {
+          "k3loop": {
+            "survival": 0.9166666666666666,
+            "return": 1.6276352711659159
+          },
+          "rules": {
+            "survival": 0.9166666666666666,
+            "return": 1.1733531457245319
+          }
+        },
+        "shifted_tom": {
+          "k3loop": {
+            "survival": 0.9166666666666666,
+            "return": 1.2175819703756223
+          },
+          "rules": {
+            "survival": 0.9166666666666666,
+            "return": 1.0098237107954293
+          }
+        },
+        "shifted_citizens": {
+          "k3loop": {
+            "survival": 0.25,
+            "return": -0.46088791057415257
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.5541141838618467
+          }
+        },
+        "shifted_both": {
+          "k3loop": {
+            "survival": 0.6666666666666666,
+            "return": 0.20174520822795255
+          },
+          "rules": {
+            "survival": 1.0,
+            "return": 0.5516602926453078
+          }
+        }
+      },
+      "v5moe_paired_reference": {
+        "in_distribution": {
+          "2": {
+            "survival": 1.0,
+            "return": 0.3103317301176087
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 1.8387931269571274
+          }
+        },
+        "shifted_tom": {
+          "2": {
+            "survival": 1.0,
+            "return": 0.4423563201083908
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 2.299627447833872
+          }
+        },
+        "shifted_citizens": {
+          "2": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "3": {
+            "survival": 0.0,
+            "return": -1.0
+          }
+        },
+        "shifted_both": {
+          "2": {
+            "survival": 0.3333333333333333,
+            "return": -0.6666666666666666
+          },
+          "3": {
+            "survival": 1.0,
+            "return": 0.48858967815903576
+          }
+        }
+      },
+      "unified_non_inferior": false,
+      "unified_strict_win": false,
+      "unified_superior": false,
+      "return_superior": false,
+      "fresh_seed_replication": "seeds 2,3,4,5 - disjoint from training, 4-seed power, identical axes to v5 confirm",
+      "structural_unification": {
+        "regime_detection_at_decision_time": false,
+        "routing": false,
+        "one_world_model_all_regimes": true,
+        "one_decision_path": true
+      },
+      "power_note": "4 seeds x 3 episodes, horizon 24, sims 8 depth 2"
+    },
+    "wall_time_s": 22.125763177871704,
+    "independent_replay": {
+      "arm": "trace",
+      "seed": 71,
+      "torch": "2.14.1+cpu",
+      "peak_rss_kib_linux": 329620,
+      "history_audit": {
+        "rows": 677,
+        "original_history_differs": 193
+      }
+    }
+  },
+  "action_effect": {
+    "train_rows": 502,
+    "holdout_snapshots": {
+      "in_distribution": 24,
+      "shifted_tom": 24,
+      "shifted_citizens": 24,
+      "shifted_both": 24
+    },
+    "neural_parameters": 177743,
+    "torch": "2.14.1+cpu",
+    "wall_seconds": 7.303449016000002,
+    "peak_rss_kib_linux": 319992,
+    "rmse": {
+      "persistence": {
+        "in_distribution": {
+          "absolute": 0.0750918909907341,
+          "effects": 0.01963377743959427
+        },
+        "shifted_tom": {
+          "absolute": 0.06904467195272446,
+          "effects": 0.02013636752963066
+        },
+        "shifted_citizens": {
+          "absolute": 0.08686082065105438,
+          "effects": 0.0229838527739048
+        },
+        "shifted_both": {
+          "absolute": 0.08136115223169327,
+          "effects": 0.042109761387109756
+        },
+        "pooled": {
+          "absolute": 0.07837473601102829,
+          "effects": 0.027804892510175705
+        }
+      },
+      "ridge": {
+        "in_distribution": {
+          "absolute": 0.06982464343309402,
+          "effects": 0.018063880503177643
+        },
+        "shifted_tom": {
+          "absolute": 0.06878087669610977,
+          "effects": 0.018764182925224304
+        },
+        "shifted_citizens": {
+          "absolute": 0.0684598833322525,
+          "effects": 0.021160779520869255
+        },
+        "shifted_both": {
+          "absolute": 0.07917701452970505,
+          "effects": 0.041165806353092194
+        },
+        "pooled": {
+          "absolute": 0.07169736176729202,
+          "effects": 0.026555605232715607
+        }
+      },
+      "seed_71_pass_1": {
+        "in_distribution": {
+          "absolute": 0.08188246935606003,
+          "effects": 0.035488203167915344
+        },
+        "shifted_tom": {
+          "absolute": 0.07682504504919052,
+          "effects": 0.036139585077762604
+        },
+        "shifted_citizens": {
+          "absolute": 0.08684075623750687,
+          "effects": 0.03925637528300285
+        },
+        "shifted_both": {
+          "absolute": 0.09546464681625366,
+          "effects": 0.05225783586502075
+        },
+        "pooled": {
+          "absolute": 0.08553017675876617,
+          "effects": 0.04134436696767807
+        }
+      },
+      "seed_71_pass_2": {
+        "in_distribution": {
+          "absolute": 0.08007404208183289,
+          "effects": 0.0346573069691658
+        },
+        "shifted_tom": {
+          "absolute": 0.07521218061447144,
+          "effects": 0.03545485436916351
+        },
+        "shifted_citizens": {
+          "absolute": 0.08417924493551254,
+          "effects": 0.03855390474200249
+        },
+        "shifted_both": {
+          "absolute": 0.0931878611445427,
+          "effects": 0.052065733820199966
+        },
+        "pooled": {
+          "absolute": 0.0834248885512352,
+          "effects": 0.0407903790473938
+        }
+      },
+      "seed_72_pass_1": {
+        "in_distribution": {
+          "absolute": 0.08303516358137131,
+          "effects": 0.04084688425064087
+        },
+        "shifted_tom": {
+          "absolute": 0.0762450322508812,
+          "effects": 0.04315173625946045
+        },
+        "shifted_citizens": {
+          "absolute": 0.08394479006528854,
+          "effects": 0.05028071254491806
+        },
+        "shifted_both": {
+          "absolute": 0.09052694588899612,
+          "effects": 0.06008997559547424
+        },
+        "pooled": {
+          "absolute": 0.08359126001596451,
+          "effects": 0.04916679486632347
+        }
+      },
+      "seed_72_pass_2": {
+        "in_distribution": {
+          "absolute": 0.08197789639234543,
+          "effects": 0.040515005588531494
+        },
+        "shifted_tom": {
+          "absolute": 0.07580903172492981,
+          "effects": 0.04277031123638153
+        },
+        "shifted_citizens": {
+          "absolute": 0.08164842426776886,
+          "effects": 0.049155738204717636
+        },
+        "shifted_both": {
+          "absolute": 0.08974331617355347,
+          "effects": 0.059274621307849884
+        },
+        "pooled": {
+          "absolute": 0.0824434906244278,
+          "effects": 0.04847817122936249
+        }
+      },
+      "seed_73_pass_1": {
+        "in_distribution": {
+          "absolute": 0.079034224152565,
+          "effects": 0.029545439407229424
+        },
+        "shifted_tom": {
+          "absolute": 0.0755244642496109,
+          "effects": 0.030327729880809784
+        },
+        "shifted_citizens": {
+          "absolute": 0.07352553308010101,
+          "effects": 0.03215404972434044
+        },
+        "shifted_both": {
+          "absolute": 0.09085801243782043,
+          "effects": 0.04743608087301254
+        },
+        "pooled": {
+          "absolute": 0.08001802116632462,
+          "effects": 0.035625722259283066
+        }
+      },
+      "seed_73_pass_2": {
+        "in_distribution": {
+          "absolute": 0.08272580057382584,
+          "effects": 0.027757840231060982
+        },
+        "shifted_tom": {
+          "absolute": 0.07853883504867554,
+          "effects": 0.02846982143819332
+        },
+        "shifted_citizens": {
+          "absolute": 0.07610499113798141,
+          "effects": 0.031810175627470016
+        },
+        "shifted_both": {
+          "absolute": 0.09144172072410583,
+          "effects": 0.04695963114500046
+        },
+        "pooled": {
+          "absolute": 0.08240974694490433,
+          "effects": 0.034634243696928024
+        }
+      }
+    },
+    "two_pass_advance": false
+  },
+  "paired_target": {
+    "train_snapshots": {
+      "in_distribution": 60,
+      "shifted_tom": 60,
+      "shifted_citizens": 60,
+      "shifted_both": 60
+    },
+    "holdout_snapshots": {
+      "in_distribution": 24,
+      "shifted_tom": 24,
+      "shifted_citizens": 24,
+      "shifted_both": 24
+    },
+    "torch": "2.14.1+cpu",
+    "wall_seconds": 10.989823489000003,
+    "peak_rss_kib_linux": 319436,
+    "rmse": {
+      "persistence": {
+        "in_distribution": {
+          "absolute": 0.046577088534832,
+          "effects": 0.01963377743959427
+        },
+        "shifted_tom": {
+          "absolute": 0.0347541905939579,
+          "effects": 0.022290078923106194
+        },
+        "shifted_citizens": {
+          "absolute": 0.0988861694931984,
+          "effects": 0.040555354207754135
+        },
+        "shifted_both": {
+          "absolute": 0.09117911010980606,
+          "effects": 0.0391218475997448
+        },
+        "pooled": {
+          "absolute": 0.07326217740774155,
+          "effects": 0.03184960037469864
+        }
+      },
+      "ridge": {
+        "in_distribution": {
+          "absolute": 0.04623350873589516,
+          "effects": 0.008179939351975918
+        },
+        "shifted_tom": {
+          "absolute": 0.03531428426504135,
+          "effects": 0.01211608573794365
+        },
+        "shifted_citizens": {
+          "absolute": 0.08321338891983032,
+          "effects": 0.03592493757605553
+        },
+        "shifted_both": {
+          "absolute": 0.08444111794233322,
+          "effects": 0.034483592957258224
+        },
+        "pooled": {
+          "absolute": 0.06602917611598969,
+          "effects": 0.025949131697416306
+        }
+      },
+      "seed_71_pass_1": {
+        "in_distribution": {
+          "absolute": 0.05057862028479576,
+          "effects": 0.007740742526948452
+        },
+        "shifted_tom": {
+          "absolute": 0.04312773793935776,
+          "effects": 0.011713826097548008
+        },
+        "shifted_citizens": {
+          "absolute": 0.08387459814548492,
+          "effects": 0.0352826826274395
+        },
+        "shifted_both": {
+          "absolute": 0.0879855677485466,
+          "effects": 0.033556368201971054
+        },
+        "pooled": {
+          "absolute": 0.06927229464054108,
+          "effects": 0.02533786930143833
+        }
+      },
+      "seed_71_pass_2": {
+        "in_distribution": {
+          "absolute": 0.050920046865940094,
+          "effects": 0.0076914215460419655
+        },
+        "shifted_tom": {
+          "absolute": 0.04286554828286171,
+          "effects": 0.011718977242708206
+        },
+        "shifted_citizens": {
+          "absolute": 0.08389963209629059,
+          "effects": 0.035297222435474396
+        },
+        "shifted_both": {
+          "absolute": 0.08798711001873016,
+          "effects": 0.0336129330098629
+        },
+        "pooled": {
+          "absolute": 0.06930221617221832,
+          "effects": 0.02535850554704666
+        }
+      },
+      "seed_72_pass_1": {
+        "in_distribution": {
+          "absolute": 0.04793780669569969,
+          "effects": 0.008005592972040176
+        },
+        "shifted_tom": {
+          "absolute": 0.04318276792764664,
+          "effects": 0.011897210031747818
+        },
+        "shifted_citizens": {
+          "absolute": 0.08057335764169693,
+          "effects": 0.03540481626987457
+        },
+        "shifted_both": {
+          "absolute": 0.08507595956325531,
+          "effects": 0.0337907038629055
+        },
+        "pooled": {
+          "absolute": 0.06688192486763,
+          "effects": 0.02549973502755165
+        }
+      },
+      "seed_72_pass_2": {
+        "in_distribution": {
+          "absolute": 0.04826150834560394,
+          "effects": 0.008051454089581966
+        },
+        "shifted_tom": {
+          "absolute": 0.04263203218579292,
+          "effects": 0.011802221648395061
+        },
+        "shifted_citizens": {
+          "absolute": 0.08090046793222427,
+          "effects": 0.03540593385696411
+        },
+        "shifted_both": {
+          "absolute": 0.08528870344161987,
+          "effects": 0.03383253142237663
+        },
+        "pooled": {
+          "absolute": 0.06701811403036118,
+          "effects": 0.025506561622023582
+        }
+      },
+      "seed_73_pass_1": {
+        "in_distribution": {
+          "absolute": 0.04736624285578728,
+          "effects": 0.008344358764588833
+        },
+        "shifted_tom": {
+          "absolute": 0.045921243727207184,
+          "effects": 0.011924673803150654
+        },
+        "shifted_citizens": {
+          "absolute": 0.08162399381399155,
+          "effects": 0.035693440586328506
+        },
+        "shifted_both": {
+          "absolute": 0.08716530352830887,
+          "effects": 0.033539604395627975
+        },
+        "pooled": {
+          "absolute": 0.06821397691965103,
+          "effects": 0.02554776519536972
+        }
+      },
+      "seed_73_pass_2": {
+        "in_distribution": {
+          "absolute": 0.04781513661146164,
+          "effects": 0.008324149996042252
+        },
+        "shifted_tom": {
+          "absolute": 0.045747581869363785,
+          "effects": 0.011928075924515724
+        },
+        "shifted_citizens": {
+          "absolute": 0.08192767947912216,
+          "effects": 0.03572901338338852
+        },
+        "shifted_both": {
+          "absolute": 0.08691587299108505,
+          "effects": 0.03355680778622627
+        },
+        "pooled": {
+          "absolute": 0.06827452778816223,
+          "effects": 0.025564586743712425
+        }
+      }
+    },
+    "two_pass_advance": false
+  },
+  "comparison_pytest": {
+    "summary": "5 failed, 48 passed in 7.78s",
+    "failed_ids": [
+      "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]\nFAILED",
+      "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]\nFAILED",
+      "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate"
+    ]
+  },
+  "progression": "REJECT_CANDIDATE_RETAIN_BASELINE",
+  "authority_granted": false
+}

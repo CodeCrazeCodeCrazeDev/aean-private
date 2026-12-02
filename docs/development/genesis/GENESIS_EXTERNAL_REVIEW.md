@@ -22,3 +22,7 @@ Candidate focused suite recorded 83 passed in 3.47s. The mandatory offline suite
 Candidate source `44f2fc4` validates merge and lookup fields within the per-scorer staging boundary. Five malformed-card fixtures reproduced the original failures before the change. None executes a provider action or modifies a venture ledger. [Reproduction and regression results](UCR_PROVIDER_CARD_VALIDATION.json)
 
 Focused suite: 88 passed in 2.72s. Offline suite: 22 failed, 2375 passed, 8 skipped, 4 errors in 92.56s (0:01:32). The failing and errored test IDs match the previous candidate.
+
+## Unified neural research evidence
+
+The latest Devin research source contains a shared-depth economic transition model. The independent replay found no frozen superiority and isolated an economic history-provenance problem. A direct paired target improved action-effect prediction descriptively, but second-pass value was rejected under the frozen diagnostic. [Unified neural evidence](K3LOOP_INDEPENDENT_REVIEW.md)
