@@ -22,9 +22,21 @@ def commitment_features(rows):
     return torch.cat((state[:, -1], state.mean(1), commitments.flatten(1)), dim=1)
 
 
+def channel_scores(data, predict):
+    with torch.inference_mode():
+        e = torch.cat([(predict(x) - y).square() for x, y in data.values()])
+        y = torch.cat([y for _, y in data.values()])
+    return {
+        "rmse": e.mean(0).sqrt().tolist(),
+        "mean_square_error_share": (e.sum(0) / e.sum()).tolist(),
+        "nonzero_target_fraction": y.ne(0).float().mean(0).tolist(),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--channel-diagnostic", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     start = time.perf_counter()
@@ -38,6 +50,9 @@ def main():
     }
     transformed = commitment_features(x)
     neural = {}
+    channels = {}
+    if args.channel_diagnostic:
+        channels["ridge_compact"] = channel_scores(test, fit_ridge(x, y, compact_history))
     for seed in (71, 72, 73):
         torch.manual_seed(seed)
         model = nn.Sequential(nn.Linear(transformed.shape[1], 32), nn.SiLU(),
@@ -49,7 +64,12 @@ def main():
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
-        neural[seed] = score(test, lambda observed: model(commitment_features(observed)))
+        def predict(observed):
+            return model(commitment_features(observed))
+
+        neural[seed] = score(test, predict)
+        if args.channel_diagnostic:
+            channels[f"neural_{seed}"] = channel_scores(test, predict)
     limits = {r: min(scores[r] for scores in baselines.values()) for r in (*REGIMES, "pooled")}
     result = {
         "train_snapshots": len(x),
@@ -63,6 +83,14 @@ def main():
         "wall_seconds": time.perf_counter() - start,
         "peak_rss_kib_linux": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     }
+    if args.channel_diagnostic:
+        result["channel_order"] = [
+            f"{action}_{target}"
+            for action in ("price", "build", "spend")
+            for target in ("cash", "quality", "revenue")
+        ]
+        result["channels"] = channels
+        result["diagnostic_scope"] = "Exposed worlds; no new acceptance or training selection."
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

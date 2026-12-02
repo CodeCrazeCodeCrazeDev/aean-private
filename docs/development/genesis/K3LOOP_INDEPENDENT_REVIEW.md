@@ -127,3 +127,9 @@ From the pinned detached source, use `python /path/to/genesis/probe_delayed_sequ
 An isolated fixture confirmed that the commitment estimate uses cash observed before the executed action and lands in the correct dated slot. On 373 fresh held-out snapshots, compact-history ridge scored 0.03766 pooled RMSE. Ridge with explicit commitment features scored 0.03824. The 3,241-parameter neural model using those same features scored 0.03758–0.03869 across three seeds. The best neural seed improved on compact-history ridge by about 0.21%, and no seed reached the frozen 5% threshold. The reconstructed features estimate spending commitments. They do not recover exact settlement timing or the simulator's outstanding queue.
 
 Reproduce in the pinned detached checkout with `python /path/to/genesis/probe_delayed_commitment_forecasts.py /tmp/genesis-delayed-commitments.json`. [Measured results](K3LOOP_DELAYED_COMMITMENT_RESULTS.json)
+
+### Delayed-effect error decomposition
+
+The diagnostic exactly reproduced the commitment experiment's baseline and neural errors on its already exposed worlds. No individual action/target pair improved by 5% across all three seeds. Cash accounted for 51.0% of compact ridge's squared error, product quality for 47.9%, and revenue for about 1.2%. Neural errors on BUILD and SPEND quality were consistently worse than ridge. The aggregate result does not conceal a robust win on any of the nine reported channels. This is an exposed comparison, so it does not supply fresh evidence for choosing a new target or threshold.
+
+Reproduce the breakdown with the same commitment command and `--channel-diagnostic`. [Channel metrics](K3LOOP_DELAYED_CHANNEL_DIAGNOSTIC.json)
