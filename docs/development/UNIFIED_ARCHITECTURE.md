@@ -715,3 +715,34 @@ regimes, where the operating policy remains rules. The bottleneck is
 precisely characterized: stochastic-population model fidelity at an
 apparently irreducible noise floor, immune to data scaling, where every
 value-side repair has failed to transfer.
+
+## Trait-representation test + interference hypothesis (2026-12-02) [MEASURED]
+
+`data/trait_fit_test_v1.json`: oracle trait-moment features improve citizen
+fit modestly (0.0091 vs 0.0106 control, -14%, below the 0.85x promotion
+threshold). Even perfect trait knowledge leaves most loss in place -
+representation alone is not the repair.
+
+**Emergent pivotal observation**: citizen-only training achieves citizen
+heldout fit 0.0106, while the full mixed-pipeline instance measured 0.0352
+on citizens - same architecture class, same regime. The 3x gap is therefore
+NOT intrinsic citizen unpredictability: it is consistent with cross-regime
+INTERFERENCE in mixed training (capacity shared across regimes with
+different dynamics; citizens lose). Caveat: cross-experiment comparison -
+different eval sets and training pipelines; confirmation requires both
+models evaluated on an identical eval set (next-step experiment defined).
+
+If interference confirms, the repair directions change completely:
+  1. regime-specialized experts - the MoE gating SHOULD specialize by
+     regime; measure whether it does (gate-activation analysis per regime)
+  2. capacity scaling - more experts/wider hidden, now justified by a
+     mechanism rather than hope
+  3. regime-balanced loss weighting during consolidation
+This also recontextualizes the noise-load-bearing finding: noise was
+load-bearing in exactly the regime where the model is most capacity-starved.
+
+Next-step experiment (defined, not run): interference-confirm - train two
+identical-architecture transition models (citizen-only vs canonical-mixed)
+with same init, evaluate both on the SAME citizen eval set; if mixed is
+materially worse, interference confirmed; then measure gate specialization
+in the trained mixed model.
