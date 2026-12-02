@@ -633,3 +633,24 @@ instance variance on hard worlds is large enough to determine superiority.
 Residual world-model defect (both instances): raise imagination remains
 optimistic at low traction (probe: imagined dcash positive where real is
 negative at traction <0.1) — identification repair partial at fit level.
+
+## Citizen-regime scaling verdict (2026-12-02) [MEASURED]
+
+Fit-level single-variable test (`data/citizen_data_scaling_v1.json`):
+3x citizen-regime training data did NOT improve citizen heldout fit -
+it degraded slightly (0.0246 vs 0.0163 at 1x, same eval set, same
+init seed). The slow-regime representational deficit is not
+data-volume-repairable. Consistent with: high aleatoric noise in
+stochastic population dynamics + explore-heavy data sampling
+high-variance off-manifold transitions (the collapse-prior lesson:
+data quality/manifold dominates quantity).
+
+Eliminated repair direction: citizen data augmentation.
+Remaining live candidates for the slow-regime deficit:
+  1. ranker-ordering repair (measured below-chance 0.29-0.42 sign-accuracy
+     on divergent decisions; falsifier experiment exists, never run)
+  2. uncertainty-aware planning priced for irreducible citizen noise
+  3. ontology-structured representation (item 8): expose population-level
+     sufficient statistics as features rather than forcing the network to
+     learn aggregation implicitly - the strongest remaining fusion of the
+     neural and ontology halves
