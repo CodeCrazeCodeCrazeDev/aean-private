@@ -30,3 +30,9 @@ Provide the permitted venture and date range, reporting currency and time zone, 
 ## Repository-only verification
 
 The isolated financial journal, settlement evidence, and order projection selection passed 33 tests. These tests establish component behavior on fixtures. Real-ledger completeness and cutoff reconstruction remain open. Reproduce with `PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 python -m pytest -q -p no:cacheprovider tests/test_financial_journal.py tests/test_settlement_evidence_gate.py tests/test_order_projection.py`.
+
+## Proposed first cutoff
+
+Choose `aean-beta` as the candidate venture because it already has a tracked decision ledger. For a first feasibility sample, propose November 23–29, 2026, with a cutoff at 23:59:59 on November 29 in Africa/Nairobi. Confirm the time zone against the export's accounting convention. Include the opening cash anchor and invoices or obligations from earlier dates that were still active in this window. The reporting currency must match the reconciled ledger and is unconfirmed.
+
+Repository review found a software-selection protocol limited to one consenting owner and one software decision. It supplies no financial-data consent, approved ledger location, or identified independent reviewer for this cutoff. The tracked venture decision ledger does not establish the required financial export. Mark this cutoff pending rather than reconstructing from incomplete or unapproved records. The operator must explicitly approve this venture, cutoff and data handling scope and supply the export path and reviewer before financial records are opened.
