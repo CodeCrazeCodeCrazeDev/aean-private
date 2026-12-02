@@ -1,0 +1,68 @@
+{
+  "fixed_opening": "price_0.35",
+  "development_returns": {
+    "rules": 0.5437139518110492,
+    "price_0.20": 1.2077902317853593,
+    "wait": 0.5704426984127742,
+    "price_0.35": 1.2826712511464213,
+    "price_0.50": 1.2595284440791834,
+    "price_0.65": 1.0910209571170582,
+    "build_0.15": 0.5437139518110492,
+    "spend_0.08": 0.49487377439013874
+  },
+  "heldout_by_regime": {
+    "in_distribution": {
+      "worlds": 32,
+      "mean_oracle_headroom": 0.6966981075459238,
+      "fraction_gain_above_0_05": 0.65625,
+      "oracle_choices": {
+        "price_0.20": 18,
+        "price_0.35": 2,
+        "price_0.65": 5,
+        "rules": 6,
+        "spend_0.08": 1
+      }
+    },
+    "shifted_tom": {
+      "worlds": 32,
+      "mean_oracle_headroom": 0.992721248753089,
+      "fraction_gain_above_0_05": 0.625,
+      "oracle_choices": {
+        "price_0.65": 9,
+        "price_0.35": 6,
+        "price_0.50": 4,
+        "price_0.20": 12,
+        "wait": 1
+      }
+    },
+    "shifted_citizens": {
+      "worlds": 32,
+      "mean_oracle_headroom": 0.39704042129756123,
+      "fraction_gain_above_0_05": 0.5625,
+      "oracle_choices": {
+        "price_0.20": 15,
+        "wait": 2,
+        "rules": 3,
+        "price_0.35": 10,
+        "price_0.65": 1,
+        "spend_0.08": 1
+      }
+    },
+    "shifted_both": {
+      "worlds": 32,
+      "mean_oracle_headroom": 0.35162412584567126,
+      "fraction_gain_above_0_05": 0.6875,
+      "oracle_choices": {
+        "price_0.20": 14,
+        "price_0.50": 3,
+        "rules": 2,
+        "price_0.35": 9,
+        "spend_0.08": 2,
+        "wait": 2
+      }
+    }
+  },
+  "pooled_oracle_headroom": 0.6095209758605613,
+  "headroom_gate": true,
+  "scope": "privileged simulation ceiling only"
+}
