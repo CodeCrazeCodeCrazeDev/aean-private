@@ -769,3 +769,27 @@ Repair test (fit-level, running): capacity (6 experts) vs optimization
 (citizen-upweighted loss) vs control - whichever closes citizen fit in
 mixed training without degrading other regimes earns the decision-level
 confirm.
+
+## Interference repair fit results: both obvious interventions fail (2026-12-02) [MEASURED]
+
+`data/interference_repair_fit_v1.json` (identical eval sets, same init):
+  control_3exp:     citizen 0.0376 base 0.0137
+  capacity_6exp:    citizen 0.0373 base 0.0142  - no help: specialization
+                    failure, not capacity starvation; extra experts average
+                    into the same undifferentiated mixture
+  citupweight_3exp: citizen 0.0338 base 0.0165  - interference-SHIFTING:
+                    citizen -10% but base +20% degraded; not a repair
+
+Neither promotes. The precise implication: soft learned gating cannot
+separate regime dynamics even with capacity and loss pressure. But the
+regime is OBSERVABLE in the input (citizen fields 16-18 are structurally
+zero in non-population regimes) - learned gating is unnecessary. Next
+experiment (defined): HARD REGIME ROUTING - mask expert weights by the
+observed regime indicator: dedicated citizen expert(s), dedicated
+non-citizen expert(s), no sharing. This is simultaneously the deepest
+ontology-neural fusion available: the economic ontology's regime taxonomy
+wired into the architecture as structural prior knowledge rather than
+learned behavior - the machine literally being ontology in its computation.
+Fit-level gate first (citizen ~0.01 AND base ~0.01 in one model), then the
+decision-level confirm that decides whether the slow-regime inversion
+finally closes.
