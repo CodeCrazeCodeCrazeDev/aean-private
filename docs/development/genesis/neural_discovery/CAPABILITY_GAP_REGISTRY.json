@@ -23,6 +23,15 @@
       "id": "protected_runtime",
       "status": "BLOCKED",
       "evidence": "../13_PROGRAM_QUALIFICATION_MATRIX.md"
+    },
+    {
+      "id": "temporal_history_and_action_labels",
+      "status": "CONFIRMED_LEGACY_DEFECT",
+      "evidence": "PHASE_0_1_INTEGRITY_REVIEW.md"
+    },
+    {
+      "id": "corrected_training_comparison",
+      "status": "PENDING_OPERATOR_REVIEW"
     }
   ]
 }

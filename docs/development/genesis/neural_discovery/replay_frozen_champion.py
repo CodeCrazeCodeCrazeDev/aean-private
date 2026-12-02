@@ -25,6 +25,7 @@ class ContinuousPersistence:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--executed-history", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     start = time.perf_counter()
@@ -47,6 +48,9 @@ def main():
         "persistence": puct_ranker_cont_unc(core.ranker, ContinuousPersistence(),
                                            n_sims=8, depth=2, unc_weight=1.0),
     }
+    if args.executed_history:
+        from transition_integrity import decision_with_executed_history
+        arms["k3loop"] = lambda env: decision_with_executed_history(core, env)
     rows = {r: {name: [] for name in arms} for r in REGIMES}
     with torch.inference_mode():
         for group in range(2, 8):
@@ -65,7 +69,7 @@ def main():
                           for key in ("survived", "return", "decision_ms")}
                    for name, group in table.items()} for r, table in rows.items()}
     result = {
-        "checkpoint_sha256": digest, "torch": torch.__version__, "regimes": summary,
+        "executed_history": args.executed_history, "checkpoint_sha256": digest, "torch": torch.__version__, "regimes": summary,
         "worlds": rows, "transition_parameters": sum(p.numel() for p in core.transition.parameters()),
         "ranker_parameters": sum(p.numel() for p in core.ranker.parameters()),
         "wall_seconds": time.perf_counter() - start,

@@ -11,3 +11,12 @@ This has higher information value than additional depth. A valuable endpoint ora
 The exact-endpoint oracle diagnostic found mean financing regret of **0.0225** in citizens and **0.0188** under combined shift across 30 and 26 worlds, below the frozen 0.05 requirement. Do not train the proposed leaf replacement on this result. The diagnostic sampled rules trajectories, so it does not rule out larger leaf errors in states visited only by the neural policy.
 
 The next distinct hypothesis is that action-set coverage, limited search visits or errors in imagined state/edge rewards suppress early refinancing on the neural policy's own trajectories. Trace first fundable disagreements on fresh paired worlds. Check whether RAISE is present and visited, then substitute true first two steps while holding the frozen leaf fixed. Freeze any subsequent design and confirmation before training.
+
+## Phase 1 review stop and experiment ranking
+
+1. **Highest information: repair provenance in the actual training path.** Hold the stored architecture and optimizer fixed and compare ordered, executed-action transitions with the legacy corpus. Use a newly frozen training and evaluation contract. This separates a confirmed pipeline defect from architecture limits before changing the model.
+2. **State sufficiency.** On corrected rows, test whether observed history carries settlement or refinancing signal. Consider additional observations only when prospective, authorized and available at decision time. Prior lag features did not close the statistical gap.
+3. **Objective mismatch.** Once integrity is clean, test paired long-horizon targets against forecast-only targets under identical model and compute. The earlier snapshot-versus-episode result motivates this comparison.
+4. **Architecture ablation.** Defer shared-depth versus ordinary depth until the earlier sources of error are controlled. Parameter and compute matching are required.
+
+The next falsifiable hypothesis is that correctly recorded actions and chronology materially improve slow-regime outcomes under the same small architecture. The full chronological training migration, fresh retraining and confirmation are pending operator review. No architecture training takes place in this phase.
