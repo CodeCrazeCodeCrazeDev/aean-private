@@ -654,3 +654,35 @@ Remaining live candidates for the slow-regime deficit:
      sufficient statistics as features rather than forcing the network to
      learn aggregation implicitly - the strongest remaining fusion of the
      neural and ontology halves
+
+## Pairwise-ranker decision confirm: REJECTED (2026-12-02) [MEASURED]
+
+The promoted head-level repair (sign-acc gain +0.149) fails the decision
+gate (`data/pairwise_confirm_v1.json`): in_dist 1.00/+1.87 and tom
+1.00/+5.40 amplified, but citizens 0.67/-0.28 and both 0.78/-0.03 vs rules
+0.89/+0.29-0.31 - survival non-inferiority violated, slow-regime returns
+negative. Head-level ordering improvement does not transfer to slow-regime
+decisions. Single instance caveat applies, but the preregistered gate is
+the gate: not adopted.
+
+## Structural synthesis: the fast/slow asymmetry is invariant
+
+Across the entire campaign, EVERY intervention - continuous representation,
+history conditioning, data manifold composition, data volume scaling,
+uncertainty penalty, ontology constraints in imagination, pairwise ordering
+supervision - preserves or amplifies fast-regime performance while failing
+to close the slow-regime (citizen-population) deficit. Meanwhile:
+  - env_oracle succeeds in ALL regimes -> perfect model knowledge would
+    solve slow regimes; the deficit is model fidelity, not planning impossibility
+  - citizen data scaling does not improve fit -> noise floor or capacity,
+    not data volume
+  - test-seed evidence: neural survives lethal-fast worlds where rules die
+    0.00 (s10 in_dist/tom), but dies in citizen worlds where rules thrive
+    1.00 (s12 citizens) - the asymmetry is the dominant architecture fact
+
+Remaining live directions, in order of evidence support:
+  1. ontology-structured representation: population-level sufficient
+     statistics as input features (item 8) - the network currently must
+     learn aggregation implicitly; the ontology knows the decomposition
+  2. uncertainty pricing calibrated for irreducible stochastic regimes
+  3. capacity scaling (weak prior - noise floor argument)
