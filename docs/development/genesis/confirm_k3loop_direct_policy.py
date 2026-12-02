@@ -15,9 +15,11 @@ from probe_k3loop_paired_target import fit_neural, fit_ridge
 from scripts.k3loop_powered4seed import REGIMES
 
 
-def policy(model, predict):
+def policy(model, predict, *, first_month_only=False):
     @torch.inference_mode()
     def choose(env):
+        if first_month_only and env.state.month > 0:
+            return rules_policy(env)
         menu = [rules_policy(env), (10, [0.0] * 4)]
         menu.extend((a, [0.2, 0.0, 0.0, 0.0]) for a in (0, 1, 6))
         obs = env.obs_tokens()
@@ -38,23 +40,27 @@ def average(records):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--first-month-only", action="store_true")
+    parser.add_argument("--world-seed", type=int, default=980000)
+    parser.add_argument("--axes-seed", type=int, default=981000)
     args = parser.parse_args()
     torch.set_num_threads(1)
     start = time.perf_counter()
     template = DirectValue()
     x, y = [torch.cat(group) for group in zip(*dataset(template, 978000, 32).values(), strict=True)]
-    arms = {"rules": rules_policy, "ridge": policy(template, fit_ridge(x, y))}
+    selection = {"first_month_only": args.first_month_only}
+    arms = {"rules": rules_policy, "ridge": policy(template, fit_ridge(x, y), **selection)}
     for seed in (71, 72, 73):
         torch.manual_seed(seed)
         model = DirectValue()
         fit_neural(model, x, y)
-        arms[f"neural_{seed}"] = policy(model, model)
+        arms[f"neural_{seed}"] = policy(model, model, **selection)
 
     rows = {}
     for index, (name, cfg) in enumerate(REGIMES.items()):
         rows[name] = {arm: [] for arm in arms}
-        for i, axes in enumerate(draw_axes(48, 981000 + 100 * index)):
-            seed = 980000 + 100 * index + i
+        for i, axes in enumerate(draw_axes(48, args.axes_seed + 100 * index)):
+            seed = args.world_seed + 100 * index + i
             for label, select in arms.items():
                 env = EconomyEnv(EconomyConfig(**(vars(cfg) | {"seed": seed})))
                 outcome = run_episode(env, axes, select, 24)
@@ -89,6 +95,7 @@ def main():
                 "passed": diff >= 0.05 and lower > 0 and screened,
             }
     result = {
+        "protocol": {"world_seed": args.world_seed, "axes_seed": args.axes_seed, **selection},
         "regime_aggregates": agg,
         "per_world": rows,
         "comparisons": comparisons,

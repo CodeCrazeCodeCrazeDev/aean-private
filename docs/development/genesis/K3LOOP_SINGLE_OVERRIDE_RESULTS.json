@@ -1,0 +1,5974 @@
+{
+  "protocol": {
+    "world_seed": 982000,
+    "axes_seed": 983000,
+    "first_month_only": true
+  },
+  "regime_aggregates": {
+    "in_distribution": {
+      "rules": {
+        "return": 0.5617755397248111,
+        "survival": 0.7291666666666666,
+        "mean_decision_ms": 0.0005123961063055814
+      },
+      "ridge": {
+        "return": 0.9299905725487969,
+        "survival": 0.7708333333333334,
+        "mean_decision_ms": 0.012155655479875419
+      },
+      "neural_71": {
+        "return": 0.9194182618579366,
+        "survival": 0.7708333333333334,
+        "mean_decision_ms": 0.019983863731884263
+      },
+      "neural_72": {
+        "return": 0.8782347876994349,
+        "survival": 0.75,
+        "mean_decision_ms": 0.020352156319103674
+      },
+      "neural_73": {
+        "return": 0.9299905725487969,
+        "survival": 0.7708333333333334,
+        "mean_decision_ms": 0.020194351791763498
+      }
+    },
+    "shifted_tom": {
+      "rules": {
+        "return": 0.31659571983902257,
+        "survival": 0.75,
+        "mean_decision_ms": 0.0005374615707226725
+      },
+      "ridge": {
+        "return": 2.43992338887311,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.013287215019314798
+      },
+      "neural_71": {
+        "return": 2.43992338887311,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.022022868104095438
+      },
+      "neural_72": {
+        "return": 2.307991448911894,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.023424744246246867
+      },
+      "neural_73": {
+        "return": 2.43992338887311,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.023241421773066113
+      }
+    },
+    "shifted_citizens": {
+      "rules": {
+        "return": 0.36311033633637385,
+        "survival": 0.875,
+        "mean_decision_ms": 0.0009105987328171091
+      },
+      "ridge": {
+        "return": 0.7196320864029168,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.01952110138818097
+      },
+      "neural_71": {
+        "return": 0.7196320864029168,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.027846452104103882
+      },
+      "neural_72": {
+        "return": 0.7196320864029168,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.027170594897272665
+      },
+      "neural_73": {
+        "return": 0.7196320864029168,
+        "survival": 0.9375,
+        "mean_decision_ms": 0.028093148804492776
+      }
+    },
+    "shifted_both": {
+      "rules": {
+        "return": 0.3286618772118529,
+        "survival": 0.875,
+        "mean_decision_ms": 0.0006185571672175616
+      },
+      "ridge": {
+        "return": 0.8460140142334535,
+        "survival": 0.9166666666666666,
+        "mean_decision_ms": 0.01538374847710581
+      },
+      "neural_71": {
+        "return": 0.8460140142334535,
+        "survival": 0.9166666666666666,
+        "mean_decision_ms": 0.02484112685437023
+      },
+      "neural_72": {
+        "return": 0.8460140142334535,
+        "survival": 0.9166666666666666,
+        "mean_decision_ms": 0.024477568290154125
+      },
+      "neural_73": {
+        "return": 0.8460140142334535,
+        "survival": 0.9166666666666666,
+        "mean_decision_ms": 0.023692130900652187
+      }
+    }
+  },
+  "per_world": {
+    "in_distribution": {
+      "rules": [
+        {
+          "world_seed": 982000,
+          "return": -0.9872739647346256,
+          "survived": false,
+          "decision_ms": 0.0006272916740120612
+        },
+        {
+          "world_seed": 982001,
+          "return": 0.10411766188885302,
+          "survived": true,
+          "decision_ms": 0.0005203749964266535
+        },
+        {
+          "world_seed": 982002,
+          "return": 3.534328097956835,
+          "survived": true,
+          "decision_ms": 0.0005153750114080443
+        },
+        {
+          "world_seed": 982003,
+          "return": 0.16224340288993458,
+          "survived": true,
+          "decision_ms": 0.0005374166865597848
+        },
+        {
+          "world_seed": 982004,
+          "return": 0.027046213794105458,
+          "survived": true,
+          "decision_ms": 0.0004950000137190121
+        },
+        {
+          "world_seed": 982005,
+          "return": 0.02968893652087422,
+          "survived": true,
+          "decision_ms": 0.0004427083268865317
+        },
+        {
+          "world_seed": 982006,
+          "return": -0.9823003451041525,
+          "survived": false,
+          "decision_ms": 0.00044416667479809903
+        },
+        {
+          "world_seed": 982007,
+          "return": -0.9597680006339232,
+          "survived": false,
+          "decision_ms": 0.00042414286229229347
+        },
+        {
+          "world_seed": 982008,
+          "return": 1.9199393624459398,
+          "survived": true,
+          "decision_ms": 0.000513750000171361
+        },
+        {
+          "world_seed": 982009,
+          "return": -0.989181824857599,
+          "survived": false,
+          "decision_ms": 0.0004607272888857882
+        },
+        {
+          "world_seed": 982010,
+          "return": 0.28462639388504185,
+          "survived": true,
+          "decision_ms": 0.0005208333201759766
+        },
+        {
+          "world_seed": 982011,
+          "return": -0.9792512695899852,
+          "survived": false,
+          "decision_ms": 0.00045816666253510147
+        },
+        {
+          "world_seed": 982012,
+          "return": 4.394770794269103,
+          "survived": true,
+          "decision_ms": 0.0014809999934565592
+        },
+        {
+          "world_seed": 982013,
+          "return": 4.365783338735769,
+          "survived": true,
+          "decision_ms": 0.0004685833232542791
+        },
+        {
+          "world_seed": 982014,
+          "return": 0.08702001142776779,
+          "survived": true,
+          "decision_ms": 0.00047395834220272565
+        },
+        {
+          "world_seed": 982015,
+          "return": 1.6993299581171826,
+          "survived": true,
+          "decision_ms": 0.0005345416743314976
+        },
+        {
+          "world_seed": 982016,
+          "return": 0.054069085396175456,
+          "survived": true,
+          "decision_ms": 0.00041783332941728685
+        },
+        {
+          "world_seed": 982017,
+          "return": 0.09152601293288613,
+          "survived": true,
+          "decision_ms": 0.00046774998452292493
+        },
+        {
+          "world_seed": 982018,
+          "return": 5.098856080830826,
+          "survived": true,
+          "decision_ms": 0.0004991666505323641
+        },
+        {
+          "world_seed": 982019,
+          "return": 0.7930870120467168,
+          "survived": true,
+          "decision_ms": 0.00047608333867780556
+        },
+        {
+          "world_seed": 982020,
+          "return": 0.3102561536028056,
+          "survived": true,
+          "decision_ms": 0.0005166249887148903
+        },
+        {
+          "world_seed": 982021,
+          "return": 2.254523273376519,
+          "survived": true,
+          "decision_ms": 0.0005345416743314976
+        },
+        {
+          "world_seed": 982022,
+          "return": 3.0285441593337326,
+          "survived": true,
+          "decision_ms": 0.0005086249880529673
+        },
+        {
+          "world_seed": 982023,
+          "return": 1.7492545530702923,
+          "survived": true,
+          "decision_ms": 0.0005375416805009081
+        },
+        {
+          "world_seed": 982024,
+          "return": -0.9931875134746777,
+          "survived": false,
+          "decision_ms": 0.0004815833278826176
+        },
+        {
+          "world_seed": 982025,
+          "return": 0.23055260923245371,
+          "survived": true,
+          "decision_ms": 0.0005697499763831123
+        },
+        {
+          "world_seed": 982026,
+          "return": -0.983695018210186,
+          "survived": false,
+          "decision_ms": 0.0004937999960930028
+        },
+        {
+          "world_seed": 982027,
+          "return": 0.2888122664134417,
+          "survived": true,
+          "decision_ms": 0.00050900000777195
+        },
+        {
+          "world_seed": 982028,
+          "return": 0.13483311115150073,
+          "survived": true,
+          "decision_ms": 0.0003916666789412678
+        },
+        {
+          "world_seed": 982029,
+          "return": -0.9572650520563394,
+          "survived": false,
+          "decision_ms": 0.0004040499959501176
+        },
+        {
+          "world_seed": 982030,
+          "return": 0.8746666582421989,
+          "survived": true,
+          "decision_ms": 0.0005152916884298975
+        },
+        {
+          "world_seed": 982031,
+          "return": 0.1307022503310425,
+          "survived": true,
+          "decision_ms": 0.0005033333394521833
+        },
+        {
+          "world_seed": 982032,
+          "return": 0.44732197064928947,
+          "survived": true,
+          "decision_ms": 0.0005178333329543724
+        },
+        {
+          "world_seed": 982033,
+          "return": 0.6666581149062918,
+          "survived": true,
+          "decision_ms": 0.0004665416734421039
+        },
+        {
+          "world_seed": 982034,
+          "return": -0.9708466615988071,
+          "survived": false,
+          "decision_ms": 0.0004380000007131457
+        },
+        {
+          "world_seed": 982035,
+          "return": 0.6160839196533557,
+          "survived": true,
+          "decision_ms": 0.0005433333427617981
+        },
+        {
+          "world_seed": 982036,
+          "return": -0.9963089886878052,
+          "survived": false,
+          "decision_ms": 0.00048533329138283286
+        },
+        {
+          "world_seed": 982037,
+          "return": -0.9864333309736905,
+          "survived": false,
+          "decision_ms": 0.0004917000183013442
+        },
+        {
+          "world_seed": 982038,
+          "return": 0.4551011685822456,
+          "survived": true,
+          "decision_ms": 0.00048458333405202814
+        },
+        {
+          "world_seed": 982039,
+          "return": -0.9895975618975118,
+          "survived": false,
+          "decision_ms": 0.0004589999889503815
+        },
+        {
+          "world_seed": 982040,
+          "return": 0.6155307576656355,
+          "survived": true,
+          "decision_ms": 0.0005324583346085395
+        },
+        {
+          "world_seed": 982041,
+          "return": 2.3898094848315887,
+          "survived": true,
+          "decision_ms": 0.0005011666720141269
+        },
+        {
+          "world_seed": 982042,
+          "return": -0.9884956314871349,
+          "survived": false,
+          "decision_ms": 0.0004383846142165846
+        },
+        {
+          "world_seed": 982043,
+          "return": 1.2852336690787727,
+          "survived": true,
+          "decision_ms": 0.000502749998076979
+        },
+        {
+          "world_seed": 982044,
+          "return": 0.06917540661909995,
+          "survived": true,
+          "decision_ms": 0.0005137083244714328
+        },
+        {
+          "world_seed": 982045,
+          "return": 0.6627420620262525,
+          "survived": true,
+          "decision_ms": 0.00043258334869733517
+        },
+        {
+          "world_seed": 982046,
+          "return": 0.42672109308154493,
+          "survived": true,
+          "decision_ms": 0.0005179583316324473
+        },
+        {
+          "world_seed": 982047,
+          "return": 0.4458760251112942,
+          "survived": true,
+          "decision_ms": 0.0005249999996218927
+        }
+      ],
+      "ridge": [
+        {
+          "world_seed": 982000,
+          "return": 0.03443522557005873,
+          "survived": true,
+          "decision_ms": 0.017834041656783484
+        },
+        {
+          "world_seed": 982001,
+          "return": 0.7358651016992924,
+          "survived": true,
+          "decision_ms": 0.015548749999538813
+        },
+        {
+          "world_seed": 982002,
+          "return": 4.907063550534289,
+          "survived": true,
+          "decision_ms": 0.010984541674474713
+        },
+        {
+          "world_seed": 982003,
+          "return": 0.33427211239415705,
+          "survived": true,
+          "decision_ms": 0.011465208331173926
+        },
+        {
+          "world_seed": 982004,
+          "return": -0.9870696628864876,
+          "survived": false,
+          "decision_ms": 0.014873800000714255
+        },
+        {
+          "world_seed": 982005,
+          "return": 0.3776572399927777,
+          "survived": true,
+          "decision_ms": 0.01115016668033301
+        },
+        {
+          "world_seed": 982006,
+          "return": 0.21862136460724504,
+          "survived": true,
+          "decision_ms": 0.010053583333539487
+        },
+        {
+          "world_seed": 982007,
+          "return": -0.9507408251767775,
+          "survived": false,
+          "decision_ms": 0.02419350001900966
+        },
+        {
+          "world_seed": 982008,
+          "return": 3.6443234591290676,
+          "survived": true,
+          "decision_ms": 0.010322625016101483
+        },
+        {
+          "world_seed": 982009,
+          "return": -0.9803972516065033,
+          "survived": false,
+          "decision_ms": 0.01733838460565424
+        },
+        {
+          "world_seed": 982010,
+          "return": 1.3525043729202362,
+          "survived": true,
+          "decision_ms": 0.010134458316694387
+        },
+        {
+          "world_seed": 982011,
+          "return": 0.14455655492442562,
+          "survived": true,
+          "decision_ms": 0.010065541673043299
+        },
+        {
+          "world_seed": 982012,
+          "return": 4.718538092704566,
+          "survived": true,
+          "decision_ms": 0.010302208342712523
+        },
+        {
+          "world_seed": 982013,
+          "return": 1.9965266232318823,
+          "survived": true,
+          "decision_ms": 0.010154333314934169
+        },
+        {
+          "world_seed": 982014,
+          "return": -0.9678681058712791,
+          "survived": false,
+          "decision_ms": 0.011186809534332756
+        },
+        {
+          "world_seed": 982015,
+          "return": 1.568412832284258,
+          "survived": true,
+          "decision_ms": 0.010271250000452406
+        },
+        {
+          "world_seed": 982016,
+          "return": 0.4386813585311344,
+          "survived": true,
+          "decision_ms": 0.011171541672183594
+        },
+        {
+          "world_seed": 982017,
+          "return": -0.9366746898865685,
+          "survived": false,
+          "decision_ms": 0.011393380943792136
+        },
+        {
+          "world_seed": 982018,
+          "return": 5.174248521088929,
+          "survived": true,
+          "decision_ms": 0.010856833336940023
+        },
+        {
+          "world_seed": 982019,
+          "return": 0.8755815037813127,
+          "survived": true,
+          "decision_ms": 0.01011491666247366
+        },
+        {
+          "world_seed": 982020,
+          "return": 3.342382295942512,
+          "survived": true,
+          "decision_ms": 0.01009941667007297
+        },
+        {
+          "world_seed": 982021,
+          "return": 2.4108904830096893,
+          "survived": true,
+          "decision_ms": 0.014122916653036555
+        },
+        {
+          "world_seed": 982022,
+          "return": 3.518404605173146,
+          "survived": true,
+          "decision_ms": 0.01362924998697205
+        },
+        {
+          "world_seed": 982023,
+          "return": 2.0828731170936883,
+          "survived": true,
+          "decision_ms": 0.01028212498965786
+        },
+        {
+          "world_seed": 982024,
+          "return": -0.9642996038259789,
+          "survived": false,
+          "decision_ms": 0.018704384597885322
+        },
+        {
+          "world_seed": 982025,
+          "return": 0.4322850376940948,
+          "survived": true,
+          "decision_ms": 0.011327958342614389
+        },
+        {
+          "world_seed": 982026,
+          "return": 0.27197391794060194,
+          "survived": true,
+          "decision_ms": 0.010143541681865523
+        },
+        {
+          "world_seed": 982027,
+          "return": 0.30317462638111686,
+          "survived": true,
+          "decision_ms": 0.01104829166346614
+        },
+        {
+          "world_seed": 982028,
+          "return": 0.6744387646048323,
+          "survived": true,
+          "decision_ms": 0.010102000023456034
+        },
+        {
+          "world_seed": 982029,
+          "return": 0.14958302090599723,
+          "survived": true,
+          "decision_ms": 0.01017570833520646
+        },
+        {
+          "world_seed": 982030,
+          "return": 2.3082938795447365,
+          "survived": true,
+          "decision_ms": 0.011463499987485193
+        },
+        {
+          "world_seed": 982031,
+          "return": 0.040826321019112384,
+          "survived": true,
+          "decision_ms": 0.009901541659473878
+        },
+        {
+          "world_seed": 982032,
+          "return": 0.6267811474520752,
+          "survived": true,
+          "decision_ms": 0.010326916670540717
+        },
+        {
+          "world_seed": 982033,
+          "return": 1.0977780167792526,
+          "survived": true,
+          "decision_ms": 0.010395666677709414
+        },
+        {
+          "world_seed": 982034,
+          "return": -0.9363171476369146,
+          "survived": false,
+          "decision_ms": 0.01337584211270089
+        },
+        {
+          "world_seed": 982035,
+          "return": 0.8057694313460301,
+          "survived": true,
+          "decision_ms": 0.010242250008711077
+        },
+        {
+          "world_seed": 982036,
+          "return": -0.991759557029146,
+          "survived": false,
+          "decision_ms": 0.019167090902721444
+        },
+        {
+          "world_seed": 982037,
+          "return": -0.9617612201225226,
+          "survived": false,
+          "decision_ms": 0.01268299999739813
+        },
+        {
+          "world_seed": 982038,
+          "return": 0.5775687882254484,
+          "survived": true,
+          "decision_ms": 0.011240625013897443
+        },
+        {
+          "world_seed": 982039,
+          "return": -0.9808459218527175,
+          "survived": false,
+          "decision_ms": 0.016772923074243478
+        },
+        {
+          "world_seed": 982040,
+          "return": 0.6127623234286238,
+          "survived": true,
+          "decision_ms": 0.010468875013695348
+        },
+        {
+          "world_seed": 982041,
+          "return": 3.4915556914711026,
+          "survived": true,
+          "decision_ms": 0.010727291661775476
+        },
+        {
+          "world_seed": 982042,
+          "return": -0.9678069921497584,
+          "survived": false,
+          "decision_ms": 0.012551055533549516
+        },
+        {
+          "world_seed": 982043,
+          "return": 1.4657002025254737,
+          "survived": true,
+          "decision_ms": 0.011282499997378181
+        },
+        {
+          "world_seed": 982044,
+          "return": 0.08808599938000504,
+          "survived": true,
+          "decision_ms": 0.012940333334654497
+        },
+        {
+          "world_seed": 982045,
+          "return": 0.5467004265545281,
+          "survived": true,
+          "decision_ms": 0.010424875010054771
+        },
+        {
+          "world_seed": 982046,
+          "return": 3.334523226040656,
+          "survived": true,
+          "decision_ms": 0.010237458326400883
+        },
+        {
+          "world_seed": 982047,
+          "return": 0.5614492244805537,
+          "survived": true,
+          "decision_ms": 0.010218249992514453
+        }
+      ],
+      "neural_71": [
+        {
+          "world_seed": 982000,
+          "return": 0.03443522557005873,
+          "survived": true,
+          "decision_ms": 0.021847541655498997
+        },
+        {
+          "world_seed": 982001,
+          "return": 0.7358651016992924,
+          "survived": true,
+          "decision_ms": 0.019234583329345394
+        },
+        {
+          "world_seed": 982002,
+          "return": 4.907063550534289,
+          "survived": true,
+          "decision_ms": 0.018319625003944868
+        },
+        {
+          "world_seed": 982003,
+          "return": 0.33427211239415705,
+          "survived": true,
+          "decision_ms": 0.02037895832529557
+        },
+        {
+          "world_seed": 982004,
+          "return": -0.9870696628864876,
+          "survived": false,
+          "decision_ms": 0.0250911333220453
+        },
+        {
+          "world_seed": 982005,
+          "return": 0.3776572399927777,
+          "survived": true,
+          "decision_ms": 0.021270708325952608
+        },
+        {
+          "world_seed": 982006,
+          "return": 0.21862136460724504,
+          "survived": true,
+          "decision_ms": 0.021142708339046596
+        },
+        {
+          "world_seed": 982007,
+          "return": -0.9507408251767775,
+          "survived": false,
+          "decision_ms": 0.03520310000340032
+        },
+        {
+          "world_seed": 982008,
+          "return": 3.6443234591290676,
+          "survived": true,
+          "decision_ms": 0.016503625000533855
+        },
+        {
+          "world_seed": 982009,
+          "return": -0.9803972516065033,
+          "survived": false,
+          "decision_ms": 0.03130499998440847
+        },
+        {
+          "world_seed": 982010,
+          "return": 1.3525043729202362,
+          "survived": true,
+          "decision_ms": 0.01785320833391779
+        },
+        {
+          "world_seed": 982011,
+          "return": 0.14455655492442562,
+          "survived": true,
+          "decision_ms": 0.0187606666817904
+        },
+        {
+          "world_seed": 982012,
+          "return": 4.718538092704566,
+          "survived": true,
+          "decision_ms": 0.017647833341053836
+        },
+        {
+          "world_seed": 982013,
+          "return": 1.9965266232318823,
+          "survived": true,
+          "decision_ms": 0.01634291666145297
+        },
+        {
+          "world_seed": 982014,
+          "return": -0.9678681058712791,
+          "survived": false,
+          "decision_ms": 0.019446428566317037
+        },
+        {
+          "world_seed": 982015,
+          "return": 1.568412832284258,
+          "survived": true,
+          "decision_ms": 0.01633474999588695
+        },
+        {
+          "world_seed": 982016,
+          "return": 0.4386813585311344,
+          "survived": true,
+          "decision_ms": 0.015978166677162637
+        },
+        {
+          "world_seed": 982017,
+          "return": -0.9366746898865685,
+          "survived": false,
+          "decision_ms": 0.018362380945377697
+        },
+        {
+          "world_seed": 982018,
+          "return": 5.174248521088929,
+          "survived": true,
+          "decision_ms": 0.016484833319433772
+        },
+        {
+          "world_seed": 982019,
+          "return": 0.8755815037813127,
+          "survived": true,
+          "decision_ms": 0.018411083336407803
+        },
+        {
+          "world_seed": 982020,
+          "return": 3.342382295942512,
+          "survived": true,
+          "decision_ms": 0.01795737498374213
+        },
+        {
+          "world_seed": 982021,
+          "return": 2.4108904830096893,
+          "survived": true,
+          "decision_ms": 0.022215208332454495
+        },
+        {
+          "world_seed": 982022,
+          "return": 3.518404605173146,
+          "survived": true,
+          "decision_ms": 0.01880558332345572
+        },
+        {
+          "world_seed": 982023,
+          "return": 2.0828731170936883,
+          "survived": true,
+          "decision_ms": 0.017434249997450024
+        },
+        {
+          "world_seed": 982024,
+          "return": -0.9642996038259789,
+          "survived": false,
+          "decision_ms": 0.028470615382922497
+        },
+        {
+          "world_seed": 982025,
+          "return": 0.4322850376940948,
+          "survived": true,
+          "decision_ms": 0.02084854167113311
+        },
+        {
+          "world_seed": 982026,
+          "return": 0.27197391794060194,
+          "survived": true,
+          "decision_ms": 0.017121708343855364
+        },
+        {
+          "world_seed": 982027,
+          "return": 0.30317462638111686,
+          "survived": true,
+          "decision_ms": 0.016488166688570043
+        },
+        {
+          "world_seed": 982028,
+          "return": 0.6744387646048323,
+          "survived": true,
+          "decision_ms": 0.01654887500042908
+        },
+        {
+          "world_seed": 982029,
+          "return": 0.14958302090599723,
+          "survived": true,
+          "decision_ms": 0.01765620832827608
+        },
+        {
+          "world_seed": 982030,
+          "return": 2.3082938795447365,
+          "survived": true,
+          "decision_ms": 0.01749133333343404
+        },
+        {
+          "world_seed": 982031,
+          "return": 0.040826321019112384,
+          "survived": true,
+          "decision_ms": 0.016311124999409305
+        },
+        {
+          "world_seed": 982032,
+          "return": 0.6267811474520752,
+          "survived": true,
+          "decision_ms": 0.016616708341151327
+        },
+        {
+          "world_seed": 982033,
+          "return": 1.0977780167792526,
+          "survived": true,
+          "decision_ms": 0.01619762501074244
+        },
+        {
+          "world_seed": 982034,
+          "return": -0.9363171476369146,
+          "survived": false,
+          "decision_ms": 0.019312368426414508
+        },
+        {
+          "world_seed": 982035,
+          "return": 0.8057694313460301,
+          "survived": true,
+          "decision_ms": 0.018047916659232516
+        },
+        {
+          "world_seed": 982036,
+          "return": -0.991759557029146,
+          "survived": false,
+          "decision_ms": 0.03657781818136837
+        },
+        {
+          "world_seed": 982037,
+          "return": -0.9617612201225226,
+          "survived": false,
+          "decision_ms": 0.022371444458713086
+        },
+        {
+          "world_seed": 982038,
+          "return": 0.5775687882254484,
+          "survived": true,
+          "decision_ms": 0.016291249996432573
+        },
+        {
+          "world_seed": 982039,
+          "return": -0.9808459218527175,
+          "survived": false,
+          "decision_ms": 0.029984461557083144
+        },
+        {
+          "world_seed": 982040,
+          "return": 0.6127623234286238,
+          "survived": true,
+          "decision_ms": 0.016384541661788415
+        },
+        {
+          "world_seed": 982041,
+          "return": 2.984084778309805,
+          "survived": true,
+          "decision_ms": 0.018543875005624006
+        },
+        {
+          "world_seed": 982042,
+          "return": -0.9678069921497584,
+          "survived": false,
+          "decision_ms": 0.02239366664803634
+        },
+        {
+          "world_seed": 982043,
+          "return": 1.4657002025254737,
+          "survived": true,
+          "decision_ms": 0.016691374985574232
+        },
+        {
+          "world_seed": 982044,
+          "return": 0.08808599938000504,
+          "survived": true,
+          "decision_ms": 0.020970375004480957
+        },
+        {
+          "world_seed": 982045,
+          "return": 0.5467004265545281,
+          "survived": true,
+          "decision_ms": 0.02096174998200695
+        },
+        {
+          "world_seed": 982046,
+          "return": 3.334523226040656,
+          "survived": true,
+          "decision_ms": 0.01699308333987422
+        },
+        {
+          "world_seed": 982047,
+          "return": 0.5614492244805537,
+          "survived": true,
+          "decision_ms": 0.017618958338516677
+        }
+      ],
+      "neural_72": [
+        {
+          "world_seed": 982000,
+          "return": 0.03443522557005873,
+          "survived": true,
+          "decision_ms": 0.020018875010426502
+        },
+        {
+          "world_seed": 982001,
+          "return": 0.7358651016992924,
+          "survived": true,
+          "decision_ms": 0.018576874992959347
+        },
+        {
+          "world_seed": 982002,
+          "return": 4.907063550534289,
+          "survived": true,
+          "decision_ms": 0.018486125014760546
+        },
+        {
+          "world_seed": 982003,
+          "return": 0.33427211239415705,
+          "survived": true,
+          "decision_ms": 0.016861749993305846
+        },
+        {
+          "world_seed": 982004,
+          "return": -0.9870696628864876,
+          "survived": false,
+          "decision_ms": 0.026806466667039786
+        },
+        {
+          "world_seed": 982005,
+          "return": 0.02944583689177992,
+          "survived": true,
+          "decision_ms": 0.01968374999705702
+        },
+        {
+          "world_seed": 982006,
+          "return": -0.9821752201156972,
+          "survived": false,
+          "decision_ms": 0.02363450000252164
+        },
+        {
+          "world_seed": 982007,
+          "return": -0.9507408251767775,
+          "survived": false,
+          "decision_ms": 0.03570780000927698
+        },
+        {
+          "world_seed": 982008,
+          "return": 3.6443234591290676,
+          "survived": true,
+          "decision_ms": 0.016358750002609668
+        },
+        {
+          "world_seed": 982009,
+          "return": -0.9803972516065033,
+          "survived": false,
+          "decision_ms": 0.02781807692232318
+        },
+        {
+          "world_seed": 982010,
+          "return": 1.3525043729202362,
+          "survived": true,
+          "decision_ms": 0.01650187500482995
+        },
+        {
+          "world_seed": 982011,
+          "return": 0.14455655492442562,
+          "survived": true,
+          "decision_ms": 0.01884758335298405
+        },
+        {
+          "world_seed": 982012,
+          "return": 4.718538092704566,
+          "survived": true,
+          "decision_ms": 0.01796770834043097
+        },
+        {
+          "world_seed": 982013,
+          "return": 1.9965266232318823,
+          "survived": true,
+          "decision_ms": 0.01794112502295775
+        },
+        {
+          "world_seed": 982014,
+          "return": -0.9678681058712791,
+          "survived": false,
+          "decision_ms": 0.019095571420144723
+        },
+        {
+          "world_seed": 982015,
+          "return": 1.568412832284258,
+          "survived": true,
+          "decision_ms": 0.01701683334450384
+        },
+        {
+          "world_seed": 982016,
+          "return": 0.4386813585311344,
+          "survived": true,
+          "decision_ms": 0.016386291681177074
+        },
+        {
+          "world_seed": 982017,
+          "return": -0.9366746898865685,
+          "survived": false,
+          "decision_ms": 0.019164523824396644
+        },
+        {
+          "world_seed": 982018,
+          "return": 5.174248521088929,
+          "survived": true,
+          "decision_ms": 0.01624987498871633
+        },
+        {
+          "world_seed": 982019,
+          "return": 0.8755815037813127,
+          "survived": true,
+          "decision_ms": 0.016517833330453868
+        },
+        {
+          "world_seed": 982020,
+          "return": 3.342382295942512,
+          "survived": true,
+          "decision_ms": 0.01773587500035016
+        },
+        {
+          "world_seed": 982021,
+          "return": 2.4108904830096893,
+          "survived": true,
+          "decision_ms": 0.023654833341879566
+        },
+        {
+          "world_seed": 982022,
+          "return": 3.011816824109875,
+          "survived": true,
+          "decision_ms": 0.017725416668668004
+        },
+        {
+          "world_seed": 982023,
+          "return": 1.6403128543597467,
+          "survived": true,
+          "decision_ms": 0.02388895832439175
+        },
+        {
+          "world_seed": 982024,
+          "return": -0.9642996038259789,
+          "survived": false,
+          "decision_ms": 0.030992923108477465
+        },
+        {
+          "world_seed": 982025,
+          "return": 0.4322850376940948,
+          "survived": true,
+          "decision_ms": 0.018764958326755732
+        },
+        {
+          "world_seed": 982026,
+          "return": 0.27197391794060194,
+          "survived": true,
+          "decision_ms": 0.018005541666828623
+        },
+        {
+          "world_seed": 982027,
+          "return": 0.31705298523288844,
+          "survived": true,
+          "decision_ms": 0.01794758332115028
+        },
+        {
+          "world_seed": 982028,
+          "return": 0.6744387646048323,
+          "survived": true,
+          "decision_ms": 0.01854254166270645
+        },
+        {
+          "world_seed": 982029,
+          "return": 0.14958302090599723,
+          "survived": true,
+          "decision_ms": 0.017396250001411317
+        },
+        {
+          "world_seed": 982030,
+          "return": 2.3082938795447365,
+          "survived": true,
+          "decision_ms": 0.017275125012853703
+        },
+        {
+          "world_seed": 982031,
+          "return": 0.040826321019112384,
+          "survived": true,
+          "decision_ms": 0.016414333326035074
+        },
+        {
+          "world_seed": 982032,
+          "return": 0.6267811474520752,
+          "survived": true,
+          "decision_ms": 0.01758112500738207
+        },
+        {
+          "world_seed": 982033,
+          "return": 1.0977780167792526,
+          "survived": true,
+          "decision_ms": 0.017873750001247874
+        },
+        {
+          "world_seed": 982034,
+          "return": -0.9363171476369146,
+          "survived": false,
+          "decision_ms": 0.01966315788218995
+        },
+        {
+          "world_seed": 982035,
+          "return": 0.8057694313460301,
+          "survived": true,
+          "decision_ms": 0.01596999999738576
+        },
+        {
+          "world_seed": 982036,
+          "return": -0.991759557029146,
+          "survived": false,
+          "decision_ms": 0.03562745453936341
+        },
+        {
+          "world_seed": 982037,
+          "return": -0.9617612201225226,
+          "survived": false,
+          "decision_ms": 0.02613555555323425
+        },
+        {
+          "world_seed": 982038,
+          "return": 0.5775687882254484,
+          "survived": true,
+          "decision_ms": 0.01675454167108607
+        },
+        {
+          "world_seed": 982039,
+          "return": -0.9808459218527175,
+          "survived": false,
+          "decision_ms": 0.0290931538372136
+        },
+        {
+          "world_seed": 982040,
+          "return": 0.6127623234286238,
+          "survived": true,
+          "decision_ms": 0.01777000000420988
+        },
+        {
+          "world_seed": 982041,
+          "return": 3.4915556914711026,
+          "survived": true,
+          "decision_ms": 0.016301583338910557
+        },
+        {
+          "world_seed": 982042,
+          "return": -0.9678069921497584,
+          "survived": false,
+          "decision_ms": 0.023271777788775375
+        },
+        {
+          "world_seed": 982043,
+          "return": 1.4657002025254737,
+          "survived": true,
+          "decision_ms": 0.029540333348639553
+        },
+        {
+          "world_seed": 982044,
+          "return": 0.08808599938000504,
+          "survived": true,
+          "decision_ms": 0.018764500003006408
+        },
+        {
+          "world_seed": 982045,
+          "return": 0.5467004265545281,
+          "survived": true,
+          "decision_ms": 0.017105499997190538
+        },
+        {
+          "world_seed": 982046,
+          "return": 3.334523226040656,
+          "survived": true,
+          "decision_ms": 0.0184019583286954
+        },
+        {
+          "world_seed": 982047,
+          "return": 0.5614492244805537,
+          "survived": true,
+          "decision_ms": 0.019062583334061856
+        }
+      ],
+      "neural_73": [
+        {
+          "world_seed": 982000,
+          "return": 0.03443522557005873,
+          "survived": true,
+          "decision_ms": 0.01864670833621555
+        },
+        {
+          "world_seed": 982001,
+          "return": 0.7358651016992924,
+          "survived": true,
+          "decision_ms": 0.033483458333686635
+        },
+        {
+          "world_seed": 982002,
+          "return": 4.907063550534289,
+          "survived": true,
+          "decision_ms": 0.01833312501275941
+        },
+        {
+          "world_seed": 982003,
+          "return": 0.33427211239415705,
+          "survived": true,
+          "decision_ms": 0.016213208330858226
+        },
+        {
+          "world_seed": 982004,
+          "return": -0.9870696628864876,
+          "survived": false,
+          "decision_ms": 0.02671673332770297
+        },
+        {
+          "world_seed": 982005,
+          "return": 0.3776572399927777,
+          "survived": true,
+          "decision_ms": 0.01821904165903258
+        },
+        {
+          "world_seed": 982006,
+          "return": 0.21862136460724504,
+          "survived": true,
+          "decision_ms": 0.017897749984285838
+        },
+        {
+          "world_seed": 982007,
+          "return": -0.9507408251767775,
+          "survived": false,
+          "decision_ms": 0.034354700017047435
+        },
+        {
+          "world_seed": 982008,
+          "return": 3.6443234591290676,
+          "survived": true,
+          "decision_ms": 0.017509374994043963
+        },
+        {
+          "world_seed": 982009,
+          "return": -0.9803972516065033,
+          "survived": false,
+          "decision_ms": 0.029566846146385963
+        },
+        {
+          "world_seed": 982010,
+          "return": 1.3525043729202362,
+          "survived": true,
+          "decision_ms": 0.016289041667505444
+        },
+        {
+          "world_seed": 982011,
+          "return": 0.14455655492442562,
+          "survived": true,
+          "decision_ms": 0.01846875001376702
+        },
+        {
+          "world_seed": 982012,
+          "return": 4.718538092704566,
+          "survived": true,
+          "decision_ms": 0.016268250007556162
+        },
+        {
+          "world_seed": 982013,
+          "return": 1.9965266232318823,
+          "survived": true,
+          "decision_ms": 0.016348750013624642
+        },
+        {
+          "world_seed": 982014,
+          "return": -0.9678681058712791,
+          "survived": false,
+          "decision_ms": 0.018629380915193734
+        },
+        {
+          "world_seed": 982015,
+          "return": 1.568412832284258,
+          "survived": true,
+          "decision_ms": 0.017384541678211463
+        },
+        {
+          "world_seed": 982016,
+          "return": 0.4386813585311344,
+          "survived": true,
+          "decision_ms": 0.01630416666860886
+        },
+        {
+          "world_seed": 982017,
+          "return": -0.9366746898865685,
+          "survived": false,
+          "decision_ms": 0.018884190472774554
+        },
+        {
+          "world_seed": 982018,
+          "return": 5.174248521088929,
+          "survived": true,
+          "decision_ms": 0.01612979166054629
+        },
+        {
+          "world_seed": 982019,
+          "return": 0.8755815037813127,
+          "survived": true,
+          "decision_ms": 0.01766195833378485
+        },
+        {
+          "world_seed": 982020,
+          "return": 3.342382295942512,
+          "survived": true,
+          "decision_ms": 0.017535583315482956
+        },
+        {
+          "world_seed": 982021,
+          "return": 2.4108904830096893,
+          "survived": true,
+          "decision_ms": 0.01823333331193074
+        },
+        {
+          "world_seed": 982022,
+          "return": 3.518404605173146,
+          "survived": true,
+          "decision_ms": 0.02233595833918874
+        },
+        {
+          "world_seed": 982023,
+          "return": 2.0828731170936883,
+          "survived": true,
+          "decision_ms": 0.022081249989961787
+        },
+        {
+          "world_seed": 982024,
+          "return": -0.9642996038259789,
+          "survived": false,
+          "decision_ms": 0.03862969230375221
+        },
+        {
+          "world_seed": 982025,
+          "return": 0.4322850376940948,
+          "survived": true,
+          "decision_ms": 0.016733541661058855
+        },
+        {
+          "world_seed": 982026,
+          "return": 0.27197391794060194,
+          "survived": true,
+          "decision_ms": 0.016532833342353115
+        },
+        {
+          "world_seed": 982027,
+          "return": 0.30317462638111686,
+          "survived": true,
+          "decision_ms": 0.016241499982546276
+        },
+        {
+          "world_seed": 982028,
+          "return": 0.6744387646048323,
+          "survived": true,
+          "decision_ms": 0.01645437501451852
+        },
+        {
+          "world_seed": 982029,
+          "return": 0.14958302090599723,
+          "survived": true,
+          "decision_ms": 0.01802158333911545
+        },
+        {
+          "world_seed": 982030,
+          "return": 2.3082938795447365,
+          "survived": true,
+          "decision_ms": 0.01664554167746246
+        },
+        {
+          "world_seed": 982031,
+          "return": 0.040826321019112384,
+          "survived": true,
+          "decision_ms": 0.017215083336926302
+        },
+        {
+          "world_seed": 982032,
+          "return": 0.6267811474520752,
+          "survived": true,
+          "decision_ms": 0.017745041674288586
+        },
+        {
+          "world_seed": 982033,
+          "return": 1.0977780167792526,
+          "survived": true,
+          "decision_ms": 0.017460958327812175
+        },
+        {
+          "world_seed": 982034,
+          "return": -0.9363171476369146,
+          "survived": false,
+          "decision_ms": 0.021575157892297477
+        },
+        {
+          "world_seed": 982035,
+          "return": 0.8057694313460301,
+          "survived": true,
+          "decision_ms": 0.018364374994916943
+        },
+        {
+          "world_seed": 982036,
+          "return": -0.991759557029146,
+          "survived": false,
+          "decision_ms": 0.03177509091239533
+        },
+        {
+          "world_seed": 982037,
+          "return": -0.9617612201225226,
+          "survived": false,
+          "decision_ms": 0.023135388876956615
+        },
+        {
+          "world_seed": 982038,
+          "return": 0.5775687882254484,
+          "survived": true,
+          "decision_ms": 0.017890374991225144
+        },
+        {
+          "world_seed": 982039,
+          "return": -0.9808459218527175,
+          "survived": false,
+          "decision_ms": 0.027705538479075094
+        },
+        {
+          "world_seed": 982040,
+          "return": 0.6127623234286238,
+          "survived": true,
+          "decision_ms": 0.01995712499554732
+        },
+        {
+          "world_seed": 982041,
+          "return": 3.4915556914711026,
+          "survived": true,
+          "decision_ms": 0.016245249990258042
+        },
+        {
+          "world_seed": 982042,
+          "return": -0.9678069921497584,
+          "survived": false,
+          "decision_ms": 0.020694999989245844
+        },
+        {
+          "world_seed": 982043,
+          "return": 1.4657002025254737,
+          "survived": true,
+          "decision_ms": 0.01920516666586991
+        },
+        {
+          "world_seed": 982044,
+          "return": 0.08808599938000504,
+          "survived": true,
+          "decision_ms": 0.017982166681917988
+        },
+        {
+          "world_seed": 982045,
+          "return": 0.5467004265545281,
+          "survived": true,
+          "decision_ms": 0.01656866665674291
+        },
+        {
+          "world_seed": 982046,
+          "return": 3.334523226040656,
+          "survived": true,
+          "decision_ms": 0.018191958337373155
+        },
+        {
+          "world_seed": 982047,
+          "return": 0.5614492244805537,
+          "survived": true,
+          "decision_ms": 0.024861583350836252
+        }
+      ]
+    },
+    "shifted_tom": {
+      "rules": [
+        {
+          "world_seed": 982100,
+          "return": -0.9659520896086768,
+          "survived": false,
+          "decision_ms": 0.00045864999265177175
+        },
+        {
+          "world_seed": 982101,
+          "return": 0.11437134937159801,
+          "survived": true,
+          "decision_ms": 0.0004978333360365165
+        },
+        {
+          "world_seed": 982102,
+          "return": 0.26158732916666555,
+          "survived": true,
+          "decision_ms": 0.0005230416822617675
+        },
+        {
+          "world_seed": 982103,
+          "return": 2.0266364208667484,
+          "survived": true,
+          "decision_ms": 0.0005329166725687173
+        },
+        {
+          "world_seed": 982104,
+          "return": 0.9936445968865126,
+          "survived": true,
+          "decision_ms": 0.0005696666770897233
+        },
+        {
+          "world_seed": 982105,
+          "return": -0.9694627867449991,
+          "survived": false,
+          "decision_ms": 0.0004688333395582352
+        },
+        {
+          "world_seed": 982106,
+          "return": 3.3575491132524125,
+          "survived": true,
+          "decision_ms": 0.0006006250098759361
+        },
+        {
+          "world_seed": 982107,
+          "return": 0.16998163085732587,
+          "survived": true,
+          "decision_ms": 0.00042087499233881925
+        },
+        {
+          "world_seed": 982108,
+          "return": -0.9762478870611592,
+          "survived": false,
+          "decision_ms": 0.0004498461538997407
+        },
+        {
+          "world_seed": 982109,
+          "return": 0.29591945285909416,
+          "survived": true,
+          "decision_ms": 0.0005754166636506852
+        },
+        {
+          "world_seed": 982110,
+          "return": 0.11669517051395623,
+          "survived": true,
+          "decision_ms": 0.0004125416618686965
+        },
+        {
+          "world_seed": 982111,
+          "return": 0.1314710556926522,
+          "survived": true,
+          "decision_ms": 0.0004953749955423822
+        },
+        {
+          "world_seed": 982112,
+          "return": 0.09849311211815286,
+          "survived": true,
+          "decision_ms": 0.0003935416685862947
+        },
+        {
+          "world_seed": 982113,
+          "return": -0.9892146661737676,
+          "survived": false,
+          "decision_ms": 0.0004525714254149144
+        },
+        {
+          "world_seed": 982114,
+          "return": 0.37261732918171686,
+          "survived": true,
+          "decision_ms": 0.0014021250080986647
+        },
+        {
+          "world_seed": 982115,
+          "return": 2.2970437440240037,
+          "survived": true,
+          "decision_ms": 0.0005137083386822875
+        },
+        {
+          "world_seed": 982116,
+          "return": 0.24989468863811448,
+          "survived": true,
+          "decision_ms": 0.0004878750085405651
+        },
+        {
+          "world_seed": 982117,
+          "return": -0.9920463632180733,
+          "survived": false,
+          "decision_ms": 0.0004734999947686447
+        },
+        {
+          "world_seed": 982118,
+          "return": 0.21091371282844637,
+          "survived": true,
+          "decision_ms": 0.0005291666648569541
+        },
+        {
+          "world_seed": 982119,
+          "return": -0.9837471267293351,
+          "survived": false,
+          "decision_ms": 0.0004622307869794895
+        },
+        {
+          "world_seed": 982120,
+          "return": 0.3350108586128273,
+          "survived": true,
+          "decision_ms": 0.000439333329419848
+        },
+        {
+          "world_seed": 982121,
+          "return": -0.988142731987224,
+          "survived": false,
+          "decision_ms": 0.00045566665107799054
+        },
+        {
+          "world_seed": 982122,
+          "return": 0.34238977267585546,
+          "survived": true,
+          "decision_ms": 0.0005487083332885353
+        },
+        {
+          "world_seed": 982123,
+          "return": 4.164986629209241,
+          "survived": true,
+          "decision_ms": 0.0006156666785273046
+        },
+        {
+          "world_seed": 982124,
+          "return": -0.9784465107951894,
+          "survived": false,
+          "decision_ms": 0.00046684616651103937
+        },
+        {
+          "world_seed": 982125,
+          "return": 0.16030494419989358,
+          "survived": true,
+          "decision_ms": 0.0005337083308631918
+        },
+        {
+          "world_seed": 982126,
+          "return": 0.11416506430400433,
+          "survived": true,
+          "decision_ms": 0.0005170000036969213
+        },
+        {
+          "world_seed": 982127,
+          "return": -0.9552426582489875,
+          "survived": false,
+          "decision_ms": 0.00048799998759412635
+        },
+        {
+          "world_seed": 982128,
+          "return": 0.15995911832300563,
+          "survived": true,
+          "decision_ms": 0.0005173750044680977
+        },
+        {
+          "world_seed": 982129,
+          "return": 2.347649995039662,
+          "survived": true,
+          "decision_ms": 0.0004920000122865531
+        },
+        {
+          "world_seed": 982130,
+          "return": -0.9712660314483816,
+          "survived": false,
+          "decision_ms": 0.0004900909247722169
+        },
+        {
+          "world_seed": 982131,
+          "return": 0.9860372511369995,
+          "survived": true,
+          "decision_ms": 0.0005195416671692025
+        },
+        {
+          "world_seed": 982132,
+          "return": 0.8167848085650662,
+          "survived": true,
+          "decision_ms": 0.0005102916655156756
+        },
+        {
+          "world_seed": 982133,
+          "return": 0.27300747279341614,
+          "survived": true,
+          "decision_ms": 0.0005328333306427643
+        },
+        {
+          "world_seed": 982134,
+          "return": 0.9239341221170596,
+          "survived": true,
+          "decision_ms": 0.0005203750059005566
+        },
+        {
+          "world_seed": 982135,
+          "return": 0.04177187919263936,
+          "survived": true,
+          "decision_ms": 0.00046774999873377965
+        },
+        {
+          "world_seed": 982136,
+          "return": -0.9754216942850035,
+          "survived": false,
+          "decision_ms": 0.00045968183506126724
+        },
+        {
+          "world_seed": 982137,
+          "return": 0.15838774932759825,
+          "survived": true,
+          "decision_ms": 0.0005220416549415555
+        },
+        {
+          "world_seed": 982138,
+          "return": 0.044711134110958846,
+          "survived": true,
+          "decision_ms": 0.0004315000078728796
+        },
+        {
+          "world_seed": 982139,
+          "return": 0.2577278923694043,
+          "survived": true,
+          "decision_ms": 0.0004593333310746554
+        },
+        {
+          "world_seed": 982140,
+          "return": 0.45186110816405606,
+          "survived": true,
+          "decision_ms": 0.0004942499979658047
+        },
+        {
+          "world_seed": 982141,
+          "return": 1.7602775890410898,
+          "survived": true,
+          "decision_ms": 0.0005019583397825045
+        },
+        {
+          "world_seed": 982142,
+          "return": 1.04679216667037,
+          "survived": true,
+          "decision_ms": 0.0005241250041384168
+        },
+        {
+          "world_seed": 982143,
+          "return": 0.8856171622744251,
+          "survived": true,
+          "decision_ms": 0.0016295416571665555
+        },
+        {
+          "world_seed": 982144,
+          "return": 0.3706377580305776,
+          "survived": true,
+          "decision_ms": 0.0004527500105192909
+        },
+        {
+          "world_seed": 982145,
+          "return": -0.9905294445658468,
+          "survived": false,
+          "decision_ms": 0.0004550714152173896
+        },
+        {
+          "world_seed": 982146,
+          "return": 0.5423472570569289,
+          "survived": true,
+          "decision_ms": 0.0005224999929017334
+        },
+        {
+          "world_seed": 982147,
+          "return": 0.051134103667248514,
+          "survived": true,
+          "decision_ms": 0.0005098749843076197
+        }
+      ],
+      "ridge": [
+        {
+          "world_seed": 982100,
+          "return": 0.3669192911683109,
+          "survived": true,
+          "decision_ms": 0.010858208350820556
+        },
+        {
+          "world_seed": 982101,
+          "return": 0.41861195486693364,
+          "survived": true,
+          "decision_ms": 0.010339250010815704
+        },
+        {
+          "world_seed": 982102,
+          "return": 0.4429079915839496,
+          "survived": true,
+          "decision_ms": 0.010383916655124873
+        },
+        {
+          "world_seed": 982103,
+          "return": 8.337606023134795,
+          "survived": true,
+          "decision_ms": 0.011181000000230293
+        },
+        {
+          "world_seed": 982104,
+          "return": 4.387129986911843,
+          "survived": true,
+          "decision_ms": 0.011034874996577551
+        },
+        {
+          "world_seed": 982105,
+          "return": 0.18460246903571503,
+          "survived": true,
+          "decision_ms": 0.010685666656703082
+        },
+        {
+          "world_seed": 982106,
+          "return": 9.463012651227578,
+          "survived": true,
+          "decision_ms": 0.011429791636411816
+        },
+        {
+          "world_seed": 982107,
+          "return": 1.6588768891598051,
+          "survived": true,
+          "decision_ms": 0.011252749989883645
+        },
+        {
+          "world_seed": 982108,
+          "return": 0.5722885828267987,
+          "survived": true,
+          "decision_ms": 0.0103218333293853
+        },
+        {
+          "world_seed": 982109,
+          "return": 3.5281299244251887,
+          "survived": true,
+          "decision_ms": 0.011070166678450732
+        },
+        {
+          "world_seed": 982110,
+          "return": 0.4430454899829863,
+          "survived": true,
+          "decision_ms": 0.011913416689897835
+        },
+        {
+          "world_seed": 982111,
+          "return": 0.4941762357952882,
+          "survived": true,
+          "decision_ms": 0.01381720834577512
+        },
+        {
+          "world_seed": 982112,
+          "return": 1.816916265618744,
+          "survived": true,
+          "decision_ms": 0.010494624992437215
+        },
+        {
+          "world_seed": 982113,
+          "return": 0.0943150507334181,
+          "survived": true,
+          "decision_ms": 0.011704208337922259
+        },
+        {
+          "world_seed": 982114,
+          "return": 0.6404437074998931,
+          "survived": true,
+          "decision_ms": 0.010988541670068722
+        },
+        {
+          "world_seed": 982115,
+          "return": 14.673524249474823,
+          "survived": true,
+          "decision_ms": 0.011046208342690989
+        },
+        {
+          "world_seed": 982116,
+          "return": 0.8856209743254715,
+          "survived": true,
+          "decision_ms": 0.010618458328319017
+        },
+        {
+          "world_seed": 982117,
+          "return": -0.9754131720628563,
+          "survived": false,
+          "decision_ms": 0.01673538463364821
+        },
+        {
+          "world_seed": 982118,
+          "return": 0.2672548068010522,
+          "survived": true,
+          "decision_ms": 0.012880083332333925
+        },
+        {
+          "world_seed": 982119,
+          "return": 0.2746335604303552,
+          "survived": true,
+          "decision_ms": 0.010285083334338196
+        },
+        {
+          "world_seed": 982120,
+          "return": 0.6104475529403401,
+          "survived": true,
+          "decision_ms": 0.010081791662249392
+        },
+        {
+          "world_seed": 982121,
+          "return": -0.9649298990826115,
+          "survived": false,
+          "decision_ms": 0.014280875006988936
+        },
+        {
+          "world_seed": 982122,
+          "return": 2.8451486392888317,
+          "survived": true,
+          "decision_ms": 0.017111624975048773
+        },
+        {
+          "world_seed": 982123,
+          "return": 14.00515409063706,
+          "survived": true,
+          "decision_ms": 0.010916874989182665
+        },
+        {
+          "world_seed": 982124,
+          "return": 0.19263626363749425,
+          "survived": true,
+          "decision_ms": 0.010010541653097485
+        },
+        {
+          "world_seed": 982125,
+          "return": 0.30894250203942375,
+          "survived": true,
+          "decision_ms": 0.011170125001550938
+        },
+        {
+          "world_seed": 982126,
+          "return": 0.10008848684578861,
+          "survived": true,
+          "decision_ms": 0.0832301250142109
+        },
+        {
+          "world_seed": 982127,
+          "return": 0.20765803323966994,
+          "survived": true,
+          "decision_ms": 0.011900666658940887
+        },
+        {
+          "world_seed": 982128,
+          "return": 0.2653361747393597,
+          "survived": true,
+          "decision_ms": 0.01137262502008222
+        },
+        {
+          "world_seed": 982129,
+          "return": 4.246360791889372,
+          "survived": true,
+          "decision_ms": 0.012263458325871094
+        },
+        {
+          "world_seed": 982130,
+          "return": 0.8977717199784384,
+          "survived": true,
+          "decision_ms": 0.01073441665274307
+        },
+        {
+          "world_seed": 982131,
+          "return": 3.303384807816766,
+          "survived": true,
+          "decision_ms": 0.0114914583330498
+        },
+        {
+          "world_seed": 982132,
+          "return": 4.222842551348079,
+          "survived": true,
+          "decision_ms": 0.010500375012156837
+        },
+        {
+          "world_seed": 982133,
+          "return": 1.9369078095223027,
+          "survived": true,
+          "decision_ms": 0.010321083332579898
+        },
+        {
+          "world_seed": 982134,
+          "return": 9.195328092849914,
+          "survived": true,
+          "decision_ms": 0.01374950000373095
+        },
+        {
+          "world_seed": 982135,
+          "return": 0.10024965398792686,
+          "survived": true,
+          "decision_ms": 0.011141041677357558
+        },
+        {
+          "world_seed": 982136,
+          "return": -0.9609680010860084,
+          "survived": false,
+          "decision_ms": 0.01602235295194987
+        },
+        {
+          "world_seed": 982137,
+          "return": 0.14125155567125808,
+          "survived": true,
+          "decision_ms": 0.01139187500598382
+        },
+        {
+          "world_seed": 982138,
+          "return": 0.20536646022557514,
+          "survived": true,
+          "decision_ms": 0.01250383331807825
+        },
+        {
+          "world_seed": 982139,
+          "return": 0.7262284447933822,
+          "survived": true,
+          "decision_ms": 0.012664125009109739
+        },
+        {
+          "world_seed": 982140,
+          "return": 4.357511505296319,
+          "survived": true,
+          "decision_ms": 0.013079791675825922
+        },
+        {
+          "world_seed": 982141,
+          "return": 8.853636222749698,
+          "survived": true,
+          "decision_ms": 0.012943124990745977
+        },
+        {
+          "world_seed": 982142,
+          "return": 4.884062213606352,
+          "survived": true,
+          "decision_ms": 0.010958249996898909
+        },
+        {
+          "world_seed": 982143,
+          "return": 3.861700684342374,
+          "survived": true,
+          "decision_ms": 0.012671208324377403
+        },
+        {
+          "world_seed": 982144,
+          "return": 0.3919111627531656,
+          "survived": true,
+          "decision_ms": 0.010997416675688024
+        },
+        {
+          "world_seed": 982145,
+          "return": 0.05367409452447411,
+          "survived": true,
+          "decision_ms": 0.010982416673262682
+        },
+        {
+          "world_seed": 982146,
+          "return": 4.889580890166185,
+          "survived": true,
+          "decision_ms": 0.011048041670846942
+        },
+        {
+          "world_seed": 982147,
+          "return": 0.26443722824826066,
+          "survived": true,
+          "decision_ms": 0.01320662500366628
+        }
+      ],
+      "neural_71": [
+        {
+          "world_seed": 982100,
+          "return": 0.3669192911683109,
+          "survived": true,
+          "decision_ms": 0.020816750004352496
+        },
+        {
+          "world_seed": 982101,
+          "return": 0.41861195486693364,
+          "survived": true,
+          "decision_ms": 0.020981291674123288
+        },
+        {
+          "world_seed": 982102,
+          "return": 0.4429079915839496,
+          "survived": true,
+          "decision_ms": 0.016861958343383776
+        },
+        {
+          "world_seed": 982103,
+          "return": 8.337606023134795,
+          "survived": true,
+          "decision_ms": 0.01747191666368053
+        },
+        {
+          "world_seed": 982104,
+          "return": 4.387129986911843,
+          "survived": true,
+          "decision_ms": 0.01798591666120804
+        },
+        {
+          "world_seed": 982105,
+          "return": 0.18460246903571503,
+          "survived": true,
+          "decision_ms": 0.020166333333312043
+        },
+        {
+          "world_seed": 982106,
+          "return": 9.463012651227578,
+          "survived": true,
+          "decision_ms": 0.019037541676425462
+        },
+        {
+          "world_seed": 982107,
+          "return": 1.6588768891598051,
+          "survived": true,
+          "decision_ms": 0.01857462498833229
+        },
+        {
+          "world_seed": 982108,
+          "return": 0.5722885828267987,
+          "survived": true,
+          "decision_ms": 0.01819220832051845
+        },
+        {
+          "world_seed": 982109,
+          "return": 3.5281299244251887,
+          "survived": true,
+          "decision_ms": 0.01889395833150805
+        },
+        {
+          "world_seed": 982110,
+          "return": 0.4430454899829863,
+          "survived": true,
+          "decision_ms": 0.01830645832967548
+        },
+        {
+          "world_seed": 982111,
+          "return": 0.4941762357952882,
+          "survived": true,
+          "decision_ms": 0.019639291655456265
+        },
+        {
+          "world_seed": 982112,
+          "return": 1.816916265618744,
+          "survived": true,
+          "decision_ms": 0.018787458330393747
+        },
+        {
+          "world_seed": 982113,
+          "return": 0.0943150507334181,
+          "survived": true,
+          "decision_ms": 0.01865887499737558
+        },
+        {
+          "world_seed": 982114,
+          "return": 0.6404437074998931,
+          "survived": true,
+          "decision_ms": 0.01758445831020102
+        },
+        {
+          "world_seed": 982115,
+          "return": 14.673524249474823,
+          "survived": true,
+          "decision_ms": 0.01715462498926475
+        },
+        {
+          "world_seed": 982116,
+          "return": 0.8856209743254715,
+          "survived": true,
+          "decision_ms": 0.01732275000658016
+        },
+        {
+          "world_seed": 982117,
+          "return": -0.9754131720628563,
+          "survived": false,
+          "decision_ms": 0.030164692309251853
+        },
+        {
+          "world_seed": 982118,
+          "return": 0.2672548068010522,
+          "survived": true,
+          "decision_ms": 0.021618874986491694
+        },
+        {
+          "world_seed": 982119,
+          "return": 0.2746335604303552,
+          "survived": true,
+          "decision_ms": 0.01639091667016146
+        },
+        {
+          "world_seed": 982120,
+          "return": 0.6104475529403401,
+          "survived": true,
+          "decision_ms": 0.0165099166717179
+        },
+        {
+          "world_seed": 982121,
+          "return": -0.9649298990826115,
+          "survived": false,
+          "decision_ms": 0.025308312487482
+        },
+        {
+          "world_seed": 982122,
+          "return": 2.8451486392888317,
+          "survived": true,
+          "decision_ms": 0.01968795833799201
+        },
+        {
+          "world_seed": 982123,
+          "return": 14.00515409063706,
+          "survived": true,
+          "decision_ms": 0.017191749999293886
+        },
+        {
+          "world_seed": 982124,
+          "return": 0.19263626363749425,
+          "survived": true,
+          "decision_ms": 0.017484958329797944
+        },
+        {
+          "world_seed": 982125,
+          "return": 0.30894250203942375,
+          "survived": true,
+          "decision_ms": 0.09923712500873687
+        },
+        {
+          "world_seed": 982126,
+          "return": 0.10008848684578861,
+          "survived": true,
+          "decision_ms": 0.02096670831974734
+        },
+        {
+          "world_seed": 982127,
+          "return": 0.20765803323966994,
+          "survived": true,
+          "decision_ms": 0.018491125004516107
+        },
+        {
+          "world_seed": 982128,
+          "return": 0.2653361747393597,
+          "survived": true,
+          "decision_ms": 0.01781270834536978
+        },
+        {
+          "world_seed": 982129,
+          "return": 4.246360791889372,
+          "survived": true,
+          "decision_ms": 0.024810375000091273
+        },
+        {
+          "world_seed": 982130,
+          "return": 0.8977717199784384,
+          "survived": true,
+          "decision_ms": 0.01742616668802081
+        },
+        {
+          "world_seed": 982131,
+          "return": 3.303384807816766,
+          "survived": true,
+          "decision_ms": 0.018081041664193737
+        },
+        {
+          "world_seed": 982132,
+          "return": 4.222842551348079,
+          "survived": true,
+          "decision_ms": 0.017071166676411547
+        },
+        {
+          "world_seed": 982133,
+          "return": 1.9369078095223027,
+          "survived": true,
+          "decision_ms": 0.02527070835374919
+        },
+        {
+          "world_seed": 982134,
+          "return": 9.195328092849914,
+          "survived": true,
+          "decision_ms": 0.022744666660893625
+        },
+        {
+          "world_seed": 982135,
+          "return": 0.10024965398792686,
+          "survived": true,
+          "decision_ms": 0.017942375005001548
+        },
+        {
+          "world_seed": 982136,
+          "return": -0.9609680010860084,
+          "survived": false,
+          "decision_ms": 0.029839705890106632
+        },
+        {
+          "world_seed": 982137,
+          "return": 0.14125155567125808,
+          "survived": true,
+          "decision_ms": 0.021973041664106557
+        },
+        {
+          "world_seed": 982138,
+          "return": 0.20536646022557514,
+          "survived": true,
+          "decision_ms": 0.05685241665768596
+        },
+        {
+          "world_seed": 982139,
+          "return": 0.7262284447933822,
+          "survived": true,
+          "decision_ms": 0.01904037500347992
+        },
+        {
+          "world_seed": 982140,
+          "return": 4.357511505296319,
+          "survived": true,
+          "decision_ms": 0.02022004166235547
+        },
+        {
+          "world_seed": 982141,
+          "return": 8.853636222749698,
+          "survived": true,
+          "decision_ms": 0.01889020833327019
+        },
+        {
+          "world_seed": 982142,
+          "return": 4.884062213606352,
+          "survived": true,
+          "decision_ms": 0.019253958309188118
+        },
+        {
+          "world_seed": 982143,
+          "return": 3.861700684342374,
+          "survived": true,
+          "decision_ms": 0.017667791667008714
+        },
+        {
+          "world_seed": 982144,
+          "return": 0.3919111627531656,
+          "survived": true,
+          "decision_ms": 0.01733145833308451
+        },
+        {
+          "world_seed": 982145,
+          "return": 0.05367409452447411,
+          "survived": true,
+          "decision_ms": 0.017483166667868016
+        },
+        {
+          "world_seed": 982146,
+          "return": 4.889580890166185,
+          "survived": true,
+          "decision_ms": 0.017326125004046844
+        },
+        {
+          "world_seed": 982147,
+          "return": 0.26443722824826066,
+          "survived": true,
+          "decision_ms": 0.020571416669667997
+        }
+      ],
+      "neural_72": [
+        {
+          "world_seed": 982100,
+          "return": 0.3669192911683109,
+          "survived": true,
+          "decision_ms": 0.023420375020085277
+        },
+        {
+          "world_seed": 982101,
+          "return": 0.41861195486693364,
+          "survived": true,
+          "decision_ms": 0.020240166657951402
+        },
+        {
+          "world_seed": 982102,
+          "return": 0.2722909828588985,
+          "survived": true,
+          "decision_ms": 0.018619791669986323
+        },
+        {
+          "world_seed": 982103,
+          "return": 8.337606023134795,
+          "survived": true,
+          "decision_ms": 0.018554291666343186
+        },
+        {
+          "world_seed": 982104,
+          "return": 4.387129986911843,
+          "survived": true,
+          "decision_ms": 0.02348133332930047
+        },
+        {
+          "world_seed": 982105,
+          "return": 0.18460246903571503,
+          "survived": true,
+          "decision_ms": 0.018429083335528656
+        },
+        {
+          "world_seed": 982106,
+          "return": 9.463012651227578,
+          "survived": true,
+          "decision_ms": 0.016888416671652823
+        },
+        {
+          "world_seed": 982107,
+          "return": 1.6588768891598051,
+          "survived": true,
+          "decision_ms": 0.016397625003605754
+        },
+        {
+          "world_seed": 982108,
+          "return": 0.5722885828267987,
+          "survived": true,
+          "decision_ms": 0.016485625010886906
+        },
+        {
+          "world_seed": 982109,
+          "return": 3.5281299244251887,
+          "survived": true,
+          "decision_ms": 0.01760866666226472
+        },
+        {
+          "world_seed": 982110,
+          "return": 0.4430454899829863,
+          "survived": true,
+          "decision_ms": 0.1115685833307604
+        },
+        {
+          "world_seed": 982111,
+          "return": 0.4941762357952882,
+          "survived": true,
+          "decision_ms": 0.019482166663919998
+        },
+        {
+          "world_seed": 982112,
+          "return": 1.816916265618744,
+          "survived": true,
+          "decision_ms": 0.016958083335794072
+        },
+        {
+          "world_seed": 982113,
+          "return": 0.0943150507334181,
+          "survived": true,
+          "decision_ms": 0.01817574998123443
+        },
+        {
+          "world_seed": 982114,
+          "return": 0.6404437074998931,
+          "survived": true,
+          "decision_ms": 0.017706208344255476
+        },
+        {
+          "world_seed": 982115,
+          "return": 14.673524249474823,
+          "survived": true,
+          "decision_ms": 0.027103333328189667
+        },
+        {
+          "world_seed": 982116,
+          "return": 0.8856209743254715,
+          "survived": true,
+          "decision_ms": 0.017851083342179663
+        },
+        {
+          "world_seed": 982117,
+          "return": -0.9754131720628563,
+          "survived": false,
+          "decision_ms": 0.03030646153617384
+        },
+        {
+          "world_seed": 982118,
+          "return": 0.2672548068010522,
+          "survived": true,
+          "decision_ms": 0.017921166673318112
+        },
+        {
+          "world_seed": 982119,
+          "return": 0.2746335604303552,
+          "survived": true,
+          "decision_ms": 0.01633158333902429
+        },
+        {
+          "world_seed": 982120,
+          "return": 0.6104475529403401,
+          "survived": true,
+          "decision_ms": 0.016718166657862337
+        },
+        {
+          "world_seed": 982121,
+          "return": -0.9649298990826115,
+          "survived": false,
+          "decision_ms": 0.024841125011221266
+        },
+        {
+          "world_seed": 982122,
+          "return": 0.379951372721425,
+          "survived": true,
+          "decision_ms": 0.018363958356341453
+        },
+        {
+          "world_seed": 982123,
+          "return": 14.00515409063706,
+          "survived": true,
+          "decision_ms": 0.020491749988120016
+        },
+        {
+          "world_seed": 982124,
+          "return": 0.19263626363749425,
+          "survived": true,
+          "decision_ms": 0.017625666681434875
+        },
+        {
+          "world_seed": 982125,
+          "return": 0.17817352862011213,
+          "survived": true,
+          "decision_ms": 0.021507208349665536
+        },
+        {
+          "world_seed": 982126,
+          "return": 0.10008848684578861,
+          "survived": true,
+          "decision_ms": 0.11139337500291428
+        },
+        {
+          "world_seed": 982127,
+          "return": 0.20765803323966994,
+          "survived": true,
+          "decision_ms": 0.01861720832607716
+        },
+        {
+          "world_seed": 982128,
+          "return": 0.2653361747393597,
+          "survived": true,
+          "decision_ms": 0.017637500003312805
+        },
+        {
+          "world_seed": 982129,
+          "return": 2.3277789836768314,
+          "survived": true,
+          "decision_ms": 0.020514250001231932
+        },
+        {
+          "world_seed": 982130,
+          "return": 0.8977717199784384,
+          "survived": true,
+          "decision_ms": 0.01729816666795614
+        },
+        {
+          "world_seed": 982131,
+          "return": 3.303384807816766,
+          "survived": true,
+          "decision_ms": 0.017065374985728948
+        },
+        {
+          "world_seed": 982132,
+          "return": 4.222842551348079,
+          "survived": true,
+          "decision_ms": 0.017001041660099265
+        },
+        {
+          "world_seed": 982133,
+          "return": 0.32619289280338937,
+          "survived": true,
+          "decision_ms": 0.02198116667765741
+        },
+        {
+          "world_seed": 982134,
+          "return": 9.195328092849914,
+          "survived": true,
+          "decision_ms": 0.01933616666368228
+        },
+        {
+          "world_seed": 982135,
+          "return": 0.10024965398792686,
+          "survived": true,
+          "decision_ms": 0.017559083318019475
+        },
+        {
+          "world_seed": 982136,
+          "return": -0.9609680010860084,
+          "survived": false,
+          "decision_ms": 0.02685447057448233
+        },
+        {
+          "world_seed": 982137,
+          "return": 0.10439841117610171,
+          "survived": true,
+          "decision_ms": 0.018508041667549453
+        },
+        {
+          "world_seed": 982138,
+          "return": 0.20536646022557514,
+          "survived": true,
+          "decision_ms": 0.01946700001080141
+        },
+        {
+          "world_seed": 982139,
+          "return": 0.7262284447933822,
+          "survived": true,
+          "decision_ms": 0.018862583308039877
+        },
+        {
+          "world_seed": 982140,
+          "return": 4.357511505296319,
+          "survived": true,
+          "decision_ms": 0.019300750002078832
+        },
+        {
+          "world_seed": 982141,
+          "return": 8.853636222749698,
+          "survived": true,
+          "decision_ms": 0.01916608332900675
+        },
+        {
+          "world_seed": 982142,
+          "return": 4.884062213606352,
+          "survived": true,
+          "decision_ms": 0.018980625005345548
+        },
+        {
+          "world_seed": 982143,
+          "return": 3.861700684342374,
+          "survived": true,
+          "decision_ms": 0.018690583331704147
+        },
+        {
+          "world_seed": 982144,
+          "return": 0.3919111627531656,
+          "survived": true,
+          "decision_ms": 0.017272833337263666
+        },
+        {
+          "world_seed": 982145,
+          "return": 0.05367409452447411,
+          "survived": true,
+          "decision_ms": 0.01732529167005244
+        },
+        {
+          "world_seed": 982146,
+          "return": 4.889580890166185,
+          "survived": true,
+          "decision_ms": 0.016827875001013126
+        },
+        {
+          "world_seed": 982147,
+          "return": 0.26443722824826066,
+          "survived": true,
+          "decision_ms": 0.03165058332873135
+        }
+      ],
+      "neural_73": [
+        {
+          "world_seed": 982100,
+          "return": 0.3669192911683109,
+          "survived": true,
+          "decision_ms": 0.01975258333667777
+        },
+        {
+          "world_seed": 982101,
+          "return": 0.41861195486693364,
+          "survived": true,
+          "decision_ms": 0.01819575000657399
+        },
+        {
+          "world_seed": 982102,
+          "return": 0.4429079915839496,
+          "survived": true,
+          "decision_ms": 0.01693841667815832
+        },
+        {
+          "world_seed": 982103,
+          "return": 8.337606023134795,
+          "survived": true,
+          "decision_ms": 0.03445199998945251
+        },
+        {
+          "world_seed": 982104,
+          "return": 4.387129986911843,
+          "survived": true,
+          "decision_ms": 0.016727375007500694
+        },
+        {
+          "world_seed": 982105,
+          "return": 0.18460246903571503,
+          "survived": true,
+          "decision_ms": 0.016368458323275565
+        },
+        {
+          "world_seed": 982106,
+          "return": 9.463012651227578,
+          "survived": true,
+          "decision_ms": 0.017313083347403335
+        },
+        {
+          "world_seed": 982107,
+          "return": 1.6588768891598051,
+          "survived": true,
+          "decision_ms": 0.016406416676773006
+        },
+        {
+          "world_seed": 982108,
+          "return": 0.5722885828267987,
+          "survived": true,
+          "decision_ms": 0.017730375011145345
+        },
+        {
+          "world_seed": 982109,
+          "return": 3.5281299244251887,
+          "survived": true,
+          "decision_ms": 0.03450083331794455
+        },
+        {
+          "world_seed": 982110,
+          "return": 0.4430454899829863,
+          "survived": true,
+          "decision_ms": 0.021244083356464216
+        },
+        {
+          "world_seed": 982111,
+          "return": 0.4941762357952882,
+          "survived": true,
+          "decision_ms": 0.01919570832834931
+        },
+        {
+          "world_seed": 982112,
+          "return": 1.816916265618744,
+          "survived": true,
+          "decision_ms": 0.017875666661855878
+        },
+        {
+          "world_seed": 982113,
+          "return": 0.0943150507334181,
+          "survived": true,
+          "decision_ms": 0.020448000005520345
+        },
+        {
+          "world_seed": 982114,
+          "return": 0.6404437074998931,
+          "survived": true,
+          "decision_ms": 0.03408525001210213
+        },
+        {
+          "world_seed": 982115,
+          "return": 14.673524249474823,
+          "survived": true,
+          "decision_ms": 0.018986583346721393
+        },
+        {
+          "world_seed": 982116,
+          "return": 0.8856209743254715,
+          "survived": true,
+          "decision_ms": 0.01927241666521695
+        },
+        {
+          "world_seed": 982117,
+          "return": -0.9754131720628563,
+          "survived": false,
+          "decision_ms": 0.032844692301436086
+        },
+        {
+          "world_seed": 982118,
+          "return": 0.2672548068010522,
+          "survived": true,
+          "decision_ms": 0.01836774999712058
+        },
+        {
+          "world_seed": 982119,
+          "return": 0.2746335604303552,
+          "survived": true,
+          "decision_ms": 0.017833916677053214
+        },
+        {
+          "world_seed": 982120,
+          "return": 0.6104475529403401,
+          "survived": true,
+          "decision_ms": 0.019419750003635272
+        },
+        {
+          "world_seed": 982121,
+          "return": -0.9649298990826115,
+          "survived": false,
+          "decision_ms": 0.024612062496487397
+        },
+        {
+          "world_seed": 982122,
+          "return": 2.8451486392888317,
+          "survived": true,
+          "decision_ms": 0.024128416678574165
+        },
+        {
+          "world_seed": 982123,
+          "return": 14.00515409063706,
+          "survived": true,
+          "decision_ms": 0.018232999991596444
+        },
+        {
+          "world_seed": 982124,
+          "return": 0.19263626363749425,
+          "survived": true,
+          "decision_ms": 0.016684791679229722
+        },
+        {
+          "world_seed": 982125,
+          "return": 0.30894250203942375,
+          "survived": true,
+          "decision_ms": 0.0463858333337915
+        },
+        {
+          "world_seed": 982126,
+          "return": 0.10008848684578861,
+          "survived": true,
+          "decision_ms": 0.020828208339670102
+        },
+        {
+          "world_seed": 982127,
+          "return": 0.20765803323966994,
+          "survived": true,
+          "decision_ms": 0.01712879166385998
+        },
+        {
+          "world_seed": 982128,
+          "return": 0.2653361747393597,
+          "survived": true,
+          "decision_ms": 0.018890208328533237
+        },
+        {
+          "world_seed": 982129,
+          "return": 4.246360791889372,
+          "survived": true,
+          "decision_ms": 0.01773504165688185
+        },
+        {
+          "world_seed": 982130,
+          "return": 0.8977717199784384,
+          "survived": true,
+          "decision_ms": 0.01711995834341451
+        },
+        {
+          "world_seed": 982131,
+          "return": 3.303384807816766,
+          "survived": true,
+          "decision_ms": 0.017105375003249417
+        },
+        {
+          "world_seed": 982132,
+          "return": 4.222842551348079,
+          "survived": true,
+          "decision_ms": 0.017639458334883784
+        },
+        {
+          "world_seed": 982133,
+          "return": 1.9369078095223027,
+          "survived": true,
+          "decision_ms": 0.024342500007416373
+        },
+        {
+          "world_seed": 982134,
+          "return": 9.195328092849914,
+          "survived": true,
+          "decision_ms": 0.017508458341808364
+        },
+        {
+          "world_seed": 982135,
+          "return": 0.10024965398792686,
+          "survived": true,
+          "decision_ms": 0.017131249999617165
+        },
+        {
+          "world_seed": 982136,
+          "return": -0.9609680010860084,
+          "survived": false,
+          "decision_ms": 0.023679823531143913
+        },
+        {
+          "world_seed": 982137,
+          "return": 0.14125155567125808,
+          "survived": true,
+          "decision_ms": 0.01850337500760209
+        },
+        {
+          "world_seed": 982138,
+          "return": 0.20536646022557514,
+          "survived": true,
+          "decision_ms": 0.13998816667045352
+        },
+        {
+          "world_seed": 982139,
+          "return": 0.7262284447933822,
+          "survived": true,
+          "decision_ms": 0.02193616667038138
+        },
+        {
+          "world_seed": 982140,
+          "return": 4.357511505296319,
+          "survived": true,
+          "decision_ms": 0.019625791651378677
+        },
+        {
+          "world_seed": 982141,
+          "return": 8.853636222749698,
+          "survived": true,
+          "decision_ms": 0.019306999992825997
+        },
+        {
+          "world_seed": 982142,
+          "return": 4.884062213606352,
+          "survived": true,
+          "decision_ms": 0.01829375000757712
+        },
+        {
+          "world_seed": 982143,
+          "return": 3.861700684342374,
+          "survived": true,
+          "decision_ms": 0.01914508332845344
+        },
+        {
+          "world_seed": 982144,
+          "return": 0.3919111627531656,
+          "survived": true,
+          "decision_ms": 0.01718291665990061
+        },
+        {
+          "world_seed": 982145,
+          "return": 0.05367409452447411,
+          "survived": true,
+          "decision_ms": 0.01746554166951834
+        },
+        {
+          "world_seed": 982146,
+          "return": 4.889580890166185,
+          "survived": true,
+          "decision_ms": 0.01779841666878686
+        },
+        {
+          "world_seed": 982147,
+          "return": 0.26443722824826066,
+          "survived": true,
+          "decision_ms": 0.01922974999975698
+        }
+      ]
+    },
+    "shifted_citizens": {
+      "rules": [
+        {
+          "world_seed": 982200,
+          "return": -0.9800288784194445,
+          "survived": false,
+          "decision_ms": 0.0005681818244986723
+        },
+        {
+          "world_seed": 982201,
+          "return": 0.6887537929927405,
+          "survived": true,
+          "decision_ms": 0.0007138750248714132
+        },
+        {
+          "world_seed": 982202,
+          "return": -0.969944799949968,
+          "survived": false,
+          "decision_ms": 0.000600999987909745
+        },
+        {
+          "world_seed": 982203,
+          "return": 0.38284746158287725,
+          "survived": true,
+          "decision_ms": 0.0006655833573177006
+        },
+        {
+          "world_seed": 982204,
+          "return": 0.35696035870996845,
+          "survived": true,
+          "decision_ms": 0.0009017083328899389
+        },
+        {
+          "world_seed": 982205,
+          "return": 0.18716128050988734,
+          "survived": true,
+          "decision_ms": 0.000616791676103882
+        },
+        {
+          "world_seed": 982206,
+          "return": 0.1642266359962726,
+          "survived": true,
+          "decision_ms": 0.0005408333265677356
+        },
+        {
+          "world_seed": 982207,
+          "return": 0.040673928187525195,
+          "survived": true,
+          "decision_ms": 0.0006184583630404935
+        },
+        {
+          "world_seed": 982208,
+          "return": 0.2532196868250739,
+          "survived": true,
+          "decision_ms": 0.000656416673905369
+        },
+        {
+          "world_seed": 982209,
+          "return": 0.47311542631431713,
+          "survived": true,
+          "decision_ms": 0.0007553333413549505
+        },
+        {
+          "world_seed": 982210,
+          "return": -0.9837956079890126,
+          "survived": false,
+          "decision_ms": 0.0005515454611006796
+        },
+        {
+          "world_seed": 982211,
+          "return": 0.31825975459614814,
+          "survived": true,
+          "decision_ms": 0.0005713749923567472
+        },
+        {
+          "world_seed": 982212,
+          "return": 0.6962766919166006,
+          "survived": true,
+          "decision_ms": 0.0006468333329697392
+        },
+        {
+          "world_seed": 982213,
+          "return": 0.4177874009967291,
+          "survived": true,
+          "decision_ms": 0.0006104999812350798
+        },
+        {
+          "world_seed": 982214,
+          "return": 0.4695753134901032,
+          "survived": true,
+          "decision_ms": 0.0006743333358372183
+        },
+        {
+          "world_seed": 982215,
+          "return": 0.45237835581180924,
+          "survived": true,
+          "decision_ms": 0.0007448749954619416
+        },
+        {
+          "world_seed": 982216,
+          "return": 0.14725786671175287,
+          "survived": true,
+          "decision_ms": 0.0006676250023929242
+        },
+        {
+          "world_seed": 982217,
+          "return": 0.02328263447070608,
+          "survived": true,
+          "decision_ms": 0.0005621249954401719
+        },
+        {
+          "world_seed": 982218,
+          "return": 0.8456565709359414,
+          "survived": true,
+          "decision_ms": 0.0006467916620067626
+        },
+        {
+          "world_seed": 982219,
+          "return": 0.032923868886501416,
+          "survived": true,
+          "decision_ms": 0.0006006250051389846
+        },
+        {
+          "world_seed": 982220,
+          "return": 1.7952600805943861,
+          "survived": true,
+          "decision_ms": 0.0006709583383705345
+        },
+        {
+          "world_seed": 982221,
+          "return": 1.7210189080544633,
+          "survived": true,
+          "decision_ms": 0.0007153333333083841
+        },
+        {
+          "world_seed": 982222,
+          "return": 1.063892537436753,
+          "survived": true,
+          "decision_ms": 0.0007849583264866548
+        },
+        {
+          "world_seed": 982223,
+          "return": -0.9929196880453753,
+          "survived": false,
+          "decision_ms": 0.0005994999859077714
+        },
+        {
+          "world_seed": 982224,
+          "return": 0.20959982525529303,
+          "survived": true,
+          "decision_ms": 0.0005499999910322609
+        },
+        {
+          "world_seed": 982225,
+          "return": 0.31063878790816235,
+          "survived": true,
+          "decision_ms": 0.0007840833215292756
+        },
+        {
+          "world_seed": 982226,
+          "return": -0.9664751997100436,
+          "survived": false,
+          "decision_ms": 0.0005794285584670433
+        },
+        {
+          "world_seed": 982227,
+          "return": 0.9304989969508286,
+          "survived": true,
+          "decision_ms": 0.0006809583320925109
+        },
+        {
+          "world_seed": 982228,
+          "return": 0.432676497713014,
+          "survived": true,
+          "decision_ms": 0.0005770833411133935
+        },
+        {
+          "world_seed": 982229,
+          "return": 0.03361666738924547,
+          "survived": true,
+          "decision_ms": 0.0006334166613441994
+        },
+        {
+          "world_seed": 982230,
+          "return": 0.5706390370508,
+          "survived": true,
+          "decision_ms": 0.0007364999892918908
+        },
+        {
+          "world_seed": 982231,
+          "return": -0.930240356065351,
+          "survived": false,
+          "decision_ms": 0.0019460000150782152
+        },
+        {
+          "world_seed": 982232,
+          "return": 0.552948231196991,
+          "survived": true,
+          "decision_ms": 0.0006087499855311762
+        },
+        {
+          "world_seed": 982233,
+          "return": 1.3894973252861216,
+          "survived": true,
+          "decision_ms": 0.0006371666595820594
+        },
+        {
+          "world_seed": 982234,
+          "return": 1.3684224280968276,
+          "survived": true,
+          "decision_ms": 0.0007372916854819778
+        },
+        {
+          "world_seed": 982235,
+          "return": 0.32172650519885054,
+          "survived": true,
+          "decision_ms": 0.0008179583375067523
+        },
+        {
+          "world_seed": 982236,
+          "return": 0.30323963338123766,
+          "survived": true,
+          "decision_ms": 0.00047979166121573746
+        },
+        {
+          "world_seed": 982237,
+          "return": 0.8816069334034807,
+          "survived": true,
+          "decision_ms": 0.0006926666600293174
+        },
+        {
+          "world_seed": 982238,
+          "return": 0.06765072609532326,
+          "survived": true,
+          "decision_ms": 0.0005359999922423716
+        },
+        {
+          "world_seed": 982239,
+          "return": 0.7355101412018468,
+          "survived": true,
+          "decision_ms": 0.011606791683031284
+        },
+        {
+          "world_seed": 982240,
+          "return": 0.4285646890013918,
+          "survived": true,
+          "decision_ms": 0.0006856666535289454
+        },
+        {
+          "world_seed": 982241,
+          "return": 0.5010005225069611,
+          "survived": true,
+          "decision_ms": 0.0007875416656588641
+        },
+        {
+          "world_seed": 982242,
+          "return": 0.6062869706778329,
+          "survived": true,
+          "decision_ms": 0.0005896249888337479
+        },
+        {
+          "world_seed": 982243,
+          "return": 0.5794543215258698,
+          "survived": true,
+          "decision_ms": 0.0006568750118655468
+        },
+        {
+          "world_seed": 982244,
+          "return": 0.16759750995561593,
+          "survived": true,
+          "decision_ms": 0.0005913749798006999
+        },
+        {
+          "world_seed": 982245,
+          "return": 1.0444403449323254,
+          "survived": true,
+          "decision_ms": 0.0006547500011796122
+        },
+        {
+          "world_seed": 982246,
+          "return": 0.8454474936161699,
+          "survived": true,
+          "decision_ms": 0.0006606250101034069
+        },
+        {
+          "world_seed": 982247,
+          "return": 0.44110853096039293,
+          "survived": true,
+          "decision_ms": 0.0007928333332074544
+        }
+      ],
+      "ridge": [
+        {
+          "world_seed": 982200,
+          "return": 0.05913008738803914,
+          "survived": true,
+          "decision_ms": 0.023868916675458724
+        },
+        {
+          "world_seed": 982201,
+          "return": 0.5952053838924204,
+          "survived": true,
+          "decision_ms": 0.016279124996761613
+        },
+        {
+          "world_seed": 982202,
+          "return": 0.23575598918655363,
+          "survived": true,
+          "decision_ms": 0.015504208353907718
+        },
+        {
+          "world_seed": 982203,
+          "return": 0.5045288352091967,
+          "survived": true,
+          "decision_ms": 0.027529000007575632
+        },
+        {
+          "world_seed": 982204,
+          "return": 1.0274988462850478,
+          "survived": true,
+          "decision_ms": 0.018021916664186694
+        },
+        {
+          "world_seed": 982205,
+          "return": 0.06680974082484314,
+          "survived": true,
+          "decision_ms": 0.014636624991718842
+        },
+        {
+          "world_seed": 982206,
+          "return": 0.10514986703449794,
+          "survived": true,
+          "decision_ms": 0.01436966666309066
+        },
+        {
+          "world_seed": 982207,
+          "return": 0.08518929075529942,
+          "survived": true,
+          "decision_ms": 0.01570070833641542
+        },
+        {
+          "world_seed": 982208,
+          "return": 1.0058144514639435,
+          "survived": true,
+          "decision_ms": 0.01574212499614684
+        },
+        {
+          "world_seed": 982209,
+          "return": 1.1779089810991452,
+          "survived": true,
+          "decision_ms": 0.01636720831281006
+        },
+        {
+          "world_seed": 982210,
+          "return": -0.9714458041545568,
+          "survived": false,
+          "decision_ms": 0.019049882365941493
+        },
+        {
+          "world_seed": 982211,
+          "return": 0.6017891660296402,
+          "survived": true,
+          "decision_ms": 0.01585275001048103
+        },
+        {
+          "world_seed": 982212,
+          "return": 0.7369639962264786,
+          "survived": true,
+          "decision_ms": 0.015235416654491019
+        },
+        {
+          "world_seed": 982213,
+          "return": 0.688237151203279,
+          "survived": true,
+          "decision_ms": 0.01457604168801178
+        },
+        {
+          "world_seed": 982214,
+          "return": 0.5728816365079873,
+          "survived": true,
+          "decision_ms": 0.018054333329094636
+        },
+        {
+          "world_seed": 982215,
+          "return": 1.1103947589185088,
+          "survived": true,
+          "decision_ms": 0.01640720833980443
+        },
+        {
+          "world_seed": 982216,
+          "return": 0.15455472252106459,
+          "survived": true,
+          "decision_ms": 0.016957208335573643
+        },
+        {
+          "world_seed": 982217,
+          "return": 0.16023139928720906,
+          "survived": true,
+          "decision_ms": 0.015309749978579628
+        },
+        {
+          "world_seed": 982218,
+          "return": 0.46669583823495403,
+          "survived": true,
+          "decision_ms": 0.014742041680430399
+        },
+        {
+          "world_seed": 982219,
+          "return": 0.1247190212777833,
+          "survived": true,
+          "decision_ms": 0.01597341667055237
+        },
+        {
+          "world_seed": 982220,
+          "return": 2.140412116490916,
+          "survived": true,
+          "decision_ms": 0.0208448750053473
+        },
+        {
+          "world_seed": 982221,
+          "return": 1.394736967828963,
+          "survived": true,
+          "decision_ms": 0.02075504166517324
+        },
+        {
+          "world_seed": 982222,
+          "return": 1.462163138648706,
+          "survived": true,
+          "decision_ms": 0.020782458326114767
+        },
+        {
+          "world_seed": 982223,
+          "return": -0.9679189392924368,
+          "survived": false,
+          "decision_ms": 0.021781684219939434
+        },
+        {
+          "world_seed": 982224,
+          "return": 0.5683495694200806,
+          "survived": true,
+          "decision_ms": 0.014828083332455813
+        },
+        {
+          "world_seed": 982225,
+          "return": 1.274035608098564,
+          "survived": true,
+          "decision_ms": 0.015982500007301798
+        },
+        {
+          "world_seed": 982226,
+          "return": -0.9361972675165242,
+          "survived": false,
+          "decision_ms": 0.018552050005382625
+        },
+        {
+          "world_seed": 982227,
+          "return": 4.015250381867272,
+          "survived": true,
+          "decision_ms": 0.013588875006576018
+        },
+        {
+          "world_seed": 982228,
+          "return": 0.23524607943824433,
+          "survived": true,
+          "decision_ms": 0.013283708331831198
+        },
+        {
+          "world_seed": 982229,
+          "return": 0.05989572724897274,
+          "survived": true,
+          "decision_ms": 0.013450333317640192
+        },
+        {
+          "world_seed": 982230,
+          "return": 0.3890150744383087,
+          "survived": true,
+          "decision_ms": 0.01542141665803835
+        },
+        {
+          "world_seed": 982231,
+          "return": 0.26036778279018186,
+          "survived": true,
+          "decision_ms": 0.013718833339263862
+        },
+        {
+          "world_seed": 982232,
+          "return": 0.9901618979581343,
+          "survived": true,
+          "decision_ms": 0.014483958343210665
+        },
+        {
+          "world_seed": 982233,
+          "return": 1.8730369255590795,
+          "survived": true,
+          "decision_ms": 0.015510083339146757
+        },
+        {
+          "world_seed": 982234,
+          "return": 2.4936245217349606,
+          "survived": true,
+          "decision_ms": 0.016824458327846514
+        },
+        {
+          "world_seed": 982235,
+          "return": 0.4822755691051194,
+          "survived": true,
+          "decision_ms": 0.018739833331930338
+        },
+        {
+          "world_seed": 982236,
+          "return": 0.3334013637606869,
+          "survived": true,
+          "decision_ms": 0.014804499997467246
+        },
+        {
+          "world_seed": 982237,
+          "return": 0.6952884466270469,
+          "survived": true,
+          "decision_ms": 0.015080166657336727
+        },
+        {
+          "world_seed": 982238,
+          "return": 0.09456124890347634,
+          "survived": true,
+          "decision_ms": 0.014630416676671606
+        },
+        {
+          "world_seed": 982239,
+          "return": 0.8830267076864734,
+          "survived": true,
+          "decision_ms": 0.14293795833471754
+        },
+        {
+          "world_seed": 982240,
+          "return": 0.600371592626675,
+          "survived": true,
+          "decision_ms": 0.01710366667377154
+        },
+        {
+          "world_seed": 982241,
+          "return": 1.3869051875470122,
+          "survived": true,
+          "decision_ms": 0.020081416669389302
+        },
+        {
+          "world_seed": 982242,
+          "return": 0.7023998718765385,
+          "survived": true,
+          "decision_ms": 0.016496958314367777
+        },
+        {
+          "world_seed": 982243,
+          "return": 0.9459971724584947,
+          "survived": true,
+          "decision_ms": 0.019347541676021745
+        },
+        {
+          "world_seed": 982244,
+          "return": 0.0578694745398227,
+          "survived": true,
+          "decision_ms": 0.019196500015065492
+        },
+        {
+          "world_seed": 982245,
+          "return": 2.7988220917453095,
+          "survived": true,
+          "decision_ms": 0.016961541660975854
+        },
+        {
+          "world_seed": 982246,
+          "return": 1.3588290836174266,
+          "survived": true,
+          "decision_ms": 0.014660958342460617
+        },
+        {
+          "world_seed": 982247,
+          "return": 0.44239939294116326,
+          "survived": true,
+          "decision_ms": 0.016985500006209502
+        }
+      ],
+      "neural_71": [
+        {
+          "world_seed": 982200,
+          "return": 0.05913008738803914,
+          "survived": true,
+          "decision_ms": 0.02565229167335777
+        },
+        {
+          "world_seed": 982201,
+          "return": 0.5952053838924204,
+          "survived": true,
+          "decision_ms": 0.02261745834175599
+        },
+        {
+          "world_seed": 982202,
+          "return": 0.23575598918655363,
+          "survived": true,
+          "decision_ms": 0.026409249997527695
+        },
+        {
+          "world_seed": 982203,
+          "return": 0.5045288352091967,
+          "survived": true,
+          "decision_ms": 0.03698658333443442
+        },
+        {
+          "world_seed": 982204,
+          "return": 1.0274988462850478,
+          "survived": true,
+          "decision_ms": 0.026291249985395854
+        },
+        {
+          "world_seed": 982205,
+          "return": 0.06680974082484314,
+          "survived": true,
+          "decision_ms": 0.02356937498385984
+        },
+        {
+          "world_seed": 982206,
+          "return": 0.10514986703449794,
+          "survived": true,
+          "decision_ms": 0.024332916671217692
+        },
+        {
+          "world_seed": 982207,
+          "return": 0.08518929075529942,
+          "survived": true,
+          "decision_ms": 0.024433125005884904
+        },
+        {
+          "world_seed": 982208,
+          "return": 1.0058144514639435,
+          "survived": true,
+          "decision_ms": 0.026782541657629128
+        },
+        {
+          "world_seed": 982209,
+          "return": 1.1779089810991452,
+          "survived": true,
+          "decision_ms": 0.02767295835326422
+        },
+        {
+          "world_seed": 982210,
+          "return": -0.9714458041545568,
+          "survived": false,
+          "decision_ms": 0.03133323528292
+        },
+        {
+          "world_seed": 982211,
+          "return": 0.6017891660296402,
+          "survived": true,
+          "decision_ms": 0.025907333323971216
+        },
+        {
+          "world_seed": 982212,
+          "return": 0.7369639962264786,
+          "survived": true,
+          "decision_ms": 0.026784124993165886
+        },
+        {
+          "world_seed": 982213,
+          "return": 0.688237151203279,
+          "survived": true,
+          "decision_ms": 0.02387241665739263
+        },
+        {
+          "world_seed": 982214,
+          "return": 0.5728816365079873,
+          "survived": true,
+          "decision_ms": 0.02587987501575147
+        },
+        {
+          "world_seed": 982215,
+          "return": 1.1103947589185088,
+          "survived": true,
+          "decision_ms": 0.024919166657847807
+        },
+        {
+          "world_seed": 982216,
+          "return": 0.15455472252106459,
+          "survived": true,
+          "decision_ms": 0.029553708344565166
+        },
+        {
+          "world_seed": 982217,
+          "return": 0.16023139928720906,
+          "survived": true,
+          "decision_ms": 0.02867783334181695
+        },
+        {
+          "world_seed": 982218,
+          "return": 0.46669583823495403,
+          "survived": true,
+          "decision_ms": 0.029203583338244243
+        },
+        {
+          "world_seed": 982219,
+          "return": 0.1247190212777833,
+          "survived": true,
+          "decision_ms": 0.024870375000318745
+        },
+        {
+          "world_seed": 982220,
+          "return": 2.140412116490916,
+          "survived": true,
+          "decision_ms": 0.031077166681825474
+        },
+        {
+          "world_seed": 982221,
+          "return": 1.394736967828963,
+          "survived": true,
+          "decision_ms": 0.032559916670985935
+        },
+        {
+          "world_seed": 982222,
+          "return": 1.462163138648706,
+          "survived": true,
+          "decision_ms": 0.0376220416550647
+        },
+        {
+          "world_seed": 982223,
+          "return": -0.9679189392924368,
+          "survived": false,
+          "decision_ms": 0.03241631578762999
+        },
+        {
+          "world_seed": 982224,
+          "return": 0.5683495694200806,
+          "survived": true,
+          "decision_ms": 0.027014499986914114
+        },
+        {
+          "world_seed": 982225,
+          "return": 1.274035608098564,
+          "survived": true,
+          "decision_ms": 0.024304958325653086
+        },
+        {
+          "world_seed": 982226,
+          "return": -0.9361972675165242,
+          "survived": false,
+          "decision_ms": 0.03088264998041268
+        },
+        {
+          "world_seed": 982227,
+          "return": 4.015250381867272,
+          "survived": true,
+          "decision_ms": 0.026970208329165263
+        },
+        {
+          "world_seed": 982228,
+          "return": 0.23524607943824433,
+          "survived": true,
+          "decision_ms": 0.021506708317057626
+        },
+        {
+          "world_seed": 982229,
+          "return": 0.05989572724897274,
+          "survived": true,
+          "decision_ms": 0.022148249982478774
+        },
+        {
+          "world_seed": 982230,
+          "return": 0.3890150744383087,
+          "survived": true,
+          "decision_ms": 0.02536529166737485
+        },
+        {
+          "world_seed": 982231,
+          "return": 0.26036778279018186,
+          "survived": true,
+          "decision_ms": 0.02450691667377214
+        },
+        {
+          "world_seed": 982232,
+          "return": 0.9901618979581343,
+          "survived": true,
+          "decision_ms": 0.02679041666908688
+        },
+        {
+          "world_seed": 982233,
+          "return": 1.8730369255590795,
+          "survived": true,
+          "decision_ms": 0.029007124998277806
+        },
+        {
+          "world_seed": 982234,
+          "return": 2.4936245217349606,
+          "survived": true,
+          "decision_ms": 0.028243499983204856
+        },
+        {
+          "world_seed": 982235,
+          "return": 0.4822755691051194,
+          "survived": true,
+          "decision_ms": 0.036534791675535416
+        },
+        {
+          "world_seed": 982236,
+          "return": 0.3334013637606869,
+          "survived": true,
+          "decision_ms": 0.02316495832133114
+        },
+        {
+          "world_seed": 982237,
+          "return": 0.6952884466270469,
+          "survived": true,
+          "decision_ms": 0.02409641667118952
+        },
+        {
+          "world_seed": 982238,
+          "return": 0.09456124890347634,
+          "survived": true,
+          "decision_ms": 0.023000083345436906
+        },
+        {
+          "world_seed": 982239,
+          "return": 0.8830267076864734,
+          "survived": true,
+          "decision_ms": 0.047260666661941286
+        },
+        {
+          "world_seed": 982240,
+          "return": 0.600371592626675,
+          "survived": true,
+          "decision_ms": 0.026714041666764388
+        },
+        {
+          "world_seed": 982241,
+          "return": 1.3869051875470122,
+          "survived": true,
+          "decision_ms": 0.04428179166874694
+        },
+        {
+          "world_seed": 982242,
+          "return": 0.7023998718765385,
+          "survived": true,
+          "decision_ms": 0.026878750006176233
+        },
+        {
+          "world_seed": 982243,
+          "return": 0.9459971724584947,
+          "survived": true,
+          "decision_ms": 0.03114375000734526
+        },
+        {
+          "world_seed": 982244,
+          "return": 0.0578694745398227,
+          "survived": true,
+          "decision_ms": 0.02395070833453398
+        },
+        {
+          "world_seed": 982245,
+          "return": 2.7988220917453095,
+          "survived": true,
+          "decision_ms": 0.023420416667363497
+        },
+        {
+          "world_seed": 982246,
+          "return": 1.3588290836174266,
+          "survived": true,
+          "decision_ms": 0.023177458321773276
+        },
+        {
+          "world_seed": 982247,
+          "return": 0.44239939294116326,
+          "survived": true,
+          "decision_ms": 0.026840499979622717
+        }
+      ],
+      "neural_72": [
+        {
+          "world_seed": 982200,
+          "return": 0.05913008738803914,
+          "survived": true,
+          "decision_ms": 0.020099833340244306
+        },
+        {
+          "world_seed": 982201,
+          "return": 0.5952053838924204,
+          "survived": true,
+          "decision_ms": 0.035191749996480816
+        },
+        {
+          "world_seed": 982202,
+          "return": 0.23575598918655363,
+          "survived": true,
+          "decision_ms": 0.03670579165297264
+        },
+        {
+          "world_seed": 982203,
+          "return": 0.5045288352091967,
+          "survived": true,
+          "decision_ms": 0.03502612499062252
+        },
+        {
+          "world_seed": 982204,
+          "return": 1.0274988462850478,
+          "survived": true,
+          "decision_ms": 0.02502050000430245
+        },
+        {
+          "world_seed": 982205,
+          "return": 0.06680974082484314,
+          "survived": true,
+          "decision_ms": 0.029910541689067333
+        },
+        {
+          "world_seed": 982206,
+          "return": 0.10514986703449794,
+          "survived": true,
+          "decision_ms": 0.023404375004550577
+        },
+        {
+          "world_seed": 982207,
+          "return": 0.08518929075529942,
+          "survived": true,
+          "decision_ms": 0.023060708339054752
+        },
+        {
+          "world_seed": 982208,
+          "return": 1.0058144514639435,
+          "survived": true,
+          "decision_ms": 0.025089416666901343
+        },
+        {
+          "world_seed": 982209,
+          "return": 1.1779089810991452,
+          "survived": true,
+          "decision_ms": 0.025648666669061033
+        },
+        {
+          "world_seed": 982210,
+          "return": -0.9714458041545568,
+          "survived": false,
+          "decision_ms": 0.030521235303507744
+        },
+        {
+          "world_seed": 982211,
+          "return": 0.6017891660296402,
+          "survived": true,
+          "decision_ms": 0.02540995833536878
+        },
+        {
+          "world_seed": 982212,
+          "return": 0.7369639962264786,
+          "survived": true,
+          "decision_ms": 0.02760870832692793
+        },
+        {
+          "world_seed": 982213,
+          "return": 0.688237151203279,
+          "survived": true,
+          "decision_ms": 0.02295933335005884
+        },
+        {
+          "world_seed": 982214,
+          "return": 0.5728816365079873,
+          "survived": true,
+          "decision_ms": 0.02477524999733305
+        },
+        {
+          "world_seed": 982215,
+          "return": 1.1103947589185088,
+          "survived": true,
+          "decision_ms": 0.022568083333377825
+        },
+        {
+          "world_seed": 982216,
+          "return": 0.15455472252106459,
+          "survived": true,
+          "decision_ms": 0.026315791672004707
+        },
+        {
+          "world_seed": 982217,
+          "return": 0.16023139928720906,
+          "survived": true,
+          "decision_ms": 0.030293125012311368
+        },
+        {
+          "world_seed": 982218,
+          "return": 0.46669583823495403,
+          "survived": true,
+          "decision_ms": 0.024965083326833337
+        },
+        {
+          "world_seed": 982219,
+          "return": 0.1247190212777833,
+          "survived": true,
+          "decision_ms": 0.02766804166280205
+        },
+        {
+          "world_seed": 982220,
+          "return": 2.140412116490916,
+          "survived": true,
+          "decision_ms": 0.042600958337857264
+        },
+        {
+          "world_seed": 982221,
+          "return": 1.394736967828963,
+          "survived": true,
+          "decision_ms": 0.0294193333208644
+        },
+        {
+          "world_seed": 982222,
+          "return": 1.462163138648706,
+          "survived": true,
+          "decision_ms": 0.028661208332891874
+        },
+        {
+          "world_seed": 982223,
+          "return": -0.9679189392924368,
+          "survived": false,
+          "decision_ms": 0.029200894735032835
+        },
+        {
+          "world_seed": 982224,
+          "return": 0.5683495694200806,
+          "survived": true,
+          "decision_ms": 0.025724750022012206
+        },
+        {
+          "world_seed": 982225,
+          "return": 1.274035608098564,
+          "survived": true,
+          "decision_ms": 0.02724112498716143
+        },
+        {
+          "world_seed": 982226,
+          "return": -0.9361972675165242,
+          "survived": false,
+          "decision_ms": 0.02485755001657708
+        },
+        {
+          "world_seed": 982227,
+          "return": 4.015250381867272,
+          "survived": true,
+          "decision_ms": 0.026114666662617008
+        },
+        {
+          "world_seed": 982228,
+          "return": 0.23524607943824433,
+          "survived": true,
+          "decision_ms": 0.02341604166626136
+        },
+        {
+          "world_seed": 982229,
+          "return": 0.05989572724897274,
+          "survived": true,
+          "decision_ms": 0.02753033332207148
+        },
+        {
+          "world_seed": 982230,
+          "return": 0.3890150744383087,
+          "survived": true,
+          "decision_ms": 0.024767375004823105
+        },
+        {
+          "world_seed": 982231,
+          "return": 0.26036778279018186,
+          "survived": true,
+          "decision_ms": 0.023744208339356494
+        },
+        {
+          "world_seed": 982232,
+          "return": 0.9901618979581343,
+          "survived": true,
+          "decision_ms": 0.022997916663787994
+        },
+        {
+          "world_seed": 982233,
+          "return": 1.8730369255590795,
+          "survived": true,
+          "decision_ms": 0.025586541681832387
+        },
+        {
+          "world_seed": 982234,
+          "return": 2.4936245217349606,
+          "survived": true,
+          "decision_ms": 0.027327458335927684
+        },
+        {
+          "world_seed": 982235,
+          "return": 0.4822755691051194,
+          "survived": true,
+          "decision_ms": 0.026919458330591322
+        },
+        {
+          "world_seed": 982236,
+          "return": 0.3334013637606869,
+          "survived": true,
+          "decision_ms": 0.021878166672687865
+        },
+        {
+          "world_seed": 982237,
+          "return": 0.6952884466270469,
+          "survived": true,
+          "decision_ms": 0.028643749985235445
+        },
+        {
+          "world_seed": 982238,
+          "return": 0.09456124890347634,
+          "survived": true,
+          "decision_ms": 0.028562666680424325
+        },
+        {
+          "world_seed": 982239,
+          "return": 0.8830267076864734,
+          "survived": true,
+          "decision_ms": 0.03822095834019971
+        },
+        {
+          "world_seed": 982240,
+          "return": 0.600371592626675,
+          "survived": true,
+          "decision_ms": 0.027393000010533797
+        },
+        {
+          "world_seed": 982241,
+          "return": 1.3869051875470122,
+          "survived": true,
+          "decision_ms": 0.031814249974596955
+        },
+        {
+          "world_seed": 982242,
+          "return": 0.7023998718765385,
+          "survived": true,
+          "decision_ms": 0.02292687497629231
+        },
+        {
+          "world_seed": 982243,
+          "return": 0.9459971724584947,
+          "survived": true,
+          "decision_ms": 0.024344708345817406
+        },
+        {
+          "world_seed": 982244,
+          "return": 0.0578694745398227,
+          "survived": true,
+          "decision_ms": 0.029100083324351544
+        },
+        {
+          "world_seed": 982245,
+          "return": 2.7988220917453095,
+          "survived": true,
+          "decision_ms": 0.022979541659159015
+        },
+        {
+          "world_seed": 982246,
+          "return": 1.3588290836174266,
+          "survived": true,
+          "decision_ms": 0.025153749997267976
+        },
+        {
+          "world_seed": 982247,
+          "return": 0.44239939294116326,
+          "survived": true,
+          "decision_ms": 0.024818666669072325
+        }
+      ],
+      "neural_73": [
+        {
+          "world_seed": 982200,
+          "return": 0.05913008738803914,
+          "survived": true,
+          "decision_ms": 0.021158041661806237
+        },
+        {
+          "world_seed": 982201,
+          "return": 0.5952053838924204,
+          "survived": true,
+          "decision_ms": 0.022248833336864966
+        },
+        {
+          "world_seed": 982202,
+          "return": 0.23575598918655363,
+          "survived": true,
+          "decision_ms": 0.08158966666371725
+        },
+        {
+          "world_seed": 982203,
+          "return": 0.5045288352091967,
+          "survived": true,
+          "decision_ms": 0.028863833326416472
+        },
+        {
+          "world_seed": 982204,
+          "return": 1.0274988462850478,
+          "survived": true,
+          "decision_ms": 0.024677333319308065
+        },
+        {
+          "world_seed": 982205,
+          "return": 0.06680974082484314,
+          "survived": true,
+          "decision_ms": 0.02263083333294465
+        },
+        {
+          "world_seed": 982206,
+          "return": 0.10514986703449794,
+          "survived": true,
+          "decision_ms": 0.02562266666454131
+        },
+        {
+          "world_seed": 982207,
+          "return": 0.08518929075529942,
+          "survived": true,
+          "decision_ms": 0.02514762499098803
+        },
+        {
+          "world_seed": 982208,
+          "return": 1.0058144514639435,
+          "survived": true,
+          "decision_ms": 0.04054687500835522
+        },
+        {
+          "world_seed": 982209,
+          "return": 1.1779089810991452,
+          "survived": true,
+          "decision_ms": 0.027033333353188027
+        },
+        {
+          "world_seed": 982210,
+          "return": -0.9714458041545568,
+          "survived": false,
+          "decision_ms": 0.0308761764646239
+        },
+        {
+          "world_seed": 982211,
+          "return": 0.6017891660296402,
+          "survived": true,
+          "decision_ms": 0.028194624997960698
+        },
+        {
+          "world_seed": 982212,
+          "return": 0.7369639962264786,
+          "survived": true,
+          "decision_ms": 0.024431750010952175
+        },
+        {
+          "world_seed": 982213,
+          "return": 0.688237151203279,
+          "survived": true,
+          "decision_ms": 0.02885570833655038
+        },
+        {
+          "world_seed": 982214,
+          "return": 0.5728816365079873,
+          "survived": true,
+          "decision_ms": 0.024419333328751236
+        },
+        {
+          "world_seed": 982215,
+          "return": 1.1103947589185088,
+          "survived": true,
+          "decision_ms": 0.03362691667518902
+        },
+        {
+          "world_seed": 982216,
+          "return": 0.15455472252106459,
+          "survived": true,
+          "decision_ms": 0.027496249974963877
+        },
+        {
+          "world_seed": 982217,
+          "return": 0.16023139928720906,
+          "survived": true,
+          "decision_ms": 0.025893958342256457
+        },
+        {
+          "world_seed": 982218,
+          "return": 0.46669583823495403,
+          "survived": true,
+          "decision_ms": 0.026645499981251913
+        },
+        {
+          "world_seed": 982219,
+          "return": 0.1247190212777833,
+          "survived": true,
+          "decision_ms": 0.03488887500206298
+        },
+        {
+          "world_seed": 982220,
+          "return": 2.140412116490916,
+          "survived": true,
+          "decision_ms": 0.032018583340232
+        },
+        {
+          "world_seed": 982221,
+          "return": 1.394736967828963,
+          "survived": true,
+          "decision_ms": 0.025829874995035123
+        },
+        {
+          "world_seed": 982222,
+          "return": 1.462163138648706,
+          "survived": true,
+          "decision_ms": 0.02854674999260472
+        },
+        {
+          "world_seed": 982223,
+          "return": -0.9679189392924368,
+          "survived": false,
+          "decision_ms": 0.028742157873670005
+        },
+        {
+          "world_seed": 982224,
+          "return": 0.5683495694200806,
+          "survived": true,
+          "decision_ms": 0.02656462499336006
+        },
+        {
+          "world_seed": 982225,
+          "return": 1.274035608098564,
+          "survived": true,
+          "decision_ms": 0.022953374999209093
+        },
+        {
+          "world_seed": 982226,
+          "return": -0.9361972675165242,
+          "survived": false,
+          "decision_ms": 0.02378335000230436
+        },
+        {
+          "world_seed": 982227,
+          "return": 4.015250381867272,
+          "survived": true,
+          "decision_ms": 0.025104166671970535
+        },
+        {
+          "world_seed": 982228,
+          "return": 0.23524607943824433,
+          "survived": true,
+          "decision_ms": 0.021402666656437457
+        },
+        {
+          "world_seed": 982229,
+          "return": 0.05989572724897274,
+          "survived": true,
+          "decision_ms": 0.02492766666269593
+        },
+        {
+          "world_seed": 982230,
+          "return": 0.3890150744383087,
+          "survived": true,
+          "decision_ms": 0.03141533332969478
+        },
+        {
+          "world_seed": 982231,
+          "return": 0.26036778279018186,
+          "survived": true,
+          "decision_ms": 0.02080350001184191
+        },
+        {
+          "world_seed": 982232,
+          "return": 0.9901618979581343,
+          "survived": true,
+          "decision_ms": 0.024930958327710567
+        },
+        {
+          "world_seed": 982233,
+          "return": 1.8730369255590795,
+          "survived": true,
+          "decision_ms": 0.02753770832934303
+        },
+        {
+          "world_seed": 982234,
+          "return": 2.4936245217349606,
+          "survived": true,
+          "decision_ms": 0.026436541683475905
+        },
+        {
+          "world_seed": 982235,
+          "return": 0.4822755691051194,
+          "survived": true,
+          "decision_ms": 0.02567583333264641
+        },
+        {
+          "world_seed": 982236,
+          "return": 0.3334013637606869,
+          "survived": true,
+          "decision_ms": 0.023261708345027426
+        },
+        {
+          "world_seed": 982237,
+          "return": 0.6952884466270469,
+          "survived": true,
+          "decision_ms": 0.02397416666610752
+        },
+        {
+          "world_seed": 982238,
+          "return": 0.09456124890347634,
+          "survived": true,
+          "decision_ms": 0.02221983333091278
+        },
+        {
+          "world_seed": 982239,
+          "return": 0.8830267076864734,
+          "survived": true,
+          "decision_ms": 0.030649541685079384
+        },
+        {
+          "world_seed": 982240,
+          "return": 0.600371592626675,
+          "survived": true,
+          "decision_ms": 0.02606299998812271
+        },
+        {
+          "world_seed": 982241,
+          "return": 1.3869051875470122,
+          "survived": true,
+          "decision_ms": 0.039502708337598356
+        },
+        {
+          "world_seed": 982242,
+          "return": 0.7023998718765385,
+          "survived": true,
+          "decision_ms": 0.02333650000707621
+        },
+        {
+          "world_seed": 982243,
+          "return": 0.9459971724584947,
+          "survived": true,
+          "decision_ms": 0.023644333306075776
+        },
+        {
+          "world_seed": 982244,
+          "return": 0.0578694745398227,
+          "survived": true,
+          "decision_ms": 0.022089583315694956
+        },
+        {
+          "world_seed": 982245,
+          "return": 2.7988220917453095,
+          "survived": true,
+          "decision_ms": 0.02314358332948056
+        },
+        {
+          "world_seed": 982246,
+          "return": 1.3588290836174266,
+          "survived": true,
+          "decision_ms": 0.04506749999677595
+        },
+        {
+          "world_seed": 982247,
+          "return": 0.44239939294116326,
+          "survived": true,
+          "decision_ms": 0.02399745833277696
+        }
+      ]
+    },
+    "shifted_both": {
+      "rules": [
+        {
+          "world_seed": 982300,
+          "return": 0.08753500901046478,
+          "survived": true,
+          "decision_ms": 0.0006079583414475564
+        },
+        {
+          "world_seed": 982301,
+          "return": 0.12220126814328576,
+          "survived": true,
+          "decision_ms": 0.0006279166721393873
+        },
+        {
+          "world_seed": 982302,
+          "return": -0.9769206852307876,
+          "survived": false,
+          "decision_ms": 0.0005052857383296734
+        },
+        {
+          "world_seed": 982303,
+          "return": 0.23625838813161357,
+          "survived": true,
+          "decision_ms": 0.0005945833407849932
+        },
+        {
+          "world_seed": 982304,
+          "return": 0.3259478529816056,
+          "survived": true,
+          "decision_ms": 0.0006647916706015167
+        },
+        {
+          "world_seed": 982305,
+          "return": 0.15115129515667322,
+          "survived": true,
+          "decision_ms": 0.0006295833211803862
+        },
+        {
+          "world_seed": 982306,
+          "return": 1.4201197649554174,
+          "survived": true,
+          "decision_ms": 0.0006597916666351011
+        },
+        {
+          "world_seed": 982307,
+          "return": 0.29723240969438874,
+          "survived": true,
+          "decision_ms": 0.0006430416637689026
+        },
+        {
+          "world_seed": 982308,
+          "return": 0.2973556639222932,
+          "survived": true,
+          "decision_ms": 0.0006569583348436936
+        },
+        {
+          "world_seed": 982309,
+          "return": -0.9793495699423372,
+          "survived": false,
+          "decision_ms": 0.0005084999972698117
+        },
+        {
+          "world_seed": 982310,
+          "return": 0.282948522108324,
+          "survived": true,
+          "decision_ms": 0.0005687500059063192
+        },
+        {
+          "world_seed": 982311,
+          "return": 0.09290979459455163,
+          "survived": true,
+          "decision_ms": 0.0005090833212761936
+        },
+        {
+          "world_seed": 982312,
+          "return": 0.8470059169940405,
+          "survived": true,
+          "decision_ms": 0.0006537916637701832
+        },
+        {
+          "world_seed": 982313,
+          "return": 0.11208559257088821,
+          "survived": true,
+          "decision_ms": 0.0006697500083419072
+        },
+        {
+          "world_seed": 982314,
+          "return": 0.35267124802067756,
+          "survived": true,
+          "decision_ms": 0.0006577083363860462
+        },
+        {
+          "world_seed": 982315,
+          "return": 0.1974891037983643,
+          "survived": true,
+          "decision_ms": 0.0006112083354992137
+        },
+        {
+          "world_seed": 982316,
+          "return": 0.08702458344330137,
+          "survived": true,
+          "decision_ms": 0.0005726666501004729
+        },
+        {
+          "world_seed": 982317,
+          "return": 0.028519301041611735,
+          "survived": true,
+          "decision_ms": 0.0005737916571509535
+        },
+        {
+          "world_seed": 982318,
+          "return": 0.4061589240746131,
+          "survived": true,
+          "decision_ms": 0.0005942916535180606
+        },
+        {
+          "world_seed": 982319,
+          "return": 0.5889259903017312,
+          "survived": true,
+          "decision_ms": 0.0005637916729028802
+        },
+        {
+          "world_seed": 982320,
+          "return": 0.5529589248467555,
+          "survived": true,
+          "decision_ms": 0.0006623333301073823
+        },
+        {
+          "world_seed": 982321,
+          "return": 0.5501320979986739,
+          "survived": true,
+          "decision_ms": 0.0006755416611288941
+        },
+        {
+          "world_seed": 982322,
+          "return": 1.9747302832170281,
+          "survived": true,
+          "decision_ms": 0.0007006250039391185
+        },
+        {
+          "world_seed": 982323,
+          "return": 0.9438082677643458,
+          "survived": true,
+          "decision_ms": 0.000646750014728544
+        },
+        {
+          "world_seed": 982324,
+          "return": 0.032320402749582935,
+          "survived": true,
+          "decision_ms": 0.0005168333340558698
+        },
+        {
+          "world_seed": 982325,
+          "return": -0.9848430300531306,
+          "survived": false,
+          "decision_ms": 0.0005765000098887997
+        },
+        {
+          "world_seed": 982326,
+          "return": 0.1240483763776878,
+          "survived": true,
+          "decision_ms": 0.0005207916681608064
+        },
+        {
+          "world_seed": 982327,
+          "return": 0.5671389539752295,
+          "survived": true,
+          "decision_ms": 0.0006106250130718157
+        },
+        {
+          "world_seed": 982328,
+          "return": 0.36897299689564295,
+          "survived": true,
+          "decision_ms": 0.0006721249879622823
+        },
+        {
+          "world_seed": 982329,
+          "return": 1.1680366564893856,
+          "survived": true,
+          "decision_ms": 0.0006492916592530188
+        },
+        {
+          "world_seed": 982330,
+          "return": 0.6249212682844267,
+          "survived": true,
+          "decision_ms": 0.0006576666796339244
+        },
+        {
+          "world_seed": 982331,
+          "return": 0.2333591696280218,
+          "survived": true,
+          "decision_ms": 0.000523791674330217
+        },
+        {
+          "world_seed": 982332,
+          "return": 0.5547029577654397,
+          "survived": true,
+          "decision_ms": 0.000757833324390352
+        },
+        {
+          "world_seed": 982333,
+          "return": 0.17186859962946768,
+          "survived": true,
+          "decision_ms": 0.000641874990492397
+        },
+        {
+          "world_seed": 982334,
+          "return": 0.2823957183040708,
+          "survived": true,
+          "decision_ms": 0.0006422500054744281
+        },
+        {
+          "world_seed": 982335,
+          "return": 0.18510290754620204,
+          "survived": true,
+          "decision_ms": 0.0006372916582601343
+        },
+        {
+          "world_seed": 982336,
+          "return": 2.0822799619478567,
+          "survived": true,
+          "decision_ms": 0.0006434583260291523
+        },
+        {
+          "world_seed": 982337,
+          "return": -0.9747734963091544,
+          "survived": false,
+          "decision_ms": 0.0006369166574889581
+        },
+        {
+          "world_seed": 982338,
+          "return": 0.38276424093683004,
+          "survived": true,
+          "decision_ms": 0.0005817916672867796
+        },
+        {
+          "world_seed": 982339,
+          "return": 1.0898662553225744,
+          "survived": true,
+          "decision_ms": 0.0006297500050322924
+        },
+        {
+          "world_seed": 982340,
+          "return": -0.976216036383576,
+          "survived": false,
+          "decision_ms": 0.0005749999824426292
+        },
+        {
+          "world_seed": 982341,
+          "return": 0.057895211830049406,
+          "survived": true,
+          "decision_ms": 0.0006426666724716293
+        },
+        {
+          "world_seed": 982342,
+          "return": 0.16257693076274232,
+          "survived": true,
+          "decision_ms": 0.0006113750146141683
+        },
+        {
+          "world_seed": 982343,
+          "return": -0.9460098710677389,
+          "survived": false,
+          "decision_ms": 0.0005744999741961822
+        },
+        {
+          "world_seed": 982344,
+          "return": 0.883209704915283,
+          "survived": true,
+          "decision_ms": 0.0007452916577221913
+        },
+        {
+          "world_seed": 982345,
+          "return": 0.4082442465591564,
+          "survived": true,
+          "decision_ms": 0.0006259583358314558
+        },
+        {
+          "world_seed": 982346,
+          "return": 2.166551958971701,
+          "survived": true,
+          "decision_ms": 0.000645208331206959
+        },
+        {
+          "world_seed": 982347,
+          "return": 0.11245607349366415,
+          "survived": true,
+          "decision_ms": 0.00061345833538932
+        }
+      ],
+      "ridge": [
+        {
+          "world_seed": 982300,
+          "return": 0.21926010635972049,
+          "survived": true,
+          "decision_ms": 0.014624875002292962
+        },
+        {
+          "world_seed": 982301,
+          "return": 0.7898365310985427,
+          "survived": true,
+          "decision_ms": 0.014924458336433114
+        },
+        {
+          "world_seed": 982302,
+          "return": 0.08971522824277553,
+          "survived": true,
+          "decision_ms": 0.012882458335639058
+        },
+        {
+          "world_seed": 982303,
+          "return": 0.15351484586837638,
+          "survived": true,
+          "decision_ms": 0.011798749990058846
+        },
+        {
+          "world_seed": 982304,
+          "return": 2.871075965053132,
+          "survived": true,
+          "decision_ms": 0.016090125020203534
+        },
+        {
+          "world_seed": 982305,
+          "return": 1.0302601534937625,
+          "survived": true,
+          "decision_ms": 0.01486066667174176
+        },
+        {
+          "world_seed": 982306,
+          "return": 1.5900306821034513,
+          "survived": true,
+          "decision_ms": 0.01898320831609605
+        },
+        {
+          "world_seed": 982307,
+          "return": 0.482284578705435,
+          "survived": true,
+          "decision_ms": 0.013255750009951347
+        },
+        {
+          "world_seed": 982308,
+          "return": 0.8497923785933215,
+          "survived": true,
+          "decision_ms": 0.015462541663661494
+        },
+        {
+          "world_seed": 982309,
+          "return": 0.047436879196741256,
+          "survived": true,
+          "decision_ms": 0.013144041669003551
+        },
+        {
+          "world_seed": 982310,
+          "return": 0.5852259119258574,
+          "survived": true,
+          "decision_ms": 0.01285437501034418
+        },
+        {
+          "world_seed": 982311,
+          "return": 0.2293414247795921,
+          "survived": true,
+          "decision_ms": 0.022309041672959513
+        },
+        {
+          "world_seed": 982312,
+          "return": 0.6511191362986476,
+          "survived": true,
+          "decision_ms": 0.01539816667654274
+        },
+        {
+          "world_seed": 982313,
+          "return": 0.4929340678112961,
+          "survived": true,
+          "decision_ms": 0.01401437498316227
+        },
+        {
+          "world_seed": 982314,
+          "return": 0.7579867914777714,
+          "survived": true,
+          "decision_ms": 0.013482333325024834
+        },
+        {
+          "world_seed": 982315,
+          "return": 0.34969058411008086,
+          "survived": true,
+          "decision_ms": 0.014110500003994275
+        },
+        {
+          "world_seed": 982316,
+          "return": 0.5404014069428638,
+          "survived": true,
+          "decision_ms": 0.014540791672364625
+        },
+        {
+          "world_seed": 982317,
+          "return": 0.10109856594961916,
+          "survived": true,
+          "decision_ms": 0.012203666656773748
+        },
+        {
+          "world_seed": 982318,
+          "return": 0.41423758707521513,
+          "survived": true,
+          "decision_ms": 0.013380541678505628
+        },
+        {
+          "world_seed": 982319,
+          "return": 0.6353469759762449,
+          "survived": true,
+          "decision_ms": 0.0144906666529702
+        },
+        {
+          "world_seed": 982320,
+          "return": 2.820864201952309,
+          "survived": true,
+          "decision_ms": 0.022801833324592735
+        },
+        {
+          "world_seed": 982321,
+          "return": 1.396058397949687,
+          "survived": true,
+          "decision_ms": 0.014232625005661248
+        },
+        {
+          "world_seed": 982322,
+          "return": 1.559042092255561,
+          "survived": true,
+          "decision_ms": 0.015451583342003989
+        },
+        {
+          "world_seed": 982323,
+          "return": 1.0355796810706455,
+          "survived": true,
+          "decision_ms": 0.01470025000098
+        },
+        {
+          "world_seed": 982324,
+          "return": 0.16046787494924858,
+          "survived": true,
+          "decision_ms": 0.013278458339982535
+        },
+        {
+          "world_seed": 982325,
+          "return": -0.9782518237197668,
+          "survived": false,
+          "decision_ms": 0.021376000013617613
+        },
+        {
+          "world_seed": 982326,
+          "return": 0.42616790417071265,
+          "survived": true,
+          "decision_ms": 0.013568416657487129
+        },
+        {
+          "world_seed": 982327,
+          "return": 0.659439558087155,
+          "survived": true,
+          "decision_ms": 0.01485949998899135
+        },
+        {
+          "world_seed": 982328,
+          "return": 3.536177041101079,
+          "survived": true,
+          "decision_ms": 0.01518695833624406
+        },
+        {
+          "world_seed": 982329,
+          "return": 2.503926132188803,
+          "survived": true,
+          "decision_ms": 0.016521166661694526
+        },
+        {
+          "world_seed": 982330,
+          "return": 1.4292082896873186,
+          "survived": true,
+          "decision_ms": 0.014786000003634095
+        },
+        {
+          "world_seed": 982331,
+          "return": 0.1052798450699405,
+          "survived": true,
+          "decision_ms": 0.013746499988087635
+        },
+        {
+          "world_seed": 982332,
+          "return": 1.1777362190115535,
+          "survived": true,
+          "decision_ms": 0.017271750005913116
+        },
+        {
+          "world_seed": 982333,
+          "return": 0.5441667626595882,
+          "survived": true,
+          "decision_ms": 0.015344833329322682
+        },
+        {
+          "world_seed": 982334,
+          "return": 0.481693607658682,
+          "survived": true,
+          "decision_ms": 0.01327550000003915
+        },
+        {
+          "world_seed": 982335,
+          "return": 0.32264138736309084,
+          "survived": true,
+          "decision_ms": 0.014030416664922996
+        },
+        {
+          "world_seed": 982336,
+          "return": 2.585305014923622,
+          "survived": true,
+          "decision_ms": 0.015154833339655246
+        },
+        {
+          "world_seed": 982337,
+          "return": -0.9707184289939325,
+          "survived": false,
+          "decision_ms": 0.03379492308725345
+        },
+        {
+          "world_seed": 982338,
+          "return": 0.29782066891069425,
+          "survived": true,
+          "decision_ms": 0.0139255833412714
+        },
+        {
+          "world_seed": 982339,
+          "return": 2.5223047263081417,
+          "survived": true,
+          "decision_ms": 0.01404416668056759
+        },
+        {
+          "world_seed": 982340,
+          "return": -0.9523419990543542,
+          "survived": false,
+          "decision_ms": 0.01256908332910219
+        },
+        {
+          "world_seed": 982341,
+          "return": 0.41740356953477836,
+          "survived": true,
+          "decision_ms": 0.012189208343708438
+        },
+        {
+          "world_seed": 982342,
+          "return": 1.2735976037746672,
+          "survived": true,
+          "decision_ms": 0.0164155416560637
+        },
+        {
+          "world_seed": 982343,
+          "return": -0.920987685861234,
+          "survived": false,
+          "decision_ms": 0.014575045451114089
+        },
+        {
+          "world_seed": 982344,
+          "return": 1.1075007988028975,
+          "survived": true,
+          "decision_ms": 0.014007249992194678
+        },
+        {
+          "world_seed": 982345,
+          "return": 1.4579301527250843,
+          "survived": true,
+          "decision_ms": 0.015424124991151682
+        },
+        {
+          "world_seed": 982346,
+          "return": 3.3087018470072893,
+          "survived": true,
+          "decision_ms": 0.018621416662275198
+        },
+        {
+          "world_seed": 982347,
+          "return": 0.4213694426100579,
+          "survived": true,
+          "decision_ms": 0.014455625015822685
+        }
+      ],
+      "neural_71": [
+        {
+          "world_seed": 982300,
+          "return": 0.21926010635972049,
+          "survived": true,
+          "decision_ms": 0.020990416662887885
+        },
+        {
+          "world_seed": 982301,
+          "return": 0.7898365310985427,
+          "survived": true,
+          "decision_ms": 0.02203354166852023
+        },
+        {
+          "world_seed": 982302,
+          "return": 0.08971522824277553,
+          "survived": true,
+          "decision_ms": 0.020323041662588064
+        },
+        {
+          "world_seed": 982303,
+          "return": 0.15351484586837638,
+          "survived": true,
+          "decision_ms": 0.02067025001413943
+        },
+        {
+          "world_seed": 982304,
+          "return": 2.871075965053132,
+          "survived": true,
+          "decision_ms": 0.02916350000248258
+        },
+        {
+          "world_seed": 982305,
+          "return": 1.0302601534937625,
+          "survived": true,
+          "decision_ms": 0.03362658332169607
+        },
+        {
+          "world_seed": 982306,
+          "return": 1.5900306821034513,
+          "survived": true,
+          "decision_ms": 0.02307733332903202
+        },
+        {
+          "world_seed": 982307,
+          "return": 0.482284578705435,
+          "survived": true,
+          "decision_ms": 0.02293958333628628
+        },
+        {
+          "world_seed": 982308,
+          "return": 0.8497923785933215,
+          "survived": true,
+          "decision_ms": 0.02253866666516539
+        },
+        {
+          "world_seed": 982309,
+          "return": 0.047436879196741256,
+          "survived": true,
+          "decision_ms": 0.019394708331788024
+        },
+        {
+          "world_seed": 982310,
+          "return": 0.5852259119258574,
+          "survived": true,
+          "decision_ms": 0.019319124992496956
+        },
+        {
+          "world_seed": 982311,
+          "return": 0.2293414247795921,
+          "survived": true,
+          "decision_ms": 0.02083483332171454
+        },
+        {
+          "world_seed": 982312,
+          "return": 0.6511191362986476,
+          "survived": true,
+          "decision_ms": 0.024960249992507972
+        },
+        {
+          "world_seed": 982313,
+          "return": 0.4929340678112961,
+          "survived": true,
+          "decision_ms": 0.022566874993875292
+        },
+        {
+          "world_seed": 982314,
+          "return": 0.7579867914777714,
+          "survived": true,
+          "decision_ms": 0.022976333326596432
+        },
+        {
+          "world_seed": 982315,
+          "return": 0.34969058411008086,
+          "survived": true,
+          "decision_ms": 0.028246083317640114
+        },
+        {
+          "world_seed": 982316,
+          "return": 0.5404014069428638,
+          "survived": true,
+          "decision_ms": 0.02418820834767151
+        },
+        {
+          "world_seed": 982317,
+          "return": 0.10109856594961916,
+          "survived": true,
+          "decision_ms": 0.019600749993742284
+        },
+        {
+          "world_seed": 982318,
+          "return": 0.41423758707521513,
+          "survived": true,
+          "decision_ms": 0.020781374999501168
+        },
+        {
+          "world_seed": 982319,
+          "return": 0.6353469759762449,
+          "survived": true,
+          "decision_ms": 0.0217865833368099
+        },
+        {
+          "world_seed": 982320,
+          "return": 2.820864201952309,
+          "survived": true,
+          "decision_ms": 0.022198791687818204
+        },
+        {
+          "world_seed": 982321,
+          "return": 1.396058397949687,
+          "survived": true,
+          "decision_ms": 0.026012583333567818
+        },
+        {
+          "world_seed": 982322,
+          "return": 1.559042092255561,
+          "survived": true,
+          "decision_ms": 0.02364604165923841
+        },
+        {
+          "world_seed": 982323,
+          "return": 1.0355796810706455,
+          "survived": true,
+          "decision_ms": 0.02304766667293734
+        },
+        {
+          "world_seed": 982324,
+          "return": 0.16046787494924858,
+          "survived": true,
+          "decision_ms": 0.02270379165262663
+        },
+        {
+          "world_seed": 982325,
+          "return": -0.9782518237197668,
+          "survived": false,
+          "decision_ms": 0.03215293750713499
+        },
+        {
+          "world_seed": 982326,
+          "return": 0.42616790417071265,
+          "survived": true,
+          "decision_ms": 0.026182916670336454
+        },
+        {
+          "world_seed": 982327,
+          "return": 0.659439558087155,
+          "survived": true,
+          "decision_ms": 0.02254479165723448
+        },
+        {
+          "world_seed": 982328,
+          "return": 3.536177041101079,
+          "survived": true,
+          "decision_ms": 0.024541166666836034
+        },
+        {
+          "world_seed": 982329,
+          "return": 2.503926132188803,
+          "survived": true,
+          "decision_ms": 0.026266249989248536
+        },
+        {
+          "world_seed": 982330,
+          "return": 1.4292082896873186,
+          "survived": true,
+          "decision_ms": 0.02374845832283275
+        },
+        {
+          "world_seed": 982331,
+          "return": 0.1052798450699405,
+          "survived": true,
+          "decision_ms": 0.02527466666416937
+        },
+        {
+          "world_seed": 982332,
+          "return": 1.1777362190115535,
+          "survived": true,
+          "decision_ms": 0.026613041659591847
+        },
+        {
+          "world_seed": 982333,
+          "return": 0.5441667626595882,
+          "survived": true,
+          "decision_ms": 0.024279875001790668
+        },
+        {
+          "world_seed": 982334,
+          "return": 0.481693607658682,
+          "survived": true,
+          "decision_ms": 0.021605166689179594
+        },
+        {
+          "world_seed": 982335,
+          "return": 0.32264138736309084,
+          "survived": true,
+          "decision_ms": 0.02407716669002487
+        },
+        {
+          "world_seed": 982336,
+          "return": 2.585305014923622,
+          "survived": true,
+          "decision_ms": 0.034538750009952914
+        },
+        {
+          "world_seed": 982337,
+          "return": -0.9707184289939325,
+          "survived": false,
+          "decision_ms": 0.04065900000464003
+        },
+        {
+          "world_seed": 982338,
+          "return": 0.29782066891069425,
+          "survived": true,
+          "decision_ms": 0.021759875015921654
+        },
+        {
+          "world_seed": 982339,
+          "return": 2.5223047263081417,
+          "survived": true,
+          "decision_ms": 0.03622354167021058
+        },
+        {
+          "world_seed": 982340,
+          "return": -0.9523419990543542,
+          "survived": false,
+          "decision_ms": 0.025823125004838705
+        },
+        {
+          "world_seed": 982341,
+          "return": 0.41740356953477836,
+          "survived": true,
+          "decision_ms": 0.020737583322253766
+        },
+        {
+          "world_seed": 982342,
+          "return": 1.2735976037746672,
+          "survived": true,
+          "decision_ms": 0.023149916662153675
+        },
+        {
+          "world_seed": 982343,
+          "return": -0.920987685861234,
+          "survived": false,
+          "decision_ms": 0.028255818180737562
+        },
+        {
+          "world_seed": 982344,
+          "return": 1.1075007988028975,
+          "survived": true,
+          "decision_ms": 0.027235250001922395
+        },
+        {
+          "world_seed": 982345,
+          "return": 1.4579301527250843,
+          "survived": true,
+          "decision_ms": 0.0286790833285977
+        },
+        {
+          "world_seed": 982346,
+          "return": 3.3087018470072893,
+          "survived": true,
+          "decision_ms": 0.027078666666587498
+        },
+        {
+          "world_seed": 982347,
+          "return": 0.4213694426100579,
+          "survived": true,
+          "decision_ms": 0.023320125000244236
+        }
+      ],
+      "neural_72": [
+        {
+          "world_seed": 982300,
+          "return": 0.21926010635972049,
+          "survived": true,
+          "decision_ms": 0.024056541676031884
+        },
+        {
+          "world_seed": 982301,
+          "return": 0.7898365310985427,
+          "survived": true,
+          "decision_ms": 0.022436333343497
+        },
+        {
+          "world_seed": 982302,
+          "return": 0.08971522824277553,
+          "survived": true,
+          "decision_ms": 0.02030100000638413
+        },
+        {
+          "world_seed": 982303,
+          "return": 0.15351484586837638,
+          "survived": true,
+          "decision_ms": 0.019349916669852973
+        },
+        {
+          "world_seed": 982304,
+          "return": 2.871075965053132,
+          "survived": true,
+          "decision_ms": 0.023818208343110808
+        },
+        {
+          "world_seed": 982305,
+          "return": 1.0302601534937625,
+          "survived": true,
+          "decision_ms": 0.02291087499391627
+        },
+        {
+          "world_seed": 982306,
+          "return": 1.5900306821034513,
+          "survived": true,
+          "decision_ms": 0.022970041664886292
+        },
+        {
+          "world_seed": 982307,
+          "return": 0.482284578705435,
+          "survived": true,
+          "decision_ms": 0.02731654166628535
+        },
+        {
+          "world_seed": 982308,
+          "return": 0.8497923785933215,
+          "survived": true,
+          "decision_ms": 0.028573958331890026
+        },
+        {
+          "world_seed": 982309,
+          "return": 0.047436879196741256,
+          "survived": true,
+          "decision_ms": 0.019057499978695585
+        },
+        {
+          "world_seed": 982310,
+          "return": 0.5852259119258574,
+          "survived": true,
+          "decision_ms": 0.02040824999482993
+        },
+        {
+          "world_seed": 982311,
+          "return": 0.2293414247795921,
+          "survived": true,
+          "decision_ms": 0.02049516667076053
+        },
+        {
+          "world_seed": 982312,
+          "return": 0.6511191362986476,
+          "survived": true,
+          "decision_ms": 0.025667166658157232
+        },
+        {
+          "world_seed": 982313,
+          "return": 0.4929340678112961,
+          "survived": true,
+          "decision_ms": 0.02252075000323354
+        },
+        {
+          "world_seed": 982314,
+          "return": 0.7579867914777714,
+          "survived": true,
+          "decision_ms": 0.022354500003984867
+        },
+        {
+          "world_seed": 982315,
+          "return": 0.34969058411008086,
+          "survived": true,
+          "decision_ms": 0.022776041655940087
+        },
+        {
+          "world_seed": 982316,
+          "return": 0.5404014069428638,
+          "survived": true,
+          "decision_ms": 0.02350116664710337
+        },
+        {
+          "world_seed": 982317,
+          "return": 0.10109856594961916,
+          "survived": true,
+          "decision_ms": 0.019257874996014834
+        },
+        {
+          "world_seed": 982318,
+          "return": 0.41423758707521513,
+          "survived": true,
+          "decision_ms": 0.019557458320681082
+        },
+        {
+          "world_seed": 982319,
+          "return": 0.6353469759762449,
+          "survived": true,
+          "decision_ms": 0.020296125015306643
+        },
+        {
+          "world_seed": 982320,
+          "return": 2.820864201952309,
+          "survived": true,
+          "decision_ms": 0.021683041656691177
+        },
+        {
+          "world_seed": 982321,
+          "return": 1.396058397949687,
+          "survived": true,
+          "decision_ms": 0.02442433333271765
+        },
+        {
+          "world_seed": 982322,
+          "return": 1.559042092255561,
+          "survived": true,
+          "decision_ms": 0.022542333340425103
+        },
+        {
+          "world_seed": 982323,
+          "return": 1.0355796810706455,
+          "survived": true,
+          "decision_ms": 0.022855874997655217
+        },
+        {
+          "world_seed": 982324,
+          "return": 0.16046787494924858,
+          "survived": true,
+          "decision_ms": 0.033982999999201034
+        },
+        {
+          "world_seed": 982325,
+          "return": -0.9782518237197668,
+          "survived": false,
+          "decision_ms": 0.029033250015686463
+        },
+        {
+          "world_seed": 982326,
+          "return": 0.42616790417071265,
+          "survived": true,
+          "decision_ms": 0.021718166659449405
+        },
+        {
+          "world_seed": 982327,
+          "return": 0.659439558087155,
+          "survived": true,
+          "decision_ms": 0.02479725002520657
+        },
+        {
+          "world_seed": 982328,
+          "return": 3.536177041101079,
+          "survived": true,
+          "decision_ms": 0.02456520833978478
+        },
+        {
+          "world_seed": 982329,
+          "return": 2.503926132188803,
+          "survived": true,
+          "decision_ms": 0.02494520833806746
+        },
+        {
+          "world_seed": 982330,
+          "return": 1.4292082896873186,
+          "survived": true,
+          "decision_ms": 0.022859499983004145
+        },
+        {
+          "world_seed": 982331,
+          "return": 0.1052798450699405,
+          "survived": true,
+          "decision_ms": 0.027440249994015176
+        },
+        {
+          "world_seed": 982332,
+          "return": 1.1777362190115535,
+          "survived": true,
+          "decision_ms": 0.03182124999057123
+        },
+        {
+          "world_seed": 982333,
+          "return": 0.5441667626595882,
+          "survived": true,
+          "decision_ms": 0.022129541671726354
+        },
+        {
+          "world_seed": 982334,
+          "return": 0.481693607658682,
+          "survived": true,
+          "decision_ms": 0.023821416656725585
+        },
+        {
+          "world_seed": 982335,
+          "return": 0.32264138736309084,
+          "survived": true,
+          "decision_ms": 0.026084291671206
+        },
+        {
+          "world_seed": 982336,
+          "return": 2.585305014923622,
+          "survived": true,
+          "decision_ms": 0.02324595834105973
+        },
+        {
+          "world_seed": 982337,
+          "return": -0.9707184289939325,
+          "survived": false,
+          "decision_ms": 0.06530384613457639
+        },
+        {
+          "world_seed": 982338,
+          "return": 0.29782066891069425,
+          "survived": true,
+          "decision_ms": 0.021907083331977144
+        },
+        {
+          "world_seed": 982339,
+          "return": 2.5223047263081417,
+          "survived": true,
+          "decision_ms": 0.026671500004719444
+        },
+        {
+          "world_seed": 982340,
+          "return": -0.9523419990543542,
+          "survived": false,
+          "decision_ms": 0.020150583329344347
+        },
+        {
+          "world_seed": 982341,
+          "return": 0.41740356953477836,
+          "survived": true,
+          "decision_ms": 0.019199749999643245
+        },
+        {
+          "world_seed": 982342,
+          "return": 1.2735976037746672,
+          "survived": true,
+          "decision_ms": 0.02729866667531648
+        },
+        {
+          "world_seed": 982343,
+          "return": -0.920987685861234,
+          "survived": false,
+          "decision_ms": 0.02262718181679123
+        },
+        {
+          "world_seed": 982344,
+          "return": 1.1075007988028975,
+          "survived": true,
+          "decision_ms": 0.023913541667752725
+        },
+        {
+          "world_seed": 982345,
+          "return": 1.4579301527250843,
+          "survived": true,
+          "decision_ms": 0.025627416652203767
+        },
+        {
+          "world_seed": 982346,
+          "return": 3.3087018470072893,
+          "survived": true,
+          "decision_ms": 0.024956416666555015
+        },
+        {
+          "world_seed": 982347,
+          "return": 0.4213694426100579,
+          "survived": true,
+          "decision_ms": 0.02169199999476253
+        }
+      ],
+      "neural_73": [
+        {
+          "world_seed": 982300,
+          "return": 0.21926010635972049,
+          "survived": true,
+          "decision_ms": 0.020973375001176464
+        },
+        {
+          "world_seed": 982301,
+          "return": 0.7898365310985427,
+          "survived": true,
+          "decision_ms": 0.021184333325171185
+        },
+        {
+          "world_seed": 982302,
+          "return": 0.08971522824277553,
+          "survived": true,
+          "decision_ms": 0.022701833344740407
+        },
+        {
+          "world_seed": 982303,
+          "return": 0.15351484586837638,
+          "survived": true,
+          "decision_ms": 0.019641958331817477
+        },
+        {
+          "world_seed": 982304,
+          "return": 2.871075965053132,
+          "survived": true,
+          "decision_ms": 0.026026749987787905
+        },
+        {
+          "world_seed": 982305,
+          "return": 1.0302601534937625,
+          "survived": true,
+          "decision_ms": 0.029980291676186727
+        },
+        {
+          "world_seed": 982306,
+          "return": 1.5900306821034513,
+          "survived": true,
+          "decision_ms": 0.02060033334790508
+        },
+        {
+          "world_seed": 982307,
+          "return": 0.482284578705435,
+          "survived": true,
+          "decision_ms": 0.037464374988379255
+        },
+        {
+          "world_seed": 982308,
+          "return": 0.8497923785933215,
+          "survived": true,
+          "decision_ms": 0.02485295834731005
+        },
+        {
+          "world_seed": 982309,
+          "return": 0.047436879196741256,
+          "survived": true,
+          "decision_ms": 0.018866708330733672
+        },
+        {
+          "world_seed": 982310,
+          "return": 0.5852259119258574,
+          "survived": true,
+          "decision_ms": 0.019726583332158043
+        },
+        {
+          "world_seed": 982311,
+          "return": 0.2293414247795921,
+          "survived": true,
+          "decision_ms": 0.019099999998199262
+        },
+        {
+          "world_seed": 982312,
+          "return": 0.6511191362986476,
+          "survived": true,
+          "decision_ms": 0.026422750001605284
+        },
+        {
+          "world_seed": 982313,
+          "return": 0.4929340678112961,
+          "survived": true,
+          "decision_ms": 0.020348999996144812
+        },
+        {
+          "world_seed": 982314,
+          "return": 0.7579867914777714,
+          "survived": true,
+          "decision_ms": 0.02321379167824489
+        },
+        {
+          "world_seed": 982315,
+          "return": 0.34969058411008086,
+          "survived": true,
+          "decision_ms": 0.021255291661267012
+        },
+        {
+          "world_seed": 982316,
+          "return": 0.5404014069428638,
+          "survived": true,
+          "decision_ms": 0.020800875011180626
+        },
+        {
+          "world_seed": 982317,
+          "return": 0.10109856594961916,
+          "survived": true,
+          "decision_ms": 0.02398254166280367
+        },
+        {
+          "world_seed": 982318,
+          "return": 0.41423758707521513,
+          "survived": true,
+          "decision_ms": 0.02133216666777571
+        },
+        {
+          "world_seed": 982319,
+          "return": 0.6353469759762449,
+          "survived": true,
+          "decision_ms": 0.01936079167326928
+        },
+        {
+          "world_seed": 982320,
+          "return": 2.820864201952309,
+          "survived": true,
+          "decision_ms": 0.023781416672363775
+        },
+        {
+          "world_seed": 982321,
+          "return": 1.396058397949687,
+          "survived": true,
+          "decision_ms": 0.023751999994677437
+        },
+        {
+          "world_seed": 982322,
+          "return": 1.559042092255561,
+          "survived": true,
+          "decision_ms": 0.023256749983602276
+        },
+        {
+          "world_seed": 982323,
+          "return": 1.0355796810706455,
+          "survived": true,
+          "decision_ms": 0.02652158335555062
+        },
+        {
+          "world_seed": 982324,
+          "return": 0.16046787494924858,
+          "survived": true,
+          "decision_ms": 0.02476949998235038
+        },
+        {
+          "world_seed": 982325,
+          "return": -0.9782518237197668,
+          "survived": false,
+          "decision_ms": 0.027674249999165568
+        },
+        {
+          "world_seed": 982326,
+          "return": 0.42616790417071265,
+          "survived": true,
+          "decision_ms": 0.021213583337953423
+        },
+        {
+          "world_seed": 982327,
+          "return": 0.659439558087155,
+          "survived": true,
+          "decision_ms": 0.021420166679793812
+        },
+        {
+          "world_seed": 982328,
+          "return": 3.536177041101079,
+          "survived": true,
+          "decision_ms": 0.023593416656808586
+        },
+        {
+          "world_seed": 982329,
+          "return": 2.503926132188803,
+          "survived": true,
+          "decision_ms": 0.02440887499233213
+        },
+        {
+          "world_seed": 982330,
+          "return": 1.4292082896873186,
+          "survived": true,
+          "decision_ms": 0.022927041650670315
+        },
+        {
+          "world_seed": 982331,
+          "return": 0.1052798450699405,
+          "survived": true,
+          "decision_ms": 0.02376120832536799
+        },
+        {
+          "world_seed": 982332,
+          "return": 1.1777362190115535,
+          "survived": true,
+          "decision_ms": 0.024729833313585914
+        },
+        {
+          "world_seed": 982333,
+          "return": 0.5441667626595882,
+          "survived": true,
+          "decision_ms": 0.02192587498939247
+        },
+        {
+          "world_seed": 982334,
+          "return": 0.481693607658682,
+          "survived": true,
+          "decision_ms": 0.021163208340150657
+        },
+        {
+          "world_seed": 982335,
+          "return": 0.32264138736309084,
+          "survived": true,
+          "decision_ms": 0.02538337501315861
+        },
+        {
+          "world_seed": 982336,
+          "return": 2.585305014923622,
+          "survived": true,
+          "decision_ms": 0.026877458334221654
+        },
+        {
+          "world_seed": 982337,
+          "return": -0.9707184289939325,
+          "survived": false,
+          "decision_ms": 0.03967369230814746
+        },
+        {
+          "world_seed": 982338,
+          "return": 0.29782066891069425,
+          "survived": true,
+          "decision_ms": 0.022246458338296787
+        },
+        {
+          "world_seed": 982339,
+          "return": 2.5223047263081417,
+          "survived": true,
+          "decision_ms": 0.02147324999649906
+        },
+        {
+          "world_seed": 982340,
+          "return": -0.9523419990543542,
+          "survived": false,
+          "decision_ms": 0.020905625011854074
+        },
+        {
+          "world_seed": 982341,
+          "return": 0.41740356953477836,
+          "survived": true,
+          "decision_ms": 0.02096658333528012
+        },
+        {
+          "world_seed": 982342,
+          "return": 1.2735976037746672,
+          "survived": true,
+          "decision_ms": 0.030699166662391995
+        },
+        {
+          "world_seed": 982343,
+          "return": -0.920987685861234,
+          "survived": false,
+          "decision_ms": 0.023209090908370523
+        },
+        {
+          "world_seed": 982344,
+          "return": 1.1075007988028975,
+          "survived": true,
+          "decision_ms": 0.02388308332967881
+        },
+        {
+          "world_seed": 982345,
+          "return": 1.4579301527250843,
+          "survived": true,
+          "decision_ms": 0.02305679168064974
+        },
+        {
+          "world_seed": 982346,
+          "return": 3.3087018470072893,
+          "survived": true,
+          "decision_ms": 0.023314250005531296
+        },
+        {
+          "world_seed": 982347,
+          "return": 0.4213694426100579,
+          "survived": true,
+          "decision_ms": 0.022798041669602753
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "neural_72": {
+      "rules": {
+        "paired_mean_return_delta": 0.7954322160339097,
+        "bonferroni_lower_return_delta": 0.5603451590557197,
+        "per_regime_screen_passed": true,
+        "passed": true
+      },
+      "ridge": {
+        "paired_mean_return_delta": -0.04592193120264459,
+        "bonferroni_lower_return_delta": -0.09939192573216524,
+        "per_regime_screen_passed": false,
+        "passed": false
+      }
+    },
+    "neural_73": {
+      "rules": {
+        "paired_mean_return_delta": 0.8413541472365543,
+        "bonferroni_lower_return_delta": 0.6081479435567653,
+        "per_regime_screen_passed": true,
+        "passed": true
+      },
+      "ridge": {
+        "paired_mean_return_delta": 0.0,
+        "bonferroni_lower_return_delta": 0.0,
+        "per_regime_screen_passed": true,
+        "passed": false
+      }
+    },
+    "neural_71": {
+      "rules": {
+        "paired_mean_return_delta": 0.8387110695638391,
+        "bonferroni_lower_return_delta": 0.6050116697569691,
+        "per_regime_screen_passed": true,
+        "passed": true
+      },
+      "ridge": {
+        "paired_mean_return_delta": -0.0026430776727150926,
+        "bonferroni_lower_return_delta": -0.01057231069086037,
+        "per_regime_screen_passed": true,
+        "passed": false
+      }
+    }
+  },
+  "passed": false,
+  "wall_seconds": 11.022015206000106,
+  "peak_rss_kib_linux": 360980
+}
