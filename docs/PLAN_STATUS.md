@@ -1543,3 +1543,20 @@ latent trait DISTRIBUTIONS invisible in current observables; oracle-trait
 upper-bound probe measures whether structured population statistics close
 the fit gap. Fit-level gate: improvement <0.85x control justifies the
 decision-level investment; else the direction dies cheaply.
+
+
+## 2026-12-02 interference arc (the slow-regime mechanistic breakthrough)
+
+- **INTERFERENCE CONFIRMED** `[MEASURED]`: citizen-only training 0.0106 vs
+  mixed 0.0376 on identical eval — the regime is learnable, mixed training
+  destroys it. MoE soft gating near-uniform — fails to specialize.
+- **Capacity (6 experts): fails. Loss upweighting: interference-shifting,
+  fails.** `[MEASURED]`
+- **HARD REGIME ROUTING: fit-level repair verified** `[MEASURED]` — citizen
+  0.0376→0.0234 (-38%) at negligible base cost, no interference-shifting.
+  Ontology regime taxonomy wired into the forward pass as structural prior —
+  deepest ontology-neural fusion yet. Implemented opt-in in
+  `ops/unified_core.py` (41/41 architecture tests green, default-off).
+- **RUNNING**: hard-routing decision confirm (seeds 5-7, 4 regimes, paired
+  vs rules) — the canonical gate. `data/hardrouting_confirm_v1.json`.
+  Verdict decides whether the slow-regime inversion finally closes.
