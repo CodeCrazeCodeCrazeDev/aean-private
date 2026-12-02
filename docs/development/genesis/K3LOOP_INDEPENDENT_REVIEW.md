@@ -85,3 +85,11 @@ Reproduce with `python /path/to/genesis/probe_k3loop_direct_value.py /tmp/k3-dir
 All three neural seeds failed both comparisons on 192 fresh paired worlds. Mean return was **0.868–0.999 lower than rules** and **0.385–0.516 lower than ridge**. All per-regime safety screens failed. Neural survival in the combined-shift regime was 33.3%, compared with 75.0% for ridge and 83.3% for rules. The failure appeared when the selector controlled its own trajectory. The snapshot improvement did not transfer to the full episode. This run does not isolate which action sequence or distribution change drove the failure.
 
 Reject unrestricted deployment of the direct-value selector. Preserve rules and persistence as operating defaults. A useful follow-up is to measure state visitation, chosen actions and delayed outcomes before proposing a new controller. No provider, authorization path, or promotion state changed. [Paired episode results](K3LOOP_DIRECT_POLICY_RESULTS.json)
+
+### Full-episode failure trace
+
+Replaying the exposed confirmation set with instrumentation reproduced all original world-level returns and survival outcomes. The three neural arms diverged from rules in all 192 worlds, with median first divergence at month zero. PRICE was the first alternative in 182–192 worlds per seed and represented approximately 75–99% of executed neural actions. Ridge also strongly favored PRICE. Rules never selected PRICE in this sample.
+
+Choosing the first neural alternative once and then following rules improved simulated six-step return on average by approximately 0.075–0.077 over taking the rules action immediately. The unrestricted selectors nevertheless lost over entire episodes. This distinguishes a locally promising first override from the repeated-use policy. The trace does not prove that repeated pricing alone caused the losses. A separate experiment can compare a single bounded override with unrestricted selection on new worlds.
+
+Reproduce in the same detached checkout with `python /path/to/genesis/trace_k3loop_policy_divergence.py /tmp/k3-divergence.json`. The raw traces include only simulator states and decisions. The published summary includes a raw trace fingerprint. [Replay summary](K3LOOP_POLICY_DIVERGENCE_RESULTS.json)

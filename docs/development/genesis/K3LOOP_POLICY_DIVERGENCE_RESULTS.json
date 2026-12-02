@@ -1,0 +1,97 @@
+{
+  "scope": "exposed simulation worlds; diagnostic only",
+  "episode_verdict": false,
+  "summary": {
+    "rules": {
+      "episodes": 192,
+      "diverged": 0,
+      "median_first_month": null,
+      "first_choice_counts": {},
+      "executed_action_counts": {
+        "1": 477,
+        "10": 1870,
+        "5": 974,
+        "3": 1028,
+        "6": 6
+      },
+      "mean_first_delta_6": null,
+      "negative_first_delta_6": 0,
+      "price_action_fraction": 0.0
+    },
+    "ridge": {
+      "episodes": 192,
+      "diverged": 192,
+      "median_first_month": 0.0,
+      "first_choice_counts": {
+        "0": 192
+      },
+      "executed_action_counts": {
+        "0": 2972,
+        "5": 1000
+      },
+      "mean_first_delta_6": 0.07706925558251086,
+      "negative_first_delta_6": 14,
+      "price_action_fraction": 0.7482376636455186,
+      "mean_first_delta_remaining_then_rules": 0.26399278463208764
+    },
+    "neural_71": {
+      "episodes": 192,
+      "diverged": 192,
+      "median_first_month": 0.0,
+      "first_choice_counts": {
+        "0": 191,
+        "1": 1
+      },
+      "executed_action_counts": {
+        "0": 2648,
+        "1": 258,
+        "10": 327,
+        "5": 329,
+        "3": 7
+      },
+      "mean_first_delta_6": 0.07668815542051048,
+      "negative_first_delta_6": 15,
+      "price_action_fraction": 0.7419445222751471,
+      "mean_first_delta_remaining_then_rules": 0.2610602980447655
+    },
+    "neural_72": {
+      "episodes": 192,
+      "diverged": 192,
+      "median_first_month": 0.0,
+      "first_choice_counts": {
+        "0": 182,
+        "10": 10
+      },
+      "executed_action_counts": {
+        "0": 2791,
+        "5": 373,
+        "10": 219,
+        "1": 165,
+        "3": 3
+      },
+      "mean_first_delta_6": 0.07527521194951721,
+      "negative_first_delta_6": 15,
+      "price_action_fraction": 0.7859757814700085,
+      "mean_first_delta_remaining_then_rules": 0.25911059792945695
+    },
+    "neural_73": {
+      "episodes": 192,
+      "diverged": 192,
+      "median_first_month": 0.0,
+      "first_choice_counts": {
+        "0": 192
+      },
+      "executed_action_counts": {
+        "0": 3366,
+        "5": 44,
+        "10": 1
+      },
+      "mean_first_delta_6": 0.07706925558251086,
+      "negative_first_delta_6": 14,
+      "price_action_fraction": 0.9868073878627969,
+      "mean_first_delta_remaining_then_rules": 0.26399278463208764
+    }
+  },
+  "replay_matched_all_return_survival_records": true,
+  "raw_trace_sha256": "8dc91730a118f00626c2b2abfabe834f342dcbfea1d57642d354498bd99568ad"
+}
