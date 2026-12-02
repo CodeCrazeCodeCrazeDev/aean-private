@@ -16,7 +16,7 @@ sys.path.insert(0, ".")
 
 def main():
     import training.wm_pretrain as wm
-    from env.economy import EconomyConfig
+    from env.economy import EconomyConfig, EconomyEnv
     from training.wm_pretrain import collect_cf_pairs
     _ocp, _ocpm = wm.collect_pairs, wm.collect_pairs_mixed
     def cp_f(*a, **k): return wm.drop_reset_transients(_ocp(*a, **k))
