@@ -32,3 +32,7 @@ None of the tested changes earned confirmation. Keep corrected provenance as a r
 ## ND006 disposition
 
 A root visit alone did not change selection. Separate realized reward and endpoint substitutions under frozen uncertainty penalties did not reliably favor financing. See the [ND006 review](ND006_REFINANCING_ISOLATION_REVIEW.md).
+
+## ND007 and ND008 disposition
+
+Exact continuation helped with the penalty off. A small learned head and ridge both reduced RMSE relative to the old leaf, but the neural candidate missed the decision gate. Retain the uncertainty-penalized reference. Reopening requires a distinct falsifiable hypothesis. [Factorial and learned leaf review](ND007_008_REFINANCING_REVIEW.md)

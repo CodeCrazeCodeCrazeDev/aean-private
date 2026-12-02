@@ -1,0 +1,81 @@
+{
+  "controls": {
+    "frozen": {
+      "shifted_citizens": {
+        "worlds": 32,
+        "regret": 0.21263331332427793,
+        "harmful_raise": 0,
+        "rmse": 0.7479762161706428
+      },
+      "shifted_both": {
+        "worlds": 32,
+        "regret": 0.13138614206611937,
+        "harmful_raise": 0,
+        "rmse": 0.720690189748734
+      }
+    },
+    "ridge": {
+      "shifted_citizens": {
+        "worlds": 32,
+        "regret": 0.20248570615679504,
+        "harmful_raise": 0,
+        "rmse": 0.2913574510900288
+      },
+      "shifted_both": {
+        "worlds": 32,
+        "regret": 0.1262173782670675,
+        "harmful_raise": 0,
+        "rmse": 0.2417023297589663
+      }
+    }
+  },
+  "neural": {
+    "71": {
+      "shifted_citizens": {
+        "worlds": 32,
+        "regret": 0.20212867816201802,
+        "harmful_raise": 0,
+        "rmse": 0.2970013009668097
+      },
+      "shifted_both": {
+        "worlds": 32,
+        "regret": 0.12093921392874306,
+        "harmful_raise": 0,
+        "rmse": 0.25511173954115896
+      }
+    },
+    "72": {
+      "shifted_citizens": {
+        "worlds": 32,
+        "regret": 0.20212867816201802,
+        "harmful_raise": 0,
+        "rmse": 0.29024926210937385
+      },
+      "shifted_both": {
+        "worlds": 32,
+        "regret": 0.1273924859411477,
+        "harmful_raise": 0,
+        "rmse": 0.2425463257567659
+      }
+    },
+    "73": {
+      "shifted_citizens": {
+        "worlds": 32,
+        "regret": 0.20248570615679504,
+        "harmful_raise": 0,
+        "rmse": 0.2945080555231945
+      },
+      "shifted_both": {
+        "worlds": 32,
+        "regret": 0.1262173782670675,
+        "harmful_raise": 0,
+        "rmse": 0.2504240960626894
+      }
+    }
+  },
+  "passes": false,
+  "train_examples": 1033,
+  "parameters": 337,
+  "wall_seconds": 34.567265350000525,
+  "peak_rss_kib_linux": 317168
+}
