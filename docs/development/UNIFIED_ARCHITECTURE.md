@@ -793,3 +793,35 @@ learned behavior - the machine literally being ontology in its computation.
 Fit-level gate first (citizen ~0.01 AND base ~0.01 in one model), then the
 decision-level confirm that decides whether the slow-regime inversion
 finally closes.
+
+## Hard-routing decision confirm: fails gate + measurement-power crisis (2026-12-02) [MEASURED]
+
+`data/hardrouting_confirm_v1.json` (single instance, seeds 5-7, paired):
+in_dist 1.00/+1.80 and tom 1.00/+3.19 vs rules 0.78 - fast superiority
+preserved; citizens 0.67/-0.22 and both 0.67/-0.25 vs rules 0.89 - the
+slow-regime inversion persists despite verified fit-level repair. Caveats:
+anomalous 7.7-min wall time (unexplained speedup vs prior ~60-min runs -
+possible pipeline short-circuit, treat as provisional); single instance at
+n=9/regime.
+
+**The measurement-power confrontation** - the campaign's deepest
+methodological finding: instance variance and seed harshness dominate all
+architecture effects at current eval power. The same-pipeline replication
+varied citizens survival 0.78-0.89; validation anti-predicts test. No
+single-variable single-instance experiment can produce reliable verdicts
+under these conditions. The POWERED protocol is now the binding constraint:
+either 3x axes per cell (eval cost x3) or 3 instances per arm (training
+cost x3) - minimum for separating architecture effects from noise.
+
+**Mechanistic hypothesis for the fit-decision gap** (untested): routing in
+IMAGINATION keys on imagined citizen fields 16-18; if imagined states
+regress those fields toward zero, deep rollout steps misroute to
+non-citizen experts - corrupting precisely the slow-regime rollouts the
+repair was built to fix. Cheap test: audit imagined trajectories from the
+saved hardrouting weights for citizen-field drift + routing consistency.
+
+Standing state: fast-regime superiority replication-backed; slow-regime
+inversion robust; interference mechanism confirmed; fit repair verified;
+decision transfer unproven. Next defined steps: (1) imagination-routing
+audit (cheap), (2) powered protocol redesign, (3) loop-path routing if
+imagination audit clears.
