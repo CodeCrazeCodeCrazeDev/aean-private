@@ -294,11 +294,18 @@ class NeuralTransitionModel(torch.nn.Module):
             # only on RAISE(5); team moves only on HIRE(3)/FIRE(4). The
             # constraints are exact in real dynamics - enforcement removes
             # noise and closes imagination-exploitation channels.
+            # granular flags support the decomposition experiment: the
+            # bundle degraded slow-regime survival [MEASURED ontoconstr
+            # confirm] - month exactness is the suspect (aging composition
+            # interacts with value-horizon in slow-feedback worlds).
+            oc = self.ontology_constrained
+            fields = oc if isinstance(oc, (set, frozenset)) else {"month", "equity", "team"}
             horizon = getattr(self, "horizon_months", 24)
-            out[9] = min(1.0, obs[0].float()[9] + 1.0 / horizon)
-            if int(a) != 5:
+            if "month" in fields:
+                out[9] = min(1.0, obs[0].float()[9] + 1.0 / horizon)
+            if "equity" in fields and int(a) != 5:
                 out[11] = obs[0].float()[11]
-            if int(a) not in (3, 4):
+            if "team" in fields and int(a) not in (3, 4):
                 out[2] = obs[0].float()[2]
         return out.unsqueeze(0)
 
