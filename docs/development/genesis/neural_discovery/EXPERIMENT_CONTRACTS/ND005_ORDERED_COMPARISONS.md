@@ -1,0 +1,10 @@
+# ND005 ordered synthetic development screen
+
+Pin simulator source to 6f7ba42. Use 24 train and 16 held-out worlds per regime with bases 997000 and 998000, offsets of 100 and axes seeds 20,000 above their world seed bases. Alternate settlement delays 0, 2, 4, and 6 in both splits. No delay label enters a feature vector. Each model uses seeds 71, 72 and 73, 20 epochs, batches of 32, and AdamW 0.002. Budget one CPU thread, 180 seconds, less than 4 GiB, no operational changes.
+
+1. Train small identical one-pass K3Loop transitions on identical simulator steps. Compare original proposed-action labels and the legacy value join against executed-action labels and explicit executed history. Score both on clean held-out history and executed actions, using all-field next-state residual RMSE.
+2. At months 5, 8 and 11, run the same snapshot for WAIT, rules-term RAISE and BUILD at 0.2, then use rules continuation for six steps with discount 0.95. Compare ridge with current state versus the exact same state plus five executed actions. Forecast six-step cash change and first-action approval for RAISE. Report RMSE and Brier error. History alone need not identify settlement timing.
+3. Use the corrected action/history features and a two-block ordinary-depth scorer. Compare training on first reward against training on six-step return. Evaluate six-step oracle regret. Keep width, updates, data and optimizer identical.
+4. Compare the ordinary-depth scorer with a weight-tied version of its two blocks using the same six-step target. Match block executions, shapes, batch schedule and active layers. Stored parameter counts will differ by one block. Label this a compute-matched screen, not a parameter-matched qualification. Both arms report full train/inference costs for this diagnostic.
+
+All comparisons are development screens, using relative 5% improvement across all seeds as the threshold to justify separate confirmation. Report regime results and preserve adverse metrics. No promotional decision can follow from these results.
