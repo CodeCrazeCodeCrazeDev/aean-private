@@ -15,3 +15,9 @@ Before reading its results, freeze a separate mechanism diagnostic. On pinned De
 ## Frozen objective follow-up
 
 Use the same snapshot protocol and input representation. Collect 20 training worlds per regime beginning at seed 973000 with offsets of 100, and eight new held-out worlds per regime beginning at 974000 with the same offsets. Use three model seeds (71, 72, 73), one and two passes, AdamW at 0.002, 35 epochs and batches of 32 snapshots. For each snapshot train next-state residual plus the paired action-minus-WAIT effect, with equal weight on average squared residual and effect errors. Fit ridge to the same combined loss with lambda 1. Persistence remains a control. Require uniform 5% lower pooled effect RMSE than ridge and the one-pass arm to advance. Keep effects, absolute forecasts, and independent planning claims separate. One run, 120-second local limit. No tuning against this holdout.
+
+## Frozen ridge-residual follow-up
+
+Use the same paired-case generator, train on 20 worlds per regime from 975000 with offsets of 100, and hold out 16 worlds per regime from 976000. Use seeds 71, 72, 73. Compare persistence, paired ridge, the previous one-pass K3Loop, and a one-pass K3Loop fitted to ridge residuals. The correction uses width 32, state width 16, three experts, zeroed output projections, and a fixed 0.5 output scale during both training and evaluation. Use 35 epochs, batch 32, AdamW 0.002 and the same squared absolute and action-effect loss. No training, thresholds or scale selection on holdout. One run, 120-second timeout.
+
+Advance to a separately frozen policy experiment only if each initialization improves pooled action-effect RMSE by at least 5% over both paired ridge and standalone one-pass, and if absolute forecasting degrades by at most 2% against ridge in every regime for every initialization. This diagnostic does not qualify planning or governance. No policy experiment will run if the prediction gate fails.
