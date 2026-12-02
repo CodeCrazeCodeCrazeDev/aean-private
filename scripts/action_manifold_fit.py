@@ -64,8 +64,7 @@ def main():
                 a = rr.choice([0, 1, 2, 3, 4, 5, 10])
                 p = [rr.random() for _ in range(4)]
                 with torch.no_grad():
-                    h = torch.zeros(1, tr.hist_dim) if tr.hist_dim else None
-                    x = tr._input(obs_t, a, p, h)
+                    x = tr._input(obs_t, a, p, None)
                     delta = tr(x.unsqueeze(0) if x.dim() == 1 else x)
                     nxt = tr._bins(obs_t) + delta
                     score = float(nxt[0, 0] + nxt[0, 6])  # cash + revenue bins
