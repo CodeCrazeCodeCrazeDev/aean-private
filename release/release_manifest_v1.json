@@ -1,0 +1,54 @@
+{
+ "schema": "aean-release-manifest-v1",
+ "candidate": "devin/integration-v1",
+ "revision": "1c50adc82521328f73d650a1d809b6b381a0bd1d",
+ "generated": "2026-12-04",
+ "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
+ "operating_mode": {
+  "decision_baseline": "rules + ridge statistical",
+  "neural_planning": "SUSPENDED (research artifacts only)",
+  "semantic_provider": "deterministic rules fallback (both small providers failed frozen contract)",
+  "autonomy_ceiling": "L1 drafts/recommendations; zero external actions"
+ },
+ "verification_summary": {
+  "full_regression": "2862 passed / 11 skipped / 0 failed [MEASURED 2026-12-04, data/full_sweep_v1.log]",
+  "lifecycle_qualification": "20/20 scenarios on merged runtime [MEASURED 2026-12-03]",
+  "security_subset": "64/64 [MEASURED 2026-12-04]",
+  "workflow_e2e": "4/4 incl. brief/artifact discipline [MEASURED 2026-12-04]",
+  "dual_loop_coexistence": "1/1 contract test [MEASURED 2026-12-04]",
+  "startup_smoke": "serves + refuses public bind [MEASURED 2026-12-03]",
+  "clean_venv_install": "[NOT RUN] disk-resource blocked",
+  "independent_review": "PENDING \u2014 Codex packages prepared, no acceptance claimed"
+ },
+ "document_hashes": {
+  "release/v1_release_backlog.json": "155ebb9ffeff18b1766ad9e68862c464a1670a269639e49911442830df517480",
+  "release/release_criteria_matrix.md": "945f3d5b825fc72da41267fabeee52d05b7f0cd0575be6efad9f61c9e9edcff5",
+  "release/M1_RECONCILIATION_REPORT.md": "5c451ea6b20699772fd59722efe46b1336066a4c37e6ecbfb2bec703a0cc1224",
+  "release/w102_file_reconciliation_register.json": "ad27e5999af895b7376b2966e27487d3cbc219ef2677b35a2e1f359b4cbe9cc8",
+  "release/w104_lifecycle_contract_disposition.md": "9fe4e775f625906e194b5e2cb35ed0e8f4ae39fb6396c82d413be1f89ed3c036",
+  "release/w201_capability_audit.md": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba",
+  "release/w201_workflow_audit.md": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83",
+  "release/w301_semantic_capability_contract_v1.md": "a76cb0f39a2fff25254befdad7a2143d3136c30a9248a0b681bb34432675d44f",
+  "release/w302_smollm135_qualification.md": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a",
+  "release/w303_qwen05_qualification.md": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4",
+  "release/INSTALL_AND_STARTUP_V1.md": "fe3182d3d79d63dd4ab05c0ff43903b96a602fe747f54c9b8681e838f3fa0f52",
+  "release/OPERATOR_HANDBOOK_V1.md": "5cad7488369da4bfb98f051659e0627f1658012eef9ea9bbf994627b2ec2c7ab",
+  "release/SECURITY_AND_LIMITATION_REGISTER_V1.md": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8",
+  "release/requirements-v1.txt": "85a7658cf4d3985655b1623a73bb3ac1fa15c340ab4250fed05bc383407f74ea"
+ },
+ "release_critical_components": {
+  "runtime": "ops/cognitive_runtime.py (12-stage lifecycle, merged hardening)",
+  "memory": "aean/memory.py (strict fail-closed ledger)",
+  "bridge": "ops/jsonl_bridge.py (draft-only reconciliation seam)",
+  "workflow": "scripts/venture_cycle.py + outcome_loop.py + sleep_cycle.py",
+  "application": "cockpit/ + scripts/serve_cockpit.py (localhost-only)",
+  "decision_intelligence": "rules + ridge baselines (ops/intelligence_router.py spine)"
+ },
+ "open_items": [
+  "W1-05 clean-venv install verification [BLOCKED_RESOURCE disk]",
+  "W5-01 residual: numerical integrity + dataset security items",
+  "W4-01 Codex DCA-01 review [EXTERNAL]",
+  "W6-01 Gate A real-world pilot [EXTERNAL \u2014 operator inputs]",
+  "independent release verification [EXTERNAL \u2014 required before release acceptance]"
+ ]
+}
