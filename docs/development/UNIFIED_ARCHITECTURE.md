@@ -1182,3 +1182,36 @@ both-regime augmentation, ruin-terminal value augmentation, DAGGER/on-policy
 distribution matching, action-manifold repairs, loop-path routing, soft
 gating. Live: distributional imagination (this spec), depth/unc interaction
 diagnostics.
+
+## POWERED CITDATA FINAL VERDICT: representation exonerated definitively (2026-12-02) [MEASURED]
+
+3 paired-init replication pairs, eval seeds 5-7, n=27/regime/arm — the
+highest-powered measurement of the campaign:
+
+| regime | citdata | hard control | rules |
+|---|---|---|---|
+| in_distribution | 0.85 | 0.89 | 0.78 |
+| shifted_tom | 0.89 | 0.81 | 0.78 |
+| shifted_citizens | 0.59 | 0.59 | 0.89 |
+| shifted_both | 0.48 | 0.56 | 0.89 |
+
+Per pre-registered criteria: REJECT. Citizen-augmented data — which closed the
+fit gap past the single-regime ceiling (0.0095) — transfers NOTHING to
+slow-regime decisions (citizens exactly tied 0.59/0.59). Fast-regime
+superiority over rules replicates yet again in both arms (0.85-0.89 vs 0.78),
+now the most replication-backed positive result in the campaign.
+
+THE CAUSAL CHAIN IS NOW CLOSED BY ELIMINATION:
+  representation: exonerated (fit at ceiling, transfers nothing)
+  value-side:     eliminated (ruin-ranker worst-ever; pairwise rejected)
+  data/dist:      eliminated (scaling null post-routing; DAGGER null;
+                  manifold refuted with controlled measurement)
+  remaining:      certainty-equivalent mean-rollout planning in stochastic
+                  regimes — the only unfalsified mechanism, with direct
+                  compounding-probe evidence (6x deep-state error)
+
+Everything now depends on distributional imagination (spec above). It is the
+last unfalsified mechanism and the first planner-layer architecture change
+with mechanistic justification. If it fails its powered gate, the honest
+conclusion is that mean-free planning over learned stochastic dynamics is a
+hard open problem and fast-regime superiority is the campaign's final claim.
