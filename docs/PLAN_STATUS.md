@@ -1713,6 +1713,27 @@ for rules. Peak RSS 220.8MB distributional episode.
   complete, no further use. Test venv self-cleaned. Clean-venv verification remains
   [NOT RUN] pending disk relief.
 
+
+## 2026-12-05 — original 16-stage contract operationalized; WS1 neural suspension; WS4 chain complete
+
+- **W1-04 upgraded** (7cd766c): the original `ucr-lifecycle-confirmation-v1` artifact was
+  located on `origin/codex/master-intelligence-ucr` — correcting the prior record, which
+  wrongly claimed no artifact existed (corrected in release/w104, error preserved not
+  edited away). `scripts/ucr16_lifecycle_runner.py` operationalizes the original contract:
+  [MEASURED synthetic-local] 20/20 cases pass, all six acceptance criteria true (zero
+  unauthorized effects, zero duplicate effects, replay equivalence, interrupted-case
+  reconciliation), all 16 mandatory stage operations evidenced per a machine-auditable
+  extraction mapping recorded in `audit/ucr16_confirmation_results.json`. Regression pin
+  `tests/test_ucr16_contract.py` 2/2 (re-runs the full contract in-tree in ~28s).
+- **WS1** (9042355): neural providers suspended in the operating router — measured history
+  preserved, fail-closed promotion unchanged, rules/statistical path unaffected (5/5 tests).
+- **WS4** (26cfa0e, 622b976): complete first-workflow chain demonstrated in one composition
+  test (objective → evidence → economic-state → assessment → financials → experiment →
+  authorization → outcome → revision, zero external actions); 14-capability disposition
+  honestly distinguishes chain-verified from module-tested capabilities.
+- Remaining internal/external blockers unchanged: disk (~676MB free) blocks only the
+  physical clean-venv install; independent review and Gate A inputs external.
+
 ## 2026-12-04 — V1 release candidate internally complete; all remaining items externally blocked
 
 ### State of the release backlog (all 12 tasks)
@@ -1722,7 +1743,7 @@ for rules. Peak RSS 220.8MB distributional episode.
 | W1-01 runtime merge | IMPLEMENTATION_COMPLETE_PENDING_REVIEW |
 | W1-02 reconciliation | IMPLEMENTATION_COMPLETE_PENDING_REVIEW — zero unreviewed drift, dual-loop test-verified, trunk fully contained, documentation integrity repaired |
 | W1-03 regression | COMPLETE — 2862 passed / 0 failed |
-| W1-04 lifecycle contract | ANALYSIS_COMPLETE_PENDING_REVIEW — ratify-12-stage recommendation submitted |
+| W1-04 lifecycle contract | IMPLEMENTATION_COMPLETE_PENDING_REVIEW — original 16-stage contract operationalized 2026-12-05: 20/20 cases, all acceptance criteria, 16/16 operations evidenced (7cd766c); compression fidelity under independent review |
 | W1-05 packaging | IMPLEMENTATION_COMPLETE_PENDING_REVIEW — dependency resolution verified (46-package closure); physical clean-install disk-blocked |
 | W1-06 release packaging | drafted: manifest, handbook, install docs, limitation register |
 | W2-01/02 workflows | COMPLETE_PENDING_REVIEW — 4/4 e2e with full discipline |
