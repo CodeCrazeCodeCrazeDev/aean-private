@@ -421,7 +421,10 @@ class K3LoopTransition(NeuralTransitionModel):
         self.last_drifts = []
 
     def forward(self, x):
-        return self._mean_var(x)[0]
+        mean, logvar = self._mean_var(x)
+        if getattr(self, "sampled_imagination", False):
+            mean = mean + torch.randn_like(mean) * torch.exp(0.5 * logvar)
+        return mean
 
     def _mean_var(self, x):
         # LOOP path: evidence re-attention every pass
@@ -506,6 +509,9 @@ class UnifiedCognitiveCore:
             if month == 0 or not hasattr(self, "_ephist"):
                 self._ephist = []
             self.transition.set_history(self._ephist)
+        _prev_samp = getattr(self.transition, "sampled_imagination", False)
+        if getattr(self, "distributional_imagination", False):
+            self.transition.sampled_imagination = True
         if getattr(self, "continuous", False):
             unc_w = getattr(self, "unc_weight", 0.0)
             if unc_w:
