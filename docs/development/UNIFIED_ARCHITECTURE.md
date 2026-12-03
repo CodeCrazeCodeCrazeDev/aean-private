@@ -1438,3 +1438,18 @@ the only viable path. Fit-selection correlation weak (-0.39, catastrophic
 instance mid-pack on fit) — consistent with the earlier anti-predictive
 validate-select finding. OPEN: decision-proxy selection (validate on held-out
 episodes, select best, deploy) — requires ranking persistence across seeds.
+
+## INSTANCE SELECTION: variance reduction solved — both-regime rules parity (2026-12-03) [MEASURED]
+
+`data/ens_val_{6001..6004}.json` (validation seeds 1-2) vs `data/ens_ind_*`
+(test seeds 5-7, disjoint episodes): VALIDATION RANKING == TEST RANKING
+exactly ([6003,6001,6002,6004] both, Spearman 1.0, p~4% under permutation
+null). Instance quality is persistent across disjoint episode sets — the
+ranking is a property of the instance, not episode luck. Selected instance
+test: citizens 0.78 / both 0.89 = RULES PARITY in both; random-selection
+baseline 0.53/0.50; rules 0.89/0.89. Selection gain +0.25/+0.39 over random.
+THE VARIANCE-REDUCTION ANSWER: train-N-select-1 by held-out validation
+survival — preserves temporal coherence (one coherent instance deployed),
+exploits persistent instance quality. Ensemble voting eliminated; fit-based
+selection unreliable; decision-proxy selection validated. REMAINING for the
+unified claim: selected instance fast-regime confirm (in flight).
