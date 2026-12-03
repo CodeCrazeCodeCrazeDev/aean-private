@@ -1453,3 +1453,15 @@ survival — preserves temporal coherence (one coherent instance deployed),
 exploits persistent instance quality. Ensemble voting eliminated; fit-based
 selection unreliable; decision-proxy selection validated. REMAINING for the
 unified claim: selected instance fast-regime confirm (in flight).
+
+## SELECTED INSTANCE — FOUR-REGIME PROFILE (2026-12-03) [MEASURED]
+
+`data/selected_fast_v1.json` + ens_ind_6003 (test seeds 5-7, n=9/regime):
+in_distribution 0.89/+0.52 vs rules 0.78/+0.52; shifted_tom 0.89/+5.14 vs
+0.78/+0.49 (10x returns); shifted_citizens 0.78 vs 0.89; shifted_both
+0.89/+0.20 vs 0.89/+0.31 RULES PARITY. Superior-or-tied in 3/4 regimes.
+CAVEAT: one selection draw — the selection PROCEDURE needs replication
+before the unified claim. IN FLIGHT: replication batch seeds 7001-7004 —
+full pipeline train-4/validate/select/test, autonomous. PROMOTE criteria
+pre-registered: replicated selection reaches citizens >= 0.67 AND both
+>= 0.78 on test seeds with fast regimes >= rules.
