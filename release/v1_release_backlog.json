@@ -126,11 +126,13 @@
    "milestone": "M2",
    "name": "16-stage lifecycle qualification runner operationalization",
    "owner": "devin",
-   "status": "ANALYSIS_COMPLETE_PENDING_REVIEW",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
    "acceptance": "16-stage runner executes against integrated runtime; results artifacted; gaps classified",
-   "verify": "PYTHONPATH=. python scripts/run_lifecycle_qualification.py",
+   "verify": "PYTHONPATH=. python scripts/ucr16_lifecycle_runner.py",
    "artifacts": [
-    "qualification results json"
+    "audit/ucr16_confirmation_results.json",
+    "audit/ucr_lifecycle_confirmation_v1_manifest.json",
+    "release/w104_lifecycle_contract_disposition.md"
    ],
    "resource_est": "1-2h + compute",
    "blocking": "contract governance: 16-stage vs 12-stage lifecycle reconciliation decision",
@@ -140,7 +142,9 @@
    ],
    "evidence": {
     "notes": "2026-12-04 [REPO] frozen scenario manifest requires exactly the 12 implemented stages; codex 16-stage decomposition exists in NO artifact in any branch \u2014 never operationalizable as-written. Scenario themes 1:1. Compression mapping documented (objective/decision in challenge, attribution in learn). Governance question submitted: release/w104_lifecycle_contract_disposition.md. Recommended: ratify 12-stage as canonical."
-   }
+   },
+   "verification_evidence": "[MEASURED synthetic-local 2026-12-05] original ucr-lifecycle-confirmation-v1 contract operationalized: 20/20 cases pass, all six acceptance criteria true, all 16 mandatory operations evidenced per machine-auditable extraction mapping; regression pin tests/test_ucr16_contract.py 2/2 pass (full re-run in-tree). Artifacts: audit/ucr_lifecycle_confirmation_v1_manifest.json, audit/ucr16_confirmation_results.json, scripts/ucr16_lifecycle_runner.py. Source revision 7cd766c. Correction: prior claim that no contract artifact existed was wrong; corrected in release/w104.",
+   "blockers": "independent review of compression fidelity (16 operations inside 12 receipted stages)"
   },
   {
    "id": "W1-05",
