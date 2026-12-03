@@ -1307,3 +1307,16 @@ READINGS:
    dominance, not consistent failure — Monte Carlo estimation variance at
    n_sims=8/depth=2 is the leading hypothesis. Next experiment: sims/depth
    scaling in the both regime specifically.
+
+## Both-regime sims-scaling probe (2026-12-03) [MEASURED]
+
+`data/bothregime_sims_v1.json` — one distributional instance, shifted_both,
+seeds 5-7: sims8 surv 0.44 / sims16 0.78 / sims32 0.67 / rules 0.89.
+Estimation variance is real at low compute (8->16: +0.34) but non-monotone
+at 32 — noise-dominated single-instance probe AND consistent with over-search
+exploiting residual model error. KEY IMPLICATION: the powered distributional
+verdict (strict dominance) was measured at sims8/depth2 — the weakest compute
+setting. Decision-compute scaling is an untried lever on the residual gap.
+NEXT: paired sims16 evaluation on reproduced pair-seed instances (pipeline
+is seeded-deterministic; same instances, same eval episodes, only decision
+compute differs -> clean paired compute-scaling measurement).
