@@ -160,12 +160,14 @@ def _apply_event(ws, e):
         return ws.correct_evidence(e["evidence_id"],
                                    e.get("detail", "delayed correction"))
     if e["kind"] in ("refund", "cancellation", "complaint"):
+        from datetime import date, timedelta
+        day = date.today()
         out = ws.record_outcomes(
             e["proposal_id"],
             {e["kind"]: e.get("count", 1)},
             e.get("source", "delayed-event"),
-            e.get("observed_at", "2024-02-01"),
-            e.get("known_at", "2024-02-02"))
+            e.get("observed_at", day.isoformat()),
+            e.get("known_at", day.isoformat()))
         ws.reopen_on_outcome(e["proposal_id"], out["id"],
                              trigger=e["kind"])
         return out

@@ -99,7 +99,7 @@
    "milestone": "M2",
    "name": "regression remediation: 23+4 classified items on integration branch",
    "owner": "devin",
-   "status": "IN_PROGRESS",
+   "status": "in_progress",
    "acceptance": "mandatory baseline green on integration-v1; document-contract items resolved per governance decision",
    "verify": "python -m pytest tests -q -p pytest_timeout --timeout 900",
    "artifacts": [
@@ -112,6 +112,7 @@
     "W1-01"
    ],
    "evidence": {
+    "notes": "2026-12-05: sweep 2820p/35f/4e classified; Class-3 strict-reader regressions RESOLVED - 314/314 in affected files (metrics.py hardening adopted, harness date defect fixed, 3 tests repointed to stronger contracts)",
     "artifact": "release/w103_regression_classification.md",
     "sweep": "2820/35/4 in 1296s",
     "class3": "strict-reader re-pointing, repair path documented, est 2-3h remaining"
@@ -250,7 +251,10 @@
    "resource_est": "reviewer time",
    "blocking": "codex availability",
    "reviewer": "codex",
-   "deps": []
+   "deps": [],
+   "evidence": {
+    "notes": "2026-12-05: corrected power analysis complete (pinned b97f026) - measured paired SD 1.089, best-effort neural mean -0.468 over 24 episodes, confirmation unjustifiable; suspension final modulo Codex review (external blocker)"
+   }
   },
   {
    "id": "W5-01",

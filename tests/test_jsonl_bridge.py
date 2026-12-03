@@ -76,12 +76,18 @@ def test_import_rejects_tampered_log(tmp_path):
 
 def test_reconcile_is_scoped_to_the_ledgers_venture(tmp_path):
     """Cross-venture contamination class (same as sync_send_evidence):
-    artifacts imported under a DIFFERENT kernel venture must not
-    satisfy this venture's reconcile."""
+    the integration merge closes it at the import boundary — a
+    venture_name mismatched to the ledger genesis venture_id is
+    rejected outright, so foreign artifacts can never land under the
+    wrong kernel venture in the first place. This repointed test
+    verifies the stronger boundary defense plus the reconcile logic
+    for legitimate same-name imports."""
     ws = _workspace(tmp_path)
     op = Operator(str(tmp_path / "ops.db"))
-    # the file's evidence lands under kernel venture "other"
-    import_venture_workspace(op, ws.path, venture_name="other")
+    # mismatched import is refused at the boundary
+    with pytest.raises(ValueError, match="venture_name"):
+        import_venture_workspace(op, ws.path, venture_name="other")
+    # nothing was imported anywhere -> reconcile reports missing
     rep = reconcile(op, ws.path)
     assert rep["ok"] is False
     assert rep["missing_artifacts"]  # v1's own artifacts were never written
@@ -89,7 +95,15 @@ def test_reconcile_is_scoped_to_the_ledgers_venture(tmp_path):
     import_venture_workspace(op, ws.path)
     rep2 = reconcile(op, ws.path)
     assert rep2["ok"] and rep2["missing_artifacts"] == []
-    # a verified report on ANOTHER venture doesn't fail v1's check
+    # a verified report on ANOTHER venture doesn't fail v1's check —
+    # the foreign venture enters the kernel legitimately, under its
+    # own matching genesis id
+    other = VentureWorkspace(str(tmp_path / "other.jsonl"),
+                             venture_id="other", business_type="svc")
+    other.add_evidence("foreign claim", source_id="src-x",
+                       observed_at="2026-09-01", known_at="2026-09-01",
+                       basis="observed")
+    import_venture_workspace(op, other.path, venture_name="other")
     other_id = op.db.execute(
         "SELECT id FROM ventures WHERE name='other'").fetchone()["id"]
     op.db.execute(

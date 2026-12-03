@@ -38,3 +38,35 @@ specific fields beyond chaining). Est. remaining: 2-3h across the 4 files.
 No failure evidence pointing at incorrect production behavior: the 20/20
 lifecycle qualification passes on the merged runtime, and all class-3
 failures trace to the intended strict-reader contract.
+
+## Update 2026-12-05 — Class-3 integration regressions RESOLVED
+
+All six strict-reader/merge regressions fixed; the four affected files now
+pass 314/314. Resolution breakdown:
+
+1. **test_decision_spine (2)** — fixture migration: strict-reader-valid
+   hash-chained fixtures via corrected single-forward-pass `_chained` helper
+   (the original two-pass scheme left dangling references in multi-level
+   chains — fixture-helper defect, not production code). One test repointed
+   to the fail-closed contract: ledgers missing required semantic fields
+   (predicted_value/metric_value are REQUIRED in the strict contract) are
+   structurally invalid, so the export must skip them without crashing while
+   still exporting valid siblings. Fixture factories encode the strict
+   basis discipline discovered during repair: proposals carry
+   `basis="draft"`, reviews/venture-genesis carry `basis="operator_input"`.
+2. **test_jsonl_bridge (1)** — repointed to the stronger boundary defense:
+   the integration merge refuses mismatched-venture imports outright, so
+   the cross-venture contamination setup is impossible; the test now
+   verifies the boundary rejection plus legitimate same-name reconcile.
+3. **test_learning_readiness (2)** — GENUINE MERGE GAP, fixed in production
+   code: megaplan's hardened `ops/metrics.py` (with `_event_fields` and
+   join-key type guards) adopted wholesale over the weaker UCR-line version.
+   This was a real cross-branch API incompatibility, not a test issue.
+4. **test_operator (1)** — GENUINE DEFECT in eval harness, fixed:
+   `eval/borrowed_methods.py` `_apply_event` hardcoded 2024 outcome dates,
+   which the tightened outcome date discipline (outcomes must not predate
+   their proposal) correctly rejects; defaults now use current dates.
+
+Net production-code changes from Class-3 remediation: metrics.py hardening
+adoption + harness date discipline. Both are improvements consistent with
+the strict contract; no security contract was weakened anywhere.

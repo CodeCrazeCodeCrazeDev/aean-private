@@ -63,32 +63,64 @@ def _chained(evs):
         out["hash"] = h
         return out, h
 
-    # pass 1: chain with original ids remembered
-    orig_ids = [e.get("id") for e in evs]
-    chained, prev = [], None
-    for e in evs:
-        sealed, h = seal(e, prev)
-        chained.append(sealed)
-        prev = h
-    id_map = {o: c["id"] for o, c in zip(orig_ids, chained) if o}
-    # pass 2: rewrite references and reseal in order
-    final, prev = [], None
+    # Single forward pass: fixture events reference only earlier events
+    # (proposals cite earlier evidence, reviews/results cite earlier
+    # proposals), so remapping to already-sealed ids is a correct DAG
+    # resolution — a two-pass scheme would leave dangling references
+    # whenever sealing changes a referenced event's id.
+    final, prev, id_map = [], None, {}
     for e in evs:
         e = dict(e)
+        orig_id = e.get("id")
         pid = e.get("proposal_id")
         if pid in id_map:
             e["proposal_id"] = id_map[pid]
-        if e.get("id") in id_map:
-            pass  # id is recomputed by seal anyway
+        if isinstance(e.get("evidence_ids"), list):
+            e["evidence_ids"] = [id_map.get(x, x)
+                                 for x in e["evidence_ids"]]
+        if e.get("confirms_result") in id_map:
+            e["confirms_result"] = id_map[e["confirms_result"]]
         sealed, h = seal(e, prev)
+        if orig_id:
+            id_map[orig_id] = sealed["id"]
         final.append(sealed)
         prev = h
-    # rebuild id_map against final chained ids (proposal events keep order)
-    final_map = {}
-    for o, f in zip(orig_ids, final):
-        if o:
-            final_map[o] = f["id"]
-    return final, final_map
+    return final, id_map
+
+
+def _evidence_event(eid, day):
+    """Minimal semantically valid evidence event (strict contract)."""
+    return {"kind": "evidence", "id": eid, "claim": "c",
+            "source_id": "src1", "basis": "observed",
+            "observed_at": day, "known_at": day,
+            "created_at": f"{day}T09:00:00+00:00",
+            "fields": {"m": {"value": 0.3, "basis": "observed",
+                             "known_at": day, "source_id": "src1"}}}
+
+
+def _proposal_event(pid, ev_id, day, metric="m", created=None):
+    """Minimal semantically valid proposal event (strict contract):
+    hypothesis/stop_rule/predicted_value/cost_cap/evidence_ids and a
+    non-empty alternatives list are all required."""
+    return {"kind": "proposal", "id": pid, "hypothesis": "h",
+            "metric": metric, "predicted_value": 0.5, "cost_cap": 0.0,
+            "stop_rule": "s", "alternatives": ["a"], "basis": "draft",
+            "evidence_ids": [ev_id],
+            "created_at": created or f"{day}T10:00:00+00:00"}
+
+
+def _review_event(pid, day, created=None):
+    return {"kind": "review", "proposal_id": pid, "reviewer": "op",
+            "approved": True, "approved_budget": 0.0,
+            "basis": "operator_input",
+            "created_at": created or f"{day}T10:30:00+00:00"}
+
+
+def _result_event(pid, metric, value, day, created=None):
+    return {"kind": "result", "proposal_id": pid, "metric": metric,
+            "metric_value": value, "source_id": "src1",
+            "basis": "observed", "observed_at": day, "known_at": day,
+            "created_at": created or f"{day}T10:00:00+00:00"}
 
 
 def _write_ledger(path, evs):
@@ -222,9 +254,14 @@ def test_decision_rows_pairs_proposals_with_results(tmp_path):
 
 
 def test_decision_rows_survives_missing_prediction_fields(tmp_path):
-    """A result on a proposal that carries no predicted_value (or a
-    result carrying no metric_value) used to KeyError the whole
-    export — rows now report prediction_error=None instead."""
+    """Strict-reader contract (integration merge): predicted_value on
+    proposals and metric_value on results are REQUIRED semantic fields —
+    a ledger missing them is structurally invalid, not merely sparse.
+    The regression this test now guards: the export must not crash on
+    such ledgers, must fail closed (zero rows from the invalid ledger),
+    and must still export valid sibling ledgers. Fail-closed skipping
+    replaces the pre-merge tolerant behavior that reported
+    prediction_error=None for malformed rows."""
     vdir = tmp_path / "ventures"
     vdir.mkdir()
     with open(vdir / "bare.jsonl", "w", encoding="utf-8") as f:
@@ -234,12 +271,23 @@ def test_decision_rows_survives_missing_prediction_fields(tmp_path):
                   {"kind": "result", "proposal_id": "p-nopred",
                    "created_at": TODAY}):
             f.write(json.dumps(e) + "\n")
+    # valid sibling ledger must survive the invalid neighbor
+    evs = [
+        {"kind": "venture", "id": "g", "venture_id": "vok",
+         "business_type": "svc", "basis": "operator_input",
+         "created_at": "2026-11-01T00:00:00+00:00"},
+        _evidence_event("ev1", "2026-11-01"),
+        _proposal_event("p-ok", "ev1", "2026-11-01"),
+        _review_event("p-ok", "2026-11-01"),
+        _result_event("p-ok", "m", 0.4, "2026-11-20"),
+    ]
+    id_map = _write_ledger(vdir / "ok.jsonl", evs)
     out = spine.decision_rows(str(vdir))
+    assert all(r["venture"] != "bare" for r in out["rows"])
     row = next(r for r in out["rows"]
-               if r["proposal_id"] == "p-nopred")
+               if r["proposal_id"] == id_map["p-ok"])
     assert row["has_result"] is True
-    assert row["realized"] is None
-    assert row["prediction_error"] is None
+    assert row["prediction_error"] == round(0.4 - 0.5, 6)
 
 
 def test_provenance_flows_to_decision_rows(tmp_path):
@@ -321,21 +369,21 @@ def test_decision_rows_carry_temporal_validity(tmp_path):
     vdir.mkdir()
     evs = [
         {"kind": "venture", "id": "g", "venture_id": "v1",
-         "business_type": "svc", "created_at": "2026-11-01T00:00:00+00:00"},
-        {"kind": "proposal", "id": "p-fwd", "metric": "m",
-         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
-         "created_at": "2026-11-01T10:00:00+00:00"},
-        {"kind": "review", "proposal_id": "p-fwd", "approved": True,
-         "reviewer": "op"},
-        {"kind": "result", "proposal_id": "p-fwd", "metric_value": 0.4,
-         "observed_at": "2026-11-20", "created_at": "2026-11-20T10:00:00+00:00"},
-        {"kind": "proposal", "id": "p-same", "metric": "m2",
-         "predicted_value": 0.5, "cost_cap": 0.0, "stop_rule": "s",
-         "created_at": "2026-11-21T10:00:00+00:00"},
-        {"kind": "review", "proposal_id": "p-same", "approved": True,
-         "reviewer": "op"},
-        {"kind": "result", "proposal_id": "p-same", "metric_value": 0.5,
-         "observed_at": "2026-11-21", "created_at": "2026-11-21T11:00:00+00:00"},
+         "business_type": "svc", "basis": "operator_input",
+         "created_at": "2026-11-01T00:00:00+00:00"},
+        _evidence_event("ev1", "2026-11-01"),
+        _proposal_event("p-fwd", "ev1", "2026-11-01",
+                        created="2026-11-01T10:00:00+00:00"),
+        _review_event("p-fwd", "2026-11-01",
+                      created="2026-11-01T10:30:00+00:00"),
+        _result_event("p-fwd", "m", 0.4, "2026-11-20",
+                      created="2026-11-20T10:00:00+00:00"),
+        _proposal_event("p-same", "ev1", "2026-11-21", metric="m2",
+                        created="2026-11-21T10:00:00+00:00"),
+        _review_event("p-same", "2026-11-21",
+                      created="2026-11-21T10:30:00+00:00"),
+        _result_event("p-same", "m2", 0.5, "2026-11-21",
+                      created="2026-11-21T11:00:00+00:00"),
     ]
     # strict-reader contract: decision_rows only sees verified chained
     # events; literal fixture ids are remapped through id_map

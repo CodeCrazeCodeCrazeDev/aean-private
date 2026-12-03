@@ -1626,3 +1626,13 @@ may execute gated forced-WAIT; measured 0/133 rules and 0/48 neural
 gated steps in surviving-episode probes — latent, low base-rate,
 concentrated in crisis states. Seeded determinism verified bit-identical
 for rules. Peak RSS 220.8MB distributional episode.
+
+
+## AEAN-V1-ADR-001 integration line (updated 2026-12-05)
+
+| Item | Status | Evidence |
+|---|---|---|
+| W1-01 cognitive runtime merge | COMPLETE | three-way merge: megaplan security hardening + UCR evidence channel; 20/20 lifecycle requalified, 13/13 runtime tests, 32/32 spine interaction [MEASURED] |
+| W1-03 regression remediation | IN PROGRESS | sweep 2820p/35f/4e classified; Class-3 strict-reader regressions RESOLVED — 314/314 in affected files, 87/87 metrics-dependents [MEASURED]; remaining: artifact-provenance gaps, document-contract repointing |
+| W2-01/02 entrepreneurial workflows | IN PROGRESS | venture_cycle vertical slice operates with enforced epistemic discipline; tests/test_entrepreneurial_workflow_e2e.py 2/2 [MEASURED] |
+| W4-01 neural closure | COMPLETE modulo Codex | corrected power analysis (pinned b97f026): paired SD 1.089 measured, best-effort neural −0.468/24ep, confirmation unjustifiable; SUSPENDED [MEASURED] |
