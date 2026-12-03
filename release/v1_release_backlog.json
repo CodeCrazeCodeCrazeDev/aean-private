@@ -78,7 +78,7 @@
    "milestone": "M2",
    "name": "Class-M volume file reconciliation (~30 files)",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
    "acceptance": "each file classified merge/keep-ucr/keep-megaplan with justification; spine tests green",
    "verify": "python -m pytest tests -q -k spine -p pytest_timeout --timeout 900",
    "artifacts": [
@@ -89,7 +89,10 @@
    "reviewer": "codex",
    "deps": [
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "notes": "2026-12-04 [MEASURED/REPO] (1) dual-loop coexistence contract VERIFIED: tests/test_dual_loop_coexistence.py \u2014 operator JSONL loop + kernel lifecycle interleave on one workspace, chain valid, import reconciles, drafts never auto-promoted. (2) trunk divergence fully classified: release/w102_file_reconciliation_register.json \u2014 92 files, ZERO unreviewed drift (union-merge-intentional 37, integration-progress 33, contract-repointing 10, documentation-integrity 7, merged-conflict-resolution 5). (3) trunk content fully contained after cherry-pick 43560fb. (4) documentation integrity: DCA-01 closure evidence 34-39 ported, UNIFIED_ARCHITECTURE refuted superiority narrative marked SUPERSEDED. (5) megaplan donor: zero missing ops/aean modules; security spine (authorization/approvals/kernel) verified trunk-identical per architecture decision."
+   }
   },
   {
    "id": "W1-03",

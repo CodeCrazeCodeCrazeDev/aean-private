@@ -1,0 +1,430 @@
+{
+ "register_id": "w102-file-reconciliation-v1",
+ "generated": "2026-12-04",
+ "base": "devin/mdp-implementation-ucr",
+ "candidate": "devin/integration-v1",
+ "trunk_containment": "COMPLETE \u2014 trunk content fully contained after cherry-pick of 43560fb (reconciliation map v2)",
+ "classes": {
+  "contract-repointing": {
+   "count": 10,
+   "files": [
+    ".gitattributes",
+    "docs/PLAN_STATUS.md",
+    "eval/borrowed_methods.py",
+    "ops/metrics.py",
+    "release/release_criteria_matrix.md",
+    "release/w103_regression_classification.md",
+    "tests/test_aean.py",
+    "tests/test_decision_spine.py",
+    "tests/test_jsonl_bridge.py",
+    "tests/test_program_status.py"
+   ]
+  },
+  "documentation-integrity": {
+   "count": 7,
+   "files": [
+    "docs/development/UNIFIED_ARCHITECTURE.md",
+    "docs/development/architecture_reconciliation/34_CONTRACT_VALIDATION_AND_PILOT_CONFOUND.md",
+    "docs/development/architecture_reconciliation/35_TASK1_CONFIG_AND_POWER.md",
+    "docs/development/architecture_reconciliation/36_CORRECTIONS_TO_OVERSTATEMENTS.md",
+    "docs/development/architecture_reconciliation/37_FINAL_NEURAL_PLANNING_DISPOSITION.md",
+    "docs/development/architecture_reconciliation/38_CODEX_REVIEW_PACKAGE.md",
+    "docs/development/architecture_reconciliation/39_CORRECTED_POWER_ANALYSIS.md"
+   ]
+  },
+  "integration-progress": {
+   "count": 33,
+   "files": [
+    "audit/ens_checkpoint_manifest_v1.json",
+    "docs/development/architecture_reconciliation/00_RECONCILED_ARCHITECTURE_SPECIFICATION.md",
+    "docs/development/architecture_reconciliation/01_PHASE1_REPOSITORY_RECONCILIATION.md",
+    "docs/development/architecture_reconciliation/02B_REGRESSION_CLASSIFICATION.md",
+    "docs/development/architecture_reconciliation/02_PHASE2_UCR_QUALIFICATION_RESOLUTION.md",
+    "docs/development/architecture_reconciliation/03_PHASE3_NEURAL_ARCHITECTURE_CONSOLIDATION.md",
+    "docs/development/architecture_reconciliation/04B_PHASE4_INTERIM_ANALYSIS.md",
+    "docs/development/architecture_reconciliation/04C_PHASE4_FINAL_VERDICT.md",
+    "docs/development/architecture_reconciliation/04_PHASE4_PREREGISTERED_EVALUATION_CONTRACT.md",
+    "docs/development/architecture_reconciliation/05_PHASE5_WORLD_MODEL_QUALIFICATION.md",
+    "docs/development/architecture_reconciliation/06_PHASE6_REAL_WORLD_EXPERIENCE.md",
+    "docs/development/architecture_reconciliation/07_PHASE7_PREREGISTERED_CONTINUAL_LEARNING.md",
+    "docs/development/architecture_reconciliation/08_SEVEN_PROGRAM_QUALIFICATION_MATRIX.md",
+    "docs/development/architecture_reconciliation/09_SECURITY_FAILURE_REGISTER.md",
+    "docs/development/architecture_reconciliation/10_EXTERNAL_REVIEWER_HANDOFF.md",
+    "docs/development/architecture_reconciliation/11_COMPONENT_INVENTORY.md",
+    "docs/development/architecture_reconciliation/13_ARQ002_STATUS.md",
+    "docs/development/architecture_reconciliation/14_WEAKNESS_REMEDIATION_REGISTER.md",
+    "docs/development/architecture_reconciliation/15_INDEPENDENT_AUDIT_ARQ002.md",
+    "release/M1_RECONCILIATION_REPORT.md",
+    "release/w104_lifecycle_contract_disposition.md",
+    "release/w201_capability_audit.md",
+    "release/w201_workflow_audit.md",
+    "release/w301_semantic_capability_contract_v1.md",
+    "release/w302_smollm135_qualification.md",
+    "release/w303_qwen05_qualification.md",
+    "scripts/phase4_abcomparison.py",
+    "scripts/phase4_supplement.py",
+    "scripts/phase7_continual.py",
+    "scripts/w3_battery_score.py",
+    "scripts/w3_semantic_battery.py",
+    "tests/test_dual_loop_coexistence.py",
+    "tests/test_entrepreneurial_workflow_e2e.py"
+   ]
+  },
+  "merged-conflict-resolution": {
+   "count": 5,
+   "files": [
+    "audit/ucr_lifecycle_qualification_results_v1.json",
+    "ops/cognitive_runtime.py",
+    "release/v1_release_backlog.json",
+    "release/w201_capability_audit.json",
+    "tests/test_cognitive_runtime.py"
+   ]
+  },
+  "union-merge-intentional": {
+   "count": 37,
+   "files": [
+    "aean/memory.py",
+    "aean/planner.py",
+    "belief/summary.py",
+    "docs/90_CANONICAL_OWNERSHIP_V1.md",
+    "docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md",
+    "docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md",
+    "eval/tier3.py",
+    "ops/business_state.py",
+    "ops/business_state_sources.py",
+    "ops/calibration.py",
+    "ops/canonical_ownership.py",
+    "ops/capability_map.py",
+    "ops/contacts.py",
+    "ops/decision_corpus.py",
+    "ops/decision_trace.py",
+    "ops/inbound.py",
+    "ops/jsonl_bridge.py",
+    "ops/learning_readiness.py",
+    "ops/ledger_read.py",
+    "ops/providers/send_guard.py",
+    "ops/self_development.py",
+    "ops/store_adapters.py",
+    "ops/store_consistency.py",
+    "ops/venture_viability.py",
+    "ops/waitlist.py",
+    "tests/test_calibration.py",
+    "tests/test_capability_map.py",
+    "tests/test_decision_corpus.py",
+    "tests/test_decision_trace.py",
+    "tests/test_inbound.py",
+    "tests/test_learning_readiness.py",
+    "tests/test_ledger_read.py",
+    "tests/test_self_development.py",
+    "tests/test_send_guard.py",
+    "tests/test_store_adapters.py",
+    "tests/test_store_consistency.py",
+    "tests/test_venture_viability.py"
+   ]
+  }
+ },
+ "per_file_commits": {
+  ".gitattributes": [
+   "W1-03: artifact-provenance restoration + line-ending portability fix - same-machine artifacts restored from megaplan line (hash-verified copies), .gitattributes pins LF for hash-validated docs/audit artifacts, tier3 strict-contract test dates adopted; all 35 sweep failures + 4 errors resolved class-by-class"
+  ],
+  "aean/memory.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "aean/planner.py": [
+   "WP1 integration increment 3: planner clean merge, canonical_ownership union resolution (both ownership truths post-union), belief/summary - 14/14 ownership tests green"
+  ],
+  "audit/ens_checkpoint_manifest_v1.json": [
+   "Phase 5: world-model qualification consolidation - forecast/horizon/shift/causal evidence register"
+  ],
+  "audit/ucr_lifecycle_qualification_results_v1.json": [
+   "W1-01: cognitive_runtime three-way merge - megaplan security hardening + ucr B1+B3 evidence channel; 20/20 lifecycle re-qualified, 13/13 runtime tests, 32/32 spine interaction",
+   "Phase 2: qualification conflict resolved - mechanism, fresh execution, honest limitations"
+  ],
+  "belief/summary.py": [
+   "WP1 integration increment 3: planner clean merge, canonical_ownership union resolution (both ownership truths post-union), belief/summary - 14/14 ownership tests green"
+  ],
+  "docs/90_CANONICAL_OWNERSHIP_V1.md": [
+   "WP1 integration increment 5: ownership/normalization contract docs 90-92 (megaplan-authored, zero-conflict) - contract coherence with integrated spine"
+  ],
+  "docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md": [
+   "WP1 integration increment 5: ownership/normalization contract docs 90-92 (megaplan-authored, zero-conflict) - contract coherence with integrated spine"
+  ],
+  "docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md": [
+   "WP1 integration increment 5: ownership/normalization contract docs 90-92 (megaplan-authored, zero-conflict) - contract coherence with integrated spine"
+  ],
+  "docs/PLAN_STATUS.md": [
+   "PLAN_STATUS: W1-04 disposition + W2-02 workflow completion recorded",
+   "W1-03 COMPLETE: full regression suite green \u00e2\u20ac\u201d 2862 passed, 0 failed; all remediated classes confirmed",
+   "PLAN_STATUS: W3 qualification complete (fallback mode), W5 security partial, sweep relaunched",
+   "PLAN_STATUS: regression remediation complete, disk crisis escalated as critical operator item",
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts",
+   "PLAN_STATUS: AEAN-ARQ-001 board - phases 1-7 status with evidence labels"
+  ],
+  "docs/development/UNIFIED_ARCHITECTURE.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/00_RECONCILED_ARCHITECTURE_SPECIFICATION.md": [
+   "Capstone: reconciled architecture specification - consolidated verdicts and operator decisions"
+  ],
+  "docs/development/architecture_reconciliation/01_PHASE1_REPOSITORY_RECONCILIATION.md": [
+   "Phase 1: repository reconciliation matrix + pinned integration candidate [AEAN-ARQ-001]"
+  ],
+  "docs/development/architecture_reconciliation/02B_REGRESSION_CLASSIFICATION.md": [
+   "Phase 2B: regression classification - 23f/4e all classified, zero protected-logic defects"
+  ],
+  "docs/development/architecture_reconciliation/02_PHASE2_UCR_QUALIFICATION_RESOLUTION.md": [
+   "Phase 2: qualification conflict resolved - mechanism, fresh execution, honest limitations"
+  ],
+  "docs/development/architecture_reconciliation/03_PHASE3_NEURAL_ARCHITECTURE_CONSOLIDATION.md": [
+   "Phase 3: neural architecture consolidation - responsibilities, call graphs, Qwen audit"
+  ],
+  "docs/development/architecture_reconciliation/04B_PHASE4_INTERIM_ANALYSIS.md": [
+   "Phase 4B: interim analysis - fresh-seed verdicts demote campaign claims, trivial-baseline gate decisive"
+  ],
+  "docs/development/architecture_reconciliation/04C_PHASE4_FINAL_VERDICT.md": [
+   "Phase 4C: FINAL VERDICT - matched A-H comparison complete, no neural promotion, ensemble harm confirmed, distributional dominance not reproduced"
+  ],
+  "docs/development/architecture_reconciliation/04_PHASE4_PREREGISTERED_EVALUATION_CONTRACT.md": [
+   "Phase 4: FROZEN evaluation contract - pre-registered before measurement"
+  ],
+  "docs/development/architecture_reconciliation/05_PHASE5_WORLD_MODEL_QUALIFICATION.md": [
+   "Phase 5: world-model qualification consolidation - forecast/horizon/shift/causal evidence register"
+  ],
+  "docs/development/architecture_reconciliation/06_PHASE6_REAL_WORLD_EXPERIENCE.md": [
+   "Phase 5: world-model qualification consolidation - forecast/horizon/shift/causal evidence register"
+  ],
+  "docs/development/architecture_reconciliation/07_PHASE7_PREREGISTERED_CONTINUAL_LEARNING.md": [
+   "Phase 7: FROZEN continual-learning contract - pre-registered before measurement"
+  ],
+  "docs/development/architecture_reconciliation/08_SEVEN_PROGRAM_QUALIFICATION_MATRIX.md": [
+   "Artifacts: seven-program qualification matrix + security/failure register"
+  ],
+  "docs/development/architecture_reconciliation/09_SECURITY_FAILURE_REGISTER.md": [
+   "Artifacts: seven-program qualification matrix + security/failure register"
+  ],
+  "docs/development/architecture_reconciliation/10_EXTERNAL_REVIEWER_HANDOFF.md": [
+   "Artifact: external reviewer handoff"
+  ],
+  "docs/development/architecture_reconciliation/11_COMPONENT_INVENTORY.md": [
+   "Artifact: complete component inventory"
+  ],
+  "docs/development/architecture_reconciliation/13_ARQ002_STATUS.md": [
+   "ARQ-002 status: WP1 integration real progress (5 increments), WP3 executing, honest NOT_RUN/BLOCKED labels"
+  ],
+  "docs/development/architecture_reconciliation/14_WEAKNESS_REMEDIATION_REGISTER.md": [
+   "Weakness register: 7 findings accepted - W4/W5/W6 fixed in phase7 script, W1/W2/W3/W7 remediation path defined"
+  ],
+  "docs/development/architecture_reconciliation/15_INDEPENDENT_AUDIT_ARQ002.md": [
+   "Independent audit: NO_ADVANCE - HEADS invalid (broken collection reproduced), decision-probe gap, checkpoint security open"
+  ],
+  "docs/development/architecture_reconciliation/34_CONTRACT_VALIDATION_AND_PILOT_CONFOUND.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/35_TASK1_CONFIG_AND_POWER.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/36_CORRECTIONS_TO_OVERSTATEMENTS.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/37_FINAL_NEURAL_PLANNING_DISPOSITION.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/38_CODEX_REVIEW_PACKAGE.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "docs/development/architecture_reconciliation/39_CORRECTED_POWER_ANALYSIS.md": [
+   "W1-02 documentation integrity: port DCA-01 closure evidence (34-39) from research archive; mark UNIFIED_ARCHITECTURE neural-superiority narrative SUPERSEDED pending final disposition \u00e2\u20ac\u201d negative evidence preserved, correction attached"
+  ],
+  "eval/borrowed_methods.py": [
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts"
+  ],
+  "eval/tier3.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "ops/business_state.py": [
+   "D4: lifecycle snapshots reclassified as derived artifacts - append_version sole canonical writer in scope; consumer audit: zero production consumers",
+   "WP1 integration increment 2: business_state union (megaplan assertion service + ucr snapshot write path), megaplan jsonl_bridge - 6/6 tests green"
+  ],
+  "ops/business_state_sources.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "ops/calibration.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/canonical_ownership.py": [
+   "WP1 integration increment 3: planner clean merge, canonical_ownership union resolution (both ownership truths post-union), belief/summary - 14/14 ownership tests green"
+  ],
+  "ops/capability_map.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/cognitive_runtime.py": [
+   "W1-01: cognitive_runtime three-way merge - megaplan security hardening + ucr B1+B3 evidence channel; 20/20 lifecycle re-qualified, 13/13 runtime tests, 32/32 spine interaction"
+  ],
+  "ops/contacts.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/decision_corpus.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/decision_trace.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/inbound.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/jsonl_bridge.py": [
+   "WP1 integration increment 2: business_state union (megaplan assertion service + ucr snapshot write path), megaplan jsonl_bridge - 6/6 tests green"
+  ],
+  "ops/learning_readiness.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/ledger_read.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "ops/metrics.py": [
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts"
+  ],
+  "ops/providers/send_guard.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/self_development.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/store_adapters.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "ops/store_consistency.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "ops/venture_viability.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "ops/waitlist.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "release/M1_RECONCILIATION_REPORT.md": [
+   "M1: reconciliation report + W3-01 frozen semantic capability contract + backlog updates"
+  ],
+  "release/release_criteria_matrix.md": [
+   "W1-03 COMPLETE: full regression suite green \u00e2\u20ac\u201d 2862 passed, 0 failed; all remediated classes confirmed",
+   "W3-01 COMPLETE: Qwen2.5-0.5B measured FAIL (abstention 0/20, systematic confident hallucination, latency); rules fallback is the V1 semantic operating mode per frozen contract",
+   "release criteria matrix + backlog status - disk-full blocker surfaced as top operator-needed item"
+  ],
+  "release/v1_release_backlog.json": [
+   "W2-02: brief/artifact e2e coverage \u00e2\u20ac\u201d evidence lineage, idempotency, exactly-once review, zero external actions (4/4)",
+   "backlog: W1-04 analysis complete pending review",
+   "W1-03 COMPLETE: full regression suite green \u00e2\u20ac\u201d 2862 passed, 0 failed; all remediated classes confirmed",
+   "W3-01 COMPLETE: Qwen2.5-0.5B measured FAIL (abstention 0/20, systematic confident hallucination, latency); rules fallback is the V1 semantic operating mode per frozen contract",
+   "backlog: W3-01 in progress (Qwen battery running), W5-01 security subset 64/64 verified",
+   "release criteria matrix + backlog status - disk-full blocker surfaced as top operator-needed item",
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts",
+   "W1-03: first integration full sweep classified (2820/35/4); strict-reader contract re-pointing diagnosed, chaining helper partial repair; zero runtime defects in merge",
+   "M1: reconciliation report + W3-01 frozen semantic capability contract + backlog updates",
+   "W2-01/02: entrepreneurial workflow audit + e2e integration test - Gate-1 vertical slice verified operating with epistemic discipline",
+   "W1-01: cognitive_runtime three-way merge - megaplan security hardening + ucr B1+B3 evidence channel; 20/20 lifecycle re-qualified, 13/13 runtime tests, 32/32 spine interaction"
+  ],
+  "release/w103_regression_classification.md": [
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts",
+   "W1-03: first integration full sweep classified (2820/35/4); strict-reader contract re-pointing diagnosed, chaining helper partial repair; zero runtime defects in merge"
+  ],
+  "release/w104_lifecycle_contract_disposition.md": [
+   "W1-04: lifecycle contract disposition \u00e2\u20ac\u201d 12-stage frozen contract is canonical artifact; governance question submitted for review"
+  ],
+  "release/w201_capability_audit.json": [
+   "W1-01: cognitive_runtime three-way merge - megaplan security hardening + ucr B1+B3 evidence channel; 20/20 lifecycle re-qualified, 13/13 runtime tests, 32/32 spine interaction"
+  ],
+  "release/w201_capability_audit.md": [
+   "W2-01 capability audit + W3 battery infrastructure - qualification blocked_resource on disk (100% full), deterministic fallback remains operating mode"
+  ],
+  "release/w201_workflow_audit.md": [
+   "W2-01/02: entrepreneurial workflow audit + e2e integration test - Gate-1 vertical slice verified operating with epistemic discipline"
+  ],
+  "release/w301_semantic_capability_contract_v1.md": [
+   "W2-01 capability audit + W3 battery infrastructure - qualification blocked_resource on disk (100% full), deterministic fallback remains operating mode",
+   "M1: reconciliation report + W3-01 frozen semantic capability contract + backlog updates"
+  ],
+  "release/w302_smollm135_qualification.md": [
+   "W3-02: SmolLM2-135M FAILS qualification - 0/60 schema-valid (placeholder citations), 0% abstention, fabricated specifics; escalation to Qwen2.5-0.5B per contract procedure"
+  ],
+  "release/w303_qwen05_qualification.md": [
+   "W3-01 COMPLETE: Qwen2.5-0.5B measured FAIL (abstention 0/20, systematic confident hallucination, latency); rules fallback is the V1 semantic operating mode per frozen contract"
+  ],
+  "scripts/phase4_abcomparison.py": [
+   "Phase 5: world-model qualification consolidation - forecast/horizon/shift/causal evidence register"
+  ],
+  "scripts/phase4_supplement.py": [
+   "Phase 4C: FINAL VERDICT - matched A-H comparison complete, no neural promotion, ensemble harm confirmed, distributional dominance not reproduced"
+  ],
+  "scripts/phase7_continual.py": [
+   "Phase 4C: FINAL VERDICT - matched A-H comparison complete, no neural promotion, ensemble harm confirmed, distributional dominance not reproduced"
+  ],
+  "scripts/w3_battery_score.py": [
+   "W3-02: SmolLM2-135M FAILS qualification - 0/60 schema-valid (placeholder citations), 0% abstention, fabricated specifics; escalation to Qwen2.5-0.5B per contract procedure"
+  ],
+  "scripts/w3_semantic_battery.py": [
+   "W3 battery: thread-configurable inference for production-configuration latency measurement",
+   "W3-02: SmolLM2-135M FAILS qualification - 0/60 schema-valid (placeholder citations), 0% abstention, fabricated specifics; escalation to Qwen2.5-0.5B per contract procedure",
+   "W2-01 capability audit + W3 battery infrastructure - qualification blocked_resource on disk (100% full), deterministic fallback remains operating mode"
+  ],
+  "tests/test_aean.py": [
+   "W1-03: artifact-provenance restoration + line-ending portability fix - same-machine artifacts restored from megaplan line (hash-verified copies), .gitattributes pins LF for hash-validated docs/audit artifacts, tier3 strict-contract test dates adopted; all 35 sweep failures + 4 errors resolved class-by-class"
+  ],
+  "tests/test_calibration.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_capability_map.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_cognitive_runtime.py": [
+   "W1-01: cognitive_runtime three-way merge - megaplan security hardening + ucr B1+B3 evidence channel; 20/20 lifecycle re-qualified, 13/13 runtime tests, 32/32 spine interaction"
+  ],
+  "tests/test_decision_corpus.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_decision_spine.py": [
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts",
+   "W1-03: first integration full sweep classified (2820/35/4); strict-reader contract re-pointing diagnosed, chaining helper partial repair; zero runtime defects in merge"
+  ],
+  "tests/test_decision_trace.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_dual_loop_coexistence.py": [
+   "W1-02: dual-loop coexistence contract verified \u00e2\u20ac\u201d operator JSONL loop + kernel lifecycle interleave on one workspace, chain valid, import reconciles, drafts never auto-promoted"
+  ],
+  "tests/test_entrepreneurial_workflow_e2e.py": [
+   "W2-02: brief/artifact e2e coverage \u00e2\u20ac\u201d evidence lineage, idempotency, exactly-once review, zero external actions (4/4)",
+   "W2-02: viability ladder composition test - evaluator reads decision-cycle ledger, stages at outcome_measured, correctly excludes unpaid stages without fabricated receipts (3/3)",
+   "W2-01/02: entrepreneurial workflow audit + e2e integration test - Gate-1 vertical slice verified operating with epistemic discipline"
+  ],
+  "tests/test_inbound.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_jsonl_bridge.py": [
+   "W1-03: Class-3 integration regressions resolved (314/314) - metrics.py hardening adopted, harness date-discipline defect fixed, strict-reader fixture migration with corrected forward-pass chaining, 3 tests repointed to stronger contracts"
+  ],
+  "tests/test_learning_readiness.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_ledger_read.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "tests/test_program_status.py": [
+   "W1-03: artifact-provenance restoration + line-ending portability fix - same-machine artifacts restored from megaplan line (hash-verified copies), .gitattributes pins LF for hash-validated docs/audit artifacts, tier3 strict-contract test dates adopted; all 35 sweep failures + 4 errors resolved class-by-class"
+  ],
+  "tests/test_self_development.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_send_guard.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ],
+  "tests/test_store_adapters.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "tests/test_store_consistency.py": [
+   "WP1 integration increment 1: megaplan memory.py strict-reader + spine (store_adapters/ledger_read/store_consistency/tier3/business_state_sources) - 49/49 targeted tests green"
+  ],
+  "tests/test_venture_viability.py": [
+   "WP1 integration increment 4: 11 zero-conflict spine modules + tests (decision_trace/capability_map/decision_corpus/inbound/send_guard/waitlist/venture_viability/self_development/calibration/learning_readiness/contacts) - 102+/103 green"
+  ]
+ }
+}
