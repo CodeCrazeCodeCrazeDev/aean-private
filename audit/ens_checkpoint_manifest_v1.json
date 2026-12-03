@@ -1,0 +1,37 @@
+{
+ "note": "campaign instance checkpoints; artifacts copied from ucr worktree, content-addressed",
+ "checkpoints": {
+  "ens_core_6001.pt": {
+   "sha256": "1726933c91e5038da9ffb5d9b0d405b9549658d47341e14560baa4c85a79f86f",
+   "bytes": 7065696
+  },
+  "ens_core_6002.pt": {
+   "sha256": "c8df02c210223ee2bf7a79775925409adf65eaaf63f215b69ad7ae15ef23ca55",
+   "bytes": 7038894
+  },
+  "ens_core_6003.pt": {
+   "sha256": "4691373ac7a849cc92280bb0c1741345f7b81c58f4aec121e64a8d7a482c0457",
+   "bytes": 7025722
+  },
+  "ens_core_6004.pt": {
+   "sha256": "22d2f3f1d4999564949969ee314d06058a66eb68f9dda4b2f6f8994e48e18fc7",
+   "bytes": 7018134
+  },
+  "ens_core_7001.pt": {
+   "sha256": "a3cce8248bfb4fd4b48275a5688549bf06e204a557f6f7a22da7bf6a8bafd8af",
+   "bytes": 7059078
+  },
+  "ens_core_7002.pt": {
+   "sha256": "867749fbdca14bd2d9abc0d87293fef57d0c5dc9d711555c3c8bc1e22812260a",
+   "bytes": 7041942
+  },
+  "ens_core_7003.pt": {
+   "sha256": "1c9b19043beaa9b745ee7fd9dc9c90258bafe99c1e9e7cd37e1cd67a0d106da5",
+   "bytes": 7039150
+  },
+  "ens_core_7004.pt": {
+   "sha256": "738d7a7d865d8d0cf7023a638499860065d9098b1565afb152ea8f3fcbd349de",
+   "bytes": 7013200
+  }
+ }
+}
