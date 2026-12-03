@@ -1409,8 +1409,13 @@ SOURCE_ID = "business_state"
 LOCATOR_PREFIX = "business_state:"
 
 # Venture-projection snapshot write path (ucr-line; union-merged in integration-v1).
-# Owns versioned projection snapshots; distinct ownership scope from the
-# normalized-assertion service above. See docs 90-92 contracts.
+# CLASSIFICATION (D4 remediation 2026-12-03): DERIVED ARTIFACTS. These snapshots
+# are versioned copies of a derived projection; they are NOT canonical normalized
+# economic state and carry no independent economic authority. The sole canonical
+# normalized economic-state writer within scope is BusinessStateService.append_version().
+# Simulations, forecasts, inferred values and projections MUST NOT be written here
+# as authoritative observed facts; correction/supersession flows through source
+# stores, never through snapshot rewriting.
 # ---------------------------------------------------------------------------
 
 def _locator(venture_id: str, version: int) -> str:
