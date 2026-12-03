@@ -1602,3 +1602,27 @@ decision-level investment; else the direction dies cheaply.
   use_nll, default off, 32/32 parity tests green). Calibration gate running:
   `scripts/variance_calibration_test.py`. Steps 3-5 (sampled imagination,
   risk-sensitive aggregation, powered confirm) are the continuation path.
+
+---
+
+## AEAN-ARQ-001 reconciliation program — status board (pinned candidate)
+
+Tracks `docs/development/architecture_reconciliation/` on branch
+`devin/pinned-candidate-v1`. Updated 2026-12-03.
+
+| Phase | Status | Evidence |
+|---|---|---|
+| P1 repository reconciliation | QUALIFIED_WITH_LIMITATIONS | 01_PHASE1: exact revisions recorded, complementary-not-competing topology; integration decision deferred to operator |
+| P2 UCR/AST qualification | QUALIFIED_WITH_LIMITATIONS | 4 implemented gates pass 20/20+13/13+4/4+4/4 on pinned candidate [MEASURED]; codex 16-stage contract never operationalized (NOT_RUN); regression 23f/4e/2794p all classified (02B): zero protected-logic defects |
+| P3 neural consolidation | QUALIFIED_WITH_LIMITATIONS | 03: responsibilities/params/call-graphs/checkpoints/Qwen-audit done; router registry stale pending P4 final |
+| P4 K3Loop A-H comparison | running — interim NO_ADVANCE for neural promotion | 04 contract frozen pre-measurement; fresh seeds: ridge-MPC 0.90 all-regime trivial baseline unbeaten; distributional dominance does NOT reproduce; variance heads uncalibrated; F marginal vs rules only |
+| P5 world-model qualification | QUALIFIED_WITH_LIMITATIONS | 05: consolidation done; decision-value ordering being finalized by P4 completion |
+| P6 real-world experience | BLOCKED_EXTERNAL | 06: Gate A 5 fact-blocked controls, 0 consenting owners; operator checklist delivered |
+| P7 continual learning | NOT_RUN — contract frozen | 07 preregistered; runs after P4 CPU frees |
+
+Integrity findings [MEASURED]: action-provenance hazard confirmed —
+training pairs and decision histories record PROPOSED actions while env
+may execute gated forced-WAIT; measured 0/133 rules and 0/48 neural
+gated steps in surviving-episode probes — latent, low base-rate,
+concentrated in crisis states. Seeded determinism verified bit-identical
+for rules. Peak RSS 220.8MB distributional episode.
