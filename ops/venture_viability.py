@@ -27,6 +27,8 @@ import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from . import ledger_read
+
 PROTOCOL = "venture-viability-v1"
 
 STAGES = ["no_evidence", "problem_identified", "hypothesis_tested",
@@ -34,28 +36,34 @@ STAGES = ["no_evidence", "problem_identified", "hypothesis_tested",
           "cash_flow_positive", "self_funding"]
 
 
-def _ledger_events(path: Path, as_of: str | None = None) -> list[dict]:
+def _ledger_view(path: Path) -> ledger_read.LedgerView:
+    return ledger_read.load(str(path))
+
+
+def _ledger_events(view: ledger_read.LedgerView,
+                   as_of: str | None = None) -> list[dict]:
+    if not view.ok:
+        return []
     out = []
-    if not path.is_file():
-        return out
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line:
+    for e in view.events:
+        if as_of is not None:
+            # day granularity: an event counts toward as_of only
+            # when its recorded date is not after the cutoff;
+            # undated events cannot be placed and are excluded
+            d = str(e.get("created_at") or "")[:10]
+            if not d or d > as_of:
                 continue
-            try:
-                e = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if as_of is not None:
-                # day granularity: an event counts toward as_of only
-                # when its recorded date is not after the cutoff;
-                # undated events cannot be placed and are excluded
-                d = str(e.get("created_at") or "")[:10]
-                if not d or d > as_of:
-                    continue
-            out.append(e)
+        out.append(e)
     return out
+
+
+def _ledger_report(view: ledger_read.LedgerView) -> dict:
+    return {"ok": view.ok,
+            "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error,
+            "warnings": view.warnings,
+            "events": len(view.events)}
 
 
 def _as_of_epoch(as_of: str) -> float:
@@ -148,17 +156,42 @@ def evaluate(ventures_dir: str | Path, venture: str,
     as_of (YYYY-MM-DD) reconstructs the stage from receipts knowable
     on that date — ledger events by created_at, kernel finance rows
     by timestamp; day granularity, UTC."""
-    events = _ledger_events(Path(ventures_dir) / f"{venture}.jsonl",
-                            as_of=as_of)
+    if not ledger_read.VID_RE.match(venture or ""):
+        return {
+            "protocol_id": PROTOCOL,
+            "venture": venture,
+            "stage": STAGES[0],
+            "stage_index": 0,
+            "next_stage": STAGES[1],
+            "blocking_gap": f"invalid venture id: {venture!r}",
+            "trusted": False,
+            "ledger": {"path": None, "ok": False,
+                       "verification_error":
+                           f"invalid venture id: {venture!r}"},
+            "evidence": {"evidence_records": 0, "proposals": 0,
+                         "approved_proposals": 0,
+                         "measured_proposals": 0,
+                         "payments_recorded": 0, "refunds_recorded": 0,
+                         "revenue_minor": 0, "cost_usd": 0.0,
+                         "net_minor": 0},
+            "mutates": False,
+            "basis": "trusted recorded receipts only — simulated/draft "
+                     "and untrusted ledger rows excluded",
+        }
+    view = _ledger_view(Path(ventures_dir) / f"{venture}.jsonl")
+    events = _ledger_events(view, as_of=as_of)
 
     evidence = [e for e in events if e.get("kind") == "evidence"
                 and e.get("basis") in ("observed", "reported_by_source")]
     proposals = {e.get("id") for e in events
-                 if e.get("kind") == "proposal"}
+                 if e.get("kind") == "proposal"
+                 and e.get("id") is not None}
     approved = {e.get("proposal_id") for e in events
-                if e.get("kind") == "review" and e.get("approved")}
+                if e.get("kind") == "review" and e.get("approved")
+                and e.get("proposal_id") is not None}
     measured = {e.get("proposal_id") for e in events
-                if e.get("kind") in ("result", "outcomes")}
+                if e.get("kind") in ("result", "outcomes")
+                and e.get("proposal_id") is not None}
 
     fin = (_kernel_finance(kernel_db, venture,
                            as_of_ts=(_as_of_epoch(as_of)
@@ -210,9 +243,12 @@ def evaluate(ventures_dir: str | Path, venture: str,
         "stage_index": stage,
         "next_stage": next_stage,
         "blocking_gap": gap_for_next.get(stage) if next_stage else None,
+        "trusted": view.ok,
+        "ledger": _ledger_report(view),
         "evidence": counts,
         "mutates": False,
-        "basis": "recorded receipts only — simulated/draft excluded",
+        "basis": "trusted recorded receipts only — simulated/draft and "
+                 "untrusted ledger rows excluded",
     }
 
 
@@ -224,11 +260,24 @@ def trend(ventures_dir: str | Path, venture: str,
     self-funding. Finance stages are time-sliced by kernel
     timestamps, so paid/cash stages appear at their real dates.
     Read-only."""
-    path = Path(ventures_dir) / f"{venture}.jsonl"
+    if not ledger_read.VID_RE.match(venture or ""):
+        return {"protocol_id": PROTOCOL, "venture": venture,
+                "transitions": [{"as_of": "now", "stage": STAGES[0],
+                                 "stage_index": 0}],
+                "trusted": False,
+                "ledger": {"path": None, "ok": False,
+                           "verification_error":
+                               f"invalid venture id: {venture!r}"},
+                "mutates": False,
+                "basis": "as-of reconstruction from trusted recorded "
+                         "receipts only — day granularity, UTC; 'now' "
+                         "marks the current evaluation, not a "
+                         "reconstructed date"}
+    view = _ledger_view(Path(ventures_dir) / f"{venture}.jsonl")
     days = sorted({
         str(e.get("created_at") or "")[:10]
-        for e in _ledger_events(path) if str(
-            e.get("created_at") or "")[:10]})
+        for e in _ledger_events(view)
+        if str(e.get("created_at") or "")[:10]})
     transitions = []
     prev = None
     for d in days:
@@ -249,7 +298,9 @@ def trend(ventures_dir: str | Path, venture: str,
                             "stage_index": cur["stage_index"]})
     return {"protocol_id": PROTOCOL, "venture": venture,
             "transitions": transitions,
+            "trusted": view.ok,
+            "ledger": _ledger_report(view),
             "mutates": False,
-            "basis": "as-of reconstruction from recorded receipts "
+            "basis": "as-of reconstruction from trusted recorded receipts "
                      "only — day granularity, UTC; 'now' marks the "
                      "current evaluation, not a reconstructed date"}

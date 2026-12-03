@@ -18,6 +18,9 @@ import json
 import os
 import time
 
+from aean.memory import fsync_dir
+from .ledger_read import VID_RE
+
 TRUTHY = {"yes", "true", "1", "on", "y"}
 
 
@@ -25,8 +28,13 @@ def _store(private_dir: str, venture: str, record: dict) -> str:
     d = os.path.join(private_dir, "waitlist")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{venture}.jsonl")
+    created = not os.path.exists(path)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    if created:
+        fsync_dir(d)
     return path
 
 
@@ -51,7 +59,10 @@ def _note_seen(private_dir: str, venture: str, source_id: str,
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(seen, f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    fsync_dir(os.path.dirname(path))
 
 
 def _signup_evidence(ws, alias: str, source_id: str):
@@ -72,16 +83,21 @@ def ingest(sub: dict, ctx: dict) -> dict:
     from .contacts import sha256_email
     book, ws = ctx["contact_book"], ctx.get("ws")
     private_dir, venture = ctx["private_dir"], ctx["venture"]
-    fields = sub.get("fields") or {}
+    if not VID_RE.match(venture or ""):
+        return {"action": "invalid_venture"}
+    fields = sub.get("fields")
+    if not isinstance(fields, dict):
+        fields = {}
     honeypot = fields.get("bot-field") or fields.get("bot_field") \
         or sub.get("bot-field") or sub.get("bot_field")
     if honeypot:
         return {"action": "spam_dropped"}
-    email = (sub.get("email") or "").strip().lower()
+    raw_email = sub.get("email")
+    if not isinstance(raw_email, str) or not raw_email.strip():
+        return {"action": "rejected", "reason": "no email"}
+    email = raw_email.strip().lower()
     consent = str(sub.get("consent") or "").strip().lower()
     source_id = sub.get("source_id") or f"manual:{int(time.time())}"
-    if not email:
-        return {"action": "rejected", "reason": "no email"}
     sha = sha256_email(email)
     seen = _seen(private_dir, venture)
     if source_id in seen["source_ids"] or sha in seen["email_shas"]:
@@ -145,27 +161,32 @@ def import_csv(path: str, ctx: dict) -> dict:
     those rows quarantine, not ingest."""
     out = {"ingested": 0, "results": []}
     with open(path, encoding="utf-8-sig", newline="") as f:
-        for i, row in enumerate(csv.DictReader(f), start=2):
-            low = {k.strip().lower(): v for k, v in row.items()
-                   if k is not None}
-            sub = {"email": low.get("email"),
-                   "name": low.get("name") or low.get("first name"),
-                   "consent": low.get("consent"),
-                   "submitted_at": (low.get("created at")
-                                    or low.get("created_at")),
-                   "source_id": "csv:" + (low.get("id")
-                                          or low.get("number")
-                                          or f"line-{i}"),
-                   "fields": {k: v for k, v in low.items()
-                              if k not in ("email", "name",
-                                           "first name", "consent",
-                                           "created at", "created_at",
-                                           "id", "number", "title",
-                                           "last name")}}
-            r = ingest(sub, ctx)
-            out["results"].append(r)
-            if r["action"] == "ingested":
-                out["ingested"] += 1
+        i = 1
+        try:
+            for i, row in enumerate(csv.DictReader(f), start=2):
+                low = {k.strip().lower(): v for k, v in row.items()
+                       if k is not None}
+                sub = {"email": low.get("email"),
+                       "name": low.get("name") or low.get("first name"),
+                       "consent": low.get("consent"),
+                       "submitted_at": (low.get("created at")
+                                        or low.get("created_at")),
+                       "source_id": "csv:" + (low.get("id")
+                                              or low.get("number")
+                                              or f"line-{i}"),
+                       "fields": {k: v for k, v in low.items()
+                                  if k not in ("email", "name",
+                                               "first name", "consent",
+                                               "created at",
+                                               "created_at",
+                                               "id", "number", "title",
+                                               "last name")}}
+                r = ingest(sub, ctx)
+                out["results"].append(r)
+                if r["action"] == "ingested":
+                    out["ingested"] += 1
+        except (csv.Error, UnicodeDecodeError) as e:
+            raise ValueError(f"malformed csv near line {i}: {e}")
     return out
 
 

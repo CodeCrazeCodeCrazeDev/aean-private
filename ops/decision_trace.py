@@ -42,6 +42,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Mapping
 
+from . import ledger_read
+
 PROTOCOL = "decision-trace-v1"
 
 STAGES = (
@@ -107,17 +109,22 @@ def _day(value: Any) -> date | None:
             return None
 
 
+def _ledger_view(path: Path) -> ledger_read.LedgerView:
+    return ledger_read.load(str(path))
+
+
 def _events(path: Path) -> list[dict]:
-    out = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
-    return out
+    """Fail-closed canonical event rows for trace reconstruction."""
+    view = _ledger_view(path)
+    return view.events if view.ok else []
+
+
+def _untrusted(path: Path, view: ledger_read.LedgerView) -> dict:
+    return {"venture": view.venture_id or path.stem,
+            "path": path.name,
+            "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error}
 
 
 def _load_kernel(kernel_db: Path) -> list[dict]:
@@ -175,6 +182,9 @@ def collect(ventures_dir: str | Path,
     known_trace_ids: set[str] = set()
     totals = {stage: 0 for stage in STAGES}
     totals["proposals"] = 0
+    ledgers_seen = 0
+    ledgers_scanned = 0
+    untrusted_ledgers = []
     gap_counts = {
         "no_review": 0, "no_approval_link": 0, "no_operator_decision": 0,
         "no_execution": 0, "no_receipt": 0, "no_outcome": 0,
@@ -182,7 +192,24 @@ def collect(ventures_dir: str | Path,
     }
 
     for path in sorted(root.glob("*.jsonl")):
-        events = _events(path)
+        try:
+            view = _ledger_view(path)
+        except OSError as exc:
+            ledgers_seen += 1
+            untrusted_ledgers.append({
+                "venture": path.stem, "path": path.name,
+                "chain_ok": False, "semantic_ok": False,
+                "verification_error": f"ledger unreadable: {exc}"})
+            continue
+        if view.venture is None:
+            continue
+        ledgers_seen += 1
+        if not view.ok:
+            untrusted_ledgers.append(_untrusted(path, view))
+            continue
+        ledgers_scanned += 1
+        venture_name = view.venture_id or path.stem
+        events = view.events
         traces = []
         for event in events:
             if event.get("kind") != "proposal":
@@ -272,7 +299,7 @@ def collect(ventures_dir: str | Path,
             reached = {stage: sum(1 for t in traces
                                   if t["stages"][stage]["present"])
                        for stage in STAGES}
-            ventures[path.stem] = {
+            ventures[venture_name] = {
                 "proposals": len(traces),
                 "traces": traces,
                 "coverage": {stage: reached[stage] / len(traces)
@@ -294,6 +321,9 @@ def collect(ventures_dir: str | Path,
         "ventures_dir": str(root),
         "kernel_db": str(kernel_db) if kernel_db else None,
         "ventures": ventures,
+        "ledgers_seen": ledgers_seen,
+        "ledgers_scanned": ledgers_scanned,
+        "untrusted_ledgers": untrusted_ledgers,
         "kernel": {
             "approvals_total": len(kernel_items),
             "linked": sum(len(v) for k, v in keyed.items()

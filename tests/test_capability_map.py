@@ -11,28 +11,39 @@ Tests pin:
   mechanism, dedupes on rerun, respects the pending-cap
 - excluded (demo/synthetic) ventures never leak into measurement
 """
-import json
+import datetime
 import sqlite3
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from aean.memory import VentureWorkspace  # noqa: E402
 from ops import Operator  # noqa: E402
 from ops.capability_map import (EVIDENCE_MAP, LEVELS, TARGET_LEVEL,
                                 file_intake, measure_capability,
                                 scan)  # noqa: E402
 
 
-def _row(**kw):
-    return {"hash": "0", "previous_hash": "0", "created_at": "t", **kw}
+TODAY = datetime.date.today().isoformat()
 
 
-def _write_ledger(d: Path, name: str, rows: list) -> None:
+def _ws(d: Path, name: str) -> VentureWorkspace:
     d.mkdir(parents=True, exist_ok=True)
-    with open(d / f"{name}.jsonl", "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
+    return VentureWorkspace(str(d / f"{name}.jsonl"), name,
+                            business_type="svc")
+
+
+def _evidence(ws: VentureWorkspace, basis: str = "observed") -> dict:
+    return ws.add_evidence("premise", "src", TODAY, TODAY, basis=basis)
+
+
+def _proposal(ws: VentureWorkspace) -> dict:
+    ev = _evidence(ws)
+    return ws.draft_experiment(
+        "h", "responsiveness_mention_rate", 0.5, 0.0, "stop",
+        ["a", "b"], [ev["id"]], what_would_change="x",
+        failure_modes=["y"], permissions_needed=["manual_operator_execution"])
 
 
 def _kernel_db(path: Path) -> Path:
@@ -54,16 +65,15 @@ def _cap(doc, name):
 
 def test_scan_attributes_real_rows_and_ladder(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [
-        _row(kind="venture", basis="operator_input"),
-        _row(kind="evidence", basis="reported_by_source", claim="x"),
-        _row(kind="proposal", basis="draft", alternatives="['a','b']",
-             evidence_ids="['e1']"),
-        _row(kind="review", basis="operator_input", approved="True"),
-        _row(kind="result", basis="reported_by_source",
-             metric="responsiveness_mention_rate"),
-        _row(kind="artifact", basis="draft", artifact_type="crm_note"),
-    ])
+    ws = _ws(vd, "acme")
+    prop = _proposal(ws)
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
+    ws.record_result(prop["id"], 0.5, source_id="src",
+                     observed_at=TODAY, known_at=TODAY,
+                     basis="reported_by_source")
+    ws.draft_artifact(prop["id"], "crm_note", "customer note",
+                      request_id="crm-note-1")
     doc = scan(vd, _kernel_db(tmp_path / "k.sqlite"))
     assert doc["mutates"] is False and doc["authorizes"] is False
 
@@ -85,9 +95,10 @@ def test_scan_attributes_real_rows_and_ladder(tmp_path):
 
 def test_draft_only_rows_are_level_1_not_evidence(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [
-        _row(kind="artifact", basis="draft", artifact_type="crm_note"),
-    ])
+    ws = _ws(vd, "acme")
+    prop = _proposal(ws)
+    ws.draft_artifact(prop["id"], "crm_note", "customer note",
+                      request_id="crm-note-1")
     doc = scan(vd, None)
     cu = _cap(doc, "customer_understanding")
     assert cu["level"] == 1 and cu["level_name"] == "draft_activity"
@@ -96,49 +107,83 @@ def test_draft_only_rows_are_level_1_not_evidence(tmp_path):
 
 def test_review_without_real_rows_does_not_lift(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [
-        _row(kind="artifact", basis="draft", artifact_type="crm_note"),
-        _row(kind="review", basis="operator_input", approved="True"),
-    ])
+    ws = _ws(vd, "acme")
+    prop = _proposal(ws)
+    ws.draft_artifact(prop["id"], "crm_note", "customer note",
+                      request_id="crm-note-1")
+    ws.review_experiment(prop["id"], "operator", approve=True,
+                         approved_budget=0.0)
     doc = scan(vd, None)
     assert _cap(doc, "customer_understanding")["level"] == 1
 
 
 def test_simulated_and_proxy_basis_never_count(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [
-        _row(kind="venture", basis="simulated"),
-        _row(kind="result", basis="proxy", metric="responsiveness"),
-        _row(kind="result", basis="counterfactual", metric="r"),
-    ])
+    ws = _ws(vd, "acme")
+    for basis in ("simulated", "proxy"):
+        prop = _proposal(ws)
+        ws.review_experiment(prop["id"], "operator", approve=True,
+                             approved_budget=0.0)
+        ws.record_result(prop["id"], 0.2, source_id="sim",
+                         observed_at=TODAY, known_at=TODAY, basis=basis)
     doc = scan(vd, None)
-    assert _cap(doc, "opportunity_discovery")["level"] == 0
     assert _cap(doc, "customer_understanding")["level"] == 0
+    assert _cap(doc, "learning_from_outcomes")["level"] == 0
 
 
 def test_excluded_ventures_never_contribute(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "demo-synth-x", [
-        _row(kind="venture", basis="operator_input"),
-        _row(kind="evidence", basis="observed", claim="fake"),
-    ])
+    ws = _ws(vd, "demo-synth-x")
+    _evidence(ws)
     doc = scan(vd, None)
+    assert doc["ledgers_seen"] == 1
+    assert doc["ledgers_scanned"] == 0
     assert _cap(doc, "opportunity_discovery")["level"] == 0
     assert _cap(doc, "market_and_competitor_research")["level"] == 0
+
+
+def test_untrusted_ledger_does_not_contribute_rows(tmp_path):
+    vd = tmp_path / "ventures"
+    ws = _ws(vd, "bad")
+    with open(ws.path, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    doc = scan(vd, None)
+    assert doc["ledgers_seen"] == 1
+    assert doc["ledgers_scanned"] == 0
+    bad = doc["untrusted_ledgers"][0]
+    assert bad["venture"] == "bad"
+    assert bad["chain_ok"] is False
+    assert _cap(doc, "opportunity_discovery")["level"] == 0
+
+
+def test_lifecycle_invalid_ledger_does_not_contribute_rows(tmp_path):
+    vd = tmp_path / "ventures"
+    ws = _ws(vd, "bad")
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    doc = scan(vd, None)
+    assert doc["ledgers_seen"] == 1
+    assert doc["ledgers_scanned"] == 0
+    bad = doc["untrusted_ledgers"][0]
+    assert bad["chain_ok"] is True
+    assert bad["semantic_ok"] is False
+    assert "missing proposal" in bad["verification_error"]
+    assert _cap(doc, "opportunity_discovery")["level"] == 0
 
 
 def test_scan_mutates_nothing(tmp_path):
     kd = _kernel_db(tmp_path / "k.sqlite")
     before = Path(kd).read_bytes()
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    _ws(vd, "acme")
     scan(vd, kd)
     assert Path(kd).read_bytes() == before
 
 
 def test_intake_files_gaps_and_draft_candidates(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    _ws(vd, "acme")
     doc = scan(vd, None)
     op = Operator(str(tmp_path / "ops.db"))
     out = file_intake(op, doc, max_candidates=5)
@@ -158,7 +203,7 @@ def test_intake_files_gaps_and_draft_candidates(tmp_path):
 
 def test_intake_dedupes_on_rerun(tmp_path):
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    _ws(vd, "acme")
     doc = scan(vd, None)
     op = Operator(str(tmp_path / "ops.db"))
     first = file_intake(op, doc, max_candidates=8)
@@ -181,7 +226,7 @@ def test_unimplemented_capabilities_get_gaps_not_candidates(tmp_path):
     filed, but a draft candidate whose falsifier can never be satisfied
     by a system-executable path would just clog MAX_PENDING."""
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    _ws(vd, "acme")
     doc = scan(vd, None)
     op = Operator(str(tmp_path / "ops.db"))
     file_intake(op, doc, max_candidates=20)
@@ -252,7 +297,7 @@ def test_intake_never_redrafts_a_rejected_hypothesis(tmp_path):
     the intake must not propose the identical attempt again."""
     from ops import SelfImproveLoop
     vd = tmp_path / "ventures"
-    _write_ledger(vd, "acme", [_row(kind="venture", basis="observed")])
+    _ws(vd, "acme")
     doc = scan(vd, None)
     op = Operator(str(tmp_path / "ops.db"))
     file_intake(op, doc, max_candidates=8)

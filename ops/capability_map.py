@@ -38,10 +38,11 @@ observed/reported/inferred/simulated/proxy/missing discipline.
 from __future__ import annotations
 
 import ast
-import json
 import sqlite3
 import time
 from pathlib import Path
+
+from . import ledger_read
 
 PROTOCOL = "capability-map-v1"
 
@@ -157,26 +158,52 @@ def _is_real(row) -> bool:
     return str(row.get("basis", "")) in REAL_BASIS
 
 
-def _ledger_rows(ventures_dir: Path) -> dict:
+def _untrusted(path: Path, view=None,
+               error: str | None = None) -> dict:
+    chain = getattr(view, "chain", None) or {}
+    return {"venture": getattr(view, "venture_id", None) or path.stem,
+            "path": str(path),
+            "chain_ok": bool(chain.get("ok")),
+            "semantic_ok": bool(getattr(view, "semantic_verified", False)),
+            "verification_error":
+                error or getattr(view, "verification_error", None) or
+                "ledger could not be verified"}
+
+
+def _ledger_rows(ventures_dir: Path) -> tuple[dict, dict]:
+    """Return trusted venture rows plus per-ledger trust diagnostics.
+
+    Capability evidence is a trusted-history projection: malformed,
+    chain-broken, lifecycle-invalid, or unreadable ledgers remain
+    inspectable but cannot contribute attributable rows.
+    """
     out = {}
+    info = {"ledgers_seen": 0, "ledgers_scanned": 0,
+            "untrusted_ledgers": []}
     if not ventures_dir.is_dir():
-        return out
+        return out, info
     from . import decision_corpus
     for path in sorted(ventures_dir.glob("*.jsonl")):
-        name = path.stem
+        try:
+            view = ledger_read.load(str(path))
+        except (OSError, UnicodeError) as exc:
+            info["ledgers_seen"] += 1
+            info["untrusted_ledgers"].append(
+                _untrusted(path, error=f"ledger unreadable: {exc}"))
+            continue
+        if view.venture is None:
+            continue
+        info["ledgers_seen"] += 1
+        name = view.venture_id or path.stem
         if any(name == ex or name.startswith(ex + "-")
                for ex in decision_corpus.EXCLUDE_VENTURES):
             continue
-        rows = []
-        for line in path.read_text(encoding="utf-8").splitlines():
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(row, dict) and row.get("kind"):
-                rows.append(row)
-        out[name] = rows
-    return out
+        if not view.ok:
+            info["untrusted_ledgers"].append(_untrusted(path, view))
+            continue
+        info["ledgers_scanned"] += 1
+        out[name] = view.events
+    return out, info
 
 
 def _ro_connection(kernel_db):
@@ -317,7 +344,7 @@ def scan(ventures_dir, kernel_db=None) -> dict:
     """Read-only measured capability map. Mutates nothing."""
     from .entrepreneur_capabilities import capability_catalog
     root = Path(ventures_dir)
-    ledgers = _ledger_rows(root)
+    ledgers, ledger_info = _ledger_rows(root)
     con, owned = _ro_connection(kernel_db)
     try:
         kernel = _kernel_counts(con)
@@ -333,6 +360,9 @@ def scan(ventures_dir, kernel_db=None) -> dict:
             "ventures_dir": str(root),
             "kernel_db": "available" if con is not None else "unavailable",
             "capabilities": caps,
+            "ledgers_seen": ledger_info["ledgers_seen"],
+            "ledgers_scanned": ledger_info["ledgers_scanned"],
+            "untrusted_ledgers": ledger_info["untrusted_ledgers"],
             "summary": {"total": len(caps),
                         "by_level": hist,
                         "measured": sum(1 for m in caps if m["level"] >= 2),

@@ -124,7 +124,7 @@ def test_legacy_proposal_id_key_joins(world):
     assert report["kernel"]["linked"] == 1
 
 
-def test_ordering_violation_not_credited_as_outcome(world):
+def test_time_unsafe_result_makes_ledger_untrusted(world):
     prop = _draft(world["ws"])
     tid = trace_id_for_proposal(prop)
     # hand-append a result event dated before the proposal — bypassing
@@ -142,10 +142,12 @@ def test_ordering_violation_not_credited_as_outcome(world):
 
     report = collect(world["vdir"], world["db"])
 
-    trace = report["ventures"]["acme"]["traces"][0]
-    assert "ordering_violation" in trace["gaps"]
-    assert not trace["stages"]["outcome"]["present"]
-    assert report["gap_counts"]["ordering_violation"] == 1
+    assert report["ventures"] == {}
+    assert report["ledgers_seen"] == 1
+    assert report["ledgers_scanned"] == 0
+    bad = report["untrusted_ledgers"][0]
+    assert bad["chain_ok"] is False
+    assert "acme" in (bad["path"], bad["venture"])
 
 
 def test_attach_trace_id_refuses_rebinding():

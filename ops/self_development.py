@@ -288,6 +288,8 @@ def _venture_rows(ventures_dir: Path, con,
                "stage_index": ev["stage_index"],
                "next_stage": ev["next_stage"],
                "blocking_gap": ev["blocking_gap"],
+               "trusted": ev["trusted"],
+               "ledger": ev["ledger"],
                "counts": ev["evidence"],
                "stage_history": venture_viability.trend(
                    ventures_dir, name, kernel_db=con)["transitions"]}
@@ -441,6 +443,19 @@ def _agenda(ventures: list[dict], corpus: dict,
 
     for v in sorted(ventures, key=lambda r: (-r["stage_index"],
                                              r["venture"])):
+        if not v.get("trusted", True):
+            items.append({
+                "id": f"venture:{v['venture']}:ledger_untrusted",
+                "kind": "ledger_repair",
+                "priority": "p0",
+                "venture": v["venture"],
+                "summary": (f"{v['venture']} ledger failed verification — "
+                            "repair before interpreting stage"),
+                "evidence": {"ledger": v["ledger"]},
+                "what_would_change_it":
+                    "canonical chain and lifecycle validation pass",
+                "authority": False})
+            continue
         if v["next_stage"] is None:
             continue
         items.append({
@@ -565,21 +580,41 @@ _UPSTREAM_DEPENDENCIES = {
 
 def _milestone_facts(root, con) -> dict:
     """Measure the business milestones upstream of capability evidence.
-    Read-only; absent evidence means unmet, never assumed."""
+    Read-only; absent evidence means unmet, never assumed. Only
+    canonically trusted venture ledgers count — malformed or
+    lifecycle-invalid history is reported, never silently scanned."""
     facts = {"customer_conversation": 0, "payment": 0, "delivery": 0,
-             "decision_records": 0, "real_spend": 0.0}
-    import json as _json
+             "decision_records": 0, "real_spend": 0.0,
+             "ledgers_seen": 0, "ledgers_scanned": 0,
+             "untrusted_ledgers": []}
     import os
+    from . import ledger_read
     if os.path.isdir(str(root)):
         for fn in sorted(os.listdir(str(root))):
             if not fn.endswith(".jsonl"):
                 continue
+            path = os.path.join(str(root), fn)
+            facts["ledgers_seen"] += 1
             try:
-                with open(os.path.join(str(root), fn),
-                          encoding="utf-8") as f:
-                    rows = [_json.loads(l) for l in f if l.strip()]
-            except (OSError, ValueError):
+                view = ledger_read.load(path)
+            except (OSError, UnicodeError) as exc:
+                facts["untrusted_ledgers"].append(
+                    {"file": fn,
+                     "error": f"ledger unreadable: {exc}"})
                 continue
+            if not view.ok or view.venture_id is None:
+                facts["untrusted_ledgers"].append(
+                    {"file": fn, "venture": view.venture_id,
+                     "chain_ok": view.chain["ok"],
+                     "semantic_ok": view.semantic_verified,
+                     "verification_error":
+                         view.verification_error
+                         or "ledger has no signed genesis"})
+                continue
+            if _excluded(view.venture_id):
+                continue
+            facts["ledgers_scanned"] += 1
+            rows = view.events
             proposals = {r.get("id") for r in rows
                          if r.get("kind") == "proposal"}
             results = [r for r in rows if r.get("kind") == "result"
@@ -588,8 +623,12 @@ def _milestone_facts(root, con) -> dict:
             for r in rows:
                 if r.get("kind") != "evidence" or r.get("corrected"):
                     continue
-                fields = r.get("fields") or {}
-                rc = (fields.get("reply_class") or {}).get("value")
+                fields = r.get("fields")
+                if not isinstance(fields, dict):
+                    continue
+                rc_cell = fields.get("reply_class")
+                rc = (rc_cell.get("value") if isinstance(rc_cell, dict)
+                      else None)
                 if rc == "human":
                     facts["customer_conversation"] += 1
                 for key, cell in fields.items():

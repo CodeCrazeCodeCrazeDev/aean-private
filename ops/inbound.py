@@ -21,6 +21,9 @@ import os
 import re
 import time
 
+from aean.memory import file_snapshot, fsync_dir
+from .ledger_read import VID_RE
+
 STOP_RE = re.compile(
     r"\b(stop|unsubscribe|opt[\s-]*out|remove me|do not contact|"
     r"don't contact|take me off)\b", re.I)
@@ -86,6 +89,8 @@ def _store(private_dir: str, venture: str, sub: str,
     sha = hashlib.sha256(
         data if isinstance(data, bytes)
         else data.encode()).hexdigest()
+    if not VID_RE.match(venture or ""):
+        raise ValueError(f"invalid venture id: {venture!r}")
     d = os.path.join(private_dir, sub, venture)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{int(time.time())}-{sha[:12]}{ext}")
@@ -93,6 +98,9 @@ def _store(private_dir: str, venture: str, sub: str,
     with open(path, mode, **({} if mode == "wb"
                              else {"encoding": "utf-8"})) as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    fsync_dir(d)
     return path
 
 
@@ -151,6 +159,9 @@ def process(raw: bytes, ctx: dict) -> dict:
     book, ws = ctx["contact_book"], ctx["ws"]
     private_dir = ctx["private_dir"]
     venture = ctx["venture"]
+    if not VID_RE.match(venture or ""):
+        return {"action": "invalid_venture",
+                "reason": f"invalid venture id: {venture!r}"}
     controls = ctx.get("controls")
     msg = parse(raw)
     text = extract_text(msg)
@@ -269,6 +280,9 @@ def poll_dropdir(ctx: dict) -> list[dict]:
     """Zero-config inbound: operator drops .eml files into
     <private_dir>/inbox/<venture>/. Processed files move to
     inbox-processed/."""
+    if not VID_RE.match(ctx["venture"] or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx['venture']!r}"}]
     d = os.path.join(ctx["private_dir"], "inbox", ctx["venture"])
     if not os.path.isdir(d):
         return []
@@ -305,6 +319,9 @@ def poll_imap(ctx: dict) -> list[dict]:
     """Read-only IMAP poll. Requires ctx['op'] to hold a current
     mail_poll grant (kind 'mail_poll' approval) — checked here, not
     assumed. ctx adds: op, vid, imap (config), state_path."""
+    if not VID_RE.match(ctx.get("venture") or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx.get('venture')!r}"}]
     op, vid = ctx["op"], ctx["vid"]
     op.require(vid, "mail_poll", 1, "inbound")
     cfg = ctx.get("imap")
@@ -312,6 +329,7 @@ def poll_imap(ctx: dict) -> list[dict]:
         return []
     from .providers.mailbox_imap import fetch_new
     state_path = ctx["state_path"]
+    snap = file_snapshot(state_path)
     state = _load_state(state_path)
     msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
     out = []
@@ -332,7 +350,7 @@ def poll_imap(ctx: dict) -> list[dict]:
                 pass  # outcome record still lands; raw stays unretryable
             out.append(rec)
     state["watermark"] = watermark
-    _save_state(state_path, state)
+    _save_state(state_path, state, expected=snap)
     return out
 
 
@@ -345,11 +363,19 @@ def _load_state(path: str) -> dict:
         return {}
 
 
-def _save_state(path: str, state: dict):
+def _save_state(path: str, state: dict,
+                expected: bytes | None = "__sentinel__"):
     import json
+    if expected != "__sentinel__" and \
+            file_snapshot(path) != expected:
+        raise RuntimeError(
+            "imap state changed on disk since read — retry poll")
     os.makedirs(os.path.dirname(os.path.abspath(path)),
                 exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    fsync_dir(os.path.dirname(os.path.abspath(path)))

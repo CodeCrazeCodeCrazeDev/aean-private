@@ -18,6 +18,7 @@ import os
 import re
 import time
 
+from aean.memory import file_snapshot, fsync_dir
 from ..copylint import lint
 
 TEMPLATES = {
@@ -110,12 +111,20 @@ def _state(private_dir: str) -> dict:
         return {}
 
 
-def _save_state(private_dir: str, state: dict):
+def _save_state(private_dir: str, state: dict,
+                expected: bytes | None = "__sentinel__"):
     os.makedirs(private_dir, exist_ok=True)
+    if expected != "__sentinel__" and \
+            file_snapshot(_state_path(private_dir)) != expected:
+        raise RuntimeError(
+            "send state changed on disk since read — retry")
     tmp = _state_path(private_dir) + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, _state_path(private_dir))
+    fsync_dir(private_dir)
 
 
 def sends_today(private_dir: str, now: float | None = None) -> int:
@@ -131,10 +140,11 @@ def note_send(private_dir: str, now: float | None = None):
     """Called by the executor after a live send (any result)."""
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    snap = file_snapshot(_state_path(private_dir))
     st = _state(private_dir)
     st.setdefault(day, {})["n"] = int(st.get(day, {}).get("n", 0)) + 1
     st["last_send_at"] = now
-    _save_state(private_dir, st)
+    _save_state(private_dir, st, expected=snap)
 
 
 def cap_status(private_dir: str, now: float | None = None) -> dict:
@@ -167,12 +177,23 @@ def compose(contact_book, to_alias: str, template_id: str,
     if not sender or not sender.strip():
         raise ValueError("sender identity is required (no anonymous "
                          "outreach)")
+    vars = dict(vars or {})
+    clash = sorted(set(vars) & {"greeting", "sender"})
+    if clash:
+        raise ValueError(f"template vars may not override {clash}")
+    if not all(isinstance(k, str) and k.isidentifier() for k in vars):
+        raise ValueError("template vars must map identifier names")
     name = ""
     row = contact_book._resolve(to_alias)
     if row is not None and row["name"]:
-        name = f" {row['name'].split()[0]}"
-    body = tpl["body"].format(greeting=name, sender=sender.strip(),
-                              **(vars or {}))
+        parts = row["name"].split()
+        if parts:
+            name = f" {parts[0]}"
+    try:
+        body = tpl["body"].format(greeting=name, sender=sender.strip(),
+                                  **vars)
+    except (KeyError, IndexError, AttributeError, ValueError) as e:
+        raise ValueError(f"template substitution failed: {e}")
     hits = lint(body)
     if hits:
         raise ValueError("copylint violations in composed body: "
