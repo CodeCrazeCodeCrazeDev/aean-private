@@ -1712,3 +1712,37 @@ for rules. Peak RSS 220.8MB distributional episode.
   candidates for operator: ~/.cache/huggingface model blobs (3.0GB) — qualification
   complete, no further use. Test venv self-cleaned. Clean-venv verification remains
   [NOT RUN] pending disk relief.
+
+## 2026-12-04 — V1 release candidate internally complete; all remaining items externally blocked
+
+### State of the release backlog (all 12 tasks)
+
+| task | final status |
+|---|---|
+| W1-01 runtime merge | IMPLEMENTATION_COMPLETE_PENDING_REVIEW |
+| W1-02 reconciliation | IMPLEMENTATION_COMPLETE_PENDING_REVIEW — zero unreviewed drift, dual-loop test-verified, trunk fully contained, documentation integrity repaired |
+| W1-03 regression | COMPLETE — 2862 passed / 0 failed |
+| W1-04 lifecycle contract | ANALYSIS_COMPLETE_PENDING_REVIEW — ratify-12-stage recommendation submitted |
+| W1-05 packaging | IMPLEMENTATION_COMPLETE_PENDING_REVIEW — dependency resolution verified (46-package closure); physical clean-install disk-blocked |
+| W1-06 release packaging | drafted: manifest, handbook, install docs, limitation register |
+| W2-01/02 workflows | COMPLETE_PENDING_REVIEW — 4/4 e2e with full discipline |
+| W3-01 semantic | COMPLETE — fallback mode per frozen contract (both providers measured FAIL) |
+| W4-01 neural closure | COMPLETE internally — DCA-01 termination gate met, planning suspended; Codex review EXTERNAL |
+| W5-01 security | INTERNAL_COMPLETE_PENDING_REVIEW — 64/64 subset, controls register, numerical integrity test-verified |
+| W6-01 Gate A | BLOCKED_EXTERNAL — instrument-verified (5 fact-blocked operator inputs, 2 awaiting review) |
+
+### Session deliverables (all pushed to origin/devin/integration-v1)
+
+- release/w102_file_reconciliation_register.json — per-file reconciliation provenance
+- tests/test_dual_loop_coexistence.py — kernel/JSONL loop integration contract [MEASURED]
+- docs/development/architecture_reconciliation/34-39 — DCA-01 closure evidence ported from research archive
+- UNIFIED_ARCHITECTURE.md — refuted superiority narrative marked SUPERSEDED (evidence preserved)
+- release/requirements-v1.txt — curated dependency spec, resolution-verified
+- release/INSTALL_AND_STARTUP_V1.md, OPERATOR_HANDBOOK_V1.md, SECURITY_AND_LIMITATION_REGISTER_V1.md, release_manifest_v1.json
+- release criteria matrix: 8/11 criteria [MEASURED]; remainder external-blocked or disk-blocked
+
+### Genuine remaining blockers (none internally resolvable)
+
+1. Independent (Codex) verification of everything — packages complete, acceptance NOT claimed.
+2. Disk 100% (676MB free) — clean-venv physical install + any artifact-heavy work; disposition candidates documented (HF cache 3.0GB).
+3. Gate A operator inputs (identity facts, recruitment channel, qualified reviewer, participant).
