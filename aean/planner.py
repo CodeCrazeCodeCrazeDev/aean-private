@@ -933,8 +933,11 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
                     "uncertainty non-finite")
     elif not math.isfinite(scores[best]) or not math.isfinite(margin):
         esc, why = True, "score/margin non-finite"
-    elif visits[best] - visits[second] < 2 or margin <= escalate_margin:
-        esc, why = True, f"visit margin {visits[best] - visits[second]}"
+    elif visits[best] - visits[second] < 2:
+        esc, why = True, f"visit margin {visits[best] - visits[second]} < 2"
+    elif margin <= escalate_margin:
+        esc, why = True, (f"score margin {margin:.4f} <= {escalate_margin}"
+                          f" (best {scores[best]:.4f} second {scores[second]:.4f})")
     a, params = candidates[best]
     status = "legacy"
     n_vis = 0

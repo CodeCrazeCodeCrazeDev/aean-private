@@ -24,3 +24,11 @@ git checkout devin/pinned-candidate-v1
 python audit-load check: torch.load('audit/ens_core_6003_export_v1.pt', weights_only=True)
 pytest tests/test_planner_correctness_dca01.py tests/test_unified_core.py
 reproduce invariance: tests herein + reproduce.py rerun against HEAD
+
+## Post-register findings [2026-12-04] — contract validation
+| finding | status | evidence |
+|---|---|---|
+| escalation-reason misattribution (visit vs score margin) | CLOSED_VERIFIED | distinct reason strings; regression 13/13 |
+| pilot arm-F deferral confound | CONFIRMED-CONFOUND | 34_CONTRACT_VALIDATION_AND_PILOT_CONFOUND.md; pilot reclassified best-effort-only, inadmissible for qualification |
+| contract-compliant PUCT-8 structurally dominated | MEASURED | 0/9 qualified at n_sims=8 (visit margin structurally unreachable); eliminated pre-confirmation |
+| qualification rare at n_sims=32 (score-margin flatness) | MEASURED | 1/9 qualified; flat value landscape; defer correct or ranker weak — both hostile to promotion; routed to Codex review via addendum v1.1 item 5 |

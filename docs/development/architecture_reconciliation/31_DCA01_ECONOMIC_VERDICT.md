@@ -1,3 +1,5 @@
+> **CORRECTION [2026-12-04]** — the arm-F (corrected PUCT-8) numbers below are reclassified by 34_CONTRACT_VALIDATION_AND_PILOT_CONFOUND.md: the pilot harness executed best-eligible actions WITHOUT honoring deferral/escalation status. These are best-effort research numbers only, small-n, INADMISSIBLE as qualification evidence. Contract-compliant behavior at n_sims=8 is 100% fallback (structurally dominated). See addendum 32b_PROTOCOL_ADDENDUM_v1_1.md.
+
 # DCA-01 economic qualification verdict [MEASURED 2026-12-04, pilot]
 
 ## Paired pilot comparison (4 episodes/regime, identical seeds/axes,
