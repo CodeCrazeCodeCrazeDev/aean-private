@@ -140,6 +140,11 @@ class NeuralTransitionModel(torch.nn.Module):
         3-5x concentrated there while uniform exploration undersamples
         the continuous investment-parameter space. Returns final loss."""
         if len(pairs) < 10:
+            # review finding 2: early return bypasses the zero-step gate;
+            # record explicit state so callers cannot confuse no-training
+            # with successful training
+            self.last_train_steps_ok = 0
+            self.last_train_insufficient_data = True
             return None
         hists = self._reconstruct_histories(pairs) if self.hist_dim             else [None] * len(pairs)
         cont = self._is_continuous(pairs[0][0])
@@ -162,6 +167,10 @@ class NeuralTransitionModel(torch.nn.Module):
                 and torch.isfinite(W).all()):
             raise ValueError("train_pairs: non-finite input/target/weight "
                              "tensors - refusing to train (NS07)")
+        if not bool((W > 0).all()):
+            raise ValueError("train_pairs: non-positive sample weights - "
+                             "finite is not valid; coverage would silently "
+                             "distort (review finding 6)")
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
         steps_ok = 0
@@ -174,6 +183,8 @@ class NeuralTransitionModel(torch.nn.Module):
         # loss (inference semantics unchanged), non-finite losses skip
         # the step, gradients norm-clipped, final parameters validated.
         skipped = 0
+        clamp_hits = 0
+        clamp_total = 0
         gen = (torch.Generator().manual_seed(seed)
                if seed is not None else None)
         self.last_train_seed = seed
@@ -184,7 +195,15 @@ class NeuralTransitionModel(torch.nn.Module):
                 if getattr(self, "use_nll", False):
                     mean, logvar = self._mean_var(X[b])
                     err = (mean - Y[b]) ** 2
-                    lv = logvar.clamp(-8.0, 8.0)
+                    lv = logvar.clamp(-11.0, 8.0)
+                    # NS12: floor set from measurement - the frozen
+                    # checkpoint's natural logvar range reaches -9.38 and
+                    # a -8 floor saturated 45.5% of outputs (distorting
+                    # precision learning); -11 bounds amplification at
+                    # e^11 while leaving the natural range unsaturated
+                    clamp_hits += int((logvar < -11.0).sum()
+                                      + (logvar > 8.0).sum())
+                    clamp_total += logvar.numel()
                     nll = 0.5 * (err / torch.exp(lv) + lv)
                     loss = (nll.mean(1) * W[b]).sum() / W[b].sum()
                 else:
@@ -229,6 +248,12 @@ class NeuralTransitionModel(torch.nn.Module):
                 "candidate carries no training effect; rejecting "
                 "rather than evaluating an untrained model (NS06).")
         self.last_train_steps_ok = steps_ok
+        n = len(pairs)
+        self.last_train_coverage = round(
+            steps_ok * batch / max(1, n * epochs), 4)
+        self.last_train_clamp_saturation = (
+            round(clamp_hits / max(1, clamp_total), 4)
+            if clamp_total else None)
         return last
 
     def _reconstruct_histories(self, pairs):
@@ -277,6 +302,11 @@ class NeuralTransitionModel(torch.nn.Module):
         proceeds in continuous normalized-bin space (differentiable).
         loss = loss_step1 + step_weight * loss_step2."""
         if len(pairs) < 10:
+            # review finding 2: early return bypasses the zero-step gate;
+            # record explicit state so callers cannot confuse no-training
+            # with successful training
+            self.last_train_steps_ok = 0
+            self.last_train_insufficient_data = True
             return None
         # link chains: index pairs by obs-tuple, find continuation
         def key(t):
@@ -306,9 +336,10 @@ class NeuralTransitionModel(torch.nn.Module):
         nstate = self.n_fields
         # NS07/NS10: validate input/target/weight tensors before training
         if not (torch.isfinite(X0).all() and torch.isfinite(Y1).all()
-                and torch.isfinite(Y2).all() and torch.isfinite(W).all()):
+                and torch.isfinite(Y2).all() and torch.isfinite(W).all()
+                and torch.isfinite(A1).all()):
             raise ValueError("train_pairs_unrolled: non-finite tensors "
-                             "- refusing to train (NS07/NS10)")
+                             "(incl. A1 chain inputs) - refusing (NS07/NS10)")
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
         steps_ok = 0
@@ -352,6 +383,9 @@ class NeuralTransitionModel(torch.nn.Module):
             raise RuntimeError(
                 "train_pairs_unrolled: zero successful steps (NS06/NS10)")
         self.last_train_steps_ok = steps_ok
+        n = len(pairs)
+        self.last_train_coverage = round(
+            steps_ok * batch / max(1, n * epochs), 4)
         return last
 
     # -- planner transition interface (persist_step protocol) --
