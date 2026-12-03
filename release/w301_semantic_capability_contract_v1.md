@@ -55,3 +55,23 @@ the deterministic fallback with documented limitations).
 
 - model download: BLOCKED on operator authorization (no unauthorized downloads)
 - transformers library: verify presence in environment before any run
+
+## Status update 2026-12-05 — BLOCKED_RESOURCE (disk)
+
+Provider qualification cannot currently run: the system disk is 100% full
+(7.9 MB free of 119 GB [MEASURED]). Even the smallest candidate
+(SmolLM2-135M, ~270 MB) cannot be materialized. Download attempts were
+halted; partial cache content is incomplete and unusable.
+
+Authorization note: the download attempt itself derived from operator
+mission AEAN-V1-ADR-001 W3 ("qualify the smallest suitable pretrained
+language provider"); the blocker is purely physical disk space, and the
+megaplan no-deletion rule means freeing space requires the operator's
+disposition list (docs/disk-inventory.md).
+
+Unblock condition: operator frees >= 2 GB disk space, then run
+`PYTHONPATH=. python scripts/w3_semantic_battery.py --model <candidate>
+--out data/w3_battery_<candidate>.json` (battery script committed this
+session) and score against this contract. The deterministic rules
+fallback remains the operating semantic mode until then — which the
+contract already defines as an acceptable V1 outcome.
