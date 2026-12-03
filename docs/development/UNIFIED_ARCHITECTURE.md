@@ -1215,3 +1215,47 @@ last unfalsified mechanism and the first planner-layer architecture change
 with mechanistic justification. If it fails its powered gate, the honest
 conclusion is that mean-free planning over learned stochastic dynamics is a
 hard open problem and fast-regime superiority is the campaign's final claim.
+
+## VARIANCE CALIBRATION GATE: directionally passed (2026-12-02) [MEASURED]
+
+`scripts/variance_calibration_test.py` — NLL-trained heteroscedastic head,
+per-depth along real trajectories:
+
+  base var:     0.047-0.050 flat across depths
+  citizens var: 0.0476 -> 0.0536 monotonic rise, exceeds base at every depth
+  citizens err: depth-6 spike reproduced (0.060, ~4x base)
+
+Variance head correctly discriminates regime and depth-direction but
+underestimates magnitude (~8% var rise vs 4x error rise — expected: NLL
+matches marginal error on the training distribution where deep states are
+rare). Gate letter passed; directionally-correct noise suffices to break
+certainty-equivalence, which is the mechanism under test. Proceeding to
+sampled imagination (step 3). Caveat recorded: if sampled imagination fails
+its powered gate, variance-magnitude underestimation is the first suspect —
+remedy would be depth/uncertainty-coupled scaling, not abandonment.
+
+## SESSION STATE 2026-12-03: distributional imagination implemented, powered confirm RUNNING
+
+`scripts/powered_distributional.py` is running autonomously (~40-60min under
+contention; incremental writes to `data/powered_distributional_v1.json` after
+each pair, aggregate line per pair in `data/powered_distributional_log.txt`).
+
+Architecture implemented and unit-verified this session:
+  - heteroscedastic variance head on K3LoopTransition (`var_head`, opt-in
+    `use_nll` NLL training, default off; 32/32 parity tests green)
+  - `sampled_imagination` flag: forward returns mean + eps*exp(logvar/2)
+    when set; decide() enables it when `core.distributional_imagination`
+  - calibration gate directionally passed (variance rises with citizen depth)
+  - NLL training converges (negative loss normal for Gaussian NLL)
+
+Pre-registered verdict criteria for the running confirm: PROMOTE iff the
+distributional arm beats its paired mean-rollout control in citizens+both
+survival aggregate and >=2/3 pairs, fast regimes not sacrificed. If PROMOTED:
+the unified-claim measurement (powered all-regime vs rules) is the final gate.
+If REJECTED with fast regimes intact: check variance-magnitude
+underestimation first (calibration caveat) before abandoning — remedy is
+depth-coupled variance scaling. If REJECTED with fast-regime degradation:
+sampling noise destroys the regime where mean-imagination sufficed —
+regime-conditioned imagination (sample only in citizen-routed states, the
+ontology's taxonomy deciding certainty-equivalence vs distributional
+treatment per regime) is the architecturally natural refinement.
