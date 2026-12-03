@@ -16,9 +16,10 @@ would make those boundaries ambiguous:
 
 ``valid`` means the declared boundaries are internally consistent for
 the supplied stores. ``canonical_ownership_complete`` is separately and
-structurally false while unified business state has no authoritative owner and
-forecast artifacts have no canonical versioned owner. A valid audit is therefore not a
-claim that state unification is finished.
+structurally false while forecast artifacts have no canonical versioned owner
+and observation/capability ownership remain partial. A valid audit is therefore
+not a claim that state unification, migration, production qualification or
+cross-store recovery is finished.
 """
 from __future__ import annotations
 
@@ -27,8 +28,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from aean.memory import VentureWorkspace
 from ops.hypothesis_bridge import project_hypothesis_bridge
-from ops.store_adapters import _verify_chain
 
 PROTOCOL = "canonical-ownership-v1"
 
@@ -128,6 +129,9 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
                 "owner": "sqlite:kernel.artifacts",
                 "backend": "sqlite",
                 "write_path": "ops.business_state.materialize",
+                "scope": "versioned normalized venture economic and operating state assertions",
+                "owner": "sqlite:kernel.business_state",
+                "write_path": "ops.business_state.BusinessStateService.append_version",
             },
         ],
         "derived_or_projected": [
@@ -140,6 +144,10 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "derived projections must not overwrite source-store state",
             "snapshots are canonical versions of a derived view - the "
             "projection inputs remain authoritative in their own families",
+            "no automatic migration or backfill is authorized in contract v1",
+            "real source reader coverage is bounded and unsupported logical records fail closed",
+            "automatic economic normalization/reduction is not implemented by the owner or reader",
+            "cross-store atomic writes and production qualification are not claimed",
         ],
     },
     "hypotheses": {
@@ -474,8 +482,7 @@ def _inspect_kernel(kernel_db: str | Path | None) -> tuple[dict, list[str], list
 
 
 def _load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in
-            path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return VentureWorkspace._read_events(str(path))
 
 
 def _inspect_ledgers(paths: Iterable[str | Path]) -> tuple[list[dict], list[str]]:
@@ -494,24 +501,29 @@ def _inspect_ledgers(paths: Iterable[str | Path]) -> tuple[list[dict], list[str]
             events = _load_jsonl(path)
         except Exception as exc:
             errors.append(f"venture ledger unreadable: {path}: {type(exc).__name__}")
+            errors.append(f"venture ledger chain invalid: {path}")
             row["status"] = "unreadable"
+            row["chain_verified"] = False
+            row["semantic_verified"] = False
             rows.append(row)
             continue
         row["events"] = len(events)
-        if not all(isinstance(event, dict) for event in events):
-            errors.append(f"venture ledger contains non-object rows: {path}")
-            row["chain_verified"] = False
-            row["unchanged"] = path.read_bytes() == before
-            if not row["unchanged"]:
-                errors.append(f"read-only ownership audit changed ledger: {path}")
-            rows.append(row)
-            continue
         try:
-            row["chain_verified"] = _verify_chain(events)
+            VentureWorkspace._verify_integrity(events)
+            row["chain_verified"] = bool(events)
         except (TypeError, ValueError, AttributeError):
             row["chain_verified"] = False
+        row["semantic_verified"] = False
+        if row["chain_verified"]:
+            try:
+                VentureWorkspace._verify_events(events)
+                row["semantic_verified"] = True
+            except (TypeError, ValueError, AttributeError):
+                row["semantic_verified"] = False
         if not row["chain_verified"]:
             errors.append(f"venture ledger chain invalid: {path}")
+        elif not row["semantic_verified"]:
+            errors.append(f"venture ledger semantic validation invalid: {path}")
         first = events[0] if events else {}
         row["venture_id"] = first.get("venture_id")
         if first.get("kind") != "venture" or row["venture_id"] != path.stem:
@@ -682,6 +694,7 @@ def audit_canonical_ownership(*, kernel_db: str | Path | None = None,
         "missing": statuses.count("missing"),
         "canonical_ownership_complete": False,
         "completion_blockers": [
+            "forecast artifacts have no canonical versioned owner",
             "observation and capability ownership remain partial",
             "standalone forecast artifacts unversioned (decision-bound "
             "predictions are owned)",
