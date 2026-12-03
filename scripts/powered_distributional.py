@@ -99,7 +99,7 @@ def main():
     for pair_seed in (5001, 5002, 5003):
         print(f"=== pair {pair_seed} ===", flush=True)
         pair_data = {"seeds": {}}
-        for hard, arm in ((False, "hard"), (True, "distributional")):
+        for hard, arm in ((False, "hard"), (True, "hard_distributional")):
             print(f"  training {arm} (seed {pair_seed}) ...", flush=True)
             core = train_one(pair_seed, hard)
             print(f"  evaluating {arm} ...", flush=True)
@@ -124,7 +124,7 @@ def main():
         out["wall_time_s"] = time.time() - t0
         json.dump(out, open("data/powered_distributional_v1.json", "w"), indent=1)
         print(f"=== pair {pair_seed} complete; incremental agg: "
-              + "; ".join(f"{r}: distributional {agg[r]['hard_distributional']['survival']:.2f} hard {agg[r]['hard']['survival']:.2f} rules {agg[r]['rules']['survival']:.2f}" for r in REGIMES)
+              + "; ".join(f"{r}: dist {agg[r]['hard_distributional']['survival']:.2f} hard {agg[r]['hard']['survival']:.2f} rules {agg[r]['rules']['survival']:.2f}" for r in REGIMES)
               + " ===", flush=True)
     print("DONE", flush=True)
 
