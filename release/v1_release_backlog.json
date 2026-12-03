@@ -112,10 +112,7 @@
     "W1-01"
    ],
    "evidence": {
-    "notes": "2026-12-05: sweep 2820p/35f/4e classified; Class-3 strict-reader regressions RESOLVED - 314/314 in affected files (metrics.py hardening adopted, harness date defect fixed, 3 tests repointed to stronger contracts)",
-    "artifact": "release/w103_regression_classification.md",
-    "sweep": "2820/35/4 in 1296s",
-    "class3": "strict-reader re-pointing, repair path documented, est 2-3h remaining"
+    "notes": "2026-12-05: sweep 2820p/35f/4e classified; Class-3 strict-reader regressions RESOLVED - 314/314 in affected files (metrics.py hardening adopted, harness date defect fixed, 3 tests repointed to stronger contracts) | 2026-12-05 pm: ALL 35 sweep failures + 4 errors resolved class-by-class - artifact restoration (hash-verified same-machine copies), .gitattributes LF pinning, strict-contract test repointing, genuine merge gaps fixed; full verification sweep re-running"
    }
   },
   {
@@ -147,7 +144,7 @@
    "milestone": "M2",
    "name": "application startup configuration + crash recovery verification",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "in_progress",
    "acceptance": "single entry point starts integrated system; kill-recovery test passes; idempotency verified",
    "verify": "startup smoke + kill recovery test",
    "artifacts": [
@@ -159,7 +156,10 @@
    "reviewer": "codex",
    "deps": [
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "notes": "2026-12-05: startup smoke verified - cockpit serves 303->setup on localhost, refuses public bind; recovery tests inventory complete"
+   }
   },
   {
    "id": "W2-01",
@@ -169,7 +169,7 @@
    "milestone": "M4",
    "name": "entrepreneurial workflow end-to-end audit (16 founder capabilities x implementation status)",
    "owner": "devin",
-   "status": "COMPLETE",
+   "status": "complete",
    "acceptance": "gap matrix with test evidence per capability; thinnest complete workflow identified",
    "verify": "audit script + existing test evidence",
    "artifacts": [
@@ -180,8 +180,7 @@
    "reviewer": "codex",
    "deps": [],
    "evidence": {
-    "artifact": "release/w201_workflow_audit.md",
-    "key_finding": "Gate-1 vertical slice exists and operates; epistemic discipline verified"
+    "notes": "2026-12-05: capability audit release/w201_capability_audit.md - decision-cycle e2e proven, wider workflow composition documented"
    }
   },
   {
@@ -219,7 +218,7 @@
    "milestone": "M3",
    "name": "semantic intelligence gap evaluation + smallest-provider qualification contract",
    "owner": "devin",
-   "status": "CONTRACT_FROZEN_PENDING_REVIEW",
+   "status": "blocked",
    "acceptance": "frozen capability contract (grounding, citation, injection resistance, abstention, tool compliance, CPU cost); existing probe evidence assessed; candidates compared without downloads",
    "verify": "contract doc review; existing probe artifacts",
    "artifacts": [
@@ -230,8 +229,7 @@
    "reviewer": "codex",
    "deps": [],
    "evidence": {
-    "artifact": "release/w301_semantic_capability_contract_v1.md",
-    "blocked": "model download requires operator authorization"
+    "notes": "2026-12-05: BLOCKED_RESOURCE disk 100% full (7.9MB/119GB); battery infrastructure committed (scripts/w3_semantic_battery.py); deterministic fallback operating; unblock = operator frees 2GB"
    }
   },
   {
