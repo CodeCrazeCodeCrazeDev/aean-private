@@ -1697,3 +1697,18 @@ for rules. Peak RSS 220.8MB distributional episode.
 - Release-critical remaining: W1-02 Class-M reconciliation (306 divergent files,
   multi-session), W1-05 packaging, W5-01 residual security items, W4-01/W6-01 external.
 - All work pending independent (Codex) review — no independent verification claimed.
+
+## 2026-12-04 — packaging progress + renewed disk constraint
+
+- W1-02 COMPLETE (register: zero unreviewed drift; dual-loop contract test-verified;
+  trunk fully contained; megaplan donor analysis closed; documentation integrity repaired).
+- W1-05/W1-06 partial: curated dependency spec release/requirements-v1.txt (import-closure
+  derived, lock-pinned, incl. cockpit fastapi/itsdangerous); install+startup instructions
+  release/INSTALL_AND_STARTUP_V1.md. Startup verified [MEASURED]; regression green.
+- BLOCKER [RESOURCE]: disk back to 100% (679MB free of 119GB). Clean-venv install
+  verification of requirements-v1.txt CANNOT run (torch ~1GB unpacked). HuggingFace
+  cache now 3.0GB (SmolLM2+Qwen qualification models — both FAILED their batteries;
+  weights are re-downloadable cache, evidence JSONs preserved in-repo). Disposition
+  candidates for operator: ~/.cache/huggingface model blobs (3.0GB) — qualification
+  complete, no further use. Test venv self-cleaned. Clean-venv verification remains
+  [NOT RUN] pending disk relief.
