@@ -123,7 +123,7 @@
    "milestone": "M2",
    "name": "16-stage lifecycle qualification runner operationalization",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "ANALYSIS_COMPLETE_PENDING_REVIEW",
    "acceptance": "16-stage runner executes against integrated runtime; results artifacted; gaps classified",
    "verify": "PYTHONPATH=. python scripts/run_lifecycle_qualification.py",
    "artifacts": [
@@ -134,7 +134,10 @@
    "reviewer": "codex",
    "deps": [
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "notes": "2026-12-04 [REPO] frozen scenario manifest requires exactly the 12 implemented stages; codex 16-stage decomposition exists in NO artifact in any branch \u2014 never operationalizable as-written. Scenario themes 1:1. Compression mapping documented (objective/decision in challenge, attribution in learn). Governance question submitted: release/w104_lifecycle_contract_disposition.md. Recommended: ratify 12-stage as canonical."
+   }
   },
   {
    "id": "W1-05",
