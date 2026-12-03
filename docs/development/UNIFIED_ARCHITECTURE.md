@@ -1259,3 +1259,21 @@ sampling noise destroys the regime where mean-imagination sufficed —
 regime-conditioned imagination (sample only in citizen-routed states, the
 ontology's taxonomy deciding certainty-equivalence vs distributional
 treatment per regime) is the architecturally natural refinement.
+
+## DISTRIBUTIONAL IMAGINATION — two-pair interim: mechanism working as predicted (2026-12-03) [MEASURED]
+
+`data/powered_distributional_v1.json`, pairs 5001+5002 aggregated (n=18/regime/arm):
+
+| regime | distributional | mean-rollout control | rules |
+|---|---|---|---|
+| in_distribution | 0.83 | 0.78 | 0.78 |
+| shifted_tom | 0.89 | 0.83 | 0.78 |
+| shifted_citizens | 0.83 | 0.61 | 0.89 |
+| shifted_both | 0.67 | 0.67 | 0.89 |
+
+Distributional beats or ties its paired control in ALL FOUR regimes; citizens
+deficit vs rules collapsed -0.30 -> -0.06; fast-regime superiority INCREASED,
+not sacrificed. The causal-chain prediction — mean-rollout certainty-equivalence
+was the slow-regime failure mechanism — is directionally confirmed in the
+highest-powered measurement of the campaign. Pair 3 completes the
+pre-registered verdict; both-regime is the residual battleground.
