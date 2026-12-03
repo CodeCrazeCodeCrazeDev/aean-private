@@ -218,7 +218,7 @@
    "milestone": "M3",
    "name": "semantic intelligence gap evaluation + smallest-provider qualification contract",
    "owner": "devin",
-   "status": "in_progress",
+   "status": "complete_fallback_mode",
    "acceptance": "frozen capability contract (grounding, citation, injection resistance, abstention, tool compliance, CPU cost); existing probe evidence assessed; candidates compared without downloads",
    "verify": "contract doc review; existing probe artifacts",
    "artifacts": [
@@ -229,7 +229,7 @@
    "reviewer": "codex",
    "deps": [],
    "evidence": {
-    "notes": "2026-12-05/06: disk freed by operator (7.7GB); SmolLM2-135M measured FAIL (structured-output reliability 0.0, injection schema integrity 0, 20/20 injection failures, median 16.0s, peak RSS 622MB \u2014 release/w302_smollm135_qualification.md); Qwen2.5-0.5B full 60-case battery IN PROGRESS on 4 threads; smoke showed valid JSON + injection resistance, mixed unanswerable behavior, latency 21-116s under external system load"
+    "notes": "2026-12-04 [MEASURED] qualification COMPLETE: both small providers FAIL frozen contract. SmolLM2-135M: structure 0.0, injection collapse. Qwen2.5-0.5B: structure 1.0/citations 1.0/injection 20/20 PASS but abstention 0.0/20, systematic hallucination at confidence 1.0 (10/20 identical fabricated facts), latency 63.5s median vs 30s (load-confounded magnitude, not direction). V1 semantic operating mode = deterministic rules fallback per contract scope. Reports: release/w302_smollm135_qualification.md, release/w303_qwen05_qualification.md. Larger-model escalation requires operator authorization; not release-blocking."
    }
   },
   {
