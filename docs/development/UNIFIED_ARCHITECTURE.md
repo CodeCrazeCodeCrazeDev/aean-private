@@ -1348,3 +1348,36 @@ for depth. NEXT/FINAL: powered all-regime depth-3 confirm — depth2+rules
 references already exist in powered_distributional_v1.json (deterministic
 reproduction verified: d2s8 both=0.67 in all 3 pairs matches artifact), so
 only depth-3 x 4 regimes needs measuring.
+
+## DEPTH-3 ALL-REGIME POWERED VERDICT: REJECTED — noise artifact (2026-12-03) [MEASURED]
+
+`data/depth3_pair{5001,5002,5003}.json` — n=9/regime, same instances. Depth-3
+vs depth-2 (artifact) vs rules: in_dist 0.89/0.89/0.78; tom 0.93/0.93/0.78;
+citizens 0.67/0.74/0.89; both 0.63/0.67/0.89. Depth-3 does NOT improve slow
+regimes — slightly worse than depth-2, fast unchanged. The probe's per-pair
+0.89s were instance-noise artifacts (pair 5001's apparent fast-regime
+degradation likewise reversed in pairs 5002/5003 = 1.0/1.0). LESSON RE-TAUGHT:
+single-probe signals at n=9 with stochastic policies are noise-dominated;
+only same-instance paired powered aggregates decide.
+
+## FINAL ARCHITECTURAL STATE (2026-12-03) — the complete measured picture
+
+THE ARCHITECTURE: hard-routed K3Loop world model + heteroscedastic variance
+head + distributional (sampled) imagination + ranker/value PUCT at depth2/
+sims8. Powered evidence base (n=27/regime/arm, paired-init):
+
+- STRICT DOMINANCE over its mean-rollout predecessor in all 4 regimes
+- FAST REGIMES decisive superiority over rules: in_dist 0.89 vs 0.78 survival
+  (+1.33 vs +0.52 return); tom 0.93 vs 0.78 (+2.71 vs +0.49)
+- SLOW REGIMES residual gap: citizens 0.74 vs 0.89, both 0.67 vs 0.89 — halved
+  from the pre-distributional baseline but not closed
+
+ELIMINATED REPAIR SPACE (each powered/paired unless noted): representation
+scaling (fit past ceiling, zero transfer), value-terminal reshaping (harmful),
+action-manifold/DAGGER (refuted with controlled measurement), expert capacity,
+loop routing, combined-regime augmentation, decision-compute width (sims16),
+search depth (d3). The residual slow-regime gap is resistant to the entire
+standard world-model/planner toolbox. What remains untested are qualitative
+structural departures (action-commitment/hysteresis planning, ensemble
+disagreement abstention, regime-conditional horizons) — documented for future
+work with exact reproduction protocols in this file.
