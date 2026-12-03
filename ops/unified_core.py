@@ -254,6 +254,24 @@ class NeuralTransitionModel(torch.nn.Module):
         self.last_train_clamp_saturation = (
             round(clamp_hits / max(1, clamp_total), 4)
             if clamp_total else None)
+        # optimizer-state integrity from the actual Adam moments, not
+        # inferred from finite parameters [independent audit finding]
+        bad_moments = 0
+        checked_moments = 0
+        for st in opt.state.values():
+            for kk in ("exp_avg", "exp_avg_sq"):
+                v = st.get(kk)
+                if v is not None:
+                    checked_moments += 1
+                    if not torch.isfinite(v).all():
+                        bad_moments += 1
+        self.last_train_optimizer_moments = {
+            "checked": checked_moments, "nonfinite": bad_moments}
+        if bad_moments:
+            raise RuntimeError(
+                f"train_pairs: {bad_moments} non-finite Adam moments - "
+                "optimizer state corrupted even though stepwise parameter "
+                "validation passed; candidate rejected")
         return last
 
     def _reconstruct_histories(self, pairs):
@@ -308,6 +326,17 @@ class NeuralTransitionModel(torch.nn.Module):
             self.last_train_steps_ok = 0
             self.last_train_insufficient_data = True
             return None
+        # validate the COMPLETE input dataset before chain filtering:
+        # invalid records otherwise silently unlink and drop out of the
+        # filtered subset, bypassing the finiteness gate entirely
+        # [independent audit: validation ordering defect]
+        for idx, (o, a, p, r, d, nx) in enumerate(pairs):
+            ot = torch.as_tensor(o).float()
+            nt = torch.as_tensor(nx).float()
+            if not (torch.isfinite(ot).all() and torch.isfinite(nt).all()):
+                raise ValueError(
+                    f"train_pairs_unrolled: non-finite tensor in record "
+                    f"{idx} - explicitly rejected before chain filtering")
         # link chains: index pairs by obs-tuple, find continuation
         def key(t):
             if hasattr(t, 'flatten'):
@@ -323,7 +352,7 @@ class NeuralTransitionModel(torch.nn.Module):
                 chains.append((i, j))
         if not chains:
             return self.train_pairs(pairs, epochs, lr, batch,
-                                    investment_weight)
+                                    investment_weight, seed=seed)
         X0 = torch.stack([self._input(*pairs[i][:3]) for i, j in chains])
         A1 = torch.stack([self._input(*pairs[j][:3]) for i, j in chains])
         Y1 = torch.stack([self._bins(pairs[i][5]) - self._bins(pairs[i][0])
@@ -386,6 +415,21 @@ class NeuralTransitionModel(torch.nn.Module):
         n = len(pairs)
         self.last_train_coverage = round(
             steps_ok * batch / max(1, n * epochs), 4)
+        bad_moments = 0
+        checked_moments = 0
+        for st in opt.state.values():
+            for kk in ("exp_avg", "exp_avg_sq"):
+                v = st.get(kk)
+                if v is not None:
+                    checked_moments += 1
+                    if not torch.isfinite(v).all():
+                        bad_moments += 1
+        self.last_train_optimizer_moments = {
+            "checked": checked_moments, "nonfinite": bad_moments}
+        if bad_moments:
+            raise RuntimeError(
+                "train_pairs_unrolled: non-finite Adam moments - "
+                "candidate rejected")
         return last
 
     # -- planner transition interface (persist_step protocol) --
@@ -644,7 +688,14 @@ class UnifiedCognitiveCore:
         else:
             pol = puct_ranker(self.ranker, self.transition,
                               n_sims=n_sims, depth=depth)
-        out = pol(env)
+        # exception-safe restoration: sampled_imagination is mutable
+        # inference configuration owned by the caller's core, not by the
+        # search - leaving it flipped leaks stochastic semantics into
+        # subsequent non-sampling uses [independent audit finding]
+        try:
+            out = pol(env)
+        finally:
+            self.transition.sampled_imagination = _prev_samp
         if getattr(self.transition, "hist_dim", 0):
             a, p = out
             p0 = float(p[0]) if p else 0.0

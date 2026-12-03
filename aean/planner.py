@@ -138,6 +138,12 @@ class PlanResult:
     uncertainty: float
     escalate: bool
     escalate_reason: str
+    # DCA-01 eligibility contract (populated when selection="eligibility_v1")
+    status: str = "legacy"          # qualified | deferred | invalid | legacy
+    n_visited: int = 0              # candidates with >=1 successful backup
+    n_eligible: int = 0             # candidates eligible for selection
+    coverage: float = 0.0           # visited / total candidates
+    edge_stats: dict = None         # stochastic-semantics accounting
 
 
 def _dev(model) -> torch.device:
@@ -683,7 +689,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
               gamma: float = 0.95,
               escalate_uncertainty: float = 1.5,
               escalate_margin: float = 0.02,
-              step_fn=None, memo_edges: bool = False) -> PlanResult:
+              step_fn=None, memo_edges: bool = False,
+              selection: str = "legacy",
+              edge_semantics: str = "deterministic") -> PlanResult:
     """AlphaZero/MuZero-style PUCT tree search inside the world model.
 
     Unlike flat-UCB mcts_plan (arms scored independently at the root),
@@ -714,20 +722,36 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         step_fn = wm_step
     if not callable(step_fn):
         raise ValueError("step_fn must be callable")
-    if memo_edges:
-        # exact memoization of a deterministic edge evaluation: PUCT
-        # re-traverses the same (state, action) edge in almost every
-        # simulation, and the edge cost dominates. Bitwise-identical
-        # results; only valid because the step fn is deterministic.
+    _stats = {"unique_edges": 0, "cache_hits": 0, "draws": 0,
+              "edge_semantics": edge_semantics}
+    if edge_semantics not in ("deterministic", "fixed_draw", "monte_carlo"):
+        raise ValueError("edge_semantics must be deterministic|fixed_draw|monte_carlo")
+    if memo_edges and edge_semantics != "monte_carlo":
+        # memoization of edge evaluation: valid without qualification only
+        # for deterministic transitions. fixed_draw is an explicit protocol
+        # choice: the first stochastic draw is replayed per edge - a single
+        # fixed draw stream, NOT independent Monte Carlo samples
+        # [independent audit: cached stochastic draws were silently
+        # treated as independent evidence]. monte_carlo never memoizes.
         _edge_cache = {}
         _base_step = step_fn
 
         def step_fn(model, cur, a, params, _base=_base_step,
-                    _cache=_edge_cache):
+                    _cache=_edge_cache, _st=_stats):
             key = (tuple(cur[0].tolist()), a, tuple(params or ()))
             if key not in _cache:
                 _cache[key] = _base(model, cur, a, params)
+                _st["unique_edges"] += 1
+                _st["draws"] += 1
+            else:
+                _st["cache_hits"] += 1
             return _cache[key]
+    elif edge_semantics == "monte_carlo":
+        _base_step = step_fn
+
+        def step_fn(model, cur, a, params, _base=_base_step, _st=_stats):
+            _st["draws"] += 1
+            return _base(model, cur, a, params)
     obs = obs.to(_dev(model))
     try:
         with torch.inference_mode():
@@ -793,11 +817,24 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
             if not choices:
                 leaf = float("nan")
                 break
-            i = max(choices,
-                    key=lambda k: node["children"][k]["W"] /
-                                  max(1, node["children"][k]["N"]) +
-                                  c_puct * node["children"][k]["prior"] *
-                                  tot / (1 + node["children"][k]["N"]))
+            if selection == "eligibility_v1":
+                def _selkey(k, node=node, tot=tot):
+                    edge = node["children"][k]
+                    q = (edge["W"] / max(1, edge["N"]) +
+                         c_puct * edge["prior"] * tot / (1 + edge["N"]))
+                    # canonical order-invariant tiebreak: numerically larger
+                    # for lexicographically SMALLER (action, params) so max()
+                    # prefers them independent of candidate list position
+                    ca, cp = candidates[k]
+                    cpk = tuple(-float(x) for x in (cp or []))
+                    return (q, -ca, cpk)
+                i = max(choices, key=_selkey)
+            else:
+                i = max(choices,
+                        key=lambda k: node["children"][k]["W"] /
+                                      max(1, node["children"][k]["N"]) +
+                                      c_puct * node["children"][k]["prior"] *
+                                      tot / (1 + node["children"][k]["N"]))
             a, params = candidates[i]
             try:
                 nxt, _, dead, r_pred = step_fn(model, cur, a, params)
@@ -826,26 +863,65 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
 
     visits = {i: root["children"][i]["N"]
               for i in root["children"]}
-    if getattr(puct_plan, "coverage_aware", False):
-        # DCA-01 correction (isolated, opt-in): an unvisited candidate has
-        # no value estimate at all - W/max(1,N) manufactures score 0.0,
-        # which outranks every genuinely evaluated negative-value action.
-        # Reproduced defect: 11 candidates vs 8 sims, winner N=0 score 0.0
-        # while all 8 evaluated candidates scored negative. Unevaluated
-        # candidates are ineligible for selection.
+    if selection == "eligibility_v1":
+        # DCA-01 corrected contract (independently audited defects PD1/PD3):
+        #  - unvisited candidates (zero successful backups) carry no value
+        #    estimate: W/max(1,N) manufactures an artificial 0.0 that
+        #    outranks genuinely evaluated negative actions [reproduced]
+        #  - non-finite evaluations are invalid, never eligible
+        #  - ranking tiebreak is canonical (action_idx, normalized params),
+        #    NOT list position: resolved decisions are permutation
+        #    invariant [order-dependence reproduced by independent review]
+        #  - zero eligible candidates -> invalid result, never an
+        #    actionable tuple manufactured from nothing
+        raw = []
+        for i in range(len(candidates)):
+            ch = root["children"][i]
+            if ch["N"] > 0 and math.isfinite(ch["W"]):
+                raw.append(ch["W"] / ch["N"])
+            elif ch["N"] > 0:
+                raw.append(float("nan"))     # visited but broken eval
+            else:
+                raw.append(None)             # never evaluated - no estimate
+        scores = [(s if s is not None else float("-inf")) for s in raw]
+        eligible = [i for i in range(len(candidates))
+                    if raw[i] is not None and math.isfinite(raw[i])]
+        n_visited = sum(1 for i in range(len(candidates))
+                        if root["children"][i]["N"] > 0)
+
+        def canon(i):
+            a, p = candidates[i]
+            return (a, tuple(round(float(x), 6) for x in (p or [])))
+
+        order = sorted(eligible,
+                       key=lambda i: (-scores[i], canon(i)))
+        if not order:
+            # no successful backups at all: nothing is evaluable
+            best = second = 0
+            margin = float("nan")
+        else:
+            best = order[0]
+            second = order[1] if len(order) > 1 else order[0]
+            margin = scores[best] - scores[second]
+    elif getattr(puct_plan, "coverage_aware", False):
+        # deprecated interim shim, superseded by selection="eligibility_v1"
         scores = [(root["children"][i]["W"] / root["children"][i]["N"]
                    if root["children"][i]["N"] > 0 else float("-inf"))
                   for i in range(len(candidates))]
+        order = sorted(range(len(candidates)), key=lambda i: scores[i],
+                       reverse=True)
+        best, second = order[0], (order[1] if len(order) > 1 else order[0])
+        margin = scores[best] - scores[second]
     else:
         scores = [root["children"][i]["W"] / max(1, root["children"][i]["N"])
                   for i in range(len(candidates))]
-    # commit to the best VALUE estimate, not the most-visited arm: visits
-    # measure exploration effort, and under PUCT's prior term a dominant
-    # arm can be under-visited (early exploration eats the budget)
-    order = sorted(range(len(candidates)), key=lambda i: scores[i],
-                   reverse=True)
-    best, second = order[0], (order[1] if len(order) > 1 else order[0])
-    margin = scores[best] - scores[second]
+        # commit to the best VALUE estimate, not the most-visited arm: visits
+        # measure exploration effort, and under PUCT's prior term a dominant
+        # arm can be under-visited (early exploration eats the budget)
+        order = sorted(range(len(candidates)), key=lambda i: scores[i],
+                       reverse=True)
+        best, second = order[0], (order[1] if len(order) > 1 else order[0])
+        margin = scores[best] - scores[second]
     # Non-finite gate quantities are unmeasurable, not passed: NaN
     # fails every > comparison, which would read as a confident plan.
     esc, why = False, ""
@@ -860,6 +936,25 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     elif visits[best] - visits[second] < 2 or margin <= escalate_margin:
         esc, why = True, f"visit margin {visits[best] - visits[second]}"
     a, params = candidates[best]
+    status = "legacy"
+    n_vis = 0
+    n_elig = 0
+    cov = 0.0
+    if selection == "eligibility_v1":
+        n_vis = sum(1 for i in range(len(candidates))
+                    if root["children"][i]["N"] > 0)
+        n_elig = len(order)
+        cov = n_vis / max(1, len(candidates))
+        if not order:
+            # zero successful backups: no candidate carries any evaluation;
+            # the payload returned is inert placeholder data and MUST NOT
+            # be executed - callers are required to honor status
+            status = "invalid"
+            esc, why = True, (why + ";" if why else "") + "zero eligible candidates"
+        elif esc:
+            status = "deferred"
+        else:
+            status = "qualified"
     return PlanResult(
         action_idx=a, params=list(params), scores=scores,
         belief_mean=belief_mean,
@@ -868,7 +963,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
         regret_est=(max(0.0, scores[second] - scores[best])
                     if math.isfinite(scores[best]) and
                     math.isfinite(scores[second]) else float("nan")),
-        uncertainty=uncertainty, escalate=esc, escalate_reason=why)
+        uncertainty=uncertainty, escalate=esc, escalate_reason=why,
+        status=status, n_visited=n_vis, n_eligible=n_elig, coverage=cov,
+        edge_stats=dict(_stats))
 
 
 def retrieval_query(env) -> str:
