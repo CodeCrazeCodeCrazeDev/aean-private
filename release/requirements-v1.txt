@@ -1,0 +1,26 @@
+# AEAN V1 curated runtime dependencies — derived from static import analysis
+# of aean/ ops/ scripts/ eval/ belief/ env/ training/ (2026-12-04), pinned to
+# the OBSERVED environment freeze (requirements.lock.txt, 2026-11-11).
+# This is a subset of the lock, not a new dependency set — no dependency
+# is introduced here that the observed environment does not already carry.
+#
+# torch CPU build: install with
+#   pip install torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
+# (or reuse an existing CPU torch 2.14.x install; the +cpu local tag is not on PyPI)
+
+torch==2.14.1+cpu
+numpy==2.4.6
+psutil==7.2.2
+transformers==5.12.1
+huggingface-hub==1.20.0
+safetensors==0.8.0
+httpx==0.28.1
+uvicorn==0.41.0
+cryptography==50.0.2
+pyyaml==6.0.3
+fastapi==0.133.1
+itsdangerous==2.2.0
+
+# development / verification only:
+# pytest==9.1.0
+# pytest-timeout==2.4.0
