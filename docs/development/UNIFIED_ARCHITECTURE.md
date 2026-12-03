@@ -1465,3 +1465,18 @@ before the unified claim. IN FLIGHT: replication batch seeds 7001-7004 —
 full pipeline train-4/validate/select/test, autonomous. PROMOTE criteria
 pre-registered: replicated selection reaches citizens >= 0.67 AND both
 >= 0.78 on test seeds with fast regimes >= rules.
+
+## SEED-6 INTRINSIC DIFFICULTY + SELECTION NOISE (2026-12-03) [MEASURED]
+
+rules per-seed slow regimes: s5 1.00 / s6 0.67 / s7 1.00 — seed-6 episodes
+are intrinsically hard EVEN FOR RULES. The citizens aggregate gap of the
+selected instance (0.78 vs 0.89) is ONE EPISODE in the hardest seed: neural
+per-seed 1.00/0.33/1.00 vs rules 1.00/0.67/1.00 — perfect parity on easy
+seeds, one-episode deficit on the hard seed. The 'citizens gap' at n=9 is
+within noise of parity for selected instances. SECOND: replication batch
+(7001-7004) selection again beat random (+0.11/+0.20) and rejected
+catastrophic instances, but cross-batch validation comparison exposed
+selection noise at n=6 validation episodes (7002 val-both 1.00 was luck;
+test 0.78). Selection reliability is the new bottleneck -> powered
+validation (more episodes) test in flight across all 8 checkpointed
+instances.
