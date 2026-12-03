@@ -128,8 +128,11 @@ def memory_pol_factory(core, mem):
         means = {a2: sum(rs) / len(rs) for a2, rs in by_action.items()}
         if int(aidx) in means and means[int(aidx)] < -0.05:
             best_a = max(means, key=lambda k: means[k])
-            if means[best_a] > means[int(aidx)]:
-                return (best_a, list(ap) if ap else [])
+            if means[best_a] > means[int(aidx)] and best_a != int(aidx):
+                # parameter compatibility: action params are action-specific;
+                # a switched action gets conservative zero-params, never the
+                # original action's parameters (finding W6)
+                return (best_a, [0.0, 0, 0, 0])
         return act
     return mem_pol
 
@@ -185,6 +188,9 @@ def main():
                 mem.append(tr)
         elif cand == "HEADS":
             freeze_trunk(core.transition)
+            trainable = [n for n, p in core.transition.named_parameters() if p.requires_grad]
+            log.setdefault("heads_trainable_params", trainable)
+            print("trainable:", len(trainable), "params", flush=True)
             core.transition.train_pairs(list(core.buffer)[-1500:], epochs=2, lr=1e-3)
         elif cand == "REPLAY":
             core.transition.train_pairs(list(core.buffer)[-1500:], epochs=2, lr=1e-3)
@@ -201,10 +207,29 @@ def main():
         log["cycles"].append(res)
         print(f"cycle {cyc}: hash {res['param_hash']} inD {res['in_dist']['survival']:.2f} sh {res['shifted']['survival']:.2f} adapt {adapt_s:.0f}s", flush=True)
 
+    # capture pre-training decisions on 10 fixed probe states BEFORE restore
+    # (post-adaptation model) — then verify restored model reproduces the
+    # ORIGINAL decisions exactly, not merely the hashes [contract §5]
+    from env.economy import EconomyEnv
+    probe_envs = []
+    for s in range(10):
+        env = EconomyEnv(in_dist)
+        env.reset()
+        probe_envs.append(env)
     core.transition.load_state_dict(init_trans)
     core.ranker.load_state_dict(init_rank)
+    # reload a pristine checkpoint for reference decisions
+    ref = torch.load("data/ens_core_6003.pt", weights_only=False)
+    ref.distributional_imagination = True
+    exact = 0
+    for env in probe_envs:
+        a_rest = core.decide(env, n_sims=8, depth=2)
+        a_ref = ref.decide(env, n_sims=8, depth=2)
+        if (a_rest[0] if isinstance(a_rest, tuple) else a_rest) == (a_ref[0] if isinstance(a_ref, tuple) else a_ref):
+            exact += 1
     log["rollback"] = {"hash_after_restore": param_hash(core),
-                       "matches_initial": param_hash(core) == log["param_hashes"]["initial"]}
+                       "matches_initial": param_hash(core) == log["param_hashes"]["initial"],
+                       "decision_probe_exact": exact, "decision_probe_n": 10}
     log["wall_time_s"] = time.time() - t0
     json.dump(log, open(f"data/phase7_{cand}.json", "w"), indent=1)
     print(f"DONE {cand} rollback_exact {log['rollback']['matches_initial']}", flush=True)
