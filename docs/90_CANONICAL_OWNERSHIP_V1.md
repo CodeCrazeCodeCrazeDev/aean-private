@@ -36,9 +36,53 @@ Examples:
 | legacy `wo-*` work orders | the `work-order-v1` JSON catalog |
 | audited `ord-*` outcome orders and realized outcome-order outcomes | the SQLite outcome-order tables |
 | forecasts and simulated futures | derived artifacts only; never observations or truth |
-| unified business state | **no authoritative owner exists yet** |
+| versioned normalized venture economic/operating business-state assertions | SQLite kernel `business_state` tables through `ops.business_state.BusinessStateService.append_version` |
 
 The full machine-readable map is `ops/canonical_ownership.py::OWNERSHIP`.
+
+The bounded business-state ownership contract is documented separately in
+`docs/91_BUSINESS_STATE_OWNERSHIP_CONTRACT_V1.md` and
+`audit/business_state_ownership_contract_v1.json`; the local implementation is
+`ops/business_state.py`. The owner covers operator-written, versioned normalized
+v1 assertions only. It does not perform migration/backfill, does not synchronize
+or merge source stores, and is not production-qualified. Forecast ownership and
+other family gaps still keep `canonical_ownership_complete:false`.
+
+### Business-state reader integration reassessment (2026-12-01)
+
+`ops/business_state_sources.py` adds explicit read-only real source-state
+resolution for a narrow set of physical kernel-SQLite, kernel-artifact and
+venture-JSONL records. The integration tests measure freshness, correction,
+reversal, unsupported-source and corrupted-ledger behavior without migration.
+This reduces one business-state integration defect: provenance claims can no
+longer rely on an implicit always-active test reader, and writes reject stale or
+superseded source tips.
+
+The draft-only normalization/reduction contract is now proposed in
+`docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` and
+`audit/economic_normalization_contract_v1.json`, with strict-xfail implementation
+tests in `tests/test_economic_normalization_contract.py`. It maps logical scopes
+to physical readers and defines reduction/completeness semantics, but
+`ops.business_state_normalization` is intentionally absent pending operator
+acceptance.
+
+The ownership verdict is intentionally unchanged:
+
+- `business_state` remains **scoped**, not complete or production-qualified;
+- automatic economic normalization/reduction is still absent — callers supply
+  normalized assertions and derivation claims;
+- many logical source kinds still have no physical resolver and fail closed, so
+  dependent variables remain unknown rather than fabricated;
+- `forecasts` remains `derived_only` because forecast artifacts still have no
+  canonical versioned owner;
+- `observations` remains `scoped_partial` because PerceptionFabric rows still
+  lack the required subject/currency/period/correction/ownership fields;
+- `capability_measurements` remains `scoped_partial` because frozen evaluation
+  artifacts still are not current capability truth;
+- cross-store atomicity, migration/backfill, crash-recovery qualification and
+  real-world competence remain unclaimed.
+
+Accordingly `canonical_ownership_complete` remains false.
 
 ## Drift checks
 
@@ -57,7 +101,8 @@ authoritative store is supplied. It currently checks five boundary violations:
    ids may appear across catalogs or stores;
 5. venture ledger evidence/proposal/review/result ids must not be duplicated
    inside or across authoritative JSONL chains — a copied ledger is duplicate
-   authority, not independent evidence.
+   authority, not independent evidence; each supplied ledger must also pass the
+   canonical `VentureWorkspace` integrity and lifecycle-semantic checks.
 
 It also checks that outcome-order outcome rows reference an order in the same
 venture and store. Missing optional workflow tables are reported as absent
@@ -69,7 +114,6 @@ rather than invented as empty truth.
 checks. It does **not** mean state unification is complete.
 `canonical_ownership_complete` is structurally false in this protocol because:
 
-- unified business state has no authoritative owner;
 - forecast artifacts have no canonical versioned owner;
 - observation and capability ownership remain partial;
 - cross-store atomic writes, semantic reconciliation, migration, rollback and
