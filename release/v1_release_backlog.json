@@ -218,18 +218,18 @@
    "milestone": "M3",
    "name": "semantic intelligence gap evaluation + smallest-provider qualification contract",
    "owner": "devin",
-   "status": "blocked",
+   "status": "in_progress",
    "acceptance": "frozen capability contract (grounding, citation, injection resistance, abstention, tool compliance, CPU cost); existing probe evidence assessed; candidates compared without downloads",
    "verify": "contract doc review; existing probe artifacts",
    "artifacts": [
     "frozen semantic capability contract v1"
    ],
    "resource_est": "2-3h",
-   "blocking": "model download requires operator authorization",
+   "blocking": "",
    "reviewer": "codex",
    "deps": [],
    "evidence": {
-    "notes": "2026-12-05: BLOCKED_RESOURCE disk 100% full (7.9MB/119GB); battery infrastructure committed (scripts/w3_semantic_battery.py); deterministic fallback operating; unblock = operator frees 2GB"
+    "notes": "2026-12-05/06: disk freed by operator (7.7GB); SmolLM2-135M measured FAIL (structured-output reliability 0.0, injection schema integrity 0, 20/20 injection failures, median 16.0s, peak RSS 622MB \u2014 release/w302_smollm135_qualification.md); Qwen2.5-0.5B full 60-case battery IN PROGRESS on 4 threads; smoke showed valid JSON + injection resistance, mixed unanswerable behavior, latency 21-116s under external system load"
    }
   },
   {
@@ -262,7 +262,7 @@
    "milestone": "M5",
    "name": "security contract verification sweep (authorization, tenant isolation, checkpoint security)",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "in_progress",
    "acceptance": "AST re-verified on integration branch; weights_only loading everywhere; unauthorized-execution rejection test",
    "verify": "python -m pytest tests/test_ast*.py -q -p pytest_timeout --timeout 900",
    "artifacts": [
@@ -273,7 +273,10 @@
    "reviewer": "codex",
    "deps": [
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "notes": "2026-12-06 [MEASURED] security subset 64/64 PASS on integration branch: test_authorization, test_recovery, test_security_governance_compliance, 6x tenant isolation suites (3.5min under external load). Remaining: checkpoint/dataset security, dependency integrity, numerical integrity items."
+   }
   },
   {
    "id": "W1-06",
