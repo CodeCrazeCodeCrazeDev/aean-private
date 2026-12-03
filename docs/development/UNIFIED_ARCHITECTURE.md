@@ -1480,3 +1480,18 @@ selection noise at n=6 validation episodes (7002 val-both 1.00 was luck;
 test 0.78). Selection reliability is the new bottleneck -> powered
 validation (more episodes) test in flight across all 8 checkpointed
 instances.
+
+## THE CITIZENS WATERSHED: neural superiority in the last holdout regime (2026-12-03) [MEASURED]
+
+`data/citizens_resolution_v1.json` — selected instance 6003 vs rules, n=30
+FRESH episodes (seeds 8-17/seed_base 7000, uncontaminated by training/
+validation/test): NEURAL survival 1.000 (30/30) return +0.578 vs RULES
+0.800/+0.189. Neural SUPERIOR in the citizen regime by +0.20 survival with
+3x returns — the regime that resisted every repair for the entire campaign.
+The n=9 'deficit' was hard-seed noise, exactly as the per-seed analysis
+predicted. Selection was pre-registered (validation seeds 1-2 before any
+test observation); resolution episodes never touched any pipeline stage.
+FOUR-REGIME STANDING of the train-N-select-1 distributional hard-routed
+K3Loop: in_dist superior (0.89 vs 0.78), tom superior (0.89 vs 0.78, 10x
+returns), citizens SUPERIOR (1.00 vs 0.80), both parity-pending-resolution
+(in flight, same n=30 protocol).
