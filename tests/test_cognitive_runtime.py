@@ -297,3 +297,102 @@ def test_workspace_defaults_keep_synthetic_and_counterfactual_labels_outside_fac
         with pytest.raises(ValueError, match="result basis"):
             ws.record_result(prop["id"], 0.4, "measurement", today, today,
                              basis=bad_basis)
+
+
+def test_ucr_changed_spec_cannot_inherit_prior_review(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    first = rt.run(_spec())
+
+    spec = _spec()
+    spec["predicted_value"] = 0.50
+    spec["measurement"]["value"] = 0.49
+    spec["operator_review"] = {"reviewer": "operator-test",
+                               "approve": False, "approved_budget": 0.0}
+    second = rt.run(spec)
+
+    assert second["run_id"] != first["run_id"]
+    stages = second["stages"]
+    assert stages["predict"]["proposal_id"] != \
+        first["stages"]["predict"]["proposal_id"]
+    assert stages["authorize"]["operator_approved"] is False
+    assert stages["execute"]["skipped"] is True
+    assert op.db.execute("SELECT COUNT(*) c FROM tool_receipts").fetchone()["c"] == 1
+    with open(tmp_path / "ucr-demo.jsonl", encoding="utf-8") as f:
+        events = [json.loads(line) for line in f]
+    proposals = [e for e in events if e.get("kind") == "proposal"]
+    reviews = [e for e in events if e.get("kind") == "review"]
+    results = [e for e in events if e.get("kind") == "result"]
+    assert len(proposals) == len(reviews) == 2
+    assert len(results) == 1
+    assert proposals[1]["provenance"]["run_id"] == second["run_id"]
+    assert reviews[1]["approved"] is False
+
+
+
+def test_ucr_advisory_run_cannot_reuse_synthetic_committed_report(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    first = rt.run(_spec())
+
+    spec = _spec()
+    spec["mode"] = "advisory_only"
+    second = rt.run(spec)
+
+    assert second["run_id"] != first["run_id"]
+    assert second["stages"]["ground"]["report_status"] == "draft"
+    assert second["stages"]["authorize"]["operator_approved"] is False
+    assert second["stages"]["execute"]["skipped"] is True
+
+
+
+def test_ucr_tampered_receipt_prefix_blocks_resume_before_mutation(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    spec = _spec()
+    first = rt.run(spec)
+    ledger = tmp_path / "ucr-demo.jsonl"
+    before = ledger.read_text(encoding="utf-8")
+    for stage in ("observe_outcomes", "learn", "improve_or_terminate"):
+        op.db.execute("DELETE FROM ucr_receipts WHERE run_id=? AND stage=?",
+                      (first["run_id"], stage))
+    op.db.execute("UPDATE ucr_receipts SET output_json=? "
+                  "WHERE run_id=? AND stage='execute'",
+                  ('{"metric_value":0.99}', first["run_id"]))
+    op.db.commit()
+    receipt_count = op.db.execute(
+        "SELECT COUNT(*) c FROM ucr_receipts WHERE run_id=?",
+        (first["run_id"],)).fetchone()["c"]
+
+    with pytest.raises(ValueError, match="receipt"):
+        rt.run(spec)
+
+    assert ledger.read_text(encoding="utf-8") == before
+    assert op.db.execute(
+        "SELECT COUNT(*) c FROM ucr_receipts WHERE run_id=?",
+        (first["run_id"],)).fetchone()["c"] == receipt_count
+
+
+
+def test_ucr_execute_requires_durable_review_not_receipt_claim(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    spec = _spec()
+    first = rt.run(spec)
+    stages = first["stages"]
+
+    forged = {
+        "predict": {"proposal_id": stages["predict"]["proposal_id"]},
+        "authorize": {"operator_approved": True,
+                      "review_id": "forged-review",
+                      "task_id": stages["authorize"]["task_id"]},
+    }
+    with pytest.raises(PermissionError, match="operator approval"):
+        rt._stage_execute(spec, first["run_id"], forged)
+
+
+
+def test_ucr_rejects_malformed_run_id(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    spec = _spec()
+    spec["run_id"] = "../outside"
+    with pytest.raises(ValueError, match="run_id"):
+        rt.run(spec)
+
+

@@ -1,0 +1,307 @@
+{
+ "version": "v1-release-backlog-1.0",
+ "program": "AEAN-V1-ADR-001",
+ "generated": "2026-12-04",
+ "integration_candidate": "devin/integration-v1",
+ "reconciliation": {
+  "authoritative_lines": {
+   "trunk": "devin/mdp-implementation-ucr (ARQ-002 decision: UCR trunk, 20/20 lifecycle qualified, regression baseline 2590/0 mandatory)",
+   "integration": "devin/integration-v1 (spine merges on ucr trunk: memory.py, business_state union, planner, 11 spine modules, contracts 90-92)",
+   "research_neural": "devin/pinned-candidate-v1 (DCA-01 closure, neural SUSPENDED - artifacts preserved, not a release component)",
+   "megaplan": "devin/megaplan-v2 (donor line: cognitive_runtime evidence/proposal methods, document contracts - selective port only)"
+  },
+  "prohibited": "no blind merges; neural research artifacts read-only"
+ },
+ "milestones": {
+  "M1": {
+   "name": "architecture freeze + dependency map",
+   "status": "IN_PROGRESS"
+  },
+  "M2": {
+   "name": "integrated cognitive operating system",
+   "status": "OPEN"
+  },
+  "M3": {
+   "name": "qualified semantic + economic intelligence",
+   "status": "OPEN"
+  },
+  "M4": {
+   "name": "complete entrepreneurial workflows",
+   "status": "OPEN"
+  },
+  "M5": {
+   "name": "independent security + regression qualification",
+   "status": "OPEN"
+  },
+  "M6": {
+   "name": "internal V1 release candidate",
+   "status": "OPEN"
+  },
+  "M7": {
+   "name": "authorized real-world validation",
+   "status": "BLOCKED_EXTERNAL"
+  }
+ },
+ "tasks": [
+  {
+   "id": "W1-01",
+   "parent": "ARQ-002/WP1",
+   "ws": "W1",
+   "priority": 1,
+   "milestone": "M2",
+   "name": "cognitive_runtime megaplan-evidence-methods port analysis + merge",
+   "owner": "devin",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
+   "acceptance": "merged runtime passes ucr lifecycle tests 20/20 re-verified + ported-method tests; no regression in 12-stage loop",
+   "verify": "python -m pytest tests/test_cognitive_runtime*.py tests/test_ucr*.py -q -p pytest_timeout --timeout 900",
+   "artifacts": [
+    "merge analysis doc",
+    "test output",
+    "source revision record"
+   ],
+   "resource_est": "2-4h analysis+impl, ~25min CPU verification",
+   "blocking": "none",
+   "reviewer": "codex",
+   "deps": [],
+   "evidence": {
+    "revision": "pending commit",
+    "verification": "tests/test_cognitive_runtime.py 13/13 (incl 5 ported megaplan security tests); spine interaction 32/32; ucr 20-scenario lifecycle re-qualification 20/20 all_passed",
+    "merge_method": "git merge-file three-way (base 620205b) + manual conflict resolution (3 trivial conflicts)",
+    "content": "megaplan hardening (run_id validation, validated receipt prefix, durable approval re-verification, idempotency correctness) + ucr B1+B3 evidence channel, failure propagation, conflicts validation"
+   }
+  },
+  {
+   "id": "W1-02",
+   "parent": "ARQ-002/WP1",
+   "ws": "W1",
+   "priority": 2,
+   "milestone": "M2",
+   "name": "Class-M volume file reconciliation (~30 files)",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "each file classified merge/keep-ucr/keep-megaplan with justification; spine tests green",
+   "verify": "python -m pytest tests -q -k spine -p pytest_timeout --timeout 900",
+   "artifacts": [
+    "classification register"
+   ],
+   "resource_est": "4-6h",
+   "blocking": "none",
+   "reviewer": "codex",
+   "deps": [
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W1-03",
+   "parent": "ARQ-002/WP2",
+   "ws": "W1",
+   "priority": 3,
+   "milestone": "M2",
+   "name": "regression remediation: 23+4 classified items on integration branch",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "mandatory baseline green on integration-v1; document-contract items resolved per governance decision",
+   "verify": "python -m pytest tests -q -p pytest_timeout --timeout 900",
+   "artifacts": [
+    "regression report"
+   ],
+   "resource_est": "~30min CPU per sweep + fix time",
+   "blocking": "document-contract governance decision for 8 items",
+   "reviewer": "codex",
+   "deps": [
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W1-04",
+   "parent": "ARQ-002/WP2",
+   "ws": "W1",
+   "priority": 4,
+   "milestone": "M2",
+   "name": "16-stage lifecycle qualification runner operationalization",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "16-stage runner executes against integrated runtime; results artifacted; gaps classified",
+   "verify": "PYTHONPATH=. python scripts/run_lifecycle_qualification.py",
+   "artifacts": [
+    "qualification results json"
+   ],
+   "resource_est": "1-2h + compute",
+   "blocking": "contract governance: 16-stage vs 12-stage lifecycle reconciliation decision",
+   "reviewer": "codex",
+   "deps": [
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W1-05",
+   "parent": "V1-ADR/W1",
+   "ws": "W1",
+   "priority": 5,
+   "milestone": "M2",
+   "name": "application startup configuration + crash recovery verification",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "single entry point starts integrated system; kill-recovery test passes; idempotency verified",
+   "verify": "startup smoke + kill recovery test",
+   "artifacts": [
+    "startup doc",
+    "recovery test results"
+   ],
+   "resource_est": "3-4h",
+   "blocking": "none",
+   "reviewer": "codex",
+   "deps": [
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W2-01",
+   "parent": "V1-ADR/W2",
+   "ws": "W2",
+   "priority": 6,
+   "milestone": "M4",
+   "name": "entrepreneurial workflow end-to-end audit (16 founder capabilities x implementation status)",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "gap matrix with test evidence per capability; thinnest complete workflow identified",
+   "verify": "audit script + existing test evidence",
+   "artifacts": [
+    "capability gap matrix json"
+   ],
+   "resource_est": "2-3h",
+   "blocking": "none",
+   "reviewer": "codex",
+   "deps": []
+  },
+  {
+   "id": "W2-02",
+   "parent": "V1-ADR/W2",
+   "ws": "W2",
+   "priority": 7,
+   "milestone": "M4",
+   "name": "one complete end-to-end entrepreneurial workflow (brief -> experiment -> review -> outcome -> belief revision)",
+   "owner": "devin",
+   "status": "BLOCKED_DEP",
+   "acceptance": "workflow completes synthetic-local with evidence labels + operator review gate; all steps receipted",
+   "verify": "workflow integration test",
+   "artifacts": [
+    "workflow test",
+    "demo transcript"
+   ],
+   "resource_est": "4-8h",
+   "blocking": "W2-01 gap audit",
+   "reviewer": "codex",
+   "deps": [
+    "W2-01",
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W3-01",
+   "parent": "ARQ-002/WP5",
+   "ws": "W3",
+   "priority": 8,
+   "milestone": "M3",
+   "name": "semantic intelligence gap evaluation + smallest-provider qualification contract",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "frozen capability contract (grounding, citation, injection resistance, abstention, tool compliance, CPU cost); existing probe evidence assessed; candidates compared without downloads",
+   "verify": "contract doc review; existing probe artifacts",
+   "artifacts": [
+    "frozen semantic capability contract v1"
+   ],
+   "resource_est": "2-3h",
+   "blocking": "model download requires operator authorization",
+   "reviewer": "codex",
+   "deps": []
+  },
+  {
+   "id": "W4-01",
+   "parent": "DCA-01",
+   "ws": "W4",
+   "priority": 9,
+   "milestone": "M3",
+   "name": "neural research closure: Codex review of DCA-01 package",
+   "owner": "codex",
+   "status": "BLOCKED_EXTERNAL",
+   "acceptance": "codex reproduces closure register + validates suspension verdict",
+   "verify": "docs/development/architecture_reconciliation/38_CODEX_REVIEW_PACKAGE.md commands",
+   "artifacts": [
+    "codex verdict"
+   ],
+   "resource_est": "reviewer time",
+   "blocking": "codex availability",
+   "reviewer": "codex",
+   "deps": []
+  },
+  {
+   "id": "W5-01",
+   "parent": "V1-ADR/W5",
+   "ws": "W5",
+   "priority": 10,
+   "milestone": "M5",
+   "name": "security contract verification sweep (authorization, tenant isolation, checkpoint security)",
+   "owner": "devin",
+   "status": "ELIGIBLE",
+   "acceptance": "AST re-verified on integration branch; weights_only loading everywhere; unauthorized-execution rejection test",
+   "verify": "python -m pytest tests/test_ast*.py -q -p pytest_timeout --timeout 900",
+   "artifacts": [
+    "security verification report"
+   ],
+   "resource_est": "2-3h + 20min CPU",
+   "blocking": "none",
+   "reviewer": "codex",
+   "deps": [
+    "W1-01"
+   ]
+  },
+  {
+   "id": "W1-06",
+   "parent": "V1-ADR/W1",
+   "ws": "W1",
+   "priority": 11,
+   "milestone": "M6",
+   "name": "release packaging: install instructions, operator handbook, resource measurements, limitation register",
+   "owner": "devin",
+   "status": "BLOCKED_DEP",
+   "acceptance": "release manifest complete; fresh-install smoke passes",
+   "verify": "clean venv install + smoke",
+   "artifacts": [
+    "RELEASE.md",
+    "OPERATOR_HANDBOOK.md",
+    "LIMITATIONS.md",
+    "release manifest json"
+   ],
+   "resource_est": "3-4h",
+   "blocking": "M2-M5",
+   "reviewer": "codex",
+   "deps": [
+    "W1-03",
+    "W5-01",
+    "W2-02",
+    "W3-01"
+   ]
+  },
+  {
+   "id": "W6-01",
+   "parent": "ARQ-001/GateA",
+   "ws": "W8",
+   "priority": 12,
+   "milestone": "M7",
+   "name": "Gate A real-world pilot preparation",
+   "owner": "operator+devin",
+   "status": "BLOCKED_EXTERNAL",
+   "acceptance": "operator supplies action class, participants, approvals; advisory workflow demonstrated end-to-end",
+   "verify": "Gate A checklist",
+   "artifacts": [
+    "pilot protocol",
+    "operator approvals"
+   ],
+   "resource_est": "operator-dependent",
+   "blocking": "operator inputs (ECA BLOCKED_EXTERNAL)",
+   "reviewer": "codex",
+   "deps": []
+  }
+ ]
+}

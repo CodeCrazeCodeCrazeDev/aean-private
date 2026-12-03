@@ -1,0 +1,166 @@
+{
+ "problem_discovery": {
+  "modules": [
+   "ops/discovery.py",
+   "scripts/market_opportunity.py"
+  ],
+  "tests": [
+   "tests/test_market_opportunity.py"
+  ],
+  "status": "implemented"
+ },
+ "opportunity_discovery": {
+  "modules": [
+   "ops/discovery.py",
+   "scripts/market_opportunity.py"
+  ],
+  "tests": [
+   "tests/test_market_opportunity.py"
+  ],
+  "status": "implemented"
+ },
+ "market_intelligence": {
+  "modules": [
+   "ops/commercial.py",
+   "ops/connectors.py"
+  ],
+  "tests": [
+   "tests/test_commercial.py",
+   "tests/test_commercial_readiness.py",
+   "tests/test_connectors.py"
+  ],
+  "status": "implemented"
+ },
+ "customer_research": {
+  "modules": [
+   "ops/customer.py",
+   "ops/contacts.py",
+   "scripts/customer_interview.py"
+  ],
+  "tests": [
+   "tests/test_contacts.py",
+   "tests/test_customer_workflow.py",
+   "tests/test_tenant_contacts.py"
+  ],
+  "status": "implemented"
+ },
+ "competitor_analysis": {
+  "modules": [
+   "ops/commercial.py",
+   "ops/discovery.py"
+  ],
+  "tests": [
+   "tests/test_commercial.py",
+   "tests/test_commercial_readiness.py"
+  ],
+  "status": "implemented"
+ },
+ "business_model_evaluation": {
+  "modules": [
+   "ops/business_gates.py",
+   "ops/venture_viability.py"
+  ],
+  "tests": [
+   "tests/test_venture_viability.py"
+  ],
+  "status": "implemented"
+ },
+ "customer_validation_planning": {
+  "modules": [
+   "scripts/customer_interview.py",
+   "ops/eca.py"
+  ],
+  "tests": [
+   "tests/test_eca_evidence.py",
+   "tests/test_forecast_scoring.py",
+   "tests/test_forecaster.py"
+  ],
+  "status": "implemented"
+ },
+ "pricing_analysis": {
+  "modules": [
+   "scripts/raise_pricing_probe.py",
+   "ops/commercial.py"
+  ],
+  "tests": [
+   "tests/test_commercial.py",
+   "tests/test_commercial_readiness.py"
+  ],
+  "status": "implemented"
+ },
+ "unit_economics": {
+  "modules": [
+   "ops/business_gates.py",
+   "eval/tier3.py"
+  ],
+  "tests": [],
+  "status": "partial"
+ },
+ "cash_flow_forecasting": {
+  "modules": [
+   "belief/forecast_scoring.py",
+   "ops/business_state.py"
+  ],
+  "tests": [
+   "tests/test_business_state.py",
+   "tests/test_forecast_scoring.py"
+  ],
+  "status": "implemented"
+ },
+ "risk_assessment": {
+  "modules": [
+   "ops/adversary.py"
+  ],
+  "tests": [],
+  "status": "partial"
+ },
+ "experiment_design": {
+  "modules": [
+   "scripts/align_experiment.py",
+   "ops/agent_loop.py"
+  ],
+  "tests": [],
+  "status": "partial"
+ },
+ "venture_evaluation": {
+  "modules": [
+   "ops/venture_viability.py",
+   "eval/tier3.py"
+  ],
+  "tests": [
+   "tests/test_venture_viability.py"
+  ],
+  "status": "implemented"
+ },
+ "decision_recommendations": {
+  "modules": [
+   "ops/decision_spine.py",
+   "ops/intelligence_router.py"
+  ],
+  "tests": [
+   "tests/test_decision_spine.py"
+  ],
+  "status": "implemented"
+ },
+ "outcome_tracking": {
+  "modules": [
+   "scripts/outcome_loop.py",
+   "ops/decision_corpus.py"
+  ],
+  "tests": [
+   "tests/test_decision_corpus.py",
+   "tests/test_outcome_loop.py"
+  ],
+  "status": "implemented"
+ },
+ "venture_termination": {
+  "modules": [
+   "ops/business_gates.py",
+   "ops/venture_viability.py"
+  ],
+  "tests": [
+   "tests/test_venture_viability.py"
+  ],
+  "status": "implemented"
+ }
+}
