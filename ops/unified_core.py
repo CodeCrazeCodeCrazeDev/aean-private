@@ -157,8 +157,14 @@ class NeuralTransitionModel(torch.nn.Module):
                          for o, a, p, r, d, n in pairs])
         W = torch.tensor([investment_weight if a in (1, 2, 3, 6) else 1.0
                           for o, a, p, r, d, n in pairs])
+        # NS07: validate input/target/weight tensors before any training
+        if not (torch.isfinite(X).all() and torch.isfinite(Y).all()
+                and torch.isfinite(W).all()):
+            raise ValueError("train_pairs: non-finite input/target/weight "
+                             "tensors - refusing to train (NS07)")
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
+        steps_ok = 0
         # numerical-stability correctness fix (CEA-01 root cause):
         # unbounded NLL (err/exp(logvar)) plus unclipped gradients made
         # divergence to NaN a stochastic outcome of batch order. Once
@@ -187,8 +193,23 @@ class NeuralTransitionModel(torch.nn.Module):
                     continue
                 opt.zero_grad()
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
+                gn = torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
+                if not torch.isfinite(gn):
+                    # NS02: clipping cannot sanitize non-finite gradients;
+                    # reject the step entirely (NS01: finite loss does not
+                    # guarantee finite gradients)
+                    skipped += 1
+                    opt.zero_grad()
+                    continue
                 opt.step()
+                # NS03: validate parameters immediately after every update,
+                # not only at end-of-training - early abort limits damage
+                if not all(torch.isfinite(p).all()
+                           for p in self.parameters()):
+                    raise RuntimeError(
+                        "train_pairs: non-finite parameters after optimizer "
+                        "step - aborting mid-training (NS03)")
+                steps_ok += 1
                 last = loss.item()
         self.last_train_skipped_nonfinite = skipped
         finite = all(torch.isfinite(p).all() for p in self.parameters())
@@ -199,6 +220,12 @@ class NeuralTransitionModel(torch.nn.Module):
                 f"training ({skipped} non-finite losses skipped). "
                 "Do NOT evaluate or promote this model - restore from "
                 "checkpoint instead.")
+        if steps_ok == 0:
+            raise RuntimeError(
+                "train_pairs: zero successful optimizer steps - "
+                "candidate carries no training effect; rejecting "
+                "rather than evaluating an untrained model (NS06).")
+        self.last_train_steps_ok = steps_ok
         return last
 
     def _reconstruct_histories(self, pairs):
@@ -274,8 +301,15 @@ class NeuralTransitionModel(torch.nn.Module):
                           else 1.0 for i, j in chains])
         nf16 = self.bins_per_field
         nstate = self.n_fields
+        # NS07/NS10: validate input/target/weight tensors before training
+        if not (torch.isfinite(X0).all() and torch.isfinite(Y1).all()
+                and torch.isfinite(Y2).all() and torch.isfinite(W).all()):
+            raise ValueError("train_pairs_unrolled: non-finite tensors "
+                             "- refusing to train (NS07/NS10)")
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
+        steps_ok = 0
+        skipped = 0
         for _ in range(epochs):
             perm = torch.randperm(len(X0))
             for bi in range(0, len(X0), batch):
@@ -288,10 +322,30 @@ class NeuralTransitionModel(torch.nn.Module):
                 d2 = self(x1)
                 loss2 = ((d2 - Y2[b]) ** 2).mean(1)
                 loss = ((loss1 + step_weight * loss2) * W[b]).sum() / W[b].sum()
+                if not torch.isfinite(loss):
+                    skipped += 1
+                    opt.zero_grad()
+                    continue
                 opt.zero_grad()
                 loss.backward()
+                gn = torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
+                if not torch.isfinite(gn):
+                    skipped += 1
+                    opt.zero_grad()
+                    continue
                 opt.step()
+                if not all(torch.isfinite(p).all()
+                           for p in self.parameters()):
+                    raise RuntimeError(
+                        "train_pairs_unrolled: non-finite parameters after "
+                        "optimizer step - aborting (NS03/NS10)")
+                steps_ok += 1
                 last = loss.item()
+        self.last_train_skipped_nonfinite = skipped
+        if steps_ok == 0:
+            raise RuntimeError(
+                "train_pairs_unrolled: zero successful steps (NS06/NS10)")
+        self.last_train_steps_ok = steps_ok
         return last
 
     # -- planner transition interface (persist_step protocol) --
