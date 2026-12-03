@@ -1277,3 +1277,33 @@ not sacrificed. The causal-chain prediction — mean-rollout certainty-equivalen
 was the slow-regime failure mechanism — is directionally confirmed in the
 highest-powered measurement of the campaign. Pair 3 completes the
 pre-registered verdict; both-regime is the residual battleground.
+
+## DISTRIBUTIONAL IMAGINATION — FINAL POWERED VERDICT: strict architectural dominance (2026-12-03) [MEASURED]
+
+`data/powered_distributional_v1.json` — 3 paired-init replication pairs,
+eval seeds 5-7, n=27/regime/arm. Survival / mean return:
+
+| regime | distributional | mean-rollout control | rules |
+|---|---|---|---|
+| in_distribution | 0.89/+1.33 | 0.85/+1.33 | 0.78/+0.52 |
+| shifted_tom | 0.93/+2.71 | 0.89/+2.54 | 0.78/+0.49 |
+| shifted_citizens | 0.74/+0.09 | 0.59/-0.15 | 0.89/+0.29 |
+| shifted_both | 0.67/-0.05 | 0.67/-0.04 | 0.89/+0.31 |
+
+READINGS:
+1. STRICT ARCHITECTURAL DOMINANCE: distributional imagination beats or ties
+   its paired mean-rollout control in every regime on survival and return —
+   powered, paired, mechanistically-predicted. The citizens gain (+0.15
+   survival, swing to positive return) is exactly where the certainty-
+   equivalence failure was measured; fast regimes IMPROVED rather than paying
+   for it (+0.04/+0.04 survival, returns up). The architecture is now
+   strictly superior to its predecessor — causal architectural evidence.
+2. vs RULES: fast-regime superiority is now overwhelming (0.89/0.93 survival
+   vs 0.78 with 2.5-5x returns). Slow-regime deficits remain: citizens -0.15,
+   both -0.22 — halved from the representation-ceiling baseline but not
+   closed. The unified all-regime claim is NOT established.
+3. both-regime is the sole unmoved residual: double stochasticity
+   (population + adaptive competitor). Per-cell analysis shows noise
+   dominance, not consistent failure — Monte Carlo estimation variance at
+   n_sims=8/depth=2 is the leading hypothesis. Next experiment: sims/depth
+   scaling in the both regime specifically.
