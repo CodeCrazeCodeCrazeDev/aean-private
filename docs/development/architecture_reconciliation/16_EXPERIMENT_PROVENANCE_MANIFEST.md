@@ -41,3 +41,18 @@ cycle 1 — bit-identical tensors thereafter. Consistent with the observed
 destructive overfitting (shifted survival collapse to 0.0): the model
 overfit stale in-distribution data, destroying citizen-expert behavior.
 D1 STATUS: explained, harness fixed, corrected re-run executing.
+
+## Task 7 — REPLAY integrity verdict (2026-12-03) [MEASURED]
+
+REPLAY artifact analysis proves it ran the FIXED harness:
+transitions_added 192/170/110 per cycle (collection functional),
+hash varies per cycle (aac742c1/883b0c2f/f9adcd75 — genuine continual
+updates), and the post-fix rollback probe executed:
+**decision_probe_exact 10/10 + hash exact — first full rollback-contract
+satisfaction** [MEASURED].
+REPLAY is therefore a VALID continual-learning measurement — and it is
+a decisive NEGATIVE RESULT: replay-based continual training collapses
+shifted-citizens survival 1.0->0.22->0.0->0.0 and degrades in-dist to
+0.44 at cycle 2. Per frozen rejection gates: catastrophic forgetting
+without compensating gain. REPLAY REJECTED for continual learning;
+artifact preserved verbatim. FROZEN remains the only unharmed candidate.
