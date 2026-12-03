@@ -1,5 +1,23 @@
 # Unified Cognitive Architecture — evidence-derived design
 
+> **SUPERSEDED — read before citing (2026-12-04).** This document's
+> neural-superiority narrative predates the DCA-01 margin-calibration
+> and corrected paired power analysis. The decisive later measurements
+> found: no confidence indicator (score margin, visit margin, predictive
+> uncertainty, coverage) predicts realized neural economic advantage;
+> calibration fails held-out validation; unconditional neural acceptance
+> violates protected downside; sustained paired episodes measured a
+> NEGATIVE neural-minus-rules mean difference (−0.468, best-effort
+> upper-bound diagnostic). Final disposition: **neural planning
+> SUSPENDED; rules and statistical intelligence are the operating
+> baseline.** See `architecture_reconciliation/37_FINAL_NEURAL_PLANNING_DISPOSITION.md`,
+> `36_CORRECTIONS_TO_OVERSTATEMENTS.md` and `39_CORRECTED_POWER_ANALYSIS.md`.
+> This document is preserved unedited below as program evidence — the
+> negative result is part of the record, not a reason to delete it.
+> Any "[MEASURED]" claim herein refers to the synthetic measurements of
+> its writing date and did not replicate as economic advantage under
+> paired counterfactual evaluation.
+
 Status: implemented (`ops/unified_core.py`, 6/6 unit tests) —
 superiority evaluation running (`scripts/unified_superiority_h24.py`).
 Every element below is the output of a measured result; nothing in
