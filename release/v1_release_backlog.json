@@ -163,7 +163,7 @@
    "milestone": "M4",
    "name": "entrepreneurial workflow end-to-end audit (16 founder capabilities x implementation status)",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "COMPLETE",
    "acceptance": "gap matrix with test evidence per capability; thinnest complete workflow identified",
    "verify": "audit script + existing test evidence",
    "artifacts": [
@@ -172,7 +172,11 @@
    "resource_est": "2-3h",
    "blocking": "none",
    "reviewer": "codex",
-   "deps": []
+   "deps": [],
+   "evidence": {
+    "artifact": "release/w201_workflow_audit.md",
+    "key_finding": "Gate-1 vertical slice exists and operates; epistemic discipline verified"
+   }
   },
   {
    "id": "W2-02",
@@ -182,7 +186,7 @@
    "milestone": "M4",
    "name": "one complete end-to-end entrepreneurial workflow (brief -> experiment -> review -> outcome -> belief revision)",
    "owner": "devin",
-   "status": "BLOCKED_DEP",
+   "status": "IN_PROGRESS",
    "acceptance": "workflow completes synthetic-local with evidence labels + operator review gate; all steps receipted",
    "verify": "workflow integration test",
    "artifacts": [
@@ -195,7 +199,11 @@
    "deps": [
     "W2-01",
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "test": "tests/test_entrepreneurial_workflow_e2e.py 2/2 PASS",
+    "remaining": "brief/artifact coverage, runtime-vs-CLI loop reconciliation"
+   }
   },
   {
    "id": "W3-01",
