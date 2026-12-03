@@ -231,7 +231,8 @@ def main():
                        "matches_initial": param_hash(core) == log["param_hashes"]["initial"],
                        "decision_probe_exact": exact, "decision_probe_n": 10}
     log["wall_time_s"] = time.time() - t0
-    json.dump(log, open(f"data/phase7_{cand}.json", "w"), indent=1)
+    sfx = sys.argv[2] if len(sys.argv) > 2 else ""
+    json.dump(log, open(f"data/phase7_{cand}{sfx}.json", "w"), indent=1)
     print(f"DONE {cand} rollback_exact {log['rollback']['matches_initial']}", flush=True)
 
 
