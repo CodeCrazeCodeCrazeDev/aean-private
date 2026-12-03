@@ -45,7 +45,19 @@ def collect_cycle_data(core, regime_cfg, cycle, n_eps=8):
         cfg = EconomyConfig(**{**vars(regime_cfg), "seed": 2000 + seed})
         env = EconomyEnv(cfg)
         pre = len(list(core.buffer))
-        run_episode(env, axes[0], lambda e: core.decide(e, n_sims=8, depth=2), 24)
+        # manual stepping with explicit transition capture - run_episode
+        # does NOT write to core.buffer; provenance fix: record EXECUTED
+        # action post-gating using info["gated"] substitution
+        env.reset(axes=axes[0])
+        for _ in range(24):
+            act = core.decide(env, n_sims=8, depth=2)
+            a, p = act if isinstance(act, tuple) else (act, [])
+            obs_t = env.obs_features()
+            _, r, done, info = env.step(a, list(p))
+            ea, ep = (10, [0.0] * 4) if info.get("gated") else (a, list(p))
+            core.observe((obs_t, int(ea), list(ep), r, done, env.obs_features()))
+            if done:
+                break
         added += len(list(core.buffer)) - pre
     return added
 
