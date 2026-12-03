@@ -1,0 +1,45 @@
+{
+ "bundle_version": "cea01-bundle-v1",
+ "components": {
+  "world_model_checkpoint": {
+   "path": "data/ens_core_6003.pt",
+   "sha256_16": "4691373ac7a849cc",
+   "format": "legacy pickle (D3 migration pending authorization)",
+   "compatibility": "K3LoopTransition n_fields=19 n_actions=11 bins=16"
+  },
+  "ranker_checkpoint": {
+   "path": "embedded in core (same object)",
+   "note": "ranker and transition persist jointly in this generation - bundle coupling is implicit",
+   "hash": "257630e5339e (state-dict)"
+  },
+  "planner_configuration": {
+   "search": "puct_ranker token substrate",
+   "n_sims": 8,
+   "depth": 2,
+   "c_puct": 1.5,
+   "gamma": 0.95,
+   "memo_edges": true
+  },
+  "state_representation": {
+   "decision": "obs_tokens quantized 16-bin",
+   "imagination_error_measurement": "obs_features continuous 19-field"
+  },
+  "calibration_configuration": {
+   "distributional_imagination": true,
+   "unc_weight": 0.0
+  },
+  "experience_manifest": {
+   "buffer_source": "ens_core_6003 embedded buffer",
+   "destructive_training_window": "buffer[-1500:]",
+   "provenance": "data/phase7_* cycle logs"
+  }
+ },
+ "compatibility_rules": [
+  "no component may be independently updated without re-evaluating combined decision behavior",
+  "ranker adapted against one transition version is incompatible with any other transition hash",
+  "rollback must restore the full bundle: transition + ranker + buffer size + planner config"
+ ],
+ "known_incompatibilities": [
+  "diag_adapted_core transition d8dbbb97fe66 paired with ranker trained for e782baef2103 - DESTRUCTIVE combination, preserved as evidence only"
+ ]
+}
