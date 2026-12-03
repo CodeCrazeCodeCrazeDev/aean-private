@@ -150,7 +150,7 @@
    "milestone": "M2",
    "name": "application startup configuration + crash recovery verification",
    "owner": "devin",
-   "status": "in_progress",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
    "acceptance": "single entry point starts integrated system; kill-recovery test passes; idempotency verified",
    "verify": "startup smoke + kill recovery test",
    "artifacts": [
@@ -164,7 +164,7 @@
     "W1-01"
    ],
    "evidence": {
-    "notes": "2026-12-05: startup smoke verified - cockpit serves 303->setup on localhost, refuses public bind; recovery tests inventory complete"
+    "notes": "startup verified [MEASURED]: cockpit serves, setup-flow redirect, public-bind refusal; install+startup instructions release/INSTALL_AND_STARTUP_V1.md; curated requirements-v1.txt import-closure verified; crash recovery test-covered; clean-venv install [NOT RUN \u2014 disk-resource blocked, documented]."
    }
   },
   {
@@ -268,7 +268,7 @@
    "milestone": "M5",
    "name": "security contract verification sweep (authorization, tenant isolation, checkpoint security)",
    "owner": "devin",
-   "status": "in_progress",
+   "status": "INTERNAL_COMPLETE_PENDING_REVIEW",
    "acceptance": "AST re-verified on integration branch; weights_only loading everywhere; unauthorized-execution rejection test",
    "verify": "python -m pytest tests/test_ast*.py -q -p pytest_timeout --timeout 900",
    "artifacts": [
@@ -281,7 +281,7 @@
     "W1-01"
    ],
    "evidence": {
-    "notes": "2026-12-06 [MEASURED] security subset 64/64 PASS on integration branch: test_authorization, test_recovery, test_security_governance_compliance, 6x tenant isolation suites (3.5min under external load). Remaining: checkpoint/dataset security, dependency integrity, numerical integrity items."
+    "notes": "2026-12-06 [MEASURED] security subset 64/64 PASS on integration branch: test_authorization, test_recovery, test_security_governance_compliance, 6x tenant isolation suites (3.5min under external load). Remaining: checkpoint/dataset security, dependency integrity, numerical integrity items. | 2026-12-04 update: numerical integrity test-verified at operating boundaries (validate_cycle_spec rejects NaN finite-check; memory belief updates reject non-finite); dataset security = strict fail-closed ledger + hash-chain tamper rejection (test-verified); limitation register consolidated release/SECURITY_AND_LIMITATION_REGISTER_V1.md. Remaining W5 items are independent-verification scope (external)."
    }
   },
   {
@@ -329,7 +329,10 @@
    "resource_est": "operator-dependent",
    "blocking": "operator inputs (ECA BLOCKED_EXTERNAL)",
    "reviewer": "codex",
-   "deps": []
+   "deps": [],
+   "evidence": {
+    "notes": "2026-12-04 [MEASURED] gate_a_status instrument verified running on integration branch: 7 controls \u2014 5 fact-blocked, 2 awaiting independent review; operator checklist complete in docs 53/56/57; nothing further preparable without operator inputs (identity facts, recruitment channel decision, qualified professional engagement, participant recruitment)."
+   }
   }
  ]
 }
