@@ -79,11 +79,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--max-new", type=int, default=180)
+    ap.add_argument("--threads", type=int, default=1,
+                    help="torch intra-op threads; production inference "
+                         "configuration is measured as deployed")
     args = ap.parse_args()
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    torch.set_num_threads(1)
+    torch.set_num_threads(args.threads)
     t0 = time.time()
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(
@@ -130,7 +133,7 @@ def main():
         print(f"{case['id']}: {lat:.1f}s", flush=True)
 
     peak_rss_mb = _peak_mb()
-    report = {"model": args.model, "load_s": round(load_s, 2),
+    report = {"model": args.model, "threads": args.threads, "load_s": round(load_s, 2),
               "n_cases": len(results), "results": results,
               "peak_rss_mb": round(peak_rss_mb, 1),
               "median_latency": sorted(latencies)[len(latencies) // 2],
