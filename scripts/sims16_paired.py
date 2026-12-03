@@ -43,16 +43,16 @@ def main():
     print(f"[{pair_seed}] trained. evaluating sims8 vs sims16 in shifted_both ...", flush=True)
     cfg = EconomyConfig(tom_competitors=True, citizen_population=64)
     rows = {}
-    for ns in (8, 16):
+    for ns, dp in ((8, 2), (16, 2), (8, 3)):
         per_seed = {}
         for seed in (5, 6, 7):
             axes = draw_axes(3, 42 + seed)
-            pol = lambda env: core.decide(env, n_sims=ns, depth=2)
-            res = evaluate_policy(f"s{ns}", pol, axes, cfg=cfg,
+            pol = lambda env: core.decide(env, n_sims=ns, depth=dp)
+            res = evaluate_policy(f"d{dp}s{ns}", pol, axes, cfg=cfg,
                                   horizon=24, seed_base=5000 + seed * 100)
             per_seed[seed] = {"survival": res.survival_rate, "return": res.mean_return}
-            print(f"[{pair_seed}] sims{ns} s{seed}: surv {res.survival_rate:.2f} ret {res.mean_return:+.2f}", flush=True)
-        rows[f"sims{ns}"] = {
+            print(f"[{pair_seed}] d{dp}s{ns} s{seed}: surv {res.survival_rate:.2f} ret {res.mean_return:+.2f}", flush=True)
+        rows[f"d{dp}s{ns}"] = {
             "survival": sum(v["survival"] for v in per_seed.values()) / 3,
             "return": sum(v["return"] for v in per_seed.values()) / 3,
             "per_seed": per_seed}

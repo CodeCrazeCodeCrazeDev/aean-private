@@ -1320,3 +1320,16 @@ setting. Decision-compute scaling is an untried lever on the residual gap.
 NEXT: paired sims16 evaluation on reproduced pair-seed instances (pipeline
 is seeded-deterministic; same instances, same eval episodes, only decision
 compute differs -> clean paired compute-scaling measurement).
+
+## Paired sims-16 verdict: compute scaling NOT the residual mechanism (2026-12-03) [MEASURED]
+
+`data/sims16_pair{5001,5002,5003}.json` — same-instance paired comparison,
+shifted_both, seeds 5-7 x 3 pairs: sims8 0.67/-0.03 vs sims16 0.70/+0.09 vs
+rules 0.89/+0.31. Aggregate +0.03 survival, inconsistent across pairs
+(+0.22/tie/-0.11). REJECTED as primary residual mechanism: the single-
+instance probe's +0.34 did not replicate under pairing — noise artifact.
+Return swing to positive (+0.09) is the only consistent signal. ELIMINATED
+LEVERS NOW: representation, value-terminal, manifold, DAGGER, decision
+compute. REMAINING UNTESTED STRUCTURAL AXIS: search depth (depth-2 cannot
+see slow-regime crisis horizons; open-loop error explodes exactly at depth 6
+in citizens). Final structural experiment: depth axis probe.
