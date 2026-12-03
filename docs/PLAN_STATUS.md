@@ -1681,3 +1681,19 @@ for rules. Peak RSS 220.8MB distributional episode.
   fixture migration, missing artifacts, frozen hash mismatches via .gitattributes LF-pinning,
   megaplan metrics gap, date-discipline fixtures) confirmed remediated. The disk-crisis inline
   failures confirmed environmental. Integration branch is regression-clean.
+
+## 2026-12-04 01:30 — session consolidation: W1-04 disposition, W2-02 workflow complete
+
+- **W1-04 ANALYSIS_COMPLETE_PENDING_REVIEW**: frozen scenario manifest requires exactly the
+  12 implemented stages; codex 16-stage decomposition exists in NO artifact in any branch —
+  never operationalizable as-written. Governance question (ratify 12-stage vs author new v2)
+  submitted: release/w104_lifecycle_contract_disposition.md. Recommendation: ratify.
+- **W2-02 IMPLEMENTATION_COMPLETE_PENDING_REVIEW** [MEASURED]: e2e workflow test 4/4 —
+  full loop evidence->propose->brief->review->artifact->review-artifact->result->report->
+  outcome-loop->viability-ladder with all discipline contracts verified in operation:
+  falsifiability enforcement, approval-before-result, date discipline, brief evidence
+  lineage + runway math + approval gate, artifact idempotency/collision rejection,
+  exactly-once artifact review, external_actions=0 throughout.
+- Release-critical remaining: W1-02 Class-M reconciliation (306 divergent files,
+  multi-session), W1-05 packaging, W5-01 residual security items, W4-01/W6-01 external.
+- All work pending independent (Codex) review — no independent verification claimed.
