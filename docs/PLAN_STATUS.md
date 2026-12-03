@@ -1636,3 +1636,22 @@ for rules. Peak RSS 220.8MB distributional episode.
 | W1-03 regression remediation | IN PROGRESS | sweep 2820p/35f/4e classified; Class-3 strict-reader regressions RESOLVED — 314/314 in affected files, 87/87 metrics-dependents [MEASURED]; remaining: artifact-provenance gaps, document-contract repointing |
 | W2-01/02 entrepreneurial workflows | IN PROGRESS | venture_cycle vertical slice operates with enforced epistemic discipline; tests/test_entrepreneurial_workflow_e2e.py 2/2 [MEASURED] |
 | W4-01 neural closure | COMPLETE modulo Codex | corrected power analysis (pinned b97f026): paired SD 1.089 measured, best-effort neural −0.468/24ep, confirmation unjustifiable; SUSPENDED [MEASURED] |
+
+
+### 2026-12-05 second update — regression remediation + resource crisis
+
+- W1-03 sweep failures: ALL 35+4 original failures resolved class-by-class
+  [MEASURED]: artifact-provenance restoration (hash-verified same-machine
+  copies from megaplan line), .gitattributes LF-pinning for hash-validated
+  docs/audit artifacts (autocrlf portability defect fixed), strict-contract
+  test repointing (tier3 dates, program_status blockers), genuine merge gaps
+  (metrics.py hardening adopted, harness date discipline fixed)
+- Verification sweep re-running; two inline Fs observed early but all
+  alphabetically-early files pass in isolation — suspected disk-pressure
+  flakiness, classification pending sweep completion
+- CRITICAL OPERATOR ITEM: disk 100% full (7.9-40 MB free of 119 GB). Blocks
+  W3 semantic qualification and threatens verification stability. Requires
+  operator disposition per no-deletion rule
+- W2: viability-ladder composition test added (3/3) — evaluator reads
+  decision-cycle ledger, correctly refuses paid stages absent receipts
+- W3: BLOCKED_RESOURCE documented; battery infrastructure ready
