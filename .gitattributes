@@ -1,0 +1,7 @@
+# Hash-pinned validation artifacts must materialize byte-identically on
+# every platform: validators pin sha256 of LF-canonical content, and
+# Windows autocrlf=true checkouts would otherwise break content integrity
+# pins without any content change. Scoped to the pinned artifact classes;
+# venture ledgers and data artifacts are machine-local and unaffected.
+docs/**/*.md text eol=lf
+audit/**/*.json text eol=lf
