@@ -133,7 +133,7 @@ class NeuralTransitionModel(torch.nn.Module):
         return self.net(x)
 
     def train_pairs(self, pairs, epochs=60, lr=2e-3, batch=64,
-                    investment_weight=1.0):
+                    investment_weight=1.0, seed=None):
         """continual consolidation step: replay-mixed batch training.
         investment_weight > 1 upweights investment-action transitions
         (BUILD/BUY/HIRE/SPEND = 1/2/3/6): measured per-action error is
@@ -174,8 +174,11 @@ class NeuralTransitionModel(torch.nn.Module):
         # loss (inference semantics unchanged), non-finite losses skip
         # the step, gradients norm-clipped, final parameters validated.
         skipped = 0
+        gen = (torch.Generator().manual_seed(seed)
+               if seed is not None else None)
+        self.last_train_seed = seed
         for _ in range(epochs):
-            perm = torch.randperm(len(X))
+            perm = torch.randperm(len(X), generator=gen)
             for i in range(0, len(X), batch):
                 b = perm[i:i + batch]
                 if getattr(self, "use_nll", False):
@@ -265,7 +268,7 @@ class NeuralTransitionModel(torch.nn.Module):
 
     def train_pairs_unrolled(self, pairs, epochs=60, lr=2e-3, batch=64,
                              investment_weight=1.0, unroll=2,
-                             step_weight=0.5):
+                             step_weight=0.5, seed=None):
         """multi-step consistency training (MuZero-style): the planner
         unrolls the model depth>=2 in imagination, but one-step training
         never penalizes compounding error - measured: depth-3 rollouts
@@ -310,8 +313,11 @@ class NeuralTransitionModel(torch.nn.Module):
         last = None
         steps_ok = 0
         skipped = 0
+        gen = (torch.Generator().manual_seed(seed)
+               if seed is not None else None)
+        self.last_train_seed = seed
         for _ in range(epochs):
-            perm = torch.randperm(len(X0))
+            perm = torch.randperm(len(X0), generator=gen)
             for bi in range(0, len(X0), batch):
                 b = perm[bi:bi + batch]
                 d1 = self(X0[b])
