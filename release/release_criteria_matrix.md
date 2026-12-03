@@ -7,7 +7,7 @@ Tracks AEAN-V1-ADR-001 §9 acceptance criteria against evidence.
 | # | criterion | state | evidence |
 |---|---|---|---|
 | 1 | one integrated application starts and operates reliably | [MEASURED] smoke | cockpit serves on 127.0.0.1:8899, 303 -> setup flow (2026-12-05); serve_cockpit refuses public bind by construction |
-| 2 | mandatory runtime lifecycle scenarios pass | [MEASURED] | 20/20 scenario requalification on merged runtime (W1-01); full sweep re-verification in progress |
+| 2 | mandatory runtime lifecycle scenarios pass | [MEASURED] | full suite 2862/2862 green 2026-12-04 incl. 20/20 lifecycle requalification on merged runtime |
 | 3 | protected security contracts pass | [MEASURED] partial | strict-reader fail-closed verified by repointed tests; full sweep in progress |
 | 4 | evidence and economic-state ownership coherent | [PARTIAL] | canonical-ownership-v1 registry assigns business_state ownership; documented remaining blockers: forecast artifacts unversioned, observation/capability partial |
 | 5 | semantic intelligence satisfies frozen capability contract | [MEASURED] | QUALIFICATION COMPLETE 2026-12-04: both small providers FAIL frozen contract (SmolLM2 structure 0.0; Qwen2.5 abstention 0.0 + hallucination + latency). V1 operating mode = deterministic rules fallback per contract scope — a legitimate accepted outcome. Reports: w302/w303. No release blocker. |

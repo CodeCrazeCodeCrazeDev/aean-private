@@ -1672,3 +1672,12 @@ for rules. Peak RSS 220.8MB distributional episode.
 - NOTE: during battery execution a duplicate battery process was found contending (operator
   machine under heavy external load); duplicate killed, original completed. Latency numbers
   documented as load-confounded in magnitude but not direction.
+
+## 2026-12-04 01:05 — FULL REGRESSION SUITE GREEN
+
+- **W1-03 COMPLETE** [MEASURED]: `python -m pytest tests` full suite on integration branch:
+  **2862 passed, 11 skipped, 0 failed in 25m44s** (data/full_sweep_v1.log; prescribed isolation
+  env, thread limits, --timeout 900). Every originally classified failure class (strict-reader
+  fixture migration, missing artifacts, frozen hash mismatches via .gitattributes LF-pinning,
+  megaplan metrics gap, date-discipline fixtures) confirmed remediated. The disk-crisis inline
+  failures confirmed environmental. Integration branch is regression-clean.
