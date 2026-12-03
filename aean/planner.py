@@ -144,6 +144,36 @@ class PlanResult:
     n_eligible: int = 0             # candidates eligible for selection
     coverage: float = 0.0           # visited / total candidates
     edge_stats: dict = None         # stochastic-semantics accounting
+    config_id: str = ""             # versioned planner configuration receipt
+
+
+@dataclass(frozen=True)
+class PlannerConfig:
+    """Versioned, immutable planner configuration (DCA-01 Task 1).
+
+    Replaces the mutable puct_plan.coverage_aware shim: planner behavior
+    is fully determined by an explicit config object carried into every
+    decision receipt. LEGACY_V0 preserves the defective historical
+    selection (unvisited-zero-score eligible) for reproduction only;
+    it must never be used in a decision path.
+    """
+    config_id: str
+    selection: str = "eligibility_v1"   # eligibility_v1 | legacy
+    n_sims: int = 32
+    depth: int = 2
+    c_puct: float = 1.5
+    gamma: float = 0.95
+    escalate_uncertainty: float = 1.5
+    escalate_margin: float = 0.02
+    memo_edges: bool = False
+    edge_semantics: str = "deterministic"
+    min_coverage: float = 0.0           # below this, result is deferred
+
+
+PUCT_LEGACY_V0 = PlannerConfig(config_id="puct-legacy-v0-defective",
+                               selection="legacy", n_sims=8)
+PUCT_ELIGIBILITY_V1 = PlannerConfig(config_id="puct-eligibility-v1",
+                                    selection="eligibility_v1", n_sims=32)
 
 
 def _dev(model) -> torch.device:
@@ -691,7 +721,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
               escalate_margin: float = 0.02,
               step_fn=None, memo_edges: bool = False,
               selection: str = "legacy",
-              edge_semantics: str = "deterministic") -> PlanResult:
+              edge_semantics: str = "deterministic",
+              min_coverage: float = 0.0,
+              config: PlannerConfig = None) -> PlanResult:
     """AlphaZero/MuZero-style PUCT tree search inside the world model.
 
     Unlike flat-UCB mcts_plan (arms scored independently at the root),
@@ -704,6 +736,16 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
     Depth stays shallow -- the fidelity frontier is where imagination is
     informative, not where the tree is tall.
     """
+    if config is not None:
+        # versioned config is authoritative: scalar kwargs are overridden
+        selection = config.selection
+        n_sims, depth, c_puct, gamma = (config.n_sims, config.depth,
+                                        config.c_puct, config.gamma)
+        escalate_uncertainty = config.escalate_uncertainty
+        escalate_margin = config.escalate_margin
+        memo_edges = config.memo_edges
+        edge_semantics = config.edge_semantics
+        min_coverage = config.min_coverage
     _validate_obs(obs)
     candidates = _validate_candidates(candidates)
     n_sims = _positive_int(n_sims, "n_sims")
@@ -904,14 +946,13 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
             second = order[1] if len(order) > 1 else order[0]
             margin = scores[best] - scores[second]
     elif getattr(puct_plan, "coverage_aware", False):
-        # deprecated interim shim, superseded by selection="eligibility_v1"
-        scores = [(root["children"][i]["W"] / root["children"][i]["N"]
-                   if root["children"][i]["N"] > 0 else float("-inf"))
-                  for i in range(len(candidates))]
-        order = sorted(range(len(candidates)), key=lambda i: scores[i],
-                       reverse=True)
-        best, second = order[0], (order[1] if len(order) > 1 else order[0])
-        margin = scores[best] - scores[second]
+        # mutable module state is forbidden as a behavior channel (DCA-01
+        # Task 1): use an explicit PlannerConfig instead. The defective
+        # historical selection remains available as selection="legacy"
+        # for reproduction only.
+        raise RuntimeError(
+            "puct_plan.coverage_aware shim removed: pass an explicit "
+            "PlannerConfig (PUCT_ELIGIBILITY_V1) or selection=")
     else:
         scores = [root["children"][i]["W"] / max(1, root["children"][i]["N"])
                   for i in range(len(candidates))]
@@ -954,6 +995,10 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
             # be executed - callers are required to honor status
             status = "invalid"
             esc, why = True, (why + ";" if why else "") + "zero eligible candidates"
+        elif cov < min_coverage:
+            status = "deferred"
+            esc, why = True, ((why + ";" if why else "") +
+                              f"insufficient coverage {cov:.2f} < {min_coverage}")
         elif esc:
             status = "deferred"
         else:
@@ -968,7 +1013,9 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
                     math.isfinite(scores[second]) else float("nan")),
         uncertainty=uncertainty, escalate=esc, escalate_reason=why,
         status=status, n_visited=n_vis, n_eligible=n_elig, coverage=cov,
-        edge_stats=dict(_stats))
+        edge_stats=dict(_stats),
+        config_id=(config.config_id if config is not None
+                   else f"adhoc-{selection}"))
 
 
 def retrieval_query(env) -> str:

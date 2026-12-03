@@ -533,7 +533,7 @@ def bakeoff_table(results: dict, reference: str = "rules") -> str:
 
 def decide_eligible(ranker, transition, env, fallback_pol=None,
                     n_sims=8, depth=2, substrate="tokens",
-                    edge_semantics="deterministic"):
+                    edge_semantics="deterministic", config=None):
     """DCA-01 typed decision contract (Task 4). Never silently converts a
     deferred or invalid plan into an actionable tuple.
 
@@ -554,10 +554,14 @@ def decide_eligible(ranker, transition, env, fallback_pol=None,
     from env.trace import action_grid
     step = partial(persist_step, transition=transition)
     obs = env.obs_features() if substrate == "continuous" else env.obs_tokens()
-    pr = puct_plan(ranker, obs, action_grid(env), n_sims=n_sims,
-                   depth=depth, step_fn=step, memo_edges=True,
-                   selection="eligibility_v1",
-                   edge_semantics=edge_semantics)
+    if config is not None:
+        pr = puct_plan(ranker, obs, action_grid(env), step_fn=step,
+                       config=config)
+    else:
+        pr = puct_plan(ranker, obs, action_grid(env), n_sims=n_sims,
+                       depth=depth, step_fn=step, memo_edges=True,
+                       selection="eligibility_v1",
+                       edge_semantics=edge_semantics)
     base = {"reason": pr.escalate_reason, "plan": pr}
     if pr.status == "qualified":
         return {"status": "qualified",

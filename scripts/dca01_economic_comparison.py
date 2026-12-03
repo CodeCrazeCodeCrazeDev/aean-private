@@ -68,11 +68,12 @@ def main():
                 best, bestv = (int(a), list(p)), sc
         return best
 
-    def puct_policy(n_sims):
+    def puct_policy(n_sims, selection="legacy"):
         def pol(env):
             step = partial(persist_step, transition=core.transition)
             pr = puct_plan(core.ranker, env.obs_tokens(), action_grid(env),
-                           n_sims=n_sims, depth=2, step_fn=step, memo_edges=True)
+                           n_sims=n_sims, depth=2, step_fn=step, memo_edges=True,
+                           selection=selection)
             return pr.action_idx, list(pr.params)
         return pol
 
@@ -81,7 +82,7 @@ def main():
         "B_ridge": ridge_pol,
         "D_onestep": onestep_neural,
         "E_puct8_hist": puct_policy(8),
-        "F_puct8_corr": puct_policy(8),
+        "F_puct8_corr": puct_policy(8, selection="eligibility_v1"),
     }
 
     out = {"arms": {}, "config": {"episodes_per_cell": 4, "horizon": 24,
@@ -89,10 +90,6 @@ def main():
     regimes = {"inD": EconomyConfig(), "sh": EconomyConfig(citizen_population=64)}
 
     for aname, pol in arms.items():
-        if aname == "F_puct8_corr":
-            puct_plan.coverage_aware = True
-        else:
-            puct_plan.coverage_aware = False
         res = {}
         for rname, rcfg in regimes.items():
             survs, rets, lat = [], [], []
@@ -129,7 +126,6 @@ def main():
         out["arms"][aname] = res
         print(aname, json.dumps(res), flush=True)
 
-    puct_plan.coverage_aware = False
     json.dump(out, open(OUT, "w"), indent=1, default=str)
     print("DONE economic", flush=True)
 
