@@ -7,41 +7,61 @@ DRAFT reports only: importing is reconciliation, never verification.
 
 Provenance mapping: an event's own `basis` is preserved when it is a
 kernel PROVENANCE value; `operator_input` maps to reported_by_source
-(the operator is the source); anything else becomes reported_by_source
-with the original basis kept in the artifact excerpt.
+(the operator is the source); `draft`, missing or unsupported bases map
+to `missing` with the original basis kept in the artifact excerpt.
 
-Re-running the import on the same file+venture is idempotent: events
-whose hash already has an artifact locator are skipped.
+Re-running the import on the same file+venture is idempotent and can
+repair a partially imported event: an artifact without a linked draft
+report is reused for the missing report rather than skipped forever.
 """
 from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+import sqlite3
+import time
+from pathlib import Path
+from types import SimpleNamespace
 
 from aean.memory import VentureWorkspace
-from .kernel import Operator, PROVENANCE
+from .kernel import Operator, PROVENANCE, REPORT_STATUS
 
-_BASIS_MAP = {"operator_input": "reported_by_source"}
+_BASIS_MAP = {
+    "operator_input": "reported_by_source",
+    "draft": "missing",
+}
 IMPORT_AGENT = "jsonl-import"
 
 
-def _ts(value: str | None) -> float | None:
-    """ISO date or datetime -> epoch; None stays None."""
-    if not value:
-        return None
-    for fmt in (value, value + "T00:00:00"):
-        try:
-            return datetime.fromisoformat(fmt).timestamp()
-        except ValueError:
-            continue
-    return None
+def _read_events(path: str | Path) -> list[dict]:
+    events = VentureWorkspace._read_events(str(path))
+    if not events:
+        raise ValueError("venture ledger has no events")
+    first = events[0]
+    if (first.get("kind") != "venture"
+            or not isinstance(first.get("venture_id"), str)
+            or not first.get("venture_id")
+            or not isinstance(first.get("business_type"), str)
+            or not first.get("business_type")):
+        raise ValueError("venture ledger lacks a valid genesis event")
+    if sum(e.get("kind") == "venture" for e in events) != 1:
+        raise ValueError("venture ledger must contain exactly one genesis event")
+    return events
+
+
+def _load_workspace(jsonl_path: str | Path):
+    """Read and verify the ledger once; never creates a missing file."""
+    events = _read_events(jsonl_path)
+    VentureWorkspace._verify_events(events)
+    return SimpleNamespace(path=str(jsonl_path), events=events,
+                           venture_id=events[0]["venture_id"],
+                           business_type=events[0]["business_type"])
 
 
 def _provenance(event: dict) -> str:
     basis = _BASIS_MAP.get(event.get("basis"),
-                           event.get("basis", "reported_by_source"))
-    return basis if basis in PROVENANCE else "reported_by_source"
+                           event.get("basis", "missing"))
+    return basis if basis in PROVENANCE else "missing"
 
 
 def _claim_text(event: dict) -> str:
@@ -54,93 +74,455 @@ def _claim_text(event: dict) -> str:
 def _excerpt(event: dict) -> str:
     keep = {k: v for k, v in event.items()
             if k not in ("hash", "previous_hash", "created_at")}
-    return json.dumps(keep, sort_keys=True, default=str)[:4000]
+    return json.dumps(keep, sort_keys=True, default=str,
+                      allow_nan=False)[:4000]
 
 
-def _venture_id_for(kernel: Operator, name: str) -> int:
-    row = kernel.db.execute(
-        "SELECT id FROM ventures WHERE name=?", (name,)).fetchone()
-    return row["id"] if row else kernel.create_venture(name)
+def _loc_prefix(jsonl_path: str | Path) -> str:
+    return os.path.abspath(str(jsonl_path)) + "#"
+
+
+def _row_from_fields(event: dict, fields: dict, loc_prefix: str) -> dict:
+    kind = fields["kind"]
+    return {
+        "kind": kind, "id": fields["id"], "hash": fields["hash"],
+        "locator": loc_prefix + fields["hash"],
+        "source_id": fields["source_id"] or f"jsonl:{kind}",
+        "excerpt": _excerpt(event),
+        "observed_at": fields["observed_at"],
+        "claim": _claim_text(event),
+        "provenance": _provenance(event),
+        "confidence": fields["confidence"],
+        "known_at": fields["known_at"],
+    }
+
+
+
+def _expected_fields(events: list[dict], loc_prefix: str) -> list[dict]:
+    fields = VentureWorkspace._verify_events(events)
+    return [_row_from_fields(event, field, loc_prefix)
+            for event, field in zip(events, fields)]
+
+
+def _venture_id(kernel: Operator, name: str) -> int | None:
+    rows = kernel.db.execute(
+        "SELECT id FROM ventures WHERE name=? ORDER BY id",
+        (name,)).fetchall()
+    if len(rows) > 1:
+        raise ValueError(
+            f"ledger venture name is ambiguous in kernel: {name}")
+    return rows[0]["id"] if rows else None
+
+
+def _artifact_rows(kernel: Operator, venture_id: int,
+                   loc_prefix: str) -> list[dict]:
+    return [dict(r) for r in kernel.db.execute(
+        "SELECT id,source_id,locator,content_hash,excerpt,observed_at,"
+        "stored_at FROM artifacts "
+        "WHERE venture_id=? AND substr(locator,1,?)=?",
+        (venture_id, len(loc_prefix), loc_prefix))]
+
+
+def _artifact_by_locator(rows: list[dict]) -> dict[str, list[dict]]:
+    by_locator: dict[str, list[dict]] = {}
+    for row in rows:
+        by_locator.setdefault(row["locator"], []).append(row)
+    return by_locator
+
+
+def _report_rows(kernel: Operator, venture_id: int) -> list[dict]:
+    rows = []
+    for row in kernel.db.execute(
+            "SELECT id,status,claim,provenance,confidence,known_at,"
+            "evidence,task_id,opportunity_id,verifier_id,verified_at,"
+            "created_at,content_hash FROM reports "
+            "WHERE agent_id=? AND venture_id=?",
+            (IMPORT_AGENT, venture_id)):
+        item = dict(row)
+        try:
+            evidence = json.loads(item["evidence"] or "[]")
+        except (TypeError, json.JSONDecodeError):
+            evidence = None
+        item["evidence_ids"] = evidence
+        rows.append(item)
+    return rows
+
+
+def _reports_by_artifact(rows: list[dict]) -> dict[int, list[dict]]:
+    by_artifact: dict[int, list[dict]] = {}
+    for row in rows:
+        if not isinstance(row["evidence_ids"], list):
+            continue
+        for aid in row["evidence_ids"]:
+            if isinstance(aid, int) and not isinstance(aid, bool):
+                by_artifact.setdefault(aid, []).append(row)
+    return by_artifact
+
+
+def _artifact_shape_valid(row: dict) -> bool:
+    try:
+        Operator._past_time(row["stored_at"], "artifact stored_at")
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return row["content_hash"] is None
+
+
+def _artifact_matches(row: dict, expected: dict) -> bool:
+    return (_artifact_shape_valid(row)
+            and row["source_id"] == expected["source_id"]
+            and row["excerpt"] == expected["excerpt"]
+            and row["observed_at"] == expected["observed_at"])
+
+
+def _report_matches(row: dict, expected: dict, artifact_id: int) -> bool:
+    return (row["status"] == "draft"
+            and row["claim"] == expected["claim"]
+            and row["provenance"] == expected["provenance"]
+            and row["confidence"] == expected["confidence"]
+            and row["known_at"] == expected["known_at"]
+            and row["evidence_ids"] == [artifact_id])
+
+
+def _report_shape_valid(row: dict) -> bool:
+    try:
+        Operator._probability(row["confidence"], "report confidence")
+        Operator._past_time(row["known_at"], "report known_at")
+        Operator._past_time(row["created_at"], "report created_at")
+    except (TypeError, ValueError, OverflowError):
+        return False
+    ids = row["evidence_ids"]
+    if not (isinstance(row["claim"], str) and row["claim"]
+            and row["provenance"] in PROVENANCE
+            and row["status"] in REPORT_STATUS
+            and row["task_id"] is None
+            and row["opportunity_id"] is None
+            and row["verifier_id"] is None
+            and row["verified_at"] is None
+            and isinstance(ids, list) and len(ids) == 1
+            and isinstance(ids[0], int) and not isinstance(ids[0], bool)
+            and ids[0] > 0):
+        return False
+    expected_hash = Operator._hash(
+        row["claim"], row["provenance"], ids, row["known_at"])
+    return row["content_hash"] == expected_hash
+
+
+def _store_imported_claim(kernel: Operator, venture_id: int,
+                          row: dict) -> tuple[int, int]:
+    """Atomically store one artifact and its draft report.
+
+    Public helpers intentionally commit separately; the bridge needs the
+    pair to be all-or-nothing so a report validation failure cannot leave
+    an artifact that looks imported without its claim.
+    """
+    kernel.require_active_venture(venture_id)
+    kernel._nonempty_text(row["source_id"], "artifact source_id")
+    kernel._nonempty_text(row["claim"], "report claim")
+    if not isinstance(row["locator"], str) or not row["locator"]:
+        raise ValueError("artifact locator must be non-empty text")
+    if not isinstance(row["excerpt"], str):
+        raise ValueError("artifact excerpt must be text")
+    Operator._past_time(row["observed_at"], "artifact observed_at")
+    Operator._past_time(row["known_at"], "report known_at")
+    kernel.require_tenant_access(
+        venture_id, IMPORT_AGENT, "research:write", 1)
+    try:
+        cur = kernel.db.execute(
+            "INSERT INTO artifacts(venture_id,source_id,locator,"
+            "content_hash,excerpt,observed_at,stored_at)"
+            " VALUES(?,?,?,?,?,?,?)",
+            (venture_id, row["source_id"], row["locator"], None,
+             row["excerpt"], row["observed_at"], time.time()))
+        aid = cur.lastrowid
+        rid = kernel._insert_report(
+            venture_id, IMPORT_AGENT, row["claim"], row["provenance"],
+            row["confidence"], [aid], row["known_at"])
+        kernel._append_event(
+            "artifact_stored", "artifact", None, IMPORT_AGENT,
+            kernel._canonical_json({"venture_id": venture_id,
+                                    "source_id": row["source_id"]}))
+        kernel._append_event(
+            "report_submitted", "report", None, IMPORT_AGENT,
+            kernel._canonical_json({"venture_id": venture_id,
+                                    "provenance": row["provenance"],
+                                    "opportunity_id": None}))
+        kernel.db.commit()
+    except Exception:
+        kernel.db.rollback()
+        raise
+    return aid, rid
+
+
+def _validate_existing_import(expected: list[dict],
+                              artifact_rows: list[dict],
+                              reports: list[dict]) -> None:
+    """Fail before writes if existing bridge state is inconsistent."""
+    expected_locators = {row["locator"]: row for row in expected}
+    artifact_by_loc = _artifact_by_locator(artifact_rows)
+    artifact_ids = {row["id"] for row in artifact_rows}
+
+    malformed_artifacts = [row["id"] for row in artifact_rows
+                           if not _artifact_shape_valid(row)]
+    if malformed_artifacts:
+        raise ValueError(
+            f"malformed imported artifacts: {malformed_artifacts}")
+    unexpected = [row["id"] for row in artifact_rows
+                  if row["locator"] not in expected_locators]
+    if unexpected:
+        raise ValueError(
+            f"unexpected artifacts for this ledger: {unexpected}")
+    for row in expected:
+        matches = artifact_by_loc.get(row["locator"], [])
+        if len(matches) > 1:
+            raise ValueError(
+                f"duplicate artifact locator {row['locator']}")
+        if matches and not _artifact_matches(matches[0], row):
+            raise ValueError(
+                f"artifact {matches[0]['id']} does not match ledger "
+                f"event {row['id']}")
+
+    malformed = [row["id"] for row in reports
+                 if not _report_shape_valid(row)]
+    if malformed:
+        raise ValueError(f"malformed imported reports: {malformed}")
+    unlinked = [row["id"] for row in reports
+                if row["evidence_ids"][0] not in artifact_ids]
+    if unlinked:
+        raise ValueError(f"imported reports cite foreign artifacts: "
+                         f"{unlinked}")
+    non_draft = [row["id"] for row in reports
+                 if row["status"] != "draft"]
+    if non_draft:
+        raise ValueError(f"imported reports are not drafts: {non_draft}")
+
+    report_links = _reports_by_artifact(reports)
+    for artifact_id, linked in report_links.items():
+        if len(linked) != 1:
+            raise ValueError(
+                f"artifact {artifact_id} has duplicate imported reports")
+        artifact = next(row for row in artifact_rows
+                        if row["id"] == artifact_id)
+        expected_row = expected_locators[artifact["locator"]]
+        if not _report_matches(linked[0], expected_row, artifact_id):
+            raise ValueError(
+                f"report {linked[0]['id']} does not match ledger event "
+                f"{expected_row['id']}")
 
 
 def import_venture_workspace(kernel: Operator, jsonl_path: str,
                              venture_name: str | None = None) -> dict:
     """Import one workspace log. Returns a reconciliation report."""
-    # VentureWorkspace.__init__ verifies the whole hash chain before
-    # anything is imported -- a tampered log refuses at this line.
-    with open(jsonl_path, encoding="utf-8") as f:
-        first = json.loads(f.readline())
-    ws = VentureWorkspace(jsonl_path, venture_id=first["venture_id"])
-    name = venture_name or ws.venture_id
-    vid = _venture_id_for(kernel, name)
-    if kernel.agent_role(IMPORT_AGENT) is None:
+    ws = _load_workspace(jsonl_path)
+    if venture_name is not None:
+        if not isinstance(venture_name, str) or not venture_name:
+            raise ValueError("venture_name must be non-empty text")
+        if venture_name != ws.venture_id:
+            raise ValueError(
+                "venture_name must match the ledger genesis venture_id")
+    name = ws.venture_id
+    loc_prefix = _loc_prefix(jsonl_path)
+    expected = _expected_fields(ws.events, loc_prefix)
+
+    vid = _venture_id(kernel, name)
+    artifact_rows = (_artifact_rows(kernel, vid, loc_prefix)
+                     if vid is not None else [])
+    reports = _report_rows(kernel, vid) if vid is not None else []
+    _validate_existing_import(expected, artifact_rows, reports)
+
+    role = kernel.agent_role(IMPORT_AGENT)
+    if role is not None and role != "importer":
+        raise ValueError(f"{IMPORT_AGENT} has conflicting role {role}")
+    if vid is None:
+        vid = kernel.create_venture(name)
+    if role is None:
         kernel.register_agent(IMPORT_AGENT, role="importer")
 
-    loc_prefix = os.path.abspath(jsonl_path) + "#"
-    imported = {r["locator"] for r in kernel.db.execute(
-        "SELECT locator FROM artifacts WHERE venture_id=? AND "
-        "locator LIKE ?", (vid, loc_prefix + "%"))}
+    artifacts = _artifact_by_locator(artifact_rows)
+    report_links = _reports_by_artifact(reports)
 
-    counts, skipped = {}, 0
-    for ev in ws.events:
-        loc = loc_prefix + ev["hash"]
-        if loc in imported:
+    counts, repaired, skipped = {}, 0, 0
+    for row in expected:
+        artifact_rows = artifacts.get(row["locator"], [])
+        if len(artifact_rows) > 1:
+            raise ValueError(
+                f"duplicate artifact locator {row['locator']}")
+        if artifact_rows:
+            artifact = artifact_rows[0]
+            if not _artifact_matches(artifact, row):
+                raise ValueError(
+                    f"artifact {artifact['id']} does not match ledger event "
+                    f"{row['id']}")
+            aid = artifact["id"]
+            repaired += 1
+        else:
+            aid, _rid = _store_imported_claim(kernel, vid, row)
+            artifact = {"id": aid, "locator": row["locator"],
+                        "source_id": row["source_id"],
+                        "excerpt": row["excerpt"],
+                        "observed_at": row["observed_at"]}
+            artifacts.setdefault(row["locator"], []).append(artifact)
+            counts[row["kind"]] = counts.get(row["kind"], 0) + 1
+            continue
+
+        linked = report_links.get(aid, [])
+        if linked:
             skipped += 1
             continue
-        kind = ev["kind"]
-        # artifact+report land in ONE transaction: a crash between the
-        # two can no longer leave a locator that marks the event
-        # imported while its report never existed.
-        with kernel.batch_tx():
-            aid = kernel.store_artifact(
-                vid, source_id=ev.get("source_id") or f"jsonl:{kind}",
-                locator=loc, excerpt=_excerpt(ev),
-                observed_at=_ts(ev.get("observed_at"))
-                or _ts(ev.get("created_at")),
-                agent_id=IMPORT_AGENT)
-            kernel.submit_report(
-                vid, IMPORT_AGENT, _claim_text(ev), _provenance(ev),
-                confidence=ev.get("confidence", 0.5), evidence=[aid],
-                known_at=_ts(ev.get("known_at"))
-                or _ts(ev.get("created_at")))
-        counts[kind] = counts.get(kind, 0) + 1
+        kernel.submit_report(
+            vid, IMPORT_AGENT, row["claim"], row["provenance"],
+            confidence=row["confidence"], evidence=[aid],
+            known_at=row["known_at"])
+        report_links.setdefault(aid, []).append({
+            "claim": row["claim"], "provenance": row["provenance"],
+            "confidence": row["confidence"], "known_at": row["known_at"],
+            "evidence_ids": [aid], "status": "draft"})
+        counts[row["kind"]] = counts.get(row["kind"], 0) + 1
 
     return {"venture_id": vid, "venture": name,
             "imported": counts, "skipped_existing": skipped,
+            "reused_artifacts": repaired,
             "total_events": len(ws.events),
             "hash_chain": "verified",
             "reports_status": "draft_only"}
 
 
 def reconcile(kernel: Operator, jsonl_path: str) -> dict:
-    """Post-import check: every jsonl hash has an artifact locator and
-    every imported report is still draft (nothing was auto-verified).
+    """Post-import check: every ledger event has a matching artifact and
+    exactly one matching draft report, with both chains verified.
 
-    Both checks are scoped to the ledger's own venture: artifacts or
-    reports imported under a DIFFERENT kernel venture must not satisfy
-    -- or fail -- this venture's reconcile."""
-    with open(jsonl_path, encoding="utf-8") as f:
-        events = [json.loads(l) for l in f if l.strip()]
-    vname = events[0].get("venture_id") if events else None
-    vrow = (kernel.db.execute(
-        "SELECT id FROM ventures WHERE name=?", (vname,)).fetchone()
-        if vname else None)
-    vid = vrow["id"] if vrow else None
-    loc_prefix = os.path.abspath(jsonl_path) + "#"
-    if vid is None:
-        have, verified = set(), 0
-    else:
-        have = {r["locator"] for r in kernel.db.execute(
-            "SELECT locator FROM artifacts WHERE venture_id=? AND "
-            "locator LIKE ?", (vid, loc_prefix + "%"))}
-        verified = kernel.db.execute(
-            "SELECT COUNT(*) c FROM reports WHERE agent_id=? AND "
-            "venture_id=? AND status!='draft'",
-            (IMPORT_AGENT, vid)).fetchone()["c"]
-    missing = [e["id"] for e in events
-               if loc_prefix + e["hash"] not in have]
-    chain = kernel.verify_event_chain()
-    return {"events": len(events), "missing_artifacts": missing,
-            "auto_verified_reports": verified,
+    Both checks are scoped to the ledger's signed genesis venture. A
+    malformed ledger or kernel row fails closed in the returned report;
+    this function never writes or mutates either store.
+    """
+    errors: list[str] = []
+    try:
+        ws = _load_workspace(jsonl_path)
+        loc_prefix = _loc_prefix(jsonl_path)
+        expected = _expected_fields(ws.events, loc_prefix)
+    except (OSError, ValueError, TypeError) as exc:
+        return {"events": 0, "venture": None, "venture_id": None,
+                "missing_artifacts": [], "duplicate_artifacts": [],
+                "unexpected_artifacts": [], "mismatched_artifacts": [],
+                "missing_reports": [], "duplicate_reports": [],
+                "mismatched_reports": [], "malformed_artifacts": [],
+                "malformed_reports": [], "unlinked_import_reports": 0,
+                "auto_verified_reports": 0,
+                "event_chain": {"ok": False, "reason": "not checked"},
+                "jsonl_chain": "invalid",
+                "linked_artifact_reports": 0,
+                "errors": [str(exc)], "ok": False}
+
+    try:
+        vid = _venture_id(kernel, ws.venture_id)
+        artifact_rows = (_artifact_rows(kernel, vid, loc_prefix)
+                         if vid is not None else [])
+        reports = _report_rows(kernel, vid) if vid is not None else []
+    except (sqlite3.Error, AttributeError, TypeError, ValueError) as exc:
+        return {"events": len(ws.events),
+                "venture": ws.venture_id, "venture_id": None,
+                "missing_artifacts": [row["id"] for row in expected],
+                "duplicate_artifacts": [],
+                "unexpected_artifacts": [],
+                "mismatched_artifacts": [],
+                "missing_reports": [], "duplicate_reports": [],
+                "mismatched_reports": [], "malformed_reports": [],
+                "malformed_artifacts": [],
+                "unlinked_import_reports": 0,
+                "auto_verified_reports": 0,
+                "event_chain": {"ok": False, "reason": "not checked"},
+                "jsonl_chain": "verified",
+                "linked_artifact_reports": 0,
+                "errors": [f"kernel store unreadable: {exc}"],
+                "ok": False}
+    report_links = _reports_by_artifact(reports)
+
+    artifact_by_loc = _artifact_by_locator(artifact_rows)
+    expected_locators = {row["locator"] for row in expected}
+    expected_artifact_ids = {row["id"] for row in artifact_rows
+                             if row["locator"] in expected_locators}
+    unexpected_artifacts = [row["id"] for row in artifact_rows
+                            if row["locator"] not in expected_locators]
+    missing_artifacts, duplicate_artifacts = [], []
+    missing_reports, duplicate_reports = [], []
+    mismatched_artifacts, mismatched_reports = [], []
+    malformed_artifacts = [row["id"] for row in artifact_rows
+                           if not _artifact_shape_valid(row)]
+    malformed_reports = [row["id"] for row in reports
+                         if not _report_shape_valid(row)]
+    linked_artifact_ids = set()
+    for row in reports:
+        if isinstance(row["evidence_ids"], list):
+            linked_artifact_ids.update(
+                aid for aid in row["evidence_ids"]
+                if aid in expected_artifact_ids)
+
+    for row in expected:
+        artifacts = artifact_by_loc.get(row["locator"], [])
+        if not artifacts:
+            missing_artifacts.append(row["id"])
+            missing_reports.append(row["id"])
+            continue
+        if len(artifacts) > 1:
+            duplicate_artifacts.append(row["id"])
+        if any(not _artifact_matches(artifact, row)
+               for artifact in artifacts):
+            mismatched_artifacts.append(row["id"])
+        linked = [(artifact["id"], report)
+                  for artifact in artifacts
+                  for report in report_links.get(artifact["id"], [])]
+        if not linked:
+            missing_reports.append(row["id"])
+        elif len({report["id"] for _aid, report in linked}) > 1:
+            duplicate_reports.append(row["id"])
+        if not any(_report_matches(report, row, aid)
+                   for aid, report in linked):
+            mismatched_reports.append(row["id"])
+
+    auto_verified = sum(row["status"] != "draft" for row in reports)
+    unlinked_reports = sum(
+        not isinstance(row["evidence_ids"], list)
+        or not any(aid in expected_artifact_ids
+                   for aid in row["evidence_ids"])
+        for row in reports)
+    try:
+        chain = kernel.verify_event_chain()
+    except Exception as exc:
+        chain = {"ok": False, "reason": type(exc).__name__}
+    for label, values in (
+            ("missing_artifacts", missing_artifacts),
+            ("duplicate_artifacts", duplicate_artifacts),
+            ("unexpected_artifacts", unexpected_artifacts),
+            ("mismatched_artifacts", mismatched_artifacts),
+            ("missing_reports", missing_reports),
+            ("duplicate_reports", duplicate_reports),
+            ("mismatched_reports", mismatched_reports)):
+        if values:
+            errors.append(f"{label}: {sorted(set(values))}")
+    if malformed_artifacts:
+        errors.append(f"malformed_artifacts: {malformed_artifacts}")
+    if malformed_reports:
+        errors.append(f"malformed_reports: {malformed_reports}")
+    if unlinked_reports:
+        errors.append(f"unlinked_import_reports: {unlinked_reports}")
+    if auto_verified:
+        errors.append(f"auto_verified_reports: {auto_verified}")
+    if not chain.get("ok"):
+        errors.append("kernel event chain invalid")
+    return {"events": len(ws.events),
+            "venture": ws.venture_id, "venture_id": vid,
+            "missing_artifacts": missing_artifacts,
+            "duplicate_artifacts": duplicate_artifacts,
+            "unexpected_artifacts": unexpected_artifacts,
+            "mismatched_artifacts": mismatched_artifacts,
+            "missing_reports": missing_reports,
+            "duplicate_reports": duplicate_reports,
+            "mismatched_reports": mismatched_reports,
+            "malformed_artifacts": malformed_artifacts,
+            "malformed_reports": malformed_reports,
+            "unlinked_import_reports": unlinked_reports,
+            "auto_verified_reports": auto_verified,
             "event_chain": chain,
-            "ok": not missing and verified == 0 and chain["ok"]}
+            "jsonl_chain": "verified",
+            "linked_artifact_reports": len(linked_artifact_ids),
+            "errors": errors,
+            "ok": (not missing_artifacts and not errors)}
