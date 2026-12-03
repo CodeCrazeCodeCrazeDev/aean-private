@@ -163,8 +163,14 @@ class NeuralTransitionModel(torch.nn.Module):
             perm = torch.randperm(len(X))
             for i in range(0, len(X), batch):
                 b = perm[i:i + batch]
-                err = (self(X[b]) - Y[b]) ** 2
-                loss = (err.mean(1) * W[b]).sum() / W[b].sum()
+                if getattr(self, "use_nll", False):
+                    mean, logvar = self._mean_var(X[b])
+                    err = (mean - Y[b]) ** 2
+                    nll = 0.5 * (err / torch.exp(logvar) + logvar)
+                    loss = (nll.mean(1) * W[b]).sum() / W[b].sum()
+                else:
+                    err = (self(X[b]) - Y[b]) ** 2
+                    loss = (err.mean(1) * W[b]).sum() / W[b].sum()
                 opt.zero_grad()
                 loss.backward()
                 opt.step()
@@ -402,6 +408,7 @@ class K3LoopTransition(NeuralTransitionModel):
             torch.nn.Linear(blk_in, h), torch.nn.SiLU(),
             torch.nn.Linear(h, d))
         self.state_head = torch.nn.Linear(d, n_fields)
+        self.var_head = torch.nn.Linear(d, n_fields)
         # ---- K3 path: mixture-of-experts action-conditional effects ----
         self.experts = torch.nn.ModuleList([
             torch.nn.Sequential(
@@ -414,6 +421,9 @@ class K3LoopTransition(NeuralTransitionModel):
         self.last_drifts = []
 
     def forward(self, x):
+        return self._mean_var(x)[0]
+
+    def _mean_var(self, x):
         # LOOP path: evidence re-attention every pass
         c = self.encoder(x)
         z = self.proj_in(c)
@@ -455,7 +465,8 @@ class K3LoopTransition(NeuralTransitionModel):
             w = cit * cit_w + (1.0 - cit) * noncit_w
         outs = torch.stack([ex(x) for ex in self.experts])
         action_part = (outs * w.t().unsqueeze(-1)).sum(0)
-        return state_part + action_part
+        mean = state_part + action_part
+        return mean, self.var_head(z)
 
     def gate_entropy(self, x):
         w = torch.softmax(self.gate(x), dim=-1)
