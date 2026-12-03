@@ -1398,3 +1398,26 @@ reproduction — same pair seeds/pipeline). VERDICT RULES: if recovery-cell
 beats artifact in citizens+both aggregate in >= 2/3 pairs without fast-
 regime sacrifice -> PROMOTE and integrate; else REJECT and the standard
 repair space is fully exhausted.
+
+## RECOVERY-CELL VERDICT: REJECTED — repair space exhausted; instance variance identified as dominant residual (2026-12-03) [MEASURED]
+
+`data/recovery_pair{5001,5002,5003}.json` n=9/regime vs artifact: citizens
+0.70 vs 0.74; both 0.67 vs 0.67; in_dist 0.93 vs 0.89; tom 0.93 vs 0.93.
+No slow-regime improvement -> REJECTED per pre-registration. But pair 5002
+hit 1.0/1.0/0.89/0.89 — full rules parity everywhere — while pair 5001 was
+weak everywhere (0.78/0.78/0.67/0.44) under IDENTICAL configuration. THE
+META-PATTERN (now visible across three independent powered experiments):
+instance-quality variance dominates outcomes more than any architectural
+intervention. Identical pipelines produce instances spanning 0.44-0.89
+survival. The residual slow-regime gap is not architecture-configuration
+noise — it is TRAINING STOCHASTICITY itself. This redirects the next
+research question: not "what configuration" but "how to reduce instance
+variance" — ensemble-of-instances, checkpoint selection on held-out fit,
+or training-variance reduction. Documented as the primary open direction.
+
+CAMPAIGN ENDSTATE: hard-routed distributional K3Loop — strictly superior to
+its predecessor (powered, causal, all-regime), decisively superior to rules
+in fast regimes (0.89-0.93 vs 0.78, returns 2.5-5x), slow-regime gap halved
+but open (0.74/0.67 vs 0.89), entire standard repair toolbox eliminated with
+pre-registered powered measurements. All protocols seeded-deterministic and
+reproducible from this document.
