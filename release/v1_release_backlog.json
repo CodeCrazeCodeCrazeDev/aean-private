@@ -213,7 +213,7 @@
    "milestone": "M3",
    "name": "semantic intelligence gap evaluation + smallest-provider qualification contract",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "CONTRACT_FROZEN_PENDING_REVIEW",
    "acceptance": "frozen capability contract (grounding, citation, injection resistance, abstention, tool compliance, CPU cost); existing probe evidence assessed; candidates compared without downloads",
    "verify": "contract doc review; existing probe artifacts",
    "artifacts": [
@@ -222,7 +222,11 @@
    "resource_est": "2-3h",
    "blocking": "model download requires operator authorization",
    "reviewer": "codex",
-   "deps": []
+   "deps": [],
+   "evidence": {
+    "artifact": "release/w301_semantic_capability_contract_v1.md",
+    "blocked": "model download requires operator authorization"
+   }
   },
   {
    "id": "W4-01",
