@@ -50,11 +50,16 @@ in 25m44s on the reference box (8 GB RAM, CPU-only). Use
 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and thread limits
 (`OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`) for isolation.
 
-CAVEAT [NOT RUN]: a from-scratch clean-venv install of requirements-v1.txt
-has not yet been executed (torch download ~200MB on a disk-constrained box);
-the curated spec is verified by static import closure over all production,
-application-layer (cockpit/awi/ontology), scripts and eval code, but not yet
-by a clean install. This is a remaining packaging verification step, not a
+CAVEAT: a from-scratch clean-venv install of requirements-v1.txt has not yet
+been executed (disk-resource blocked, torch ~1GB unpacked vs 676MB free).
+Partial verification achieved [MEASURED 2026-12-04]: pip dry-run resolution
+with --ignore-installed against PyPI + the pytorch cpu index resolves the
+COMPLETE transitive closure (46 packages) with zero conflicts — every pin in
+the spec exists and is mutually satisfiable, incl. torch-2.14.1+cpu (124MB
+wheel confirmed on the cpu index). The spec is also verified by static import
+closure over all production, application-layer (cockpit/awi/ontology),
+scripts and eval code. What remains unverified is only the final physical
+install + import smoke in a clean venv — a remaining packaging step, not a
 known defect.
 
 ## 5. Operating mode notes
