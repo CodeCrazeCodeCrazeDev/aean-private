@@ -46,3 +46,29 @@ python docs/development/genesis/scla01_independent/reproduce.py  # audit replay 
 5. Protocol amendment question (Task 7): should any future confirmation use
    utility superiority + protected survival NI instead of survival superiority?
    (Moot unless resurrection conditions are met.)
+
+## Addendum 2026-12-05 — corrected power analysis (Final DCA-01 Gate Tasks 1-2)
+
+Added since the original package:
+
+- `39_CORRECTED_POWER_ANALYSIS.md` — measured paired episode-level statistics
+  replace the assumed correlation of 0.5. Key figures: paired neural-rules
+  difference SD 1.089 (vs unpaired env SD 3.55); best-effort neural32 mean
+  paired difference **-0.468** over 24 fresh paired episodes; survival
+  discordance 5/24; latency ~1.35 s/decision.
+- `data/dca01_episode_power.json` + `scripts/dca01_episode_power.py` —
+  raw data and reproduction (~25 CPU-minutes).
+- Pairing validity note: env randomness is a dedicated `random.Random(seed)`
+  stream per env instance (`env/economy.py` line ~159), independent of
+  planner-consumed RNG streams — verified by code inspection.
+
+Additional review questions:
+
+6. Is the pairing construction valid (identical worlds across arms), and is
+   the best-effort diagnostic interpretation — an upper bound on neural
+   contribution — sound?
+7. Do you concur that a powered confirmation is unjustifiable when the
+   upper-bound diagnostic point estimate is negative and no selection
+   mechanism exists, even though power itself is affordable (~38/arm)?
+8. Is the exclusion of the quick ridge recreation from decision-relevant
+   conclusions (it is not canonical Ridge-MPC) appropriately conservative?
