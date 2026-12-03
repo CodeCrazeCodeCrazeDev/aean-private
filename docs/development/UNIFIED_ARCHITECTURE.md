@@ -1421,3 +1421,20 @@ in fast regimes (0.89-0.93 vs 0.78, returns 2.5-5x), slow-regime gap halved
 but open (0.74/0.67 vs 0.89), entire standard repair toolbox eliminated with
 pre-registered powered measurements. All protocols seeded-deterministic and
 reproducible from this document.
+
+## ENSEMBLE-OF-INSTANCES: actively harmful — temporal coherence theorem (2026-12-03) [MEASURED]
+
+`data/ensemble_v1.json` + `data/ens_ind_{6001..6004}.json`: 4 identical-config
+instances span citizens 0.11-0.78 / both 0.11-0.89 survival (instance
+variance confirmed decisively; instance 6004 catastrophic, 6003 rules-parity).
+Majority-vote ensemble (modal action_idx, mean params): citizens 0.33/-0.61,
+both 0.11/-0.88 — WORSE than mean individual (0.53/0.50) and equal to the
+worst instance. MECHANISM: per-step voting makes the action sequence a chimera
+— the modal action can flip arbitrarily step-to-step, so no coherent multi-step
+strategy is ever executed. SEQUENTIAL DECISIONS NEED COMMITMENT, NOT CONSENSUS.
+Naive ensembling is eliminated for sequential control; variance reduction must
+preserve temporal coherence -> instance SELECTION (one coherent instance) is
+the only viable path. Fit-selection correlation weak (-0.39, catastrophic
+instance mid-pack on fit) — consistent with the earlier anti-predictive
+validate-select finding. OPEN: decision-proxy selection (validate on held-out
+episodes, select best, deploy) — requires ranking persistence across seeds.
