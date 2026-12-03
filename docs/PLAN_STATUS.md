@@ -1655,3 +1655,20 @@ for rules. Peak RSS 220.8MB distributional episode.
 - W2: viability-ladder composition test added (3/3) — evaluator reads
   decision-cycle ledger, correctly refuses paid stages absent receipts
 - W3: BLOCKED_RESOURCE documented; battery infrastructure ready
+
+## 2026-12-04 — W3 semantic qualification COMPLETE; regression sweep relaunched
+
+- **W3-01 complete_fallback_mode** [MEASURED]: both small providers FAIL the frozen
+  semantic capability contract v1. SmolLM2-135M: structured output 0.0, injection collapse.
+  Qwen2.5-0.5B: perfect structure/citation/injection on answerable cases but 0/20 abstention,
+  systematic confident hallucination (10/20 identical fabricated facts at confidence 1.0),
+  latency over threshold. V1 semantic operating mode = deterministic rules fallback per the
+  contract's explicit scope provision — an accepted legitimate outcome, not a release blocker.
+  Reports: release/w302_smollm135_qualification.md, release/w303_qwen05_qualification.md.
+- W5-01 partial [MEASURED]: security subset 64/64 PASS (authorization, recovery,
+  governance compliance, 6x tenant isolation); checkpoint loading verified secure-by-default
+  (weights_only, explicit untrusted opt-in).
+- Full regression sweep relaunched 00:32 after disk recovery (log: data/full_sweep_v1.log).
+- NOTE: during battery execution a duplicate battery process was found contending (operator
+  machine under heavy external load); duplicate killed, original completed. Latency numbers
+  documented as load-confounded in magnitude but not direction.
