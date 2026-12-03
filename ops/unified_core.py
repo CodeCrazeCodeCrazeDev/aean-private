@@ -159,6 +159,15 @@ class NeuralTransitionModel(torch.nn.Module):
                           for o, a, p, r, d, n in pairs])
         opt = torch.optim.AdamW(self.parameters(), lr=lr)
         last = None
+        # numerical-stability correctness fix (CEA-01 root cause):
+        # unbounded NLL (err/exp(logvar)) plus unclipped gradients made
+        # divergence to NaN a stochastic outcome of batch order. Once
+        # NaN, training is vacuous and imagination degenerates - this,
+        # not a learning-theoretic effect, caused the measured REPLAY/
+        # HEADS economic collapse. Guards: logvar clamped INSIDE the
+        # loss (inference semantics unchanged), non-finite losses skip
+        # the step, gradients norm-clipped, final parameters validated.
+        skipped = 0
         for _ in range(epochs):
             perm = torch.randperm(len(X))
             for i in range(0, len(X), batch):
@@ -166,15 +175,30 @@ class NeuralTransitionModel(torch.nn.Module):
                 if getattr(self, "use_nll", False):
                     mean, logvar = self._mean_var(X[b])
                     err = (mean - Y[b]) ** 2
-                    nll = 0.5 * (err / torch.exp(logvar) + logvar)
+                    lv = logvar.clamp(-8.0, 8.0)
+                    nll = 0.5 * (err / torch.exp(lv) + lv)
                     loss = (nll.mean(1) * W[b]).sum() / W[b].sum()
                 else:
                     err = (self(X[b]) - Y[b]) ** 2
                     loss = (err.mean(1) * W[b]).sum() / W[b].sum()
+                if not torch.isfinite(loss):
+                    skipped += 1
+                    opt.zero_grad()
+                    continue
                 opt.zero_grad()
                 loss.backward()
+                torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
                 opt.step()
                 last = loss.item()
+        self.last_train_skipped_nonfinite = skipped
+        finite = all(torch.isfinite(p).all() for p in self.parameters())
+        self.last_train_finite = bool(finite)
+        if not finite:
+            raise RuntimeError(
+                "train_pairs diverged: non-finite parameters after "
+                f"training ({skipped} non-finite losses skipped). "
+                "Do NOT evaluate or promote this model - restore from "
+                "checkpoint instead.")
         return last
 
     def _reconstruct_histories(self, pairs):
