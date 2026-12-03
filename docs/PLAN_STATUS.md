@@ -1582,3 +1582,23 @@ decision-level investment; else the direction dies cheaply.
 - The machine has a measurably superior neural architecture for
   fast-feedback economics; unified all-regime claim bounded by the
   slow-regime residual. Live ideas documented.
+
+## 2026-12-02/03 session: causal chain closed, distributional imagination begun
+
+- **POWERED CITDATA FINAL** `[MEASURED]`: representational repair transfers
+  NOTHING to decisions (citizens exactly tied 0.59/0.59 despite fit at
+  0.0095, past ceiling). Representation definitively exonerated.
+- **Eliminated this session**: ruin-sensitive value learning (worst-ever
+  slow-regime result), action-manifold extrapolation (refuted with
+  controlled measurement — 2.28x artifact was unseeded episode noise),
+  DAGGER distribution matching (null, correctly). Loop-path routing
+  (marginal, base cost). Methodology corrections: circular dagger eval
+  caught pre-decision; env-seed control added to on-policy collection.
+- **Causal chain closed by elimination**: only unfalsified mechanism is
+  certainty-equivalent mean-rollout planning in stochastic regimes, with
+  direct compounding-probe evidence (citizen error 6x base at depth 6).
+- **Distributional imagination spec written** (UNIFIED_ARCHITECTURE.md) —
+  heteroscedastic variance head IMPLEMENTED on K3LoopTransition (opt-in
+  use_nll, default off, 32/32 parity tests green). Calibration gate running:
+  `scripts/variance_calibration_test.py`. Steps 3-5 (sampled imagination,
+  risk-sensitive aggregation, powered confirm) are the continuation path.
