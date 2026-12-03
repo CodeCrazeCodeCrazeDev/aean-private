@@ -826,8 +826,19 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
 
     visits = {i: root["children"][i]["N"]
               for i in root["children"]}
-    scores = [root["children"][i]["W"] / max(1, root["children"][i]["N"])
-              for i in range(len(candidates))]
+    if getattr(puct_plan, "coverage_aware", False):
+        # DCA-01 correction (isolated, opt-in): an unvisited candidate has
+        # no value estimate at all - W/max(1,N) manufactures score 0.0,
+        # which outranks every genuinely evaluated negative-value action.
+        # Reproduced defect: 11 candidates vs 8 sims, winner N=0 score 0.0
+        # while all 8 evaluated candidates scored negative. Unevaluated
+        # candidates are ineligible for selection.
+        scores = [(root["children"][i]["W"] / root["children"][i]["N"]
+                   if root["children"][i]["N"] > 0 else float("-inf"))
+                  for i in range(len(candidates))]
+    else:
+        scores = [root["children"][i]["W"] / max(1, root["children"][i]["N"])
+                  for i in range(len(candidates))]
     # commit to the best VALUE estimate, not the most-visited arm: visits
     # measure exploration effort, and under PUCT's prior term a dominant
     # arm can be under-visited (early exploration eats the budget)
