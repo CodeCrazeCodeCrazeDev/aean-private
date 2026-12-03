@@ -86,3 +86,43 @@ def test_full_loop_with_discipline(tmp_path):
     assert r.returncode == 0, r.stderr
     oc = json.loads(r.stdout)
     assert oc["protocol"] == "outcome-loop-v1"
+
+
+def test_viability_ladder_reads_completed_cycle(tmp_path):
+    """W2 composition: the viability evaluator reads the SAME ledger the
+    decision cycle wrote — evidence and experiment receipts place the
+    venture on the ladder without any separate bookkeeping. Stage 3
+    (outcome_measured) is reachable purely from the e2e decision loop;
+    paid stages correctly remain out of reach because no payment receipts
+    exist (and none may be fabricated)."""
+    from ops.venture_viability import evaluate
+    today = date.today().isoformat()
+    assert _vc(tmp_path, "init", "--venture", "v1",
+               "--business-type", "ecommerce").returncode == 0
+    assert _vc(tmp_path, "evidence", "--venture", "v1",
+               "--claim", "buyers complain", "--source-id", "s1",
+               "--observed-at", "2026-01-01", "--known-at", "2026-01-01",
+               "--basis", "observed").returncode == 0
+    ws = tmp_path / "v1.jsonl"
+    evs = [json.loads(l) for l in ws.read_text().splitlines()]
+    evid = [e["id"] for e in evs if e["kind"] == "evidence"][-1]
+    assert _vc(tmp_path, "propose", "--venture", "v1",
+               "--hypothesis", "buyers pay deposit", "--metric", "conv",
+               "--predicted", "0.15", "--cost-cap", "200",
+               "--stop-rule", "30 visits", "--alternatives", "nothing|lower",
+               "--evidence", evid, "--what-would-change", "conv below 0.05",
+               "--failure-modes", "small sample",
+               "--permissions", "none - draft only").returncode == 0
+    evs = [json.loads(l) for l in ws.read_text().splitlines()]
+    pid = [e["id"] for e in evs if e["kind"] == "proposal"][-1]
+    assert _vc(tmp_path, "review", "--venture", "v1", "--proposal", pid,
+               "--reviewer", "op", "--approve", "--budget", "150").returncode == 0
+    assert _vc(tmp_path, "result", "--venture", "v1", "--proposal", pid,
+               "--value", "0.11", "--source-id", "dash",
+               "--observed-at", today, "--known-at", today).returncode == 0
+    rep = evaluate(str(tmp_path), "v1")
+    assert rep["trusted"] is True, rep.get("ledger")
+    assert rep["stage_index"] >= 3, rep  # outcome_measured
+    assert rep["stage_index"] < 4  # no fabricated payment receipts
+    assert "payment" in rep["blocking_gap"].lower() or \
+           "paid" in rep["blocking_gap"].lower()
