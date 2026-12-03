@@ -1333,3 +1333,18 @@ LEVERS NOW: representation, value-terminal, manifold, DAGGER, decision
 compute. REMAINING UNTESTED STRUCTURAL AXIS: search depth (depth-2 cannot
 see slow-regime crisis horizons; open-loop error explodes exactly at depth 6
 in citizens). Final structural experiment: depth axis probe.
+
+## DEPTH-AXIS PROBE: depth is the binding constraint in the both-regime (2026-12-03) [MEASURED]
+
+`data/sims16_pair{5001,5002,5003}.json` (overwritten by depth-probe superset)
+— same-instance paired comparison, shifted_both, seeds 5-7 x 3 pairs, n=9:
+d2s8 0.67/-0.03 | d2s16 0.70/+0.09 | d3s8 0.82/+0.16-ish | rules 0.89/+0.31.
+Per-pair d3s8 survival: 0.89/0.89/0.67 — RULES PARITY in 2/3 pairs.
+Depth-2->3 is +0.15 aggregate survival, the largest both-regime gain of the
+campaign; width (sims16) inconsistent (+0.03). MECHANISM: slow-regime crisis
+dynamics unfold beyond the depth-2 horizon; stochastic imagination makes
+depth-3 rollouts well-calibrated enough to exploit. Width cannot substitute
+for depth. NEXT/FINAL: powered all-regime depth-3 confirm — depth2+rules
+references already exist in powered_distributional_v1.json (deterministic
+reproduction verified: d2s8 both=0.67 in all 3 pairs matches artifact), so
+only depth-3 x 4 regimes needs measuring.
