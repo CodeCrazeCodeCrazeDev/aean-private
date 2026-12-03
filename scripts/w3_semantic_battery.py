@@ -91,7 +91,14 @@ def main():
     model.eval()
     load_s = time.time() - t0
 
-    import resource
+    try:
+        import resource
+        def _peak_mb():
+            return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    except ImportError:  # Windows: use psutil process memory
+        import psutil
+        def _peak_mb():
+            return psutil.Process().memory_info().rss / (1024 * 1024)
     cases = build_cases()
     if args.smoke:
         cases = cases[:2] + cases[20:22] + cases[40:42]
@@ -122,7 +129,7 @@ def main():
                         "completion": completion, "latency": round(lat, 3)})
         print(f"{case['id']}: {lat:.1f}s", flush=True)
 
-    peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    peak_rss_mb = _peak_mb()
     report = {"model": args.model, "load_s": round(load_s, 2),
               "n_cases": len(results), "results": results,
               "peak_rss_mb": round(peak_rss_mb, 1),
