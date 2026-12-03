@@ -174,6 +174,52 @@ def test_truncated_tail_renders_broken_not_crash(tmp_path):
     assert view.summary()["proposals"] == 0
 
 
+def test_parse_events_uses_canonical_strict_reader(tmp_path):
+    path = tmp_path / "nonfinite.jsonl"
+    path.write_text('{"kind":"evidence","value":NaN}\n',
+                    encoding="utf-8")
+    with pytest.raises(ValueError, match="non-finite"):
+        parse_events(str(path))
+
+
+def test_load_marks_malformed_rows_unreadable_without_crashing(tmp_path):
+    path = tmp_path / "nonobject.jsonl"
+    path.write_text('["not", "an", "event"]\n', encoding="utf-8")
+    view = load(str(path))
+    assert not view.ok
+    assert view.semantic_verified is False
+    assert "not valid JSON" in view.chain["reason"]
+    assert view.summary()["semantic_ok"] is False
+
+
+def test_signed_semantically_invalid_ledger_is_not_ok(tmp_path):
+    from aean.memory import VentureWorkspace
+    path = tmp_path / "semantic-bad.jsonl"
+    ws = VentureWorkspace(str(path), "semantic-bad", business_type="svc")
+    import datetime
+    today = datetime.date.today().isoformat()
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.5, observed_at=today, known_at=today,
+               source_id="fixture-source", basis="observed")
+
+    view = load(str(path))
+
+    assert view.chain["ok"] is True
+    assert view.semantic_verified is False
+    assert view.ok is False
+    assert "missing proposal" in view.verification_error
+    summary = view.summary()
+    assert summary["chain_ok"] is True
+    assert summary["semantic_ok"] is False
+    assert summary["ok"] is False
+
+
+def test_verify_chain_returns_verdict_for_non_dict_event():
+    verdict = verify_chain([[]])
+    assert verdict["ok"] is False
+    assert verdict["reason"] == "event is not an object"
+
+
 def test_non_dict_field_flagged_not_crashed(tmp_path):
     path = _make_ledger(tmp_path)
     evs = parse_events(str(path))
@@ -183,3 +229,49 @@ def test_non_dict_field_flagged_not_crashed(tmp_path):
                           for e in evs), encoding="utf-8")
     drift = load(str(p2)).summary()["unknown_bases"]
     assert drift and drift[0]["field"] == "stale"
+
+
+def test_malformed_nested_rows_render_bounded_diagnostics(tmp_path):
+    path = _make_ledger(tmp_path)
+    evs = parse_events(str(path))
+    evs.extend([
+        {"kind": "evidence", "claim": "idless evidence",
+         "fields": ["not", "an", "object"]},
+        {"kind": "artifact", "proposal_id": "missing"},
+        {"kind": "artifact_review", "reviewer": "operator"},
+    ])
+    p2 = tmp_path / "malformed-rows.jsonl"
+    p2.write_text("".join(json.dumps(e, sort_keys=True) + "\n"
+                          for e in evs), encoding="utf-8")
+
+    view = load(str(p2))
+
+    assert not view.ok
+    assert view.evidence()[-1]["live_claim"] == "idless evidence"
+    assert view.artifacts()[-1]["review"] is None
+    drift = view.summary()["unknown_bases"]
+    assert any(row.get("field") == "fields"
+               and row.get("error") == "fields is not an object"
+               for row in drift)
+
+
+def test_appends_fsync_before_return(tmp_path, monkeypatch):
+    """Committed ledger appends must reach stable storage: every
+    _append flushes and fsyncs the file before returning, and the
+    parent directory is synced when the ledger file is created."""
+    import aean.memory as mem
+    calls = {"fsync": 0, "dir": 0}
+    real_fsync = os.fsync
+    def counting(fd):
+        calls["fsync"] += 1
+        return real_fsync(fd)
+    monkeypatch.setattr(mem.os, "fsync", counting)
+    monkeypatch.setattr(mem, "fsync_dir",
+                        lambda d: calls.__setitem__("dir", calls["dir"] + 1))
+
+    from aean.memory import VentureWorkspace
+    p = tmp_path / "w.jsonl"
+    ws = VentureWorkspace(str(p), "v1", business_type="svc")
+    assert calls["fsync"] == 1 and calls["dir"] == 1
+    ws.add_evidence("c", "s", "2024-01-01", "2024-01-02", "observed")
+    assert calls["fsync"] == 2 and calls["dir"] == 1

@@ -44,6 +44,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from aean.memory import VentureWorkspace
+
 PROTOCOL = "store-adapters-v1"
 
 EVIDENCE_FIELDS = ("claim", "subject", "source", "event_time",
@@ -176,36 +178,45 @@ def adapt_kernel(db_path, venture_id: int | None = None) -> dict:
 
 # ----------------------------------------------------------------- jsonl
 
-def _verify_chain(events: list[dict]) -> bool:
-    """Same construction as aean/memory.py: hash covers every field
-    except 'hash' itself (previous_hash and id included);
-    previous_hash must link to the prior event's hash."""
-    previous = None
-    for event in events:
-        if event.get("previous_hash") != previous:
-            return False
-        body = {k: v for k, v in event.items() if k != "hash"}
-        if hashlib.sha256(json.dumps(
-                body, sort_keys=True, allow_nan=False).encode()
-        ).hexdigest() != event.get("hash"):
-            return False
-        previous = event.get("hash")
-    return True
-
-
 def adapt_jsonl(path, venture_id: str | None = None) -> dict:
     """Venture JSONL ledger -> evidence-record-v1 (kind=evidence)
-    + outcome-record-v1 (kind=result). The hash chain is verified
-    first; an unverified chain still adapts but every record is
-    marked verification_status='chain_unverified'."""
+    + outcome-record-v1 (kind=result). The canonical workspace parser
+    and verifier own trust: malformed rows are unreadable, integrity
+    failures mark records ``chain_unverified``, and hash-valid semantic
+    violations mark records ``semantics_unverified``."""
     p = Path(path)
     ownership = f"jsonl:{p.name}"
     if not p.exists():
         return {"evidence": [], "outcomes": [], "ownership": ownership,
                 "note": "ledger absent"}
-    events = [json.loads(l) for l in
-              p.read_text(encoding="utf-8").splitlines() if l.strip()]
-    chain_ok = _verify_chain(events)
+    try:
+        events = VentureWorkspace._read_events(str(p))
+    except ValueError as exc:
+        return {"evidence": [], "outcomes": [], "ownership": ownership,
+                "chain_verified": False, "semantic_verified": False,
+                "unreadable": str(exc)}
+    if not events:
+        return {"evidence": [], "outcomes": [], "ownership": ownership,
+                "chain_verified": False, "semantic_verified": False,
+                "unreadable": "venture ledger has no events"}
+    integrity_error = None
+    try:
+        VentureWorkspace._verify_integrity(events)
+        chain_ok = True
+    except ValueError as exc:
+        chain_ok = False
+        integrity_error = str(exc)
+    semantic_error = None
+    if chain_ok:
+        try:
+            VentureWorkspace._verify_events(events)
+            semantic_ok = True
+        except ValueError as exc:
+            semantic_ok = False
+            semantic_error = str(exc)
+    else:
+        semantic_ok = False
+        semantic_error = integrity_error
     # dependency index: proposal_id -> evidence_ids cited
     proposal_evidence = {}
     for e in events:
@@ -219,6 +230,8 @@ def adapt_jsonl(path, venture_id: str | None = None) -> dict:
     def _vs(basis):
         if not chain_ok:
             return "chain_unverified"
+        if not semantic_ok:
+            return "semantics_unverified"
         return {"observed": "observed", "verified": "verified",
                 "synthetic": "synthetic", "inferred": "inferred",
                 "assumed": "assumed"}.get(basis, basis or UNKNOWN)
@@ -255,6 +268,8 @@ def adapt_jsonl(path, venture_id: str | None = None) -> dict:
                 ownership=ownership))
     return {"evidence": evidence, "outcomes": outcomes,
             "ownership": ownership, "chain_verified": chain_ok,
+            "semantic_verified": semantic_ok,
+            "verification_error": semantic_error,
             "events": len(events)}
 
 
