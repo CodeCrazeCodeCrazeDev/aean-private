@@ -1381,3 +1381,20 @@ standard world-model/planner toolbox. What remains untested are qualitative
 structural departures (action-commitment/hysteresis planning, ensemble
 disagreement abstention, regime-conditional horizons) — documented for future
 work with exact reproduction protocols in this file.
+
+## IN-FLIGHT: recovery-cell experiment (last untested matrix cell) [NOT RUN — verdict pending]
+
+`scripts/recovery_cell.py`, workers pair seeds 5001/5002/5003, logs
+data/recovery_log_*.txt, output data/recovery_pair{seed}.json. HYPOTHESIS:
+collect_raisevar truncates episodes when cash falls below 0.15 — the
+transition model has never seen crisis/decline dynamics; in slow regimes
+survival depends on navigating exactly those states. CELL MATRIX: rescue-
+manifold trained model+ranker (failed); ruin-ranker trained ranker-only
+(harmful); THIS cell trains crisis dynamics (untruncated citizen episodes)
+into the MODEL ONLY, ranker on canonical buffer only — never before isolated.
+Eval: distributional depth2 all 4 regimes, seeds 5-7, compare vs
+powered_distributional_v1.json hard_distributional arm (deterministic
+reproduction — same pair seeds/pipeline). VERDICT RULES: if recovery-cell
+beats artifact in citizens+both aggregate in >= 2/3 pairs without fast-
+regime sacrifice -> PROMOTE and integrate; else REJECT and the standard
+repair space is fully exhausted.
