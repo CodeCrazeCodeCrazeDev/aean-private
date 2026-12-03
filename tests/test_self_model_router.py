@@ -40,3 +40,21 @@ def test_router_abstains_fail_closed():
     assert route("nonexistent_task")["decision"] == "abstain"
     v = route("forecast_1step", min_score=0.01)
     assert v["decision"] == "abstain"       # nothing beats 0.01 miss
+
+
+def test_router_neural_providers_suspended_dca01():
+    """WS1 / DCA-01 final disposition: neural providers are ineligible in
+    the operating configuration regardless of regime — the measured
+    history is preserved in the registry as evidence, but suspension
+    dominates eligibility. Rules/statistical providers are unaffected."""
+    v = route("plan_closed_loop")
+    assert v["decision"] == "rules"        # not puct, even in no regime
+    v = route("plan_closed_loop", regime="tom_competitors")
+    assert v["decision"] == "rules"        # even in puct's best regime
+    v = route("forecast_1step")
+    assert v["decision"] == "persistence"  # statistical path unaffected
+    # suspension evidence is carried in the registry data itself
+    puct = DEFAULT_REGISTRY["plan_closed_loop"]["puct"]
+    assert puct["suspended"] is True
+    assert "DCA-01" in puct["suspension_evidence"]
+    assert puct["score"] == 0.75  # historical measurement preserved, not erased

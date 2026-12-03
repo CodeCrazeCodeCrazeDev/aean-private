@@ -22,14 +22,31 @@ DEFAULT_REGISTRY = {
                         "cost": "low", "scope": "all tested regimes"},
         "neural_wm":   {"score": 0.40, "metric": "bin_miss", "lower_better": True,
                         "cost": "327ms forward / 2.15M params",
-                        "scope": "weak on most fields"},
+                        "scope": "weak on most fields",
+                        "suspended": True,
+                        "suspension_evidence":
+                            "DCA-01 final disposition 2026-12-04 "
+                            "(architecture_reconciliation/37): neural "
+                            "planning suspended — no measured incremental "
+                            "economic value; retained as research artifact "
+                            "only, ineligible in the operating path"},
     },
     "plan_closed_loop": {
         "rules":   {"score": 0.38, "metric": "survival", "lower_better": False,
                     "cost": "negligible", "scope": "citizen demand; ToM weak"},
         "puct":    {"score": 0.75, "metric": "survival", "lower_better": False,
                     "cost": "~22min/3ep CPU", "scope": "ToM competitors only",
-                    "regime_exclusions": ["citizen_demand"]},
+                    "regime_exclusions": ["citizen_demand"],
+                    "suspended": True,
+                    "suspension_evidence":
+                        "DCA-01 margin calibration + corrected paired power "
+                        "analysis (architecture_reconciliation/37+39): no "
+                        "confidence indicator predicts realized advantage; "
+                        "paired episodes measured negative mean difference; "
+                        "unconditional acceptance violates protected "
+                        "downside. The 0.75 score is preserved as the "
+                        "historical synthetic measurement — it did not "
+                        "replicate as economic advantage"},
     },
     "decision_adjustment": {
         "validated_outcome_channel": {
@@ -44,6 +61,8 @@ class RouterVerdict(dict):
 
 
 def _eligible(entry: dict, regime: str | None) -> bool:
+    if entry.get("suspended"):
+        return False
     return not (regime and regime in entry.get("regime_exclusions", []))
 
 
