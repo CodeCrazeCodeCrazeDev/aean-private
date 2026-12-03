@@ -905,6 +905,7 @@ def puct_plan(model, obs: torch.Tensor, candidates: list,
 
     visits = {i: root["children"][i]["N"]
               for i in root["children"]}
+    _stats["visits"] = dict(visits)
     if selection == "eligibility_v1":
         # DCA-01 corrected contract (independently audited defects PD1/PD3):
         #  - unvisited candidates (zero successful backups) carry no value
