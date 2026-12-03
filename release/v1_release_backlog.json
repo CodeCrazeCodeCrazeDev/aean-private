@@ -99,7 +99,7 @@
    "milestone": "M2",
    "name": "regression remediation: 23+4 classified items on integration branch",
    "owner": "devin",
-   "status": "ELIGIBLE",
+   "status": "IN_PROGRESS",
    "acceptance": "mandatory baseline green on integration-v1; document-contract items resolved per governance decision",
    "verify": "python -m pytest tests -q -p pytest_timeout --timeout 900",
    "artifacts": [
@@ -110,7 +110,12 @@
    "reviewer": "codex",
    "deps": [
     "W1-01"
-   ]
+   ],
+   "evidence": {
+    "artifact": "release/w103_regression_classification.md",
+    "sweep": "2820/35/4 in 1296s",
+    "class3": "strict-reader re-pointing, repair path documented, est 2-3h remaining"
+   }
   },
   {
    "id": "W1-04",

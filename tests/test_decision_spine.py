@@ -41,6 +41,64 @@ def make_venture(tmp_path, vid="spine-v", with_result=False):
     return vdir, vid, ws, pid
 
 
+
+def _chained(evs):
+    """Hash-chain raw fixture events for the strict ledger reader
+    (megaplan strict-reader semantics adopted in the integration merge).
+    Literal fixture ids are remapped: any proposal_id reference matching
+    an original literal id is rewritten to the recomputed chained id.
+    Returns (events, id_map)."""
+    from ops.ledger_read import _sha
+
+    def seal(e, prev):
+        e = {k: v for k, v in e.items() if k not in ("hash", "id")}
+        e["previous_hash"] = prev
+        body_id = dict(e)
+        eid = _sha(body_id)[:16]
+        body = dict(e)
+        body["id"] = eid
+        h = _sha(body)
+        out = dict(e)
+        out["id"] = eid
+        out["hash"] = h
+        return out, h
+
+    # pass 1: chain with original ids remembered
+    orig_ids = [e.get("id") for e in evs]
+    chained, prev = [], None
+    for e in evs:
+        sealed, h = seal(e, prev)
+        chained.append(sealed)
+        prev = h
+    id_map = {o: c["id"] for o, c in zip(orig_ids, chained) if o}
+    # pass 2: rewrite references and reseal in order
+    final, prev = [], None
+    for e in evs:
+        e = dict(e)
+        pid = e.get("proposal_id")
+        if pid in id_map:
+            e["proposal_id"] = id_map[pid]
+        if e.get("id") in id_map:
+            pass  # id is recomputed by seal anyway
+        sealed, h = seal(e, prev)
+        final.append(sealed)
+        prev = h
+    # rebuild id_map against final chained ids (proposal events keep order)
+    final_map = {}
+    for o, f in zip(orig_ids, final):
+        if o:
+            final_map[o] = f["id"]
+    return final, final_map
+
+
+def _write_ledger(path, evs):
+    import json as _json
+    chained, id_map = _chained(evs)
+    path.write_text("\n".join(_json.dumps(e) for e in chained),
+                    encoding="utf-8")
+    return id_map
+
+
 def test_build_context_populates_beliefs_and_ledger(tmp_path):
     vdir, vid, ws, pid = make_venture(tmp_path)
     before = open(ws.path, "rb").read()
@@ -279,14 +337,14 @@ def test_decision_rows_carry_temporal_validity(tmp_path):
         {"kind": "result", "proposal_id": "p-same", "metric_value": 0.5,
          "observed_at": "2026-11-21", "created_at": "2026-11-21T11:00:00+00:00"},
     ]
-    # hash-chain fields are not needed for decision_rows parsing
-    (vdir / "v1.jsonl").write_text(
-        "\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+    # strict-reader contract: decision_rows only sees verified chained
+    # events; literal fixture ids are remapped through id_map
+    id_map = _write_ledger(vdir / "v1.jsonl", evs)
     out = decision_rows(str(vdir))
     rows = {r["proposal_id"]: r for r in out["rows"]}
-    assert rows["p-fwd"]["temporal_class"] == "forward_window"
-    assert rows["p-fwd"]["separation_hours"] >= 24
-    assert rows["p-same"]["temporal_class"] == "same_day_verification"
+    assert rows[id_map["p-fwd"]]["temporal_class"] == "forward_window"
+    assert rows[id_map["p-fwd"]]["separation_hours"] >= 24
+    assert rows[id_map["p-same"]]["temporal_class"] == "same_day_verification"
     # rows without results carry no class — nothing to classify
 
 
