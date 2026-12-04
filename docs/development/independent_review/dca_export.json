@@ -1,0 +1,16 @@
+{
+  "sha256": "6836a60b79a902a36d18df8032352f34943aa2116b67bf409ea2cea49ec6878b",
+  "bytes": 2798337,
+  "keys": [
+    "buffer",
+    "buffer_len",
+    "format",
+    "provenance",
+    "ranker_class",
+    "ranker_state",
+    "transition_class",
+    "transition_config",
+    "transition_state"
+  ],
+  "source_sha256_claim": "4691373ac7a849cc92280bb0c1741345f7b81c58f4aec121e64a8d7a482c0457"
+}

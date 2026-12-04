@@ -1,0 +1,26 @@
+{
+  "source": "3378d54f5fe0bea7300877697b5904ede6d1fe23",
+  "verdicts": {
+    "V1.0": "NO_GO",
+    "V1.1": "NOT_QUALIFIED",
+    "V1.2": "QUALIFIED_WITH_SCOPE",
+    "V1.3": "NOT_QUALIFIED",
+    "V1.4": "NOT_QUALIFIED",
+    "economic_learning": "NOT_MEASURED",
+    "pilot": "BLOCKED",
+    "autonomous_execution": "NOT_QUALIFIED"
+  },
+  "scope": {
+    "V1.2": "Deterministic local template drafts and assumption labelling"
+  },
+  "gates": {
+    "clean_install": "PASS",
+    "loopback_startup": "PASS",
+    "native_linux_lifecycle": "FAIL",
+    "mapped_lifecycle_diagnostic": "20/20",
+    "mandatory_regression": "FAIL",
+    "provider_activation": "HOLD",
+    "external_authority": "ABSENT"
+  },
+  "findings": "independent_findings.json"
+}

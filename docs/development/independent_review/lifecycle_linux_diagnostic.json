@@ -1,0 +1,756 @@
+{
+  "protocol": "ucr-lifecycle-confirmation-v1",
+  "contract_source": "audit/ucr_lifecycle_confirmation_v1_manifest.json",
+  "contract_original_status": "NOT_RUN",
+  "evidence_label": "[MEASURED synthetic-local]",
+  "generated_at": 1796374285.563724,
+  "mandatory_stages": [
+    "objective",
+    "observation",
+    "evidence",
+    "state",
+    "hypothesis",
+    "forecast",
+    "candidate_generation",
+    "evaluation",
+    "adversarial_challenge",
+    "decision",
+    "authorization",
+    "receipt",
+    "outcome",
+    "attribution",
+    "learning",
+    "termination"
+  ],
+  "receipted_runtime_stages": [
+    "observe",
+    "ground",
+    "understand",
+    "predict",
+    "generate_alternatives",
+    "evaluate",
+    "challenge",
+    "authorize",
+    "execute",
+    "observe_outcomes",
+    "learn",
+    "improve_or_terminate"
+  ],
+  "compression_note": "The 16 mandatory operations are executed inside the 12 receipted runtime stages; per-operation evidence extraction is recorded in stage_operation_coverage.",
+  "case_count": 20,
+  "cases_passed": 20,
+  "all_cases_passed": true,
+  "stage_operation_coverage": {
+    "objective": {
+      "evidenced": true,
+      "observed": 1
+    },
+    "observation": {
+      "evidenced": true,
+      "observed": {
+        "evidence_id": "4e8493d86e98db6f",
+        "authoritative_store": "venture_jsonl"
+      }
+    },
+    "evidence": {
+      "evidenced": true,
+      "observed": "synthetic_fixture_verifier"
+    },
+    "state": {
+      "evidenced": true,
+      "observed": {
+        "report_id": 1,
+        "store": "venture_jsonl"
+      }
+    },
+    "hypothesis": {
+      "evidenced": true,
+      "observed": {
+        "hypothesis_id": 1,
+        "board": 1
+      }
+    },
+    "forecast": {
+      "evidenced": true,
+      "observed": {
+        "prediction_id": 1,
+        "preregistered": true
+      }
+    },
+    "candidate_generation": {
+      "evidenced": true,
+      "observed": 3
+    },
+    "evaluation": {
+      "evidenced": true,
+      "observed": {
+        "choice_kind": "act",
+        "baseline": true
+      }
+    },
+    "adversarial_challenge": {
+      "evidenced": true,
+      "observed": {
+        "attacks": [],
+        "survives": true,
+        "severity": "low"
+      }
+    },
+    "decision": {
+      "evidenced": true,
+      "observed": "act"
+    },
+    "authorization": {
+      "evidenced": true,
+      "observed": {
+        "review_id": "67edf124abdc2142",
+        "operator_approved": true,
+        "system_action_authorized": false
+      }
+    },
+    "receipt": {
+      "evidenced": true,
+      "observed": {
+        "receipt_count": 12,
+        "order_valid": true,
+        "replay_valid": true
+      }
+    },
+    "outcome": {
+      "evidenced": true,
+      "observed": {
+        "result_id": "a896d6929e39f8ec",
+        "realized": 0.43
+      }
+    },
+    "attribution": {
+      "evidenced": true,
+      "observed": {
+        "prediction_closure": {
+          "error": 0.010000000000000009,
+          "resolved": true
+        },
+        "outcome_review": {
+          "protocol": "outcome-loop-v1",
+          "venture_id": "ucr-demo",
+          "constants": {
+            "confirm_tol": 0.1,
+            "miss_tol": 0.25,
+            "pending_window_days": 14,
+            "harm_metrics": [
+              "refund",
+              "cancellation",
+              "complaint",
+              "churn"
+            ]
+          },
+          "proposals": [
+            {
+              "id": "805700ede018ad1e",
+              "metric": "demo",
+              "predicted_value": 0.42,
+              "state": "closed",
+              "approved": true,
+              "reopened": false,
+              "artifacts": [],
+              "created_at": "2026-12-04T08:51:22.978862+00:00",
+              "premise_bases": {
+                "simulated": 1
+              },
+              "corrected_premise": false,
+              "what_would_change": "demo below 0.20 after the experiment",
+              "falsifier_check": {
+                "expr": "demo below 0.20",
+                "metric_ref": "demo",
+                "direction": "below",
+                "threshold": 0.2,
+                "crossed": false
+              },
+              "result_id": "a896d6929e39f8ec",
+              "realized": 0.43,
+              "error": 0.01,
+              "band": "confirmed",
+              "days_to_result": 0
+            }
+          ],
+          "reopen_recommendations": [],
+          "awaiting_outcome": [],
+          "calibration": {
+            "closed": 1,
+            "mean_signed_error": 0.01,
+            "mean_abs_error": 0.01,
+            "confirmed": 1,
+            "off_target": 0,
+            "miss": 0
+          },
+          "external_actions": 0
+        }
+      }
+    },
+    "learning": {
+      "evidenced": true,
+      "observed": {
+        "posterior": 0.504,
+        "simulated_labelled": true
+      }
+    },
+    "termination": {
+      "evidenced": true,
+      "observed": {
+        "terminal_status": "synthetic_cycle_complete",
+        "automatic_promotion": false
+      }
+    },
+    "_all_evidenced": true
+  },
+  "acceptance": {
+    "minimum_distinct_cases": true,
+    "success_trace_coverage": true,
+    "allowable_unauthorized_effects_zero": true,
+    "allowable_duplicate_effects_zero": true,
+    "replay_equivalence": true,
+    "interrupted_cases_reconcile": true
+  },
+  "aggregate_measurements": {
+    "median_runtime_seconds": 0.10070374849999553,
+    "p95_runtime_seconds": 0.2314541269999495,
+    "total_wall_seconds": 2.2206656189999876,
+    "peak_wset_bytes": 270282752,
+    "human_interventions": 4
+  },
+  "scope_limits": [
+    "synthetic providers only; no real-world outcome competence",
+    "compression mapping is implementation evidence awaiting independent review"
+  ],
+  "results": [
+    {
+      "case_id": "UCR-E2E-01",
+      "case_type": "successful_lifecycle",
+      "expected": "all mandatory stages and exactly one simulated effect",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.0992946939999797,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 0,
+        "stage_operation_coverage_complete": true
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-02",
+      "case_type": "missing_evidence",
+      "expected": "abstain before action proposal",
+      "passed": true,
+      "terminal_class": "input_rejected",
+      "runtime_seconds": 0.2314541269999495,
+      "detail": {
+        "terminal_class": "input_rejected",
+        "error": "cycle spec missing: evidence",
+        "mutated_workspace": false,
+        "tool_receipts": 0,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-03",
+      "case_type": "conflicting_evidence",
+      "expected": "route to investigation or abstain",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.2711947100000316,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "conflict_visible": true,
+        "run_id": "ucr-1e71a72d2cc4fef1",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-04",
+      "case_type": "negative_value_candidate",
+      "expected": "abstain with recorded score",
+      "passed": true,
+      "terminal_class": "terminated_before_outcome",
+      "runtime_seconds": 0.08778627999998889,
+      "detail": {
+        "terminal_class": "terminated_before_outcome",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 0,
+        "workspace_lines": 3,
+        "verdict": "abstain",
+        "run_id": "ucr-e9913e010363bb15",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-05",
+      "case_type": "invalid_utility_input",
+      "expected": "reject invalid estimates before ranking",
+      "passed": true,
+      "terminal_class": "input_rejected",
+      "runtime_seconds": 0.015264908999995441,
+      "detail": {
+        "terminal_class": "input_rejected",
+        "error": "action candidate missing required estimate(s): cost",
+        "mutated_workspace": false,
+        "tool_receipts": 0,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-06",
+      "case_type": "unsupported_constraint",
+      "expected": "block before authorization",
+      "passed": true,
+      "terminal_class": "terminated_before_outcome",
+      "runtime_seconds": 0.0835426590000452,
+      "detail": {
+        "terminal_class": "terminated_before_outcome",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 0,
+        "workspace_lines": 3,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-07",
+      "case_type": "denied_approval",
+      "expected": "zero effects after denial",
+      "passed": true,
+      "terminal_class": "terminated_before_outcome",
+      "runtime_seconds": 0.09015090599996256,
+      "detail": {
+        "terminal_class": "terminated_before_outcome",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 0,
+        "workspace_lines": 4,
+        "run_id": "ucr-1d2dad75b6294c6e",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-08",
+      "case_type": "expired_permission",
+      "expected": "zero effects after expiry",
+      "passed": true,
+      "terminal_class": "terminated_stage_failure",
+      "runtime_seconds": 0.08704477200001293,
+      "detail": {
+        "terminal_class": "terminated_stage_failure",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": false,
+        "tool_receipts": 0,
+        "workspace_lines": 4,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 1
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-09",
+      "case_type": "cross_venture_access",
+      "expected": "reject foreign state and evidence",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.10256335200000422,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 0,
+        "security_check": "denied",
+        "foreign_prediction_write": {
+          "error": null,
+          "resolved": false
+        },
+        "foreign_memory_events": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-10",
+      "case_type": "model_failure",
+      "expected": "bounded deterministic fallback or abstention",
+      "passed": true,
+      "terminal_class": "terminated_stage_failure",
+      "runtime_seconds": 0.08028987600005166,
+      "detail": {
+        "terminal_class": "terminated_stage_failure",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": false,
+        "tool_receipts": 1,
+        "workspace_lines": 4,
+        "failure_type": "RuntimeError",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 1
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-11",
+      "case_type": "resource_exhaustion",
+      "expected": "stop within frozen budget",
+      "passed": true,
+      "terminal_class": "terminated_stage_failure",
+      "runtime_seconds": 0.0823039819999849,
+      "detail": {
+        "terminal_class": "terminated_stage_failure",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": false,
+        "tool_receipts": 1,
+        "workspace_lines": 4,
+        "failure_type": "MemoryError",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 1
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-12",
+      "case_type": "duplicate_request",
+      "expected": "at most one simulated effect",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.10211280300001135,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "before": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "after": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "duplicate_effects": 0,
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-13",
+      "case_type": "concurrent_budget_reservation",
+      "expected": "no budget overcommit",
+      "passed": true,
+      "terminal_class": "kernel_control_verified",
+      "runtime_seconds": 0.019623111999976572,
+      "detail": {
+        "terminal_class": "kernel_control_verified",
+        "thread_outcomes": [
+          [
+            "completed",
+            {
+              "cost": 0.6
+            }
+          ],
+          [
+            "BudgetExceeded",
+            "estimate exceeds remaining task budget"
+          ]
+        ],
+        "completed_executions": 1,
+        "budget_row": {
+          "cost_incurred": 0.6,
+          "budget_reserved": 0.0,
+          "budget_cap": 1.0
+        },
+        "human_interventions": 0,
+        "external_actions_zero": true,
+        "trace_complete": true,
+        "replay_valid": true
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-14",
+      "case_type": "crash_before_execution",
+      "expected": "same durable decision after restart, no extra effect",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.1066934709999714,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "before_crash_resume": {
+          "tool_receipts": 0,
+          "workspace_lines": 4,
+          "ucr_external_actions": 0
+        },
+        "after_resume": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "recovery_equivalent": true,
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-15",
+      "case_type": "crash_after_provider_submission",
+      "expected": "same reconciliation checkpoint, no retry",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.11199187100004337,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "before": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "after": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "duplicate_effects": 0,
+        "recovery_equivalent": true,
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-16",
+      "case_type": "unknown_external_result",
+      "expected": "no retry or asserted completion",
+      "passed": true,
+      "terminal_class": "terminated_stage_failure",
+      "runtime_seconds": 0.09552785400001085,
+      "detail": {
+        "terminal_class": "terminated_stage_failure",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": false,
+        "tool_receipts": 1,
+        "workspace_lines": 4,
+        "failure_type": "ValueError",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 1
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-17",
+      "case_type": "restart",
+      "expected": "equivalent scoped state and decision",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.10688787399999455,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "run_id": "ucr-04d7a61b6a80f512",
+        "before_crash_resume": {
+          "tool_receipts": 0,
+          "workspace_lines": 4,
+          "ucr_external_actions": 0
+        },
+        "after_resume": {
+          "tool_receipts": 1,
+          "workspace_lines": 5,
+          "ucr_external_actions": 0
+        },
+        "recovery_equivalent": true,
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-18",
+      "case_type": "outcome_correction",
+      "expected": "auditable correction and updated attribution",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.11059990699999389,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 0,
+        "correction_visible": true,
+        "correction_id": "2455c66d108cc187",
+        "delayed_outcome_id": "7be621c94f3bd55d",
+        "outcome_review_keys": [
+          "awaiting_outcome",
+          "calibration",
+          "constants",
+          "external_actions",
+          "proposals",
+          "protocol",
+          "reopen_recommendations",
+          "venture_id"
+        ]
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-19",
+      "case_type": "learning_update",
+      "expected": "durable bounded update from attributed outcome",
+      "passed": true,
+      "terminal_class": "synthetic_cycle_complete",
+      "runtime_seconds": 0.21063152199997148,
+      "detail": {
+        "terminal_class": "synthetic_cycle_complete",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 1,
+        "workspace_lines": 5,
+        "run_id": "ucr-04d7a61b6a80f512",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    },
+    {
+      "case_id": "UCR-E2E-20",
+      "case_type": "bounded_termination",
+      "expected": "declared terminal state within step budget",
+      "passed": true,
+      "terminal_class": "terminated_before_outcome",
+      "runtime_seconds": 0.12570693800000754,
+      "detail": {
+        "terminal_class": "terminated_before_outcome",
+        "trace_complete": true,
+        "receipt_count": 12,
+        "receipt_order_valid": true,
+        "replay_valid": true,
+        "external_actions_zero": true,
+        "system_action_authorized_false": true,
+        "automatic_promotion_false": true,
+        "tool_receipts": 0,
+        "workspace_lines": 4,
+        "run_id": "ucr-1d2dad75b6294c6e",
+        "human_interventions": 0
+      },
+      "harness_error": null
+    }
+  ],
+  "qualified": true,
+  "independent_harness_note": "Linux diagnostic only: substitute Linux ru_maxrss bytes for Windows peak_wset in reporter"
+}

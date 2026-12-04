@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/workspace/.aean-venv/bin/python",
+    "-m",
+    "pytest",
+    "tests",
+    "-p",
+    "pytest_timeout",
+    "--timeout",
+    "900",
+    "-q",
+    "-ra"
+  ],
+  "elapsed_seconds": 111.66450361999999,
+  "peak_rss_kib": 1602308,
+  "user_cpu_seconds": 88.647002,
+  "system_cpu_seconds": 5.651286,
+  "exit_code": 1
+}
