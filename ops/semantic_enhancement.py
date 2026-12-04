@@ -49,15 +49,23 @@ def parse_provider_response(raw: str) -> dict | None:
         return None
     if "abstain" not in data or "confidence" not in data:
         return None
-    try:
-        conf = float(data["confidence"])
-    except (TypeError, ValueError):
+    # SEM-01 repair: strict typed parsing — no coercion of invalid data.
+    # bool is not a number; NaN/infinity are not confidence values; anything
+    # requiring normalization is rejected, never silently repaired.
+    raw_conf = data["confidence"]
+    if isinstance(raw_conf, bool) or not isinstance(raw_conf, (int, float)):
+        return None
+    import math
+    if not math.isfinite(raw_conf):
+        return None
+    conf = float(raw_conf)
+    if not (0.0 <= conf <= 1.0):
         return None
     return {"sector": data.get("sector") if isinstance(data.get("sector"), str) else None,
             "customer_segment": data.get("customer_segment") if isinstance(data.get("customer_segment"), str) else None,
             "goal_type": data.get("goal_type") if data.get("goal_type") in
                          ("validate", "launch", "grow", "pivot", "terminate") else None,
-            "confidence": max(0.0, min(1.0, conf)),
+            "confidence": conf,
             "abstain": bool(data["abstain"])}
 
 

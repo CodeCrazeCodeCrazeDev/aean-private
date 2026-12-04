@@ -66,3 +66,17 @@ def test_parse_strictness():
     assert parse_provider_response('{"sector": "a", "confidence": 0.5, "abstain": false}') is not None
     assert parse_provider_response('[1,2]') is None
     assert parse_provider_response('{"sector": 42, "confidence": 0.5, "abstain": false}')["sector"] is None
+
+
+def test_sem01_invalid_confidence_rejected_not_normalized():
+    """Original review reproduction: NaN, infinity and boolean confidence were
+    normalized into acceptance. Strict parsing must reject all of them."""
+    import json
+    for bad_conf in ('NaN', 'Infinity', 'true', '1.5', '-0.5', '"high"'):
+        raw = '{"sector": "x", "customer_segment": null, "goal_type": null, "confidence": %s, "abstain": false}' % bad_conf
+        assert parse_provider_response(raw) is None, bad_conf
+    # legitimate values still parse
+    good = parse_provider_response('{"sector": "x", "customer_segment": null, "goal_type": null, "confidence": 0.7, "abstain": false}')
+    assert good is not None and good["confidence"] == 0.7
+    edge = parse_provider_response('{"sector": null, "customer_segment": null, "goal_type": null, "confidence": 0.0, "abstain": true}')
+    assert edge is not None

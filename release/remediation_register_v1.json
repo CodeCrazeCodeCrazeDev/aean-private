@@ -3,10 +3,12 @@
  "created": "2026-12-05",
  "role_boundary": "implementation-side record \u2014 the independent reviewer verifies; entries here are NOT independent qualification",
  "independent_review_package": {
-  "status": "BLOCKED_EXTERNAL",
+  "status": "RECEIVED",
   "reference": "bf0780c3b9f989b4a2bb40dd7fa0c8243738834b",
-  "note": "commit unresolvable in both repos after full fetch; original reproduction artifacts never received; Codex-reported 33 failures + 4 errors UNVERIFIED \u2014 no resolution claimed",
-  "verdict": "NO_GO stands until an independent reviewer changes it"
+  "branch": "origin/codex/v1-independent-qualification",
+  "base_revision": "3378d54f5fe0bea7300877697b5904ede6d1fe23",
+  "preserved_at": "review_package_v1/ (archive extraction, source revision untouched)",
+  "verdict": "NO_GO at 3378d54 \u2014 verdict stands until independent re-verification of the corrected candidate"
  },
  "batches": [
   {
@@ -84,9 +86,89 @@
   }
  ],
  "outstanding": [
-  "independent verification of every batch \u2014 implementation evidence only until then",
-  "reconciliation with Codex original review when handoff arrives",
-  "independent verification of every batch \u2014 implementation evidence only until then"
+  "independent verification of every batch against original reproductions",
+  "Linux re-verification of the final frozen candidate \u2014 mandatory, absent in this workspace",
+  "reviewer decision on the REL-04 scope classification",
+  "final verdict issuance \u2014 NOT implementation authority"
  ],
- "full_regression_post_remediation": "2943 passed / 11 skipped / 2 failed-then-restored (drill re-pin with provenance) [MEASURED 2026-12-05, revision 4f3bcd1+, 16m16s]"
+ "full_regression_post_remediation": "2943 passed / 11 skipped / 2 failed-then-restored (drill re-pin with provenance) [MEASURED 2026-12-05, revision 4f3bcd1+, 16m16s]",
+ "formal_findings_reconciliation": [
+  {
+   "id": "REL-01",
+   "severity": "P0",
+   "disposition": "REMEDIATED",
+   "evidence": "canonical LF/binary hashing (4b1e598); verifier fails nonzero on staleness; revision resolves to commit; frozen-revision precondition declared. tests/test_manifest_reproducibility.py 5/5",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "REL-02",
+   "severity": "P0",
+   "disposition": "REMEDIATED",
+   "evidence": "portable memory (fa601f9) + fail-closed obligation assertions with explicit manifest-to-assertion mapping (6ec40c8): absent evidence now FAILS; hardcoded-true evidence removed; duplicate effects measured not asserted; 20/20 with ZERO evidence gaps; regression pin 2/2",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "REL-03",
+   "severity": "P0",
+   "disposition": "REMEDIATED",
+   "evidence": "three-way candidate binding anchor (4f3bcd1): adversarial review gates proceed; non-executing selections cannot execute; substitution attack fails closed; 8/8 reproduction+adversarial tests; frozen 15/15 unchanged",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "REL-04",
+   "severity": "P0",
+   "disposition": "CLASSIFIED_PARTIAL_REPAIR",
+   "evidence": "release/rel04_regression_scope_classification.md: per-test dispositions; selection-pilot canonical pin restored with provenance; Class C Linux numerical failures disclosed not fixed (suspended neural); Linux re-verification mandatory and absent",
+   "review_status": "PENDING_INDEPENDENT_REVIEW_OF_CLASSIFICATION"
+  },
+  {
+   "id": "SEM-01",
+   "severity": "P1",
+   "disposition": "EXCLUDED_PLUS_REPAIRED",
+   "evidence": "strict typed parsing \u2014 review reproduction (NaN/Infinity/bool/out-of-range confidence) now rejected not normalized, 8/8 tests; exclusion proven structural: pipeline never wires the seam (tests/test_optional_feature_exclusion.py)",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "REM-01",
+   "severity": "P1",
+   "disposition": "EXCLUDED",
+   "evidence": "triple-gated refusal verified; feature disabled in operating profile; atomic-reservation finding moot while disabled, disclosed for any activation path",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "RES-01",
+   "severity": "P1",
+   "disposition": "EXCLUDED",
+   "evidence": "offline-by-default structural exclusion; corroboration/mirror and belief-direction defects disclosed as activation blockers",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "ADP-01",
+   "severity": "P1",
+   "disposition": "EXCLUDED",
+   "evidence": "fail-closed promotion verified; no self-approval path; caller-authority defects disclosed as activation blockers",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "id": "DATA-01",
+   "severity": "P2",
+   "disposition": "ACCEPTED_SCOPED_LIMITATION",
+   "evidence": "release/data01_str01_scoped_limitations.md \u2014 detectable-not-silent, draft-only seam, non-claim explicit",
+   "review_status": "PENDING_INDEPENDENT_ACCEPTANCE"
+  },
+  {
+   "id": "STR-01",
+   "severity": "P2",
+   "disposition": "ACCEPTED_SCOPED_LIMITATION",
+   "evidence": "structural-comparator boundary documented since creation; matches V1.2 QUALIFIED_WITH_SCOPE verdict; usefulness requires external pilot",
+   "review_status": "PENDING_INDEPENDENT_ACCEPTANCE"
+  },
+  {
+   "id": "DCA-01",
+   "severity": "P3",
+   "disposition": "SUSPENSION_RETAINED",
+   "evidence": "no neural experiments reopened; zero-visit slot repair not attempted per goal restriction",
+   "review_status": "CONFIRMED_BY_GOAL"
+  }
+ ]
 }
