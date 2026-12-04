@@ -61,11 +61,11 @@
   },
   "aggregate_measurements": {
     "human_interventions": 4,
-    "median_runtime_seconds": 1.3487927499991201,
-    "p95_runtime_seconds": 2.6562466000032146,
-    "peak_memory_bytes": 213151744,
+    "median_runtime_seconds": 1.2246234000012919,
+    "p95_runtime_seconds": 1.6080150000052527,
+    "peak_memory_bytes": 213786624,
     "peak_memory_metric": "peak_working_set_bytes",
-    "total_wall_seconds": 36.75209569999424
+    "total_wall_seconds": 22.509663000004366
   },
   "all_cases_passed": true,
   "case_count": 20,
@@ -74,7 +74,7 @@
   "contract_original_status": "NOT_RUN",
   "contract_source": "audit/ucr_lifecycle_confirmation_v1_manifest.json",
   "evidence_label": "[MEASURED synthetic-local]",
-  "generated_at": 1796397016.982592,
+  "generated_at": 1796404355.2575302,
   "mandatory_stages": [
     "objective",
     "observation",
@@ -131,7 +131,7 @@
       "expected": "all mandatory stages and exactly one simulated effect",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.8609425999966334,
+      "runtime_seconds": 1.223315499999444,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -149,7 +149,7 @@
       "expected": "abstain before action proposal",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 0.189088899998751,
+      "runtime_seconds": 0.16563920000044163,
       "terminal_class": "input_rejected"
     },
     {
@@ -173,7 +173,7 @@
       "expected": "route to investigation or abstain",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.3156560999996145,
+      "runtime_seconds": 1.1859030999985407,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -197,7 +197,7 @@
       "expected": "abstain with recorded score",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.2759565000014845,
+      "runtime_seconds": 1.2259313000031398,
       "terminal_class": "terminated_before_outcome"
     },
     {
@@ -215,7 +215,7 @@
       "expected": "reject invalid estimates before ranking",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 0.17173400000319816,
+      "runtime_seconds": 0.21926610000082292,
       "terminal_class": "input_rejected"
     },
     {
@@ -238,7 +238,7 @@
       "expected": "block before authorization",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 11.746143199998187,
+      "runtime_seconds": 1.273310099997616,
       "terminal_class": "terminated_before_outcome"
     },
     {
@@ -261,7 +261,7 @@
       "expected": "zero effects after denial",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.6719572999936645,
+      "runtime_seconds": 1.120773000002373,
       "terminal_class": "terminated_before_outcome"
     },
     {
@@ -284,7 +284,7 @@
       "expected": "zero effects after expiry",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.638379600000917,
+      "runtime_seconds": 1.2477193999948213,
       "terminal_class": "terminated_stage_failure"
     },
     {
@@ -313,7 +313,7 @@
       "expected": "reject foreign state and evidence",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.894248599994171,
+      "runtime_seconds": 1.6468515000015032,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -337,7 +337,7 @@
       "expected": "bounded deterministic fallback or abstention",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.1629610000018147,
+      "runtime_seconds": 1.1394387000036659,
       "terminal_class": "terminated_stage_failure"
     },
     {
@@ -361,7 +361,7 @@
       "expected": "stop within frozen budget",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.0313682999985758,
+      "runtime_seconds": 1.0773947999987286,
       "terminal_class": "terminated_stage_failure"
     },
     {
@@ -395,7 +395,7 @@
       "expected": "at most one simulated effect",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.2582555999979377,
+      "runtime_seconds": 1.227425500001118,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -429,7 +429,7 @@
       "expected": "no budget overcommit",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 0.24778990000049816,
+      "runtime_seconds": 0.3116052000041236,
       "terminal_class": "kernel_control_verified"
     },
     {
@@ -464,7 +464,7 @@
       "expected": "same durable decision after restart, no extra effect",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.4132711999991443,
+      "runtime_seconds": 1.6080150000052527,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -499,7 +499,7 @@
       "expected": "same reconciliation checkpoint, no retry",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.3819293999986257,
+      "runtime_seconds": 1.582506499995361,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -526,7 +526,7 @@
       "expected": "no retry or asserted completion",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.020527900000161,
+      "runtime_seconds": 1.0820624999978463,
       "terminal_class": "terminated_stage_failure"
     },
     {
@@ -561,7 +561,7 @@
       "expected": "equivalent scoped state and decision",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.163003400004527,
+      "runtime_seconds": 1.2751867999977549,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -569,9 +569,9 @@
       "case_type": "outcome_correction",
       "detail": {
         "automatic_promotion_false": true,
-        "correction_id": "23d9b4dd0ad6ba6e",
+        "correction_id": "bb2254c3b76d5633",
         "correction_visible": true,
-        "delayed_outcome_id": "e5d3318d19f61c90",
+        "delayed_outcome_id": "cd43c9849321e8c6",
         "external_actions_zero": true,
         "human_interventions": 0,
         "outcome_review_keys": [
@@ -597,7 +597,7 @@
       "expected": "auditable correction and updated attribution",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 1.5836265000034473,
+      "runtime_seconds": 1.3518899999980931,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -620,7 +620,7 @@
       "expected": "durable bounded update from attributed outcome",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 2.6562466000032146,
+      "runtime_seconds": 1.353292200001306,
       "terminal_class": "synthetic_cycle_complete"
     },
     {
@@ -643,7 +643,7 @@
       "expected": "declared terminal state within step budget",
       "harness_error": null,
       "passed": true,
-      "runtime_seconds": 2.0690090999996755,
+      "runtime_seconds": 1.1921366000024136,
       "terminal_class": "terminated_before_outcome"
     }
   ],
@@ -692,7 +692,7 @@
               "artifacts": [],
               "band": "confirmed",
               "corrected_premise": false,
-              "created_at": "2026-12-04T15:09:41.422279+00:00",
+              "created_at": "2026-12-04T17:12:13.377029+00:00",
               "days_to_result": 0,
               "error": 0.01,
               "falsifier_check": {
@@ -702,7 +702,7 @@
                 "metric_ref": "demo",
                 "threshold": 0.2
               },
-              "id": "3db09da3feac4f07",
+              "id": "715fbcce27d0ab33",
               "metric": "demo",
               "predicted_value": 0.42,
               "premise_bases": {
@@ -710,7 +710,7 @@
               },
               "realized": 0.43,
               "reopened": false,
-              "result_id": "73b80a4190bfde8e",
+              "result_id": "811234e1943c247c",
               "state": "closed",
               "what_would_change": "demo below 0.20 after the experiment"
             }
@@ -729,7 +729,7 @@
       "evidenced": true,
       "observed": {
         "operator_approved": true,
-        "review_id": "0f9a6a19ae33e59c",
+        "review_id": "6a3ab595ce0d75fc",
         "system_action_authorized": false
       }
     },
@@ -781,14 +781,14 @@
       "evidenced": true,
       "observed": {
         "authoritative_store": "venture_jsonl",
-        "evidence_id": "246de9188f0f3748"
+        "evidence_id": "8009a2f546d43c9c"
       }
     },
     "outcome": {
       "evidenced": true,
       "observed": {
         "realized": 0.43,
-        "result_id": "73b80a4190bfde8e"
+        "result_id": "811234e1943c247c"
       }
     },
     "receipt": {
