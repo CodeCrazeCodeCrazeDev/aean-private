@@ -26,8 +26,8 @@ def attested_tree(tmp_path):
             "release/frozen_doc.md": canonical_hash(str(doc))},
         "attestation_bound_evidence_hashes": {
             "release/evidence.json": canonical_hash(str(ev))},
-        "mandatory_inventory_sha256": hashlib.sha256(
-            inv.read_bytes()).hexdigest(),
+        "mandatory_inventory_sha256": canonical_hash(str(inv))["sha256"],
+        "mandatory_inventory_hash_method": "sha256-lf-canonical",
         "verification_log_hashes": {},
         "independent_review_status": "PENDING",
     }

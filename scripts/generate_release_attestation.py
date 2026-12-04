@@ -85,8 +85,9 @@ def generate(log_files: dict, out_path: str,
         "coverage_note": "this attestation is not part of the candidate tree; "
                          "it must be verified externally against a checkout of "
                          "the exact candidate commit",
-        "mandatory_inventory_sha256": sha256_file(
-            "release/mandatory_release_inventory_v1.json"),
+        "mandatory_inventory_sha256": canonical_hash(
+            "release/mandatory_release_inventory_v1.json")["sha256"],
+        "mandatory_inventory_hash_method": "sha256-lf-canonical",
         "mandatory_node_ids_sha256": inventory.get("node_ids_sha256"),
         "mandatory_node_count": inventory.get("test_node_count"),
         "dependency_inventory_sha256": inventory["dependency_identity"]
