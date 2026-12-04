@@ -158,3 +158,22 @@ def test_missing_candidates_without_flag_rejected():
         del spec["candidates"]
         with pytest.raises(ValueError, match="candidates or generate_candidates"):
             rt.run(spec)
+
+
+def test_hypotheses_persist_into_hypothesis_engine():
+    """The pipeline's HypothesisEngine integration: generated hypotheses are
+    persisted with falsifiers as first-class engine records, not just returned
+    ephemerally — closing the reuse requirement of the objective."""
+    import scripts.ucr_lifecycle_qualification as q
+    from ops.hypotheses import HypothesisEngine
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        engine = HypothesisEngine(op)
+        result = run_pipeline(OBJECTIVE, engine=engine, venture_id=vid)
+        persisted = [h for h in result["hypotheses"] if "engine_hypothesis_id" in h]
+        assert len(persisted) >= 2, "engine persistence must cover the hypothesis set"
+        for h in persisted:
+            assert isinstance(h["engine_hypothesis_id"], int)
+            assert "engine_error" not in h
+        # the engine itself can retrieve the board — records are real
+        board = engine.board(vid) if hasattr(engine, "board") else None

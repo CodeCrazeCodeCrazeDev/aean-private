@@ -236,7 +236,7 @@ def generate_hypotheses(frame: dict, engine=None, venture_id: int | None = None)
                          "occurring at least monthly"],
          "falsifiers": ["fewer than 20% of interviewed segment report the problem "
                         "as recurring or costly"],
-         "decision_relevance": 0.9},
+         "decision_relevance": 0.9, "hclass": "mechanistic"},
         {"claim": f"Existing alternatives in {sector} leave a cost or quality "
                   f"gap a new entrant can exploit",
          "mechanism": "incumbent alternatives misfit the segment's willingness "
@@ -245,7 +245,7 @@ def generate_hypotheses(frame: dict, engine=None, venture_id: int | None = None)
                          "dissatisfaction or cost gap"],
          "falsifiers": ["incumbent alternatives demonstrably satisfy the segment at "
                         "price points a new entrant cannot undercut profitably"],
-         "decision_relevance": 0.85},
+         "decision_relevance": 0.85, "hclass": "mechanistic"},
         {"claim": f"A low-cost validation experiment can produce a decision-"
                   f"changing willingness-to-pay signal within budget",
          "mechanism": "revealed-preference measurement is cheaper than building",
@@ -253,7 +253,7 @@ def generate_hypotheses(frame: dict, engine=None, venture_id: int | None = None)
                          "measurable conversion/commitment signal"],
          "falsifiers": ["no reachable channel produces measurable signal within "
                         "the experiment budget"],
-         "decision_relevance": 0.7},
+         "decision_relevance": 0.7, "hclass": "measurement"},
     ]
     out = []
     for spec in specs:
@@ -269,7 +269,8 @@ def generate_hypotheses(frame: dict, engine=None, venture_id: int | None = None)
                 hid = engine.propose(
                     phen_id, spec["claim"], mechanism=spec["mechanism"],
                     predictions=spec["predictions"], falsifiers=spec["falsifiers"],
-                    decision_relevance=spec["decision_relevance"], hclass="generated")
+                    decision_relevance=spec["decision_relevance"],
+                    hclass=spec.get("hclass", "mechanistic"))
                 record["engine_phenomenon_id"] = phen_id
                 record["engine_hypothesis_id"] = hid
             except Exception as exc:  # persistence failure must not hide structure
