@@ -1,70 +1,27 @@
 {
- "schema": "aean-release-manifest-v1",
+ "schema": "aean-release-manifest-v2",
  "candidate": "devin/integration-v1",
- "revision": "a44e37d",
- "generated": "2026-12-05",
+ "revision": "c989d59",
+ "revision_semantics": "generation-time parent source; exact candidate identity is bound ONLY by the detached attestation (a commit cannot contain its own hash)",
+ "generated": "2026-12-04",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
- "operating_mode": {
-  "decision_baseline": "rules + ridge statistical",
-  "neural_planning": "SUSPENDED (research artifacts only)",
-  "semantic_provider": "deterministic rules fallback (both small providers failed frozen contract)",
-  "autonomy_ceiling": "L1 drafts/recommendations; zero external actions"
- },
- "verification_summary": {
-  "full_regression": "2943 passed / 11 skipped / 2 failed-then-restored [MEASURED 2026-12-05 post-remediation, 16m16s]",
-  "lifecycle_qualification": "20/20 scenarios on merged runtime [MEASURED 2026-12-03]",
-  "security_subset": "64/64 [MEASURED 2026-12-04]",
-  "workflow_e2e": "4/4 incl. brief/artifact discipline [MEASURED 2026-12-04]",
-  "dual_loop_coexistence": "1/1 contract test [MEASURED 2026-12-04]",
-  "startup_smoke": "serves + refuses public bind [MEASURED 2026-12-03]",
-  "clean_venv_install": "[MEASURED 2026-12-05] PASS \u2014 fresh venv, 13 pinned packages, import chain + runtime smoke + cockpit startup; python-multipart spec defect found and fixed",
-  "independent_review": "PENDING \u2014 Codex packages prepared, no acceptance claimed",
-  "full_regression_v1x": "[MEASURED 2026-12-05] 2880 passed / 11 skipped / 0 failed in 18m16s after all V1.1-V1.4 changes (data/full_sweep_v12.log); caveat: objective_pipeline edited mid-sweep, final version verified 12/12 at HEAD separately",
-  "regression_currency": "CURRENT for remediation tree; drill re-pin provenance in audit/drill_repin_provenance_v1.json"
+ "hash_method": "canonical-text-lf/binary-exact",
+ "hash_method_note": "text documents are hashed on LF-normalized UTF-8 content (platform-independent); binary artifacts on exact bytes",
+ "coverage_classes": {
+  "frozen": "pinned in-tree; any staleness fails verification",
+  "attestation-bound": "mutable process evidence; declared here, pinned only in the detached attestation"
  },
  "document_hashes": {
-  "release/v1_release_backlog.json": {
-   "sha256": "a54885882e17eb30949b1524b38a185495d8efe6925d5947542f30da9412a0fc",
-   "method": "sha256-lf-canonical"
-  },
-  "release/release_criteria_matrix.md": {
-   "sha256": "cf964ecc5d8eb171f23fbd22c8fdd647575aeaec1caecca3dd1e8413f20f1202",
-   "method": "sha256-lf-canonical"
-  },
-  "release/M1_RECONCILIATION_REPORT.md": {
-   "sha256": "29b76dc411b34e517873a6bfdbbe2619622ff344d4200d2863a29cf2903ea443",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w102_file_reconciliation_register.json": {
-   "sha256": "c9ea2e36a91dbd40dd05f1599e46c6d07fdafcdd6fa89117e399e0a9ad6a6fca",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w104_lifecycle_contract_disposition.md": {
-   "sha256": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w201_capability_audit.md": {
-   "sha256": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w201_workflow_audit.md": {
-   "sha256": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w301_semantic_capability_contract_v1.md": {
-   "sha256": "3001007e75ea6d954af0dda40c6bfabedec600a42aa5c3578021320ce4c8407a",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w302_smollm135_qualification.md": {
-   "sha256": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a",
-   "method": "sha256-lf-canonical"
-  },
-  "release/w303_qwen05_qualification.md": {
-   "sha256": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4",
+  "release/CODEX_REVIEW_HANDOFF_INDEX_V1.md": {
+   "sha256": "7bf7d8e363d85d4e33b9abd8518848252576ce80a390ad53df11cf2eef077562",
    "method": "sha256-lf-canonical"
   },
   "release/INSTALL_AND_STARTUP_V1.md": {
    "sha256": "fe46d1f10e5e31a363e447da7d510a2184a63b1612a8a4bfabb78ccfd7fbe19c",
+   "method": "sha256-lf-canonical"
+  },
+  "release/M1_RECONCILIATION_REPORT.md": {
+   "sha256": "29b76dc411b34e517873a6bfdbbe2619622ff344d4200d2863a29cf2903ea443",
    "method": "sha256-lf-canonical"
   },
   "release/OPERATOR_HANDBOOK_V1.md": {
@@ -75,8 +32,24 @@
    "sha256": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8",
    "method": "sha256-lf-canonical"
   },
+  "release/data01_str01_scoped_limitations.md": {
+   "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600",
+   "method": "sha256-lf-canonical"
+  },
+  "release/rel04_regression_scope_classification.md": {
+   "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091",
+   "method": "sha256-lf-canonical"
+  },
+  "release/release_criteria_matrix.md": {
+   "sha256": "cf964ecc5d8eb171f23fbd22c8fdd647575aeaec1caecca3dd1e8413f20f1202",
+   "method": "sha256-lf-canonical"
+  },
   "release/requirements-v1.txt": {
    "sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f",
+   "method": "sha256-lf-canonical"
+  },
+  "release/t4_regression_scope_inventory.md": {
+   "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207",
    "method": "sha256-lf-canonical"
   },
   "release/v11_provider_options_comparison.md": {
@@ -91,56 +64,72 @@
    "sha256": "cb4d7dbc87eee9f60e5fc9225feb387f9215085065d15e29d2914030c005ee10",
    "method": "sha256-lf-canonical"
   },
-  "release/CODEX_REVIEW_HANDOFF_INDEX_V1.md": {
-   "sha256": "7bf7d8e363d85d4e33b9abd8518848252576ce80a390ad53df11cf2eef077562",
+  "release/v1_acceptance_assessment_draft.md": {
+   "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81",
    "method": "sha256-lf-canonical"
   },
-  "release/w7_pilot_protocol_v1.md": {
-   "sha256": "fd6783ff26017758502c61be5c0abda747377118e0098da11a0d2c148e5d9b7b",
+  "release/w104_lifecycle_contract_disposition.md": {
+   "sha256": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w201_capability_audit.md": {
+   "sha256": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w201_workflow_audit.md": {
+   "sha256": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83",
    "method": "sha256-lf-canonical"
   },
   "release/w2_remote_provider_authorization_checklist.md": {
    "sha256": "e321aa6072c2596e2e558ade7affdb47de0ecffd3577de14c61f7c4a2d77d862",
    "method": "sha256-lf-canonical"
   },
-  "release/t4_regression_scope_inventory.md": {
-   "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207",
+  "release/w301_semantic_capability_contract_v1.md": {
+   "sha256": "3001007e75ea6d954af0dda40c6bfabedec600a42aa5c3578021320ce4c8407a",
    "method": "sha256-lf-canonical"
   },
-  "release/remediation_register_v1.json": {
-   "sha256": "ab0ebfa39595ad1ab930919c5d02904bba21690be7cfa8cabdb5ef76e8362a52",
+  "release/w302_smollm135_qualification.md": {
+   "sha256": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a",
    "method": "sha256-lf-canonical"
   },
-  "release/rel04_regression_scope_classification.md": {
-   "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091",
+  "release/w303_qwen05_qualification.md": {
+   "sha256": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4",
    "method": "sha256-lf-canonical"
   },
-  "release/data01_str01_scoped_limitations.md": {
-   "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600",
+  "release/w7_pilot_protocol_v1.md": {
+   "sha256": "fd6783ff26017758502c61be5c0abda747377118e0098da11a0d2c148e5d9b7b",
    "method": "sha256-lf-canonical"
   },
-  "release/v1_acceptance_assessment_draft.md": {
-   "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81",
+  "release/mandatory_release_inventory_v1.json": {
+   "sha256": "9ae1c1a1119aedca3a20ec846b9d9aa165f29f5bc202e4e093998f843fd5f00e",
+   "method": "sha256-lf-canonical"
+  },
+  "release/optional_research_exclusions_v1.json": {
+   "sha256": "635dae55a9ff916d7e2e60d59468782f821d3e0de2e080e233dfc2c23a851ca4",
    "method": "sha256-lf-canonical"
   }
  },
- "release_critical_components": {
-  "runtime": "ops/cognitive_runtime.py (12-stage lifecycle, merged hardening)",
-  "memory": "aean/memory.py (strict fail-closed ledger)",
-  "bridge": "ops/jsonl_bridge.py (draft-only reconciliation seam)",
-  "workflow": "scripts/venture_cycle.py + outcome_loop.py + sleep_cycle.py",
-  "application": "cockpit/ + scripts/serve_cockpit.py (localhost-only)",
-  "decision_intelligence": "rules + ridge baselines (ops/intelligence_router.py spine)"
+ "attestation_bound_evidence": {
+  "release/remediation_register_v1.json": {
+   "class": "attestation-bound"
+  },
+  "release/v1_release_backlog.json": {
+   "class": "attestation-bound"
+  },
+  "release/w102_file_reconciliation_register.json": {
+   "class": "attestation-bound"
+  }
+ },
+ "artifact_inventory_required_before_qualification": true,
+ "frozen_source_revision_required": true,
+ "operating_mode": {
+  "decision_baseline": "rules + ridge statistical",
+  "neural_planning": "SUSPENDED (research artifacts only)",
+  "semantic_provider": "deterministic rules fallback",
+  "autonomy_ceiling": "L1 drafts/recommendations; zero external actions"
  },
  "open_items": [
   "independent release verification [EXTERNAL \u2014 required before any GO verdict]",
-  "W5-01 residual: numerical integrity + dataset security items",
-  "W4-01 Codex DCA-01 review [EXTERNAL]",
-  "W6-01 Gate A real-world pilot [EXTERNAL \u2014 operator inputs]",
-  "independent release verification [EXTERNAL \u2014 required before release acceptance]"
- ],
- "hash_method": "canonical-text-lf/binary-exact",
- "hash_method_note": "text documents are hashed on LF-normalized UTF-8 content (platform-independent); binary artifacts on exact bytes",
- "artifact_inventory_required_before_qualification": true,
- "frozen_source_revision_required": true
+  "W6-01 Gate A real-world pilot [EXTERNAL \u2014 operator inputs]"
+ ]
 }

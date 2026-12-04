@@ -52,3 +52,44 @@ def verify_inventory(document_hashes: dict, base: str = ".") -> list[dict]:
 
 def load_manifest(path="release/release_manifest_v1.json") -> dict:
     return json.load(open(path, encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# REL-01 final structure: coverage classes + detached attestation support.
+#
+# Documents are classified as either FROZEN (pinned in-tree, verified on every
+# checkout) or ATTESTATION-BOUND (mutable process evidence: declared in-tree,
+# pinned only in the detached candidate attestation generated AFTER the
+# verification lanes run). This eliminates the structural guarantee of
+# staleness that pinning mutable evidence in-tree created.
+# ---------------------------------------------------------------------------
+
+FROZEN_CLASS = "frozen"
+ATTESTATION_BOUND_CLASS = "attestation-bound"
+
+
+def classify_manifest_documents(manifest: dict) -> dict:
+    """Return {path: class} for every covered document."""
+    out = {}
+    for path in manifest.get("document_hashes", {}):
+        out[path] = FROZEN_CLASS
+    for path in manifest.get("attestation_bound_evidence", {}):
+        out[path] = ATTESTATION_BOUND_CLASS
+    return out
+
+
+def verify_coverage_classes(manifest: dict) -> list[str]:
+    """Class violations: an attestation-bound document must never carry an
+    in-tree pin (that recreates the staleness defect), and a frozen document
+    must carry exactly one canonical pin."""
+    problems = []
+    frozen = manifest.get("document_hashes", {})
+    bound = manifest.get("attestation_bound_evidence", {})
+    overlap = set(frozen) & set(bound)
+    if overlap:
+        problems.append(f"coverage class overlap: {sorted(overlap)}")
+    for path, entry in bound.items():
+        if isinstance(entry, dict) and entry.get("sha256"):
+            problems.append(f"attestation-bound evidence carries an in-tree "
+                            f"pin (staleness defect): {path}")
+    return problems

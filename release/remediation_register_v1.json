@@ -185,5 +185,27 @@
    "the pyarrow/pandas native access violation is an environment artifact of the host Python install (hermes-agent venv DLL crash during import); affected import path is not exercised by runtime code and tests continued past it"
   ],
   "status": "MEASURED_LOCAL_NOT_INDEPENDENT"
+ },
+ "final_acceptance_remediation": {
+  "review_reference": "8edd695b7b46943c0268f6947d5193f0c7afaabe (codex/v1-final-acceptance)",
+  "recorded_utc": "2026-12-04T14:40:10Z",
+  "REL-03": {
+   "fix_revision": "c989d59",
+   "mechanism": "versioned immutable effect envelope; digest embedded in hash-chained approval before approval, carried in kernel task payload, recomputed from actual invocation inputs before execution, propagated to outcome lineage; legacy unbound approvals rejected",
+   "acceptance_tests": "tests/test_effect_envelope_binding.py \u2014 15/15 incl. zero-invocation proofs for every tamper class",
+   "independent_observation": "observe_binding.py rerun: effect_envelope_sha256 now present in review fields and task payload, identical request hash \u2014 audit/rel03_binding_observation_corrected.json",
+   "status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "REL-04": {
+   "inventory": "release/mandatory_release_inventory_v1.json \u2014 687 mandatory nodes (672 reviewer positive selection + 15 REL-03 amendments), node_ids_sha256 c7059561\u2026, dependency identity, no external mandatory artifacts",
+   "exclusions": "release/optional_research_exclusions_v1.json \u2014 33 research/artifact failures preserved with original identities; runtime exclusion proven by isolation suite",
+   "clean_checkout": "fresh clone + fresh venv verification in progress at time of writing; final run on frozen candidate required",
+   "status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "REL-01": {
+   "mechanism": "manifest schema v2 coverage classes: frozen docs pinned in-tree, mutable process evidence attestation-bound; detached candidate-bound attestation generated after freeze+verification; verifier rejects wrong source identity, modified artifacts, stale docs, invalid evidence hashes, unexplained substitution; LF/CRLF equivalence proven",
+   "tests": "tests/test_release_attestation.py \u2014 8/8",
+   "status": "PENDING_INDEPENDENT_VERIFICATION"
+  }
  }
 }

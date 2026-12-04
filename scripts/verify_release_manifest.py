@@ -33,6 +33,16 @@ def main() -> int:
     stale = verify_inventory(manifest.get("document_hashes", {}))
     problems.extend(f"document stale: {s['path']} ({s['problem']})" for s in stale)
 
+    from scripts.release_manifest_lib import verify_coverage_classes
+    problems.extend(verify_coverage_classes(manifest))
+
+    # every attestation-bound evidence file must at least EXIST and be
+    # declared — silent disappearance is a substitution defect
+    import os
+    for path in manifest.get("attestation_bound_evidence", {}):
+        if not os.path.isfile(path):
+            problems.append(f"attestation-bound evidence missing: {path}")
+
     if not manifest.get("artifact_inventory_required_before_qualification"):
         problems.append("frozen source revision + reproducible inventory requirement undeclared")
 
