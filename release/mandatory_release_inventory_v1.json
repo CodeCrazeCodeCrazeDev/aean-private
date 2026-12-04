@@ -4,7 +4,8 @@
  "selection_provenance": {
   "base": "independent review final_acceptance/evidence/run_mandatory.sh at 8edd695b7b46943c0268f6947d5193f0c7afaabe \u2014 verbatim positive list",
   "amendments": {
-   "tests/test_effect_envelope_binding.py": "REL-03 exact-effect acceptance tests required by the review"
+   "tests/test_effect_envelope_binding.py": "REL-03 exact-effect acceptance tests required by the review",
+   "tests/test_release_attestation.py": "REL-01 detached-attestation rejection tests required by the review"
   },
   "agreement_status": "PENDING_INDEPENDENT_AGREEMENT"
  },
@@ -63,7 +64,8 @@
   "tests/test_operator_time.py",
   "tests/test_venture_lifecycle.py",
   "tests/test_venture_metric_close.py",
-  "tests/test_effect_envelope_binding.py"
+  "tests/test_effect_envelope_binding.py",
+  "tests/test_release_attestation.py"
  ],
  "collection_rule": "python -m pytest --collect-only -q -p pytest_timeout <test_files> with PYTHONPATH=. and plugin autoload disabled",
  "test_node_ids": [
@@ -647,6 +649,14 @@
   "tests/test_recovery.py::test_inventory_rejects_duplicate_paths_and_unsafe_names",
   "tests/test_recovery.py::test_short_passphrase_is_rejected_without_creating_backup",
   "tests/test_recovery.py::test_sqlite_migration_probe_rolls_back_logical_schema",
+  "tests/test_release_attestation.py::test_incorrect_source_identity_rejected",
+  "tests/test_release_attestation.py::test_invalid_evidence_hash_rejected",
+  "tests/test_release_attestation.py::test_lf_crlf_equivalent_document_accepted",
+  "tests/test_release_attestation.py::test_modified_mandatory_artifact_rejected",
+  "tests/test_release_attestation.py::test_stale_covered_documentation_rejected",
+  "tests/test_release_attestation.py::test_tree_mismatch_rejected",
+  "tests/test_release_attestation.py::test_unexplained_substitution_rejected",
+  "tests/test_release_attestation.py::test_valid_attestation_verifies",
   "tests/test_research_loop.py::test_contradiction_comparison_structure",
   "tests/test_research_loop.py::test_external_actions_zero_and_abstention",
   "tests/test_research_loop.py::test_gaps_identified_and_classified",
@@ -755,8 +765,8 @@
   "tests/test_venture_metric_close.py::test_registry_mode_closes_through_ops_metrics",
   "tests/test_venture_metric_close.py::test_registry_mode_dry_run_does_not_record"
  ],
- "test_node_count": 687,
- "node_ids_sha256": "c70595618319300e78d9a6313fc9f35ef10b33d4ac3e67c61b268061cf73aa6a",
+ "test_node_count": 695,
+ "node_ids_sha256": "ad0458fc738c863710668c86f1892a320adafe2395ebdcc7874455271c6669ab",
  "dependency_identity": {
   "requirements_file": "release/requirements-v1.txt",
   "requirements_sha256": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",

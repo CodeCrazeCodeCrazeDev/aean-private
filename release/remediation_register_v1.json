@@ -197,7 +197,7 @@
    "status": "PENDING_INDEPENDENT_VERIFICATION"
   },
   "REL-04": {
-   "inventory": "release/mandatory_release_inventory_v1.json \u2014 687 mandatory nodes (672 reviewer positive selection + 15 REL-03 amendments), node_ids_sha256 c7059561\u2026, dependency identity, no external mandatory artifacts",
+   "inventory": "release/mandatory_release_inventory_v1.json \u2014 695 mandatory nodes (672 reviewer positive selection + 15 REL-03 + 8 REL-01 amendments), node_ids_sha256 ad0458fc\u2026, dependency identity frozen, zero external mandatory artifacts",
    "exclusions": "release/optional_research_exclusions_v1.json \u2014 33 research/artifact failures preserved with original identities; runtime exclusion proven by isolation suite",
    "clean_checkout": "fresh clone + fresh venv verification in progress at time of writing; final run on frozen candidate required",
    "status": "PENDING_INDEPENDENT_VERIFICATION"
@@ -207,5 +207,6 @@
    "tests": "tests/test_release_attestation.py \u2014 8/8",
    "status": "PENDING_INDEPENDENT_VERIFICATION"
   }
- }
+ },
+ "pre_freeze_note": "Final verification lane results are bound by the detached attestation and lane logs, not this register \u2014 the register is frozen with the candidate. Post-attestation edits would invalidate the attestation."
 }

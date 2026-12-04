@@ -50,7 +50,8 @@ REVIEWER_SELECTION = [
 # Remediation amendment: REL-03 exact-effect acceptance tests demanded by the
 # independent review. Additive only — nothing is removed from the published
 # selection.
-REMEDIATION_AMENDMENTS = ["tests/test_effect_envelope_binding.py"]
+REMEDIATION_AMENDMENTS = ["tests/test_effect_envelope_binding.py",
+                          "tests/test_release_attestation.py"]
 
 
 def sha256_file(path):
@@ -90,6 +91,8 @@ def main():
             "amendments": {
                 "tests/test_effect_envelope_binding.py":
                     "REL-03 exact-effect acceptance tests required by the review",
+                "tests/test_release_attestation.py":
+                    "REL-01 detached-attestation rejection tests required by the review",
             },
             "agreement_status": "PENDING_INDEPENDENT_AGREEMENT",
         },
