@@ -25,6 +25,8 @@ import time
 from datetime import date
 
 from aean.memory import VentureWorkspace
+from ops.effect_envelope import (build_effect_envelope,
+                                 canonical_envelope_sha256)
 from belief.summary import metric_stream, summarize
 
 from .action_contract import validate_action_candidates
@@ -830,16 +832,48 @@ class UnifiedCognitiveRuntime:
                 "blocked_reason": blocked_reason,
                 "action_authorized": False}
 
+    def _invocation_arguments(self, spec, run_id):
+        return {"value": spec["measurement"]["value"],
+                "metric": spec["metric"], "run_id": run_id}
+
+    def _effect_envelope(self, spec, run_id, outputs, approved_budget,
+                         candidate_sha_override=None):
+        """Construct the exact-effect envelope. Used at authorize time (before
+        operator approval) and recomputed at execution time from the actual
+        invocation inputs — the digest must be identical or execution fails
+        closed."""
+        pid = outputs["predict"]["proposal_id"]
+        tool = spec["measurement"].get("tool", "synthetic_measure")
+        return build_effect_envelope(
+            venture_id=spec["venture_id"], kernel_venture_id=self.vid,
+            run_id=run_id, proposal_id=pid,
+            candidate_sha256=(candidate_sha_override
+                              or outputs["challenge"].get("candidate_sha256")),
+            candidate_kind=outputs["challenge"].get("selection_kind"),
+            challenge=outputs["challenge"],
+            execution_mode=spec["mode"], tool=tool,
+            tool_arguments=self._invocation_arguments(spec, run_id),
+            metric=spec["metric"], cost_cap=spec["cost_cap"],
+            approved_budget=approved_budget,
+            idempotency_key=f"ucr-{run_id}-measure")
+
     def _stage_authorize(self, spec, run_id, outputs):
         ws = self._ws()
         pid = outputs["predict"]["proposal_id"]
         review_spec = spec["operator_review"]
         existing = next((e for e in ws.events if e.get("kind") == "review"
                          and e.get("proposal_id") == pid), None)
+        envelope = None
+        if outputs["challenge"]["proceed"] and spec["mode"] == "synthetic_local":
+            envelope = self._effect_envelope(spec, run_id, outputs,
+                                             review_spec.get("approved_budget", 0.0))
         if existing is None and outputs["challenge"]["proceed"]:
             existing = ws.review_experiment(
                 pid, review_spec["reviewer"], review_spec["approve"],
-                review_spec.get("approved_budget", 0.0))
+                review_spec.get("approved_budget", 0.0),
+                effect_envelope_sha256=(
+                    canonical_envelope_sha256(envelope)
+                    if envelope is not None else None))
         approved = bool(outputs["challenge"]["proceed"]
                         and existing and existing.get("approved"))
         task_id = None
@@ -856,12 +890,14 @@ class UnifiedCognitiveRuntime:
                     task_id = row["id"]
                     break
             if task_id is None:
+                bound_sha = (existing or {}).get("effect_envelope_sha256")
                 task_id = self.op.spawn_task(
                     self.vid, "ucr_synthetic_measurement",
                     payload={"ucr_run_id": run_id, "proposal_id": pid,
                              "metric": spec["metric"],
                              "candidate_sha256": outputs["challenge"].get("candidate_sha256"),
-                             "candidate_kind": outputs["challenge"].get("selection_kind")},
+                             "candidate_kind": outputs["challenge"].get("selection_kind"),
+                             "effect_envelope_sha256": bound_sha},
                     budget_cap=spec["cost_cap"])
         return {"review_id": existing.get("id") if existing else None,
                 "operator_approved": approved,
@@ -915,18 +951,39 @@ class UnifiedCognitiveRuntime:
                 or payload.get("candidate_sha256") != selection_sha):
             raise PermissionError(
                 "measurement task is not bound to the challenged candidate")
+        # REL-03 exact-effect boundary: the durable approval must authorize
+        # the EXACT effect. Recompute the envelope digest from the actual
+        # invocation inputs — durable review budget, recomputed candidate
+        # identity, exact normalized arguments — and verify it against the
+        # hash-chained approval record. Authority is never reconstructed
+        # from mutable runtime outputs.
+        bound_sha = review.get("effect_envelope_sha256")
+        if not bound_sha:
+            raise PermissionError(
+                "legacy unbound approval cannot authorize execution — "
+                "the effect must be explicitly reauthorized")
+        envelope = self._effect_envelope(
+            spec, run_id, outputs, review.get("approved_budget", 0.0),
+            candidate_sha_override=selection_sha)
+        recomputed = canonical_envelope_sha256(envelope)
+        if recomputed != bound_sha:
+            raise PermissionError(
+                "invocation does not match the durably approved effect envelope")
+        if payload.get("effect_envelope_sha256") != bound_sha:
+            raise PermissionError(
+                "measurement task is not bound to the approved effect envelope")
         tool = spec["measurement"].get("tool", "synthetic_measure")
         key = f"ucr-{run_id}-measure"
         result = self.registry.execute(
             task_id, self.vid, "ucr-runtime", tool,
-            {"value": spec["measurement"]["value"],
-             "metric": spec["metric"], "run_id": run_id},
+            self._invocation_arguments(spec, run_id),
             est_cost=0.0, idempotency_key=key)
         value = result.get("metric_value", result.get("value"))
         _finite(value, "synthetic metric value", 0.0, 1.0)
         return {"skipped": False, "tool": tool, "metric_value": float(value),
                 "tool_receipt": result, "synthetic": True,
                 "candidate_sha256": challenged_sha,
+                "effect_envelope_sha256": recomputed,
                 "external_actions": 0}
 
     def _stage_observe_outcomes(self, spec, run_id, outputs):
@@ -942,7 +999,9 @@ class UnifiedCognitiveRuntime:
                 pid, outputs["execute"]["metric_value"], meas["source_id"],
                 meas["observed_at"], meas["known_at"],
                 basis="simulated" if spec["mode"] == "synthetic_local"
-                else "reported_by_source")
+                else "reported_by_source",
+                effect_envelope_sha256=outputs["execute"].get(
+                    "effect_envelope_sha256"))
         err = round(result["metric_value"] - spec["predicted_value"], 6)
         return {"skipped": False, "result_id": result["id"],
                 "realized": result["metric_value"], "prediction_error": err,

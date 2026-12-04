@@ -1193,7 +1193,8 @@ class VentureWorkspace:
 
     def review_experiment(self, proposal_id: str, reviewer: str,
                           approve: bool, approved_budget: float = 0.0,
-                          acknowledge_stale: bool = False) -> dict:
+                          acknowledge_stale: bool = False,
+                          effect_envelope_sha256: str | None = None) -> dict:
         proposal = self._find(proposal_id, "proposal")
         self._text(reviewer, "reviewer")
         self._finite_number(approved_budget, "approved_budget", low=0.0)
@@ -1222,15 +1223,20 @@ class VentureWorkspace:
                 f"({stale}) — re-read the brief and pass "
                 "acknowledge_stale=True only if the correction "
                 "doesn't change the decision")
+        extra = {}
+        if effect_envelope_sha256 is not None:
+            self._text(effect_envelope_sha256, "effect_envelope_sha256")
+            extra["effect_envelope_sha256"] = effect_envelope_sha256
         return self._append("review", proposal_id=proposal_id,
                             reviewer=reviewer, approved=approve,
                             approved_budget=approved_budget,
                             stale_premise=bool(stale),
-                            basis="operator_input")
+                            basis="operator_input", **extra)
 
     def record_result(self, proposal_id: str, metric_value: float,
                       source_id: str, observed_at: str, known_at: str,
-                      *, basis: str = "reported_by_source") -> dict:
+                      *, basis: str = "reported_by_source",
+                      effect_envelope_sha256: str | None = None) -> dict:
         proposal = self._find(proposal_id, "proposal")
         reviews = [e for e in self._events if e["kind"] == "review"
                    and e["proposal_id"] == proposal_id and e["approved"]]
@@ -1247,10 +1253,14 @@ class VentureWorkspace:
                 or any(e["kind"] == "result" and e["proposal_id"] == proposal_id
                        for e in self._events)):
             raise ValueError("result requires prior approval and new dated evidence")
+        extra = {}
+        if effect_envelope_sha256 is not None:
+            self._text(effect_envelope_sha256, "effect_envelope_sha256")
+            extra["effect_envelope_sha256"] = effect_envelope_sha256
         return self._append("result", proposal_id=proposal_id,
                             metric=proposal["metric"], metric_value=metric_value,
                             observed_at=observed_at, known_at=known_at,
-                            source_id=source_id, basis=basis)
+                            source_id=source_id, basis=basis, **extra)
 
     def confirm_result(self, result_id: str, confirmed_by: str,
                        *, observed_at: str | None = None,

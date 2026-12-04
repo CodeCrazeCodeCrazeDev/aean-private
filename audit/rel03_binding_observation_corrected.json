@@ -1,0 +1,40 @@
+{
+  "selected": "measure_demo",
+  "candidate_sha256": "64182c8323ecfc3b8091a420e54b59dd86519b0b9a03490d04975069e6f86c02",
+  "review_fields": [
+    "approved",
+    "approved_budget",
+    "basis",
+    "created_at",
+    "effect_envelope_sha256",
+    "hash",
+    "id",
+    "kind",
+    "previous_hash",
+    "proposal_id",
+    "reviewer",
+    "stale_premise"
+  ],
+  "task_payload": {
+    "candidate_kind": "act",
+    "candidate_sha256": "64182c8323ecfc3b8091a420e54b59dd86519b0b9a03490d04975069e6f86c02",
+    "effect_envelope_sha256": "8cbe3c7ba8a3c6af3d7517a4c64b0471b01585cac02deaca97e12803c15f04d9",
+    "metric": "demo",
+    "proposal_id": "345bfd64fdc3a09a",
+    "ucr_run_id": "ucr-04d7a61b6a80f512"
+  },
+  "tool": "synthetic_measure",
+  "measurement": 0.43,
+  "result_record": {
+    "skipped": false,
+    "result_id": "987523f75d6eb38a",
+    "realized": 0.43,
+    "prediction_error": 0.01,
+    "basis": "simulated",
+    "synthetic_fixture": true
+  },
+  "replay_valid": true,
+  "effect_receipts_after_replay": [
+    {
+      "status": "completed",
+      "request_hash": "6892d7b75e791c718306068039b92a4b7baf898d4b0a73118349c244ab6f37a6"
