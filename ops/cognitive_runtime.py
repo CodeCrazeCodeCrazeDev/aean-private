@@ -905,8 +905,14 @@ class UnifiedCognitiveRuntime:
                 or payload.get("proposal_id") != proposal["id"]
                 or payload.get("metric") != spec["metric"]):
             raise PermissionError("ucr measurement task does not match run")
+        # Three-way anchoring: the durable task payload, the challenge record,
+        # and the recomputed upstream selection must agree. Verifying only
+        # payload-vs-challenge would let a corrupted challenge output carry a
+        # consistent-but-wrong identity downstream.
+        selection_sha = _candidate_sha(outputs["evaluate"].get("choice"))
         challenged_sha = outputs["challenge"].get("candidate_sha256")
-        if not challenged_sha or payload.get("candidate_sha256") != challenged_sha:
+        if (not challenged_sha or challenged_sha != selection_sha
+                or payload.get("candidate_sha256") != selection_sha):
             raise PermissionError(
                 "measurement task is not bound to the challenged candidate")
         tool = spec["measurement"].get("tool", "synthetic_measure")
