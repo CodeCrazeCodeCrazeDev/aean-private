@@ -16,7 +16,7 @@ import time
 
 from scripts.release_manifest_lib import canonical_hash, load_manifest
 
-ATTESTATION_VERSION = 1
+ATTESTATION_VERSION = 2
 
 
 def sha256_file(path):
@@ -69,7 +69,9 @@ def generate(log_files: dict, out_path: str,
     for lane, path in sorted(log_files.items()):
         if not os.path.isfile(path):
             raise SystemExit(f"verification log missing for lane {lane}: {path}")
-        entry = {"path": path, "sha256": sha256_file(path)}
+        entry = {"path": path, "sha256": sha256_file(path),
+                 "candidate_commit": candidate,
+                 "candidate_tree_sha1": tree}
         if lane_commands and lane in lane_commands:
             entry["command"] = lane_commands[lane]
         if lane_exit_codes and lane in lane_exit_codes:
