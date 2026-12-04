@@ -6,15 +6,26 @@ import os
 LOCAL_ROOTS = ("ops", "aean", "cockpit", "scripts")
 
 
+def _exists_exact(path):
+    """Case-sensitive existence — Windows os.path.isfile is case-insensitive
+    and would fabricate phantom modules from class names (ops.Venture
+    resolving to ops/venture.py, which then fails import)."""
+    parent, name = os.path.split(path)
+    try:
+        return name in os.listdir(parent or ".")
+    except OSError:
+        return False
+
+
 def _module_file(modname):
     parts = modname.split(".")
     if parts[0] not in LOCAL_ROOTS:
         return None
     path = os.path.join(*parts) + ".py"
-    if os.path.isfile(path):
+    if _exists_exact(path):
         return path
     init = os.path.join(*parts, "__init__.py")
-    return init if os.path.isfile(init) else None
+    return init if _exists_exact(init) else None
 
 
 def _imports_of(path):

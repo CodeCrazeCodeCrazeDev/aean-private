@@ -1508,7 +1508,6 @@
    "aean/worldrules.py",
    "cockpit/__init__.py",
    "cockpit/app.py",
-   "ops/Venture.py",
    "ops/__init__.py",
    "ops/adaptation_promotion.py",
    "ops/adaptation_verification.py",
