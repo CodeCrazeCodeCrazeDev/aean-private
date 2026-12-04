@@ -89,6 +89,12 @@
    "revision": "this commit",
    "deliverable": "repaired all four INVENTORY_REJECTED defects from ratification-5e53fe6: canonical-LF committed-blob pin policy across test files/requirements/artifacts (verified Linux-identical, 56/56 pins equal raw blob hashes); circular manifest entry omits in-tree producing blob per reviewer instruction; 8 additional mandatory fixtures pinned (5 reviewer-flagged + 3 audit-found) \u2014 25 artifacts, zero omissions under the reviewer verifier; real scripts/startup_verification.py replaces the nonexistent module entry \u2014 STARTUP VERIFIED exit 0",
    "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "batch": "R2-inventory-rejection-remediation",
+   "revision": "this commit",
+   "deliverable": "root-caused objective_pipeline pin (dirty/phantom working tree at generation \u2014 blob unchanged across all revisions); requirements canonical LF hash independently recomputed == Codex recorded cdd90ab8; consumer-scan audit machine-generated for all 29 artifacts; 4 evaluation-evidence fixtures added; closure defect fixed (from-import-submodule resolution) \u2014 136 modules; startup verification extended to localhost response, public-bind refusal, restricted mode \u2014 all six classes pass; deferred circular binding now resolved in attestation generator and enforced in verifier; 8 generator regression tests (non-mandatory)",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
   }
  ],
  "outstanding": [

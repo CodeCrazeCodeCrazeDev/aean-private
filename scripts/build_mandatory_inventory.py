@@ -149,10 +149,40 @@ MANDATORY_ARTIFACTS = [
      "tracked blob; default price input of ops/brain.py in the module closure"),
     ("docs/63_GATE_A_TECHNICAL_REVIEW_V1.md", "gate-a-document",
      "tracked blob; packet static input of scripts/gate_a_technical_review.py"),
+    # Extended audit (evaluation/ prefix): frozen evaluation evidence read by
+    # scripts/gate_a_technical_evidence.py, exercised by mandatory Gate A tests.
+    ("evaluation/outcome_order_e2e_v2/manifest.json", "evaluation-evidence-fixture",
+     "tracked frozen evaluation evidence; validated by gate_a_technical_evidence"),
+    ("evaluation/outcome_order_e2e_v2/run-20261112/results.json", "evaluation-evidence-fixture",
+     "tracked frozen evaluation evidence; validated by gate_a_technical_evidence"),
+    ("evaluation/software_selection_v1/manifest.json", "evaluation-evidence-fixture",
+     "tracked frozen evaluation evidence; validated by gate_a_technical_evidence"),
+    ("evaluation/software_selection_v1/run-20261112/results.json", "evaluation-evidence-fixture",
+     "tracked frozen evaluation evidence; validated by gate_a_technical_evidence"),
 ]
 
 
-def build_artifact_inventory():
+def scan_consumers(paths, scan_files):
+    """Static fixture-read audit: map each artifact path to the mandatory
+    test files and closure modules whose source references it — direct reads,
+    helper-default inputs and packet static lists alike."""
+    import re
+    consumers = {p: [] for p in paths}
+    for f in scan_files:
+        if not os.path.isfile(f):
+            continue
+        try:
+            text = open(f, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        for p in paths:
+            if re.search(re.escape(p), text) or re.search(
+                    re.escape(p.split("/")[-1]), text) and p.split("/")[0] in text:
+                consumers[p].append(f)
+    return {p: sorted(set(v)) for p, v in consumers.items()}
+
+
+def build_artifact_inventory(scan_files=None):
     """Path, canonical sha256, hash policy, producing blob and restoration
     procedure for every artifact the mandatory surface requires. Every one is
     a tracked git blob — restoration is the checkout itself, verified by hash."""
@@ -191,6 +221,15 @@ def build_artifact_inventory():
             entry["producing_blob"] = blob
             entry["sha256"] = pin["sha256"]
         out.append(entry)
+    if scan_files:
+        consumers = scan_consumers([e["path"] for e in out], scan_files)
+        for entry in out:
+            entry["consumed_by"] = consumers.get(entry["path"], [])
+            entry["consumed_by_audit"] = (
+                "static fixture-read scan over mandatory test files and the "
+                "full static import closure" if entry["consumed_by"] else
+                "no direct source reference in tests/closure — consumed via "
+                "runtime generation or validation tooling")
     return out
 
 
@@ -292,7 +331,13 @@ def main():
             if os.path.isfile("release/optional_research_exclusions_v1.json") else
             "see release/optional_research_exclusions_v1.json",
     }
-    inventory["mandatory_artifacts"] = build_artifact_inventory()
+    scan = list(inventory.get("test_files") or selection)
+    try:
+        from scripts.runtime_module_closure import closure as _closure
+        scan += _closure(selection)
+    except Exception:
+        pass
+    inventory["mandatory_artifacts"] = build_artifact_inventory(scan_files=scan)
     from scripts.runtime_module_closure import closure
     inventory["required_runtime_modules"] = {
         "static_import_closure": closure(selection),

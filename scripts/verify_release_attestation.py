@@ -63,6 +63,21 @@ def verify_attestation(attestation: dict, base: str = ".",
             import hashlib
             if hashlib.sha256(open(full, "rb").read()).hexdigest() != entry["sha256"]:
                 problems.append(f"verification log tampered: {lane}")
+    bound = attestation.get("deferred_artifact_bindings", {})
+    for path, binding in sorted(bound.items()):
+        full = os.path.join(base, path)
+        if not os.path.isfile(full):
+            problems.append(f"deferred circular artifact missing: {path}")
+            continue
+        actual = canonical_hash(full, force_binary=(binding.get("method") == "sha256-binary"))
+        if actual["sha256"] != binding["sha256"]:
+            problems.append(f"deferred circular artifact modified: {path}")
+    if os.path.isfile(inv_path):
+        inv_doc = json.load(open(inv_path, encoding="utf-8"))
+        for art in inv_doc.get("mandatory_artifacts", []):
+            if art.get("hash_binding") == "detached-attestation"                     and art["path"] not in bound:
+                problems.append(f"unenforced deferred binding — in-tree omission "
+                                f"treated as acceptance is forbidden: {art['path']}")
     if attestation.get("independent_review_status", "").startswith("PENDING"):
         pass  # informational — status is not a defect, just not acceptance
     return problems

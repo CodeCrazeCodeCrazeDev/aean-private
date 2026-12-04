@@ -51,6 +51,20 @@ def generate(log_files: dict, out_path: str,
         if not os.path.isfile(path):
             raise SystemExit(f"declared evidence missing at attestation: {path}")
         evidence_docs[path] = canonical_hash(path)
+    deferred = {}
+    for art in inventory.get("mandatory_artifacts", []):
+        if art.get("hash_binding") == "detached-attestation":
+            if not os.path.isfile(art["path"]):
+                raise SystemExit(f"deferred artifact missing at generation: "
+                                 f"{art['path']}")
+            pin = canonical_hash(art["path"])
+            deferred[art["path"]] = {
+                "blob": git("rev-parse", "HEAD:" + art["path"]),
+                "sha256": pin["sha256"],
+                "method": pin["method"],
+                "binding_reason": art.get("pin_omission_reason",
+                                          "circular or freeze-time-mutable entry"),
+            }
     log_hashes = {}
     for lane, path in sorted(log_files.items()):
         if not os.path.isfile(path):
@@ -77,6 +91,7 @@ def generate(log_files: dict, out_path: str,
         "mandatory_node_count": inventory.get("test_node_count"),
         "dependency_inventory_sha256": inventory["dependency_identity"]
             ["requirements_sha256"],
+        "deferred_artifact_bindings": deferred,
         "frozen_document_hashes": frozen_docs,
         "attestation_bound_evidence_hashes": evidence_docs,
         "verification_log_hashes": log_hashes,

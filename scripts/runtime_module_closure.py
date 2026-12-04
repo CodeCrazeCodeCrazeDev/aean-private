@@ -29,6 +29,11 @@ def _imports_of(path):
                 out.add(alias.name)
         elif isinstance(node, ast.ImportFrom) and node.module:
             out.add(node.module)
+            # `from scripts import gate_a_status` imports the submodule, not
+            # just the package — emit the candidate submodule path as well;
+            # unresolvable names are dropped by _module_file
+            for alias in node.names:
+                out.add(f"{node.module}.{alias.name}")
     return out
 
 
