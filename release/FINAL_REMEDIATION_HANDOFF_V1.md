@@ -112,3 +112,21 @@ PYTHONPATH=. python scripts/verify_release_manifest.py
 - No real-world validation; lifecycle evidence is synthetic wiring evidence.
 - SEM-01/REM-01/RES-01/ADP-01 remain activation blockers; REL-02 closed;
   DATA-01/STR-01 scoped limitations; DCA-01 suspended.
+
+---
+
+## Ratification round 2 — INVENTORY_REJECTED repaired (candidate `c06881001dd6f90fa805745cc9532e7f0fac724a`)
+
+Codex's ratification record at `8334bea` (ratification-5e53fe6) reproduced the 698-node selection and module closure but rejected the inventory on four defect classes. All four are repaired in candidate `c068810` (tree verified in a clean checkout with the reviewer's own `verify_inventory.py`):
+
+| rejection defect | repair | reviewer-verifier result at c068810 |
+|---|---|---|
+| 44 mismatched test-file pins + CRLF-only dependency pin | canonical-LF committed-blob pin policy (`sha256-lf-canonical`), builder pins `git show HEAD:` blob bytes and fails the build on any working-tree disagreement | 56/56 test files match canonical LF pin; pins equal raw blob hashes (Linux checkout bytes hash identically); zero pins matching neither representation — the `test_objective_pipeline.py` anomaly is gone |
+| wrong manifest producing blob | circular manifest entry omits in-tree `producing_blob`/`sha256` per the reviewer's instruction; exact candidate blob + digest resolve in the detached attestation | zero artifact blob mismatches, zero artifact hash mismatches across 25 artifacts |
+| 5 mandatory tracked fixture omissions | fixture-read audit over all mandatory tests + full module closure: 8 additions — the 5 reviewer-flagged + `audit/minimum_viable_implementation_v1.json`, `data/llm_prices.yaml`, `docs/63_GATE_A_TECHNICAL_REVIEW_V1.md` | `tracked_mandatory_fixture_omissions`: empty |
+| nonexistent `scripts.startup_verification` entry | real `scripts/startup_verification.py` — import chain over the declared closure, runtime construction, cockpit construction; prints STARTUP VERIFIED, exit 0 | `declared_startup_module_present`: true; verified end-to-end in the clean checkout |
+
+Self-verification at `c068810` (clean checkout, reviewer verifier): 698 nodes, sorted collection matches, zero baseline omissions, module closure matches, requirements LF pin correct.
+
+The node selection is unchanged — same 698 IDs, same `node_ids_sha256` (`5ebd4415…`). No test was added, removed or modified. The final mandatory acceptance sweep remains unrun pending re-ratification.
+
