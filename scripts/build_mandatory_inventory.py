@@ -59,6 +59,33 @@ def sha256_file(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+def blob_bytes(path, ref="HEAD"):
+    """Exact committed blob bytes — the candidate's authoritative content."""
+    return subprocess.check_output(["git", "show", f"{ref}:{path}"])
+
+
+def canonical_pin(path, ref="HEAD"):
+    """Canonical sha256 of the committed blob: LF-normalized for text, exact
+    bytes for binary — identical under Linux LF and Windows CRLF checkouts.
+    Fails the build if the working tree disagrees with the committed blob,
+    so phantom or uncommitted modifications can never produce a stale pin."""
+    raw = blob_bytes(path, ref)
+    if b"\x00" in raw[:8192]:
+        pin = hashlib.sha256(raw).hexdigest()
+        method = "sha256-binary"
+    else:
+        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        pin = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        method = "sha256-lf-canonical"
+    wt = open(path, "rb").read()
+    if b"\x00" not in wt[:8192]:
+        wt = wt.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")
+    if hashlib.sha256(wt).hexdigest() != pin:
+        raise SystemExit(f"working tree disagrees with committed blob: {path} — "
+                         "commit or restore before building the inventory")
+    return {"sha256": pin, "method": method}
+
+
 def collect_node_ids(test_files):
     import os
     env = dict(os.environ)
@@ -102,6 +129,26 @@ MANDATORY_ARTIFACTS = [
     ("docs/60_GATE_A_OPERATOR_INTAKE_V1.md", "gate-a-document", "tracked blob"),
     ("docs/OPERATOR_RUNBOOK.md", "operator-document", "tracked blob"),
     ("docs/dataroom/demo-script.md", "dataroom-document", "tracked blob"),
+    # Ratification-audit additions: tracked inputs read directly by mandatory
+    # Gate A tests or the modules they exercise (first five independent-
+    # reviewer-flagged at ratification-5e53fe6; last three found by the
+    # implementation-side fixture-read audit over the full module closure).
+    ("audit/gate_a_status_v1.json", "gate-a-fixture",
+     "tracked blob; read directly by test_gate_a_status via gate_a_status.DEFAULT"),
+    ("templates/gate_a_operator_intake_v1.json", "gate-a-template",
+     "tracked blob; default input of scripts/gate_a_operator_intake.py"),
+    ("templates/gate_a_participant_pack_v1.json", "gate-a-template",
+     "tracked blob; default input of scripts/gate_a_participant_pack.py"),
+    ("templates/gate_a_review_inputs_v1.json", "gate-a-template",
+     "tracked blob; default input of scripts/gate_a_review_inputs.py"),
+    ("templates/gate_a_technical_review_response_v1.json", "gate-a-template",
+     "tracked blob; packet static file in scripts/gate_a_technical_review.py"),
+    ("audit/minimum_viable_implementation_v1.json", "mvi-contract-fixture",
+     "tracked blob; read directly by test_minimum_viable_implementation"),
+    ("data/llm_prices.yaml", "runtime-input-fixture",
+     "tracked blob; default price input of ops/brain.py in the module closure"),
+    ("docs/63_GATE_A_TECHNICAL_REVIEW_V1.md", "gate-a-document",
+     "tracked blob; packet static input of scripts/gate_a_technical_review.py"),
 ]
 
 
@@ -110,7 +157,6 @@ def build_artifact_inventory():
     procedure for every artifact the mandatory surface requires. Every one is
     a tracked git blob — restoration is the checkout itself, verified by hash."""
     import subprocess
-    from scripts.release_manifest_lib import canonical_hash
     out = []
     for path, role, provenance in MANDATORY_ARTIFACTS:
         if not os.path.isfile(path):
@@ -118,16 +164,18 @@ def build_artifact_inventory():
         blob = subprocess.check_output(
             ["git", "rev-parse", "HEAD:" + path],
             stderr=subprocess.DEVNULL).decode().strip() if _tracked(path) else None
-        # Freeze-time-generated artifacts (the manifest itself, process
-        # evidence) cannot be pinned in-tree without circularity: the manifest
-        # pins this inventory, so this inventory cannot pin the manifest.
-        # Their exact hash binding is deferred to the detached attestation.
+        # The manifest pins this inventory, so this inventory cannot pin the
+        # manifest: per the independent ratification record the circular
+        # manifest entry omits the in-tree producing blob and sha256 entirely;
+        # both are resolved against the actual candidate blob in the detached
+        # attestation. Mutable process evidence is likewise attestation-bound.
+        # Every other artifact is pinned exactly against its committed blob.
         defer = role in ("release-manifest", "process-evidence")
+        pin = canonical_pin(path)
         entry = {
             "path": path,
             "role": role,
-            "hash_policy": canonical_hash(path)["method"],
-            "producing_blob": blob,
+            "hash_policy": pin["method"],
             "provenance": provenance,
             "restoration": "present as a tracked blob in the candidate commit; "
                            "restored by git checkout of the candidate and "
@@ -136,8 +184,12 @@ def build_artifact_inventory():
         }
         if defer:
             entry["hash_binding"] = "detached-attestation"
+            entry["pin_omission_reason"] = (
+                "circular or freeze-time-mutable entry: exact candidate blob "
+                "and canonical digest are resolved in the detached attestation")
         else:
-            entry["sha256"] = canonical_hash(path)["sha256"]
+            entry["producing_blob"] = blob
+            entry["sha256"] = pin["sha256"]
         out.append(entry)
     return out
 
@@ -187,8 +239,12 @@ def main():
             "agreement_status": "PENDING_INDEPENDENT_AGREEMENT",
         },
         "test_files": REVIEWER_SELECTION + REMEDIATION_AMENDMENTS,
-        "test_file_sha256": {f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+        "test_file_sha256": {f: canonical_pin(f)["sha256"]
                              for f in REVIEWER_SELECTION + REMEDIATION_AMENDMENTS},
+        "test_file_hash_policy": "sha256 of LF-normalized committed blob content "
+            "(sha256-lf-canonical); reproduce on any checkout by normalizing "
+            "working-tree bytes CRLF to LF before hashing — raw Linux LF "
+            "checkout bytes hash identically",
         "collection_rule": "python -m pytest --collect-only -q -p pytest_timeout "
                            "<test_files> with PYTHONPATH=. and plugin autoload disabled",
         "test_node_ids": nodes,
@@ -197,7 +253,8 @@ def main():
             "\n".join(nodes).encode()).hexdigest(),
         "dependency_identity": {
             "requirements_file": "release/requirements-v1.txt",
-            "requirements_sha256": sha256_file("release/requirements-v1.txt"),
+            "requirements_sha256": canonical_pin("release/requirements-v1.txt")["sha256"],
+            "requirements_hash_policy": "sha256-lf-canonical over committed blob content",
             "test_runner": {"pytest": "9.1.0", "pytest-timeout": "2.4.0"},
             "python": "3.11.x",
             "extra_index": "https://download.pytorch.org/whl/cpu",
@@ -205,10 +262,12 @@ def main():
         "mandatory_fixtures": {
             "in_git_only": True,
             "external_artifacts_required": [],
-            "evidence": "independent clean Linux restricted-profile sweep at the "
-                        "frozen candidate passed 671/671 non-manifest tests with no "
-                        "missing-artifact errors; every fixture the mandatory "
-                        "selection reads is tracked in git",
+            "audit": "fixture-read audit over every mandatory test file and the "
+                     "full static module closure: every tracked input read as a "
+                     "test/fixture default is pinned in mandatory_artifacts; "
+                     "release/mandatory_release_inventory_v1.json itself is the "
+                     "sole deliberate omission — self-referential, resolved in "
+                     "the detached attestation",
         },
         "artifact_restoration": {
             "required": False,
@@ -217,7 +276,10 @@ def main():
                     "operating profile; research artifacts remain excluded and visible",
         },
         "startup_and_lifecycle_checks": {
-            "startup": "python -m scripts.startup_verification (or pytest startup suite)",
+            "startup": "PYTHONPATH=. python scripts/startup_verification.py — "
+                       "import chain over the declared module closure, runtime "
+                       "construction, cockpit app construction; must print "
+                       "STARTUP VERIFIED and exit 0",
             "lifecycle": "PYTHONPATH=. python scripts/ucr16_lifecycle_runner.py — "
                          "20/20 cases, zero evidence gaps",
         },

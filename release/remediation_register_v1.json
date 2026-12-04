@@ -83,6 +83,12 @@
    "revision": "eac5c9d",
    "deliverable": "tests/test_restricted_profile_isolation.py 6/6 \u2014 all six restrictions demonstrated to refuse in controlled harnesses",
    "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "batch": "R1-inventory-ratification-repair",
+   "revision": "this commit",
+   "deliverable": "repaired all four INVENTORY_REJECTED defects from ratification-5e53fe6: canonical-LF committed-blob pin policy across test files/requirements/artifacts (verified Linux-identical, 56/56 pins equal raw blob hashes); circular manifest entry omits in-tree producing blob per reviewer instruction; 8 additional mandatory fixtures pinned (5 reviewer-flagged + 3 audit-found) \u2014 25 artifacts, zero omissions under the reviewer verifier; real scripts/startup_verification.py replaces the nonexistent module entry \u2014 STARTUP VERIFIED exit 0",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
   }
  ],
  "outstanding": [
