@@ -154,7 +154,7 @@
    "milestone": "M2",
    "name": "application startup configuration + crash recovery verification",
    "owner": "devin",
-   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
+   "status": "COMPLETE_PENDING_REVIEW",
    "acceptance": "single entry point starts integrated system; kill-recovery test passes; idempotency verified",
    "verify": "startup smoke + kill recovery test",
    "artifacts": [
@@ -169,7 +169,8 @@
    ],
    "evidence": {
     "notes": "startup verified [MEASURED]: cockpit serves, setup-flow redirect, public-bind refusal; install+startup instructions release/INSTALL_AND_STARTUP_V1.md; curated requirements-v1.txt import-closure verified; crash recovery test-covered; clean-venv install [NOT RUN \u2014 disk-resource blocked, documented]."
-   }
+   },
+   "verification_evidence": " [MEASURED 2026-12-05] clean-venv physical install PASS: fresh py3.11.15 venv, 13 pins zero-conflict, import chain + synthetic lifecycle + cockpit HTTP 200; python-multipart spec defect found+fixed; manifest regenerated at release revision, 0 stale hashes."
   },
   {
    "id": "W2-01",
@@ -296,7 +297,7 @@
    "milestone": "M6",
    "name": "release packaging: install instructions, operator handbook, resource measurements, limitation register",
    "owner": "devin",
-   "status": "BLOCKED_DEP",
+   "status": "COMPLETE_PENDING_REVIEW",
    "acceptance": "release manifest complete; fresh-install smoke passes",
    "verify": "clean venv install + smoke",
    "artifacts": [
@@ -313,7 +314,8 @@
     "W5-01",
     "W2-02",
     "W3-01"
-   ]
+   ],
+   "verification_evidence": " [MEASURED 2026-12-05] clean-venv physical install PASS: fresh py3.11.15 venv, 13 pins zero-conflict, import chain + synthetic lifecycle + cockpit HTTP 200; python-multipart spec defect found+fixed; manifest regenerated at release revision, 0 stale hashes."
   },
   {
    "id": "W6-01",

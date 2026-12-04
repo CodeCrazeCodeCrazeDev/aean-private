@@ -24,3 +24,4 @@ itsdangerous==2.2.0
 # development / verification only:
 # pytest==9.1.0
 # pytest-timeout==2.4.0
+python-multipart==0.0.27

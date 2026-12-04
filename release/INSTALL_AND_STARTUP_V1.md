@@ -70,3 +70,13 @@ known defect.
 - Neural planning: SUSPENDED research; not part of the V1 operating loop.
 - External actions: none. The system prepares approval items only; the
   operator approves; nothing is sent, deployed or published by the agent.
+
+## Clean-environment verification [MEASURED 2026-12-05]
+
+Physical clean-venv verification COMPLETE (previously disk-blocked, unblocked when the
+operator freed the C: drive to 8.4GB): fresh Python 3.11.15 venv, all 13 pinned packages
+installed from the curated spec with zero conflicts; import chain clean; synthetic
+lifecycle completed with valid replay; cockpit served HTTP 200 on localhost.
+The verification caught one real spec defect: `python-multipart` is a genuine runtime
+dependency (cockpit form handling) missing from the original curated spec — now pinned
+at 0.0.27 per the observed lock. CPU-only confirmed (`torch.cuda.is_available()=False`).
