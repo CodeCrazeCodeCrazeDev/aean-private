@@ -1,7 +1,7 @@
 {
  "schema": "aean-release-manifest-v2",
  "candidate": "devin/integration-v1",
- "revision": "7af80e3",
+ "revision": "021b431",
  "revision_semantics": "generation-time parent source; exact candidate identity is bound ONLY by the detached attestation (a commit cannot contain its own hash)",
  "generated": "2026-12-04",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
@@ -101,7 +101,7 @@
    "method": "sha256-lf-canonical"
   },
   "release/mandatory_release_inventory_v1.json": {
-   "sha256": "61bbab584562a1397c4fa9213908e69743faa2921f04e0589e0b94252b2f1020",
+   "sha256": "40965e3ae217af35fa9f958ec387cfcc010662cc3a37f3f2b91ff0aceed22cd8",
    "method": "sha256-lf-canonical"
   },
   "release/optional_research_exclusions_v1.json": {
