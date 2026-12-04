@@ -1,70 +1,90 @@
 {
-  "register": "REMEDIATION-REGISTER-V1",
-  "created": "2026-12-05",
-  "role_boundary": "implementation-side record — the independent reviewer verifies; entries here are NOT independent qualification",
-  "independent_review_package": {
-    "status": "BLOCKED_EXTERNAL",
-    "reference": "bf0780c3b9f989b4a2bb40dd7fa0c8243738834b",
-    "note": "commit unresolvable in both repos after full fetch; original reproduction artifacts never received; Codex-reported 33 failures + 4 errors UNVERIFIED — no resolution claimed",
-    "verdict": "NO_GO stands until an independent reviewer changes it"
-  },
-  "batches": [
+ "register": "REMEDIATION-REGISTER-V1",
+ "created": "2026-12-05",
+ "role_boundary": "implementation-side record \u2014 the independent reviewer verifies; entries here are NOT independent qualification",
+ "independent_review_package": {
+  "status": "BLOCKED_EXTERNAL",
+  "reference": "bf0780c3b9f989b4a2bb40dd7fa0c8243738834b",
+  "note": "commit unresolvable in both repos after full fetch; original reproduction artifacts never received; Codex-reported 33 failures + 4 errors UNVERIFIED \u2014 no resolution claimed",
+  "verdict": "NO_GO stands until an independent reviewer changes it"
+ },
+ "batches": [
+  {
+   "batch": "T1-candidate-execution-binding",
+   "revision": "fa601f9",
+   "defects": [
     {
-      "batch": "T1-candidate-execution-binding",
-      "revision": "fa601f9",
-      "defects": [
-        {"id": "D1", "claim": "adversarial review of the selected candidate decorative — never gated proceed",
-         "reproduction": "tests/test_execution_binding.py::test_d1_adversarial_attacks_gate_proceed FAILED at 3378d54, passes after repair"},
-        {"id": "D2", "claim": "no candidate identity bound into authorized/executed payload — substitution undetectable",
-         "reproduction": "tests/test_execution_binding.py::test_d2_execution_binds_selected_candidate_identity FAILED at 3378d54, passes after repair"},
-        {"id": "D3", "claim": "deferred/rejected selections did not block measurement execution",
-         "reproduction": "test_d3_deferred + test_d3b_abstention FAILED at 3378d54, pass after repair"}
-      ],
-      "correction": "canonical candidate hash recorded at challenge, embedded in task payload, verified at execute (PermissionError on mismatch); adversarial survival gates proceed; wait/abstain/ask selections non-executing",
-      "regression_evidence": "ucr16 contract + cognitive runtime + dual-loop 16/16 after correction [MEASURED]",
-      "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+     "id": "D1",
+     "claim": "adversarial review of the selected candidate decorative \u2014 never gated proceed",
+     "reproduction": "tests/test_execution_binding.py::test_d1_adversarial_attacks_gate_proceed FAILED at 3378d54, passes after repair"
     },
     {
-      "batch": "T2-portable-memory-reporting",
-      "revision": "fa601f9",
-      "defects": [
-        {"id": "M1", "claim": "proc.memory_info().peak_wset is Windows-only — native Linux execution impossible",
-         "reproduction": "platform semantics test; correct behavior verified on Windows, POSIX path verified by label semantics"}
-      ],
-      "correction": "peak_memory_bytes() portable helper: Windows peak working set / POSIX ru_maxrss with linux-KB vs macOS-bytes unit handling / RSS fallback; artifacts self-label the metric",
-      "regression_evidence": "tests/test_portable_memory.py 3/3; lifecycle scenario outcomes unchanged (16/16)",
-      "unavailable_environment": "native Linux execution — no Linux host available in this workspace; POSIX path untested on real Linux",
-      "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+     "id": "D2",
+     "claim": "no candidate identity bound into authorized/executed payload \u2014 substitution undetectable",
+     "reproduction": "tests/test_execution_binding.py::test_d2_execution_binds_selected_candidate_identity FAILED at 3378d54, passes after repair"
     },
     {
-      "batch": "T3-manifest-reproducibility",
-      "revision": "4b1e598",
-      "defects": [
-        {"id": "R1", "claim": "document hashing platform-dependent (CRLF vs LF working-tree bytes)",
-         "reproduction": "tests/test_manifest_reproducibility.py::test_crlf_lf_canonical_equivalence proves the canonical fix"},
-        {"id": "R2", "claim": "stale revision references and outdated status claims (W1-05 disk blocker listed after it had passed)",
-         "reproduction": "manifest inspection; corrected with honest currency labels"}
-      ],
-      "correction": "canonical text hashing (LF-normalized UTF-8) / exact binary hashing; verifier fails nonzero on staleness; frozen-revision + reproducible-inventory declared as qualification preconditions",
-      "regression_evidence": "tests/test_manifest_reproducibility.py 5/5; verifier passes clean [MEASURED]",
-      "review_status": "PENDING_INDEPENDENT_VERIFICATION"
-    },
-    {
-      "batch": "T4-regression-scope-inventory",
-      "revision": "eac5c9d",
-      "deliverable": "release/t4_regression_scope_inventory.md — runtime isolation measured (zero neural imports in operating path), fixture provenance documented, mandatory/optional classification proposed for reviewer determination",
-      "review_status": "PENDING_INDEPENDENT_VERIFICATION"
-    },
-    {
-      "batch": "T5-restricted-profile-isolation",
-      "revision": "eac5c9d",
-      "deliverable": "tests/test_restricted_profile_isolation.py 6/6 — all six restrictions demonstrated to refuse in controlled harnesses",
-      "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+     "id": "D3",
+     "claim": "deferred/rejected selections did not block measurement execution",
+     "reproduction": "test_d3_deferred + test_d3b_abstention FAILED at 3378d54, pass after repair"
     }
-  ],
-  "outstanding": [
-    "full-suite regression verdict on post-binding revision — sweep in progress at register creation",
-    "reconciliation with Codex original review when handoff arrives",
-    "independent verification of every batch — implementation evidence only until then"
-  ]
+   ],
+   "correction": "canonical candidate hash recorded at challenge, embedded in task payload, verified at execute (PermissionError on mismatch); adversarial survival gates proceed; wait/abstain/ask selections non-executing",
+   "regression_evidence": "ucr16 contract + cognitive runtime + dual-loop 16/16 after correction [MEASURED]; re-verified 15/15 after anchor hardening",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION",
+   "hardening_revision": "4f3bcd1",
+   "adversarial_evidence": "tests/test_payload_substitution_adversarial.py 4/4 incl. true substitution attack \u2014 corrupted challenge output now fails closed at the three-way anchor (payload == challenge == recomputed selection). First binding iteration was self-consistency-only; attack exposed it; anchor strengthened."
+  },
+  {
+   "batch": "T2-portable-memory-reporting",
+   "revision": "fa601f9",
+   "defects": [
+    {
+     "id": "M1",
+     "claim": "proc.memory_info().peak_wset is Windows-only \u2014 native Linux execution impossible",
+     "reproduction": "platform semantics test; correct behavior verified on Windows, POSIX path verified by label semantics"
+    }
+   ],
+   "correction": "peak_memory_bytes() portable helper: Windows peak working set / POSIX ru_maxrss with linux-KB vs macOS-bytes unit handling / RSS fallback; artifacts self-label the metric",
+   "regression_evidence": "tests/test_portable_memory.py 3/3; lifecycle scenario outcomes unchanged (16/16)",
+   "unavailable_environment": "native Linux execution \u2014 no Linux host available in this workspace; POSIX path untested on real Linux",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "batch": "T3-manifest-reproducibility",
+   "revision": "4b1e598",
+   "defects": [
+    {
+     "id": "R1",
+     "claim": "document hashing platform-dependent (CRLF vs LF working-tree bytes)",
+     "reproduction": "tests/test_manifest_reproducibility.py::test_crlf_lf_canonical_equivalence proves the canonical fix"
+    },
+    {
+     "id": "R2",
+     "claim": "stale revision references and outdated status claims (W1-05 disk blocker listed after it had passed)",
+     "reproduction": "manifest inspection; corrected with honest currency labels"
+    }
+   ],
+   "correction": "canonical text hashing (LF-normalized UTF-8) / exact binary hashing; verifier fails nonzero on staleness; frozen-revision + reproducible-inventory declared as qualification preconditions",
+   "regression_evidence": "tests/test_manifest_reproducibility.py 5/5; verifier passes clean [MEASURED]",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "batch": "T4-regression-scope-inventory",
+   "revision": "eac5c9d",
+   "deliverable": "release/t4_regression_scope_inventory.md \u2014 runtime isolation measured (zero neural imports in operating path), fixture provenance documented, mandatory/optional classification proposed for reviewer determination",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  {
+   "batch": "T5-restricted-profile-isolation",
+   "revision": "eac5c9d",
+   "deliverable": "tests/test_restricted_profile_isolation.py 6/6 \u2014 all six restrictions demonstrated to refuse in controlled harnesses",
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+  }
+ ],
+ "outstanding": [
+  "full-suite regression verdict on post-binding revision \u2014 sweep in progress at register creation",
+  "reconciliation with Codex original review when handoff arrives",
+  "independent verification of every batch \u2014 implementation evidence only until then"
+ ]
 }

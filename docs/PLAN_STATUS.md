@@ -1820,3 +1820,27 @@ All evidence synthetic-local [MEASURED] unless noted. No external actions, no ex
   6 new workstream items tracked.
 
 Full regression sweep: IN PROGRESS at time of this entry — verdict appended below.
+
+## 2026-12-05 — implementation remediation batches (role: implementation agent, NOT independent review)
+
+Revision range `fa601f9`..`4f3bcd1`, all pushed. Independent review package
+BLOCKED_EXTERNAL — reference bf0780c unresolvable in both repos after full
+fetch; NO_GO verdict stands until an independent reviewer changes it.
+
+- **T1 candidate-to-execution binding**: three defects reproduced (4/4 tests
+  failed at reviewed revision 3378d54), repaired, adversarially attacked —
+  first binding was self-consistency-only; true substitution attack exposed
+  it; three-way anchor (payload == challenge == recomputed selection) now
+  fails closed. 8/8 reproduction+adversarial tests; frozen 15/15 unchanged.
+- **T2 portable memory**: peak_memory_bytes() correct platform semantics;
+  native Linux unavailable in this workspace — documented, not claimed.
+- **T3 manifest reproducibility**: canonical LF-normalized text hashing /
+  exact binary; verifier fails nonzero on staleness; stale status claims
+  corrected honestly. 5/5 tests.
+- **T4 regression scope**: zero neural imports in operating path [MEASURED
+  AST scan]; Codex 33+4 UNVERIFIED — no resolution claimed.
+- **T5 restricted isolation**: all six restrictions demonstrated to refuse in
+  controlled harnesses, 6/6.
+- Full-suite regression on post-remediation revision `4f3bcd1`: sweep running;
+  verdict to be recorded here when complete. Prior sweep verdicts measured
+  pre-remediation trees and are STALE for the current candidate.
