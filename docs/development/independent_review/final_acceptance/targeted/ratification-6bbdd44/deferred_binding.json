@@ -1,0 +1,36 @@
+{
+  "pristine": [],
+  "release/release_manifest_v1.json": {
+    "missing": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/release_manifest_v1.json"
+    ],
+    "wrong_blob": [],
+    "wrong_digest": [
+      "deferred circular artifact modified: release/release_manifest_v1.json"
+    ],
+    "crlf": [],
+    "substituted_file": [
+      "deferred circular artifact modified: release/release_manifest_v1.json"
+    ]
+  },
+  "release/remediation_register_v1.json": {
+    "missing": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/remediation_register_v1.json"
+    ],
+    "wrong_blob": [],
+    "wrong_digest": [
+      "deferred circular artifact modified: release/remediation_register_v1.json"
+    ],
+    "crlf": [],
+    "substituted_file": [
+      "deferred circular artifact modified: release/remediation_register_v1.json"
+    ]
+  },
+  "wrong_candidate": [
+    "incorrect source identity: checkout at 6bbdd44e9ae492a0b38d12668269375b9f0d34e4, attestation covers 0000000000000000000000000000000000000000"
+  ],
+  "inventory_hashes": {
+    "LF": "f34be34cfe1867d22614ba596ee2440b358bdc06674cf93596ae0a73fcac056f",
+    "CRLF": "8116d9bd919416daa31f68ea522c79c159db670637452d1221eaba96ac91b933"
+  }
+}
