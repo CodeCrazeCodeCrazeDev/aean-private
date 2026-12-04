@@ -222,6 +222,11 @@ class BrainClient:
             return BrainResult(status="refused", backend="remote",
                                detail="AEAN_REMOTE_LLM is not 1 — "
                                       "remote calls are opt-in")
+        if os.environ.get("AEAN_LLM_DATA_APPROVED") != "1":
+            return BrainResult(status="refused", backend="remote",
+                               detail="AEAN_LLM_DATA_APPROVED is not 1 — "
+                                      "data-classification approval is a "
+                                      "separate explicit operator decision")
         endpoint = os.environ.get("AEAN_LLM_ENDPOINT", "").rstrip("/")
         key = os.environ.get("AEAN_LLM_KEY", "")
         model = os.environ.get("AEAN_LLM_MODEL", "")
@@ -244,6 +249,24 @@ class BrainClient:
                                model=model,
                                detail=f"monthly spend ${spent:.2f} "
                                f">= budget ${budget:.2f}")
+        # input token cap: the request side is bounded too, not just output
+        est_in_tokens = max(1, len(prompt) // 4)
+        max_in = int(os.environ.get("AEAN_LLM_MAX_INPUT_TOKENS", "4000"))
+        if est_in_tokens > max_in:
+            return BrainResult(status="refused", backend="remote",
+                               model=model,
+                               detail=f"estimated input tokens {est_in_tokens} "
+                               f"> cap {max_in} — request-side token limit")
+        # per-call worst-case cost reservation: the call may only proceed
+        # if even its most expensive possible outcome fits the remaining budget
+        worst_cost = (est_in_tokens * price["in_per_1k"]
+                      + max_new_tokens * price["out_per_1k"]) / 1000.0
+        if spent + worst_cost > budget:
+            return BrainResult(status="refused", backend="remote",
+                               model=model,
+                               detail=f"worst-case cost ${worst_cost:.4f} would breach "
+                               f"budget (spent ${spent:.2f} of ${budget:.2f}) — "
+                               "per-call reservation refused")
         # the ONLY exit for text leaving the machine: redact first
         red = Redactor(self.book)
         clean, restore_map = red.scrub(prompt)

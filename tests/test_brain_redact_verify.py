@@ -53,6 +53,7 @@ def test_remote_refused_without_optin(env):
 
 def test_remote_refused_without_price(env, monkeypatch):
     monkeypatch.setenv("AEAN_REMOTE_LLM", "1")
+    monkeypatch.setenv("AEAN_LLM_DATA_APPROVED", "1")
     monkeypatch.setenv("AEAN_LLM_ENDPOINT", "https://api.example.com")
     monkeypatch.setenv("AEAN_LLM_KEY", "k")
     monkeypatch.setenv("AEAN_LLM_MODEL", "unpriced-model")
@@ -64,6 +65,7 @@ def test_remote_refused_without_price(env, monkeypatch):
 
 def test_remote_sends_only_redacted_text(env, monkeypatch):
     monkeypatch.setenv("AEAN_REMOTE_LLM", "1")
+    monkeypatch.setenv("AEAN_LLM_DATA_APPROVED", "1")
     monkeypatch.setenv("AEAN_LLM_ENDPOINT", "https://api.example.com")
     monkeypatch.setenv("AEAN_LLM_KEY", "k")
     monkeypatch.setenv("AEAN_LLM_MODEL", "gpt-4o-mini")
@@ -100,6 +102,7 @@ def test_remote_sends_only_redacted_text(env, monkeypatch):
 
 def test_remote_budget_cap_blocks(env, monkeypatch):
     monkeypatch.setenv("AEAN_REMOTE_LLM", "1")
+    monkeypatch.setenv("AEAN_LLM_DATA_APPROVED", "1")
     monkeypatch.setenv("AEAN_LLM_ENDPOINT", "https://api.example.com")
     monkeypatch.setenv("AEAN_LLM_KEY", "k")
     monkeypatch.setenv("AEAN_LLM_MODEL", "gpt-4o-mini")
