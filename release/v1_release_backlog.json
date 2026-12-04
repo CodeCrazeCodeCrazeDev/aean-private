@@ -395,6 +395,42 @@
    ],
    "blockers": "independent verification (Codex); real-world outcomes remain Phase-5/Gate-A external",
    "source_revision": "f5006d0"
+  },
+  {
+   "id": "V14-01",
+   "ws": "V1.4",
+   "priority": 12,
+   "milestone": "V1.4",
+   "name": "controlled economic learning \u2014 promotion gate infrastructure",
+   "owner": "devin",
+   "status": "GATE_COMPLETE_LEARNING_BLOCKED_EXTERNAL",
+   "acceptance": "fail-closed promotion gate for adapted decision mechanisms vs frozen baselines; genuine-outcome eligibility enforced",
+   "verify": "python -m pytest tests/test_adaptation_promotion.py",
+   "verification_evidence": "[MEASURED 2026-12-05] 8/8 gate tests incl. positive control and synthetic-ineligibility. Learning itself blocked: zero genuine authorized outcomes exist; cannot be fabricated. Source revision dd70a25.",
+   "artifacts": [
+    "ops/adaptation_promotion.py",
+    "release/v14_controlled_learning_readiness.md"
+   ],
+   "blockers": "genuine authorized outcomes (Gate A pathway)",
+   "source_revision": "dd70a25"
+  },
+  {
+   "id": "V2-01",
+   "ws": "V2",
+   "priority": 13,
+   "milestone": "V2",
+   "name": "Gate A real-world validation pathway",
+   "owner": "operator+devin",
+   "status": "BLOCKED_EXTERNAL",
+   "acceptance": "consent + external reviews + operator authorization + measurable economic outcomes",
+   "verify": "python -m scripts.gate_a_status status",
+   "verification_evidence": "instrument-verified: 5 fact-blocked operator inputs, 2 awaiting independent review [MEASURED 2026-12-04]",
+   "artifacts": [
+    "docs/53_RESEARCH_PILOT_GATE_A_RUNBOOK.md",
+    "docs/57_GATE_A_PARTICIPANT_PACK_V1.md"
+   ],
+   "blockers": "operator identity facts, recruitment channel, qualified professional review, participant consent",
+   "source_revision": "30175f7"
   }
  ]
 }
