@@ -1,0 +1,169 @@
+{
+  "base_checkout_differs_from_cwd": {
+    "expected": "accept",
+    "observed": "reject",
+    "problems": [
+      "incorrect source identity: checkout at 6bbdd44e9ae492a0b38d12668269375b9f0d34e4, attestation covers 5b369e1c0d121a4ae8f9e93b073d8139375d7ece",
+      "executable source-tree identity mismatch \u2014 the tree is not the attested candidate"
+    ]
+  },
+  "candidate": "5b369e1c0d121a4ae8f9e93b073d8139375d7ece",
+  "changed_deferred_rehashed:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "changed_deferred_rehashed:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "changed_inventory_rehashed": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "changed_nondeferred_fixture": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "changed_requirements": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "checkout_inventory_crlf_present": true,
+  "crlf_checkout": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "empty_logs": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "malformed_binding:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing or malformed blob identity in deferred binding: release/release_manifest_v1.json"
+    ]
+  },
+  "malformed_binding:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing or malformed blob identity in deferred binding: release/remediation_register_v1.json"
+    ]
+  },
+  "missing_declared_log": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "declared verification log missing: linux_mandatory"
+    ]
+  },
+  "omit_attestation_bound_evidence_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omit_frozen_document_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omit_independent_inventory_ratification": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omit_lane_provenance": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omit_verification_log_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omit_windows_lane": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "omitted_binding:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/release_manifest_v1.json"
+    ]
+  },
+  "omitted_binding:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/remediation_register_v1.json"
+    ]
+  },
+  "pristine": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "substitute_ratification": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "synthetic_preliminary_as_final": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "unauthorized_binary_policy": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "wrong_blob:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution: release/release_manifest_v1.json \u2014 content digest cannot compensate for wrong git blob identity"
+    ]
+  },
+  "wrong_blob:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution: release/remediation_register_v1.json \u2014 content digest cannot compensate for wrong git blob identity"
+    ]
+  },
+  "wrong_candidate": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "incorrect source identity: checkout at 5b369e1c0d121a4ae8f9e93b073d8139375d7ece, attestation covers 0000000000000000000000000000000000000000",
+      "git blob resolution failed closed: release/release_manifest_v1.json",
+      "git blob resolution failed closed: release/remediation_register_v1.json"
+    ]
+  },
+  "wrong_dependency_hash": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "dependency inventory identity mismatch"
+    ]
+  },
+  "wrong_node_hash": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "mandatory node-list identity mismatch"
+    ]
+  }
+}

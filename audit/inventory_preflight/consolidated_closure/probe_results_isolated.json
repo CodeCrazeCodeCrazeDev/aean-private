@@ -1,0 +1,208 @@
+{
+  "base_checkout_differs_from_cwd": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "candidate": "849bd581119817e3ed6fbf370a387770a1aab0ef",
+  "changed_deferred_rehashed:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "committed artifact substitution: release/release_manifest_v1.json \u2014 checkout content is not the pinned candidate blob",
+      "deferred artifact digest does not match pinned candidate: release/release_manifest_v1.json",
+      "deferred artifact checkout modified: release/release_manifest_v1.json"
+    ]
+  },
+  "changed_deferred_rehashed:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "committed artifact substitution: release/remediation_register_v1.json \u2014 checkout content is not the pinned candidate blob",
+      "deferred artifact digest does not match pinned candidate: release/remediation_register_v1.json",
+      "deferred artifact checkout modified: release/remediation_register_v1.json",
+      "bound evidence claim inconsistent with pinned candidate: release/remediation_register_v1.json"
+    ]
+  },
+  "changed_inventory_rehashed": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "mandatory inventory checkout content differs from the pinned candidate \u2014 refreshed caller digests are not authority",
+      "attestation inventory identity does not match the authoritative committed digest",
+      "frozen document claim inconsistent with pinned candidate: release/mandatory_release_inventory_v1.json"
+    ]
+  },
+  "changed_nondeferred_fixture": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "committed artifact substitution: templates/gate_a_participant_pack_v1.json \u2014 checkout content is not the pinned candidate blob"
+    ]
+  },
+  "changed_requirements": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "committed artifact substitution: release/requirements-v1.txt \u2014 checkout content is not the pinned candidate blob",
+      "frozen document claim inconsistent with pinned candidate: release/requirements-v1.txt"
+    ]
+  },
+  "checkout_inventory_crlf_present": true,
+  "crlf_checkout": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "empty_logs": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing or empty required verification log map",
+      "missing mandatory evidence lane: windows_mandatory",
+      "missing mandatory evidence lane: linux_mandatory"
+    ]
+  },
+  "malformed_binding:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution or malformation: release/release_manifest_v1.json"
+    ]
+  },
+  "malformed_binding:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution or malformation: release/remediation_register_v1.json"
+    ]
+  },
+  "missing_declared_log": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "declared verification log missing: linux_mandatory"
+    ]
+  },
+  "omit_attestation_bound_evidence_hashes": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required bound evidence map"
+    ]
+  },
+  "omit_frozen_document_hashes": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required frozen document map"
+    ]
+  },
+  "omit_independent_inventory_ratification": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing independent inventory ratification"
+    ]
+  },
+  "omit_lane_provenance": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "verification lane missing or wrong candidate provenance: linux_mandatory",
+      "verification lane missing tree provenance: linux_mandatory"
+    ]
+  },
+  "omit_verification_log_hashes": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing or empty required verification log map",
+      "missing mandatory evidence lane: windows_mandatory",
+      "missing mandatory evidence lane: linux_mandatory"
+    ]
+  },
+  "omit_windows_lane": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing mandatory evidence lane: windows_mandatory"
+    ]
+  },
+  "omitted_binding:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required deferred binding: release/release_manifest_v1.json"
+    ]
+  },
+  "omitted_binding:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required deferred binding: release/remediation_register_v1.json"
+    ]
+  },
+  "pristine": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "substitute_ratification": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification candidate inconsistent with the trusted candidate"
+    ]
+  },
+  "synthetic_preliminary_as_final": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "unrecognized independent review status \u2014 caller-invented status vocabulary is not evidence"
+    ]
+  },
+  "unauthorized_binary_policy": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "unauthorized hash policy on text artifact: release/release_manifest_v1.json \u2014 canonical LF required"
+    ]
+  },
+  "wrong_blob:release/release_manifest_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution or malformation: release/release_manifest_v1.json"
+    ]
+  },
+  "wrong_blob:release/remediation_register_v1.json": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "deferred artifact blob substitution or malformation: release/remediation_register_v1.json"
+    ]
+  },
+  "wrong_candidate": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "checkout HEAD 849bd581119817e3ed6fbf370a387770a1aab0ef is not the trusted candidate 0000000000000000000000000000000000000000 \u2014 wrong repository or wrong revision",
+      "candidate commit object missing in target repository: 0000000000000000000000000000000000000000"
+    ]
+  },
+  "wrong_dependency_hash": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "dependency inventory identity mismatch"
+    ]
+  },
+  "wrong_node_hash": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "mandatory node-list identity mismatch"
+    ]
+  }
+}

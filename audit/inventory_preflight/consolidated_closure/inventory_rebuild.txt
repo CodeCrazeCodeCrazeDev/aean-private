@@ -1,0 +1,2 @@
+inventory written: 698 mandatory nodes
+node_ids_sha256: 5ebd441507d4e2b4ba508176bda396270fe752dd9cc6ed3c95addd3819dfb4cf
