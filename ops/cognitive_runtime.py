@@ -974,16 +974,38 @@ class UnifiedCognitiveRuntime:
                 "measurement task is not bound to the approved effect envelope")
         tool = spec["measurement"].get("tool", "synthetic_measure")
         key = f"ucr-{run_id}-measure"
+        invocation_args = self._invocation_arguments(spec, run_id)
+        # The executed identity is the kernel's request hash over exactly
+        # these invocation inputs — computed BEFORE crossing the boundary so
+        # the receipt can be cross-verified against it afterwards.
+        expected_request_hash = self.op._hash(
+            tool, "ucr-runtime", self.op._canonical_json(invocation_args), 0.0)
         result = self.registry.execute(
             task_id, self.vid, "ucr-runtime", tool,
-            self._invocation_arguments(spec, run_id),
+            invocation_args,
             est_cost=0.0, idempotency_key=key)
+        # Cross-verify the durable executed receipt: the stored request hash
+        # must be exactly the invocation the approved envelope covers. The
+        # receipt thus preserves BOTH identities — the approved effect
+        # envelope digest and the executed request hash — and proves they
+        # commit to the same effect.
+        receipt_row = self.op.db.execute(
+            "SELECT request_hash, status FROM tool_receipts "
+            "WHERE venture_id=? AND task_id=? AND idempotency_key=?",
+            (self.vid, task_id, key)).fetchone()
+        if (receipt_row is None
+                or receipt_row["request_hash"] != expected_request_hash
+                or receipt_row["status"] != "completed"):
+            raise PermissionError(
+                "executed receipt does not match the approved invocation")
         value = result.get("metric_value", result.get("value"))
         _finite(value, "synthetic metric value", 0.0, 1.0)
         return {"skipped": False, "tool": tool, "metric_value": float(value),
                 "tool_receipt": result, "synthetic": True,
                 "candidate_sha256": challenged_sha,
                 "effect_envelope_sha256": recomputed,
+                "approved_effect_sha256": recomputed,
+                "executed_request_hash": expected_request_hash,
                 "external_actions": 0}
 
     def _stage_observe_outcomes(self, spec, run_id, outputs):
@@ -1006,6 +1028,10 @@ class UnifiedCognitiveRuntime:
         return {"skipped": False, "result_id": result["id"],
                 "realized": result["metric_value"], "prediction_error": err,
                 "basis": result["basis"],
+                "approved_effect_sha256": outputs["execute"].get(
+                    "approved_effect_sha256"),
+                "executed_request_hash": outputs["execute"].get(
+                    "executed_request_hash"),
                 "synthetic_fixture": True}
 
     def _stage_learn(self, spec, run_id, outputs):

@@ -28,7 +28,9 @@ def git(*args):
 
 
 def generate(log_files: dict, out_path: str,
-             lifecycle_summary: dict, platform_note: str) -> dict:
+             lifecycle_summary: dict, platform_note: str,
+             lane_commands: dict | None = None,
+             lane_exit_codes: dict | None = None) -> dict:
     candidate = git("rev-parse", "HEAD")
     tree = git("rev-parse", "HEAD^{tree}")
     # the working tree must BE the candidate — any modification of covered
@@ -53,7 +55,12 @@ def generate(log_files: dict, out_path: str,
     for lane, path in sorted(log_files.items()):
         if not os.path.isfile(path):
             raise SystemExit(f"verification log missing for lane {lane}: {path}")
-        log_hashes[lane] = {"path": path, "sha256": sha256_file(path)}
+        entry = {"path": path, "sha256": sha256_file(path)}
+        if lane_commands and lane in lane_commands:
+            entry["command"] = lane_commands[lane]
+        if lane_exit_codes and lane in lane_exit_codes:
+            entry["exit_code"] = lane_exit_codes[lane]
+        log_hashes[lane] = entry
     attestation = {
         "attestation_version": ATTESTATION_VERSION,
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -77,6 +84,13 @@ def generate(log_files: dict, out_path: str,
             "platform": platform_note,
             "python": sys.version.split()[0],
             "pytest": inventory["dependency_identity"]["test_runner"],
+        },
+        "platform_verification_scope": {
+            "windows": "implementation owner lane — this attestation",
+            "linux": "independent reviewer lane — pending; the cross-platform "
+                     "attestation is completed by the reviewer binding both "
+                     "platform results without modifying the frozen executable "
+                     "source",
         },
         "native_lifecycle_results": lifecycle_summary,
         "restricted_operating_profile": {

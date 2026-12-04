@@ -94,6 +94,10 @@ def test_valid_bound_approval_permits_exact_invocation(tmp_path):
     ws = rt._ws()
     review = next(e for e in ws.events if e["kind"] == "review")
     assert review["effect_envelope_sha256"] == out["effect_envelope_sha256"]
+    # separate approved and executed identities, both preserved, same effect
+    assert out["approved_effect_sha256"] == out["effect_envelope_sha256"]
+    assert out["executed_request_hash"]
+    assert out["executed_request_hash"] != out["approved_effect_sha256"]
 
 
 # ---------- tamper cases: each must fail closed with zero invocations ----------
@@ -246,8 +250,9 @@ def test_restart_produces_no_duplicate_completed_effect(tmp_path):
         "SELECT status FROM tool_receipts").fetchall()
         if r["status"] == "completed"]
     assert len(receipts) == 1, "exactly one completed effect may exist"
-    # idempotent replay must not perform a second real invocation
-    assert counting.invocations - first_invocations <= 1
+    # restart + replay must not cross the registry boundary again at all:
+    # exactly one total invocation for the approved request
+    assert counting.invocations - first_invocations == 0
 
 
 def test_outcome_lineage_identifies_exact_effect(tmp_path):
