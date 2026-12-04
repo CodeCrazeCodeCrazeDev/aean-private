@@ -377,6 +377,24 @@
    ],
    "blockers": "operator authorization required for remote inference expenditure or larger local model download",
    "source_revision": "30175f7"
+  },
+  {
+   "id": "V13-01",
+   "ws": "V1.3",
+   "priority": 11,
+   "milestone": "V1.3",
+   "name": "entrepreneurial workflow integration \u2014 generation-driven operator surface",
+   "owner": "devin",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
+   "acceptance": "coherent workflow NL objective \u2192 generated analysis \u2192 evidence \u2192 generated experiment draft \u2192 human approval \u2192 outcome \u2192 report; falsifiability + provenance discipline enforced",
+   "verify": "python -m pytest tests/test_objective_workflow_cli.py",
+   "verification_evidence": "[MEASURED synthetic-local 2026-12-05] 2/2 CLI workflow tests: full chain verified incl. generation provenance in hash-chained ledger, abstention discipline, result-requires-postdated-evidence enforcement. Source revision f5006d0.",
+   "artifacts": [
+    "scripts/venture_cycle.py",
+    "tests/test_objective_workflow_cli.py"
+   ],
+   "blockers": "independent verification (Codex); real-world outcomes remain Phase-5/Gate-A external",
+   "source_revision": "f5006d0"
   }
  ]
 }
