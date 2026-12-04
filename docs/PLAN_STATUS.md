@@ -1790,3 +1790,33 @@ for rules. Peak RSS 220.8MB distributional episode.
 1. Independent (Codex) verification of everything — packages complete, acceptance NOT claimed.
 2. Disk 100% (676MB free) — clean-venv physical install + any artifact-heavy work; disposition candidates documented (HF cache 3.0GB).
 3. Gate A operator inputs (identity facts, recruitment channel, qualified reviewer, participant).
+
+## 2026-12-05 — continuation-goal workstream batches (WS2/WS4/WS5/WS6/WS7)
+
+All evidence synthetic-local [MEASURED] unless noted. No external actions, no expenditure.
+
+- **WS2 remote-control hardening** (`d6ed902`): data-classification gate
+  (`AEAN_LLM_DATA_APPROVED`), input token cap, per-call worst-case cost
+  reservation. 5/5 control tests + 13/13 existing brain tests. Authorization
+  checklist: `release/w2_remote_provider_authorization_checklist.md`.
+  Qualification remains BLOCKED on operator data-classification + expenditure.
+- **WS4 bounded research loop** : `ops/research_loop.py` — ten-step
+  orchestration over existing engines. Offline by default; retrieval injectable;
+  no invented evidence; hypothesis deltas capped at 0.08 desk-research weight.
+  8/8 tests.
+- **WS5 frozen business-case evaluation** : `eval/business_cases_v1.json`
+  (5 unseen cases, frozen, never tuned). First-run corrected-measurement:
+  beats trivial baseline 5/5 structure, provenance clean 5/5, mean specificity
+  1.0, fully-falsified hypotheses 5/5, diverse alternatives 5/5, abstention
+  probe correct. Artifact `audit/w5_strategy_quality_eval_v1.json`. Structural
+  quality only — semantic usefulness review remains external. 3/3 pin tests.
+- **WS6 adaptation verification** (`24eb0a7`): authoritative-record
+  verification layer, 10/10 attack-class tests. Caller-supplied claims no
+  longer trusted — every claim resolves against hash-chained records or fails.
+- **WS7 pilot protocol** : `release/w7_pilot_protocol_v1.md` — all 11 protocol
+  elements defined; zero-external-participant shape recommended; 4
+  operator-external blockers enumerated. Grants no authorization.
+- Release manifest refreshed at `1c4ec56` — 0 stale hashes. Backlog: 23 tasks,
+  6 new workstream items tracked.
+
+Full regression sweep: IN PROGRESS at time of this entry — verdict appended below.
