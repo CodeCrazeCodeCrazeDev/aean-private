@@ -1,0 +1,181 @@
+{
+ "attestation_version": 1,
+ "generated_utc": "2026-12-04T15:33:01Z",
+ "generated_by": "implementation owner \u2014 NOT independent verification",
+ "candidate_commit": "e981f162853e6b1b495feb27cf3d8c94c6ab8862",
+ "candidate_tree_sha1": "65cd33cb520db46817a54afea4787b86e2f52f7b",
+ "detached": true,
+ "coverage_note": "this attestation is not part of the candidate tree; it must be verified externally against a checkout of the exact candidate commit",
+ "mandatory_inventory_sha256": "d468295f393b0dca840efda4a6817fffb6c707e73158d458e24aa8716c6757b9",
+ "mandatory_node_ids_sha256": "ad0458fc738c863710668c86f1892a320adafe2395ebdcc7874455271c6669ab",
+ "mandatory_node_count": 695,
+ "dependency_inventory_sha256": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",
+ "frozen_document_hashes": {
+  "release/CODEX_REVIEW_HANDOFF_INDEX_V1.md": {
+   "sha256": "7bf7d8e363d85d4e33b9abd8518848252576ce80a390ad53df11cf2eef077562",
+   "method": "sha256-lf-canonical"
+  },
+  "release/INSTALL_AND_STARTUP_V1.md": {
+   "sha256": "fe46d1f10e5e31a363e447da7d510a2184a63b1612a8a4bfabb78ccfd7fbe19c",
+   "method": "sha256-lf-canonical"
+  },
+  "release/M1_RECONCILIATION_REPORT.md": {
+   "sha256": "29b76dc411b34e517873a6bfdbbe2619622ff344d4200d2863a29cf2903ea443",
+   "method": "sha256-lf-canonical"
+  },
+  "release/OPERATOR_HANDBOOK_V1.md": {
+   "sha256": "c6efbf0e85a2858d659fdb180ff4218c666361f9f334160855fe7d6136b4a9f0",
+   "method": "sha256-lf-canonical"
+  },
+  "release/SECURITY_AND_LIMITATION_REGISTER_V1.md": {
+   "sha256": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8",
+   "method": "sha256-lf-canonical"
+  },
+  "release/data01_str01_scoped_limitations.md": {
+   "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600",
+   "method": "sha256-lf-canonical"
+  },
+  "release/mandatory_release_inventory_v1.json": {
+   "sha256": "7bbee3496639e68c378a55af5b1d726690045e63cbfb7b0ed519b60f8fd9b873",
+   "method": "sha256-lf-canonical"
+  },
+  "release/optional_research_exclusions_v1.json": {
+   "sha256": "635dae55a9ff916d7e2e60d59468782f821d3e0de2e080e233dfc2c23a851ca4",
+   "method": "sha256-lf-canonical"
+  },
+  "release/rel04_regression_scope_classification.md": {
+   "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091",
+   "method": "sha256-lf-canonical"
+  },
+  "release/release_criteria_matrix.md": {
+   "sha256": "cf964ecc5d8eb171f23fbd22c8fdd647575aeaec1caecca3dd1e8413f20f1202",
+   "method": "sha256-lf-canonical"
+  },
+  "release/requirements-v1.txt": {
+   "sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f",
+   "method": "sha256-lf-canonical"
+  },
+  "release/t4_regression_scope_inventory.md": {
+   "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v11_provider_options_comparison.md": {
+   "sha256": "0ea31890e4dc766f06dcfda73033cde6c70a628f9cd0037c6c349104a1bc1cec",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v12_generation_evidence_and_limits.md": {
+   "sha256": "96b04837d24d06ee3e4e11fb88b482126a7d5521c07e9dda97e2b76213261b00",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v14_controlled_learning_readiness.md": {
+   "sha256": "cb4d7dbc87eee9f60e5fc9225feb387f9215085065d15e29d2914030c005ee10",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v1_acceptance_assessment_draft.md": {
+   "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w104_lifecycle_contract_disposition.md": {
+   "sha256": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w201_capability_audit.md": {
+   "sha256": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w201_workflow_audit.md": {
+   "sha256": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w2_remote_provider_authorization_checklist.md": {
+   "sha256": "e321aa6072c2596e2e558ade7affdb47de0ecffd3577de14c61f7c4a2d77d862",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w301_semantic_capability_contract_v1.md": {
+   "sha256": "3001007e75ea6d954af0dda40c6bfabedec600a42aa5c3578021320ce4c8407a",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w302_smollm135_qualification.md": {
+   "sha256": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w303_qwen05_qualification.md": {
+   "sha256": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w7_pilot_protocol_v1.md": {
+   "sha256": "fd6783ff26017758502c61be5c0abda747377118e0098da11a0d2c148e5d9b7b",
+   "method": "sha256-lf-canonical"
+  }
+ },
+ "attestation_bound_evidence_hashes": {
+  "release/remediation_register_v1.json": {
+   "sha256": "7852994f663940c935b97792cd9a90ca6b98e70bed1f66328e797839872a3b9a",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v1_release_backlog.json": {
+   "sha256": "a54885882e17eb30949b1524b38a185495d8efe6925d5947542f30da9412a0fc",
+   "method": "sha256-lf-canonical"
+  },
+  "release/w102_file_reconciliation_register.json": {
+   "sha256": "c9ea2e36a91dbd40dd05f1599e46c6d07fdafcdd6fa89117e399e0a9ad6a6fca",
+   "method": "sha256-lf-canonical"
+  }
+ },
+ "verification_log_hashes": {
+  "focused_adversarial": {
+   "path": "verify_logs/lane_focused_adversarial.log",
+   "sha256": "dd8640ada806d2ec7ddeb07e964367aa1282e37bf26e5960c3e9f068bcc4224a"
+  },
+  "full_suite": {
+   "path": "verify_logs/lane_full_suite.log",
+   "sha256": "4e152c0729057327d6c23f52e135a0bd2ad86ca2e720ea51bf6e9fc75a050619"
+  },
+  "lifecycle": {
+   "path": "verify_logs/lane_lifecycle.log",
+   "sha256": "9e62e0c91192d969aefb12152bd6ab5d280637f5baaf34c43ab263c117ab95ed"
+  },
+  "mandatory_sweep": {
+   "path": "verify_logs/lane_mandatory_sweep.log",
+   "sha256": "5ebf90c4664b1e6397acb25b0b367600727ede6665e8e0a8391fa327af394b76"
+  },
+  "manifest": {
+   "path": "verify_logs/lane_manifest.log",
+   "sha256": "7c7c91786c992037331138848053db446ffa4b02eaf0e700a5677a06dbf6e91c"
+  },
+  "startup": {
+   "path": "verify_logs/lane_startup.log",
+   "sha256": "7e8dd36d6c598f4f80d5e0030275024d5c77ffd2ea3536fb3f642e14cd594dfa"
+  }
+ },
+ "test_environment": {
+  "platform": "Windows 11 native, Python 3.11, CPU-only \u2014 clean clone at candidate commit + fresh venv from release/requirements-v1.txt",
+  "python": "3.11.15",
+  "pytest": {
+   "pytest": "9.1.0",
+   "pytest-timeout": "2.4.0"
+  }
+ },
+ "native_lifecycle_results": {
+  "cases": "20/20",
+  "qualified": true,
+  "evidence_gaps": 0,
+  "platform": "windows-native",
+  "linux_native": "independent reviewer lane \u2014 implementation does not claim it"
+ },
+ "restricted_operating_profile": {
+  "remote_inference": "disabled \u2014 activation blocker REM-01",
+  "live_autonomous_research": "disabled \u2014 activation blocker RES-01",
+  "adaptation_promotion": "disabled \u2014 activation blocker ADP-01",
+  "neural_planning": "suspended \u2014 DCA-01 closed",
+  "continual_neural_learning": "disabled",
+  "external_execution": "no unauthorized external effects; synthetic measurement only"
+ },
+ "explicit_limitations": [
+  "DATA-01 scoped limitation: split stores reconcile by detection, not shared commit",
+  "STR-01 scoped limitation: strategy output is structural drafts with assumed priors, no measured economic utility",
+  "optional research failures remain visible in release/optional_research_exclusions_v1.json",
+  "synthetic lifecycle evidence is wiring evidence, never real-world validation"
+ ],
+ "independent_review_status": "PENDING \u2014 implementation attestation only; NO_GO stands until an independent reviewer changes it"
+}
