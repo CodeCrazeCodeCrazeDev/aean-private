@@ -1,7 +1,7 @@
 {
  "schema": "aean-release-manifest-v2",
  "candidate": "devin/integration-v1",
- "revision": "711f74e",
+ "revision": "bfe71d7",
  "revision_semantics": "generation-time parent source; exact candidate identity is bound ONLY by the detached attestation (a commit cannot contain its own hash)",
  "generated": "2026-12-04",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
