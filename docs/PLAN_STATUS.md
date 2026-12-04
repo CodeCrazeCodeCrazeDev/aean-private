@@ -1714,6 +1714,29 @@ for rules. Peak RSS 220.8MB distributional episode.
   [NOT RUN] pending disk relief.
 
 
+
+## 2026-12-05 (session 2) — V1.1/V1.2/V1.3 acceleration: generation intelligence shipped
+
+- **Phase 1 complete** (30175f7): clean-venv install verification PASS — caught real
+  python-multipart spec defect; manifest regenerated 0-stale-hashes; W1-05/W1-06 complete.
+- **V1.2 objective-to-decision generation** (22f225f, 1252367): `ops/objective_pipeline.py`
+  transforms NL objectives into ten structured artifacts; cognitive runtime generates
+  candidates when operator supplies none — provenance receipted, replay-equivalent, frozen
+  paths unaffected. [MEASURED] 10/10 pipeline tests, frozen 20/20 scenarios requalified,
+  34/34 runtime-adjacent regression, ucr16 20/20.
+- **V1.3 operator-surface workflow** (f5006d0): `venture_cycle objective/propose-generated`
+  connect generation to the founder loop; [MEASURED] 2/2 CLI workflow tests — full chain
+  NL-objective → analysis → evidence → generated proposal → human approval → outcome → report.
+- **V1.1 provider-independent completion** (a48426b): BrainClient qualification path
+  (`--backend brainclient` in the frozen battery, verified end-to-end on scripted backend);
+  decision-ready comparison document — remote qualification ≈ $0.012/run at price-tabled
+  rates, local escalation analysis honestly negative on latency; operator authorization
+  (expenditure + data classification) is the only blocker.
+- Honest limitations documented in release/v12_generation_evidence_and_limits.md:
+  template generation is NOT language understanding, hypothesis novelty unproven,
+  numeric priors uncalibrated, outcome benefit requires Gate-A evidence.
+- Full regression sweep launched post-changes; results recorded when complete.
+
 ## 2026-12-05 — original 16-stage contract operationalized; WS1 neural suspension; WS4 chain complete
 
 - **W1-04 upgraded** (7cd766c): the original `ucr-lifecycle-confirmation-v1` artifact was
