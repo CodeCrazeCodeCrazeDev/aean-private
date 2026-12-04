@@ -1,7 +1,7 @@
 {
   "schema": "aean-release-manifest-v1",
   "candidate": "devin/integration-v1",
-  "revision": "1f0371c610115fb0b9e09d35d0d60b3edfdd4c1d",
+  "revision": "3b148cabbc8f931e3ce37909c64860b37965cbf8",
   "generated": "2026-12-05",
   "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
   "operating_mode": {
@@ -18,11 +18,12 @@
     "dual_loop_coexistence": "1/1 contract test [MEASURED 2026-12-04]",
     "startup_smoke": "serves + refuses public bind [MEASURED 2026-12-03]",
     "clean_venv_install": "[MEASURED 2026-12-05] PASS \u2014 fresh venv, 13 pinned packages, import chain + runtime smoke + cockpit startup; python-multipart spec defect found and fixed",
-    "independent_review": "PENDING \u2014 Codex packages prepared, no acceptance claimed"
+    "independent_review": "PENDING \u2014 Codex packages prepared, no acceptance claimed",
+    "full_regression_v1x": "[MEASURED 2026-12-05] 2880 passed / 11 skipped / 0 failed in 18m16s after all V1.1-V1.4 changes (data/full_sweep_v12.log); caveat: objective_pipeline edited mid-sweep, final version verified 12/12 at HEAD separately"
   },
   "document_hashes": {
-    "release/v1_release_backlog.json": "b4c709bd21d8bd2622d9b39d5df0fec0fd310cc8216ce7e1b5d50cbc8bc328fd",
-    "release/release_criteria_matrix.md": "b7c1b159cf8e619c5fe4f81ee2b3a0eb615a8cf85cd59062e71954a08c09917e",
+    "release/v1_release_backlog.json": "173efb2e243616aaa83cdbe55403fe56c9f958456a7f3f756e30728e64c82573",
+    "release/release_criteria_matrix.md": "1745d823aa19a2643c1f6f1ea3c7f64f3af83d2541a4e53cd4f795676f2911fc",
     "release/M1_RECONCILIATION_REPORT.md": "5c451ea6b20699772fd59722efe46b1336066a4c37e6ecbfb2bec703a0cc1224",
     "release/w102_file_reconciliation_register.json": "ad27e5999af895b7376b2966e27487d3cbc219ef2677b35a2e1f359b4cbe9cc8",
     "release/w104_lifecycle_contract_disposition.md": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e",
@@ -34,7 +35,11 @@
     "release/INSTALL_AND_STARTUP_V1.md": "bc62ec96d5ed6cf81ceb76a10a441caccc7a27bff6f5ae57ea4d834b9334c96a",
     "release/OPERATOR_HANDBOOK_V1.md": "5cad7488369da4bfb98f051659e0627f1658012eef9ea9bbf994627b2ec2c7ab",
     "release/SECURITY_AND_LIMITATION_REGISTER_V1.md": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8",
-    "release/requirements-v1.txt": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533"
+    "release/requirements-v1.txt": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",
+    "release/v11_provider_options_comparison.md": "f1c6ba63dd8fe9a764f1b22f2cd1bb9080ea288b94ffcc523244a422e6573e87",
+    "release/v12_generation_evidence_and_limits.md": "c77fbc73ecffe4ba2bb501282a863fa7ce520f53469ae817bff2d4ca2bdbb895",
+    "release/v14_controlled_learning_readiness.md": "b82d953d877da18c5fb6a98ea39a44675986b0458a9df01cc9429d50d12f5f9e",
+    "release/CODEX_REVIEW_HANDOFF_INDEX_V1.md": "5275c444d9253fc6c8466efa4004b8c930191df21940a4ba1b1e96b9181bb0e2"
   },
   "release_critical_components": {
     "runtime": "ops/cognitive_runtime.py (12-stage lifecycle, merged hardening)",

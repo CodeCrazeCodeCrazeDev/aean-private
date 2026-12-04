@@ -1735,7 +1735,7 @@ for rules. Peak RSS 220.8MB distributional episode.
 - Honest limitations documented in release/v12_generation_evidence_and_limits.md:
   template generation is NOT language understanding, hypothesis novelty unproven,
   numeric priors uncalibrated, outcome benefit requires Gate-A evidence.
-- Full regression sweep launched post-changes; results recorded when complete.
+- **Full regression sweep GREEN post-changes [MEASURED 2026-12-05]: 2880 passed / 11 skipped / 0 failed in 18m16s** (data/full_sweep_v12.log) after all V1.1-V1.4 implementation — zero regression. Caveat recorded: objective_pipeline was edited mid-sweep; final revision verified separately 12/12. ResearchEngine reuse (5ba10bc) and adaptation gate (dd70a25) complete the session.
 
 ## 2026-12-05 — original 16-stage contract operationalized; WS1 neural suspension; WS4 chain complete
 
