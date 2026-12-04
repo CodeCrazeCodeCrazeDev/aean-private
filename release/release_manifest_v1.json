@@ -1,7 +1,7 @@
 {
  "schema": "aean-release-manifest-v1",
  "candidate": "devin/integration-v1",
- "revision": "fa601f9",
+ "revision": "eac5c9d",
  "generated": "2026-12-05",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
  "operating_mode": {
@@ -102,6 +102,10 @@
   },
   "release/w2_remote_provider_authorization_checklist.md": {
    "sha256": "e321aa6072c2596e2e558ade7affdb47de0ecffd3577de14c61f7c4a2d77d862",
+   "method": "sha256-lf-canonical"
+  },
+  "release/t4_regression_scope_inventory.md": {
+   "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207",
    "method": "sha256-lf-canonical"
   }
  },
