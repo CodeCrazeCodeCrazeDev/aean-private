@@ -339,6 +339,44 @@
    "evidence": {
     "notes": "2026-12-04 [MEASURED] gate_a_status instrument verified running on integration branch: 7 controls \u2014 5 fact-blocked, 2 awaiting independent review; operator checklist complete in docs 53/56/57; nothing further preparable without operator inputs (identity facts, recruitment channel decision, qualified professional engagement, participant recruitment)."
    }
+  },
+  {
+   "id": "V12-01",
+   "ws": "V1.2",
+   "priority": 10,
+   "milestone": "V1.2",
+   "name": "objective-to-decision generation intelligence",
+   "owner": "devin",
+   "status": "IMPLEMENTATION_COMPLETE_PENDING_REVIEW",
+   "acceptance": "NL objective transforms to ten structured artifacts; AEAN generates hypotheses/alternatives rather than processing operator-supplied candidates; runtime integration; replay-safe; frozen paths unaffected",
+   "verify": "python -m pytest tests/test_objective_pipeline.py",
+   "verification_evidence": "[MEASURED synthetic-local 2026-12-05] 10/10 pipeline tests incl. objective-only end-to-end lifecycle with receipted generation provenance; frozen 20/20 scenarios requalified; 34/34 runtime-adjacent regression; ucr16 contract green. Source revision 1252367.",
+   "artifacts": [
+    "ops/objective_pipeline.py",
+    "ops/cognitive_runtime.py",
+    "tests/test_objective_pipeline.py"
+   ],
+   "blockers": "independent verification of generation usefulness (Codex); semantic-provider extraction upgrade blocked on Phase-2 provider qualification",
+   "source_revision": "1252367"
+  },
+  {
+   "id": "V11-01",
+   "ws": "V1.1",
+   "priority": 9,
+   "milestone": "V1.1",
+   "name": "semantic provider qualification (authorized pretrained, BrainClient)",
+   "owner": "devin",
+   "status": "IN_PROGRESS_PROVIDER_INDEPENDENT",
+   "acceptance": "provider qualified through BrainClient against frozen contract: structured output, grounding, abstention, citation honesty, injection resistance, resource+expenditure limits",
+   "verify": "release/w301 contract battery",
+   "verification_evidence": "[MEASURED 2026-12-04] SmolLM2-135M and Qwen2.5-0.5B both FAIL frozen contract (w302/w303); deterministic rules fallback operating. Local escalation candidates press the 8GB envelope; remote inference requires operator expenditure authorization \u2014 not yet granted.",
+   "artifacts": [
+    "release/w301_semantic_capability_contract_v1.md",
+    "release/w302_smollm135_qualification.md",
+    "release/w303_qwen05_qualification.md"
+   ],
+   "blockers": "operator authorization required for remote inference expenditure or larger local model download",
+   "source_revision": "30175f7"
   }
  ]
 }
