@@ -1,0 +1,27 @@
+{
+  "candidate": "5e53fe6d49366e6779930edcaab3722da59f4b3a",
+  "tree": "69a28bc2c8abcf2cb4118be846985a4610bdc6e4",
+  "inventory_sha256": "77a9ff15eb3301aab84ae05ce5d5c973272c0c8c83d9c9ad9b845d818d4ceb00",
+  "node_list_sha256": "5ebd441507d4e2b4ba508176bda396270fe752dd9cc6ed3c95addd3819dfb4cf",
+  "artifact_inventory_identity": "964d7eebf03df16ee78f05febf312b770f6a3c901aaf52bd6ff7573ffbd3e92c",
+  "requirements": {
+    "checkout_sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f",
+    "crlf_sha256": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",
+    "expected": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",
+    "lf_sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f"
+  },
+  "research_exclusions_sha256": "635dae55a9ff916d7e2e60d59468782f821d3e0de2e080e233dfc2c23a851ca4",
+  "reviewer": "Codex independent reviewer",
+  "contract_revision": "4002c9a0df3c9078ede80cb7403767b6ea1b4b2e",
+  "decision": "INVENTORY_REJECTED",
+  "deficiencies": [
+    "44 mismatched checkout test-file pins and a CRLF-only dependency pin",
+    "release manifest producing blob names a different file",
+    "mandatory tracked fixture omissions and nonexistent default startup module"
+  ],
+  "unexplained_test_pins": [
+    "tests/test_objective_pipeline.py"
+  ],
+  "final_sweep": "NOT_RUN",
+  "release_verdict": "NO_GO"
+}
