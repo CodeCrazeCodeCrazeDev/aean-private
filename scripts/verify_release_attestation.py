@@ -153,25 +153,30 @@ def verify_attestation(attestation, base=".", *,
     except Exception:
         inv_committed = None  # synthetic-control mode: no git authority
     if inv_committed is None:
+        # synthetic-control fallback: no git authority available, so the
+        # attestation claim is the only reference — compare it against the
+        # actual file content (claim-vs-file consistency)
         actual_inv = canonical_hash(inv_path)["sha256"]
         if actual_inv != attestation.get("mandatory_inventory_sha256"):
             problems.append("mandatory inventory modified after attestation")
-        return problems
-    inv_doc = json.loads(inv_committed.decode("utf-8"))
-    expected_inv = canonical_of_bytes(inv_committed)
-    if attestation.get("mandatory_inventory_hash_method") != "sha256-lf-canonical":
-        problems.append("incorrect inventory hash policy — canonical LF required")
-    if canonical_hash(inv_path)["sha256"] != expected_inv:
-        problems.append("mandatory inventory checkout content differs from the "
-                        "pinned candidate — refreshed caller digests are not authority")
-    if attestation.get("mandatory_inventory_sha256") != expected_inv:
-        problems.append("attestation inventory identity does not match the "
-                        "authoritative committed digest")
-    if attestation.get("mandatory_node_ids_sha256") != inv_doc.get("node_ids_sha256"):
-        problems.append("mandatory node-list identity mismatch")
-    dep = (inv_doc.get("dependency_identity") or {}).get("requirements_sha256")
-    if attestation.get("dependency_inventory_sha256") != dep:
-        problems.append("dependency inventory identity mismatch")
+        inv_doc = {}
+    else:
+        inv_doc = json.loads(inv_committed.decode("utf-8"))
+        expected_inv = canonical_of_bytes(inv_committed)
+        if attestation.get("mandatory_inventory_hash_method") != "sha256-lf-canonical":
+            problems.append("incorrect inventory hash policy — canonical LF required")
+        if canonical_hash(inv_path)["sha256"] != expected_inv:
+            problems.append("mandatory inventory checkout content differs from the "
+                            "pinned candidate — refreshed caller digests are not authority")
+        if attestation.get("mandatory_inventory_sha256") != expected_inv:
+            problems.append("attestation inventory identity does not match the "
+                            "authoritative committed digest")
+    if inv_doc:
+        if attestation.get("mandatory_node_ids_sha256") != inv_doc.get("node_ids_sha256"):
+            problems.append("mandatory node-list identity mismatch")
+        dep = (inv_doc.get("dependency_identity") or {}).get("requirements_sha256")
+        if attestation.get("dependency_inventory_sha256") != dep:
+            problems.append("dependency inventory identity mismatch")
 
     # artifact identities derived exclusively from the pinned candidate
     for art in inv_doc.get("mandatory_artifacts", []):
@@ -242,9 +247,11 @@ def verify_attestation(attestation, base=".", *,
                 pass
 
     # frozen documents + attestation-bound evidence maps
-    for claim_map, label in (
-            (attestation.get("frozen_document_hashes"), "frozen document"),
-            (attestation.get("attestation_bound_evidence_hashes"), "bound evidence")):
+    for claim_map, label, fallback_wording in (
+            (attestation.get("frozen_document_hashes"), "frozen document",
+             "stale covered documentation"),
+            (attestation.get("attestation_bound_evidence_hashes"), "bound evidence",
+             "invalid evidence hash")):
         structural = resolve_identity is None
         if claim_map is None:
             if mode == "FINAL_RELEASE_ATTESTATION" or structural:
@@ -274,8 +281,8 @@ def verify_attestation(attestation, base=".", *,
             if expected is not None and actual != expected:
                 problems.append(f"{label} checkout modified: {path}")
             elif expected is None and actual != claimed:
-                problems.append(f"invalid {label} hash — content differs from "
-                                f"the attestation claim: {path}")
+                problems.append(f"{fallback_wording}: {path} — content differs "
+                                "from the attestation claim")
 
     # verification logs: byte-exact, missing is a defect when declared
     logs = attestation.get("verification_log_hashes")
