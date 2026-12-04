@@ -31,6 +31,28 @@ MANIFEST_PATH = ROOT / "audit" / "ucr_lifecycle_scenarios_v1.json"
 RESULTS_PATH = ROOT / "audit" / "ucr_lifecycle_qualification_results_v1.json"
 
 
+
+def peak_memory_bytes(proc):
+    """Portable peak-memory reporting with correct platform semantics.
+
+    Windows: psutil peak_wset — peak working-set bytes.
+    POSIX:   resource.ru_maxrss — peak resident-set size; kilobytes on Linux,
+             bytes on macOS. Falls back to current RSS when neither exists.
+    Returns (bytes, metric_label) so artifacts record what was measured."""
+    info = proc.memory_info()
+    peak = getattr(info, "peak_wset", None)
+    if peak is not None:
+        return int(peak), "peak_working_set_bytes"
+    try:
+        import resource, sys
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform == "darwin":
+            return int(rss), "peak_resident_set_bytes"
+        return int(rss) * 1024, "peak_resident_set_bytes"
+    except Exception:
+        return int(info.rss), "current_rss_bytes_fallback"
+
+
 class SimulatedCrash(BaseException):
     """BaseException used to escape the runtime like a process crash."""
 
@@ -708,7 +730,7 @@ def run_manifest(manifest_path: Path = MANIFEST_PATH) -> dict:
                                          ignore_cleanup_errors=True) as td:
             start_wall = time.perf_counter()
             start_cpu = proc.cpu_times()
-            start_peak = proc.memory_info().peak_wset
+            start_peak = peak_memory_bytes(proc)[0]
             try:
                 detail = run_case(scenario["case_type"], Path(td), scenario)
                 error = None
@@ -717,13 +739,14 @@ def run_manifest(manifest_path: Path = MANIFEST_PATH) -> dict:
                 error = {"type": type(exc).__name__, "message": str(exc)[:300]}
             wall = time.perf_counter() - start_wall
             cpu = proc.cpu_times()
-            end_peak = proc.memory_info().peak_wset
+            end_peak = peak_memory_bytes(proc)[0]
             measurement = {
                 "runtime_seconds": wall,
                 "cpu_seconds": ((cpu.user - start_cpu.user)
                                 + (cpu.system - start_cpu.system)),
-                "peak_wset_bytes": max(start_peak, end_peak),
-                "peak_wset_delta_bytes": max(0, end_peak - start_peak),
+                "peak_memory_bytes": max(start_peak, end_peak),
+                "peak_memory_delta_bytes": max(0, end_peak - start_peak),
+                "peak_memory_metric": peak_memory_bytes(proc)[1],
             }
             results.append({"scenario_id": scenario["id"],
                             "case_type": scenario["case_type"],

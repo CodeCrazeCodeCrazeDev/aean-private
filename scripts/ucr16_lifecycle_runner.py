@@ -106,6 +106,28 @@ STAGE_OPERATION_MAP = {
 }
 
 
+
+def peak_memory_bytes(proc):
+    """Portable peak-memory reporting with correct platform semantics.
+
+    Windows: psutil peak_wset — peak working-set bytes.
+    POSIX:   resource.ru_maxrss — peak resident-set size; kilobytes on Linux,
+             bytes on macOS. Falls back to current RSS when neither exists.
+    Returns (bytes, metric_label) so artifacts record what was measured."""
+    info = proc.memory_info()
+    peak = getattr(info, "peak_wset", None)
+    if peak is not None:
+        return int(peak), "peak_working_set_bytes"
+    try:
+        import resource, sys
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform == "darwin":
+            return int(rss), "peak_resident_set_bytes"
+        return int(rss) * 1024, "peak_resident_set_bytes"
+    except Exception:
+        return int(info.rss), "current_rss_bytes_fallback"
+
+
 def verify_stage_operations(out: dict) -> dict:
     stages = out["stages"]
     coverage = {}
@@ -196,7 +218,8 @@ def run_original_contract(manifest_path: Path = ORIGINAL_MANIFEST) -> dict:
             "median_runtime_seconds": statistics.median(walls),
             "p95_runtime_seconds": sorted(walls)[max(0, int(len(walls) * 0.95) - 1)],
             "total_wall_seconds": sum(walls),
-            "peak_wset_bytes": proc.memory_info().peak_wset,
+            "peak_memory_bytes": peak_memory_bytes(proc)[0],
+            "peak_memory_metric": peak_memory_bytes(proc)[1],
             "human_interventions": sum(r["detail"].get("human_interventions", 0) for r in results),
         },
         "scope_limits": [

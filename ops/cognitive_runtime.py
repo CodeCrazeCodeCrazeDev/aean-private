@@ -80,6 +80,17 @@ def _sha(value) -> str:
     return hashlib.sha256(canonical_json(value).encode()).hexdigest()
 
 
+
+NON_EXECUTING_KINDS = ("wait", "abstain", "ask")
+
+
+def _candidate_sha(selected: dict) -> str:
+    """Canonical hash of the selected candidate over stable fields —
+    excludes ranking noise so the same selection always binds the same hash."""
+    stable = {k: v for k, v in (selected or {}).items()
+              if k not in ("ranked", "rejected_candidates")}
+    return _sha(stable)
+
 def _finite(value, name: str, lo: float | None = None,
             hi: float | None = None) -> float:
     if (isinstance(value, bool) or not isinstance(value, (int, float))
@@ -789,16 +800,34 @@ class UnifiedCognitiveRuntime:
         selected = outputs["evaluate"]["choice"]
         selected_adv = ec.adversarial_review(selected)
         evidence_committed = outputs["ground"]["report_status"] == "committed"
-        proceed = bool(evidence_committed and executive["verdict"] and
-                       executive["verdict"] not in ("blocked", "abstain"))
+        # Candidate-specific challenge enforcement: the adversarial review of
+        # the SELECTED candidate gates proceed — it is not decorative.
+        survives = bool(selected_adv.get("survives"))
+        # Deferred/rejected/operator-referral selections are decisions too:
+        # they must never trigger measurement execution.
+        selected_kind = selected.get("kind") or selected.get("action")
+        executable = selected_kind not in NON_EXECUTING_KINDS and bool(selected_kind)
+        proceed = bool(evidence_committed and survives and executable
+                       and executive["verdict"]
+                       and executive["verdict"] not in ("blocked", "abstain"))
+        if proceed:
+            blocked_reason = None
+        elif not evidence_committed:
+            blocked_reason = "evidence not committed"
+        elif not executable:
+            blocked_reason = f"selection '{selected_kind}' is not an executing decision"
+        elif not survives:
+            blocked_reason = "selected candidate failed adversarial review"
+        else:
+            blocked_reason = "executive did not proceed"
         return {"objective_id": objective_id, "executive": executive,
                 "selected_adversarial": selected_adv,
                 "evidence_committed": evidence_committed,
+                "selection_kind": selected_kind,
+                "selection_executable": executable,
+                "candidate_sha256": _candidate_sha(selected),
                 "proceed": proceed,
-                "blocked_reason": (None if proceed else
-                                   "evidence not committed"
-                                   if not evidence_committed else
-                                   "executive did not proceed"),
+                "blocked_reason": blocked_reason,
                 "action_authorized": False}
 
     def _stage_authorize(self, spec, run_id, outputs):
@@ -830,7 +859,9 @@ class UnifiedCognitiveRuntime:
                 task_id = self.op.spawn_task(
                     self.vid, "ucr_synthetic_measurement",
                     payload={"ucr_run_id": run_id, "proposal_id": pid,
-                             "metric": spec["metric"]},
+                             "metric": spec["metric"],
+                             "candidate_sha256": outputs["challenge"].get("candidate_sha256"),
+                             "candidate_kind": outputs["challenge"].get("selection_kind")},
                     budget_cap=spec["cost_cap"])
         return {"review_id": existing.get("id") if existing else None,
                 "operator_approved": approved,
@@ -874,6 +905,10 @@ class UnifiedCognitiveRuntime:
                 or payload.get("proposal_id") != proposal["id"]
                 or payload.get("metric") != spec["metric"]):
             raise PermissionError("ucr measurement task does not match run")
+        challenged_sha = outputs["challenge"].get("candidate_sha256")
+        if not challenged_sha or payload.get("candidate_sha256") != challenged_sha:
+            raise PermissionError(
+                "measurement task is not bound to the challenged candidate")
         tool = spec["measurement"].get("tool", "synthetic_measure")
         key = f"ucr-{run_id}-measure"
         result = self.registry.execute(
@@ -885,6 +920,7 @@ class UnifiedCognitiveRuntime:
         _finite(value, "synthetic metric value", 0.0, 1.0)
         return {"skipped": False, "tool": tool, "metric_value": float(value),
                 "tool_receipt": result, "synthetic": True,
+                "candidate_sha256": challenged_sha,
                 "external_actions": 0}
 
     def _stage_observe_outcomes(self, spec, run_id, outputs):
