@@ -46,8 +46,8 @@
     }
    ],
    "correction": "peak_memory_bytes() portable helper: Windows peak working set / POSIX ru_maxrss with linux-KB vs macOS-bytes unit handling / RSS fallback; artifacts self-label the metric",
-   "regression_evidence": "tests/test_portable_memory.py 3/3; lifecycle scenario outcomes unchanged (16/16)",
-   "unavailable_environment": "native Linux execution \u2014 no Linux host available in this workspace; POSIX path untested on real Linux",
+   "regression_evidence": "tests/test_portable_memory.py 3/3; lifecycle scenario outcomes unchanged (16/16); POSIX linux/darwin unit handling verified via simulation",
+   "unavailable_environment": "native Linux: WSL2 present on host but NO distribution installed (verified `wsl -l -v`); installing one requires a network download which is prohibited without operator authorization. POSIX branch verified by simulated platform semantics test instead.",
    "review_status": "PENDING_INDEPENDENT_VERIFICATION"
   },
   {

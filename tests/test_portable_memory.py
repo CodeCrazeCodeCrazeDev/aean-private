@@ -31,3 +31,32 @@ def test_no_windows_only_field_references():
         # direct attribute access outside the portable helper is prohibited
         body = src.replace('peak = getattr(info, "peak_wset", None)', "")
         assert ".peak_wset" not in body, path
+
+
+def test_posix_path_semantics_simulated(monkeypatch):
+    """The POSIX branch is verifiable without a Linux host: force the
+    platform and a fake resource module, verify unit handling per OS."""
+    import sys as s
+    import scripts.ucr16_lifecycle_runner as runner
+    import types
+
+    class FakeInfo:
+        rss = 1000  # no peak_wset attribute -> POSIX path
+
+    class FakeProc:
+        def memory_info(self):
+            return FakeInfo()
+
+    fake_resource = types.SimpleNamespace(
+        RUSAGE_SELF=0,
+        getrusage=lambda who: types.SimpleNamespace(ru_maxrss=2048))
+    monkeypatch.setitem(__import__("sys").modules, "resource", fake_resource)
+
+    monkeypatch.setattr(s, "platform", "linux")
+    value, label = runner.peak_memory_bytes(FakeProc())
+    assert label == "peak_resident_set_bytes"
+    assert value == 2048 * 1024, "linux ru_maxrss is kilobytes"
+
+    monkeypatch.setattr(s, "platform", "darwin")
+    value, label = runner.peak_memory_bytes(FakeProc())
+    assert value == 2048, "macOS ru_maxrss is already bytes"
