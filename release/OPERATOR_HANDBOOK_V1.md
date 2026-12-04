@@ -51,6 +51,35 @@ beliefs. `ops/venture_viability.evaluate()` reads the same ledger to place the
 venture on the viability ladder — it will correctly refuse paid stages without
 payment receipts.
 
+## 3a. Objective-driven operation (V1.2/V1.3, added 2026-12-05)
+
+You can now start from a plain-language objective instead of authoring experiment
+structure yourself:
+
+```
+PYTHONPATH=. python scripts/venture_cycle.py --dir <workspace> objective     --venture v1 --text "I want to validate whether small business landlords     struggle with manual rent collection ..."
+```
+
+This generates (never executes): a structured problem frame with per-field provenance,
+research questions, typed evidence requirements telling you exactly what to collect,
+falsifiable hypotheses, competing alternatives (investigate-first, defer always
+retained), a financial assessment that prices the LEARNING rather than fabricating
+projections, draft experiment structures, and a risk-adjusted recommendation. Output
+is advisory-only (`external_actions=0`) and saved to `<venture>.objective-<hash>.json`.
+
+Then: collect evidence per the requirements, log it with `evidence`, and draft the
+generated experiment against it:
+
+```
+PYTHONPATH=. python scripts/venture_cycle.py --dir <workspace> propose-generated     --venture v1 --text "<same objective>" --evidence <evidence-id> [--predicted 0.3]
+```
+
+The proposal enters the same falsifiability/review/result pipeline as hand-authored
+ones, with generation provenance persisted in the ledger. Numeric estimates are
+unvalidated priors (labelled basis=assumed) — treat them as starting points for
+evidence, never as measurements. If the objective is too vague the pipeline abstains
+with clarification questions rather than inventing structure.
+
 ## 4. Operating rules you can rely on
 
 1. If a proposal is accepted without the falsifiability fields, that is a DEFECT — report it.
