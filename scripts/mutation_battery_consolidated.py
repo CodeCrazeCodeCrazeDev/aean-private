@@ -154,11 +154,10 @@ def main():
     ok &= mutated("final_missing_operating_profile",
                   lambda m: m.pop("restricted_operating_profile"))
 
-    report = os.path.join(tmp, "mode_battery.json")
-    json.dump(results, open(report, "w"), indent=2)
-    # also copy to a stable location for evidence packaging
-    stable = os.path.join(root, "audit/inventory_preflight/mode_battery.json")
-    os.makedirs(os.path.dirname(stable), exist_ok=True)
+    # the report lives outside the covered tree — writing it into audit/
+    # would trip the generator's own dirty-guard on the next run; evidence
+    # packaging copies it into the tree explicitly afterwards
+    stable = os.path.join(tempfile.gettempdir(), "mode_battery_latest.json")
     json.dump(results, open(stable, "w"), indent=2)
 
     n_pass = sum(1 for v in results.values() if v["expected"] == v["observed"])
