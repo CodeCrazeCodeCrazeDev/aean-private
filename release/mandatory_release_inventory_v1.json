@@ -123,7 +123,7 @@
   "tests/test_venture_lifecycle.py": "f6b0d38d3934aedbc09932d17822e7843d237d712ac092483770902291619e9b",
   "tests/test_venture_metric_close.py": "d1b7538a1aeb7253741f09aaad6d533be2297236f6dbbd4cccef49eabd5a09c2",
   "tests/test_effect_envelope_binding.py": "6b14db853ebfe46cff7261dedccfcb4eb5e04e91ad01e8c56f6b276e2c7f7fb7",
-  "tests/test_release_attestation.py": "cc781328beb599ccd671e5f22b4da3487f8dc320fcd1534429e87bd2d2fdbe4d"
+  "tests/test_release_attestation.py": "db5502fa275bfb98c91093257b6d1ef21f2768cc0a65658263fa66482eb25409"
  },
  "test_file_hash_policy": "sha256 of LF-normalized committed blob content (sha256-lf-canonical); reproduce on any checkout by normalizing working-tree bytes CRLF to LF before hashing \u2014 raw Linux LF checkout bytes hash identically",
  "collection_rule": "python -m pytest --collect-only -q -p pytest_timeout <test_files> with PYTHONPATH=. and plugin autoload disabled",
