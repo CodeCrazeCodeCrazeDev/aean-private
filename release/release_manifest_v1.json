@@ -1,7 +1,7 @@
 {
   "schema": "aean-release-manifest-v1",
   "candidate": "devin/integration-v1",
-  "revision": "3b148cabbc8f931e3ce37909c64860b37965cbf8",
+  "revision": "4bca92b63df3fcb2c7e457d550cc1c78155f8d0d",
   "generated": "2026-12-05",
   "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
   "operating_mode": {
@@ -33,7 +33,7 @@
     "release/w302_smollm135_qualification.md": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a",
     "release/w303_qwen05_qualification.md": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4",
     "release/INSTALL_AND_STARTUP_V1.md": "bc62ec96d5ed6cf81ceb76a10a441caccc7a27bff6f5ae57ea4d834b9334c96a",
-    "release/OPERATOR_HANDBOOK_V1.md": "5cad7488369da4bfb98f051659e0627f1658012eef9ea9bbf994627b2ec2c7ab",
+    "release/OPERATOR_HANDBOOK_V1.md": "6b5f261bdcb6c952b068697a4e5c0210cfc43e62bc80b0f97b7beb21c46768c3",
     "release/SECURITY_AND_LIMITATION_REGISTER_V1.md": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8",
     "release/requirements-v1.txt": "30f2bb1f0c9dd9f3a7aa1ad7b3fb6f9282002a29c49076fd44820d5fd3d2d533",
     "release/v11_provider_options_comparison.md": "f1c6ba63dd8fe9a764f1b22f2cd1bb9080ea288b94ffcc523244a422e6573e87",
