@@ -78,6 +78,22 @@ approved and executed effect.
 
 Logs committed at `audit/final_acceptance/`.
 
+## Attestation status
+
+The first-round attestation (binding superseded candidate `e981f16`) was
+removed to prevent confusion. The detached attestation for candidate
+`5e53fe6` will be generated immediately after the ratified mandatory
+acceptance sweep completes, binding: candidate commit + tree, ratified
+inventory hash, dependency identity, artifact hashes, exact lane commands,
+exit codes, raw evidence hashes and platform scope.
+
+Lane log provenance: `lane_focused_adversarial.log`, `lane_manifest.log`,
+`lane_lifecycle.log`, `lane_startup.log`, `lane_lineendings.log`,
+`lane_full_suite_diagnostic.log` and `ucr16_results.json` are at candidate
+`5e53fe6`. `lane_mandatory_sweep.log` and `lane_full_suite.log` are
+first-round implementation evidence at superseded `e981f16`, retained for
+comparison only — they are NOT evidence for the current candidate.
+
 ## Independent verification procedure
 
 ```sh
