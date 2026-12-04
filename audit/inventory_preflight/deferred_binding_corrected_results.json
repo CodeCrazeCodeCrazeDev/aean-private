@@ -1,0 +1,52 @@
+{
+  "pristine": [],
+  "release/release_manifest_v1.json": {
+    "missing": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/release_manifest_v1.json"
+    ],
+    "wrong_blob": [
+      "deferred artifact blob substitution: release/release_manifest_v1.json \u2014 content digest cannot compensate for wrong git blob identity"
+    ],
+    "wrong_digest": [
+      "deferred circular artifact modified: release/release_manifest_v1.json"
+    ],
+    "crlf": [
+      "git blob resolution failed closed: release/release_manifest_v1.json",
+      "git blob resolution failed closed: release/remediation_register_v1.json"
+    ],
+    "substituted_file": [
+      "git blob resolution failed closed: release/release_manifest_v1.json",
+      "deferred circular artifact modified: release/release_manifest_v1.json",
+      "git blob resolution failed closed: release/remediation_register_v1.json"
+    ]
+  },
+  "release/remediation_register_v1.json": {
+    "missing": [
+      "unenforced deferred binding \u2014 in-tree omission treated as acceptance is forbidden: release/remediation_register_v1.json"
+    ],
+    "wrong_blob": [
+      "deferred artifact blob substitution: release/remediation_register_v1.json \u2014 content digest cannot compensate for wrong git blob identity"
+    ],
+    "wrong_digest": [
+      "deferred circular artifact modified: release/remediation_register_v1.json"
+    ],
+    "crlf": [
+      "git blob resolution failed closed: release/release_manifest_v1.json",
+      "git blob resolution failed closed: release/remediation_register_v1.json"
+    ],
+    "substituted_file": [
+      "git blob resolution failed closed: release/release_manifest_v1.json",
+      "git blob resolution failed closed: release/remediation_register_v1.json",
+      "deferred circular artifact modified: release/remediation_register_v1.json"
+    ]
+  },
+  "wrong_candidate": [
+    "incorrect source identity: checkout at 5b369e1c0d121a4ae8f9e93b073d8139375d7ece, attestation covers 0000000000000000000000000000000000000000",
+    "git blob resolution failed closed: release/release_manifest_v1.json",
+    "git blob resolution failed closed: release/remediation_register_v1.json"
+  ],
+  "inventory_hashes": {
+    "LF": "2234ca38ca8f46bbb5ed82ea164118446acdfedbf69b79727d18386018679bc6",
+    "CRLF": "6b2a5cf40ab41a094e5fcd121fbeac72fc4789e518a1319b6b9b055746e41b0e"
+  }
+}

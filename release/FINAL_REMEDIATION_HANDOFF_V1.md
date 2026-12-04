@@ -153,3 +153,17 @@ Supersedes `5e53fe6` (rejected) and interim `c068810`. All rejection defects rep
 
 The mandatory acceptance sweep remains unrun pending INVENTORY_RATIFIED. NO_GO unchanged.
 
+---
+
+## REL-01 integrity repair — candidate 5b369e1c0d121a4ae8f9e93b073d8139375d7ece
+
+Repairs the ratification-6bbdd44 rejection. Evidence in audit/inventory_preflight/.
+
+1. **Deferred git blob identity enforced** — verifier resolves each binding blob from the exact attested candidate (argument-list git invocation, explicit repo context, fail-closed, injectable for tests). Reproduced-then-fixed: original repro showed wrong_blob ACCEPTED; corrected verifier rejects wrong blob/digest/missing/malformed/unexpected bindings for both manifest and register; matching content digest no longer compensates wrong blob. Corrected reproduction results: deferred_binding_corrected_results.json.
+2. **Canonical inventory identity end to end** — generator and verifier both use sha256-lf-canonical (declared mandatory_inventory_hash_method). CRLF rewriting of the inventory checkout verifies identically (tested). Raw evidence logs remain byte-exact.
+3. **Missing-evidence rejection** — missing declared log, missing lane command, non-zero/missing exit code, node-list or dependency identity mismatch: all rejected. The battery additionally exposed node-list and dependency enforcement gaps; both fixed.
+4. **Mutation battery** — 24/24 tests pass: positive control verifies, 20 security-field mutations each independently rejected, matrix machine-readable at mutation_matrix.json.
+
+Compatibility coordination for Codex (analogous to round 2): the original check_deferred_binding.py fixture embeds the OLD raw-byte inventory policy and omits node-list/dependency identity — a preliminary incomplete fixture which the corrected verifier rightfully refuses as a complete attestation. check_deferred_binding_corrected.py is the minimal completion (canonical method + two identity fields); with it pristine passes and every mutation rejects. Note: the temp-copy CRLF leg of the original script verifies against a NON-git directory where blob resolution must fail closed per mandate — in real verification the base IS a git checkout and resolution succeeds; CRLF content acceptance is separately proven by test_crlf_inventory_representation_still_verifies.
+
+Candidate frozen at 5b369e1c0d121a4ae8f9e93b073d8139375d7ece; inventory rebuilt (test-file pins updated; 698 nodes unchanged, node hash 5ebd4415 unchanged); manifest regenerated. Sweep still gated on INVENTORY_RATIFIED. NO_GO unchanged.

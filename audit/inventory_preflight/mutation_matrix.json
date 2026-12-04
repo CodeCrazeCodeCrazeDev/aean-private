@@ -1,0 +1,102 @@
+{
+ "candidate_identity": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "tree_identity": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "inventory_identity": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "inventory_hash_method": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "inventory_method_missing": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "node_list_identity": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "dependency_identity": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_manifest_blob": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_register_blob": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_blob_missing": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_blob_malformed": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_manifest_digest": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_hash_policy": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_binding_missing": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "deferred_binding_unexpected": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "log_hash": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "log_missing_field_command": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "log_exit_code_nonzero": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "log_exit_code_missing": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ },
+ "frozen_doc_digest": {
+  "expected": "rejected",
+  "observed": "rejected",
+  "pass": true
+ }
+}
