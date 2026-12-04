@@ -1,0 +1,112 @@
+"""Evidence that AEAN generates hypotheses and alternatives from a
+natural-language objective rather than merely processing operator-supplied
+candidates (Phase 3, implementation-verification level).
+
+The decisive test feeds the pipeline ONLY natural language — no candidates,
+no structure — and verifies all ten artifacts emerge with provenance
+honesty, then feeds the generated candidates into the real cognitive
+runtime and verifies a complete cycle executes.
+"""
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from ops.objective_pipeline import (PIPELINE_VERSION, candidates_for_runtime,
+                                    run_pipeline)
+
+OBJECTIVE = ("I want to validate whether small business landlords struggle "
+             "with manual rent collection and whether a simple software tool "
+             "could solve their problem profitably")
+
+
+def test_pipeline_generates_all_ten_artifacts():
+    result = run_pipeline(OBJECTIVE)
+    assert result["status"] == "complete"
+    # the ten required artifacts
+    assert result["structured_problem"]["sector"]["value"] in ("b2b_saas", "local_service", "b2b_service")
+    assert result["structured_problem"]["customer_segment"]["value"] in ("sme", "professional")
+    assert len(result["research_questions"]) >= 4
+    assert len(result["evidence_requirements"]) == len(result["research_questions"])
+    assert len(result["hypotheses"]) >= 2
+    assert len(result["economic_assumptions"]) >= 3
+    assert len(result["alternatives"]) >= 3
+    assert result["financial_assessment"]["status"] in ("incomplete_inputs", "evaluable")
+    assert len(result["experiments"]) >= 1
+    assert result["recommendation"]["primary_action"]
+    assert result["approval_request"]["operator_is_sole_authority"] is True
+    assert result["external_actions"] == 0
+
+
+def test_hypotheses_carry_falsifiers_and_predictions():
+    result = run_pipeline(OBJECTIVE)
+    for h in result["hypotheses"]:
+        assert h["falsifiers"], "hypothesis without falsifier is vacuous"
+        assert h["predictions"], "hypothesis without discriminating prediction"
+        assert h["basis"] == "assumed"
+
+
+def test_alternatives_are_generated_competing_and_contract_shaped():
+    result = run_pipeline(OBJECTIVE)
+    kinds = {a["kind"] for a in result["alternatives"]}
+    assert len(kinds) >= 2, "alternatives must compete"
+    assert "wait" in kinds, "defer/wait option must always be retained"
+    cands = candidates_for_runtime(result)
+    contract_keys = {"kind", "action", "goal_progress", "info_gain", "option_value",
+                     "learning_value", "cost", "risk", "irreversibility",
+                     "predictions", "budget", "rollback"}
+    for c in cands:
+        assert contract_keys <= set(c.keys())
+        assert c["generated_by"] == PIPELINE_VERSION
+
+
+def test_provenance_honesty_nothing_observed():
+    result = run_pipeline(OBJECTIVE)
+    for field_name in ("sector", "customer_segment", "goal_type"):
+        assert result["structured_problem"][field_name]["basis"] in (
+            "operator_supplied", "inferred", "assumed", "unknown")
+    for a in result["economic_assumptions"]:
+        assert a["basis"] in ("assumed", "unknown"), \
+            "pipeline never observes — measured/observed basis would be fabrication"
+    for req in result["evidence_requirements"]:
+        assert req["must_be_observed"] is True
+
+
+def test_abstention_on_insufficient_objective():
+    result = run_pipeline("do something")
+    assert result["status"] == "insufficient_information"
+    assert result["clarification_questions"]
+    assert "hypotheses" not in result, "abstention must not emit fabricated artifacts"
+    assert result["external_actions"] == 0
+
+
+def test_unknown_structure_becomes_questions_not_fabrication():
+    result = run_pipeline("I want to explore whether the xyzzy opportunity "
+                          "in the floomp market is worth pursuing seriously")
+    assert result["status"] == "complete"
+    assert result["structured_problem"]["sector"]["basis"] == "unknown"
+    critical = [q for q in result["research_questions"] if q["priority"] == "critical"]
+    assert critical, "unknown structure must generate critical research questions"
+
+
+def test_generated_candidates_execute_in_real_runtime():
+    """Integration proof: pipeline-generated candidates feed the actual
+    cognitive runtime and complete a full lifecycle — AEAN acting on its own
+    generation, not operator-supplied candidates."""
+    import scripts.ucr_lifecycle_qualification as q
+    result = run_pipeline(OBJECTIVE)
+    cands = candidates_for_runtime(result)
+    assert len(cands) >= 3
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        spec = q._spec()
+        spec["candidates"] = cands  # the ONLY operator input replaced by generation
+        out = rt.run(spec)
+        assert out["stages"]["generate_alternatives"]["candidate_count"] == len(cands)
+        assert out["stages"]["generate_alternatives"]["competing"] is True
+        # lifecycle completes its evaluation/challenge/authorization chain
+        assert out["stages"]["evaluate"]["choice"] is not None
+        assert out["stages"]["authorize"]["system_action_authorized"] is False
+        assert out.get("replay_valid") is True
+        assert out.get("external_actions") == 0
