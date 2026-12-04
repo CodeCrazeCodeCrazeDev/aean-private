@@ -1,0 +1,121 @@
+{
+  "preflight_valid_pre_measurement_accept": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "preflight_empty_logs_accept": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "preliminary_fails_final": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing mandatory evidence lane: lifecycle_windows",
+      "missing mandatory evidence lane: startup_windows",
+      "missing mandatory evidence lane: security_recovery_windows",
+      "missing mandatory evidence lane: effect_binding_windows",
+      "missing required final field: ratification",
+      "final verification requires an independently authenticated ratification record"
+    ]
+  },
+  "final_complete_synthetic_accept": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "final_no_trusted_ratification": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "final verification requires an independently authenticated ratification record"
+    ]
+  },
+  "final_ratification_wrong_source": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority"
+    ]
+  },
+  "final_ratification_wrong_candidate": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification candidate inconsistent with trusted record"
+    ]
+  },
+  "final_ratification_wrong_inventory": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification inventory_sha256 inconsistent with trusted record"
+    ]
+  },
+  "final_ratification_removed": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required final field: ratification",
+      "missing ratification block in attestation"
+    ]
+  },
+  "final_schema_version_wrong": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "final attestation must declare schema version 2"
+    ]
+  },
+  "final_windows_lane_removed": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing mandatory evidence lane: windows_mandatory"
+    ]
+  },
+  "final_lifecycle_lane_removed": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing mandatory evidence lane: lifecycle_windows"
+    ]
+  },
+  "final_lane_exit_nonzero": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "verification lane failed or missing exit code: windows_mandatory"
+    ]
+  },
+  "final_lane_command_removed": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "verification lane missing required command: linux_mandatory"
+    ]
+  },
+  "final_lane_provenance_wrong": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "verification lane missing or wrong candidate provenance: linux_mandatory"
+    ]
+  },
+  "final_missing_environment": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required final field: test_environment"
+    ]
+  },
+  "final_missing_operating_profile": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "missing required final field: restricted_operating_profile"
+    ]
+  }
+}

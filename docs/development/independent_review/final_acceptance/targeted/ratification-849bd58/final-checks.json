@@ -1,0 +1,177 @@
+{
+  "synthetic_valid_control": {
+    "expected": "accept",
+    "observed": "accept",
+    "problems": []
+  },
+  "wrong_lane_tree": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "wrong_lane_candidate": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "verification lane missing or wrong candidate provenance: windows_mandatory"
+    ]
+  },
+  "wrong_lane_inventory": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "missing_lifecycle_linux": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "missing_startup_linux": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "missing_security_recovery_linux": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "missing_effect_binding_linux": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "single_frozen_document_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "unrecognized_frozen_document_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "single_attestation_bound_evidence_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "unrecognized_attestation_bound_evidence_hashes": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "empty_native_lifecycle_results": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "empty_test_environment": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "empty_restricted_operating_profile": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "caller_overrides_lane_coverage": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "candidate_from_attestation_only": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "no_trusted_review": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "final verification requires an independently authenticated ratification record"
+    ]
+  },
+  "ratification_missing_tree_sha1": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification tree identity inconsistent with trusted record"
+    ]
+  },
+  "ratification_wrong_tree_sha1": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification tree identity inconsistent with trusted record"
+    ]
+  },
+  "ratification_missing_artifact_inventory_sha256": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "ratification_wrong_artifact_inventory_sha256": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "ratification_missing_acceptance_contract_commit": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "ratification_wrong_acceptance_contract_commit": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "ratification_missing_source_commit": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority"
+    ]
+  },
+  "ratification_wrong_source_commit": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority"
+    ]
+  },
+  "self_generated_trusted_record": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "committed_inventory_unavailable": {
+    "expected": "reject",
+    "observed": "reject",
+    "problems": [
+      "unexpected deferred binding: release/release_manifest_v1.json",
+      "unexpected deferred binding: release/remediation_register_v1.json"
+    ]
+  },
+  "changed_mandatory_test_preflight": {
+    "expected": "reject",
+    "observed": "accept",
+    "problems": []
+  },
+  "cli_structurally_complete_fixture": {
+    "exit_code": 1,
+    "stdout": "REJECT: final verification requires an independently authenticated ratification record\n",
+    "stderr": ""
+  },
+  "cli_INVENTORY_PREFLIGHT": {
+    "exit_code": 0,
+    "stdout": "ATTESTATION VERIFIED (INVENTORY_PREFLIGHT)\n",
+    "stderr": ""
+  },
+  "cli_FINAL_RELEASE_ATTESTATION": {
+    "exit_code": 1,
+    "stdout": "REJECT: missing or empty required verification log map\nREJECT: missing mandatory evidence lane: windows_mandatory\nREJECT: missing mandatory evidence lane: linux_mandatory\nREJECT: missing mandatory evidence lane: lifecycle_windows\nREJECT: missing mandatory evidence lane: startup_windows\nREJECT: missing mandatory evidence lane: security_recovery_windows\nREJECT: missing mandatory evidence lane: effect_binding_windows\nREJECT: missing independent inventory ratification\nREJECT: missing required final field: ratification\nREJECT: final verification requires an independently authenticated ratification record\n",
+    "stderr": ""
+  }
+}
