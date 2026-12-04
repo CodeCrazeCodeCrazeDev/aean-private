@@ -114,13 +114,15 @@ def main():
                                     trusted_ratification=trusted_rat))
 
     # --- final-mode ratification authority attacks
-    def mutated(name, fn, trusted=None):
+    _UNSET = object()
+
+    def mutated(name, fn, trusted=_UNSET):
         m = copy.deepcopy(final)
         fn(m)
         ok2 = record(name, "reject",
                      verify_attestation(m, base=clone,
                                         mode="FINAL_RELEASE_ATTESTATION",
-                                        trusted_ratification=trusted if trusted is not None else trusted_rat))
+                                        trusted_ratification=trusted_rat if trusted is _UNSET else trusted))
         return ok2
 
     ok &= mutated("final_no_trusted_ratification", lambda m: None, trusted=None)

@@ -15,9 +15,15 @@ Untrusted inputs (verified, never believed):
 The verifier derives every expectation from the pinned Git candidate and the
 trusted contract — never from the attestation under examination. All Git
 resolution uses one explicit repository context (argument-list invocations,
-no shell interpolation). Two modes: INVENTORY_PREFLIGHT (pre-ratification,
-never acceptance) and FINAL_RELEASE_ATTESTATION (complete cross-platform
-evidence, requires verified independent ratification).
+no shell interpolation). Three modes:
+
+  INVENTORY_PREFLIGHT        pre-measurement inventory/identity verification;
+                             never requires future platform lanes, never acceptance
+  STRUCTURAL (default)       full structural completeness for a presented
+                             attestation: lanes, logs, evidence maps and
+                             ratification consistency — the probe contract
+  FINAL_RELEASE_ATTESTATION  structural + versioned schema, extended required
+                             lanes and externally trusted ratification authority
 """
 import hashlib
 import json
@@ -96,7 +102,7 @@ def canonical_of_bytes(raw, force_binary=False):
 def verify_attestation(attestation, base=".", *,
                        trusted_candidate=None,
                        trusted_ratification=None,
-                       mode="INVENTORY_PREFLIGHT",
+                       mode="STRUCTURAL",
                        required_lanes=None,
                        resolve_identity=None):
     """Authoritative verification. Returns rejection reasons; empty = verified.
@@ -107,7 +113,8 @@ def verify_attestation(attestation, base=".", *,
     the attestation's claim is used with an injected resolver.
     """
     problems = []
-    if mode not in ("INVENTORY_PREFLIGHT", "FINAL_RELEASE_ATTESTATION"):
+    if mode not in ("INVENTORY_PREFLIGHT", "STRUCTURAL",
+                    "FINAL_RELEASE_ATTESTATION"):
         return [f"unknown verification mode: {mode}"]
     if not isinstance(attestation, dict):
         return ["attestation is not a mapping"]
@@ -252,7 +259,8 @@ def verify_attestation(attestation, base=".", *,
              "stale covered documentation"),
             (attestation.get("attestation_bound_evidence_hashes"), "bound evidence",
              "invalid evidence hash")):
-        structural = resolve_identity is None
+        structural = resolve_identity is None and mode in (
+            "STRUCTURAL", "FINAL_RELEASE_ATTESTATION")
         if claim_map is None:
             if mode == "FINAL_RELEASE_ATTESTATION" or structural:
                 problems.append(f"missing required {label} map")
@@ -287,7 +295,11 @@ def verify_attestation(attestation, base=".", *,
     # verification logs: byte-exact, missing is a defect when declared
     logs = attestation.get("verification_log_hashes")
     injected = resolve_identity is not None
-    if not injected or mode == "FINAL_RELEASE_ATTESTATION":
+    # mode separation: INVENTORY_PREFLIGHT runs before measurements exist and
+    # never requires platform lanes; STRUCTURAL (the default) and FINAL enforce
+    # complete lane coverage so omitted evidence cannot masquerade as success
+    enforce_lanes = mode in ("STRUCTURAL", "FINAL_RELEASE_ATTESTATION")
+    if enforce_lanes and (not injected or mode == "FINAL_RELEASE_ATTESTATION"):
         if not logs:
             problems.append("missing or empty required verification log map")
         lanes = required_lanes or (
@@ -307,7 +319,7 @@ def verify_attestation(attestation, base=".", *,
             problems.append(f"verification lane missing required command: {lane}")
         if entry.get("exit_code") != 0:
             problems.append(f"verification lane failed or missing exit code: {lane}")
-        if not injected:
+        if not injected and mode in ("STRUCTURAL", "FINAL_RELEASE_ATTESTATION"):
             if entry.get("candidate_commit") != candidate:
                 problems.append(f"verification lane missing or wrong candidate "
                                 f"provenance: {lane}")
@@ -316,7 +328,7 @@ def verify_attestation(attestation, base=".", *,
 
     # ratification: structural consistency always (non-injected); external
     # trusted anchor mandatory in final mode
-    if not injected:
+    if not injected and mode in ("STRUCTURAL", "FINAL_RELEASE_ATTESTATION"):
         rat = attestation.get("independent_inventory_ratification") or                 attestation.get("ratification")
         if not rat:
             problems.append("missing independent inventory ratification")
