@@ -98,7 +98,7 @@ def validate_cycle_spec(spec: dict) -> dict:
     required = ("venture_id", "business_type", "objective", "evidence",
                 "hypothesis", "metric", "predicted_value", "cost_cap",
                 "stop_rule", "alternatives", "what_would_change",
-                "failure_modes", "permissions_needed", "candidates",
+                "failure_modes", "permissions_needed",
                 "operator_review", "measurement", "mode")
     missing = [k for k in required if k not in spec]
     if missing:
@@ -148,9 +148,19 @@ def validate_cycle_spec(spec: dict) -> dict:
                                          for x in ev["conflicts"])):
         raise ValueError("evidence.conflicts must be nonempty text entries")
 
-    candidates = validate_action_candidates(spec["candidates"])
-    if len(candidates) < 2:
-        raise ValueError("UCR requires at least two competing candidates")
+    generate = bool(spec.get("generate_candidates"))
+    supplied = spec.get("candidates")
+    if supplied:
+        candidates = validate_action_candidates(supplied)
+        if len(candidates) < 2:
+            raise ValueError("UCR requires at least two competing candidates")
+    elif generate:
+        if not isinstance(spec["objective"], str) or len(spec["objective"].strip()) < 20:
+            raise ValueError("generate_candidates requires an objective with "
+                             "extractable structure (>=20 chars)")
+        candidates = []
+    else:
+        raise ValueError("cycle spec requires candidates or generate_candidates")
 
     review = spec["operator_review"]
     if not isinstance(review, dict) or not review.get("reviewer") \
@@ -669,10 +679,44 @@ class UnifiedCognitiveRuntime:
                 "preregistered": True}
 
     def _stage_generate_alternatives(self, spec, run_id, outputs):
+        generation = None
+        if not spec.get("candidates"):
+            # Objective-driven generation (V1.2): the runtime transforms the
+            # natural-language objective into competing candidates through the
+            # objective pipeline instead of consuming operator-authored ones.
+            # Deterministic regeneration keeps replay equivalence: the stored
+            # spec hash is fixed before stages execute and regeneration from
+            # the same objective yields the identical lever-space enumeration.
+            from .objective_pipeline import candidates_for_runtime, run_pipeline
+            result = run_pipeline(spec["objective"])
+            if result.get("status") != "complete":
+                raise ValueError("objective pipeline abstained: "
+                                 + result.get("reason", "insufficient structure"))
+            generated = candidates_for_runtime(result)
+            validated = validate_action_candidates(generated)
+            if len(validated) < 2 or len({c["kind"] for c in validated}) < 2:
+                raise ValueError("generated candidates do not compete")
+            spec["candidates"] = validated
+            generation = {
+                "generator": result["pipeline_version"],
+                "hypothesis_count": len(result["hypotheses"]),
+                "research_question_count": len(result["research_questions"]),
+                "experiment_count": len(result["experiments"]),
+                "primary_recommendation": result["recommendation"]["primary_action"],
+                "provenance": "generated_not_operator_supplied",
+                "numeric_basis": "assumed",
+                "pipeline_result": {k: result[k] for k in
+                                    ("structured_problem", "research_questions",
+                                     "hypotheses", "financial_assessment",
+                                     "recommendation", "approval_request")},
+            }
         kinds = [c["kind"] for c in spec["candidates"]]
-        return {"candidate_count": len(spec["candidates"]),
-                "kinds": kinds, "competing": len(set(kinds)) >= 2,
-                "contract": "action-candidate-contract-v1"}
+        out = {"candidate_count": len(spec["candidates"]),
+               "kinds": kinds, "competing": len(set(kinds)) >= 2,
+               "contract": "action-candidate-contract-v1"}
+        if generation:
+            out["generation"] = generation
+        return out
 
     def _belief_source(self):
         """Decision-time read adapter for the B1+B3 evidence channel.

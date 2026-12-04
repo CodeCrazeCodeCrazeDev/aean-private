@@ -110,3 +110,51 @@ def test_generated_candidates_execute_in_real_runtime():
         assert out["stages"]["authorize"]["system_action_authorized"] is False
         assert out.get("replay_valid") is True
         assert out.get("external_actions") == 0
+
+
+def test_runtime_generates_candidates_from_objective_only():
+    """The decisive Phase-3 evidence: a cycle spec carrying ONLY a natural-
+    language objective — no candidates key at all — executes a complete
+    lifecycle inside the cognitive runtime, with generation provenance
+    receipted in the generate_alternatives stage."""
+    import scripts.ucr_lifecycle_qualification as q
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        spec = q._spec()
+        del spec["candidates"]  # operator supplies NO candidates
+        spec["generate_candidates"] = True
+        spec["objective"] = OBJECTIVE
+        out = rt.run(spec)
+        gen = out["stages"]["generate_alternatives"].get("generation")
+        assert gen is not None, "generation provenance must be receipted"
+        assert gen["provenance"] == "generated_not_operator_supplied"
+        assert gen["hypothesis_count"] >= 2
+        assert out["stages"]["generate_alternatives"]["competing"] is True
+        assert out["stages"]["evaluate"]["choice"] is not None
+        assert out["stages"]["authorize"]["system_action_authorized"] is False
+        assert out.get("external_actions") == 0
+        # replay equivalence: a second run regenerates identically
+        out2 = rt.run(spec)
+        assert out2["run_id"] == out["run_id"]
+        assert out2.get("replay_valid") is True
+
+
+def test_operator_supplied_candidates_still_accepted():
+    """Backward compatibility: the frozen path with operator candidates is
+    unaffected by the generation extension."""
+    import scripts.ucr_lifecycle_qualification as q
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        out = rt.run(q._spec())
+        assert out["status"] == "synthetic_cycle_complete"
+        assert "generation" not in out["stages"]["generate_alternatives"]
+
+
+def test_missing_candidates_without_flag_rejected():
+    import scripts.ucr_lifecycle_qualification as q
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        spec = q._spec()
+        del spec["candidates"]
+        with pytest.raises(ValueError, match="candidates or generate_candidates"):
+            rt.run(spec)
