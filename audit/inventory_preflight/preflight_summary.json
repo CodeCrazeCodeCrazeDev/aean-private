@@ -1,0 +1,26 @@
+{
+ "preflight": "inventory verification at exact replacement candidate (supersedes preflight_2a65234)",
+ "candidate": "6bbdd44e9ae492a0b38d12668269375b9f0d34e4",
+ "inventory_sha256": "8116d9bd919416daa31f68ea522c79c159db670637452d1221eaba96ac91b933",
+ "node_ids_sha256": "5ebd441507d4e2b4ba508176bda396270fe752dd9cc6ed3c95addd3819dfb4cf",
+ "node_count": 698,
+ "verify_inventory_compatibility_note": "Codex original verify_inventory.py requires exactly two documented compatibility changes for the corrected schema, coordinated here for reviewer approval: (1) artifact_verification must read a.get(\"producing_blob\") because circular freeze-generated entries now omit the in-tree producing blob BY DESIGN \u2014 the omission is the ratification-required correction, with final blob identity bound in the detached attestation instead; (2) test_file_checkout_mismatches counts raw working-tree bytes \u2014 under the corrected canonical-LF policy a Windows CRLF checkout mismatches raw bytes while matching lf_sha256; the corrected criterion is expected in (checkout_sha256, lf_sha256). The copy verify_inventory_compat.py carries change (1) only; criterion (2) is policy interpretation, not script logic. All other checks unmodified.",
+ "objective_pipeline_root_cause": "tests/test_objective_pipeline.py blob is byte-identical across 5e53fe6, bc26fa8 and HEAD (blob 1e2336a2); the rejected pin 28b2e182 matches neither LF nor CRLF representation of ANY committed content \u2014 it was generated from a phantom-dirty working tree (line-ending phantom diffs of that round, since restored). The old builder hashed raw working-tree bytes without validating them against committed content; the corrected builder pins git-show blob bytes and FAILS the build on any working-tree disagreement. No test assertion was modified.",
+ "results": {
+  "node_count": 698,
+  "unique_nodes": 698,
+  "sorted_collection_matches": true,
+  "baseline_omissions": 0,
+  "closure_modules": 135,
+  "closure_matches": true,
+  "startup_module_present": true,
+  "startup_verified_end_to_end": "import chain, runtime construction, cockpit construction, localhost response, public-bind refusal, restricted operating mode \u2014 all OK at the exact candidate",
+  "fixture_omissions": 0,
+  "requirements_canonical_lf_correct": true,
+  "requirements_independently_matches_codex_cdd90ab8": true,
+  "artifact_mismatches": 0,
+  "pins_matching_neither_representation": 0,
+  "research_overlap": 0
+ },
+ "diffstat_from_5e53fe6": " .../final_acceptance/lane_focused_adversarial.log  |   2 +\n audit/final_acceptance/lane_full_suite.log         | 754 +++++++++++++++++++++\n .../lane_full_suite_diagnostic.log                 | 754 +++++++++++++++++++++\n audit/final_acceptance/lane_lifecycle.log          |   1 +\n audit/final_acceptance/lane_lineendings.log        |   3 +\n audit/final_acceptance/lane_mandatory_sweep.log    |  18 +\n audit/final_acceptance/lane_manifest.log           |   1 +\n audit/final_acceptance/lane_startup.log            |   4 +\n audit/final_acceptance/ucr16_results.json          |  66 +-\n release/FINAL_REMEDIATION_HANDOFF_V1.md            | 225 +++---\n release/attestation/aean_v1_attestation_v1.json    | 181 -----\n release/mandatory_release_inventory_v1.json        | 421 +++++++++---\n release/release_manifest_v1.json                   |   4 +-\n release/remediation_register_v1.json               |  12 +\n scripts/build_mandatory_inventory.py               | 141 +++-\n scripts/generate_release_attestation.py            |  15 +\n scripts/post_ratification_runbook.sh               |  18 +\n scripts/runtime_module_closure.py                  |  20 +-\n scripts/startup_verification.py                    | 138 ++++\n scripts/verify_release_attestation.py              |  15 +\n tests/test_inventory_generator.py                  | 111 +++\n 21 files changed, 2475 insertions(+), 429 deletions(-)\n"
+}
