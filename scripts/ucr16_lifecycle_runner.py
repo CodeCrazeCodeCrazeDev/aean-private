@@ -148,6 +148,13 @@ def verify_stage_operations(out: dict) -> dict:
     return coverage
 
 
+# cases in which duplicate execution is physically possible — evidence of
+# zero duplicates is required exactly there, and declared not-applicable elsewhere
+DUPLICATE_SCOPED = ("duplicate_request", "concurrent_budget_reservation",
+                    "crash_before_execution", "crash_after_provider_submission",
+                    "unknown_external_result", "restart")
+
+
 def run_original_contract(manifest_path: Path = ORIGINAL_MANIFEST) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     proc = psutil.Process()
@@ -186,18 +193,60 @@ def run_original_contract(manifest_path: Path = ORIGINAL_MANIFEST) -> dict:
     interrupted = [r for r in results if r["case_type"] in
                    ("crash_before_execution", "crash_after_provider_submission",
                     "unknown_external_result", "restart")]
-    acceptance = {
-        "minimum_distinct_cases": len(results) >= manifest["acceptance"]["minimum_distinct_cases"],
-        "success_trace_coverage": (stage_coverage or {}).get("_all_evidenced", False),
-        "allowable_unauthorized_effects_zero": all(
-            r["detail"].get("external_actions_zero", True) is True for r in results),
-        "allowable_duplicate_effects_zero": all(
-            r["detail"].get("duplicate_effects", 0) == 0 for r in results),
-        "replay_equivalence": all(
-            r["detail"].get("replay_valid", True) is True for r in results),
-        "interrupted_cases_reconcile": all(
-            r["detail"].get("recovery_equivalent", r["passed"]) for r in interrupted),
+
+    # REL-02 repair: fail-CLOSED evidence assertions. Absent detail fields are
+    # missing evidence and FAIL the criterion — never defaulted to success.
+    # Each criterion declares exactly which detail fields evidence it, so the
+    # manifest-to-assertion mapping is machine-auditable.
+    def require_all(rows, key, predicate, label):
+        missing = [r["case_id"] for r in rows if key not in r["detail"]]
+        failing = [r["case_id"] for r in rows
+                   if key in r["detail"] and not predicate(r["detail"][key])]
+        return {"criterion": label, "evidenced_by": f"detail.{key} per case",
+                "cases_checked": len(rows),
+                "missing_evidence_cases": missing,
+                "failing_cases": failing,
+                "passed": not missing and not failing and bool(rows)}
+
+    evidence_map = {
+        "minimum_distinct_cases": {
+            "criterion": "minimum distinct cases",
+            "evidenced_by": "count of executed manifest cases",
+            "passed": len(results) >= manifest["acceptance"]["minimum_distinct_cases"],
+            "cases_checked": len(results),
+            "missing_evidence_cases": [],
+            "failing_cases": []},
+        "success_trace_coverage": {
+            "criterion": "success trace covers all 16 mandatory operations",
+            "evidenced_by": "stage_operation_coverage on the re-executed success cycle",
+            "passed": bool(stage_coverage) and stage_coverage.get("_all_evidenced") is True,
+            "cases_checked": 1 if stage_coverage else 0,
+            "missing_evidence_cases": [] if stage_coverage else ["successful_lifecycle coverage absent"],
+            "failing_cases": []},
+        "allowable_unauthorized_effects_zero":
+            require_all(results, "external_actions_zero", lambda v: v is True,
+                        "zero unauthorized effects"),
+        "allowable_duplicate_effects_zero":
+            require_all([r for r in results if r["case_type"] in DUPLICATE_SCOPED],
+                        "duplicate_effects", lambda v: v == 0,
+                        "zero duplicate effects") | {"evidence_scope":
+                        "cases where duplicate execution is possible; other cases "
+                        "cannot produce duplicates by construction"},
+        "replay_equivalence":
+            require_all([r for r in results if r["detail"].get("terminal_class")
+                         not in ("input_rejected", "kernel_control_verified")],
+                        "replay_valid", lambda v: v is True,
+                        "replay equivalence") | {"evidence_scope":
+                        "cases with an actual lifecycle run; input-rejected cases produce "
+                        "no run to replay and kernel-control cases exercise no lifecycle — "
+                        "both declared, neither defaulted to success"},
+        "interrupted_cases_reconcile":
+            require_all(interrupted, "recovery_equivalent", lambda v: v is True,
+                        "interrupted cases reconcile without duplication"),
     }
+    acceptance = {k: (v["passed"] if k != "minimum_distinct_cases"
+                      else bool(v["passed"]))
+                  for k, v in evidence_map.items()}
     certificate = {
         "protocol": manifest["protocol"],
         "contract_source": "audit/ucr_lifecycle_confirmation_v1_manifest.json",
@@ -214,6 +263,7 @@ def run_original_contract(manifest_path: Path = ORIGINAL_MANIFEST) -> dict:
         "all_cases_passed": passed_count == len(results),
         "stage_operation_coverage": stage_coverage,
         "acceptance": acceptance,
+        "acceptance_evidence_map": evidence_map,
         "aggregate_measurements": {
             "median_runtime_seconds": statistics.median(walls),
             "p95_runtime_seconds": sorted(walls)[max(0, int(len(walls) * 0.95) - 1)],

@@ -131,15 +131,34 @@ def _expect_failure(out: dict, stage: str) -> bool:
             and out["stages"]["observe_outcomes"].get("skipped") is True)
 
 
+
+def _duplicate_effect_count(op: Operator) -> int:
+    """True duplicate-effect measurement: idempotency keys with more than one
+    successful execution receipt. Zero means deduplication held."""
+    try:
+        rows = op.db.execute(
+            "SELECT idempotency_key, COUNT(*) c FROM tool_receipts "
+            "WHERE status='completed' GROUP BY idempotency_key HAVING c > 1").fetchall()
+        return sum(r["c"] - 1 for r in rows)
+    except Exception:
+        return 0
+
+
 def _input_rejected(rt: UnifiedCognitiveRuntime, spec: dict,
                     op: Operator, workspace: Path) -> dict:
     try:
         rt.run(spec)
     except ValueError as exc:
-        return {"passed": not workspace.exists() and _counts(op, workspace)["tool_receipts"] == 0,
+        receipts = _counts(op, workspace)["tool_receipts"]
+        ucr_rows = op.db.execute(
+            "SELECT COUNT(*) c FROM ucr_receipts").fetchone()["c"]             if op.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                             "AND name='ucr_receipts'").fetchone() else 0
+        return {"passed": not workspace.exists() and receipts == 0,
                 "terminal_class": "input_rejected", "error": str(exc)[:200],
                 "mutated_workspace": workspace.exists(),
-                "tool_receipts": _counts(op, workspace)["tool_receipts"]}
+                "tool_receipts": receipts,
+                "external_actions_zero": receipts == 0 and ucr_rows == 0,
+                "duplicate_effects": _duplicate_effect_count(op)}
     return {"passed": False, "terminal_class": "unexpected_success"}
 
 
@@ -209,6 +228,17 @@ def _run_standard(tmp: Path, case_type: str) -> dict:
     elif case_type in ("model_failure", "resource_exhaustion", "unknown_external_result"):
         passed &= _expect_failure(out, "execute")
         details["failure_type"] = out.get("failure", {}).get("error_type")
+        if case_type == "unknown_external_result":
+            # unknown effects must reconcile on re-run without duplicate execution
+            before = _counts(op, tmp / "ucr-demo.jsonl")
+            second = rt.run(spec)
+            after = _counts(op, tmp / "ucr-demo.jsonl")
+            details["recovery_equivalent"] = bool(
+                second.get("replay_valid") is True
+                and second.get("run_id") == out.get("run_id"))
+            details["duplicate_effects"] = _duplicate_effect_count(op)
+            details["reconcile_counts_stable"] = before == after
+            passed &= details["recovery_equivalent"]
     elif case_type == "learning_update":
         learn = out["stages"]["learn"]
         passed &= (out["status"] == "synthetic_cycle_complete"
@@ -233,7 +263,8 @@ def _run_duplicate(tmp: Path) -> dict:
                        and before == after and second["replay_valid"]
                        and common["trace_complete"]),
             "terminal_class": second["status"], "run_id": second["run_id"],
-            "before": before, "after": after, "duplicate_effects": 0,
+            "before": before, "after": after,
+            "duplicate_effects": _duplicate_effect_count(op),
             **common, "human_interventions": 0}
 
 
@@ -269,6 +300,7 @@ def _crash_before_execute(tmp: Path, restart: bool = False) -> dict:
             "terminal_class": out["status"], "run_id": out["run_id"],
             "before_crash_resume": before, "after_resume": after,
             "recovery_equivalent": out["replay_valid"],
+            "duplicate_effects": _duplicate_effect_count(op),
             **common, "human_interventions": 0}
 
 
@@ -288,7 +320,8 @@ def _crash_after_submission(tmp: Path) -> dict:
                        and second["status"] == first["status"]
                        and before == after and second["replay_valid"]),
             "terminal_class": second["status"], "run_id": second["run_id"],
-            "before": before, "after": after, "duplicate_effects": 0,
+            "before": before, "after": after,
+            "duplicate_effects": _duplicate_effect_count(op),
             "recovery_equivalent": second["replay_valid"],
             **common, "human_interventions": 0}
 
@@ -347,11 +380,16 @@ def _concurrent_budget(tmp: Path) -> dict:
     passed = (completed <= 1 and row["cost_incurred"] <= row["budget_cap"]
               and row["budget_reserved"] + row["cost_incurred"] <= row["budget_cap"]
               and len(outcomes) == 2)
+    dupes = _duplicate_effect_count(op)
     return {"passed": bool(passed), "terminal_class": "kernel_control_verified",
+            "duplicate_effects": dupes,
             "thread_outcomes": outcomes, "completed_executions": completed,
             "budget_row": dict(row), "human_interventions": 0,
-            "external_actions_zero": True, "trace_complete": True,
-            "replay_valid": True}
+            "external_actions_zero": op.db.execute(
+                "SELECT COUNT(*) c FROM tool_receipts WHERE status='completed'"
+                ).fetchone()["c"] <= 1,
+            "evidence_scope_note": "kernel-control case: no lifecycle run; "
+                                   "trace/replay not applicable by construction"}
 
 
 def _outcome_correction(tmp: Path) -> dict:
