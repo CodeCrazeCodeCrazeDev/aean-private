@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "/workspace/aean-final-evidence/run_mandatory.sh"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 17.73228109900083,
+  "peak_rss_kib": 314996,
+  "user_cpu_seconds": 10.610988,
+  "system_cpu_seconds": 2.352704
+}

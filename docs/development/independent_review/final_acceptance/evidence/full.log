@@ -1,0 +1,977 @@
+........................................................................ [  2%]
+................................F....................................... [  4%]
+.....F.F...............F...................sss.......................... [  7%]
+......................................FF................................ [  9%]
+......................................................F................. [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+................FFF..................................................... [ 21%]
+........................................................................ [ 24%]
+.......................................................................F [ 26%]
+......FF................................................................ [ 29%]
+........................................................................ [ 31%]
+.....................................................EEEFE.............. [ 34%]
+........................................................................ [ 36%]
+.....................................................F.................. [ 38%]
+........s......................................F........................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+...F.................................................................... [ 48%]
+........................................F..F.......FF................... [ 51%]
+..................F..................................................... [ 53%]
+F......................................F..FFFFF.....s................... [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................s............................... [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+............................................F........................... [ 94%]
+........................................................................ [ 97%]
+............................................................ssss........ [ 99%]
+...........                                                              [100%]
+==================================== ERRORS ====================================
+______________ ERROR at setup of test_identical_checkpoint_passes ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f0f96525d10>, _basetemp=PosixPath('/tmp/pytest-of-agent/pytest-214'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def suite_path(tmp_path_factory):
+        d = tmp_path_factory.mktemp("fsuite")
+        ns = _ns(d)
+        from scripts.forgetting_regression import _freeze
+>       _freeze(ns)
+
+tests/test_forgetting_regression.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/forgetting_regression.py:137: in _freeze
+    model, meta = _load(args.ckpt)
+                  ^^^^^^^^^^^^^^^^
+scripts/forgetting_regression.py:172: in _load
+    model, meta = load_any_checkpoint(ckpt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f70b00590>
+name = 'data/bakeoff_ckpt_19f.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/bakeoff_ckpt_19f.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+____________ ERROR at setup of test_corrupted_checkpoint_regresses _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f0f96525d10>, _basetemp=PosixPath('/tmp/pytest-of-agent/pytest-214'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def suite_path(tmp_path_factory):
+        d = tmp_path_factory.mktemp("fsuite")
+        ns = _ns(d)
+        from scripts.forgetting_regression import _freeze
+>       _freeze(ns)
+
+tests/test_forgetting_regression.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/forgetting_regression.py:137: in _freeze
+    model, meta = _load(args.ckpt)
+                  ^^^^^^^^^^^^^^^^
+scripts/forgetting_regression.py:172: in _load
+    model, meta = load_any_checkpoint(ckpt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f70b00590>
+name = 'data/bakeoff_ckpt_19f.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/bakeoff_ckpt_19f.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+___________________ ERROR at setup of test_refreeze_refused ____________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f0f96525d10>, _basetemp=PosixPath('/tmp/pytest-of-agent/pytest-214'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def suite_path(tmp_path_factory):
+        d = tmp_path_factory.mktemp("fsuite")
+        ns = _ns(d)
+        from scripts.forgetting_regression import _freeze
+>       _freeze(ns)
+
+tests/test_forgetting_regression.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/forgetting_regression.py:137: in _freeze
+    model, meta = _load(args.ckpt)
+                  ^^^^^^^^^^^^^^^^
+scripts/forgetting_regression.py:172: in _load
+    model, meta = load_any_checkpoint(ckpt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f70b00590>
+name = 'data/bakeoff_ckpt_19f.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/bakeoff_ckpt_19f.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+_________________ ERROR at setup of test_battery_deterministic _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f0f96525d10>, _basetemp=PosixPath('/tmp/pytest-of-agent/pytest-214'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def suite_path(tmp_path_factory):
+        d = tmp_path_factory.mktemp("fsuite")
+        ns = _ns(d)
+        from scripts.forgetting_regression import _freeze
+>       _freeze(ns)
+
+tests/test_forgetting_regression.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/forgetting_regression.py:137: in _freeze
+    model, meta = _load(args.ckpt)
+                  ^^^^^^^^^^^^^^^^
+scripts/forgetting_regression.py:172: in _load
+    model, meta = load_any_checkpoint(ckpt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f70b00590>
+name = 'data/bakeoff_ckpt_19f.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/bakeoff_ckpt_19f.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+=================================== FAILURES ===================================
+__________________ test_edgar_corpus_episodes_still_validate ___________________
+
+    def test_edgar_corpus_episodes_still_validate():
+        """Schema-drift guard: the production-written EDGAR corpus must
+        pass today's episode validator. If worldstate/history/validator
+        drift apart, this fails before a rerun silently trains on a
+        world that no longer exists."""
+        import json, os
+        from env.history import validate_episode
+        path = 'data/edgar_corpus.jsonl'
+>       assert os.path.exists(path), 'corpus missing — replay is unverifiable'
+E       AssertionError: corpus missing — replay is unverifiable
+E       assert False
+E        +  where False = <function exists at 0x7f0f972af740>('data/edgar_corpus.jsonl')
+E        +    where <function exists at 0x7f0f972af740> = <module 'posixpath' (frozen)>.exists
+E        +      where <module 'posixpath' (frozen)> = <module 'os' (frozen)>.path
+
+tests/test_aean.py:1735: AssertionError
+__________________ test_current_contract_is_valid_and_honest ___________________
+
+    def test_current_contract_is_valid_and_honest():
+        result = validate_contract(current())
+>       assert result["valid"], result["errors"]
+E       AssertionError: ['arm arm_a artifact path missing: data/canonical_verdict.json', 'arm arm_a artifact path missing: data/e1_merged.json..., 'arm arm_c artifact path missing: data/e1_merged.json', 'arm arm_c artifact path missing: data/e3_results.json', ...]
+E       assert False
+
+tests/test_aean_eb.py:20: AssertionError
+________________ test_missing_paths_and_frozen_id_mismatch_fail ________________
+
+    def test_missing_paths_and_frozen_id_mismatch_fail():
+        data = current()
+        data["comparison_arms"][0]["implementations"] = ["ops/nope.py"]
+        result = validate_contract(data)
+        assert any("implementations path missing" in error
+                   for error in result["errors"])
+    
+        data = current()
+        data["comparison_arms"][0]["measured_artifacts"] = [
+            {"path": "data/canonical_verdict.json",
+             "frozen_id": "wrong-protocol-id"}]
+        result = validate_contract(data)
+>       assert any("frozen id mismatch" in error for error in result["errors"])
+E       assert False
+E        +  where False = any(<generator object test_missing_paths_and_frozen_id_mismatch_fail.<locals>.<genexpr> at 0x7f0f76412260>)
+
+tests/test_aean_eb.py:60: AssertionError
+_________ test_current_strategy_is_complete_without_promoting_a_model __________
+
+    def test_current_strategy_is_complete_without_promoting_a_model():
+        result = validate_strategy(current())
+>       assert result["valid"], result["errors"]
+E       AssertionError: ['dataset path missing: data/lm_docs.review.json']
+E       assert False
+
+tests/test_ai_research_strategy.py:19: AssertionError
+_______________ test_batched_gradients_match_serial_accumulation _______________
+
+    def test_batched_gradients_match_serial_accumulation():
+        torch.set_num_threads(1)
+        torch.manual_seed(0)
+>       model, meta = load_any_checkpoint('data/lm_baseline/stage0.pt')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_batched_sft.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f758dda10>
+name = 'data/lm_baseline/stage0.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/lm_baseline/stage0.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+__________________ test_padding_positions_contribute_no_loss ___________________
+
+    def test_padding_positions_contribute_no_loss():
+        """two identical pairs + one long: the short pair's loss in batch must
+        equal its loss computed serially (padding inert)."""
+        torch.set_num_threads(1)
+        torch.manual_seed(0)
+>       model, meta = load_any_checkpoint('data/lm_baseline/stage0.pt')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_batched_sft.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f74371450>
+name = 'data/lm_baseline/stage0.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/lm_baseline/stage0.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+_____ test_current_strategy_is_complete_but_remains_preselection_research ______
+
+    def test_current_strategy_is_complete_but_remains_preselection_research():
+        result = validate_business_strategy(current())
+>       assert result["valid"], result["errors"]
+E       AssertionError: ['strategy source hash mismatch: evaluation/economic_model_v1/receipt.json']
+E       assert False
+
+tests/test_business_strategy.py:19: AssertionError
+_____________ test_ranker_outputs_are_finite_and_batch_shaped[gru] _____________
+
+kind = 'gru'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7f0f70e5e2f0>)
+
+tests/test_core_components.py:117: AssertionError
+_____________ test_ranker_outputs_are_finite_and_batch_shaped[mlp] _____________
+
+kind = 'mlp'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7f0f70e5ea70>)
+
+tests/test_core_components.py:117: AssertionError
+____________ test_ranker_outputs_are_finite_and_batch_shaped[cont] _____________
+
+kind = 'cont'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7f0f70b7b5b0>)
+
+tests/test_core_components.py:117: AssertionError
+___ test_current_model_is_replayable_assumption_only_and_grants_no_authority ___
+
+    def test_current_model_is_replayable_assumption_only_and_grants_no_authority():
+>       result = evaluate_document(current_document())
+                                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_economic_model.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_economic_model.py:17: in current_document
+    return json.loads(MODEL.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json'
+
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+__ test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case ___
+
+    def test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case():
+>       document = current_document()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_economic_model.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_economic_model.py:17: in current_document
+    return json.loads(MODEL.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json'
+
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+____________ test_document_replay_is_deterministic_and_input_bound _____________
+
+    def test_document_replay_is_deterministic_and_input_bound():
+>       document = current_document()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/test_economic_model.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_economic_model.py:17: in current_document
+    return json.loads(MODEL.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/aean-final-frozen/data/economics/software_selection_economic_model_v1.json'
+
+../scratch/aean-v1-python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+_________________________ test_verify_detects_baseline _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-214/test_verify_detects_baseline0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7f0f70fb4290>
+
+    def test_verify_detects_baseline(tmp_path, capsys):
+        from scripts.forgetting_regression import main
+>       main(["--suite", str(tmp_path / "s.json"), "--smoke",
+              "freeze", "--ckpt", CKPT])
+
+tests/test_forgetting_regression.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/forgetting_regression.py:248: in main
+    suite = _freeze(args)
+            ^^^^^^^^^^^^^
+scripts/forgetting_regression.py:137: in _freeze
+    model, meta = _load(args.ckpt)
+                  ^^^^^^^^^^^^^^^^
+scripts/forgetting_regression.py:172: in _load
+    model, meta = load_any_checkpoint(ckpt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7f0f70c86a10>
+name = 'data/bakeoff_ckpt_19f.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/bakeoff_ckpt_19f.pt'
+
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+____________________ test_current_audit_is_valid_and_honest ____________________
+
+    def test_current_audit_is_valid_and_honest():
+        result = validate_audit(current())
+>       assert result["valid"], result["errors"]
+E       AssertionError: ['directive D11 artifact missing: site/']
+E       assert False
+
+tests/test_goal_directives.py:18: AssertionError
+_____________________ test_cached_decode_parity_with_gate ______________________
+
+    def test_cached_decode_parity_with_gate():
+        """The incremental cache carries the gate through the step path —
+        prefill+step must track the full forward."""
+        m = _model(indexer_gate=True).eval()
+        ids = _batch(m, t=20)
+        with torch.no_grad():
+            ref = m(ids)[:, -1:, :]
+            last = m.prefill(ids)
+            assert (ref - last).abs().max().item() == 0.0
+            cur = ids
+            for _ in range(3):
+                nxt = last.argmax(-1)
+                step = m.step(nxt)
+                cur = torch.cat([cur, nxt], dim=1)
+                want = m(cur)[:, -1:, :]
+>               assert (want - step).abs().max().item() < 1e-5
+E               assert 0.0004915148019790649 < 1e-05
+E                +  where 0.0004915148019790649 = <built-in method item of Tensor object at 0x7f0f74119270>()
+E                +    where <built-in method item of Tensor object at 0x7f0f74119270> = tensor(0.0005).item
+E                +      where tensor(0.0005) = <built-in method max of Tensor object at 0x7f0f70d39ae0>()
+E                +        where <built-in method max of Tensor object at 0x7f0f70d39ae0> = tensor([[[1.0058e-07, 5.9605e-08, 1.3411e-07,  ..., 1.1921e-07,\n          5.9605e-08, 8.9407e-08]],\n\n        [[1.0309e-04, 4.1767e-04, 2.9862e-04,  ..., 4.8727e-06,\n          2.2620e-05, 1.4471e-04]]]).max
+E                +          where tensor([[[1.0058e-07, 5.9605e-08, 1.3411e-07,  ..., 1.1921e-07,\n          5.9605e-08, 8.9407e-08]],\n\n        [[1.0309e-04, 4.1767e-04, 2.9862e-04,  ..., 4.8727e-06,\n          2.2620e-05, 1.4471e-04]]]) = <built-in method abs of Tensor object at 0x7f0f70d385f0>()
+E                +            where <built-in method abs of Tensor object at 0x7f0f70d385f0> = (tensor([[[-0.0287,  0.4392,  0.1487,  ..., -0.2503,  0.1774, -0.2546]],\n\n        [[-0.3661,  0.0880, -0.2507,  ..., -0.2160, -0.2844, -0.0836]]]) - tensor([[[-0.0287,  0.4392,  0.1487,  ..., -0.2503,  0.1774, -0.2546]],\n\n        [[-0.3660,  0.0884, -0.2510,  ..., -0.2160, -0.2844, -0.0834]]])).abs
+
+tests/test_indexer_gate.py:116: AssertionError
+____________________ test_document_corpus_loads_real_files _____________________
+
+    def test_document_corpus_loads_real_files():
+        docs = load_doc_corpus(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))))
+        assert len(docs) >= 8
+        assert "KIMI_K3_BACKBONE.md" in docs
+        for case in QA_CASES:
+            for d in case["gold_docs"]:
+>               assert d in docs, f"{case['id']} gold doc {d} missing"
+E               AssertionError: q_research gold doc research-1.md missing
+E               assert 'research-1.md' in {'KIMI_K3_BACKBONE.md': '# AEAN compact Kimi K3-style backbone\n\nAEAN now exposes its local text/structured-state net...   the current learned components don't beat rules; more compute on\n   the same formulation repeats the loss.\n", ...}
+
+tests/test_local_model_battery.py:80: AssertionError
+___________ test_prefill_step_logits_match_full_forward[loop_passes] ___________
+
+kw = {'loop_passes': 1}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7f0f95b81140>(tensor([[-0.0120, -0.0677, -0.2251,  ...,  0.1752,  0.0032,  0.0766],\n        [ 0.3003, -0.1911,  0.1961,  ..., -0.0466, -0.0325, -0.1249]]), tensor([[-0.0120, -0.0677, -0.2251,  ...,  0.1752,  0.0032,  0.0766],\n        [ 0.2918, -0.1926,  0.2032,  ..., -0.0428, -0.0312, -0.1311]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7f0f95b81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+___________ test_prefill_step_logits_match_full_forward[embed_norm] ____________
+
+kw = {'embed_norm': True}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7f0f95b81140>(tensor([[-0.4756, -0.0311, -0.2907,  ...,  0.2440,  0.0240, -0.3063],\n        [ 0.1250, -0.7193, -0.3573,  ...,  0.0308,  0.1700,  0.1336]]), tensor([[-0.4756, -0.0311, -0.2907,  ...,  0.2440,  0.0240, -0.3063],\n        [ 0.1245, -0.7177, -0.3581,  ...,  0.0268,  0.1777,  0.1348]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7f0f95b81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+___________ test_prefill_step_logits_match_full_forward[tie_lm_head] ___________
+
+kw = {'tie_lm_head': False}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+>       assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7f0f95b81140>(tensor([[-0.0865, -0.8790, -0.1793,  ..., -0.7717,  0.4834, -0.4362],\n        [ 0.5667, -0.0442, -0.3495,  ...,  0.3960,  0.3362,  0.7128]]), tensor([[-0.0865, -0.8790, -0.1793,  ..., -0.7717,  0.4834, -0.4362],\n        [ 0.5671, -0.0448, -0.3492,  ...,  0.3956,  0.3362,  0.7131]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7f0f95b81140> = torch.allclose
+
+tests/test_looptf_cache.py:60: AssertionError
+__________ test_prefill_step_logits_match_full_forward[indexer_gate] ___________
+
+kw = {'indexer_gate': True}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7f0f95b81140>(tensor([[-0.1913, -0.0400, -0.0474,  ...,  0.1931,  0.0044, -0.1130],\n        [ 0.1033, -0.1779,  0.0792,  ..., -0.0321,  0.0636, -0.3055]]), tensor([[-0.1913, -0.0400, -0.0474,  ...,  0.1931,  0.0044, -0.1130],\n        [ 0.1013, -0.1778,  0.0807,  ..., -0.0276,  0.0591, -0.3068]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7f0f95b81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+_________________________ test_manifest_verifies_clean _________________________
+
+    def test_manifest_verifies_clean():
+        from scripts.verify_release_manifest import main
+>       assert main() == 0
+E       assert 1 == 0
+E        +  where 1 = <function main at 0x7f0f693c3740>()
+
+tests/test_manifest_reproducibility.py:29: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MANIFEST VERIFICATION FAILED
+ - document stale: release/remediation_register_v1.json (hash mismatch)
+_____ test_current_record_validates_every_deliverable_and_source_contract ______
+
+    def test_current_record_validates_every_deliverable_and_source_contract():
+        result = validate_completion(current())
+>       assert result["valid"], result["errors"]
+E       AssertionError: ['D03 source verifier failed', 'D08 path missing: data/economics/software_selection_economic_model_v1.json', 'D09 sour...er failed', 'D15 source verifier failed', 'D08 path missing: data/economics/software_selection_economic_model_v1.json']
+E       assert False
+
+tests/test_master_mandate_completion.py:20: AssertionError
+_________________ test_snapshot_status_command_reports_missing _________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7f0f70055250>
+
+    def test_snapshot_status_command_reports_missing(capsys):
+        from scripts.nanbeige_snapshot import main
+        assert main(["status"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["status"] in ("missing", "present", "incomplete")
+>       assert out["tokenizer_present"] is True
+E       assert False is True
+
+tests/test_nanbeige_backbone.py:117: AssertionError
+_______________________ test_pipeline_ckpt_roundtrip_hf ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-214/test_pipeline_ckpt_roundtrip_h0')
+
+    def test_pipeline_ckpt_roundtrip_hf(tmp_path):
+        """save_ckpt + load_any_checkpoint carry a nanbeige4_1 model:
+        heads-only state + arch dispatch + hf_tokenizer_id marker."""
+        from training.pipeline import save_ckpt, load_any_checkpoint, \
+            tokenizer_from_meta
+        cfg = nanbeige4_1()
+        cfg.hf_local_dir = str(tmp_path)  # weights absent — heads still save
+        model = nb.AEANHFModel(cfg)
+        p = tmp_path / "m.pt"
+        save_ckpt(model, cfg, str(p), hf_tokenizer_id="nanbeige4_1")
+        loaded, meta = load_any_checkpoint(str(p))
+        assert isinstance(loaded, nb.AEANHFModel)
+        assert loaded.cfg.backbone_architecture == "nanbeige4_1"
+        for k, v in model.state_dict().items():
+            assert torch.equal(loaded.state_dict()[k], v)
+        assert meta.get("hf_tokenizer_id") == "nanbeige4_1"
+        # tokenizer reference resolves to the ByteBPE-compatible adapter
+>       tok = tokenizer_from_meta(meta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_nanbeige_backbone.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+training/pipeline.py:78: in tokenizer_from_meta
+    return load_pipeline_tokenizer_for(hid)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+aean/hf_route.py:43: in load_pipeline_tokenizer_for
+    return module_for(cfg.backbone_architecture).load_pipeline_tokenizer(cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+aean/nanbeige.py:233: in load_pipeline_tokenizer
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cfg = AEANConfig(vocab_size=166144, d_model=2560, n_layers=32, n_dense_layers=1, n_heads=20, head_dim=128, mla_period=4, kv_...ead_muon=False, n_kv_heads=4, ffn_hidden=10496, hf_model_id='Nanbeige/Nanbeige4.1-3B', hf_local_dir='data/nanbeige4_1')
+
+    def load_tokenizer(cfg):
+        """Nanbeige's LlamaTokenizer (vocab 166144) from the local snapshot.
+        use_fast=False per the model card; never downloads."""
+        d = getattr(cfg, 'hf_local_dir', None)
+        if not d or not os.path.isdir(d) or not os.path.isfile(
+                os.path.join(d, 'tokenizer_config.json')):
+>           raise FileNotFoundError(
+                f'Nanbeige tokenizer files not present at {d}; fetch the '
+                'snapshot explicitly — this helper never auto-downloads')
+E           FileNotFoundError: Nanbeige tokenizer files not present at data/nanbeige4_1; fetch the snapshot explicitly — this helper never auto-downloads
+
+aean/nanbeige.py:118: FileNotFoundError
+________________ test_save_ckpt_adapter_writes_hf_tokenizer_id _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-214/test_save_ckpt_adapter_writes_0')
+
+    def test_save_ckpt_adapter_writes_hf_tokenizer_id(tmp_path):
+        """run_stage threads the adapter through save_ckpt(tokenizer=...) —
+        it must land as the hf_tokenizer_id marker, not crash on to_dict()."""
+        from training.pipeline import save_ckpt, tokenizer_from_meta
+        cfg = nanbeige4_1()
+        model = nb.AEANHFModel(cfg)
+>       adapter = nb.load_pipeline_tokenizer(cfg)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_nanbeige_backbone.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+aean/nanbeige.py:233: in load_pipeline_tokenizer
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cfg = AEANConfig(vocab_size=166144, d_model=2560, n_layers=32, n_dense_layers=1, n_heads=20, head_dim=128, mla_period=4, kv_...ead_muon=False, n_kv_heads=4, ffn_hidden=10496, hf_model_id='Nanbeige/Nanbeige4.1-3B', hf_local_dir='data/nanbeige4_1')
+
+    def load_tokenizer(cfg):
+        """Nanbeige's LlamaTokenizer (vocab 166144) from the local snapshot.
+        use_fast=False per the model card; never downloads."""
+        d = getattr(cfg, 'hf_local_dir', None)
+        if not d or not os.path.isdir(d) or not os.path.isfile(
+                os.path.join(d, 'tokenizer_config.json')):
+>           raise FileNotFoundError(
+                f'Nanbeige tokenizer files not present at {d}; fetch the '
+                'snapshot explicitly — this helper never auto-downloads')
+E           FileNotFoundError: Nanbeige tokenizer files not present at data/nanbeige4_1; fetch the snapshot explicitly — this helper never auto-downloads
+
+aean/nanbeige.py:118: FileNotFoundError
+__________________ test_hf_tokenizer_adapter_bytebpe_surface ___________________
+
+    def test_hf_tokenizer_adapter_bytebpe_surface():
+        """The pipeline's tokenizer contract over the real HF tokenizer."""
+        from aean.tokenizer import N_ACTION_TOKENS
+        cfg = nanbeige4_1()
+>       tok = nb.load_pipeline_tokenizer(cfg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_nanbeige_backbone.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+aean/nanbeige.py:233: in load_pipeline_tokenizer
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cfg = AEANConfig(vocab_size=166144, d_model=2560, n_layers=32, n_dense_layers=1, n_heads=20, head_dim=128, mla_period=4, kv_...ead_muon=False, n_kv_heads=4, ffn_hidden=10496, hf_model_id='Nanbeige/Nanbeige4.1-3B', hf_local_dir='data/nanbeige4_1')
+
+    def load_tokenizer(cfg):
+        """Nanbeige's LlamaTokenizer (vocab 166144) from the local snapshot.
+        use_fast=False per the model card; never downloads."""
+        d = getattr(cfg, 'hf_local_dir', None)
+        if not d or not os.path.isdir(d) or not os.path.isfile(
+                os.path.join(d, 'tokenizer_config.json')):
+>           raise FileNotFoundError(
+                f'Nanbeige tokenizer files not present at {d}; fetch the '
+                'snapshot explicitly — this helper never auto-downloads')
+E           FileNotFoundError: Nanbeige tokenizer files not present at data/nanbeige4_1; fetch the snapshot explicitly — this helper never auto-downloads
+
+aean/nanbeige.py:118: FileNotFoundError
+___________________ test_adapter_encodes_real_venture_corpus ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-214/test_adapter_encodes_real_vent0')
+
+    def test_adapter_encodes_real_venture_corpus(tmp_path):
+        """Retokenization proof: the real venture ledger + docs tokenize
+        inside the 166144 range — the pipeline's corpus path is arch-ready."""
+        import glob
+>       tok = nb.load_pipeline_tokenizer(nanbeige4_1())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_nanbeige_backbone.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+aean/nanbeige.py:233: in load_pipeline_tokenizer
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cfg = AEANConfig(vocab_size=166144, d_model=2560, n_layers=32, n_dense_layers=1, n_heads=20, head_dim=128, mla_period=4, kv_...ead_muon=False, n_kv_heads=4, ffn_hidden=10496, hf_model_id='Nanbeige/Nanbeige4.1-3B', hf_local_dir='data/nanbeige4_1')
+
+    def load_tokenizer(cfg):
+        """Nanbeige's LlamaTokenizer (vocab 166144) from the local snapshot.
+        use_fast=False per the model card; never downloads."""
+        d = getattr(cfg, 'hf_local_dir', None)
+        if not d or not os.path.isdir(d) or not os.path.isfile(
+                os.path.join(d, 'tokenizer_config.json')):
+>           raise FileNotFoundError(
+                f'Nanbeige tokenizer files not present at {d}; fetch the '
+                'snapshot explicitly — this helper never auto-downloads')
+E           FileNotFoundError: Nanbeige tokenizer files not present at data/nanbeige4_1; fetch the snapshot explicitly — this helper never auto-downloads
+
+aean/nanbeige.py:118: FileNotFoundError
+________________ test_stage3_nanbeige_state_prefix_conditioning ________________
+
+    def test_stage3_nanbeige_state_prefix_conditioning():
+        """The nanbeige stage3 branch must (a) never call the K3-only
+        new_cache/state= prefill and (b) feed each report its own state
+        as a text prefix — verified by decoding the actual model input."""
+        import tempfile
+        from pathlib import Path
+        from test_training_controls import reviewed_records, record
+        from training.pipeline import stage3_advisor
+        cfg = nanbeige4_1()
+        m = _StubHFBackbone(cfg)
+>       tok = nb.load_pipeline_tokenizer(cfg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_nanbeige_backbone.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+aean/nanbeige.py:233: in load_pipeline_tokenizer
+    return HFTokenizerAdapter(load_tokenizer(cfg), cfg.vocab_size)
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cfg = AEANConfig(vocab_size=166144, d_model=2560, n_layers=32, n_dense_layers=1, n_heads=20, head_dim=128, mla_period=4, kv_...ead_muon=False, n_kv_heads=4, ffn_hidden=10496, hf_model_id='Nanbeige/Nanbeige4.1-3B', hf_local_dir='data/nanbeige4_1')
+
+    def load_tokenizer(cfg):
+        """Nanbeige's LlamaTokenizer (vocab 166144) from the local snapshot.
+        use_fast=False per the model card; never downloads."""
+        d = getattr(cfg, 'hf_local_dir', None)
+        if not d or not os.path.isdir(d) or not os.path.isfile(
+                os.path.join(d, 'tokenizer_config.json')):
+>           raise FileNotFoundError(
+                f'Nanbeige tokenizer files not present at {d}; fetch the '
+                'snapshot explicitly — this helper never auto-downloads')
+E           FileNotFoundError: Nanbeige tokenizer files not present at data/nanbeige4_1; fetch the snapshot explicitly — this helper never auto-downloads
+
+aean/nanbeige.py:118: FileNotFoundError
+____________________________ test_artifact_written _____________________________
+
+    def test_artifact_written():
+        path = ROOT / "data" / "typed_s1_falsification.json"
+>       assert path.exists()
+E       AssertionError: assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/aean-final-frozen/data/typed_s1_falsification.json').exists
+
+tests/test_typed_s1_falsification.py:82: AssertionError
+=============================== warnings summary ===============================
+../scratch/aean-v1-final-clean/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/aean-v1-final-clean/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_answerer_temporal.py:204: no artifact
+SKIPPED [1] tests/test_answerer_temporal.py:215: no artifact
+SKIPPED [1] tests/test_answerer_temporal.py:225: no artifact
+SKIPPED [1] tests/test_hypothesis_generation_eval.py:30: eval artifact not generated
+SKIPPED [1] tests/test_nbi_inventory.py:21: inventory artifact not generated
+SKIPPED [1] tests/test_retrieval_temporal.py:104: no artifact
+SKIPPED [4] tests/test_x2_looped_deliberation.py:100: official artifact not present
+ERROR tests/test_forgetting_regression.py::test_identical_checkpoint_passes
+ERROR tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses
+ERROR tests/test_forgetting_regression.py::test_refreeze_refused - FileNotFou...
+ERROR tests/test_forgetting_regression.py::test_battery_deterministic - FileN...
+FAILED tests/test_aean.py::test_edgar_corpus_episodes_still_validate - Assert...
+FAILED tests/test_aean_eb.py::test_current_contract_is_valid_and_honest - Ass...
+FAILED tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail
+FAILED tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model
+FAILED tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation
+FAILED tests/test_batched_sft.py::test_padding_positions_contribute_no_loss
+FAILED tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]
+FAILED tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority
+FAILED tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case
+FAILED tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound
+FAILED tests/test_forgetting_regression.py::test_verify_detects_baseline - Fi...
+FAILED tests/test_goal_directives.py::test_current_audit_is_valid_and_honest
+FAILED tests/test_indexer_gate.py::test_cached_decode_parity_with_gate - asse...
+FAILED tests/test_local_model_battery.py::test_document_corpus_loads_real_files
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[embed_norm]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[indexer_gate]
+FAILED tests/test_manifest_reproducibility.py::test_manifest_verifies_clean
+FAILED tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract
+FAILED tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing
+FAILED tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf - Fil...
+FAILED tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id
+FAILED tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface
+FAILED tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus
+FAILED tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning
+FAILED tests/test_typed_s1_falsification.py::test_artifact_written - Assertio...
+30 failed, 2919 passed, 10 skipped, 1 warning, 4 errors in 121.57s (0:02:01)

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "REL-01",
+    "original_severity": "P0",
+    "original_reproduction": "7/20 raw pins matched at original revision",
+    "implementation_revision": "4b1e598; e54e87a",
+    "independent_result": "24/25 canonical pins match; verifier fails",
+    "acceptance": "FAIL",
+    "remaining_risk": "candidate documentation pin and manifest-bound inventory stale or incomplete",
+    "release_impact": "mandatory",
+    "final_disposition": "OPEN_RELEASE_BLOCKING"
+  },
+  {
+    "id": "REL-02",
+    "original_severity": "P0",
+    "original_reproduction": "native Linux peak_wset error",
+    "implementation_revision": "fa601f9; 6ec40c8",
+    "independent_result": "20/20 native, 16/16 operation coverage in Linux; Windows independent NOT_RUN",
+    "acceptance": "PASS_LINUX",
+    "remaining_risk": "Windows target verification separate",
+    "release_impact": "Linux portability defect closed",
+    "final_disposition": "CLOSED_INDEPENDENTLY_VERIFIED"
+  },
+  {
+    "id": "REL-03",
+    "original_severity": "P0",
+    "original_reproduction": "selected rejection did not gate, defer executed and candidate digest absent",
+    "implementation_revision": "fa601f9; 4f3bcd1",
+    "independent_result": "three original failures reproduced, corrected test set passed; normal-run observation shows approval omits effect envelope",
+    "acceptance": "PARTIAL",
+    "remaining_risk": "exact tool and argument approval binding remains unverified",
+    "release_impact": "mandatory",
+    "final_disposition": "OPEN_RELEASE_BLOCKING"
+  },
+  {
+    "id": "REL-04",
+    "original_severity": "P0",
+    "original_reproduction": "33 failed and 4 errors on clean original source",
+    "implementation_revision": "7376d3b; 0f0b517",
+    "independent_result": "30 failures and 4 errors full; restricted selection fails manifest",
+    "acceptance": "FAIL",
+    "remaining_risk": "mandatory inventory incomplete; no green clean profile",
+    "release_impact": "mandatory",
+    "final_disposition": "OPEN_RELEASE_BLOCKING"
+  },
+  {
+    "id": "SEM-01",
+    "original_severity": "P1",
+    "original_reproduction": "malformed confidence and coercive schema accepted",
+    "implementation_revision": "a44e37d",
+    "independent_result": "confidence repaired; missing/extra fields and bad types still accepted",
+    "acceptance": "PARTIAL",
+    "remaining_risk": "strict schema and qualification absent",
+    "release_impact": "activation only",
+    "final_disposition": "OPEN_ACTIVATION_BLOCKING"
+  },
+  {
+    "id": "REM-01",
+    "original_severity": "P1",
+    "original_reproduction": "read-check-post cost control lacks atomic reservation",
+    "implementation_revision": "ee9ee42 isolation evidence",
+    "independent_result": "offline refusal gates pass, supported restricted routes omit worker; direct worker still environment driven",
+    "acceptance": "SCOPED",
+    "remaining_risk": "atomic reservation and provider authority unresolved",
+    "release_impact": "activation only",
+    "final_disposition": "OPEN_ACTIVATION_BLOCKING"
+  },
+  {
+    "id": "RES-01",
+    "original_severity": "P1",
+    "original_reproduction": "mirrors and same-number claims corroborated; positive unrelated evidence updates",
+    "implementation_revision": "ee9ee42 isolation evidence",
+    "independent_result": "no default retriever; no operational caller; explicit injected seam remains",
+    "acceptance": "SCOPED",
+    "remaining_risk": "signed claim relationships and provenance missing",
+    "release_impact": "activation only",
+    "final_disposition": "OPEN_ACTIVATION_BLOCKING"
+  },
+  {
+    "id": "ADP-01",
+    "original_severity": "P1",
+    "original_reproduction": "caller supplied authority and measurements insufficient",
+    "implementation_revision": "ee9ee42 isolation evidence",
+    "independent_result": "no operating mechanism adoption and synthetic gate tests pass",
+    "acceptance": "SCOPED",
+    "remaining_risk": "authoritative measurements and reviewer authentication missing",
+    "release_impact": "activation only",
+    "final_disposition": "OPEN_ACTIVATION_BLOCKING"
+  },
+  {
+    "id": "DATA-01",
+    "original_severity": "P2",
+    "original_reproduction": "split stores without shared commit",
+    "implementation_revision": "a44e37d documentation",
+    "independent_result": "recovery and import suites passed in synthetic scope",
+    "acceptance": "SCOPED",
+    "remaining_risk": "detect-and-reconcile age gap; fix bridge write description",
+    "release_impact": "advisory only",
+    "final_disposition": "ACCEPTED_SCOPED_LIMITATION"
+  },
+  {
+    "id": "STR-01",
+    "original_severity": "P2",
+    "original_reproduction": "5/5 structural rubric against trivial comparator",
+    "implementation_revision": "a44e37d documentation",
+    "independent_result": "strategy and objective tests pass; no economic comparison",
+    "acceptance": "SCOPED",
+    "remaining_risk": "meaningful utility unmeasured",
+    "release_impact": "advisory drafts only",
+    "final_disposition": "ACCEPTED_SCOPED_LIMITATION"
+  },
+  {
+    "id": "DCA-01",
+    "original_severity": "P3",
+    "original_reproduction": "legacy unvisited zero-score slots remain",
+    "implementation_revision": "ee9ee42 isolation evidence",
+    "independent_result": "operational routing excludes neural planner and evidence preserved",
+    "acceptance": "PASS_SUSPENSION",
+    "remaining_risk": "legacy code remains research",
+    "release_impact": "research only",
+    "final_disposition": "SUSPENSION_VERIFIED"
+  }
+]

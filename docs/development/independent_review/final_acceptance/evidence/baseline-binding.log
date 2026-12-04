@@ -1,0 +1,71 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_d2_execution_binds_selected_candidate_identity ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-215/test_d2_execution_binds_select0')
+
+    def test_d2_execution_binds_selected_candidate_identity(tmp_path):
+        """The authorized task and the execution receipt must carry the selected
+        candidate's hash — payload substitution becomes detectable."""
+        rt = make_runtime(tmp_path)
+        spec = spec_with([act_candidate(), copy.deepcopy(WAIT)])
+        out = run_outputs(rt, spec)
+        challenge = out["stages"]["challenge"]
+        execute = out["stages"]["execute"]
+>       assert challenge.get("candidate_sha256"), \
+            "challenge must record the selected candidate hash"
+E       AssertionError: challenge must record the selected candidate hash
+E       assert None
+E        +  where None = <built-in method get of dict object at 0x7f221d376e40>('candidate_sha256')
+E        +    where <built-in method get of dict object at 0x7f221d376e40> = {'objective_id': 1, 'executive': {'stages': [{'stage': 'goals', 'active': [{'id': 1, 'text': 'UCR ucr-demo: Decide whe... False}, 'selected_adversarial': {'attacks': [], 'survives': True, 'severity': 'low'}, 'evidence_committed': True, ...}.get
+
+../aean-final-replay/tests/test_execution_binding.py:73: AssertionError
+__________________ test_d3_deferred_selection_cannot_execute ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-215/test_d3_deferred_selection_can0')
+
+    def test_d3_deferred_selection_cannot_execute(tmp_path):
+        """A wait/defer selection is a deferred decision: no measurement task,
+        no execution — even with operator approval."""
+        rt = make_runtime(tmp_path)
+        expensive_act = act_candidate(goal_progress=0.0, cost=0.9, risk=0.9,
+                                      irreversibility=0.9)
+        spec = spec_with([expensive_act, copy.deepcopy(WAIT)])
+        out = run_outputs(rt, spec)
+        selected = out["stages"]["evaluate"]["choice"]
+        if (selected.get("kind") or selected.get("action")) == "wait":
+>           assert out["stages"]["execute"].get("skipped") is True, \
+                "deferred selection must not execute"
+E           AssertionError: deferred selection must not execute
+E           assert False is True
+E            +  where False = <built-in method get of dict object at 0x7f221d32a440>('skipped')
+E            +    where <built-in method get of dict object at 0x7f221d32a440> = {'skipped': False, 'tool': 'synthetic_measure', 'metric_value': 0.43, 'tool_receipt': {'cost': 0.0, 'metric_value': 0.43, 'synthetic': True}, ...}.get
+
+../aean-final-replay/tests/test_execution_binding.py:90: AssertionError
+___________________ test_d1_adversarial_attacks_gate_proceed ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-215/test_d1_adversarial_attacks_ga0')
+
+    def test_d1_adversarial_attacks_gate_proceed(tmp_path):
+        """When the SELECTED candidate fails adversarial review (cost exceeds
+        its own budget), challenge must not proceed — the review is not decor."""
+        rt = make_runtime(tmp_path)
+        overbudget = act_candidate(cost=0.5, budget=0.2)
+        spec = spec_with([overbudget, copy.deepcopy(WAIT)])
+        spec["cost_cap"] = 1.0  # operator-side cap fine; candidate internally inconsistent
+        out = run_outputs(rt, spec)
+        selected = out["stages"]["evaluate"]["choice"]
+        if (selected.get("kind") or selected.get("action")) == "act" \
+                and selected.get("action") == overbudget["action"]:
+            challenge = out["stages"]["challenge"]
+>           assert challenge["proceed"] is False, \
+                "adversarial attacks on the selected candidate must block proceed"
+E           AssertionError: adversarial attacks on the selected candidate must block proceed
+E           assert True is False
+
+../aean-final-replay/tests/test_execution_binding.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED ../aean-final-replay/tests/test_execution_binding.py::test_d2_execution_binds_selected_candidate_identity
+FAILED ../aean-final-replay/tests/test_execution_binding.py::test_d3_deferred_selection_cannot_execute
+FAILED ../aean-final-replay/tests/test_execution_binding.py::test_d1_adversarial_attacks_gate_proceed
+3 failed, 1 passed in 1.84s

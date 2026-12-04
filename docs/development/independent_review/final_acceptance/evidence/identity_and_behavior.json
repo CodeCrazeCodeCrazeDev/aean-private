@@ -1,0 +1,436 @@
+{
+  "candidate": "25fe0304d11a083c833aa4526170c2c552a1afb7",
+  "changes_from_manifest_reference": "M\trelease/release_manifest_v1.json\nM\trelease/remediation_register_v1.json\nA\trelease/v1_acceptance_assessment_draft.md",
+  "changes_from_test_reference": "M\trelease/remediation_register_v1.json",
+  "dependencies": {
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.3",
+    "PyYAML": "6.0.3",
+    "Pygments": "2.21.0",
+    "annotated-doc": "0.0.7",
+    "annotated-types": "0.8.0",
+    "anyio": "4.16.0",
+    "certifi": "2022.12.7",
+    "cffi": "2.1.1",
+    "click": "8.5.1",
+    "cryptography": "50.0.2",
+    "fastapi": "0.133.1",
+    "filelock": "4.2.4",
+    "fsspec": "2026.9.0",
+    "h11": "0.16.0",
+    "hf-xet": "1.8.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.28.1",
+    "huggingface_hub": "1.20.0",
+    "idna": "3.4",
+    "iniconfig": "2.3.1",
+    "itsdangerous": "2.2.0",
+    "markdown-it-py": "4.3.0",
+    "mdurl": "0.1.2",
+    "mpmath": "1.3.0",
+    "networkx": "3.6.1",
+    "numpy": "2.4.6",
+    "packaging": "24.1",
+    "pluggy": "1.7.0",
+    "psutil": "7.2.2",
+    "pycparser": "3.12",
+    "pydantic": "2.14.4",
+    "pydantic_core": "2.50.5",
+    "pytest": "9.1.0",
+    "pytest-timeout": "2.4.0",
+    "python-multipart": "0.0.27",
+    "regex": "2026.12.2",
+    "rich": "15.0.0",
+    "safetensors": "0.8.0",
+    "setuptools": "78.1.0",
+    "shellingham": "1.5.4",
+    "starlette": "1.10.0",
+    "sympy": "1.14.0",
+    "tokenizers": "0.22.2",
+    "torch": "2.14.1+cpu",
+    "tqdm": "4.66.5",
+    "transformers": "5.12.1",
+    "typer": "0.25.1",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0",
+    "uvicorn": "0.41.0"
+  },
+  "implementation_test_reference": "e54e87a58bac4b55229fd97bcbdf0b79c092caee",
+  "manifest_inventory": {
+    "release/CODEX_REVIEW_HANDOFF_INDEX_V1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "7bf7d8e363d85d4e33b9abd8518848252576ce80a390ad53df11cf2eef077562"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "7bf7d8e363d85d4e33b9abd8518848252576ce80a390ad53df11cf2eef077562"
+      },
+      "matches": true
+    },
+    "release/INSTALL_AND_STARTUP_V1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "fe46d1f10e5e31a363e447da7d510a2184a63b1612a8a4bfabb78ccfd7fbe19c"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "fe46d1f10e5e31a363e447da7d510a2184a63b1612a8a4bfabb78ccfd7fbe19c"
+      },
+      "matches": true
+    },
+    "release/M1_RECONCILIATION_REPORT.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "29b76dc411b34e517873a6bfdbbe2619622ff344d4200d2863a29cf2903ea443"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "29b76dc411b34e517873a6bfdbbe2619622ff344d4200d2863a29cf2903ea443"
+      },
+      "matches": true
+    },
+    "release/OPERATOR_HANDBOOK_V1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c6efbf0e85a2858d659fdb180ff4218c666361f9f334160855fe7d6136b4a9f0"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c6efbf0e85a2858d659fdb180ff4218c666361f9f334160855fe7d6136b4a9f0"
+      },
+      "matches": true
+    },
+    "release/SECURITY_AND_LIMITATION_REGISTER_V1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "f1bfcb83806d4b2dab261cec31ebc45b8c60824ef0f5ab23004402ce242bf3e8"
+      },
+      "matches": true
+    },
+    "release/data01_str01_scoped_limitations.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600"
+      },
+      "matches": true
+    },
+    "release/rel04_regression_scope_classification.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091"
+      },
+      "matches": true
+    },
+    "release/release_criteria_matrix.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cf964ecc5d8eb171f23fbd22c8fdd647575aeaec1caecca3dd1e8413f20f1202"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cf964ecc5d8eb171f23fbd22c8fdd647575aeaec1caecca3dd1e8413f20f1202"
+      },
+      "matches": true
+    },
+    "release/remediation_register_v1.json": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "3e547646485aa5f1dbb504c2d5f4e78b6881049bfed12b9597281bf777967882"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "ab0ebfa39595ad1ab930919c5d02904bba21690be7cfa8cabdb5ef76e8362a52"
+      },
+      "matches": false
+    },
+    "release/requirements-v1.txt": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f"
+      },
+      "matches": true
+    },
+    "release/t4_regression_scope_inventory.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207"
+      },
+      "matches": true
+    },
+    "release/v11_provider_options_comparison.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "0ea31890e4dc766f06dcfda73033cde6c70a628f9cd0037c6c349104a1bc1cec"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "0ea31890e4dc766f06dcfda73033cde6c70a628f9cd0037c6c349104a1bc1cec"
+      },
+      "matches": true
+    },
+    "release/v12_generation_evidence_and_limits.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "96b04837d24d06ee3e4e11fb88b482126a7d5521c07e9dda97e2b76213261b00"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "96b04837d24d06ee3e4e11fb88b482126a7d5521c07e9dda97e2b76213261b00"
+      },
+      "matches": true
+    },
+    "release/v14_controlled_learning_readiness.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cb4d7dbc87eee9f60e5fc9225feb387f9215085065d15e29d2914030c005ee10"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "cb4d7dbc87eee9f60e5fc9225feb387f9215085065d15e29d2914030c005ee10"
+      },
+      "matches": true
+    },
+    "release/v1_acceptance_assessment_draft.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81"
+      },
+      "matches": true
+    },
+    "release/v1_release_backlog.json": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "a54885882e17eb30949b1524b38a185495d8efe6925d5947542f30da9412a0fc"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "a54885882e17eb30949b1524b38a185495d8efe6925d5947542f30da9412a0fc"
+      },
+      "matches": true
+    },
+    "release/w102_file_reconciliation_register.json": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c9ea2e36a91dbd40dd05f1599e46c6d07fdafcdd6fa89117e399e0a9ad6a6fca"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c9ea2e36a91dbd40dd05f1599e46c6d07fdafcdd6fa89117e399e0a9ad6a6fca"
+      },
+      "matches": true
+    },
+    "release/w104_lifecycle_contract_disposition.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "c3c34254ba94b02b48fa48b06554d2fe6e421d19ca0c32f003d8ebc85603573e"
+      },
+      "matches": true
+    },
+    "release/w201_capability_audit.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "f76106d33020819539401cbbdd6152cc5c51f21858351084eda2d0979549b4ba"
+      },
+      "matches": true
+    },
+    "release/w201_workflow_audit.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "88e4c69793bcc2317cd6488f5389d1d10da9f7653c934c7acc309cfe91537a83"
+      },
+      "matches": true
+    },
+    "release/w2_remote_provider_authorization_checklist.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "e321aa6072c2596e2e558ade7affdb47de0ecffd3577de14c61f7c4a2d77d862"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "e321aa6072c2596e2e558ade7affdb47de0ecffd3577de14c61f7c4a2d77d862"
+      },
+      "matches": true
+    },
+    "release/w301_semantic_capability_contract_v1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "3001007e75ea6d954af0dda40c6bfabedec600a42aa5c3578021320ce4c8407a"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "3001007e75ea6d954af0dda40c6bfabedec600a42aa5c3578021320ce4c8407a"
+      },
+      "matches": true
+    },
+    "release/w302_smollm135_qualification.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "3bf4d7be0293e69caecfef45ebf5db84cd7ecf5396f8a71714adddfb7b61132a"
+      },
+      "matches": true
+    },
+    "release/w303_qwen05_qualification.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "41cd7455ed9d5f47e867d2b5dd5eb2d9130830c40332b2953a1fa6a8fcc0afb4"
+      },
+      "matches": true
+    },
+    "release/w7_pilot_protocol_v1.md": {
+      "actual": {
+        "method": "sha256-lf-canonical",
+        "sha256": "fd6783ff26017758502c61be5c0abda747377118e0098da11a0d2c148e5d9b7b"
+      },
+      "expected": {
+        "method": "sha256-lf-canonical",
+        "sha256": "fd6783ff26017758502c61be5c0abda747377118e0098da11a0d2c148e5d9b7b"
+      },
+      "matches": true
+    }
+  },
+  "manifest_reference": "a44e37d393906e512fe3f07b1523d5bc37a16101",
+  "original_evidence_matches": {
+    "00_EXECUTIVE_VERDICT.md": true,
+    "01_REPOSITORY_RECONCILIATION.md": true,
+    "02_ACTUAL_SYSTEM_ARCHITECTURE.md": true,
+    "03_RUNTIME_QUALIFICATION.md": true,
+    "04_INTELLIGENCE_AND_RESEARCH_REVIEW.md": true,
+    "05_LEARNING_AND_ADAPTATION_SECURITY.md": true,
+    "06_GOVERNANCE_AND_DATA_INTEGRITY.md": true,
+    "07_DCA01_INDEPENDENT_CLOSURE.md": true,
+    "08_REGRESSION_AND_RELEASE_QUALIFICATION.md": true,
+    "09_PRIORITIZED_REMEDIATION_REGISTER.md": true,
+    "10_FINAL_RELEASE_DECISION.md": true,
+    "behavior.json": true,
+    "clean_focused.log": true,
+    "clean_regression.log": true,
+    "clean_regression_resources.json": true,
+    "dca_export.json": true,
+    "dca_focused.log": true,
+    "focused.log": true,
+    "focused_failure_replay.log": true,
+    "full_regression.log": true,
+    "full_regression_resources.json": true,
+    "gate_a_status.json": true,
+    "independent_findings.json": true,
+    "install.log": true,
+    "lifecycle_diagnostic.py": true,
+    "lifecycle_linux_diagnostic.json": true,
+    "lifecycle_native.log": true,
+    "release_acceptance_matrix.json": true,
+    "reproduce.py": true,
+    "startup.log": true,
+    "startup.sh": true,
+    "startup_clean.log": true
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.11.15 (main, Aug  7 2026, 02:25:55) [Clang 22.1.3 ]",
+  "requirements": "cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f",
+  "semantic": {
+    "bad_goal": {
+      "abstain": false,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": null,
+      "sector": "retail"
+    },
+    "bool_confidence": null,
+    "malformed": null,
+    "missing_fields": {
+      "abstain": false,
+      "confidence": 0.6,
+      "customer_segment": null,
+      "goal_type": null,
+      "sector": null
+    },
+    "nan": null,
+    "negative_confidence": null,
+    "negative_infinity": null,
+    "number_boolean": {
+      "abstain": true,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": "grow",
+      "sector": "retail"
+    },
+    "outside_range": null,
+    "positive_infinity": null,
+    "string_boolean": {
+      "abstain": true,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": "grow",
+      "sector": "retail"
+    },
+    "string_confidence": null,
+    "unexpected": {
+      "abstain": false,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": "grow",
+      "sector": "retail"
+    },
+    "valid": {
+      "abstain": false,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": "grow",
+      "sector": "retail"
+    },
+    "wrong_type": {
+      "abstain": false,
+      "confidence": 0.6,
+      "customer_segment": "households",
+      "goal_type": "grow",
+      "sector": null
+    }
+  },
+  "tracked_changes": "",
+  "tree": "96830e66766e4b7754fe6b1cd89801d87df7b3aa",
+  "visible_logical_cpus": 5
+}

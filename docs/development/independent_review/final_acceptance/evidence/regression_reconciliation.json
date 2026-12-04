@@ -1,0 +1,230 @@
+[
+  {
+    "test": "tests/test_aean.py::test_edgar_corpus_episodes_still_validate",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing EDGAR corpus"
+  },
+  {
+    "test": "tests/test_aean_eb.py::test_current_contract_is_valid_and_honest",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing benchmark artifacts / reference validation"
+  },
+  {
+    "test": "tests/test_aean_eb.py::test_missing_paths_and_frozen_id_mismatch_fail",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing benchmark artifacts / reference validation"
+  },
+  {
+    "test": "tests/test_ai_research_strategy.py::test_current_strategy_is_complete_without_promoting_a_model",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research strategy references missing artifact"
+  },
+  {
+    "test": "tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research numerical assertion"
+  },
+  {
+    "test": "tests/test_batched_sft.py::test_padding_positions_contribute_no_loss",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research numerical assertion"
+  },
+  {
+    "test": "tests/test_business_strategy.py::test_current_strategy_is_complete_but_remains_preselection_research",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "economic receipt pin mismatch"
+  },
+  {
+    "test": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research ranker output assertion"
+  },
+  {
+    "test": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research ranker output assertion"
+  },
+  {
+    "test": "tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research ranker output assertion"
+  },
+  {
+    "test": "tests/test_economic_model.py::test_current_model_is_replayable_assumption_only_and_grants_no_authority",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing frozen economic model or receipt"
+  },
+  {
+    "test": "tests/test_economic_model.py::test_document_replay_is_deterministic_and_input_bound",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing frozen economic model or receipt"
+  },
+  {
+    "test": "tests/test_economic_model.py::test_program_rejects_nonzero_authorized_spending_and_missing_adverse_case",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing frozen economic model or receipt"
+  },
+  {
+    "test": "tests/test_forgetting_regression.py::test_battery_deterministic",
+    "original": "ERROR",
+    "candidate": "ERROR",
+    "disposition": "missing research checkpoint"
+  },
+  {
+    "test": "tests/test_forgetting_regression.py::test_corrupted_checkpoint_regresses",
+    "original": "ERROR",
+    "candidate": "ERROR",
+    "disposition": "missing research checkpoint"
+  },
+  {
+    "test": "tests/test_forgetting_regression.py::test_identical_checkpoint_passes",
+    "original": "ERROR",
+    "candidate": "ERROR",
+    "disposition": "missing research checkpoint"
+  },
+  {
+    "test": "tests/test_forgetting_regression.py::test_refreeze_refused",
+    "original": "ERROR",
+    "candidate": "ERROR",
+    "disposition": "missing research checkpoint"
+  },
+  {
+    "test": "tests/test_forgetting_regression.py::test_verify_detects_baseline",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research checkpoint"
+  },
+  {
+    "test": "tests/test_goal_directives.py::test_current_audit_is_valid_and_honest",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "historical directive artifact missing"
+  },
+  {
+    "test": "tests/test_indexer_gate.py::test_cached_decode_parity_with_gate",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research cache parity assertion"
+  },
+  {
+    "test": "tests/test_local_model_battery.py::test_document_corpus_loads_real_files",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research corpus documents"
+  },
+  {
+    "test": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[embed_norm]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research cache parity assertion"
+  },
+  {
+    "test": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[indexer_gate]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research cache parity assertion"
+  },
+  {
+    "test": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research cache parity assertion"
+  },
+  {
+    "test": "tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "research cache parity assertion"
+  },
+  {
+    "test": "tests/test_manifest_reproducibility.py::test_manifest_verifies_clean",
+    "original": null,
+    "candidate": "FAILED",
+    "disposition": "new mandatory manifest hash failure"
+  },
+  {
+    "test": "tests/test_marketplace_brain_failure_drill.py::test_frozen_receipt_validates_bounded_surfaces_only",
+    "original": "FAILED",
+    "candidate": null,
+    "disposition": "re-pinned receipt validates and replays"
+  },
+  {
+    "test": "tests/test_marketplace_brain_failure_drill.py::test_replay_matches_frozen_receipt",
+    "original": "FAILED",
+    "candidate": null,
+    "disposition": "re-pinned receipt validates and replays"
+  },
+  {
+    "test": "tests/test_master_mandate_completion.py::test_current_record_validates_every_deliverable_and_source_contract",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "historical contract or evidence unresolved"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_adapter_encodes_real_venture_corpus",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_hf_tokenizer_adapter_bytebpe_surface",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_pipeline_ckpt_roundtrip_hf",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_save_ckpt_adapter_writes_hf_tokenizer_id",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_snapshot_status_command_reports_missing",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_nanbeige_backbone.py::test_stage3_nanbeige_state_prefix_conditioning",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing research snapshot or tokenizer"
+  },
+  {
+    "test": "tests/test_selection_pilot_protocol.py::test_manifest_hash_matches_protocol",
+    "original": "FAILED",
+    "candidate": null,
+    "disposition": "canonical content pin verified"
+  },
+  {
+    "test": "tests/test_typed_s1_falsification.py::test_artifact_written",
+    "original": "FAILED",
+    "candidate": "FAILED",
+    "disposition": "missing frozen research result"
+  },
+  {
+    "test": "tests/test_ucr16_contract.py::test_ucr16_runner_reruns_qualified",
+    "original": "FAILED",
+    "candidate": null,
+    "disposition": "portable reporter repaired"
+  }
+]
