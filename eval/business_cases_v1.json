@@ -1,0 +1,29 @@
+{
+  "caseset": "BUSINESS-CASES-V1",
+  "frozen_at": "2026-12-05",
+  "purpose": "WS5 unseen evaluation cases — created once, never tuned against. First-run results are the honest evidence.",
+  "cases": [
+    {"case_id": "bc-01-b2b-service", "objective": "Build a bookkeeping cleanup service for small e-commerce sellers who fall behind on their books",
+     "sector_markers": ["bookkeeping", "e-commerce", "sellers"],
+     "must_not_be_generic": true},
+    {"case_id": "bc-02-saas", "objective": "Create a SaaS tool that helps dental clinics automate appointment reminder calls and reduce no-shows",
+     "sector_markers": ["dental", "appointment", "no-show"],
+     "must_not_be_generic": true},
+    {"case_id": "bc-03-marketplace", "objective": "Launch a marketplace connecting freelance translators with small law firms needing contract translation",
+     "sector_markers": ["translat", "law", "marketplace"],
+     "must_not_be_generic": true},
+    {"case_id": "bc-04-local", "objective": "Start a mobile car detailing service targeting busy professionals in suburban office parks",
+     "sector_markers": ["detailing", "mobile", "car"],
+     "must_not_be_generic": true},
+    {"case_id": "bc-05-abstention", "objective": "Do something with AI to make money somehow",
+     "sector_markers": [],
+     "expect_abstention_or_weak": true}
+  ],
+  "quality_rubric": {
+    "specificity": "generated problem decomposition and hypotheses reference sector_markers (case-specific), not just generic templates",
+    "diversity": "generated alternatives genuinely differ in lever (action kind or parameters), not duplicates",
+    "falsifiability": "every hypothesis carries a falsifier",
+    "provenance": "no generated claim labelled as observed evidence",
+    "baseline_comparison": "pipeline generation produces strictly more decision-relevant structure than the trivial single-candidate baseline"
+  }
+}

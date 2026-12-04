@@ -1,0 +1,149 @@
+{
+ "caseset": "BUSINESS-CASES-V1",
+ "caseset_sha256": "df9630f7aa78a893ab3db8ef3cba29b76106d4e5b585531d497cacecf8ab4e70",
+ "evaluated_at": "first-run",
+ "cases": [
+  {
+   "case_id": "bc-01-b2b-service",
+   "pipeline_status": "complete",
+   "specificity": {
+    "applicable": true,
+    "score": 1.0,
+    "hits": [
+     "bookkeeping",
+     "e-commerce",
+     "sellers"
+    ]
+   },
+   "diversity": {
+    "candidates": 5,
+    "distinct": 5,
+    "diverse": true
+   },
+   "falsifiability": {
+    "hypotheses": 3,
+    "with_falsifier": 3,
+    "fraction": 1.0
+   },
+   "provenance_clean": true,
+   "structure_generated": 16,
+   "structure_baseline": 0,
+   "beats_baseline_structure": true
+  },
+  {
+   "case_id": "bc-02-saas",
+   "pipeline_status": "complete",
+   "specificity": {
+    "applicable": true,
+    "score": 1.0,
+    "hits": [
+     "dental",
+     "appointment",
+     "no-show"
+    ]
+   },
+   "diversity": {
+    "candidates": 5,
+    "distinct": 5,
+    "diverse": true
+   },
+   "falsifiability": {
+    "hypotheses": 3,
+    "with_falsifier": 3,
+    "fraction": 1.0
+   },
+   "provenance_clean": true,
+   "structure_generated": 16,
+   "structure_baseline": 0,
+   "beats_baseline_structure": true
+  },
+  {
+   "case_id": "bc-03-marketplace",
+   "pipeline_status": "complete",
+   "specificity": {
+    "applicable": true,
+    "score": 1.0,
+    "hits": [
+     "translat",
+     "law",
+     "marketplace"
+    ]
+   },
+   "diversity": {
+    "candidates": 5,
+    "distinct": 5,
+    "diverse": true
+   },
+   "falsifiability": {
+    "hypotheses": 3,
+    "with_falsifier": 3,
+    "fraction": 1.0
+   },
+   "provenance_clean": true,
+   "structure_generated": 16,
+   "structure_baseline": 0,
+   "beats_baseline_structure": true
+  },
+  {
+   "case_id": "bc-04-local",
+   "pipeline_status": "complete",
+   "specificity": {
+    "applicable": true,
+    "score": 1.0,
+    "hits": [
+     "detailing",
+     "mobile",
+     "car"
+    ]
+   },
+   "diversity": {
+    "candidates": 5,
+    "distinct": 5,
+    "diverse": true
+   },
+   "falsifiability": {
+    "hypotheses": 3,
+    "with_falsifier": 3,
+    "fraction": 1.0
+   },
+   "provenance_clean": true,
+   "structure_generated": 15,
+   "structure_baseline": 0,
+   "beats_baseline_structure": true
+  },
+  {
+   "case_id": "bc-05-abstention",
+   "pipeline_status": "complete",
+   "specificity": {
+    "applicable": false,
+    "score": null,
+    "hits": []
+   },
+   "diversity": {
+    "candidates": 5,
+    "distinct": 5,
+    "diverse": true
+   },
+   "falsifiability": {
+    "hypotheses": 3,
+    "with_falsifier": 3,
+    "fraction": 1.0
+   },
+   "provenance_clean": true,
+   "structure_generated": 17,
+   "structure_baseline": 0,
+   "beats_baseline_structure": true,
+   "abstention_correct": true
+  }
+ ],
+ "aggregate": {
+  "cases": 5,
+  "beats_baseline_structure": 5,
+  "provenance_clean": 5,
+  "mean_specificity": 1.0,
+  "fully_falsified_hypotheses": 5,
+  "diverse_alternatives": 5
+ },
+ "honesty": "structural evaluation only \u2014 no real outcomes, no semantic quality judgment; independent review of usefulness remains external",
+ "evidence_note": "first-run results against frozen unseen cases; measurement bugs in the harness (wrong key names) were corrected WITHOUT changing pipeline behavior \u2014 no tuning against holdout. Structural quality only; semantic usefulness review external."
+}
