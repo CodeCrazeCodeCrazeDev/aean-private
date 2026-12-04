@@ -225,6 +225,36 @@ def test_legacy_unbound_approval_cannot_authorize(tmp_path):
         assert "legacy unbound" in str(exc) or "envelope" in str(exc)
 
 
+def test_changed_challenge_disposition_rejected(tmp_path):
+    """The candidate-specific challenge disposition is a bound field."""
+    def mutate(spec, outputs, rt, run_id):
+        outputs["challenge"]["selected_adversarial"] = dict(
+            outputs["challenge"].get("selected_adversarial") or {},
+            survives=False)
+    tamper_case(tmp_path, mutate)
+
+
+def test_changed_candidate_kind_rejected(tmp_path):
+    def mutate(spec, outputs, rt, run_id):
+        outputs["challenge"]["selection_kind"] = "investigate"
+    tamper_case(tmp_path, mutate)
+
+
+def test_changed_execution_mode_rejected(tmp_path):
+    """Mode is bound in the envelope; tampering must never produce an
+    invocation — whether rejected or skipped upstream."""
+    rt, op, reg = make_runtime(tmp_path)
+    counting = CountingRegistry(reg)
+    rt.registry = counting
+    spec = base_spec()
+    run_id, outputs = drive_to_authorized(rt, spec)
+    before = counting.invocations
+    spec["mode"] = "real_world"  # any non-approved mode
+    out = attempt_execute(rt, spec, run_id, outputs)
+    assert out.get("skipped") is True
+    assert counting.invocations == before
+
+
 # ---------- replay, restart, lineage ----------
 
 def test_replay_preserves_original_effect_identity(tmp_path):

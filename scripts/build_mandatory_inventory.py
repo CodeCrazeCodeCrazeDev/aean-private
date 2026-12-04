@@ -160,7 +160,13 @@ def main():
     if os.path.isfile("release/mandatory_release_inventory_v1.json"):
         prior = json.load(open("release/mandatory_release_inventory_v1.json",
                                encoding="utf-8"))
-        if prior.get("test_files") == selection and prior.get("test_node_ids"):
+        prior_files = prior.get("test_files") or []
+        hashes_match = all(
+            hashlib.sha256(open(f, "rb").read()).hexdigest()
+            == (prior.get("test_file_sha256") or {}).get(f)
+            for f in prior_files)
+        if (prior_files == selection and prior.get("test_node_ids")
+                and hashes_match and len(prior_files) == len(selection)):
             nodes = prior["test_node_ids"]
     if nodes is None:
         nodes, rc = collect_node_ids(selection)
@@ -181,6 +187,8 @@ def main():
             "agreement_status": "PENDING_INDEPENDENT_AGREEMENT",
         },
         "test_files": REVIEWER_SELECTION + REMEDIATION_AMENDMENTS,
+        "test_file_sha256": {f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+                             for f in REVIEWER_SELECTION + REMEDIATION_AMENDMENTS},
         "collection_rule": "python -m pytest --collect-only -q -p pytest_timeout "
                            "<test_files> with PYTHONPATH=. and plugin autoload disabled",
         "test_node_ids": nodes,
@@ -223,6 +231,14 @@ def main():
             "see release/optional_research_exclusions_v1.json",
     }
     inventory["mandatory_artifacts"] = build_artifact_inventory()
+    from scripts.runtime_module_closure import closure
+    inventory["required_runtime_modules"] = {
+        "static_import_closure": closure(selection),
+        "note": "statically resolvable local imports of the mandatory test "
+                "surface; runtime-dynamic imports inside functions are covered "
+                "by the candidate tree hash — the full ops/, aean/, cockpit/ "
+                "and scripts/ trees are part of the frozen executable source",
+    }
     out = "release/mandatory_release_inventory_v1.json"
     json.dump(inventory, open(out, "w", encoding="utf-8"), indent=1)
     print(f"inventory written: {len(nodes)} mandatory nodes")
