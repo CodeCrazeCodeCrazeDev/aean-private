@@ -379,8 +379,13 @@ def _verify_ratification(attestation, trusted, candidate, inv_doc):
             problems.append(f"ratification {field} inconsistent with trusted record")
     if trusted.get("candidate") != candidate:
         problems.append("ratification covers a different candidate")
+    if trusted.get("tree_sha1") is not None and             rat.get("tree_sha1") != trusted.get("tree_sha1"):
+        problems.append("ratification tree identity inconsistent with trusted record")
     if trusted.get("node_list_sha256") != inv_doc.get("node_ids_sha256"):
         problems.append("ratification covers a different inventory node list")
+    if trusted.get("inventory_sha256") and inv_doc and             trusted.get("inventory_sha256") != attestation.get(
+                "mandatory_inventory_sha256"):
+        problems.append("ratification covers a different canonical inventory")
     return problems
 
 
