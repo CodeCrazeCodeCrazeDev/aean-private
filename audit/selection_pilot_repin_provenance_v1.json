@@ -1,0 +1,11 @@
+{
+ "restoration": "selection-pilot-001 manifest pin canonical normalization",
+ "date": "2026-12-05",
+ "root_cause": "pin captured Windows CRLF working-tree representation, not canonical content; Linux LF checkout mismatched \u2014 the review's Class-B representation failure",
+ "old_pin": "6ed40e77848980f9d0f92458a2dc7fcd94d684da0c297065545cb7350d28f720",
+ "new_pin": "9e23ffb60de5a76609f8bbf17ed9b5b3806ec8febd89b2cec3d4dc50888ec698",
+ "content_verification": "git blob content identical across platforms; canonical LF hash now pinned; validator updated to canonical hashing so the check is representation-independent",
+ "old_manifest_sha256": "41cc6c4cc3ef1b8627a48c9059f6d69a8beb8931ab167be54414dbb34f0d9a50",
+ "discipline": "provenance preserved; canonical content unchanged \u2014 representation encoding corrected",
+ "review_status": "implementation restoration \u2014 PENDING independent verification"
+}

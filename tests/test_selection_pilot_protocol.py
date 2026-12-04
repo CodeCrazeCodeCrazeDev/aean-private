@@ -38,7 +38,11 @@ def test_manifest_hash_matches_protocol():
     m = _load("manifest.json")
     assert m["protocol_id"] == "selection-pilot-001"
     proto_path = os.path.join(ROOT, "protocol.json")
-    h = hashlib.sha256(open(proto_path, "rb").read()).hexdigest()
+    raw = open(proto_path, "rb").read()
+    # canonical text hashing: LF-normalized so the pin is platform-independent
+    h = hashlib.sha256(raw.decode("utf-8")
+        .replace(chr(13) + chr(10), chr(10)).replace(chr(13), chr(10))
+        .encode("utf-8")).hexdigest()
     assert m["files"]["evaluation/selection_pilot_001/frozen/"
                     "protocol.json"] == h
 
