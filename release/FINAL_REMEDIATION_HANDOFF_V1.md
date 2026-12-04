@@ -130,3 +130,26 @@ Self-verification at `c068810` (clean checkout, reviewer verifier): 698 nodes, s
 
 The node selection is unchanged — same 698 IDs, same `node_ids_sha256` (`5ebd4415…`). No test was added, removed or modified. The final mandatory acceptance sweep remains unrun pending re-ratification.
 
+---
+
+## Replacement candidate after inventory-rejection remediation — `6bbdd44e9ae492a0b38d12668269375b9f0d34e4`
+
+Supersedes `5e53fe6` (rejected) and interim `c068810`. All rejection defects repaired; preflight evidence at `audit/inventory_preflight/` (raw reviewer-verifier output + compatibility note + diffstat).
+
+**Ratification inputs for Codex:**
+
+| item | value |
+|---|---|
+| replacement candidate | `6bbdd44e9ae492a0b38d12668269375b9f0d34e4` |
+| inventory sha256 | `8116d9bd919416daa31f68ea522c79c159db670637452d1221eaba96ac91b933` |
+| node list sha256 | `5ebd441507d4e2b4ba508176bda396270fe752dd9cc6ed3c95addd3819dfb4cf` (unchanged — same 698 nodes) |
+| artifacts | 29 (17 original + 5 reviewer-flagged + 4 evaluation-evidence + 3 audit-found) |
+| closure modules | 135 (from-import-submodule resolution + case-exact filesystem fixes) |
+| requirements canonical LF | `cdd90ab8…` — independently recomputed, matches Codex's recorded value |
+
+**Beyond the rejection minimum (per remediation mandate):** machine-generated `consumed_by` records on every artifact; objective_pipeline root cause documented (phantom-dirty working tree at generation — no assertion touched); deferred circular binding now resolved in the attestation generator and enforced in the verifier; startup verification extended to six evidence classes incl. localhost response, public-bind refusal, restricted operating mode — all pass at the exact candidate; 8 generator regression tests (non-mandatory, `tests/test_inventory_generator.py`); closure defects fixed (submodule resolution, Windows case-insensitive phantom modules).
+
+**Compatibility coordination:** the two minimal verify_inventory.py changes are documented in `audit/inventory_preflight/preflight_summary.json` for reviewer approval.
+
+The mandatory acceptance sweep remains unrun pending INVENTORY_RATIFIED. NO_GO unchanged.
+
