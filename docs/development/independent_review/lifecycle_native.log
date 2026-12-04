@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/aean-v1-independent/docs/development/independent_review/lifecycle_diagnostic.py", line 17, in main
+    runner.run_original_contract()
+  File "/workspace/aean-v1-independent/scripts/ucr16_lifecycle_runner.py", line 199, in run_original_contract
+    "peak_wset_bytes": proc.memory_info().peak_wset,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'pmem' object has no attribute 'peak_wset'

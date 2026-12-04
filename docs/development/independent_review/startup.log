@@ -1,0 +1,8 @@
+usage: serve_cockpit.py [-h] [--host HOST] [--port PORT] [--ventures VENTURES]
+                        [--private PRIVATE]
+serve_cockpit.py: error: refusing to bind a public interface — the cockpit is a local operator console
+curl: (7) Failed to connect to 127.0.0.1 port 18765 after 0 ms: Could not connect to server
+HTTP 000 redirect 
+curl: (7) Failed to connect to 127.0.0.1 port 18765 after 0 ms: Could not connect to server
+HTTP 000 redirect 
+HTTP 303 redirect http://127.0.0.1:18765/login

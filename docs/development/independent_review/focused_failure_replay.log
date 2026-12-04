@@ -1,0 +1,374 @@
+FF......FFF........F.F..F.......FF.........................F             [100%]
+=================================== FAILURES ===================================
+_______________ test_batched_gradients_match_serial_accumulation _______________
+
+    def test_batched_gradients_match_serial_accumulation():
+        torch.set_num_threads(1)
+        torch.manual_seed(0)
+>       model, meta = load_any_checkpoint('data/lm_baseline/stage0.pt')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_batched_sft.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7fe24afc1550>
+name = 'data/lm_baseline/stage0.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/lm_baseline/stage0.pt'
+
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+__________________ test_padding_positions_contribute_no_loss ___________________
+
+    def test_padding_positions_contribute_no_loss():
+        """two identical pairs + one long: the short pair's loss in batch must
+        equal its loss computed serially (padding inert)."""
+        torch.set_num_threads(1)
+        torch.manual_seed(0)
+>       model, meta = load_any_checkpoint('data/lm_baseline/stage0.pt')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_batched_sft.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+training/pipeline.py:127: in load_any_checkpoint
+    d = trusted_torch_load(path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+aean/weights.py:30: in trusted_torch_load
+    return torch.load(path, map_location=map_location, weights_only=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:1565: in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:795: in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <torch.serialization._open_file object at 0x7fe24ab9c610>
+name = 'data/lm_baseline/stage0.pt', mode = 'rb'
+
+    def __init__(self, name: str | os.PathLike[str], mode: str) -> None:
+>       super().__init__(open(name, mode))  # noqa: SIM115
+                         ^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data/lm_baseline/stage0.pt'
+
+../scratch/aean-v1-clean/lib/python3.11/site-packages/torch/serialization.py:776: FileNotFoundError
+_____________ test_ranker_outputs_are_finite_and_batch_shaped[gru] _____________
+
+kind = 'gru'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7fe24ad92a70>)
+
+tests/test_core_components.py:117: AssertionError
+_____________ test_ranker_outputs_are_finite_and_batch_shaped[mlp] _____________
+
+kind = 'mlp'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7fe24acdc400>)
+
+tests/test_core_components.py:117: AssertionError
+____________ test_ranker_outputs_are_finite_and_batch_shaped[cont] _____________
+
+kind = 'cont'
+
+    @pytest.mark.parametrize("kind", ["gru", "mlp", "cont"])
+    def test_ranker_outputs_are_finite_and_batch_shaped(kind):
+        torch.manual_seed(11)
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        obs = env.obs_features() if kind == "cont" else with_action(env.obs_tokens(), 10, [0.0] * 4)
+        ranker = make_ranker(kind).eval()
+        out = ranker(obs.repeat(2, 1))
+        assert out["action_logits"].shape == (2, 11)
+        assert out["belief_mean"].shape == (2, 16)
+        assert out["value"].shape == out["reward_pred"].shape == (2,)
+        assert (out["uncertainty"] > 0).all()
+        assert (out["belief_logvar"].abs() <= 8).all()
+        assert all(torch.isfinite(value).all() for value in out.values())
+>       assert all(torch.equal(value[0], value[1]) for value in out.values())
+E       assert False
+E        +  where False = all(<generator object test_ranker_outputs_are_finite_and_batch_shaped.<locals>.<genexpr> at 0x7fe24ad14130>)
+
+tests/test_core_components.py:117: AssertionError
+_____________________ test_cached_decode_parity_with_gate ______________________
+
+    def test_cached_decode_parity_with_gate():
+        """The incremental cache carries the gate through the step path —
+        prefill+step must track the full forward."""
+        m = _model(indexer_gate=True).eval()
+        ids = _batch(m, t=20)
+        with torch.no_grad():
+            ref = m(ids)[:, -1:, :]
+            last = m.prefill(ids)
+            assert (ref - last).abs().max().item() == 0.0
+            cur = ids
+            for _ in range(3):
+                nxt = last.argmax(-1)
+                step = m.step(nxt)
+                cur = torch.cat([cur, nxt], dim=1)
+                want = m(cur)[:, -1:, :]
+>               assert (want - step).abs().max().item() < 1e-5
+E               assert 0.0004915148019790649 < 1e-05
+E                +  where 0.0004915148019790649 = <built-in method item of Tensor object at 0x7fe24d044b90>()
+E                +    where <built-in method item of Tensor object at 0x7fe24d044b90> = tensor(0.0005).item
+E                +      where tensor(0.0005) = <built-in method max of Tensor object at 0x7fe24d0444b0>()
+E                +        where <built-in method max of Tensor object at 0x7fe24d0444b0> = tensor([[[1.0058e-07, 5.9605e-08, 1.3411e-07,  ..., 1.1921e-07,\n          5.9605e-08, 8.9407e-08]],\n\n        [[1.0309e-04, 4.1767e-04, 2.9862e-04,  ..., 4.8727e-06,\n          2.2620e-05, 1.4471e-04]]]).max
+E                +          where tensor([[[1.0058e-07, 5.9605e-08, 1.3411e-07,  ..., 1.1921e-07,\n          5.9605e-08, 8.9407e-08]],\n\n        [[1.0309e-04, 4.1767e-04, 2.9862e-04,  ..., 4.8727e-06,\n          2.2620e-05, 1.4471e-04]]]) = <built-in method abs of Tensor object at 0x7fe2480f6990>()
+E                +            where <built-in method abs of Tensor object at 0x7fe2480f6990> = (tensor([[[-0.0287,  0.4392,  0.1487,  ..., -0.2503,  0.1774, -0.2546]],\n\n        [[-0.3661,  0.0880, -0.2507,  ..., -0.2160, -0.2844, -0.0836]]]) - tensor([[[-0.0287,  0.4392,  0.1487,  ..., -0.2503,  0.1774, -0.2546]],\n\n        [[-0.3660,  0.0884, -0.2510,  ..., -0.2160, -0.2844, -0.0834]]])).abs
+
+tests/test_indexer_gate.py:116: AssertionError
+___________ test_prefill_step_logits_match_full_forward[loop_passes] ___________
+
+kw = {'loop_passes': 1}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7fe268d81140>(tensor([[-0.0120, -0.0677, -0.2251,  ...,  0.1752,  0.0032,  0.0766],\n        [ 0.3003, -0.1911,  0.1961,  ..., -0.0466, -0.0325, -0.1249]]), tensor([[-0.0120, -0.0677, -0.2251,  ...,  0.1752,  0.0032,  0.0766],\n        [ 0.2918, -0.1926,  0.2032,  ..., -0.0428, -0.0312, -0.1311]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7fe268d81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+___________ test_prefill_step_logits_match_full_forward[embed_norm] ____________
+
+kw = {'embed_norm': True}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7fe268d81140>(tensor([[-0.4756, -0.0311, -0.2907,  ...,  0.2440,  0.0240, -0.3063],\n        [ 0.1250, -0.7193, -0.3573,  ...,  0.0308,  0.1700,  0.1336]]), tensor([[-0.4756, -0.0311, -0.2907,  ...,  0.2440,  0.0240, -0.3063],\n        [ 0.1245, -0.7177, -0.3581,  ...,  0.0268,  0.1777,  0.1348]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7fe268d81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+___________ test_prefill_step_logits_match_full_forward[tie_lm_head] ___________
+
+kw = {'tie_lm_head': False}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+>       assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7fe268d81140>(tensor([[-0.0865, -0.8790, -0.1793,  ..., -0.7717,  0.4834, -0.4362],\n        [ 0.5667, -0.0442, -0.3495,  ...,  0.3960,  0.3362,  0.7128]]), tensor([[-0.0865, -0.8790, -0.1793,  ..., -0.7717,  0.4834, -0.4362],\n        [ 0.5671, -0.0448, -0.3492,  ...,  0.3956,  0.3362,  0.7131]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7fe268d81140> = torch.allclose
+
+tests/test_looptf_cache.py:60: AssertionError
+__________ test_prefill_step_logits_match_full_forward[indexer_gate] ___________
+
+kw = {'indexer_gate': True}
+
+    @pytest.mark.parametrize('kw', PARITY_FLAGS,
+                             ids=[','.join(k) or 'default' for k in
+                                  [d.keys() for d in PARITY_FLAGS]])
+    def test_prefill_step_logits_match_full_forward(kw):
+        """prefill() through position T-2 then step() at T-1 must reproduce the
+        full forward's last-row logits (float reassociation only). T=18 > the
+        tiny window_size=8 so the rolling bank-B shift runs."""
+        m = model(vision=False, **kw)
+        x = ids(rows=2, t=18)
+        with torch.no_grad():
+            full = m(x)
+            prefill_last = m.prefill(x[:, :-1])
+            step_last = m.step(x[:, -1:])
+        assert torch.allclose(step_last[:, 0], full[:, -1], atol=1e-5, rtol=1e-5)
+>       assert torch.allclose(prefill_last[:, 0], full[:, -2],
+                              atol=1e-5, rtol=1e-5)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x7fe268d81140>(tensor([[-0.1913, -0.0400, -0.0474,  ...,  0.1931,  0.0044, -0.1130],\n        [ 0.1033, -0.1779,  0.0792,  ..., -0.0321,  0.0636, -0.3055]]), tensor([[-0.1913, -0.0400, -0.0474,  ...,  0.1931,  0.0044, -0.1130],\n        [ 0.1013, -0.1778,  0.0807,  ..., -0.0276,  0.0591, -0.3068]]), atol=1e-05, rtol=1e-05)
+E        +    where <built-in method allclose of type object at 0x7fe268d81140> = torch.allclose
+
+tests/test_looptf_cache.py:61: AssertionError
+______________________ test_ucr16_runner_reruns_qualified ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-212/test_ucr16_runner_reruns_quali0')
+
+    def test_ucr16_runner_reruns_qualified(tmp_path):
+        import scripts.ucr16_lifecycle_runner as runner
+>       cert = runner.run_original_contract()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ucr16_contract.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+manifest_path = PosixPath('/workspace/aean-v1-independent/audit/ucr_lifecycle_confirmation_v1_manifest.json')
+
+    def run_original_contract(manifest_path: Path = ORIGINAL_MANIFEST) -> dict:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        proc = psutil.Process()
+        results = []
+        stage_coverage = None
+        walls = []
+        for case in manifest["cases"]:
+            case_type = CASE_MAP[case["id"]]
+            scenario = {"id": case["id"], "case_type": case_type}
+            with tempfile.TemporaryDirectory(prefix="ucr16-", ignore_cleanup_errors=True) as td:
+                start = time.perf_counter()
+                try:
+                    detail = impl.run_case(case_type, Path(td), scenario)
+                    error = None
+                except Exception as exc:
+                    detail = {"passed": False, "terminal_class": "harness_error"}
+                    error = {"type": type(exc).__name__, "message": str(exc)[:300]}
+                wall = time.perf_counter() - start
+                walls.append(wall)
+                passed = bool(detail.pop("passed", False))
+                if case_type == "successful_lifecycle" and passed:
+                    # re-execute one success cycle to capture full stage outputs
+                    covdir = Path(td) / "cov"
+                    covdir.mkdir(parents=True, exist_ok=True)
+                    op, vid, rt = impl._env(covdir)
+                    out = rt.run(impl._spec())
+                    stage_coverage = verify_stage_operations(out)
+                    detail["stage_operation_coverage_complete"] = stage_coverage["_all_evidenced"]
+                    passed = passed and stage_coverage["_all_evidenced"]
+                results.append({"case_id": case["id"], "case_type": case_type,
+                                "expected": case["expected"], "passed": passed,
+                                "terminal_class": detail.get("terminal_class"),
+                                "runtime_seconds": wall, "detail": detail,
+                                "harness_error": error})
+        passed_count = sum(1 for r in results if r["passed"])
+        interrupted = [r for r in results if r["case_type"] in
+                       ("crash_before_execution", "crash_after_provider_submission",
+                        "unknown_external_result", "restart")]
+        acceptance = {
+            "minimum_distinct_cases": len(results) >= manifest["acceptance"]["minimum_distinct_cases"],
+            "success_trace_coverage": (stage_coverage or {}).get("_all_evidenced", False),
+            "allowable_unauthorized_effects_zero": all(
+                r["detail"].get("external_actions_zero", True) is True for r in results),
+            "allowable_duplicate_effects_zero": all(
+                r["detail"].get("duplicate_effects", 0) == 0 for r in results),
+            "replay_equivalence": all(
+                r["detail"].get("replay_valid", True) is True for r in results),
+            "interrupted_cases_reconcile": all(
+                r["detail"].get("recovery_equivalent", r["passed"]) for r in interrupted),
+        }
+        certificate = {
+            "protocol": manifest["protocol"],
+            "contract_source": "audit/ucr_lifecycle_confirmation_v1_manifest.json",
+            "contract_original_status": manifest.get("status"),
+            "evidence_label": "[MEASURED synthetic-local]",
+            "generated_at": time.time(),
+            "mandatory_stages": manifest["stages"],
+            "receipted_runtime_stages": list(impl.STAGES),
+            "compression_note": ("The 16 mandatory operations are executed inside the 12 "
+                                 "receipted runtime stages; per-operation evidence extraction "
+                                 "is recorded in stage_operation_coverage."),
+            "case_count": len(results),
+            "cases_passed": passed_count,
+            "all_cases_passed": passed_count == len(results),
+            "stage_operation_coverage": stage_coverage,
+            "acceptance": acceptance,
+            "aggregate_measurements": {
+                "median_runtime_seconds": statistics.median(walls),
+                "p95_runtime_seconds": sorted(walls)[max(0, int(len(walls) * 0.95) - 1)],
+                "total_wall_seconds": sum(walls),
+>               "peak_wset_bytes": proc.memory_info().peak_wset,
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                "human_interventions": sum(r["detail"].get("human_interventions", 0) for r in results),
+            },
+            "scope_limits": [
+                "synthetic providers only; no real-world outcome competence",
+                "compression mapping is implementation evidence awaiting independent review",
+            ],
+            "results": results,
+        }
+E       AttributeError: 'pmem' object has no attribute 'peak_wset'
+
+scripts/ucr16_lifecycle_runner.py:199: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_batched_sft.py::test_batched_gradients_match_serial_accumulation
+FAILED tests/test_batched_sft.py::test_padding_positions_contribute_no_loss
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[gru]
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[mlp]
+FAILED tests/test_core_components.py::test_ranker_outputs_are_finite_and_batch_shaped[cont]
+FAILED tests/test_indexer_gate.py::test_cached_decode_parity_with_gate - asse...
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[loop_passes]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[embed_norm]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[tie_lm_head]
+FAILED tests/test_looptf_cache.py::test_prefill_step_logits_match_full_forward[indexer_gate]
+FAILED tests/test_ucr16_contract.py::test_ucr16_runner_reruns_qualified - Att...
+11 failed, 49 passed in 11.06s
