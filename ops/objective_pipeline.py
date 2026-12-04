@@ -391,7 +391,8 @@ def approval_request(experiments: list[dict], recommendation: dict) -> dict:
 
 
 def run_pipeline(objective: str, context: dict | None = None,
-                 engine=None, venture_id: int | None = None) -> dict:
+                 engine=None, venture_id: int | None = None,
+                 research_engine=None) -> dict:
     """Full objective-to-decision transformation.
 
     Abstains (status=insufficient_information) when the objective carries too
@@ -415,6 +416,22 @@ def run_pipeline(objective: str, context: dict | None = None,
             clarification.append("Who is the customer — which segment or role?")
         # partial extraction still proceeds, but the gaps are first-class output
     questions = generate_research_questions(frame)
+    if research_engine is not None:
+        # ResearchEngine reuse: each generated research question opens a
+        # scoped research contract — question, decision it informs, falsifier,
+        # zero budget. Persistence failure must not hide the question itself.
+        for question in questions:
+            try:
+                cid = research_engine.open_contract(
+                    question=question["question"],
+                    decision="venture objective evaluation: proceed, pivot, or terminate",
+                    scope="objective-pipeline generated research",
+                    falsifiers="evidence that resolves the question against proceeding",
+                    budget_cap=0.0,
+                    stop_rule="stop when evidence answers the question or budget exhausted")
+                question["research_contract_id"] = cid
+            except Exception as exc:
+                question["research_contract_error"] = str(exc)[:120]
     requirements = generate_evidence_requirements(questions)
     hypotheses = generate_hypotheses(frame, engine=engine, venture_id=venture_id)
     assumptions = generate_economic_assumptions(frame)

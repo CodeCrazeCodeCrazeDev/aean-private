@@ -177,3 +177,25 @@ def test_hypotheses_persist_into_hypothesis_engine():
             assert "engine_error" not in h
         # the engine itself can retrieve the board — records are real
         board = engine.board(vid) if hasattr(engine, "board") else None
+
+
+def test_research_questions_open_research_contracts():
+    """ResearchEngine reuse: generated research questions persist as scoped
+    research contracts — the objective's reuse requirement covers both
+    HypothesisEngine and ResearchEngine."""
+    import scripts.ucr_lifecycle_qualification as q
+    from ops.hypotheses import HypothesisEngine
+    from ops.research import ResearchEngine
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        op, vid, rt = q._env(Path(td))
+        engine = HypothesisEngine(op)
+        research = ResearchEngine(op, vid)
+        result = run_pipeline(OBJECTIVE, engine=engine, venture_id=vid,
+                              research_engine=research)
+        contracted = [qn for qn in result["research_questions"]
+                      if "research_contract_id" in qn]
+        assert len(contracted) == len(result["research_questions"]), \
+            "every research question must open a contract"
+        for qn in contracted:
+            assert isinstance(qn["research_contract_id"], int)
+            assert "research_contract_error" not in qn
