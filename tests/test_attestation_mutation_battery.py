@@ -21,7 +21,10 @@ DEF_REG = "release/remediation_register_v1.json"
 def lanes(tmp_path):
     logs = {}
     cmds, codes = {}, {}
-    for lane in ("mandatory_sweep", "lifecycle", "startup", "focused_adversarial"):
+    # lane names aligned with the consolidated acceptance contract: both
+    # platform mandatory lanes are required in structural verification
+    for lane in ("windows_mandatory", "linux_mandatory",
+                 "lifecycle", "startup", "focused_adversarial"):
         p = tmp_path / f"{lane}.log"
         p.write_text(f"{lane} log\n", encoding="utf-8")
         rel = os.path.relpath(str(p), ".").replace("\\", "/")
@@ -36,7 +39,12 @@ def valid_attestation(tmp_path):
     out = tmp_path / "att.json"
     generate(logs, str(out), {"cases": 20, "qualified": True},
              "windows-test", lane_commands=cmds, lane_exit_codes=codes)
-    return json.loads(open(out, encoding="utf-8").read())
+    att = json.loads(open(out, encoding="utf-8").read())
+    # structural verification requires an internally consistent ratification
+    # block — synthetic test authority, no release significance
+    att["independent_inventory_ratification"] = {
+        "synthetic": True, "candidate": att["candidate_commit"]}
+    return att
 
 
 def problems_for(att, tmp_path):
