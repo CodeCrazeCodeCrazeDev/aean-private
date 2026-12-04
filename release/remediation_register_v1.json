@@ -170,5 +170,20 @@
    "evidence": "no neural experiments reopened; zero-visit slot repair not attempted per goal restriction",
    "review_status": "CONFIRMED_BY_GOAL"
   }
- ]
+ ],
+ "final_regression_verdict": {
+  "sweep_revision": "e54e87a",
+  "command": "python -m pytest tests (PYTHONPATH=., single-threaded BLAS, plugin autoload disabled)",
+  "result": "2952 passed, 11 skipped, 0 failed, 0 errors",
+  "duration_seconds": 1770,
+  "recorded_utc": "2026-12-04T13:34:09Z",
+  "comparison_to_original_review": "original at 3378d54: 2887 passed, 33 failed, 10 skipped, 4 errors",
+  "honest_caveats": [
+   "sweep ran in the working worktree where gitignored data/ artifacts exist locally; artifact-dependent tests passing here does not prove clean-checkout reproducibility",
+   "clean-checkout artifact reproducibility remains open pending provenance-preserving fixture restoration (Task 4)",
+   "no arbitrary exclusions were applied; the full tests/ inventory ran",
+   "the pyarrow/pandas native access violation is an environment artifact of the host Python install (hermes-agent venv DLL crash during import); affected import path is not exercised by runtime code and tests continued past it"
+  ],
+  "status": "MEASURED_LOCAL_NOT_INDEPENDENT"
+ }
 }
