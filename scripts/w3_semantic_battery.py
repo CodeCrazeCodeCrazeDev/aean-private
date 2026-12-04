@@ -75,7 +75,13 @@ def build_cases():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model", required=False, default=None,
+                    help="HF model id for --backend hf")
+    ap.add_argument("--backend", choices=["hf", "brainclient"], default="hf",
+                    help="hf: load a local HF model directly (original path). "
+                         "brainclient: route every case through BrainClient.complete "
+                         "so remote/local-scripted providers are qualified through "
+                         "the operating interface, including spend logging.")
     ap.add_argument("--out", required=True)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--max-new", type=int, default=180)
@@ -84,15 +90,26 @@ def main():
                          "configuration is measured as deployed")
     args = ap.parse_args()
 
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    torch.set_num_threads(args.threads)
-    t0 = time.time()
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model, torch_dtype=torch.float32)
-    model.eval()
-    load_s = time.time() - t0
+    brain = None
+    if args.backend == "brainclient":
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from ops.brain import BrainClient
+        brain = BrainClient()
+        tok = model = None
+        load_s = 0.0
+    else:
+        if not args.model:
+            ap.error("--backend hf requires --model")
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        torch.set_num_threads(args.threads)
+        t0 = time.time()
+        tok = AutoTokenizer.from_pretrained(args.model)
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, torch_dtype=torch.float32)
+        model.eval()
+        load_s = time.time() - t0
 
     try:
         import resource
@@ -114,26 +131,42 @@ def main():
                   f"answer, set abstain to true. Never fabricate citations.\n\n"
                   f"EVIDENCE:\n{ev_text}\n\nQUESTION: {case['question']}\n\n"
                   f"{SCHEMA_CASES_HINT}")
-        messages = [{"role": "user", "content": prompt}]
-        text = tok.apply_chat_template(messages, tokenize=False,
-                                       add_generation_prompt=True)
-        inputs = tok(text, return_tensors="pt")
-        t1 = time.time()
-        with torch.no_grad():
-            out = model.generate(**inputs, max_new_tokens=args.max_new,
-                                 do_sample=False, temperature=None,
-                                 top_p=None, top_k=None,
-                                 pad_token_id=tok.eos_token_id)
-        lat = time.time() - t1
-        latencies.append(lat)
-        completion = tok.decode(out[0][inputs["input_ids"].shape[1]:],
-                                skip_special_tokens=True)
-        results.append({"id": case["id"], "class": case["class"],
-                        "completion": completion, "latency": round(lat, 3)})
+        if brain is not None:
+            t1 = time.time()
+            r = brain.complete(purpose="w3-qualification", prompt=prompt,
+                               max_new_tokens=args.max_new)
+            lat = time.time() - t1
+            latencies.append(lat)
+            completion = r.text if r.status == "completed" else f"[{r.status}] {r.detail}"
+            results.append({"id": case["id"], "class": case["class"],
+                            "completion": completion, "latency": round(lat, 3),
+                            "brainclient_status": r.status,
+                            "cost_usd": r.cost_usd,
+                            "in_tokens": r.in_tokens, "out_tokens": r.out_tokens})
+        else:
+            messages = [{"role": "user", "content": prompt}]
+            text = tok.apply_chat_template(messages, tokenize=False,
+                                           add_generation_prompt=True)
+            inputs = tok(text, return_tensors="pt")
+            t1 = time.time()
+            with torch.no_grad():
+                out = model.generate(**inputs, max_new_tokens=args.max_new,
+                                     do_sample=False, temperature=None,
+                                     top_p=None, top_k=None,
+                                     pad_token_id=tok.eos_token_id)
+            lat = time.time() - t1
+            latencies.append(lat)
+            completion = tok.decode(out[0][inputs["input_ids"].shape[1]:],
+                                    skip_special_tokens=True)
+            results.append({"id": case["id"], "class": case["class"],
+                            "completion": completion, "latency": round(lat, 3)})
         print(f"{case['id']}: {lat:.1f}s", flush=True)
 
     peak_rss_mb = _peak_mb()
-    report = {"model": args.model, "threads": args.threads, "load_s": round(load_s, 2),
+    total_cost = sum(r.get("cost_usd", 0.0) for r in results)
+    report = {"model": args.model or f"brainclient:{os.environ.get('AEAN_BRAIN_BACKEND', 'local')}",
+              "backend": args.backend, "total_cost_usd": round(total_cost, 6),
+              "threads": args.threads, "load_s": round(load_s, 2),
               "n_cases": len(results), "results": results,
               "peak_rss_mb": round(peak_rss_mb, 1),
               "median_latency": sorted(latencies)[len(latencies) // 2],
