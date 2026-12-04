@@ -115,3 +115,19 @@ executable tree.
   live research, adaptation promotion and neural learning stay disabled.
 - DATA-01/STR-01 remain accepted scoped limitations.
 - DCA-01 suspension untouched; no neural research reopened.
+
+## Independent verification procedure
+
+```sh
+git checkout e981f162853e6b1b495feb27cf3d8c94c6ab8862   # exact candidate
+# place the attestation at release/attestation/aean_v1_attestation_v1.json
+# (it is committed detached in c5c774e — copy it into the candidate checkout)
+PYTHONPATH=. python scripts/verify_release_attestation.py
+```
+
+Lane logs are committed at `audit/final_acceptance/lane_*.log`; the
+attestation records each lane's exact sha256 under `verify_logs/lane_*.log`
+path keys — the hashes, not the paths, are the binding. Verifying a lane log
+is `sha256sum` against the attestation entry. The verifier correctly reports
+"incorrect source identity" on any checkout other than the candidate,
+including the later detached-evidence commits.
