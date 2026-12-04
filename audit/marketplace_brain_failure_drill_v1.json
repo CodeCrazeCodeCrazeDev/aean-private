@@ -2,7 +2,7 @@
   "protocol_id": "marketplace-brain-failure-drill-v1",
   "as_of": "2026-11-14",
   "source_hashes": {
-    "ops/brain.py": "051cfcc922811d24aedb60fd1b6e564262213d3f870c1c0132387f47172892e9",
+    "ops/brain.py": "6e1ef13211b09ea2674edb6169d631e12b880e8449b89bfc4944777d60739023",
     "ops/org_identity.py": "bb6464e253432b2ed4dfce2d42b90c273963b6e883cd770228e07b06adfb203c",
     "ops/package_registry.py": "d0bb1d34d02a69d5140a19d0c0bd69cd92232ae6a4f3ffb9b8fad67271aee0ed",
     "ops/quotes.py": "0411471ac0fa4412a0ff89fc8d034459a38d9651f1197470729cdca7d69467df",

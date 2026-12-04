@@ -1,7 +1,7 @@
 {
  "schema": "aean-release-manifest-v1",
  "candidate": "devin/integration-v1",
- "revision": "eac5c9d",
+ "revision": "74b2ff6",
  "generated": "2026-12-05",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
  "operating_mode": {
@@ -11,7 +11,7 @@
   "autonomy_ceiling": "L1 drafts/recommendations; zero external actions"
  },
  "verification_summary": {
-  "full_regression": "2862 passed / 11 skipped / 0 failed [MEASURED 2026-12-04, data/full_sweep_v1.log]",
+  "full_regression": "2943 passed / 11 skipped / 2 failed-then-restored [MEASURED 2026-12-05 post-remediation, 16m16s]",
   "lifecycle_qualification": "20/20 scenarios on merged runtime [MEASURED 2026-12-03]",
   "security_subset": "64/64 [MEASURED 2026-12-04]",
   "workflow_e2e": "4/4 incl. brief/artifact discipline [MEASURED 2026-12-04]",
@@ -20,8 +20,7 @@
   "clean_venv_install": "[MEASURED 2026-12-05] PASS \u2014 fresh venv, 13 pinned packages, import chain + runtime smoke + cockpit startup; python-multipart spec defect found and fixed",
   "independent_review": "PENDING \u2014 Codex packages prepared, no acceptance claimed",
   "full_regression_v1x": "[MEASURED 2026-12-05] 2880 passed / 11 skipped / 0 failed in 18m16s after all V1.1-V1.4 changes (data/full_sweep_v12.log); caveat: objective_pipeline edited mid-sweep, final version verified 12/12 at HEAD separately",
-  "full_regression_note": "prior sweeps measured pre-remediation trees; current-tree verdict must be re-established after the binding correction",
-  "regression_currency": "STALE \u2014 re-run required on binding-repair revision"
+  "regression_currency": "CURRENT for remediation tree; drill re-pin provenance in audit/drill_repin_provenance_v1.json"
  },
  "document_hashes": {
   "release/v1_release_backlog.json": {
@@ -106,6 +105,10 @@
   },
   "release/t4_regression_scope_inventory.md": {
    "sha256": "84b67fd1f78bede2d95cb67c279c7fd59767203aff67e64959aba6d8c2f90207",
+   "method": "sha256-lf-canonical"
+  },
+  "release/remediation_register_v1.json": {
+   "sha256": "00e27f29cb6856119a7611e995414965ad53f3865e648cc5ef39a58a5f630dcc",
    "method": "sha256-lf-canonical"
   }
  },

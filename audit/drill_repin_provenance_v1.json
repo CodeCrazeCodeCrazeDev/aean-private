@@ -1,0 +1,11 @@
+{
+ "restoration": "marketplace-brain-failure-drill-v1 receipt re-pin",
+ "date": "2026-12-05",
+ "old_receipt_sha256": "539396127294008fd5708a375505c01d229ad5498850f4dd81c00c7221ea5ee0",
+ "new_receipt_sha256": "694b55b7fdc6b9d5e1386f00cd5447f66f3e86da22ae056020cc306a9f517bae",
+ "archive": "audit\\marketplace_brain_failure_drill_v1_prerepin_archive.json",
+ "cause": "ops/brain.py deliberate hardening at d6ed902 (data-classification gate, input token cap, cost reservation) \u2014 18/18 brain tests green",
+ "behavioral_verification": "drill canonical result byte-identical before re-pin; fresh receipt validated clean",
+ "discipline": "provenance chain preserved; frozen discipline not weakened \u2014 drift detection worked as designed",
+ "review_status": "implementation restoration \u2014 PENDING independent verification"
+}

@@ -1,0 +1,139 @@
+{
+  "protocol_id": "marketplace-brain-failure-drill-v1",
+  "as_of": "2026-11-14",
+  "source_hashes": {
+    "ops/brain.py": "051cfcc922811d24aedb60fd1b6e564262213d3f870c1c0132387f47172892e9",
+    "ops/org_identity.py": "bb6464e253432b2ed4dfce2d42b90c273963b6e883cd770228e07b06adfb203c",
+    "ops/package_registry.py": "d0bb1d34d02a69d5140a19d0c0bd69cd92232ae6a4f3ffb9b8fad67271aee0ed",
+    "ops/quotes.py": "0411471ac0fa4412a0ff89fc8d034459a38d9651f1197470729cdca7d69467df",
+    "ops/work_orders.py": "c5d6b3d21a0bf853a5d15c3988edc7483ff14e3fb01f18f253dec9e7386f1a0f",
+    "ops/settlement.py": "03e5b56839c4cb2828fe1d2f9399aec5e223bac2d7223abdab19b52cab6cc8eb",
+    "scripts/marketplace_brain_failure_drill.py": "8ce1a2be37202caa58a141f0d7d3e74987a481978507f88eb9d41156a564ca38",
+    "tests/test_marketplace_brain_failure_drill.py": "95f08e55a7c03ba94c75fe00f31056b56136fbceab0d317b99bc6779bf89fbbb"
+  },
+  "drill": {
+    "scope": "synthetic_local_implemented_read_surfaces_only",
+    "brain_failure_injected": true,
+    "brain_failure_observed": true,
+    "tested_surfaces": [
+      {
+        "surface": "organization_directory_read",
+        "baseline": {
+          "available": true,
+          "organization_count": 1,
+          "member_count": 1
+        },
+        "during_brain_outage": {
+          "available": true,
+          "organization_count": 1,
+          "member_count": 1
+        },
+        "unchanged": true
+      },
+      {
+        "surface": "product_catalog_read",
+        "baseline": {
+          "available": true,
+          "listed_count": 1,
+          "purchasable_count": 1
+        },
+        "during_brain_outage": {
+          "available": true,
+          "listed_count": 1,
+          "purchasable_count": 1
+        },
+        "unchanged": true
+      },
+      {
+        "surface": "quote_history_read",
+        "baseline": {
+          "available": true,
+          "quote_count": 1,
+          "states": [
+            "issued"
+          ]
+        },
+        "during_brain_outage": {
+          "available": true,
+          "quote_count": 1,
+          "states": [
+            "issued"
+          ]
+        },
+        "unchanged": true
+      },
+      {
+        "surface": "work_order_history_read",
+        "baseline": {
+          "available": true,
+          "order_count": 1,
+          "states": [
+            "settlement_candidate"
+          ]
+        },
+        "during_brain_outage": {
+          "available": true,
+          "order_count": 1,
+          "states": [
+            "settlement_candidate"
+          ]
+        },
+        "unchanged": true
+      },
+      {
+        "surface": "settlement_instruction_history_read",
+        "baseline": {
+          "available": true,
+          "instruction_count": 1,
+          "payment_executed_values": [
+            false
+          ],
+          "amounts": [
+            0
+          ],
+          "currencies": [
+            "KES"
+          ]
+        },
+        "during_brain_outage": {
+          "available": true,
+          "instruction_count": 1,
+          "payment_executed_values": [
+            false
+          ],
+          "amounts": [
+            0
+          ],
+          "currencies": [
+            "KES"
+          ]
+        },
+        "unchanged": true
+      }
+    ],
+    "tested_surface_count": 5,
+    "all_tested_surfaces_available": true,
+    "all_tested_surfaces_unchanged": true,
+    "marketplace_data_files_unchanged": true,
+    "payment_executed": false,
+    "unqualified_required_surfaces": [
+      "customer_authentication_availability",
+      "existing_subscription_availability",
+      "payment_record_availability",
+      "product_entitlement_availability",
+      "customer_data_access_availability",
+      "production_core_marketplace_availability"
+    ],
+    "production_brain_independence_demonstrated": false,
+    "real_transaction_executed": false,
+    "real_customer_data_used": false,
+    "external_actions_authorized": false,
+    "new_spending": "0"
+  },
+  "review_status": "internal_synthetic_drill_only",
+  "independent_replication_completed": false,
+  "production_brain_independence_demonstrated": false,
+  "real_transaction_executed": false,
+  "external_actions_authorized": false,
+  "new_spending": "0"
+}

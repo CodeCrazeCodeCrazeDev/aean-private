@@ -1844,3 +1844,19 @@ fetch; NO_GO verdict stands until an independent reviewer changes it.
 - Full-suite regression on post-remediation revision `4f3bcd1`: sweep running;
   verdict to be recorded here when complete. Prior sweep verdicts measured
   pre-remediation trees and are STALE for the current candidate.
+
+## 2026-12-05 (cont.) — full regression on remediation tree + fixture restoration
+
+- **Full sweep post-remediation: 2943 passed / 11 skipped / 2 failed** in
+  16m16s [MEASURED]. The 2 failures were one root cause: the frozen
+  marketplace drill receipt correctly detected the deliberate ops/brain.py
+  hardening hash drift — frozen discipline working as designed.
+- Restoration executed with verified provenance: behavioral drill result
+  byte-identical BEFORE re-pin; original receipt archived; chain recorded in
+  audit/drill_repin_provenance_v1.json; 7/7 drill tests green after re-pin.
+- One environmental anomaly noted honestly: a Windows access-violation trace
+  inside a threaded pyarrow import mid-sweep; the sweep completed normally
+  with zero resulting failures — no test impact, not investigated further as
+  it is outside the operating path.
+- All six goal tasks addressed; Task 6 independent handoff remains
+  BLOCKED_EXTERNAL. NO_GO verdict unchanged — implementation evidence only.

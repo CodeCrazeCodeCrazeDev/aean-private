@@ -73,7 +73,8 @@
    "batch": "T4-regression-scope-inventory",
    "revision": "eac5c9d",
    "deliverable": "release/t4_regression_scope_inventory.md \u2014 runtime isolation measured (zero neural imports in operating path), fixture provenance documented, mandatory/optional classification proposed for reviewer determination",
-   "review_status": "PENDING_INDEPENDENT_VERIFICATION"
+   "review_status": "PENDING_INDEPENDENT_VERIFICATION",
+   "fixture_restoration_evidence": "marketplace drill receipt re-pinned with full provenance: behavioral drill byte-identical verified BEFORE re-pin; original archived at audit/marketplace_brain_failure_drill_v1_prerepin_archive.json; chain in audit/drill_repin_provenance_v1.json; 7/7 drill tests green. Drift detection worked as designed."
   },
   {
    "batch": "T5-restricted-profile-isolation",
@@ -83,8 +84,9 @@
   }
  ],
  "outstanding": [
-  "full-suite regression verdict on post-binding revision \u2014 sweep in progress at register creation",
+  "independent verification of every batch \u2014 implementation evidence only until then",
   "reconciliation with Codex original review when handoff arrives",
   "independent verification of every batch \u2014 implementation evidence only until then"
- ]
+ ],
+ "full_regression_post_remediation": "2943 passed / 11 skipped / 2 failed-then-restored (drill re-pin with provenance) [MEASURED 2026-12-05, revision 4f3bcd1+, 16m16s]"
 }
