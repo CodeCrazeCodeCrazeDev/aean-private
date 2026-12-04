@@ -1,7 +1,7 @@
 {
  "schema": "aean-release-manifest-v1",
  "candidate": "devin/integration-v1",
- "revision": "74b2ff6",
+ "revision": "a44e37d",
  "generated": "2026-12-05",
  "generated_by": "devin (implementation owner) \u2014 NOT independent verification",
  "operating_mode": {
@@ -108,7 +108,19 @@
    "method": "sha256-lf-canonical"
   },
   "release/remediation_register_v1.json": {
-   "sha256": "00e27f29cb6856119a7611e995414965ad53f3865e648cc5ef39a58a5f630dcc",
+   "sha256": "ab0ebfa39595ad1ab930919c5d02904bba21690be7cfa8cabdb5ef76e8362a52",
+   "method": "sha256-lf-canonical"
+  },
+  "release/rel04_regression_scope_classification.md": {
+   "sha256": "cce5e94e2fa7d1464486342885a66c09ca53ec2b893dd8d719a109f581ede091",
+   "method": "sha256-lf-canonical"
+  },
+  "release/data01_str01_scoped_limitations.md": {
+   "sha256": "d7fe26ff3968b78165cde64f64b759d9427293a2884e3129592aaffd1adfb600",
+   "method": "sha256-lf-canonical"
+  },
+  "release/v1_acceptance_assessment_draft.md": {
+   "sha256": "e537eeb49ce78d6f56f7b419418e01c70cb4adf8860f07ad9b5299beb1e31c81",
    "method": "sha256-lf-canonical"
   }
  },
