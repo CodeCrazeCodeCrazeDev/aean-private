@@ -23,3 +23,5 @@ After ratification, run the frozen mandatory node list, native lifecycle runner 
 ## Current checkpoint
 
 The GitHub integration tip still advertises the rejected revision. No corrected frozen candidate, proposed final mandatory test/artifact inventory or detached attestation was available in the reviewed release refs. Final inventory ratification and all corrected-candidate measurements are pending. Existing V1.0 NO_GO remains in force. This document publishes coordination and acceptance criteria and does not certify a new candidate.
+
+The minimum selection has been expanded with pytest collection only at the rejected candidate. [Baseline node IDs](baseline_mandatory_nodeids.txt) records 672 unique IDs, sorted in the C locale. To regenerate, add `--collect-only` to the existing positive-selection runner's pytest invocation, run from the pinned source using its clean environment, then sort the lines matching `^tests/.*::`. Use this list to review additions and omissions in Devin's proposed inventory. It is not a frozen inventory for the corrected candidate.
