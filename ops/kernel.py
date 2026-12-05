@@ -806,6 +806,10 @@ class Operator:
                 self.authorize_manual_trial(payload['field_trial_id'], venture_id)
             if 'commercial_offer_id' in payload:
                 self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id)
+            if 'economic_request_id' in payload:
+                from .safety_kernel import require_reserved
+                require_reserved(self, venture_id, payload['economic_request_id'], est_cost,
+                                 task_id=task_id, idempotency_key=idempotency_key)
             if idempotency_key is not None:
                 previous = self.db.execute('SELECT * FROM tool_receipts WHERE venture_id=? AND task_id=? AND idempotency_key=?',
                                            (venture_id,task_id,idempotency_key)).fetchone()

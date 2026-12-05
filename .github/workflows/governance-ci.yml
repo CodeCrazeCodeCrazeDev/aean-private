@@ -59,6 +59,7 @@ jobs:
           tests/test_eco_supply.py
           tests/test_eco_incentive.py
           tests/test_ci_workflow.py
+          tests/test_optional_strong_ai.py
           tests/test_approvals.py
           tests/test_authorization.py
           tests/test_settlement.py

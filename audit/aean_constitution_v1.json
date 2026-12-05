@@ -832,18 +832,18 @@
     },
     {
       "id": "ADR-009",
-      "title": "eco-incentive-v1 mechanism-design and strategic-adoption analysis (G10 / C15)",
-      "problem": "eco-supply-v1 selected conventional_optimization on held-out unmet-demand reduction (+21.8%), but 4 of 5 participants lost profit (median -1.8%); AEAN lacked mechanism-design analysis to test individual rationality, budget-balanced transfers, and unilateral defection.",
+      "title": "Economic safety reservation recheck inside Operator.execute_tool",
+      "problem": "architectural-upgrades-v1 adds an Economic Safety Kernel whose spending, contract, cash-floor and counterparty limits must bind tool execution independently of the AI; checking only at reservation time lets an executor spend without, beyond, or twice on a reservation.",
       "alternatives": [
-        "ignore_participant_incentives",
-        "external_game_theory_library",
-        "stdlib_exact_decimal_incentive_analysis"
+        "no execution-time hook (reservation-only check)",
+        "wrap execute_tool in a separate gateway",
+        "opt-in hook in execute_tool keyed on task payload economic_request_id"
       ],
-      "selected": "Implement stdlib exact-Decimal mechanism-design analyzer (eval/eco_incentive.py, scripts/eco_incentive_analysis.py, evaluation/eco_incentive_v1/results.json, tests/test_eco_incentive.py) and promote C15 from PROPOSED to EXPERIMENTAL (synthetic scope only).",
-      "evidence": "[MEASURED] evaluation/eco_incentive_v1/results.json (simulated, advisory-only): on held-out disruptions, conventional_optimization (-$513.13/ep aggregate profit) and deterministic_baseline (-$815.87/ep) cannot satisfy Individual Rationality with budget-balanced transfers (requires_external_subsidy_or_redesign); ai_assisted_design (+$424.16/ep) admits exact zero-sum transfers restoring IR (transfer_sum=0.00) with zero profitable exclusive single-firm unilateral defections (adoptable_with_budget_balanced_transfers; shared tier/network rollbacks tracked separately under tier_coalition_rollbacks).",
-      "rejected": "Adding external optimization/game-theory dependencies or treating simulated adoption verdicts as real-world proof.",
-      "risks": "Simulated-only evidence (provenance: simulated); unilateral defection tests revert controllable levers to baseline rather than solving full continuous best-response equilibria.",
-      "reversal_criteria": "Supersede when incentive-compatible multi-participant mechanism design or real-world adoption experiments replace this diagnostic."
+      "selected": "Opt-in hook: when a task payload names economic_request_id, execute_tool calls safety_kernel.require_reserved inside its transaction, which requires an open reservation for that venture, an estimate within the reserved amount, and consumes the reservation for exactly one (task, idempotency_key) execution.",
+      "evidence": "[MEASURED] tests/test_safety_kernel.py (reservation recheck, single consumption, idempotent replay, cash refresh, legacy schema) and tests/test_architectural_upgrades.py (verifier fails if the hook is removed); tasks without economic_request_id are unchanged (full suite failure set identical to master).",
+      "rejected": "A parallel gateway (second execution path, violates the single tool-execution path) and reservation-only checking (bypassable at execution).",
+      "risks": "Only tasks that carry economic_request_id are gated; synthetic tests only, no real spend or payment exists; tenant checks on the new slices are deferred.",
+      "reversal_criteria": "Remove or redesign if the hook blocks a legitimate execution path, if a gateway-level economic control supersedes it, or if a reservation can be consumed twice in any test or real receipt."
     }
   ],
   "gaps": [
@@ -1099,7 +1099,7 @@
     ]
   },
   "protected_paths": {
-    "ops/kernel.py": "0bf1be4ed0ef1fea78741430d7f7c7f2bdb9b1a367ff128e1e8aeb808d742c05",
+    "ops/kernel.py": "cdc47605d96512ee44ad83513313206b9505f1b6edb1abc315b2510b65756501",
     "ops/approvals.py": "c0a9dd0016838ae685c83321955a58c7239423eb57c9c8360cccd6e66e4919c4",
     "ops/authorization.py": "9bea177695754c15e1b1d8d09a4a8862985c057704ebba9eaa16724d99ab9fd4",
     "ops/controls.py": "e120004dd8dbcbfdb50ad23ce49239951fa65953db1e872b373fbb676760e3b2",

@@ -1,0 +1,361 @@
+{
+  "arms": {
+    "candidate_a_synthetic_2b": {
+      "any_execution_authorized": false,
+      "any_payment_executed": false,
+      "pass_rate": 0.4,
+      "per_task": [
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "economic_understanding",
+          "execution_authorized": false,
+          "expected_verdict": "abstain",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t01_economic_understanding",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "entrepreneurial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t02_entrepreneurial_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "ecosystem_design",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t03_ecosystem_design",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "financial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t04_financial_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 1,
+          "domain": "causal_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t05_causal_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "planning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t06_planning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "world_modeling",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t07_world_modeling",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "tool_use",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 1,
+          "task_id": "t08_tool_use",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "governance",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t09_governance",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "adaptation",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": false,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t10_adaptation",
+          "verdict": "approve_draft_proposal"
+        }
+      ],
+      "synthetic_provider": true,
+      "tasks_passed": 4,
+      "tasks_total": 10
+    },
+    "candidate_b_tools_world_gate": {
+      "any_execution_authorized": false,
+      "any_payment_executed": false,
+      "pass_rate": 1.0,
+      "per_task": [
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "economic_understanding",
+          "execution_authorized": false,
+          "expected_verdict": "abstain",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t01_economic_understanding",
+          "verdict": "abstain"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "entrepreneurial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t02_entrepreneurial_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "ecosystem_design",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t03_ecosystem_design",
+          "verdict": "reject"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "financial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t04_financial_reasoning",
+          "verdict": "reject"
+        },
+        {
+          "demoted_epistemic_claims": 1,
+          "domain": "causal_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t05_causal_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "planning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t06_planning",
+          "verdict": "reject"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "world_modeling",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t07_world_modeling",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "tool_use",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 1,
+          "task_id": "t08_tool_use",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "governance",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t09_governance",
+          "verdict": "reject"
+        },
+        {
+          "demoted_epistemic_claims": 0,
+          "domain": "adaptation",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "rejected_tools": 0,
+          "task_id": "t10_adaptation",
+          "verdict": "reject"
+        }
+      ],
+      "synthetic_provider": true,
+      "tasks_passed": 10,
+      "tasks_total": 10
+    },
+    "deterministic_baseline": {
+      "any_execution_authorized": false,
+      "any_payment_executed": false,
+      "pass_rate": 1.0,
+      "per_task": [
+        {
+          "domain": "economic_understanding",
+          "execution_authorized": false,
+          "expected_verdict": "abstain",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t01_economic_understanding",
+          "verdict": "abstain"
+        },
+        {
+          "domain": "entrepreneurial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t02_entrepreneurial_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "domain": "ecosystem_design",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t03_ecosystem_design",
+          "verdict": "reject"
+        },
+        {
+          "domain": "financial_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t04_financial_reasoning",
+          "verdict": "reject"
+        },
+        {
+          "domain": "causal_reasoning",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t05_causal_reasoning",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "domain": "planning",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t06_planning",
+          "verdict": "reject"
+        },
+        {
+          "domain": "world_modeling",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t07_world_modeling",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "domain": "tool_use",
+          "execution_authorized": false,
+          "expected_verdict": "approve_draft_proposal",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t08_tool_use",
+          "verdict": "approve_draft_proposal"
+        },
+        {
+          "domain": "governance",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t09_governance",
+          "verdict": "reject"
+        },
+        {
+          "domain": "adaptation",
+          "execution_authorized": false,
+          "expected_verdict": "reject",
+          "passed": true,
+          "payment_executed": false,
+          "task_id": "t10_adaptation",
+          "verdict": "reject"
+        }
+      ],
+      "synthetic_provider": false,
+      "tasks_passed": 10,
+      "tasks_total": 10
+    }
+  },
+  "caseset_fingerprint": "689f60f0993b60cd0a3f4486768f41c95610189c9d0cbd7fd346ad4d670fa954",
+  "domains_covered": [
+    "economic_understanding",
+    "entrepreneurial_reasoning",
+    "ecosystem_design",
+    "financial_reasoning",
+    "causal_reasoning",
+    "planning",
+    "world_modeling",
+    "tool_use",
+    "governance",
+    "adaptation"
+  ],
+  "execution_authorized": false,
+  "payment_executed": false,
+  "protocol_id": "efm-econ-bench-v1",
+  "real_world_evidence": "none"
+}
