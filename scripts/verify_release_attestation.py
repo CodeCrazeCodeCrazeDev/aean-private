@@ -35,11 +35,36 @@ when committed content cannot be retrieved from the pinned candidate.
 import hashlib
 import json
 import os
+import re
 import subprocess
 
 from scripts.release_manifest_lib import canonical_hash
 
 ATTESTATION_SCHEMA_VERSION = 2
+
+# the independently authorized acceptance contract revision (frozen spec
+# section 6.5). Any successor requires explicit independent authorization —
+# which means reviewing a new implementation revision carrying it here; the
+# verifier content is pinned by the candidate hash, so this set is immutable
+# for any given candidate. Caller agreement is never authority.
+AUTHORIZED_ACCEPTANCE_CONTRACTS = frozenset({
+    "4002c9a0df3c9078ede80cb7403767b6ea1b4b2e",
+})
+
+_HEX40 = re.compile(r"[0-9a-f]{40}")
+
+
+def _exact_int(value):
+    """Strict integer — bool is not an integer here (no implicit coercion)."""
+    return type(value) is int
+
+
+def _nonempty_str(value):
+    return type(value) is str and bool(value.strip())
+
+
+def _hex40(value):
+    return type(value) is str and bool(_HEX40.fullmatch(value))
 
 REQUIRED_FINAL_FIELDS = [
     "attestation_version", "candidate_commit", "candidate_tree_sha1",
@@ -402,10 +427,12 @@ def verify_attestation(attestation, base=".", *,
             continue
         if hashlib.sha256(open(full, "rb").read()).hexdigest() != entry.get("sha256"):
             problems.append(f"verification log tampered: {lane}")
-        if not entry.get("command"):
-            problems.append(f"verification lane missing required command: {lane}")
-        if entry.get("exit_code") != 0:
-            problems.append(f"verification lane failed or missing exit code: {lane}")
+        if not _nonempty_str(entry.get("command")):
+            problems.append(f"verification lane command missing or not a "
+                            f"non-empty string: {lane}")
+        if not _exact_int(entry.get("exit_code")) or entry.get("exit_code") != 0:
+            problems.append(f"verification lane exit code missing, not an "
+                            f"exact integer or nonzero: {lane}")
         if not injected and mode in ("STRUCTURAL", "FINAL_RELEASE_ATTESTATION"):
             if entry.get("candidate_commit") != candidate:
                 problems.append(f"verification lane missing or wrong candidate "
@@ -455,8 +482,15 @@ def verify_attestation(attestation, base=".", *,
     return problems
 
 
+# capability-activation vocabulary unauthorized inside the restricted
+# operating profile (activation restrictions REM-01/RES-01/ADP-01/DCA-01
+# remain in force — no attestation may declare them away)
+_ACTIVATION_PREFIXES = ("enabled", "activated", "unrestricted", "authorized")
+
+
 def _verify_typed_outcomes(attestation):
-    """Frozen typed outcome requirements (spec section 5)."""
+    """Frozen typed outcome requirements (spec section 5) — strict types,
+    no implicit Python coercion (bool is not int, strings are not numbers)."""
     problems = []
     lifecycle = attestation.get("native_lifecycle_results")
     if not isinstance(lifecycle, dict) or not lifecycle:
@@ -465,20 +499,65 @@ def _verify_typed_outcomes(attestation):
     else:
         count = lifecycle.get("case_count")
         passed = lifecycle.get("cases_passed")
-        if not isinstance(count, int) or count < 1:
-            problems.append("native lifecycle results missing typed case_count")
-        if not isinstance(passed, int) or passed != count:
-            problems.append("native lifecycle cases_passed must equal case_count")
-        if lifecycle.get("all_cases_passed") is not True:
-            problems.append("native lifecycle all_cases_passed must be true")
-    for field in ("test_environment", "restricted_operating_profile",
-                  "platform_verification_scope"):
-        value = attestation.get(field)
-        if not isinstance(value, dict) or not value:
-            problems.append(f"{field} missing or empty — typed evidence required")
-        elif not all(isinstance(v, (str, int, float, bool, list, dict))
-                     for v in value.values()):
-            problems.append(f"{field} contains untyped values")
+        if not _exact_int(count) or count < 1:
+            problems.append("native lifecycle case_count missing or not an "
+                            "exact integer")
+        if not _exact_int(passed) or passed != count:
+            problems.append("native lifecycle cases_passed must be an exact "
+                            "integer equal to case_count")
+        if type(lifecycle.get("all_cases_passed")) is not bool or \
+                lifecycle.get("all_cases_passed") is not True:
+            problems.append("native lifecycle all_cases_passed must be exact "
+                            "boolean true")
+
+    env = attestation.get("test_environment")
+    if not isinstance(env, dict) or not env:
+        problems.append("test_environment missing or empty — typed evidence "
+                        "required")
+    else:
+        for key in ("python_version", "os", "platform"):
+            if not _nonempty_str(env.get(key)):
+                problems.append(f"test_environment missing required non-empty "
+                                f"typed value: {key}")
+
+    profile = attestation.get("restricted_operating_profile")
+    if not isinstance(profile, dict) or not profile:
+        problems.append("restricted_operating_profile missing or empty — "
+                        "typed evidence required")
+    else:
+        if profile.get("mode") != "restricted":
+            problems.append("restricted operating profile must declare exact "
+                            "mode 'restricted' — any other operating mode is "
+                            "an unauthorized capability declaration")
+        if type(profile.get("external_effects")) is not bool or \
+                profile.get("external_effects") is not False:
+            problems.append("restricted operating profile must declare "
+                            "external_effects exact boolean false")
+        for key, value in profile.items():
+            if isinstance(value, str):
+                if not value.strip():
+                    problems.append(f"restricted operating profile empty or "
+                                    f"whitespace-only value: {key}")
+                elif value.strip().split(" ", 1)[0].lower() in _ACTIVATION_PREFIXES:
+                    problems.append(f"restricted operating profile unauthorized "
+                                    f"capability declaration: {key}")
+            elif type(value) is bool:
+                if value is True:
+                    problems.append(f"restricted operating profile declares an "
+                                    f"enabled capability: {key}")
+            elif not isinstance(value, (int, float)):
+                problems.append(f"restricted operating profile untyped value: "
+                                f"{key}")
+
+    scope = attestation.get("platform_verification_scope")
+    if not isinstance(scope, dict) or not scope:
+        problems.append("platform_verification_scope missing or empty — typed "
+                        "evidence required")
+    else:
+        for platform_name in ("windows", "linux"):
+            if not _nonempty_str(scope.get(platform_name)):
+                problems.append(f"platform verification scope missing valid "
+                                f"typed declaration: {platform_name}")
     return problems
 
 
@@ -499,6 +578,13 @@ def _verify_ratification(attestation, trusted, candidate, tree, inv_doc, base):
     source = trusted["source_commit"]
     record_path = trusted["record_path"]
     review_ref = trusted["review_ref"]
+    if not _hex40(source):
+        return ["trusted ratification source commit malformed — an immutable "
+                "lowercase hex commit identity is required"]
+    if not _nonempty_str(review_ref):
+        return ["trusted review reference missing or not a non-empty string"]
+    if not _nonempty_str(record_path):
+        return ["trusted ratification record path missing or not a string"]
     try:
         _safe_rel(record_path)
     except ValueError as exc:
@@ -513,19 +599,55 @@ def _verify_ratification(attestation, trusted, candidate, tree, inv_doc, base):
         record = json.loads(raw.decode("utf-8"))
     except Exception:
         return ["ratification record is not valid JSON"]
+    # the trusted review anchor: an optional immutable commit identity takes
+    # precedence over the mutable refname; when both are present they must
+    # agree. A branch name is not an authentication credential — production
+    # operators pin the immutable reviewer commit obtained independently of
+    # implementation-supplied evidence.
+    anchor = trusted.get("review_anchor_commit")
+    containment_target = review_ref
+    if anchor is not None:
+        if not _hex40(anchor):
+            problems.append("trusted review anchor commit malformed")
+        else:
+            resolved_anchor = git(base, "rev-parse", "--verify",
+                                  f"{anchor}^{{commit}}", check=False)
+            if resolved_anchor.returncode != 0:
+                problems.append("trusted review anchor commit unresolvable in "
+                                "this repository")
+            else:
+                containment_target = anchor
+                resolved_ref = git(base, "rev-parse", "--verify",
+                                   f"{review_ref}^{{commit}}", check=False)
+                if resolved_ref.returncode == 0 and \
+                        resolved_ref.stdout.strip() != anchor:
+                    problems.append("trusted review ref and immutable review "
+                                    "anchor commit disagree")
     # the source must belong to the trusted independent review history
-    ancestry = git(base, "merge-base", "--is-ancestor", source, review_ref,
-                   check=False)
+    ancestry = git(base, "merge-base", "--is-ancestor", source,
+                   containment_target, check=False)
     if ancestry.returncode != 0:
         problems.append("ratification source commit is not contained in the "
                         "trusted independent review history")
+    # implementation-controlled history can never contain the independent
+    # ratification: the record must post-date the candidate, not be reachable
+    # from it
+    in_impl = git(base, "merge-base", "--is-ancestor", source, candidate,
+                  check=False)
+    if in_impl.returncode == 0:
+        problems.append("ratification source commit is reachable from the "
+                        "candidate — implementation-controlled history is not "
+                        "independent review authority")
     rev = git(base, "rev-parse", "--verify", f"{review_ref}^{{commit}}",
               check=False)
     if rev.returncode != 0:
         problems.append("trusted review reference does not resolve in this "
                         "repository")
-    if record.get("decision") != "INVENTORY_RATIFIED":
-        problems.append("ratification record does not contain INVENTORY_RATIFIED")
+    decision = record.get("decision")
+    if type(decision) is not str or decision != "INVENTORY_RATIFIED":
+        problems.append("ratification record decision is not exactly "
+                        "INVENTORY_RATIFIED — missing, null, boolean or any "
+                        "other value rejects")
 
     # authoritative identities derived from the pinned candidate
     expected = {
@@ -539,6 +661,13 @@ def _verify_ratification(attestation, trusted, candidate, tree, inv_doc, base):
     if not isinstance(rat, dict):
         problems.append("missing ratification block in attestation")
         rat = {}
+    # the attestation's decision must replicate the authenticated record's
+    # exact INVENTORY_RATIFIED decision — removal, contradiction, type
+    # substitution or vocabulary drift all reject
+    if type(rat.get("decision")) is not str or rat.get("decision") != decision:
+        problems.append("attestation ratification decision missing or "
+                        "inconsistent with the authenticated record's exact "
+                        "INVENTORY_RATIFIED decision")
     for field, authoritative in expected.items():
         if record.get(field) != authoritative:
             problems.append(f"ratification record {field} does not match the "
@@ -547,9 +676,25 @@ def _verify_ratification(attestation, trusted, candidate, tree, inv_doc, base):
             problems.append(f"attestation ratification {field} inconsistent "
                             "with the authenticated record")
     contract = record.get("acceptance_contract_commit")
-    if not contract or len(str(contract)) != 40:
-        problems.append("ratification record missing valid acceptance contract identity")
-    elif rat.get("acceptance_contract_commit") != contract:
+    if not _hex40(contract):
+        problems.append("ratification record acceptance contract identity "
+                        "missing or malformed")
+    else:
+        if contract not in AUTHORIZED_ACCEPTANCE_CONTRACTS:
+            problems.append("acceptance contract is not the independently "
+                            "authorized revision — two caller-provided values "
+                            "agreeing with each other do not establish authority")
+        objtype = git(base, "cat-file", "-t", contract, check=False)
+        if objtype.returncode != 0 or objtype.stdout.strip() != "commit":
+            problems.append("acceptance contract commit does not exist in "
+                            "this repository")
+        else:
+            content = git(base, "cat-file", "-p", contract, check=False)
+            tree_listing = git(base, "ls-tree", contract, check=False)
+            if content.returncode != 0 or tree_listing.returncode != 0 or \
+                    not tree_listing.stdout.strip():
+                problems.append("acceptance contract content unretrievable")
+    if rat.get("acceptance_contract_commit") != contract:
         problems.append("attestation ratification acceptance contract inconsistent "
                         "with the authenticated record")
     if rat.get("source_commit") != source:
@@ -593,15 +738,20 @@ def main() -> int:
                         help="path to trusted ratification reference JSON "
                              "(source_commit, record_path, review_ref)")
     parser.add_argument("--review-ref", default=None,
-                        help="override the review ref in the trusted reference")
+                        help="declared review ref — must agree with the "
+                             "trusted reference; it can never substitute the "
+                             "anchor (caller-controlled overrides reject)")
     args = parser.parse_args()
 
     attestation = json.load(open(args.attestation, encoding="utf-8"))
     trusted = None
     if args.trusted_ratification:
         trusted = json.load(open(args.trusted_ratification, encoding="utf-8"))
-        if args.review_ref:
-            trusted["review_ref"] = args.review_ref
+        if args.review_ref and trusted.get("review_ref") != args.review_ref:
+            print("REJECT: --review-ref disagrees with the independently "
+                  "supplied trusted reference — caller-controlled anchor "
+                  "substitution is not permitted")
+            return 2
     problems = verify_attestation(
         attestation, base=args.base, mode=args.mode,
         trusted_candidate=args.trusted_candidate,

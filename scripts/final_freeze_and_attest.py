@@ -79,7 +79,8 @@ def main() -> int:
     parser.add_argument("--trusted-ratification",
                         help="trusted ratification reference JSON for --verify")
     parser.add_argument("--review-ref", default=None,
-                        help="trusted independent review ref override")
+                        help="declared review ref — must agree with the "
+                             "trusted reference; never substitutes the anchor")
     parser.add_argument("--base", default=".",
                         help="explicit target repository checkout")
     parser.add_argument("--platform-note", default="cross-platform final")
@@ -151,8 +152,10 @@ def main() -> int:
         if not args.trusted_ratification:
             raise SystemExit("--verify requires --trusted-ratification")
         trusted = json.load(open(args.trusted_ratification, encoding="utf-8"))
-        if args.review_ref:
-            trusted["review_ref"] = args.review_ref
+        if args.review_ref and trusted.get("review_ref") != args.review_ref:
+            raise SystemExit(
+                "--review-ref disagrees with the trusted reference — "
+                "caller-controlled anchor substitution is not permitted")
         problems = verify_attestation(
             attestation, base=".", mode="FINAL_RELEASE_ATTESTATION",
             trusted_candidate=args.trusted_candidate
