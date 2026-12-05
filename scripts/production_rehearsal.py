@@ -76,11 +76,16 @@ def main():
         # to building a minimal preflight attestation through the library
         if not os.path.isfile(probe_att):
             sys.path.insert(0, base)
-            os.chdir(base)
-            from scripts.generate_release_attestation import generate
-            generate(lanes, probe_att, {}, "synthetic rehearsal",
-                     {x: "synthetic command" for x in lanes},
-                     {x: 0 for x in lanes})
+            prev_cwd = os.getcwd()
+            os.chdir(base)  # the generator is cwd-dependent by design
+            try:
+                from scripts.generate_release_attestation import generate
+                generate(lanes, probe_att, {}, "synthetic rehearsal",
+                         {x: "synthetic command" for x in lanes},
+                         {x: 0 for x in lanes})
+            finally:
+                os.chdir(prev_cwd)  # Windows locks the cwd — restore or
+                # the temp cleanup fails with WinError 32
         att = json.load(open(probe_att, encoding="utf-8"))
         pre = dict(att)
         pre["verification_log_hashes"] = {}
