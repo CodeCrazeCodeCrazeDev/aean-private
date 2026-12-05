@@ -1,0 +1,18 @@
+Environment: Linux x86_64, Git 2.56.1, CPython 3.11.18, pinned runtime and pytest dependencies in a dedicated environment.
+From the clean detached candidate, with the review2 directory outside the checkout:
+export PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
+../review2-env/bin/python ../review2/acceptance_suite.py ../review2/frozen-replacement.json
+PYTHONPATH=.:../review2 ../review2-env/bin/python ../review2/independent_controls.py
+../review2-env/bin/python -m pytest -q -p pytest_timeout tests/test_release_attestation.py tests/test_attestation_mutation_battery.py tests/test_manifest_reproducibility.py
+../review2-env/bin/python scripts/schema_validation_battery.py
+../review2-env/bin/python scripts/mutation_battery_consolidated.py
+../review2-env/bin/python scripts/production_rehearsal.py ../review2/rehearsal.json
+../review2-env/bin/python scripts/build_mandatory_inventory.py
+git diff --exit-code
+../review2-env/bin/python ../review2/inventory_checks.py
+../review2-env/bin/python scripts/verify_release_manifest.py
+env -i PATH="$PATH" HOME="$HOME" PYTHONPATH=. OMP_NUM_THREADS=1 ../review2-env/bin/python scripts/startup_verification.py
+PYTHONPATH=.:../review2 ../review2-env/bin/python ../review2/additional_cli_controls.py
+PYTHONPATH=.:../review2 ../review2-env/bin/python ../review2/git_object_control.py
+The additional controls invoke the actual verifier CLI with and without -O. The original controls and frozen suite were also run from exact detached baseline worktrees. The CRLF diagnostic was rerun with GIT_CONFIG_VALUE_0=true.

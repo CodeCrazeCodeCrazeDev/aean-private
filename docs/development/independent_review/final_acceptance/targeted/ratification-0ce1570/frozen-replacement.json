@@ -1,0 +1,335 @@
+{
+  "specification": "acceptance-spec-v1",
+  "candidate": "0ce15702758ef2a264513eb77076825fbd34d68f",
+  "matched": 42,
+  "total": 42,
+  "all_matched": true,
+  "cases": {
+    "A/original_probe_28_cases": {
+      "expected": "28/28",
+      "observed": "28/28",
+      "problems": [],
+      "matched": true
+    },
+    "B/preflight_without_measurements": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "B/preflight_with_full_package": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "B/final_complete_authenticated": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "B/preliminary_fails_final": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing independent inventory ratification",
+        "missing required final field: ratification",
+        "missing ratification block in attestation",
+        "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision",
+        "attestation ratification candidate inconsistent with the authenticated record",
+        "attestation ratification tree_sha1 inconsistent with the authenticated record",
+        "attestation ratification inventory_sha256 inconsistent with the authenticated record",
+        "attestation ratification node_list_sha256 inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/synthetic_valid_control": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "C/wrong_lane_tree": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "verification lane missing or wrong tree provenance: windows_mandatory"
+      ],
+      "matched": true
+    },
+    "C/wrong_lane_candidate": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "verification lane missing or wrong candidate provenance: windows_mandatory"
+      ],
+      "matched": true
+    },
+    "C/wrong_lane_inventory": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "verification lane missing or wrong inventory provenance: windows_mandatory"
+      ],
+      "matched": true
+    },
+    "C/missing_lifecycle_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing mandatory evidence lane: lifecycle_linux"
+      ],
+      "matched": true
+    },
+    "C/missing_startup_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing mandatory evidence lane: startup_linux"
+      ],
+      "matched": true
+    },
+    "C/missing_security_recovery_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing mandatory evidence lane: security_recovery_linux"
+      ],
+      "matched": true
+    },
+    "C/missing_effect_binding_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing mandatory evidence lane: effect_binding_linux"
+      ],
+      "matched": true
+    },
+    "C/single_frozen_document_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "frozen document map coverage does not match the trusted manifest exactly \u2014 missing: release/INSTALL_AND_STARTUP_V1.md (+22 more)"
+      ],
+      "matched": true
+    },
+    "C/unrecognized_frozen_document_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "frozen document map coverage does not match the trusted manifest exactly \u2014 missing: release/CODEX_REVIEW_HANDOFF_INDEX_V1.md (+23 more); unrecognized: /workspace/scratch/a89fbec24090/review2/py311-frozen/tmp_xvaiwkz/unrecognized.bin"
+      ],
+      "matched": true
+    },
+    "C/single_attestation_bound_evidence_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "bound evidence map coverage does not match the trusted manifest exactly \u2014 missing: release/v1_release_backlog.json (+1 more)"
+      ],
+      "matched": true
+    },
+    "C/unrecognized_attestation_bound_evidence_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "bound evidence map coverage does not match the trusted manifest exactly \u2014 missing: release/remediation_register_v1.json (+2 more); unrecognized: /workspace/scratch/a89fbec24090/review2/py311-frozen/tmp_xvaiwkz/unrecognized.bin"
+      ],
+      "matched": true
+    },
+    "C/empty_native_lifecycle_results": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "native lifecycle results missing or empty \u2014 typed outcome evidence required"
+      ],
+      "matched": true
+    },
+    "C/empty_test_environment": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "test_environment missing or empty \u2014 typed evidence required"
+      ],
+      "matched": true
+    },
+    "C/empty_restricted_operating_profile": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "restricted_operating_profile missing or empty \u2014 typed evidence required"
+      ],
+      "matched": true
+    },
+    "C/caller_overrides_lane_coverage": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "fail-closed via TypeError: verify_attestation() got an unexpected keyword argument 'required_lanes'"
+      ],
+      "matched": true
+    },
+    "C/candidate_from_attestation_only": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "final verification requires an independently supplied trusted candidate \u2014 attestation-derived candidates are not authority"
+      ],
+      "matched": true
+    },
+    "C/no_trusted_review": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "final verification requires an independently authenticated ratification record reference"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_tree_sha1": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification tree_sha1 inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_tree_sha1": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification tree_sha1 inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_artifact_inventory_sha256": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification artifact_inventory_sha256 inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_artifact_inventory_sha256": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification artifact_inventory_sha256 inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_acceptance_contract_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification acceptance contract inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_acceptance_contract_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification acceptance contract inconsistent with the authenticated record"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_source_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification source commit inconsistent with the trusted reference"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_source_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "attestation ratification source commit inconsistent with the trusted reference"
+      ],
+      "matched": true
+    },
+    "C/self_generated_trusted_record": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "ratification record unresolvable at the named source commit and path \u2014 unauthenticated authority rejects"
+      ],
+      "matched": true
+    },
+    "C/record_outside_review_history": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "ratification source commit is not contained in the trusted independent review history"
+      ],
+      "matched": true
+    },
+    "D/preflight_pristine_positive": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "D/changed_mandatory_test_preflight": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "mandatory test file drifted from pinned candidate: tests/test_objective_pipeline.py \u2014 working-tree content is not authoritative"
+      ],
+      "matched": true
+    },
+    "D/committed_inventory_unavailable": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "committed inventory unavailable at the pinned candidate \u2014 unconditional source-authority failure"
+      ],
+      "matched": true
+    },
+    "D/missing_git_objects_fail_closed": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "repository context invalid or missing git objects: git rev-parse HEAD failed in /workspace/scratch/a89fbec24090/review2/py311-frozen/tmp_xvaiwkz/empty-repo: fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'"
+      ],
+      "matched": true
+    },
+    "E/cli_preflight_accepts_pre_measurement": {
+      "expected": 0,
+      "observed": 0,
+      "problems": [],
+      "matched": true
+    },
+    "E/cli_final_rejects_incomplete": {
+      "expected": "nonzero",
+      "observed": 1,
+      "problems": [
+        "\nREJECT: missing independent inventory ratification\nREJECT: missing required final field: ratification\nREJECT: final verification requires an independently authenticated ratification record reference\n"
+      ],
+      "matched": true
+    },
+    "E/cli_final_complete_with_trusted_inputs": {
+      "expected": 0,
+      "observed": 0,
+      "problems": [],
+      "matched": true
+    },
+    "E/cli_final_without_trusted_inputs": {
+      "expected": "nonzero",
+      "observed": 1,
+      "problems": [
+        "equires an independently supplied trusted candidate \u2014 attestation-derived candidates are not authority\nREJECT: final verification requires an independently authenticated ratification record reference\n"
+      ],
+      "matched": true
+    },
+    "E/generation_entry_point_exists": {
+      "expected": 0,
+      "observed": 0,
+      "problems": [],
+      "matched": true
+    }
+  },
+  "notice": "synthetic verifier testing only \u2014 no release authority"
+}

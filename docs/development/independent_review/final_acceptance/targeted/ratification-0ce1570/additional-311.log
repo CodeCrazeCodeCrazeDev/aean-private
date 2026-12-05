@@ -1,0 +1,377 @@
+attestation written: /workspace/scratch/a89fbec24090/review2/py311-additional/tmp6hyl58ti/att.json
+candidate: 0ce15702758ef2a264513eb77076825fbd34d68f
+tree: 17ca65eac056089e0e72c4434366a9858db46a97
+{
+  "valid_immutable_anchor": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "duplicate_attestation_decision": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "duplicate_attestation_candidate": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "duplicate_trusted_source": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "review_ref_override_refused": {
+    "normal": {
+      "exit_code": 2,
+      "stdout": "REJECT: --review-ref disagrees with the independently supplied trusted reference \u2014 caller-controlled anchor substitution is not permitted\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 2,
+      "stdout": "REJECT: --review-ref disagrees with the independently supplied trusted reference \u2014 caller-controlled anchor substitution is not permitted\n",
+      "stderr": ""
+    }
+  },
+  "decision_None": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_False": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_0": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_0.0": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_''": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_' '": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_{}": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_[]": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_'INVENTORY_REJECTED'": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_'NO_GO'": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_'UNKNOWN'": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "decision_missing": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+      "stderr": ""
+    }
+  },
+  "cross_platform_scope_contradiction": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "extra_enabled_profile": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: restricted operating profile untyped value: REM-01\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: restricted operating profile untyped value: REM-01\n",
+      "stderr": ""
+    }
+  },
+  "float_counts": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: native lifecycle case_count missing or not an exact integer\nREJECT: native lifecycle cases_passed must be an exact integer equal to case_count\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: native lifecycle case_count missing or not an exact integer\nREJECT: native lifecycle cases_passed must be an exact integer equal to case_count\n",
+      "stderr": ""
+    }
+  },
+  "whitespace_environment": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: test_environment missing required non-empty typed value: python_version\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: test_environment missing required non-empty typed value: python_version\n",
+      "stderr": ""
+    }
+  },
+  "float_exit": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    }
+  },
+  "null_exit": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    }
+  },
+  "boolean_exit": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n",
+      "stderr": ""
+    }
+  },
+  "empty_command": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane command missing or not a non-empty string: linux_mandatory\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane command missing or not a non-empty string: linux_mandatory\n",
+      "stderr": ""
+    }
+  },
+  "wrong_lane_tree": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane missing or wrong tree provenance: linux_mandatory\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: verification lane missing or wrong tree provenance: linux_mandatory\n",
+      "stderr": ""
+    }
+  },
+  "duplicate_committed_decision": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "matching_existing_unauthorized_contract": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: acceptance contract is not the independently authorized revision \u2014 two caller-provided values agreeing with each other do not establish authority\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: acceptance contract is not the independently authorized revision \u2014 two caller-provided values agreeing with each other do not establish authority\n",
+      "stderr": ""
+    }
+  },
+  "implementation_ref_as_trust_input_without_pin": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "mutable_ref_repointed_without_pin": {
+    "normal": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 0,
+      "stdout": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n",
+      "stderr": ""
+    }
+  },
+  "mutable_ref_repointed_with_original_pin": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "REJECT: trusted review ref and immutable review anchor commit disagree\nREJECT: ratification source commit is not contained in the trusted independent review history\n",
+      "stderr": ""
+    },
+    "optimized": {
+      "exit_code": 1,
+      "stdout": "REJECT: trusted review ref and immutable review anchor commit disagree\nREJECT: ratification source commit is not contained in the trusted independent review history\n",
+      "stderr": ""
+    }
+  }
+}

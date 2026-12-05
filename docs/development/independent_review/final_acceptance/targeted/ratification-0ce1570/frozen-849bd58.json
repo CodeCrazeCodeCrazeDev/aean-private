@@ -1,0 +1,481 @@
+{
+  "specification": "acceptance-spec-v1",
+  "candidate": "849bd581119817e3ed6fbf370a387770a1aab0ef",
+  "matched": 37,
+  "total": 42,
+  "all_matched": false,
+  "cases": {
+    "A/original_probe_28_cases": {
+      "expected": "28/28",
+      "observed": "28/28",
+      "problems": [],
+      "matched": true
+    },
+    "B/preflight_without_measurements": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "B/preflight_with_full_package": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "B/final_complete_authenticated": {
+      "expected": "accept",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": false
+    },
+    "B/preliminary_fails_final": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "missing independent inventory ratification",
+        "missing required final field: ratification",
+        "missing ratification block in attestation"
+      ],
+      "matched": true
+    },
+    "C/synthetic_valid_control": {
+      "expected": "accept",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": false
+    },
+    "C/wrong_lane_tree": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/wrong_lane_candidate": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "verification lane missing or wrong candidate provenance: windows_mandatory",
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/wrong_lane_inventory": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/missing_lifecycle_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/missing_startup_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/missing_security_recovery_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/missing_effect_binding_linux": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/single_frozen_document_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/unrecognized_frozen_document_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/single_attestation_bound_evidence_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/unrecognized_attestation_bound_evidence_hashes": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/empty_native_lifecycle_results": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/empty_test_environment": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/empty_restricted_operating_profile": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/caller_overrides_lane_coverage": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/candidate_from_attestation_only": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/no_trusted_review": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "final verification requires an independently authenticated ratification record"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_tree_sha1": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_tree_sha1": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_artifact_inventory_sha256": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_artifact_inventory_sha256": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_acceptance_contract_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_acceptance_contract_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_missing_source_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority",
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/ratification_wrong_source_commit": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority",
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/self_generated_trusted_record": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "ratification source is not the independently trusted review commit \u2014 implementation owner cannot manufacture acceptance authority",
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "C/record_outside_review_history": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "trusted review record does not contain INVENTORY_RATIFIED",
+        "ratification candidate inconsistent with trusted record",
+        "ratification inventory_sha256 inconsistent with trusted record",
+        "ratification node_list_sha256 inconsistent with trusted record",
+        "ratification covers a different candidate",
+        "ratification covers a different inventory node list"
+      ],
+      "matched": true
+    },
+    "D/preflight_pristine_positive": {
+      "expected": "accept",
+      "observed": "accept",
+      "problems": [],
+      "matched": true
+    },
+    "D/changed_mandatory_test_preflight": {
+      "expected": "reject",
+      "observed": "accept",
+      "problems": [],
+      "matched": false
+    },
+    "D/committed_inventory_unavailable": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "unexpected deferred binding: release/release_manifest_v1.json",
+        "unexpected deferred binding: release/remediation_register_v1.json"
+      ],
+      "matched": true
+    },
+    "D/missing_git_objects_fail_closed": {
+      "expected": "reject",
+      "observed": "reject",
+      "problems": [
+        "repository context invalid or missing git objects: git rev-parse HEAD failed in /workspace/scratch/a89fbec24090/review2/py311-priorfrozen/tmp6s3uin1z/empty-repo: fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'"
+      ],
+      "matched": true
+    },
+    "E/cli_preflight_accepts_pre_measurement": {
+      "expected": 0,
+      "observed": 0,
+      "problems": [],
+      "matched": true
+    },
+    "E/cli_final_rejects_incomplete": {
+      "expected": "nonzero",
+      "observed": 1,
+      "problems": [
+        "ng_windows\nREJECT: missing independent inventory ratification\nREJECT: missing required final field: ratification\nREJECT: final verification requires an independently authenticated ratification record\n"
+      ],
+      "matched": true
+    },
+    "E/cli_final_complete_with_trusted_inputs": {
+      "expected": 0,
+      "observed": 1,
+      "problems": [
+        "REJECT: final verification requires an independently authenticated ratification record\n"
+      ],
+      "matched": false
+    },
+    "E/cli_final_without_trusted_inputs": {
+      "expected": "nonzero",
+      "observed": 1,
+      "problems": [
+        "REJECT: final verification requires an independently authenticated ratification record\n"
+      ],
+      "matched": true
+    },
+    "E/generation_entry_point_exists": {
+      "expected": "present",
+      "observed": "absent",
+      "problems": [
+        "scripts/final_freeze_and_attest.py does not exist"
+      ],
+      "matched": false
+    }
+  },
+  "notice": "synthetic verifier testing only \u2014 no release authority"
+}

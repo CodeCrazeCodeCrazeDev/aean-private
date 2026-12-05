@@ -1,0 +1,243 @@
+{
+  "decision": "INVENTORY_REJECTED",
+  "release_verdict": "NO_GO",
+  "candidate": "0ce15702758ef2a264513eb77076825fbd34d68f",
+  "tree_sha1": "17ca65eac056089e0e72c4434366a9858db46a97",
+  "acceptance_contract_commit": "4002c9a0df3c9078ede80cb7403767b6ea1b4b2e",
+  "frozen_spec_commit": "6ff2564ba93eedebb314f24d429bf505dceef18a",
+  "implementation_evidence_commit": "4e6e78873c3f6dee5fa0d27f765654ed623c2c93",
+  "review_ref": "refs/heads/codex/v1-targeted-acceptance",
+  "previous_review_tip": "33ccaf8756d0cbd38bb8311e26e005d7e85c1183",
+  "inventory_sha256": "6f64e5d0fe8bdf26f9859cadf20f937b4297f42e8dcd4c4fb1d4517bf1d5024a",
+  "node_list_sha256": "5ebd441507d4e2b4ba508176bda396270fe752dd9cc6ed3c95addd3819dfb4cf",
+  "artifact_inventory_sha256": "0bd7c5c49f18fde3251317af89f15d87e38ec29e792c9eeca3977e112456bef6",
+  "mandatory_node_count": 698,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux x86_64",
+    "git": "2.56.1"
+  },
+  "findings": [
+    "conflicting_duplicate_json_keys_accepted",
+    "mutable_review_ref_accepted_without_independent_pin",
+    "github_object_identity_substituted_by_git_replacement"
+  ],
+  "gated_platform_sweeps_executed": false,
+  "preflight_checks": {
+    "frozen": {
+      "exit_code": 0,
+      "log": "frozen-311.log"
+    },
+    "oldfrozen": {
+      "exit_code": 0,
+      "log": "oldfrozen-311.log"
+    },
+    "priorfrozen": {
+      "exit_code": 1,
+      "log": "priorfrozen-311.log"
+    },
+    "pytest": {
+      "exit_code": 0,
+      "log": "pytest-311.log"
+    },
+    "schema": {
+      "exit_code": 0,
+      "log": "schema-311.log"
+    },
+    "mode": {
+      "exit_code": 0,
+      "log": "mode-311.log"
+    },
+    "rehearsal": {
+      "exit_code": 0,
+      "log": "rehearsal-311.log"
+    },
+    "controls": {
+      "exit_code": 0,
+      "log": "controls-311.log"
+    },
+    "oldcontrols": {
+      "exit_code": 0,
+      "log": "oldcontrols-311.log"
+    },
+    "inventory": {
+      "exit_code": 0,
+      "log": "inventory-311.log"
+    },
+    "rebuild": {
+      "exit_code": 0,
+      "log": "rebuild-311.log"
+    },
+    "startup": {
+      "exit_code": 0,
+      "log": "startup-311.log"
+    },
+    "additional": {
+      "exit_code": 0,
+      "log": "additional-311.log"
+    },
+    "manifest_cli": {
+      "exit_code": 0,
+      "log": "manifest-cli.log"
+    },
+    "git_object_control": {
+      "exit_code": 0,
+      "log": "git-object-control.log"
+    }
+  },
+  "cli": {
+    "valid_immutable_anchor": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "duplicate_attestation_decision": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "duplicate_attestation_candidate": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "duplicate_trusted_source": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "review_ref_override_refused": {
+      "normal": 2,
+      "optimized": 2
+    },
+    "decision_None": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_False": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_0": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_0.0": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_''": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_' '": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_{}": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_[]": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_'INVENTORY_REJECTED'": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_'NO_GO'": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_'UNKNOWN'": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "decision_missing": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "cross_platform_scope_contradiction": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "extra_enabled_profile": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "float_counts": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "whitespace_environment": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "float_exit": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "null_exit": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "boolean_exit": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "empty_command": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "wrong_lane_tree": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "duplicate_committed_decision": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "matching_existing_unauthorized_contract": {
+      "normal": 1,
+      "optimized": 1
+    },
+    "implementation_ref_as_trust_input_without_pin": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "mutable_ref_repointed_without_pin": {
+      "normal": 0,
+      "optimized": 0
+    },
+    "mutable_ref_repointed_with_original_pin": {
+      "normal": 1,
+      "optimized": 1
+    }
+  },
+  "artifact_sha256": {
+    "frozen-311.log": "2821b4b24c5d1b4f67ec30f1912e4cf9a7e15f4cddcc7052ff30d99da64d230c",
+    "oldfrozen-311.log": "a7cf62040fbf47f63767cce779a26385e196b35700bd62d8914353a412919780",
+    "priorfrozen-311.log": "21a82bd87d5351f9a53a02b0567c665103d50dec29a78a8a3bdd58465eaf41fa",
+    "pytest-311.log": "6489a815d5a509a3255386b7839d2e65957ab9aaf0705203eb16f17ab0e0ef70",
+    "schema-311.log": "f562815fcbf77a8938e1a1ad4840932577a18b63f3720158aebe29a51a50c529",
+    "mode-311.log": "b390e65a7d3aa49ffaff2d0650bb99ec09d4751c962eb7ba9e666b7d076d622e",
+    "rehearsal-311.log": "e1efae5a9c54e3f3a6366a72a58bcc3ab757eef4d882cc2efb36fb0d981460b8",
+    "controls-311.log": "f6fc30293464a74cd06a08b4151bd27f5e1dfc8f56efc9c40a918e37119fec42",
+    "oldcontrols-311.log": "54e5d73fea58555026af818791d4560272dc2cfe6ac72867d85fc0779c9665dc",
+    "inventory-311.log": "c766050f14e1ed4f4abe9f87f64a564ef751ceca44e86ffaa57195169dbe6e9a",
+    "rebuild-311.log": "f51460df5970ae4f926820c366af968edffdeb591d82e56d111fb5a391dc180a",
+    "startup-311.log": "ee1adb933feb08ae141a66e7522b6a160f29f07824acb69656f5a7b56d575eee",
+    "additional-311.log": "ed8e056199ca091b805d423e8f870807cf918ded3890b08ea97c8db0f4242a09",
+    "manifest-cli.log": "d1fbd97be8868c317eb51a851fc327f023cf1471776c041a93f410b34a120abe",
+    "git-object-control.log": "30fd6eef73932c517506b9fc333c47c6e5a5b83f0b4ff91c68d5ffe4bb981a90",
+    "INVENTORY_REJECTED.md": "c9872e48777a1d1169dbb775a8355d4f1d613a484a42635eb11e74584697969b",
+    "reproduction-commands.txt": "b86c5b23020045b3278e39305adaa3998ca01d543597a215325654fabc248259",
+    "schema.json": "443ff457c1dc77a7718ade7228281c50c53ea1d3390759a8a45d4288f3270d4c",
+    "mode.json": "b9b429925a1eccfb6e2b9527237a4715604b4dea9769f985597318ac52ffb7dc",
+    "rehearsal.json": "573aee40d6a8ffeccc7069c38bfcc5c852609ffdb1be5e3c720de2d5acaa0321",
+    "frozen-replacement.json": "253cfee606ef3aebbce6ac2c4c22de6492f978a8c67e7ee51a50ffcd03aba246",
+    "frozen-8e6e1db.json": "9e6d84c1e9fe105e728a7a5e8cc2c2f5e17a966c23cd5f5e8777edfaf1e352a7",
+    "frozen-849bd58.json": "72fb96577d4e67b687c41a2c8b2c7906ac97ed95ffbc91a4561da4216259645f",
+    "oldcontrols-crlf.log": "c0a37443909b395b68291f6e12538a7517311b02cc681498c10032fba26b914e",
+    "oldcontrols-forced-crlf.log": "e9de173456e6138c1bb00d6298f68da51cecc03ab6d086c4198a984a8612fb78",
+    "additional_cli_controls.py": "ee124b175d00229a510a32b6f62c470ade51756557a468575337c4e62e03eefd",
+    "git_object_control.py": "581ee43aa0322d2e15db41fffddfe825ba8e66d745470b2a6d9729bd76baa65c"
+  }
+}

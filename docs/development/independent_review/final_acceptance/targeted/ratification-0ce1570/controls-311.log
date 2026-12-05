@@ -1,0 +1,87 @@
+attestation written: /workspace/scratch/a89fbec24090/review2/py311-controls/tmp8vqtw4v8/att.json
+candidate: 0ce15702758ef2a264513eb77076825fbd34d68f
+tree: 17ca65eac056089e0e72c4434366a9858db46a97
+{
+  "missing_lane_controls": {
+    "effect_binding_linux": [
+      "missing mandatory evidence lane: effect_binding_linux"
+    ],
+    "effect_binding_windows": [
+      "missing mandatory evidence lane: effect_binding_windows"
+    ],
+    "lifecycle_linux": [
+      "missing mandatory evidence lane: lifecycle_linux"
+    ],
+    "lifecycle_windows": [
+      "missing mandatory evidence lane: lifecycle_windows"
+    ],
+    "linux_mandatory": [
+      "missing mandatory evidence lane: linux_mandatory"
+    ],
+    "security_recovery_linux": [
+      "missing mandatory evidence lane: security_recovery_linux"
+    ],
+    "security_recovery_windows": [
+      "missing mandatory evidence lane: security_recovery_windows"
+    ],
+    "startup_linux": [
+      "missing mandatory evidence lane: startup_linux"
+    ],
+    "startup_windows": [
+      "missing mandatory evidence lane: startup_windows"
+    ],
+    "windows_mandatory": [
+      "missing mandatory evidence lane: windows_mandatory"
+    ]
+  },
+  "remove_claim_decision": [
+    "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+  ],
+  "change_claim_decision": [
+    "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+  ],
+  "wrong_contract_and_arbitrary_ref": [
+    "acceptance contract is not the independently authorized revision \u2014 two caller-provided values agreeing with each other do not establish authority",
+    "acceptance contract commit does not exist in this repository"
+  ],
+  "wrong_contract_correct_pinned_ref": [
+    "ratification source commit is not contained in the trusted independent review history",
+    "acceptance contract is not the independently authorized revision \u2014 two caller-provided values agreeing with each other do not establish authority",
+    "acceptance contract commit does not exist in this repository"
+  ],
+  "wrong_contract_inside_trusted_ref": [
+    "acceptance contract is not the independently authorized revision \u2014 two caller-provided values agreeing with each other do not establish authority",
+    "acceptance contract commit does not exist in this repository"
+  ],
+  "malformed_typed_outcomes": [
+    "native lifecycle case_count missing or not an exact integer",
+    "native lifecycle cases_passed must be an exact integer equal to case_count",
+    "test_environment missing required non-empty typed value: python_version",
+    "test_environment missing required non-empty typed value: os",
+    "test_environment missing required non-empty typed value: platform",
+    "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+    "restricted operating profile must declare external_effects exact boolean false",
+    "restricted operating profile empty or whitespace-only value: anything",
+    "platform verification scope missing valid typed declaration: windows",
+    "platform verification scope missing valid typed declaration: linux"
+  ],
+  "non_integer_exit_and_non_string_command": [
+    "verification lane command missing or not a non-empty string: linux_mandatory",
+    "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+  ],
+  "cli_wrong_decision": {
+    "exit_code": 1,
+    "stdout": "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n",
+    "stderr": ""
+  },
+  "mandatory_source_crlf": [],
+  "mandatory_source_missing": [
+    "mandatory test file missing in checkout: tests/test_objective_pipeline.py"
+  ],
+  "mandatory_source_refreshed_digests": [
+    "mandatory inventory checkout content differs from the pinned candidate \u2014 refreshed caller digests are not authority",
+    "attestation inventory identity does not match the authoritative committed digest",
+    "mandatory test file drifted from pinned candidate: tests/test_objective_pipeline.py \u2014 working-tree content is not authoritative",
+    "frozen document claim inconsistent with pinned candidate: release/mandatory_release_inventory_v1.json"
+  ]
+}
