@@ -456,17 +456,24 @@
       "id": "C18",
       "domain": "D-VII",
       "name": "Liquidity forecasting and capital allocation across participants",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
-      "artifacts": [],
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "eval/eco_liquidity.py",
+        "scripts/eco_liquidity_analysis.py"
+      ],
+      "tests": [
+        "tests/test_eco_liquidity.py"
+      ],
+      "artifacts": [
+        "evaluation/eco_liquidity_v1/results.json"
+      ],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-010",
+      "scope": "synthetic eco-liquidity-v1 (multi-horizon headroom forecasting and dev-fitted risk-weighted reserve allocation across eco-supply-v1 participants)",
       "real_world_evidence": "none",
-      "missing": "ops/entrepreneur.py allocate() is a greedy rank-and-fill planning heuristic, not a constrained or multi-participant allocator"
+      "missing": "dynamic credit-line drawdown coupling inside simulator and real-world working-capital validation"
     },
     {
       "id": "C19",
