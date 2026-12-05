@@ -395,17 +395,24 @@
       "id": "C15",
       "domain": "D-VI",
       "name": "Mechanism, incentive and strategic-adoption analysis",
-      "maturity": "PROPOSED",
-      "code": [],
-      "tests": [],
-      "artifacts": [],
+      "maturity": "EXPERIMENTAL",
+      "code": [
+        "eval/eco_incentive.py",
+        "scripts/eco_incentive_analysis.py"
+      ],
+      "tests": [
+        "tests/test_eco_incentive.py"
+      ],
+      "artifacts": [
+        "evaluation/eco_incentive_v1/results.json"
+      ],
       "docs": [
         "docs/AEAN_ALIGNMENT_AUDIT_V1.md"
       ],
-      "adr": null,
-      "scope": "",
+      "adr": "ADR-009",
+      "scope": "synthetic eco-incentive-v1 (IR, exact zero-sum budget-balanced transfer feasibility, and unilateral-defection analysis over eco-supply-v1 arms)",
       "real_world_evidence": "none",
-      "missing": "no implementation; no game-theoretic or auction code found (G10)"
+      "missing": "incentive-compatible intervention redesign achieving positive surplus + Nash stability, and real-world adoption validation"
     },
     {
       "id": "C16",

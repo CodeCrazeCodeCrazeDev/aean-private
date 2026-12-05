@@ -41,7 +41,9 @@ jobs:
       - name: Verify eco-supply-v1 experiment artifact
         env:
           PYTHONPATH: .
-        run: python scripts/eco_supply_experiment.py verify
+        run: |
+          python scripts/eco_supply_experiment.py verify
+          python scripts/eco_incentive_analysis.py verify
 
       - name: Run stdlib governance, contract, and eco-supply test suite
         env:
@@ -55,6 +57,7 @@ jobs:
           tests/test_aean_constitution.py
           tests/test_contract_coverage.py
           tests/test_eco_supply.py
+          tests/test_eco_incentive.py
           tests/test_ci_workflow.py
           tests/test_optional_strong_ai.py
           tests/test_approvals.py
