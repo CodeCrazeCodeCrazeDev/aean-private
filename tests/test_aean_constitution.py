@@ -112,6 +112,7 @@ def test_gap_register_ordered():
 
 def test_experiment_preregistration_integrity():
     data = _data()
+    data["reference_experiment"]["status"] = "preregistered_not_run"
     data["reference_experiment"]["results"] = {"ai_wins": True}
     assert "results present while not run" in _errs(data)
     data = _data()
@@ -169,6 +170,7 @@ def test_diff_repin_needs_adr():
 
 def test_diff_promotion_needs_adr():
     base, head = _data(), _data()
+    _cap(base, "C14")["maturity"] = "PROPOSED"
     _cap(head, "C14")["maturity"] = "EXPERIMENTAL"
     res = evaluate_diff(["audit/aean_constitution_v1.json"], base, head)
     assert any("promotion_without_adr: C14" in e for e in res["errors"])
