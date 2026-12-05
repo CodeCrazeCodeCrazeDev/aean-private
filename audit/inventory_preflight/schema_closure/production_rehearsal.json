@@ -1,0 +1,43 @@
+{
+  "rehearsal": "synthetic \u2014 no release qualification significance",
+  "matched": 6,
+  "total": 6,
+  "cases": {
+    "preflight_cli_pre_measurement": {
+      "expected": 0,
+      "observed": 0,
+      "matched": true,
+      "detail": "ATTESTATION VERIFIED (INVENTORY_PREFLIGHT)\n"
+    },
+    "generation_entrypoint_with_verify": {
+      "expected": 0,
+      "observed": 0,
+      "matched": true,
+      "detail": "ate: 0ce15702758ef2a264513eb77076825fbd34d68f\ntree: 17ca65eac056089e0e72c4434366a9858db46a97\nfinal attestation written: C:\\Users\\peterson\\AppData\\Local\\Temp\\tmpre4dcme8\\final_attestation.json\nFINAL ATTESTATION VERIFIED \u2014 package is internally consistent; independent review retains release authority\n"
+    },
+    "final_cli_complete_package": {
+      "expected": 0,
+      "observed": 0,
+      "matched": true,
+      "detail": "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n"
+    },
+    "final_cli_incomplete_rejected": {
+      "expected": "nonzero",
+      "observed": 1,
+      "matched": true,
+      "detail": "REJECT: missing mandatory evidence lane: linux_mandatory\n"
+    },
+    "final_cli_unauthorized_ratification_rejected": {
+      "expected": "nonzero",
+      "observed": 1,
+      "matched": true,
+      "detail": "REJECT: ratification record unresolvable at the named source commit and path \u2014 unauthenticated authority rejects\n"
+    },
+    "final_cli_no_trusted_inputs_rejected": {
+      "expected": "nonzero",
+      "observed": 1,
+      "matched": true,
+      "detail": "REJECT: final verification requires an independently supplied trusted candidate \u2014 attestation-derived candidates are not authority\nREJECT: final verification requires an independently authenticated ratification record reference\n"
+    }
+  }
+}

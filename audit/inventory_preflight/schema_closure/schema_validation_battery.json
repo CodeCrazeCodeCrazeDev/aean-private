@@ -1,0 +1,2470 @@
+{
+  "schema_validation_battery": "synthetic \u2014 no release significance",
+  "candidate": "0ce15702758ef2a264513eb77076825fbd34d68f",
+  "matched": 296,
+  "total": 296,
+  "requirements": {
+    "positive_control": {
+      "valid_complete_package": {
+        "expected": "accept",
+        "observed": "accept",
+        "matched": true,
+        "problems": []
+      }
+    },
+    "lane_command_nonempty_string": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane command missing or not a non-empty string: linux_mandatory"
+        ]
+      }
+    },
+    "lane_exit_code_exact_int_zero": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane exit code missing, not an exact integer or nonzero: linux_mandatory"
+        ]
+      }
+    },
+    "lane_candidate_provenance": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong candidate provenance: linux_mandatory"
+        ]
+      }
+    },
+    "lane_tree_provenance": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong tree provenance: linux_mandatory"
+        ]
+      }
+    },
+    "lane_inventory_provenance": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification lane missing or wrong inventory provenance: linux_mandatory"
+        ]
+      }
+    },
+    "lane_log_digest": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      },
+      "wrong_identity_wellformed": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "verification log tampered: linux_mandatory"
+        ]
+      }
+    },
+    "lifecycle_case_count_exact_int": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle case_count missing or not an exact integer",
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      }
+    },
+    "lifecycle_cases_passed_exact_int": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      },
+      "count_relationship_violation": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle cases_passed must be an exact integer equal to case_count"
+        ]
+      }
+    },
+    "lifecycle_all_cases_passed_exact_bool": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "native lifecycle all_cases_passed must be exact boolean true"
+        ]
+      }
+    },
+    "test_environment_shape": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "missing required final field: test_environment",
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version",
+          "test_environment missing required non-empty typed value: os",
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "arbitrary_nonempty_mapping": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version",
+          "test_environment missing required non-empty typed value: os",
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      }
+    },
+    "test_environment_python_version": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: python_version"
+        ]
+      }
+    },
+    "test_environment_os": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: os"
+        ]
+      }
+    },
+    "test_environment_platform": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "test_environment missing required non-empty typed value: platform"
+        ]
+      }
+    },
+    "restricted_profile_shape": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "missing required final field: restricted_operating_profile",
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted_operating_profile missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      }
+    },
+    "restricted_profile_mode": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile untyped value: mode"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile declares an enabled capability: mode"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile empty or whitespace-only value: mode"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile empty or whitespace-only value: mode"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile untyped value: mode"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile untyped value: mode"
+        ]
+      },
+      "unrestricted_mode": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare exact mode 'restricted' \u2014 any other operating mode is an unauthorized capability declaration",
+          "restricted operating profile unauthorized capability declaration: mode"
+        ]
+      }
+    },
+    "restricted_profile_external_effects": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile untyped value: external_effects"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile declares an enabled capability: external_effects"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile empty or whitespace-only value: external_effects"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile empty or whitespace-only value: external_effects"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile untyped value: external_effects"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile must declare external_effects exact boolean false",
+          "restricted operating profile untyped value: external_effects"
+        ]
+      }
+    },
+    "restricted_profile_capability_activation": {
+      "enabled_string_value": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile unauthorized capability declaration: remote_inference"
+        ]
+      },
+      "true_bool_value": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile declares an enabled capability: live_autonomous_research"
+        ]
+      },
+      "empty_string_value": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "restricted operating profile empty or whitespace-only value: adaptation_promotion"
+        ]
+      }
+    },
+    "platform_scope_shape": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "missing required final field: platform_verification_scope",
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform_verification_scope missing or empty \u2014 typed evidence required"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows",
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      }
+    },
+    "platform_scope_windows": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: windows"
+        ]
+      }
+    },
+    "platform_scope_linux": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      },
+      "platform_missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "platform verification scope missing valid typed declaration: linux"
+        ]
+      }
+    },
+    "ratification_decision_binding": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "wrong_string_INVENTORY_REJECTED": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "wrong_string_NO_GO": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "wrong_string_RATIFIED": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      },
+      "wrong_string_inventory_ratified": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision"
+        ]
+      }
+    },
+    "acceptance_contract_authorization": {
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "bool_true": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "bool_false": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "int": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "float": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "numeric_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "empty_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "whitespace_string": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "array": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "malformed_short": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "nonexistent_git_object": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "unauthorized_existing_commit": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      },
+      "uppercase_hex": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification acceptance contract inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_candidate_identity": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "ratification candidate inconsistent with the trusted candidate",
+          "attestation ratification candidate inconsistent with the authenticated record"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification candidate inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification candidate inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_tree_identity": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification tree_sha1 inconsistent with the authenticated record"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification tree_sha1 inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification tree_sha1 inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_inventory_identity": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification inventory_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification inventory_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification inventory_sha256 inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_node_list_identity": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification node_list_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification node_list_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification node_list_sha256 inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_artifact_identity": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification artifact_inventory_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification artifact_inventory_sha256 inconsistent with the authenticated record"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification artifact_inventory_sha256 inconsistent with the authenticated record"
+        ]
+      }
+    },
+    "ratification_source_consistency": {
+      "wrong_identity": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification source commit inconsistent with the trusted reference"
+        ]
+      },
+      "missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification source commit inconsistent with the trusted reference"
+        ]
+      },
+      "null": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "attestation ratification source commit inconsistent with the trusted reference"
+        ]
+      }
+    },
+    "trusted_reference_integrity": {
+      "source_malformed": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted ratification source commit malformed \u2014 an immutable lowercase hex commit identity is required"
+        ]
+      },
+      "source_nonexistent": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "ratification record unresolvable at the named source commit and path \u2014 unauthenticated authority rejects"
+        ]
+      },
+      "source_not_hex": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted ratification source commit malformed \u2014 an immutable lowercase hex commit identity is required"
+        ]
+      },
+      "record_path_missing": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "ratification record unresolvable at the named source commit and path \u2014 unauthenticated authority rejects"
+        ]
+      },
+      "record_path_traversal": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "unauthorized artifact path: '../escape.json'"
+        ]
+      },
+      "review_ref_unresolvable": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "ratification source commit is not contained in the trusted independent review history",
+          "trusted review reference does not resolve in this repository"
+        ]
+      },
+      "review_ref_empty": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted ratification must reference source_commit, record_path and review_ref \u2014 bare field mappings are not authority"
+        ]
+      },
+      "review_ref_outside_history": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "ratification source commit is not contained in the trusted independent review history"
+        ]
+      },
+      "anchor_malformed": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted review anchor commit malformed"
+        ]
+      },
+      "anchor_unresolvable": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted review anchor commit unresolvable in this repository"
+        ]
+      },
+      "anchor_ref_disagreement": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "trusted review ref and immutable review anchor commit disagree",
+          "ratification source commit is not contained in the trusted independent review history"
+        ]
+      },
+      "trusted_input_absent": {
+        "expected": "reject",
+        "observed": "reject",
+        "matched": true,
+        "problems": [
+          "final verification requires an independently authenticated ratification record reference"
+        ]
+      },
+      "immutable_anchor_agreeing_accept": {
+        "expected": "accept",
+        "observed": "accept",
+        "matched": true,
+        "problems": []
+      }
+    },
+    "production_cli_enforcement": {
+      "valid_package_accepted": {
+        "expected": "zero",
+        "observed": 0,
+        "matched": true,
+        "problems": [
+          "ATTESTATION VERIFIED (FINAL_RELEASE_ATTESTATION)\n"
+        ]
+      },
+      "decision_contradicted": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: attestation ratification decision missing or inconsistent with the authenticated record's exact INVENTORY_RATIFIED decision\n"
+        ]
+      },
+      "exit_code_boolean": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: verification lane exit code missing, not an exact integer or nonzero: linux_mandatory\n"
+        ]
+      },
+      "command_array": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: verification lane command missing or not a non-empty string: linux_mandatory\n"
+        ]
+      },
+      "contract_nonexistent": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: attestation ratification acceptance contract inconsistent with the authenticated record\n"
+        ]
+      },
+      "environment_keys_missing": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "nt missing required non-empty typed value: python_version\nREJECT: test_environment missing required non-empty typed value: os\nREJECT: test_environment missing required non-empty typed value: platform\n"
+        ]
+      },
+      "scope_missing": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: platform verification scope missing valid typed declaration: windows\nREJECT: platform verification scope missing valid typed declaration: linux\n"
+        ]
+      },
+      "profile_invalid": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "nauthorized capability declaration\nREJECT: restricted operating profile must declare external_effects exact boolean false\nREJECT: restricted operating profile empty or whitespace-only value: anything\n"
+        ]
+      },
+      "lifecycle_boolean_counts": {
+        "expected": "nonzero",
+        "observed": 1,
+        "matched": true,
+        "problems": [
+          "REJECT: native lifecycle case_count missing or not an exact integer\nREJECT: native lifecycle cases_passed must be an exact integer equal to case_count\n"
+        ]
+      },
+      "review_ref_substitution_refused": {
+        "expected": "nonzero",
+        "observed": 2,
+        "matched": true,
+        "problems": [
+          "REJECT: --review-ref disagrees with the independently supplied trusted reference \u2014 caller-controlled anchor substitution is not permitted\n"
+        ]
+      }
+    }
+  }
+}
