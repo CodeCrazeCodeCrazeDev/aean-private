@@ -40,6 +40,8 @@ For the Directive-2 representation-selection experiment—five candidate economi
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
 For the general-purpose entrepreneurial intelligence target design — the measurable economic decision core, the controlled-experience competence ladder and ledger, and the universal software marketplace as first business — see [Entrepreneurial Intelligence System v1](docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md). The seven executable architectural slices built over it (world model, decision intelligence, scientific discovery, execution fabric, economic safety kernel, software commerce, evidence-gated learning) are in [Architectural Upgrades v1](docs/85_AEAN_ARCHITECTURAL_UPGRADES_V1.md).
 
+For the read-only cross-store dependency boundary (venture identity, kernel foreign keys, ledger references, catalog venture bindings — G07 partial mitigation, no migration) see [Store Bridge v1](docs/85_STORE_BRIDGE_V1.md).
+
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a
 procedural multi-agent economy and planner. The larger presets are design
