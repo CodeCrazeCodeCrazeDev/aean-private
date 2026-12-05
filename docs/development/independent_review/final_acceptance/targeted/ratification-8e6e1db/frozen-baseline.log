@@ -1,0 +1,9 @@
+attestation written: /tmp/tmp3zxq4fcc/att.json
+candidate: 849bd581119817e3ed6fbf370a387770a1aab0ef
+tree: d6258891f42fd33048e6ffb33d8d921149e178df
+acceptance suite: 37/42 cases matched (report: ../logs/frozen-baseline.json)
+  UNMATCHED B/final_complete_authenticated: expected=accept observed=reject
+  UNMATCHED C/synthetic_valid_control: expected=accept observed=reject
+  UNMATCHED D/changed_mandatory_test_preflight: expected=reject observed=accept
+  UNMATCHED E/cli_final_complete_with_trusted_inputs: expected=0 observed=1
+  UNMATCHED E/generation_entry_point_exists: expected=present observed=absent

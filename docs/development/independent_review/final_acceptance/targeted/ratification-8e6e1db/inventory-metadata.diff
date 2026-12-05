@@ -1,0 +1,14 @@
+diff --git a/release/mandatory_release_inventory_v1.json b/release/mandatory_release_inventory_v1.json
+index 92eb743..9535267 100644
+--- a/release/mandatory_release_inventory_v1.json
++++ b/release/mandatory_release_inventory_v1.json
+@@ -1105,7 +1105,8 @@
+    "hash_binding": "detached-attestation",
+    "pin_omission_reason": "circular or freeze-time-mutable entry: exact candidate blob and canonical digest are resolved in the detached attestation",
+    "consumed_by": [
+-    "scripts/release_manifest_lib.py"
++    "scripts/release_manifest_lib.py",
++    "scripts/verify_release_attestation.py"
+    ],
+    "consumed_by_audit": "static fixture-read scan over mandatory test files and the full static import closure"
+   },

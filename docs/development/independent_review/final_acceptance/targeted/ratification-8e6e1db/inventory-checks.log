@@ -1,0 +1,3 @@
+nodes=698, baseline=672, amendments=26, test_file_pins=56, runtime_modules=135
+artifacts=29, artifact_inventory_sha256=0bd7c5c49f18fde3251317af89f15d87e38ec29e792c9eeca3977e112456bef6, dependency_sha256=cdd90ab847c03c2ee3a9f9db0083b959389f18871464467f22454a606ba6c27f
+Manifest hashes and coverage classes valid
