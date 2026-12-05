@@ -41,8 +41,11 @@ def git(repo, *args):
 
 
 def main():
+    # default outside the covered tree — evidence packaging copies it in
+    # explicitly afterwards; writing into audit/ mid-run would trip the
+    # generator's dirty-guard for any concurrent verification
     report_path = sys.argv[1] if len(sys.argv) > 1 else \
-        "audit/inventory_preflight/production_rehearsal.json"
+        os.path.join(tempfile.gettempdir(), "production_rehearsal_latest.json")
     with tempfile.TemporaryDirectory() as d:
         base = os.path.join(d, "base")
         subprocess.check_call(["git", "clone", "-q", "--shared",
