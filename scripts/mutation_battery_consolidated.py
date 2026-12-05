@@ -81,17 +81,48 @@ def main():
     final["attestation_version"] = ATTESTATION_SCHEMA_VERSION
     inv = json.load(open(os.path.join(
         clone, "release/mandatory_release_inventory_v1.json"), encoding="utf-8"))
-    trusted_rat = {
-        "source_commit": "deadbeef" * 5,
+    import hashlib as _hl
+    artifact_identity = _hl.sha256(json.dumps(
+        inv["mandatory_artifacts"], sort_keys=True,
+        separators=(",", ":")).encode()).hexdigest()
+    tree = git("rev-parse", "HEAD^{tree}", cwd=clone)
+    record_doc = {
         "decision": "INVENTORY_RATIFIED",
         "candidate": candidate,
+        "tree_sha1": tree,
         "inventory_sha256": final["mandatory_inventory_sha256"],
         "node_list_sha256": inv["node_ids_sha256"],
+        "artifact_inventory_sha256": artifact_identity,
+        "acceptance_contract_commit": "4002c9a0df3c9078ede80cb7403767b6ea1b4b2e",
+        "reviewer": "synthetic test authority — no release significance",
     }
-    final["ratification"] = dict(trusted_rat)
+    # manufacture the record commit on a scratch review branch — synthetic
+    # authority confined to the disposable clone, then restore detached HEAD
+    subprocess.check_call(["git", "-C", clone, "checkout", "-q", "-b",
+                           "scratch-review", candidate],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with open(os.path.join(clone, "independent_ratification.json"), "w") as fh:
+        json.dump(record_doc, fh, indent=2)
+    subprocess.check_call(["git", "-C", clone, "add",
+                           "independent_ratification.json"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.check_call(["git", "-C", clone, "-c", "user.name=synthetic",
+                           "-c", "user.email=synthetic@test", "commit", "-q",
+                           "-m", "synthetic ratification record"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    source_commit = git("rev-parse", "HEAD", cwd=clone)
+    subprocess.check_call(["git", "-C", clone, "checkout", "-q", "--detach",
+                           candidate],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    trusted_rat = {"source_commit": source_commit,
+                   "record_path": "independent_ratification.json",
+                   "review_ref": "scratch-review"}
+    final["ratification"] = dict(record_doc, source_commit=source_commit)
     final["independent_review_status"] = "RATIFIED — synthetic test authority"
     for lane in ("lifecycle_windows", "startup_windows",
-                 "security_recovery_windows", "effect_binding_windows"):
+                 "security_recovery_windows", "effect_binding_windows",
+                 "lifecycle_linux", "startup_linux",
+                 "security_recovery_linux", "effect_binding_linux"):
         p = os.path.join(clone, f"log_{lane}.txt")
         open(p, "wb").write(f"synthetic {lane}\n".encode())
         import hashlib
@@ -102,11 +133,15 @@ def main():
             "exit_code": 0,
             "candidate_commit": candidate,
             "candidate_tree_sha1": final["candidate_tree_sha1"],
+            "inventory_sha256": final["mandatory_inventory_sha256"],
         }
     for field in ("test_environment", "platform_verification_scope",
                   "restricted_operating_profile"):
         final.setdefault(field, {"synthetic": True})
-    final.setdefault("native_lifecycle_results", {"cases": 20, "passed": 20})
+    final["native_lifecycle_results"] = {
+        "case_count": 20, "cases_passed": 20, "all_cases_passed": True}
+    final["platform_verification_scope"] = {
+        "windows": "synthetic", "linux": "synthetic"}
 
     ok &= record("final_complete_synthetic_accept", "accept",
                  verify_attestation(copy.deepcopy(final), base=clone,
