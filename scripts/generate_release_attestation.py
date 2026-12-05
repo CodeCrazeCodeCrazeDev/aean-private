@@ -71,7 +71,9 @@ def generate(log_files: dict, out_path: str,
             raise SystemExit(f"verification log missing for lane {lane}: {path}")
         entry = {"path": path, "sha256": sha256_file(path),
                  "candidate_commit": candidate,
-                 "candidate_tree_sha1": tree}
+                 "candidate_tree_sha1": tree,
+                 "inventory_sha256": canonical_hash(
+                     "release/mandatory_release_inventory_v1.json")["sha256"]}
         if lane_commands and lane in lane_commands:
             entry["command"] = lane_commands[lane]
         if lane_exit_codes and lane in lane_exit_codes:
