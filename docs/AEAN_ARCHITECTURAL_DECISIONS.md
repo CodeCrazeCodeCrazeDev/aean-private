@@ -88,12 +88,12 @@ promoting a capability requires a new or amended ADR here
 - **Known risks:** Results are purely simulated (provenance: simulated, simulation_counts_as_real_outcome: false) and do not establish real-world supply-chain validity or economic profitability.
 - **Reversal criteria:** A future preregistered experiment with an improved AI designer beats conventional_optimization by >=0.05 abs on held-out or matches it at <=50% compute/calls, or real-world supply-chain pilot data invalidates the simulator dynamics.
 
-## ADR-010 — eco-liquidity-v1 multi-participant liquidity forecasting and capital allocation (C18 / Domain D-VII)
+## ADR-009 — Economic safety reservation recheck inside Operator.execute_tool
 
-- **Problem:** AEAN had per-venture financial ledgers (C16/C17) but no multi-participant liquidity forecasting or constrained working-capital allocation across ecosystem participants (C18).
-- **Alternatives:** No reserve allocation; Uniform equal split ($400/firm); Dev-fitted risk-weighted water-filling allocation under a 50% per-firm concentration cap.
-- **Selected:** Implement `eval/eco_liquidity.py`, `scripts/eco_liquidity_analysis.py`, `evaluation/eco_liquidity_v1/results.json`, and `tests/test_eco_liquidity.py` using stdlib + exact `Decimal` accounting; promote `C18` from `PROPOSED` to `EXPERIMENTAL` (synthetic scope only, `provenance: simulated`, `payment_executed: false`).
-- **Evidence:** [MEASURED] `evaluation/eco_liquidity_v1/results.json`: under a conserved $2,000.00 reserve pool and $1,000.00 per-firm cap, dev-fitted `risk_weighted_allocation` beat `uniform_allocation` on blind held-out worst-case bottleneck headroom across all 3 arms (`deterministic_baseline` +$175.94, `conventional_optimization` +$136.78, `ai_assisted_design` +$131.86).
-- **Rejected:** Fitting weights on held-out scenarios or introducing external optimization dependencies.
-- **Known risks:** Simulated-only evidence; reserve headroom is evaluated additively on checkpoint trajectories rather than dynamically modifying mid-episode credit interest.
-- **Reversal criteria:** Supersede when dynamic multi-firm credit coupling or real-world liquidity data replaces this model.
+- **Problem:** architectural-upgrades-v1 adds an Economic Safety Kernel whose spending, contract, cash-floor and counterparty limits must bind tool execution independently of the AI; checking only at reservation time lets an executor spend without, beyond, or twice on a reservation.
+- **Alternatives:** No execution-time hook (reservation-only check); wrap `execute_tool` in a separate gateway; opt-in hook in `execute_tool` keyed on task payload `economic_request_id`.
+- **Selected:** Opt-in hook: when a task payload names economic_request_id, execute_tool calls safety_kernel.require_reserved inside its transaction, which requires an open reservation for that venture, an estimate within the reserved amount, and consumes the reservation for exactly one (task, idempotency_key) execution. `ops/kernel.py` re-pinned for this change.
+- **Evidence:** [MEASURED] tests/test_safety_kernel.py (reservation recheck, single consumption, idempotent replay, cash refresh, legacy schema) and tests/test_architectural_upgrades.py (verifier fails if the hook is removed); tasks without economic_request_id are unchanged (full suite failure set identical to master).
+- **Rejected:** A parallel gateway (second execution path, violates the single tool-execution path) and reservation-only checking (bypassable at execution).
+- **Known risks:** Only tasks that carry economic_request_id are gated; synthetic tests only, no real spend or payment exists; tenant checks on the new slices are deferred.
+- **Reversal criteria:** Remove or redesign if the hook blocks a legitimate execution path, if a gateway-level economic control supersedes it, or if a reservation can be consumed twice in any test or real receipt.

@@ -1,0 +1,1195 @@
+{
+  "analysis_id": "eco-incentive-v1",
+  "contract_version": "1.0.0",
+  "generated_at": "2026-11-25T08:48:48.672241+00:00",
+  "source_experiment": "eco-supply-v1",
+  "source_results_path": "evaluation/eco_supply_v1/results.json",
+  "provenance": "simulated",
+  "simulation_counts_as_real_outcome": false,
+  "advisory_only": true,
+  "authorizes_execution": false,
+  "arms": {
+    "deterministic_baseline": {
+      "heldout": {
+        "intervention": {
+          "shared_demand_forecast": 0.5,
+          "order_commitment_ratio": 0.15,
+          "payment_terms_weeks": 2,
+          "distributor_inventory_pooling": 0.6,
+          "supplier_capacity_reservation": 0.1
+        },
+        "n_episodes": 18,
+        "families": [
+          "demand_shock",
+          "supplier_outage",
+          "credit_tightening"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3127.37",
+          "supplier_b": "5787.50",
+          "producer_a": "9197.67",
+          "producer_b": "6070.98",
+          "distributor_1": "9430.67"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3038.00",
+          "supplier_b": "6013.55",
+          "producer_a": "8925.88",
+          "producer_b": "5497.76",
+          "distributor_1": "9323.13"
+        },
+        "profit_deltas": {
+          "supplier_a": "-89.37",
+          "supplier_b": "226.05",
+          "producer_a": "-271.79",
+          "producer_b": "-573.22",
+          "distributor_1": "-107.54"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.2,
+        "voluntary_adopters": [
+          "supplier_b"
+        ],
+        "blocking_coalition": [
+          "supplier_a",
+          "producer_a",
+          "producer_b",
+          "distributor_1"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": false,
+          "aggregate_surplus_delta": "-815.87",
+          "required_external_subsidy": "815.87",
+          "transfers": null,
+          "post_transfer_deltas": null,
+          "transfer_sum": null
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": false,
+          "profitable_defectors": [
+            "distributor_1"
+          ],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3038.00",
+              "defection_profit": "3038.00",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "6013.55",
+              "defection_profit": "6013.55",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "8925.88",
+              "defection_profit": "8925.88",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5497.76",
+              "defection_profit": "5497.76",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "9323.13",
+              "defection_profit": "9379.73",
+              "defection_gain": "56.60",
+              "profitable_defection": true
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "supplier_capacity_reservation"
+              ],
+              "member_gains": {
+                "supplier_a": "127.08",
+                "supplier_b": "-95.09",
+                "producer_a": "160.00",
+                "producer_b": "286.65",
+                "distributor_1": "37.46"
+              },
+              "coalition_gain": "516.10",
+              "profitable_coalition_rollback": true
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "order_commitment_ratio"
+              ],
+              "member_gains": {
+                "producer_a": "64.71",
+                "producer_b": "56.06",
+                "distributor_1": "-319.65"
+              },
+              "coalition_gain": "-198.88",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "-164.01",
+                "supplier_b": "310.63",
+                "producer_a": "14.00",
+                "producer_b": "92.68",
+                "distributor_1": "235.28"
+              },
+              "coalition_gain": "488.58",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-14.69",
+                "supplier_b": "-10.84",
+                "producer_a": "-5.18",
+                "producer_b": "-7.28",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-37.99",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "requires_external_subsidy_or_redesign"
+      },
+      "dev": {
+        "intervention": {
+          "shared_demand_forecast": 0.5,
+          "order_commitment_ratio": 0.15,
+          "payment_terms_weeks": 2,
+          "distributor_inventory_pooling": 0.6,
+          "supplier_capacity_reservation": 0.1
+        },
+        "n_episodes": 12,
+        "families": [
+          "baseline_demand",
+          "seasonal_demand"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3167.69",
+          "supplier_b": "5199.92",
+          "producer_a": "8738.32",
+          "producer_b": "5434.09",
+          "distributor_1": "8582.98"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3305.62",
+          "supplier_b": "4944.97",
+          "producer_a": "8593.26",
+          "producer_b": "5172.80",
+          "distributor_1": "8706.19"
+        },
+        "profit_deltas": {
+          "supplier_a": "137.93",
+          "supplier_b": "-254.95",
+          "producer_a": "-145.06",
+          "producer_b": "-261.29",
+          "distributor_1": "123.21"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.4,
+        "voluntary_adopters": [
+          "supplier_a",
+          "distributor_1"
+        ],
+        "blocking_coalition": [
+          "supplier_b",
+          "producer_a",
+          "producer_b"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": false,
+          "aggregate_surplus_delta": "-400.16",
+          "required_external_subsidy": "400.16",
+          "transfers": null,
+          "post_transfer_deltas": null,
+          "transfer_sum": null
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": false,
+          "profitable_defectors": [
+            "distributor_1"
+          ],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3305.62",
+              "defection_profit": "3305.62",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "4944.97",
+              "defection_profit": "4944.97",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "8593.26",
+              "defection_profit": "8593.26",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5172.80",
+              "defection_profit": "5172.80",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "8706.19",
+              "defection_profit": "8760.18",
+              "defection_gain": "53.99",
+              "profitable_defection": true
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "supplier_capacity_reservation"
+              ],
+              "member_gains": {
+                "supplier_a": "32.01",
+                "supplier_b": "77.51",
+                "producer_a": "83.63",
+                "producer_b": "158.37",
+                "distributor_1": "-7.16"
+              },
+              "coalition_gain": "344.36",
+              "profitable_coalition_rollback": true
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "order_commitment_ratio"
+              ],
+              "member_gains": {
+                "producer_a": "10.09",
+                "producer_b": "45.44",
+                "distributor_1": "-317.54"
+              },
+              "coalition_gain": "-262.01",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "-284.31",
+                "supplier_b": "440.64",
+                "producer_a": "-59.29",
+                "producer_b": "-3.56",
+                "distributor_1": "141.25"
+              },
+              "coalition_gain": "234.73",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-13.58",
+                "supplier_b": "-10.94",
+                "producer_a": "-4.97",
+                "producer_b": "-7.70",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-37.19",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "requires_external_subsidy_or_redesign"
+      }
+    },
+    "conventional_optimization": {
+      "heldout": {
+        "intervention": {
+          "shared_demand_forecast": 0.5,
+          "order_commitment_ratio": 0.0,
+          "payment_terms_weeks": 1,
+          "distributor_inventory_pooling": 0.2,
+          "supplier_capacity_reservation": 0.1
+        },
+        "n_episodes": 18,
+        "families": [
+          "demand_shock",
+          "supplier_outage",
+          "credit_tightening"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3127.37",
+          "supplier_b": "5787.50",
+          "producer_a": "9197.67",
+          "producer_b": "6070.98",
+          "distributor_1": "9430.67"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3024.80",
+          "supplier_b": "6155.50",
+          "producer_a": "9041.55",
+          "producer_b": "5626.35",
+          "distributor_1": "9252.86"
+        },
+        "profit_deltas": {
+          "supplier_a": "-102.57",
+          "supplier_b": "368.00",
+          "producer_a": "-156.12",
+          "producer_b": "-444.63",
+          "distributor_1": "-177.81"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.2,
+        "voluntary_adopters": [
+          "supplier_b"
+        ],
+        "blocking_coalition": [
+          "supplier_a",
+          "producer_a",
+          "producer_b",
+          "distributor_1"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": false,
+          "aggregate_surplus_delta": "-513.13",
+          "required_external_subsidy": "513.13",
+          "transfers": null,
+          "post_transfer_deltas": null,
+          "transfer_sum": null
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": true,
+          "profitable_defectors": [],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3024.80",
+              "defection_profit": "3024.80",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "6155.50",
+              "defection_profit": "6155.50",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "9041.55",
+              "defection_profit": "9041.55",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5626.35",
+              "defection_profit": "5626.35",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "9252.86",
+              "defection_profit": "9058.54",
+              "defection_gain": "-194.32",
+              "profitable_defection": false
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "supplier_capacity_reservation"
+              ],
+              "member_gains": {
+                "supplier_a": "162.06",
+                "supplier_b": "-160.13",
+                "producer_a": "181.27",
+                "producer_b": "301.36",
+                "distributor_1": "52.57"
+              },
+              "coalition_gain": "537.13",
+              "profitable_coalition_rollback": true
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [],
+              "member_gains": {
+                "producer_a": "0.00",
+                "producer_b": "0.00",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "0.00",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "-200.40",
+                "supplier_b": "284.20",
+                "producer_a": "-91.70",
+                "producer_b": "132.69",
+                "distributor_1": "334.35"
+              },
+              "coalition_gain": "459.14",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-14.74",
+                "supplier_b": "-11.84",
+                "producer_a": "-5.22",
+                "producer_b": "-6.91",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-38.71",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "requires_external_subsidy_or_redesign"
+      },
+      "dev": {
+        "intervention": {
+          "shared_demand_forecast": 0.5,
+          "order_commitment_ratio": 0.0,
+          "payment_terms_weeks": 1,
+          "distributor_inventory_pooling": 0.2,
+          "supplier_capacity_reservation": 0.1
+        },
+        "n_episodes": 12,
+        "families": [
+          "baseline_demand",
+          "seasonal_demand"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3167.69",
+          "supplier_b": "5199.92",
+          "producer_a": "8738.32",
+          "producer_b": "5434.09",
+          "distributor_1": "8582.98"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3283.43",
+          "supplier_b": "5046.68",
+          "producer_a": "8644.21",
+          "producer_b": "5268.27",
+          "distributor_1": "8616.49"
+        },
+        "profit_deltas": {
+          "supplier_a": "115.74",
+          "supplier_b": "-153.24",
+          "producer_a": "-94.11",
+          "producer_b": "-165.82",
+          "distributor_1": "33.51"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.4,
+        "voluntary_adopters": [
+          "supplier_a",
+          "distributor_1"
+        ],
+        "blocking_coalition": [
+          "supplier_b",
+          "producer_a",
+          "producer_b"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": false,
+          "aggregate_surplus_delta": "-263.92",
+          "required_external_subsidy": "263.92",
+          "transfers": null,
+          "post_transfer_deltas": null,
+          "transfer_sum": null
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": true,
+          "profitable_defectors": [],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3283.43",
+              "defection_profit": "3283.43",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5046.68",
+              "defection_profit": "5046.68",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "8644.21",
+              "defection_profit": "8644.21",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5268.27",
+              "defection_profit": "5268.27",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "8616.49",
+              "defection_profit": "8441.97",
+              "defection_gain": "-174.52",
+              "profitable_defection": false
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "supplier_capacity_reservation"
+              ],
+              "member_gains": {
+                "supplier_a": "33.05",
+                "supplier_b": "76.70",
+                "producer_a": "91.25",
+                "producer_b": "165.66",
+                "distributor_1": "-2.74"
+              },
+              "coalition_gain": "363.92",
+              "profitable_coalition_rollback": true
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [],
+              "member_gains": {
+                "producer_a": "0.00",
+                "producer_b": "0.00",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "0.00",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "-351.20",
+                "supplier_b": "581.35",
+                "producer_a": "-53.80",
+                "producer_b": "-44.75",
+                "distributor_1": "158.59"
+              },
+              "coalition_gain": "290.19",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-13.68",
+                "supplier_b": "-11.94",
+                "producer_a": "-5.07",
+                "producer_b": "-6.72",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-37.41",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "requires_external_subsidy_or_redesign"
+      }
+    },
+    "ai_assisted_design": {
+      "heldout": {
+        "intervention": {
+          "shared_demand_forecast": 0.374978,
+          "order_commitment_ratio": 0.293656,
+          "payment_terms_weeks": 1,
+          "distributor_inventory_pooling": 0.197327,
+          "supplier_capacity_reservation": 0.0
+        },
+        "n_episodes": 18,
+        "families": [
+          "demand_shock",
+          "supplier_outage",
+          "credit_tightening"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3127.37",
+          "supplier_b": "5787.50",
+          "producer_a": "9197.67",
+          "producer_b": "6070.98",
+          "distributor_1": "9430.67"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3187.73",
+          "supplier_b": "5905.52",
+          "producer_a": "9135.19",
+          "producer_b": "5837.00",
+          "distributor_1": "9972.91"
+        },
+        "profit_deltas": {
+          "supplier_a": "60.36",
+          "supplier_b": "118.02",
+          "producer_a": "-62.48",
+          "producer_b": "-233.98",
+          "distributor_1": "542.24"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.6,
+        "voluntary_adopters": [
+          "supplier_a",
+          "supplier_b",
+          "distributor_1"
+        ],
+        "blocking_coalition": [
+          "producer_a",
+          "producer_b"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": true,
+          "aggregate_surplus_delta": "424.16",
+          "required_external_subsidy": "0.00",
+          "transfers": {
+            "supplier_a": "-24.83",
+            "supplier_b": "-48.55",
+            "producer_a": "62.48",
+            "producer_b": "233.98",
+            "distributor_1": "-223.08"
+          },
+          "post_transfer_deltas": {
+            "supplier_a": "35.53",
+            "supplier_b": "69.47",
+            "producer_a": "0.00",
+            "producer_b": "0.00",
+            "distributor_1": "319.16"
+          },
+          "transfer_sum": "0.00"
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": true,
+          "profitable_defectors": [],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3187.73",
+              "defection_profit": "3187.73",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5905.52",
+              "defection_profit": "5905.52",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "9135.19",
+              "defection_profit": "9135.19",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5837.00",
+              "defection_profit": "5837.00",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "9972.91",
+              "defection_profit": "9777.87",
+              "defection_gain": "-195.04",
+              "profitable_defection": false
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [],
+              "member_gains": {
+                "supplier_a": "0.00",
+                "supplier_b": "0.00",
+                "producer_a": "0.00",
+                "producer_b": "0.00",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "0.00",
+              "profitable_coalition_rollback": false
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "order_commitment_ratio"
+              ],
+              "member_gains": {
+                "producer_a": "119.08",
+                "producer_b": "139.11",
+                "distributor_1": "-622.99"
+              },
+              "coalition_gain": "-364.80",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "54.68",
+                "supplier_b": "-100.35",
+                "producer_a": "118.96",
+                "producer_b": "147.29",
+                "distributor_1": "146.53"
+              },
+              "coalition_gain": "367.11",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-15.39",
+                "supplier_b": "-9.28",
+                "producer_a": "-3.83",
+                "producer_b": "-5.06",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-33.56",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "adoptable_with_budget_balanced_transfers"
+      },
+      "dev": {
+        "intervention": {
+          "shared_demand_forecast": 0.374978,
+          "order_commitment_ratio": 0.293656,
+          "payment_terms_weeks": 1,
+          "distributor_inventory_pooling": 0.197327,
+          "supplier_capacity_reservation": 0.0
+        },
+        "n_episodes": 12,
+        "families": [
+          "baseline_demand",
+          "seasonal_demand"
+        ],
+        "reference_mean_profits": {
+          "supplier_a": "3167.69",
+          "supplier_b": "5199.92",
+          "producer_a": "8738.32",
+          "producer_b": "5434.09",
+          "distributor_1": "8582.98"
+        },
+        "intervention_mean_profits": {
+          "supplier_a": "3337.29",
+          "supplier_b": "5035.56",
+          "producer_a": "8729.96",
+          "producer_b": "5370.67",
+          "distributor_1": "9269.23"
+        },
+        "profit_deltas": {
+          "supplier_a": "169.60",
+          "supplier_b": "-164.36",
+          "producer_a": "-8.36",
+          "producer_b": "-63.42",
+          "distributor_1": "686.25"
+        },
+        "direct_individual_rationality": false,
+        "voluntary_adoption_rate": 0.4,
+        "voluntary_adopters": [
+          "supplier_a",
+          "distributor_1"
+        ],
+        "blocking_coalition": [
+          "supplier_b",
+          "producer_a",
+          "producer_b"
+        ],
+        "budget_balanced_transfers": {
+          "feasible": true,
+          "aggregate_surplus_delta": "619.71",
+          "required_external_subsidy": "0.00",
+          "transfers": {
+            "supplier_a": "-46.79",
+            "supplier_b": "164.36",
+            "producer_a": "8.36",
+            "producer_b": "63.42",
+            "distributor_1": "-189.35"
+          },
+          "post_transfer_deltas": {
+            "supplier_a": "122.81",
+            "supplier_b": "0.00",
+            "producer_a": "0.00",
+            "producer_b": "0.00",
+            "distributor_1": "496.90"
+          },
+          "transfer_sum": "0.00"
+        },
+        "unilateral_defection": {
+          "exclusive_single_firm_scope": true,
+          "nash_stable": true,
+          "profitable_defectors": [],
+          "by_participant": {
+            "supplier_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "3337.29",
+              "defection_profit": "3337.29",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "supplier_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5035.56",
+              "defection_profit": "5035.56",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_a": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "8729.96",
+              "defection_profit": "8729.96",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "producer_b": {
+              "controllable_levers": [],
+              "reverted_levers": [],
+              "adopted_profit": "5370.67",
+              "defection_profit": "5370.67",
+              "defection_gain": "0.00",
+              "profitable_defection": false
+            },
+            "distributor_1": {
+              "controllable_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "reverted_levers": [
+                "distributor_inventory_pooling"
+              ],
+              "adopted_profit": "9269.23",
+              "defection_profit": "9079.67",
+              "defection_gain": "-189.56",
+              "profitable_defection": false
+            }
+          },
+          "tier_coalition_rollbacks": {
+            "capacity_reservation_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [],
+              "member_gains": {
+                "supplier_a": "0.00",
+                "supplier_b": "0.00",
+                "producer_a": "0.00",
+                "producer_b": "0.00",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "0.00",
+              "profitable_coalition_rollback": false
+            },
+            "order_commitment_contract": {
+              "scope": "tier_coalition",
+              "members": [
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "order_commitment_ratio"
+              ],
+              "member_gains": {
+                "producer_a": "32.44",
+                "producer_b": "62.72",
+                "distributor_1": "-616.93"
+              },
+              "coalition_gain": "-521.77",
+              "profitable_coalition_rollback": false
+            },
+            "network_forecast_sharing": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "shared_demand_forecast"
+              ],
+              "member_gains": {
+                "supplier_a": "-34.18",
+                "supplier_b": "79.15",
+                "producer_a": "51.59",
+                "producer_b": "78.01",
+                "distributor_1": "98.72"
+              },
+              "coalition_gain": "273.29",
+              "profitable_coalition_rollback": true
+            },
+            "network_payment_terms": {
+              "scope": "tier_coalition",
+              "members": [
+                "supplier_a",
+                "supplier_b",
+                "producer_a",
+                "producer_b",
+                "distributor_1"
+              ],
+              "reverted_levers": [
+                "payment_terms_weeks"
+              ],
+              "member_gains": {
+                "supplier_a": "-14.19",
+                "supplier_b": "-9.32",
+                "producer_a": "-3.85",
+                "producer_b": "-5.25",
+                "distributor_1": "0.00"
+              },
+              "coalition_gain": "-32.61",
+              "profitable_coalition_rollback": false
+            }
+          }
+        },
+        "mechanism_verdict": "adoptable_with_budget_balanced_transfers"
+      }
+    }
+  },
+  "overall_recommendation": "adopt_ai_assisted_design_with_incentive_mechanism"
+}
