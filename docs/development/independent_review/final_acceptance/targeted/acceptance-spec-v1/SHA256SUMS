@@ -1,0 +1,6 @@
+# SHA-256 of canonical committed blob bytes (LF). Verify with: git cat-file blob HEAD:<path> | sha256sum
+5529cb8710c4cfe5c19700f7159e1eb0b205129e50694273c6ed0d11f42489d4  README.md
+9dadb8d155a4c229d43c62464bc6621e5d5f0690e048526f771d5fe1ad1a07a1  SPECIFICATION.md
+2366d079de99034cbbce678c11f4e73d6499983334810e85f76875fb68088e14  acceptance_suite.py
+2aa54ea42c8db29cf5bc5e3a6ada3fe9b85b7ae73e1fdb745333eefeea8563f4  final_checks_historical.py
+e9878f2e99bc9ade81c20ef0289154c037a2559be53638261244cf5d6cb6b1ff  original_probe.py
