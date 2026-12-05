@@ -146,6 +146,7 @@ def main():
     ok &= record("final_complete_synthetic_accept", "accept",
                  verify_attestation(copy.deepcopy(final), base=clone,
                                     mode="FINAL_RELEASE_ATTESTATION",
+                                    trusted_candidate=candidate,
                                     trusted_ratification=trusted_rat))
 
     # --- final-mode ratification authority attacks
@@ -157,6 +158,7 @@ def main():
         ok2 = record(name, "reject",
                      verify_attestation(m, base=clone,
                                         mode="FINAL_RELEASE_ATTESTATION",
+                                        trusted_candidate=candidate,
                                         trusted_ratification=trusted_rat if trusted is _UNSET else trusted))
         return ok2
 
