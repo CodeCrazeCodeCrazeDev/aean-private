@@ -208,8 +208,12 @@ class VentureWorkspace:
         if not isinstance(venture_id, str) or not venture_id.strip():
             raise ValueError("venture id is required")
         self.path = path
-        self._events = self._read_events(path)
+        # One read, not two: parsing events from the exact snapshot bytes
+        # keeps _events/_snap consistent — a foreign append landing between
+        # two separate opens would make the first write pass the freshness
+        # check while chaining onto a stale parent, corrupting the chain.
         self._snap = file_snapshot(path)
+        self._events = self._read_events_bytes(self._snap or b"")
         self._verify_loaded_events()
         if self._events:
             first = self._events[0]
@@ -262,15 +266,21 @@ class VentureWorkspace:
 
     @classmethod
     def _read_events(cls, path: str) -> list[dict]:
-        events = []
         try:
-            with open(path, encoding="utf-8") as f:
-                for line_no, line in enumerate(f, 1):
-                    if not line.strip():
-                        continue
-                    events.append(cls._parse_event_line(line, line_no))
+            with open(path, "rb") as f:
+                data = f.read()
         except FileNotFoundError:
-            pass
+            return []
+        return cls._read_events_bytes(data)
+
+    @classmethod
+    def _read_events_bytes(cls, data: bytes) -> list[dict]:
+        events = []
+        for line_no, line in enumerate(
+                data.decode("utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            events.append(cls._parse_event_line(line, line_no))
         return events
 
     @classmethod

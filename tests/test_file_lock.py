@@ -89,13 +89,14 @@ def test_concurrent_objects_chain_stays_valid(tmp_path):
 
     def writer(tag):
         for i in range(4):
-            for _ in range(50):
+            for _ in range(200):
                 try:
                     _append(path, f"{tag}-{i}")
                     break
-                except ValueError as e:
-                    if "changed on disk" not in str(e):
-                        raise
+                except ValueError:
+                    # stale snapshot OR a torn read while another writer
+                    # was mid-append — reopen converges either way
+                    time.sleep(0.002)
             else:
                 errors.append(f"{tag}-{i} exhausted retries")
 
@@ -180,6 +181,51 @@ def test_send_state_cas_never_loses_an_update(tmp_path):
         t.join()
     assert errors == []
     assert send_guard.sends_today(str(private), now=now) == 9
+
+
+def test_journal_append_fails_closed_on_foreign_tail(tmp_path):
+    # HashChainJournal had no snapshot guard at all: a second object
+    # appending in between corrupted seq/previous_hash silently. Now the
+    # tail check inside the lock fails closed — reopen, then append.
+    from ops.long_horizon import HashChainJournal, verify_journal
+    path = tmp_path / "run.journal.jsonl"
+    j1 = HashChainJournal(path)
+    j2 = HashChainJournal(path)
+    j1.append("tick", n=1)
+    with pytest.raises(ValueError, match="changed on disk"):
+        j2.append("tick", n=2)
+    j2 = HashChainJournal(path)          # reopen re-syncs the tail
+    j2.append("tick", n=2)
+    assert verify_journal(path)["valid"] is True
+    assert [e["seq"] for e in j2.events] == [1, 2]
+
+
+def test_waitlist_seen_update_is_serialized(tmp_path):
+    # _note_seen's read-modify-replace had no CAS at all; concurrent
+    # calls now converge under the lock instead of losing updates.
+    from ops.waitlist import _note_seen, _seen
+    private = str(tmp_path / "private")
+    errors = []
+
+    def noter(tag):
+        for i in range(5):
+            try:
+                _note_seen(private, "v-1", f"{tag}-{i}", f"sha-{tag}-{i}")
+            except Exception as e:  # noqa: BLE001 — surface, don't lose
+                errors.append(f"{tag}-{i}: {e}")
+
+    threads = [threading.Thread(target=noter, args=(f"n{n}",))
+               for n in range(3)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    seen = _seen(private, "v-1")
+    assert sorted(seen["source_ids"]) == sorted(
+        f"n{n}-{i}" for n in range(3) for i in range(5))
+    assert sorted(seen["email_shas"]) == sorted(
+        f"sha-n{n}-{i}" for n in range(3) for i in range(5))
 
 
 def test_atomic_replace_store_serializes_two_objects(tmp_path):

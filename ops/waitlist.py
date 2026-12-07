@@ -18,7 +18,7 @@ import json
 import os
 import time
 
-from aean.memory import fsync_dir
+from aean.memory import file_lock, fsync_dir
 from .ledger_read import VID_RE
 
 TRUTHY = {"yes", "true", "1", "on", "y"}
@@ -28,13 +28,14 @@ def _store(private_dir: str, venture: str, record: dict) -> str:
     d = os.path.join(private_dir, "waitlist")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{venture}.jsonl")
-    created = not os.path.exists(path)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, sort_keys=True) + "\n")
-        f.flush()
-        os.fsync(f.fileno())
-    if created:
-        fsync_dir(d)
+    with file_lock(path):
+        created = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, sort_keys=True) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        if created:
+            fsync_dir(d)
     return path
 
 
@@ -49,20 +50,21 @@ def _seen(private_dir: str, venture: str) -> dict:
 
 def _note_seen(private_dir: str, venture: str, source_id: str,
                email_sha: str | None = None):
-    seen = _seen(private_dir, venture)
-    for key, val in (("source_ids", source_id),
-                     ("email_shas", email_sha)):
-        if val and val not in seen[key]:
-            seen[key].append(val)
     path = os.path.join(private_dir, "waitlist", f"{venture}-seen.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(seen, f)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
-    fsync_dir(os.path.dirname(path))
+    with file_lock(path):
+        seen = _seen(private_dir, venture)
+        for key, val in (("source_ids", source_id),
+                         ("email_shas", email_sha)):
+            if val and val not in seen[key]:
+                seen[key].append(val)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(seen, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        fsync_dir(os.path.dirname(path))
 
 
 def _signup_evidence(ws, alias: str, source_id: str):

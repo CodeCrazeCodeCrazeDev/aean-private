@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 517 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 518 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -961,7 +961,13 @@ Source: PLAN_STATUS "architecture hardening tranche 93" (2026-12-08). `[MEASURED
 
 Source: PLAN_STATUS "architecture hardening tranche 94" (2026-12-08). `[MEASURED]` file-lock suite plus the touched-store caller regression selection.
 
-517. W-517 (was O-15) every `file_snapshot` guard had a post-check/pre-write race window — a cooperating writer landing in it could corrupt the venture-ledger hash chain or silently replace-state; `aean.memory.file_lock` now serializes every check+append/CAS site across threads and cooperating processes (advisory; the snapshot check remains the detection layer for non-cooperating writers).
+517. W-517 (was O-15) every `file_snapshot` guard had a post-check/pre-write race window — a cooperating writer landing in it could corrupt the venture-ledger hash chain or silently replace-state — and `VentureWorkspace.__init__` additionally parsed events from a different read than `self._snap`, so a mid-open append produced a stale `_events`/`_snap` pair that passed its own check and wrote a wrong `previous_hash`. `aean.memory.file_lock` now serializes every check+append/CAS site across threads and cooperating processes, and the constructor parses from the single snapshot (advisory; the snapshot check remains the detection layer for non-cooperating writers).
+
+### A86. Unguarded append and read-modify-write sites (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 95" (2026-12-08). `[MEASURED]` file-lock suite plus the touched-module caller regression selection.
+
+518. W-518 `HashChainJournal.append` had no freshness guard at all — a second writer object appended with a stale `seq`/`previous_hash` and corrupted the journal silently (the chain verify only ran at open, too late); `waitlist._store`/`_note_seen` likewise appended and read-modify-replaced with no guard, so concurrent ingest lost dedup updates and could tear a line on Windows. All three now run inside `file_lock`, the journal checking the on-disk tail under the lock (fail-closed, reopen to continue).
 
 ## B. Weaknesses — open / documented-not-fixed
 
@@ -1246,6 +1252,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (517) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (518) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

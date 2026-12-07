@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
-from aean.memory import fsync_dir
+from aean.memory import file_lock, fsync_dir
 
 ACTION_KINDS = {"act", "investigate", "ask", "wait", "delegate", "abstain"}
 META_DECISIONS = {"continue", "ask", "stop", "replan"}
@@ -82,26 +82,44 @@ class HashChainJournal:
     def next_seq(self) -> int:
         return (self.events[-1]["seq"] + 1) if self.events else 1
 
+    def _on_disk_tail(self) -> tuple[int, str | None]:
+        """Seq and hash of the last journal line on disk, or (0, None)."""
+        try:
+            with open(self.path, "rb") as f:
+                tail = f.read().rstrip().rsplit(b"\n", 1)[-1]
+        except OSError:
+            return 0, None
+        if not tail:
+            return 0, None
+        last = json.loads(tail)
+        return int(last["seq"]), last["hash"]
+
     def append(self, kind: str, **payload: Any) -> dict:
-        event = {
-            "seq": self.next_seq,
-            "kind": kind,
-            "ts": time.time(),
-            "previous_hash": self.last_hash,
-            **{k: _jsonable(v) for k, v in payload.items()},
-        }
-        event["hash"] = _event_hash(event)
-        line = canonical_json(event)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        created = not self.path.exists()
-        with open(self.path, "a", encoding="utf-8") as f:
-            f.write(line + "\n")
-            f.flush()
-            os.fsync(f.fileno())
-        if created:
-            fsync_dir(str(self.path.parent))
-        self.events.append(event)
-        return event
+        with file_lock(str(self.path)):
+            tail_seq, tail_hash = self._on_disk_tail()
+            if tail_hash != self.last_hash or tail_seq != self.next_seq - 1:
+                raise ValueError(
+                    "long-horizon journal changed on disk since open — "
+                    "reopen before appending")
+            event = {
+                "seq": self.next_seq,
+                "kind": kind,
+                "ts": time.time(),
+                "previous_hash": self.last_hash,
+                **{k: _jsonable(v) for k, v in payload.items()},
+            }
+            event["hash"] = _event_hash(event)
+            line = canonical_json(event)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            created = not self.path.exists()
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            if created:
+                fsync_dir(str(self.path.parent))
+            self.events.append(event)
+            return event
 
 
 def verify_journal(path: str | os.PathLike) -> dict:
