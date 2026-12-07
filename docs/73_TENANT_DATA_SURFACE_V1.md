@@ -341,6 +341,27 @@ scoping rule. Principal-less stages fail closed on owned ventures;
 unowned ventures keep the local path in optional mode and are denied
 in strict mode.
 
+The `FieldTrial` manual-trial plane now carries per-action gates on
+its dedicated single-venture database: `create` requires
+`field_trial:create`, `consent` requires `field_trial:consent`,
+`constraints`/`sampling` require `field_trial:configure`,
+`record`/`followup` require `field_trial:record`,
+`freeze`/`recommend`/`start`/`stop`/`close` require
+`field_trial:decide`, `review` requires `field_trial:review`
+attributed to the declared `reviewer` field, and `evidence`/`report`
+require `data:field_trial:read`. The per-trial `manual_trial:{id}`
+kernel grant now re-checks under the executing principal instead of
+the literal `'operator'` (which is never a tenant member), and
+`start` threads the principal into `spawn_task` and
+`authorize_manual_trial`; the task executor passes `agent_id`
+through `authorize_manual_trial` the same way it already does for
+commercial offers. `EntrepreneurEngine` inside the constructor and
+`_event` audit attribution carry the principal too. Principal-less
+trials fail closed on owned ventures; unowned keep the optional-mode
+local path; strict mode denies. The `_isolate` single-venture
+invariant remains an additional documented integrity control, not a
+substitute for the tenant gate.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

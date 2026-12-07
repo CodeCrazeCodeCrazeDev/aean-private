@@ -975,7 +975,8 @@ class Operator:
                 memory.principal_id = agent_id
                 memory.require_current(payload['memory_ids'])
             if 'field_trial_id' in payload:
-                self.authorize_manual_trial(payload['field_trial_id'], venture_id)
+                self.authorize_manual_trial(payload['field_trial_id'],
+                                            venture_id, actor=agent_id)
             if 'commercial_offer_id' in payload:
                 self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id,
                                                 actor=agent_id)
@@ -1084,14 +1085,15 @@ class Operator:
             self.db.execute("UPDATE tool_receipts SET actual_cost=?,status='reconciled_failed' WHERE id=?",(actual_cost,receipt_id))
         return {'receipt_id':receipt_id,'actual_cost':actual_cost,'execution_status':'failed; no automatic retry'}
 
-    def authorize_manual_trial(self, trial_id: int, venture_id: int) -> None:
+    def authorize_manual_trial(self, trial_id: int, venture_id: int,
+                               actor: str | None = None) -> None:
         """Independently check a manual protocol; never perform a callback.
 
         The human's scoped permission, current consent, frozen comparison,
         deadline and zero-spending contract all remain mandatory.
         """
         from .field_trial import assert_manual_trial_ready
-        assert_manual_trial_ready(self, trial_id, venture_id)
+        assert_manual_trial_ready(self, trial_id, venture_id, actor)
 
     def authorize_commercial_offer(self, offer_id: int, venture_id: int,
                                    actor: str | None = None) -> None:

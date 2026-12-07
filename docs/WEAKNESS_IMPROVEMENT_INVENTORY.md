@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 493 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 496 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -873,6 +873,14 @@ Source: PLAN_STATUS "architecture hardening tranche 80" (2026-12-07). `[MEASURED
 
 492. W-492 `stage_attribute` and `stage_rebuild` returned a bound venture's report aggregates and time-safe dataset rows to any caller with no `data:research:read` check.
 493. W-493 `stage_consolidate` had no principal path — the CLI offered no `--principal` and the stage built its `MemorySystem` unattributed, so consolidation on a tenant-owned venture could only fail closed inside the memory layer rather than run as an authorized operator action; the stage now requires `research:write` and threads the principal into `MemorySystem`.
+
+### A73. FieldTrial manual-trial plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 81" (2026-12-07). `[MEASURED]` tenant-field-trial plus the caller regression selection and live surface inventory.
+
+494. W-494 `FieldTrial.create`/`consent`/`constraints`/`record`/`freeze`/`recommend`/`start`/`stop`/`review`/`sampling`/`followup`/`close` ran trial writes on a bound venture with no tenant action policy — the only checks were the `_isolate` single-venture invariant and a `manual_trial:{id}` kernel grant evaluated under the literal `'operator'`, which is never a tenant member; baseline-phase `record` had no authorization check at all.
+495. W-495 `FieldTrial.evidence`/`report` returned a bound venture's frozen evidence snapshot and outcome aggregates to any caller with no `data:field_trial:read` check.
+496. W-496 `authorize_manual_trial` → `assert_manual_trial_ready` re-checked `manual_trial:{id}` under the literal `'operator'` — a latent fail-closed path on owned ventures (same class as the commercial `manual_offer` defect); both layers now thread the executing agent/principal.
 
 ## B. Weaknesses — open / documented-not-fixed
 

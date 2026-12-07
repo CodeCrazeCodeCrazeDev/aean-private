@@ -17,7 +17,8 @@ DB_CALLS = {"execute", "executemany", "executescript"}
 GUARDS = {"require", "require_tenant_access", "require_tenant_read",
           "tenant_readable_ventures", "_authorize_read",
           "_authorize_write", "_scope", "_authorize_org",
-          "_authorize_operator", "_read_scope", "_gate"}
+          "_authorize_operator", "_read_scope", "_gate",
+          "_read_gate"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
@@ -124,6 +125,8 @@ REQUIRED_GUARDED_READS = {
     "ops/research.py:ResearchEngine.is_stale": "data:research:read",
     "scripts/sleep_cycle.py:stage_attribute": "data:research:read",
     "scripts/sleep_cycle.py:stage_rebuild": "data:research:read",
+    "ops/field_trial.py:FieldTrial.evidence": "data:field_trial:read",
+    "ops/field_trial.py:FieldTrial.report": "data:field_trial:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -243,6 +246,18 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/entrepreneur.py:EntrepreneurEngine.cashflow_survival":
         "entrepreneur:cashflow",
     "scripts/sleep_cycle.py:stage_consolidate": "research:write",
+    "ops/field_trial.py:FieldTrial.create": "field_trial:create",
+    "ops/field_trial.py:FieldTrial.consent": "field_trial:consent",
+    "ops/field_trial.py:FieldTrial.constraints": "field_trial:configure",
+    "ops/field_trial.py:FieldTrial.sampling": "field_trial:configure",
+    "ops/field_trial.py:FieldTrial.record": "field_trial:record",
+    "ops/field_trial.py:FieldTrial.followup": "field_trial:record",
+    "ops/field_trial.py:FieldTrial.freeze": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.recommend": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.start": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.stop": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.close": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.review": "field_trial:review",
 }
 
 
@@ -380,7 +395,7 @@ def report(root: str | Path) -> dict[str, Any]:
         guarded = bool(row and any(
             guard in row["direct_guards"] for guard in
             ("require_tenant_read", "tenant_readable_ventures",
-             "_authorize_read", "_scope")))
+             "_authorize_read", "_scope", "_read_gate")))
         required.append({"surface": surface, "action": action,
                          "present": row is not None,
                          "directly_guarded": guarded})
