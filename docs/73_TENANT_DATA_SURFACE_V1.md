@@ -232,6 +232,10 @@ The research observation plane now carries gates: `ResearchObserver.create`,
 level, and `dossier` requires `data:research:read` — all delegated to the
 engine's principal-aware authorization helpers.
 `ResearchEngine.confidence_profile` now requires `data:research:read`.
+The module-level web-research functions carry the same delegation:
+`web_brief` requires `data:research:read` and `record_source_origin`
+requires `research:write` at member level, attributed to the engine's
+`principal_id`.
 
 ## Executable surface inventory
 

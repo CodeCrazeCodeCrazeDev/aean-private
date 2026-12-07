@@ -340,6 +340,7 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
 
 
 def web_brief(engine,contract_id,run_id=None):
+    engine._authorize_read()
     c=_contract(engine,contract_id);op=engine.op
     if not op.db.execute("SELECT 1 FROM sqlite_master WHERE name='web_runs'").fetchone():return None
     ensure_schema(op)
@@ -406,6 +407,7 @@ def web_brief(engine,contract_id,run_id=None):
 
 def record_source_origin(engine, source_id, original_source, reviewer, notes):
     """Reviewed attribution is provenance, never an automatic truth upgrade."""
+    engine._authorize_write()
     ensure_schema(engine.op)
     row=engine.op.db.execute('SELECT venture_id FROM web_sources WHERE id=?',(source_id,)).fetchone()
     if not row or row['venture_id']!=engine.vid: raise PermissionError('unknown or foreign source')

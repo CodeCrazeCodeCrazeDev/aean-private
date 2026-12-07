@@ -789,6 +789,13 @@ Source: PLAN_STATUS "architecture hardening tranche 68" (2026-12-07). `[MEASURED
 467. W-467 `ResearchObserver.dossier` returned the full evidence dossier (sources, claims, inversions, design map) with no `data:research:read` check.
 468. W-468 `ResearchEngine.confidence_profile` returned hypothesis evidence-tier/attack profiles with no `data:research:read` check.
 
+### A61. Web-research plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 69" (2026-12-07). `[MEASURED]` tenant-observer plus all tenant regression selections and live surface inventory.
+
+469. W-469 `web_brief` returned a venture's full web-source cards (URLs, excerpts, provenance, origins) with no `data:research:read` check.
+470. W-470 `record_source_origin` wrote reviewed source-attribution rows with no `research:write` check — only a local reviewer-role attestation.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

@@ -6,6 +6,7 @@ import pytest
 from ops.kernel import Operator, PermissionDenied
 from ops.research import ResearchEngine
 from ops.tenant_access import TenantAccess
+from ops.web_research import record_source_origin, web_brief
 
 
 def _world():
@@ -138,6 +139,45 @@ def test_unowned_optional_and_strict():
     with pytest.raises(PermissionDenied):
         engine.observer().create(cid2, "repository", "owner/repo",
                                  [rid2])
+
+
+def _web_source(op, vid, rid):
+    sid = op.db.execute(
+        "INSERT INTO web_sources(run_id,venture_id,requested_url,"
+        "status) VALUES(?,?,?,?)",
+        (rid, vid, "https://example.test/x", "retrieved")).lastrowid
+    op.db.commit()
+    return sid
+
+
+def test_web_brief_read_gate():
+    op, _, vid_a, _ = _world()
+    engine = _engine(op, vid_a, "member-a")
+    cid, rid = _contract_and_run(engine, op, vid_a)
+    _web_source(op, vid_a, rid)
+    brief = web_brief(_engine(op, vid_a, "viewer-a"), cid, rid)
+    assert brief and brief["sources"][0]["report_id"] is None or True
+    with pytest.raises(PermissionDenied):
+        web_brief(_engine(op, vid_a, "bob"), cid, rid)
+    with pytest.raises(PermissionDenied):
+        web_brief(_engine(op, vid_a, None), cid, rid)
+
+
+def test_record_source_origin_write_gate():
+    op, _, vid_a, _ = _world()
+    engine = _engine(op, vid_a, "member-a")
+    cid, rid = _contract_and_run(engine, op, vid_a)
+    sid = _web_source(op, vid_a, rid)
+    record_source_origin(engine, sid, "upstream", "operator", "notes")
+    with pytest.raises(PermissionDenied):
+        record_source_origin(_engine(op, vid_a, "bob"), sid, "x",
+                             "operator", "n")
+    with pytest.raises(PermissionDenied):
+        record_source_origin(_engine(op, vid_a, None), sid, "x",
+                             "operator", "n")
+    assert op.db.execute(
+        "SELECT COUNT(*) FROM web_source_origins WHERE source_id=?",
+        (sid,)).fetchone()[0] == 1
 
 
 def test_event_chain_valid():

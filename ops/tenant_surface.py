@@ -87,6 +87,7 @@ REQUIRED_GUARDED_READS = {
     "ops/sensing.py:Sensor.pending": "data:signal:read",
     "ops/research.py:ResearchEngine.confidence_profile":
         "data:research:read",
+    "ops/web_research.py:web_brief": "data:research:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -152,6 +153,7 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/sensing.py:Sensor._signal": "sense:emit",
     "ops/sensing.py:Sensor.resolve_signal": "sense:resolve",
     "ops/research_observer.py:ResearchObserver.create": "research:write",
+    "ops/web_research.py:record_source_origin": "research:write",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
