@@ -95,7 +95,7 @@ def _offer(op, cid, oid):
     return row
 
 
-def assert_commercial_offer_ready(op, oid, vid):
+def assert_commercial_offer_ready(op, oid, vid, actor=None):
     """Kernel preflight, independently reloaded immediately before a tool runs."""
     row = op.db.execute('SELECT case_id FROM commercial_offers WHERE id=?', (oid,)).fetchone()
     if not row:
@@ -114,7 +114,7 @@ def assert_commercial_offer_ready(op, oid, vid):
         raise PermissionError('offer fails spending, effort, willingness-to-pay or economic gates')
     if op.db.execute('SELECT MAX(version) FROM commercial_offers WHERE case_id=?', (case['id'],)).fetchone()[0] != offer['version']:
         raise PermissionError('offer is superseded for new actions; review the current version')
-    op.require(vid, f'manual_offer:{oid}', 1, 'operator')
+    op.require(vid, f'manual_offer:{oid}', 1, actor or 'operator')
 
 
 def evaluate_offer(snapshot, payload):
@@ -170,7 +170,8 @@ class CommercialCycle:
         self.op, self.vid = op, venture_id
         self.principal_id = principal_id
         _isolate(op, venture_id)
-        self.venture = Venture(op, venture_id)
+        self.venture = Venture(op, venture_id,
+                               principal_id=principal_id)
         self.revenue = RevenueGraph(op)
         from .controls import Controls
         Controls(op)
@@ -180,7 +181,13 @@ class CommercialCycle:
         op.db.commit()
 
     def _audit(self, kind, cid=None, **metadata):
-        return self.op._tx(kind, 'commercial_case', cid, 'operator', **metadata)
+        return self.op._tx(kind, 'commercial_case', cid,
+                           self.principal_id or 'operator', **metadata)
+
+    def _gate(self, action: str, needed: int = 1,
+              actor: str | None = None) -> None:
+        self.op.require_tenant_access(
+            self.vid, actor or self.principal_id, action, needed)
 
     def _flow(self, kind, cid, ref=None, record_id=None):
         # Existing RevenueGraph attribution substrate, inside our audit transaction.
@@ -193,6 +200,7 @@ class CommercialCycle:
                     basis='field', effort_cap_minutes=60, minimum_contribution='0.00',
                     labor_rate_per_hour=None, duration_days=7, operating_constraints=None,
                     review_capacity_minutes=30, followup_days=30):
+        self._gate("commercial:case")
         venture = _isolate(self.op, self.vid)
         if basis not in ('field', 'synthetic') or currency not in ('KES', 'USD', 'EUR', 'GBP'):
             raise ValueError('explicit field/synthetic basis and a supported currency required')
@@ -236,6 +244,7 @@ class CommercialCycle:
         return cid
 
     def draft_offer(self, cid, *, scope, acceptance_criteria, price, effort_minutes, cash_cost='0.00', price_period='one_time'):
+        self._gate("commercial:offer")
         case, snapshot = _case(self.op, self.vid, cid)
         _text(scope, 'scope'); _text(acceptance_criteria, 'acceptance criteria')
         if price_period != 'one_time':
@@ -258,6 +267,7 @@ class CommercialCycle:
         return dict(offer_id=oid, version=version, evaluation=assessment)
 
     def approve_offer(self, cid, oid, *, review=None):
+        self._gate("commercial:offer")
         case, snapshot = _case(self.op, self.vid, cid)
         offer = _offer(self.op, cid, oid)
         if offer['state'] != 'draft' or offer['version'] != self.op.db.execute('SELECT MAX(version) FROM commercial_offers WHERE case_id=?', (cid,)).fetchone()[0]:
@@ -274,16 +284,20 @@ class CommercialCycle:
             if not 0 < review['seconds'] <= snapshot['protocol']['review_capacity_minutes']*60:
                 raise PermissionError('review is missing or exceeds declared review capacity')
             review = dict(review, offer_hash=offer['payload_hash'], recorded_at=time.time(), basis=case['basis'])
-        self.op.require(self.vid, f'manual_offer:{oid}', 1, 'operator')
-        task = self.op.spawn_task(self.vid, 'manual_commercial_offer', dict(commercial_offer_id=oid), budget_cap=0)
+        self.op.require(self.vid, f'manual_offer:{oid}', 1,
+                        self.principal_id or 'operator')
+        task = self.op.spawn_task(self.vid, 'manual_commercial_offer', dict(commercial_offer_id=oid), budget_cap=0,
+                                  actor=self.principal_id)
         with self._audit('commercial_offer_reviewed', cid, offer_id=oid):
             self.op.db.execute("UPDATE commercial_offers SET state='approved',task_id=?,approved_at=?,approval_review=? WHERE id=?",
                                (task, time.time(), _json(review) if review else None, oid))
-        self.op.authorize_commercial_offer(oid, self.vid)
+        self.op.authorize_commercial_offer(oid, self.vid,
+                                           actor=self.principal_id)
         return dict(task_id=task, authorization='one manual offer only; no messages, charges, contracts or delivery executed')
 
     def record(self, cid, oid, *, kind, data, source_kind, source_ref, source_excerpt,
                observed_at, known_at, author='operator'):
+        self._gate("commercial:record", actor=author)
         case, snapshot = _case(self.op, self.vid, cid, live=False)
         offer = _offer(self.op, cid, oid)
         if kind not in KINDS or source_kind not in SOURCES or not isinstance(data, dict):
@@ -371,6 +385,7 @@ class CommercialCycle:
         return dict(event_id=eid, report_id=rid, status='pending_review', basis=case['basis'])
 
     def review(self, cid, event_id, *, reviewer, outcome, notes):
+        self._gate("commercial:review", actor=reviewer)
         _case(self.op, self.vid, cid, live=False)
         event = self.op.db.execute('SELECT report_id FROM commercial_events WHERE id=? AND case_id=?', (event_id, cid)).fetchone()
         if not event:
@@ -413,6 +428,8 @@ class CommercialCycle:
                     and self.op.agent_role(review['verifier_id']) == 'verifier')
 
     def report(self, cid):
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "commercial")
         case, snapshot = _case(self.op, self.vid, cid, live=False)
         offers = self.op.db.execute('SELECT * FROM commercial_offers WHERE case_id=? ORDER BY version', (cid,)).fetchall()
         for row in offers:
@@ -473,6 +490,8 @@ class CommercialCycle:
                     evidence_status='Version-bound source review judgments; not independent proof of customer benefit or model causality')
 
     def capability_report(self):
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "commercial")
         _isolate(self.op, self.vid)
         cases = self.op.db.execute("SELECT id,session_id,basis FROM commercial_cases WHERE venture_id=? AND state!='deleted'", (self.vid,)).fetchall()
         fields = []
@@ -493,6 +512,7 @@ class CommercialCycle:
                     note='These are workflow observations, not proof AEAN caused sales or equals a human entrepreneur. Synthetic cases are excluded.')
 
     def close(self, cid, *, outcome, lesson):
+        self._gate("commercial:close")
         case, _ = _case(self.op, self.vid, cid, live=False)
         if case['state'] == 'closed' or outcome not in ('delivered_paid', 'delivered_free', 'abandoned', 'inconclusive'):
             raise ValueError('one explicit closure outcome is required')

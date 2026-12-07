@@ -284,6 +284,21 @@ authorization, and `tenant_access_denied` events now drain at
 on owned ventures; unowned ventures keep the local path in optional
 mode and are denied in strict mode.
 
+The commercial-evidence plane now carries gates on every public
+surface: `create_case` requires `commercial:case`, `draft_offer` and
+`approve_offer` require `commercial:offer`, `record` requires
+`commercial:record` attributed to the free-text `author`, `review`
+requires `commercial:review` attributed to `reviewer`, `close`
+requires `commercial:close`, and `report`/`capability_report` require
+`data:commercial:read`. The per-offer `manual_offer:{id}` approval
+preflight now attributes to the executing principal instead of the
+literal `operator`, through `approve_offer`,
+`authorize_commercial_offer` and `assert_commercial_offer_ready`; the
+constructor threads `principal_id` into its `Venture` handle.
+`_isolate` still enforces the dedicated single-venture database, so
+cross-venture access is structurally unreachable. Principal-less
+cycles fail closed on owned ventures.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

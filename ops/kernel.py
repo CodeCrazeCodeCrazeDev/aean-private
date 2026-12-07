@@ -977,7 +977,8 @@ class Operator:
             if 'field_trial_id' in payload:
                 self.authorize_manual_trial(payload['field_trial_id'], venture_id)
             if 'commercial_offer_id' in payload:
-                self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id)
+                self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id,
+                                                actor=agent_id)
             if idempotency_key is not None:
                 previous = self.db.execute('SELECT * FROM tool_receipts WHERE venture_id=? AND task_id=? AND idempotency_key=?',
                                            (venture_id,task_id,idempotency_key)).fetchone()
@@ -1092,10 +1093,11 @@ class Operator:
         from .field_trial import assert_manual_trial_ready
         assert_manual_trial_ready(self, trial_id, venture_id)
 
-    def authorize_commercial_offer(self, offer_id: int, venture_id: int) -> None:
+    def authorize_commercial_offer(self, offer_id: int, venture_id: int,
+                                   actor: str | None = None) -> None:
         """Recheck a bounded manual offer; never send, sign, charge or deliver."""
         from .commercial import assert_commercial_offer_ready
-        assert_commercial_offer_ready(self, offer_id, venture_id)
+        assert_commercial_offer_ready(self, offer_id, venture_id, actor)
 
     def reconcile_receipts(self, max_age: float = 900.0,
                            now: float | None = None) -> list[int]:

@@ -94,6 +94,9 @@ REQUIRED_GUARDED_READS = {
     "ops/venture.py:Venture.escalation_queue": "data:venture:read",
     "ops/venture.py:Venture.balance": "data:venture:read",
     "ops/venture.py:Venture.board": "data:venture:read",
+    "ops/commercial.py:CommercialCycle.report": "data:commercial:read",
+    "ops/commercial.py:CommercialCycle.capability_report":
+        "data:commercial:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -210,6 +213,11 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/venture.py:Venture.drain_escalations": "venture:escalate",
     "ops/venture.py:Venture.record_outcome": "venture:outcome",
     "ops/venture.py:Venture.cash": "venture:cash",
+    "ops/commercial.py:CommercialCycle.create_case": "commercial:case",
+    "ops/commercial.py:CommercialCycle.draft_offer": "commercial:offer",
+    "ops/commercial.py:CommercialCycle.record": "commercial:record",
+    "ops/commercial.py:CommercialCycle.review": "commercial:review",
+    "ops/commercial.py:CommercialCycle.close": "commercial:close",
 }
 
 

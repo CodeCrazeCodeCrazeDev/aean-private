@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 484 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 487 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -845,6 +845,14 @@ Source: PLAN_STATUS "architecture hardening tranche 76" (2026-12-07). `[MEASURED
 483. W-483 `Venture.cash`, `record_outcome`, `lock_experiment`, `amend_experiment` and `escalate` accepted free-text actor fields (`by`, `raised_by`) that were never verified against the owning organization — a member could attribute writes to a foreign or nonexistent actor.
 484. W-484 `Venture.drain_escalations` queued escalations under denied agents' names with no gate of its own, and `tenant_access_denied` events were absent from the drain kinds, so tenant authorization failures never reached the operator escalation queue.
 
+### A69. Commercial-evidence plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 77" (2026-12-07). `[MEASURED]` tenant-commercial plus the caller regression selection and live surface inventory.
+
+485. W-485 `CommercialCycle.create_case`/`draft_offer`/`approve_offer`/`record`/`review`/`close` wrote commercial cases, offers, payment/delivery/support events, source reviews and lessons on a bound venture with no actor or action policy — `record` and `review` also accepted free-text `author`/`reviewer` attribution that was never tenant-verified.
+486. W-486 `CommercialCycle.report` and `capability_report` returned the full reviewed evidence ledger (offers, payments, deliveries, support, effort) of a bound venture to any caller with no `data:commercial:read` check.
+487. W-487 `assert_commercial_offer_ready` re-checked the per-offer `manual_offer:{id}` approval under the literal actor `'operator'`, which is never a tenant member — any bound-venture manual-offer path (including the kernel task executor) failed closed regardless of the executing principal's authorization.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1127,6 +1135,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (484) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (487) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.
