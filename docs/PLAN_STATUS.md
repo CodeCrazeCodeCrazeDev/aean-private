@@ -2263,3 +2263,17 @@ Sixty-fourth scoped hardening tranche — closes the agent loop's public predict
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **454 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_agent_loop.py test_evidence_adjustment.py` **35 passed in 6.66s**; broad tenant + caller regression selection **518 passed in 72.79s**; live `tenant_surface` report `valid:true`, 379 surfaces, 191 visibly guarded, 188 unmigrated, all four new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded agent-loop change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 65: tenant-guarded goal-contract plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Sixty-fifth scoped hardening tranche — closes the goal-contract boundary: contracts bound to ventures could be frozen, reviewed and read by any caller.
+
+1. W-455 `GoalEngine.lock_contract` now requires `goal:contract` at member level on the bound venture, attributed to `actor`.
+2. W-456 `GoalEngine.review_contract` now requires `goal:review` at admin level attributed to `by`; unowned ventures keep the legacy literal-operator requirement.
+3. W-457 `GoalEngine.require_execution` now requires `data:goal:read`; the kernel `execute_tool` goal gate passes the executing `agent_id`.
+4. Goals remain global records — the tenant boundary is the contract's venture binding. Two-org adversarial suite covers member lock, owner review, viewer/below-role denial, foreign/missing/unknown denial, cross-organization contract reads, revocation, unowned literal-operator review, strict mode, no-mutation-after-denial and chain validity.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **457 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_goals.py test_evidence_chain.py` **45 passed in 3.17s**; full tenant + operator regression selection **499 passed in 122.12s**; live `tenant_surface` report `valid:true`, 380 surfaces, 194 visibly guarded, 186 unmigrated, all three new required pins green (+1 total is expanded scanner coverage); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded goal-contract change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

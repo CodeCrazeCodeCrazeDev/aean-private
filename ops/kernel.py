@@ -964,7 +964,8 @@ class Operator:
             if 'goal_id' in payload:
                 from .goals import GoalEngine
                 goal=object.__new__(GoalEngine); goal.op=self
-                goal.require_execution(payload['goal_id'],venture_id,args)
+                goal.require_execution(payload['goal_id'],venture_id,args,
+                                       principal_id=agent_id)
             if payload.get('memory_ids'):
                 from .memory import MemorySystem
                 # Initialization is forbidden here because executescript commits the reservation.

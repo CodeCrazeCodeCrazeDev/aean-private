@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 454 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 457 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -754,6 +754,14 @@ Source: PLAN_STATUS "architecture hardening tranche 64" (2026-12-07). `[MEASURED
 452. W-452 `AgentLoop.observe_result` resolved predictions and fed errors into self-model calibration without checking the caller's organization or `loop:observe` policy.
 453. W-453 `AgentLoop.self_model` returned per-domain calibration telemetry for any venture with no `data:process:read` check.
 454. W-454 `AgentLoop.memory` aggregated the venture's episodic events, semantic pool and procedural patterns with no `data:research:read` check — a single call exported the venture's memory surface.
+
+### A57. Goal-contract plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 65" (2026-12-07). `[MEASURED]` tenant-goal plus all tenant regression selections and live surface inventory.
+
+455. W-455 `GoalEngine.lock_contract` froze an immutable execution contract against any existing `venture_id` with no actor or `goal:contract` policy — a foreign principal could bind contract rows to another organization's venture.
+456. W-456 `GoalEngine.review_contract` trusted the literal `by='operator'` string, so any caller could record a review onto a tenant-owned venture's frozen contract.
+457. W-457 `GoalEngine.require_execution` returned the frozen contract payload (guardrails, budget, deadlines) to any caller with no `data:goal:read` check.
 
 ## B. Weaknesses — open / documented-not-fixed
 

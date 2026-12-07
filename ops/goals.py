@@ -76,13 +76,16 @@ class GoalEngine:
         op.db.commit()
 
     def lock_contract(self, gid, venture_id, *, guardrails, non_goals, abandonment,
-                      deadline, budget=0, review_capacity_minutes=30, followup_at=None):
-        """Immutable execution contract. Goal approval alone never substitutes for it."""
+                      deadline, budget=0, review_capacity_minutes=30, followup_at=None,
+                      actor=None):
+        """Immutable execution contract. Goal approval alone never substitutes for it.
+        A tenant-owned venture requires `goal:contract` at member level."""
         goal = self._get(gid)
         if goal['status'] not in ('proposed','evaluated','approved') or not goal['success_metric']:
             raise PermissionError('a live goal with an explicit outcome metric is required')
         if not self.op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
             raise PermissionError('unknown venture')
+        self.op.require_tenant_access(venture_id, actor, "goal:contract", 1)
         if self.op.db.execute('SELECT 1 FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone():
             raise PermissionError('goal contract is frozen')
         if not isinstance(guardrails,dict) or not guardrails or not non_goals or not abandonment:
@@ -102,9 +105,12 @@ class GoalEngine:
                 (gid,venture_id,payload,hashlib.sha256(payload.encode()).hexdigest()))
 
     def review_contract(self, gid, *, reviewer, seconds, source, by='operator'):
-        if by!='operator': raise PermissionError('operator must record the review')
         row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone()
         if not row: raise PermissionError('freeze a goal contract first')
+        decision = self.op.require_tenant_access(
+            row['venture_id'], by, "goal:review", 2)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionError('operator must record the review')
         if not reviewer or not source or isinstance(seconds,bool) or not isinstance(seconds,(int,float)) or not math.isfinite(seconds) or seconds<=0:
             raise ValueError('actual reviewer, source and positive measured review seconds required')
         if seconds>json.loads(row['payload'])['review_capacity_minutes']*60:
@@ -113,7 +119,9 @@ class GoalEngine:
             self.op.db.execute('UPDATE goal_contracts SET reviewer=?,review_seconds=?,review_source=?,reviewed_at=? WHERE goal_id=?',
                               (reviewer,seconds,source,time.time(),gid))
 
-    def require_execution(self, gid, venture_id, values):
+    def require_execution(self, gid, venture_id, values,
+                          principal_id=None):
+        self.op.require_tenant_read(venture_id, principal_id, "goal")
         row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=? AND venture_id=?',(gid,venture_id)).fetchone()
         if not row or not row['reviewer']: raise PermissionError('owned reviewed goal contract required')
         if hashlib.sha256(row['payload'].encode()).hexdigest()!=row['digest']:

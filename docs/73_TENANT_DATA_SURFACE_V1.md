@@ -44,6 +44,7 @@ data:organization:read
 data:task:read
 data:autonomy:read
 data:process:read
+data:goal:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -203,6 +204,15 @@ a principal fail closed on tenant-owned ventures — including the
 cognitive-runtime, executive and proving-ground call sites, which remain
 usable on unowned ventures pending their own principal threading.
 
+The goal-contract plane now carries gates: `GoalEngine.lock_contract`
+requires `goal:contract` at member level on the bound venture,
+`review_contract` requires `goal:review` at admin level attributed to the
+reviewing principal (unowned ventures keep the literal-operator
+requirement), and `require_execution` requires `data:goal:read` — the
+kernel's `execute_tool` path passes the executing `agent_id`. Goals
+themselves remain global records; the tenant boundary is the contract's
+venture binding.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -224,10 +234,10 @@ expansion (the count change is wider inventory coverage, not a regression):
 
 As measured on 2026-12-07 after the tenant-ownership migration:
 
-- 379 candidate venture-related database surfaces were found;
-- 191 contained some visible Kernel/tenant guard call;
-- 188 had no directly visible guard call;
-- all 49 required direct sensitive reads, four guarded delegations and 49
+- 380 candidate venture-related database surfaces were found;
+- 194 contained some visible Kernel/tenant guard call;
+- 186 had no directly visible guard call;
+- all 50 required direct sensitive reads, four guarded delegations and 51
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
