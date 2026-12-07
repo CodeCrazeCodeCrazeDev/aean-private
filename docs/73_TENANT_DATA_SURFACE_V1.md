@@ -467,6 +467,14 @@ venture/interview/pain queries. `scripts/decision_spine.py` gained
 `--principal`. Ledger JSONL reads remain filesystem-scoped — the kernel
 layer is the documented tenant boundary.
 
+`weekly_report.build` carries the same posture: `data:venture:read` once
+the ledger name resolves and `data:process:read` before the raw
+`tool_receipts` spend sum, with the executing principal threaded into
+`pending`, `history`, `scoped_or_legacy`, `followups_due` and
+`operator_time.totals` — the literal `'operator'` path failed closed on
+every owned venture. The CLI gained `--principal`; Namespace callers
+without the attribute keep the legacy `None` path via `getattr`.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

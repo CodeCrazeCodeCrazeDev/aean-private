@@ -43,11 +43,13 @@ def build(args) -> dict:
                 (args.venture,)).fetchone()
             if row:
                 vid = row["id"]
+                op.require_tenant_read(vid, getattr(args, "principal", None), "venture")
                 appr = Approvals(op)
-                pending = appr.pending(vid, principal_id="operator")
-                hist = appr.history(vid, principal_id="operator")
+                pending = appr.pending(vid, principal_id=getattr(args, "principal", None))
+                hist = appr.history(vid, principal_id=getattr(args, "principal", None))
                 op_minutes = round(sum(
                     (h["decision_seconds"] or 0) for h in hist) / 60, 1)
+                op.require_tenant_read(vid, getattr(args, "principal", None), "process")
                 r = op.db.execute(
                     "SELECT COALESCE(SUM(actual_cost),0) s FROM "
                     "tool_receipts WHERE venture_id=?", (vid,)).fetchone()
@@ -63,7 +65,7 @@ def build(args) -> dict:
             if op is not None:
                 from ops.tenant_contacts import TenantContactBridge
                 book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-                    vid if vid is not None else -1, "operator",
+                    vid if vid is not None else -1, getattr(args, "principal", None),
                     expected_label=args.venture)
             contacts = book.list(args.venture)
             ctx["contacts"] = {
@@ -78,10 +80,10 @@ def build(args) -> dict:
             if vid is not None:
                 from ops.selection_closeout import followups_due
                 ctx["selection_followups"] = followups_due(
-                    op, vid, principal_id="operator")
+                    op, vid, principal_id=getattr(args, "principal", None))
             from ops.operator_time import totals as _time_totals
             ctx["operator_time"] = _time_totals(
-                op, vid, principal_id="operator")
+                op, vid, principal_id=getattr(args, "principal", None))
             op.db.close()
             op = None
         from ops import venture_lifecycle as vl
@@ -400,6 +402,9 @@ def main(argv=None) -> int:
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args(argv)
     if not VID_RE.match(args.venture or ""):
         ap.error(f"invalid venture id: {args.venture!r}")

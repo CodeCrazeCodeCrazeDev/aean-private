@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 510 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 511 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -925,6 +925,12 @@ Source: PLAN_STATUS "architecture hardening tranche 87" (2026-12-07). `[MEASURED
 
 509. W-509 `build_context` resolved a bound venture in the kernel then called `pending`, `scoped_or_legacy` and `followups_due` under the literal `'operator'` — a fail-closed dead path on owned ventures (silently swallowed into warnings) with no principal threading at all.
 510. W-510 `business_gates.assess_business` ran raw `SELECT`s over `ventures`, `interview_sessions`, `failure_monitors`, `interview_answers` and `pain_records` for a bound venture before any tenant authorization — the gated `pain_gate` only fired deep inside the consent path.
+
+### A80. Weekly-report kernel reads (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 88" (2026-12-07). `[MEASURED]` tenant-weekly-report plus the caller regression selection and live surface inventory.
+
+511. W-511 `weekly_report.build` resolved a bound venture then ran `pending`, `history`, `scoped_or_legacy`, `followups_due` and `operator_time.totals` under the literal `'operator'` — a fail-closed dead path on owned ventures — and summed `tool_receipts` spend for the venture with no read gate at all.
 
 ## B. Weaknesses — open / documented-not-fixed
 

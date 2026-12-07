@@ -74,6 +74,9 @@ def _files(tmp_path, *, bind=True):
     access.set_policy(
         "org-a", "data:process:read", 0, data_class="operational",
         idempotency_key="data:process:read")
+    access.set_policy(
+        "org-a", "data:venture:read", 0, data_class="operational",
+        idempotency_key="data:venture:read")
     access.bind_venture(
         "org-a", venture, idempotency_key="bind-a", by="operator")
     book = ContactBook(contacts)
@@ -417,7 +420,8 @@ def test_founder_and_weekly_views_use_scoped_contact_counts(
 
     report = weekly_report_build(SimpleNamespace(
         venture="contact-a", ventures_dir=str(ventures), db=kernel,
-        private=str(private), marketplace=str(marketplace)))
+        private=str(private), marketplace=str(marketplace),
+        principal="operator"))
     assert report["contacts"] == {
         "total": 1, "eligible": 1, "suppressed": 0}
 
@@ -446,7 +450,8 @@ def test_weekly_report_error_closes_contact_and_kernel_handles(tmp_path):
         business_type="service")
     args = SimpleNamespace(
         venture="contact-a", ventures_dir=str(ventures), db=kernel,
-        private=str(private), marketplace=str(tmp_path / "marketplace"))
+        private=str(private), marketplace=str(tmp_path / "marketplace"),
+        principal="operator")
     with pytest.raises(PermissionDenied, match="active contact"):
         weekly_report_build(args)
     Path(kernel).unlink()
