@@ -218,9 +218,11 @@ The release-control plane now carries gates: `SelfImproveLoop.freeze_release`
 requires `release:freeze` at admin level, `review_release` requires
 `release:review` at admin level attributed to the reviewing principal,
 and `rehearse_rollback` requires `release:rehearse` at member level, all
-attributed to the loop's `principal_id`. `venture_id=None` remains the
-operator-local legacy scope; unowned ventures keep the local path in
-optional mode and are denied in strict mode.
+attributed to the loop's `principal_id`. The intake writes carry the same
+gate: `record_capability` requires `improve:sense` at member level and
+`propose` requires `improve:propose` at member level. `venture_id=None`
+remains the operator-local legacy scope; unowned ventures keep the local
+path in optional mode and are denied in strict mode.
 
 The filesystem sensing plane now carries gates: `Sensor._signal` (reached
 through `poll`) requires `sense:emit` at member level, `resolve_signal`

@@ -201,6 +201,7 @@ class SelfImproveLoop:
                           target: float) -> int | None:
         """Sense a capability; a shortfall opens a gap object with the
         failure mechanism field empty until diagnosed."""
+        self._authorize_write("improve:sense", 1, self.principal_id)
         self.op.db.execute(
             "INSERT OR REPLACE INTO capabilities(name,target,current,"
             "measured_at) VALUES(?,?,?,?)",
@@ -243,6 +244,7 @@ class SelfImproveLoop:
                 cost: float = 1.0, risk: float = 0.5,
                 info_gain: float = 0.5,
                 falsifiers: str = "") -> int:
+        self._authorize_write("improve:propose", 1, self.principal_id)
         # improvement debt: unjudged proposals must not pile up
         # forever — force a verdict (decide/rollback) before queuing more
         pending = self.op.db.execute(

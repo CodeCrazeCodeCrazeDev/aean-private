@@ -803,6 +803,13 @@ Source: PLAN_STATUS "architecture hardening tranche 70" (2026-12-07). `[MEASURED
 471. W-471 `AgentOS.monitor_tick` returned a venture's stalled tasks, budget saturation and watcher alerts with no principal or `data:process:read` check.
 472. W-472 `AgentOS._snapshot` returned a venture's resumable run state (tasks, open reports, spend) with no `data:process:read` check.
 
+### A63. Self-improvement intake plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 71" (2026-12-07). `[MEASURED]` tenant-self-improve plus all tenant regression selections and live surface inventory.
+
+473. W-473 `SelfImproveLoop.record_capability` wrote capability/gap rows on a bound venture with no actor or `improve:sense` policy — reachable through `file_intake` and the research-system path.
+474. W-474 `SelfImproveLoop.propose` queued improvement candidates on a bound venture with no actor or `improve:propose` policy.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

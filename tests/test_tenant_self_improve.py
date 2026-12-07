@@ -33,6 +33,12 @@ def _world():
         access.set_policy(
             org, "release:rehearse", 1, data_class="operational",
             idempotency_key=f"{org}-rehearse")
+        access.set_policy(
+            org, "improve:sense", 1, data_class="operational",
+            idempotency_key=f"{org}-sense")
+        access.set_policy(
+            org, "improve:propose", 1, data_class="operational",
+            idempotency_key=f"{org}-propose")
     access.bind_venture("org-a", venture_a, idempotency_key="bind-a",
                         by="alice")
     access.bind_venture("org-b", venture_b, idempotency_key="bind-b",
@@ -77,10 +83,11 @@ def test_member_below_admin_cannot_freeze_or_review():
 
 def test_foreign_admin_cannot_freeze_or_review():
     op, _, vid_a, _ = _world()
+    setup = SelfImproveLoop(op, vid_a, principal_id="alice")
+    gid = setup.record_capability("fixture", current=0.2, target=0.9)
+    cid = setup.propose(gid, "h")
+    setup.lock_eval_contract(cid, "fixture", "accuracy", min_samples=1)
     loop = SelfImproveLoop(op, vid_a, principal_id="mallory")
-    gid = loop.record_capability("fixture", current=0.2, target=0.9)
-    cid = loop.propose(gid, "h")
-    loop.lock_eval_contract(cid, "fixture", "accuracy", min_samples=1)
     with pytest.raises(PermissionDenied):
         loop.freeze_release(cid, development_cases=["d"],
                             heldout_cases=["h"],
@@ -92,11 +99,14 @@ def test_foreign_admin_cannot_freeze_or_review():
 
 def test_missing_and_unknown_principals_denied():
     op, _, vid_a, _ = _world()
+    setup = SelfImproveLoop(op, vid_a, principal_id="alice")
     for principal in (None, "ghost"):
         loop = SelfImproveLoop(op, vid_a, principal_id=principal)
-        gid = loop.record_capability("fixture", current=0.2, target=0.9)
-        cid = loop.propose(gid, "h")
-        loop.lock_eval_contract(cid, "fixture", "accuracy", min_samples=1)
+        gid = setup.record_capability("fixture", current=0.2,
+                                      target=0.9)
+        cid = setup.propose(gid, "h")
+        setup.lock_eval_contract(cid, "fixture", "accuracy",
+                                 min_samples=1)
         with pytest.raises(PermissionDenied):
             loop.freeze_release(cid, development_cases=["d"],
                                 heldout_cases=["h"],
@@ -169,17 +179,39 @@ def test_unowned_venture_optional_fallback():
 def test_unowned_venture_strict_denies():
     op = Operator(":memory:")
     access = TenantAccess(op)
-    access.set_enforcement_mode("strict")
     vid = op.create_venture("si-strict")
     loop = SelfImproveLoop(op, vid, principal_id=None)
     gid = loop.record_capability("fixture", current=0.2, target=0.9)
     cid = loop.propose(gid, "h")
     loop.lock_eval_contract(cid, "fixture", "accuracy", min_samples=1)
+    access.set_enforcement_mode("strict")
     with pytest.raises(PermissionDenied):
         loop.freeze_release(cid, development_cases=["d"],
                             heldout_cases=["h"],
                             baseline_version="v1",
                             candidate_version="v2")
+
+
+def test_intake_writes_foreign_and_missing_denied():
+    op, _, vid_a, _ = _world()
+    foreign = SelfImproveLoop(op, vid_a, principal_id="mallory")
+    with pytest.raises(PermissionDenied):
+        foreign.record_capability("c", current=0.1, target=0.9)
+    with pytest.raises(PermissionDenied):
+        foreign.propose(1, "h")
+    anon = SelfImproveLoop(op, vid_a, principal_id=None)
+    with pytest.raises(PermissionDenied):
+        anon.record_capability("c", current=0.1, target=0.9)
+    assert op.db.execute(
+        "SELECT COUNT(*) FROM improvement_candidates").fetchone()[0] == 0
+
+
+def test_member_intake_writes_allowed():
+    op, _, vid_a, _ = _world()
+    loop = SelfImproveLoop(op, vid_a, principal_id="member-a")
+    gid = loop.record_capability("c", current=0.1, target=0.9)
+    assert gid is not None
+    assert loop.propose(gid, "h")
 
 
 def test_event_chain_valid():
