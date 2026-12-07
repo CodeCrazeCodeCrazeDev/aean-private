@@ -444,6 +444,18 @@ overrides the factory default). The operator CLIs
 (`scripts/capability_map.py`, `scripts/approval_exec.py`,
 `scripts/demo_rehearse.py`) gained `--principal`.
 
+Three residual publics on already-migrated planes are closed:
+`Controls.require` requires member-level `controls:intervene` attributed
+to `principal_id` when `venture_id` binds (`venture_id=None` stays the
+documented operator-global audit path); `TrustedToolRegistry.execute`
+denies foreign principals before consulting the trusted binding table —
+registration state is no longer probe-able — then delegates to the
+already-gated `Operator.execute_tool`; and `TenantContactBridge.verify`
+scopes its integrity audit to the caller's `data:contact:read` ventures
+once the tenant layer exists, reporting globally-unbound contact labels
+count-only because they cannot be attributed to a readable venture.
+`scripts/tenant_contacts.py verify` gained `--principal`.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

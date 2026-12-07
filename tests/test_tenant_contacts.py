@@ -73,7 +73,7 @@ def test_binding_is_explicit_immutable_and_contains_no_pii(tmp_path):
         bridge.bind("legacy-a", world["venture_b"], by="bob")
     with pytest.raises(PermissionDenied, match="immutable"):
         bridge.bind("new-label", world["venture_a"], by="operator")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is True
     kernel_text = json.dumps([
         dict(row) for row in world["op"].db.execute(
@@ -141,9 +141,10 @@ def test_revocation_and_binding_release_take_effect_immediately(tmp_path):
     bridge.release(world["venture_a"], by="operator")
     with pytest.raises(PermissionDenied, match="active contact"):
         bridge.scoped(world["venture_a"], "operator")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is False
     assert result["unbound_contact_ventures"] == ["legacy-a"]
+    assert result["unbound_unattributable"] == 0
 
 
 def test_tenant_mode_rejects_unbound_labels_but_legacy_mode_is_preserved(
@@ -176,6 +177,9 @@ def test_tenant_mode_rejects_unbound_labels_but_legacy_mode_is_preserved(
     with pytest.raises(PermissionDenied, match="active contact"):
         bridge.scoped_or_legacy(
             venture, "operator", expected_label="unbound")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is False
-    assert result["unbound_contact_ventures"] == ["unbound"]
+    # the never-bound label is unattributable to any readable
+    # venture: count-only, names withheld under the scoped audit
+    assert result["unbound_contact_ventures"] == []
+    assert result["unbound_unattributable"] == 1

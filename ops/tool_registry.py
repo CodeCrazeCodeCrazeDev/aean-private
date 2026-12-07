@@ -66,6 +66,8 @@ class TrustedToolRegistry:
     def execute(self, task_id: int, venture_id: int, agent_id: str,
                 tool_name: str, args: dict, *, est_cost: float = 0.0,
                 idempotency_key: str | None = None, fn=None) -> dict:
+        self.op.require_tenant_access(
+            venture_id, agent_id, f"tool:{tool_name}", 1)
         binding = self.binding(tool_name)
         if fn is not None and fn is not binding.fn:
             raise PermissionError(

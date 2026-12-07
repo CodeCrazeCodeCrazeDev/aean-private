@@ -140,6 +140,7 @@ REQUIRED_GUARDED_READS = {
     "ops/founder.py:FounderLoop.step": "data:task:read",
     "ops/agents.py:VerifierAgent.sweep": "data:research:read",
     "ops/metrics.py:sync_send_evidence": "data:process:read",
+    "ops/tenant_contacts.py:TenantContactBridge.verify": "data:contact:read",
     "ops/adapters.py:make_analytics_snapshot": "data:venture:read",
 }
 
@@ -171,6 +172,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/brain_jobs.py:run_pending": "brain:execute",
     "ops/tenant_contacts.py:TenantContactBridge.bind": "contact:bind",
     "ops/tenant_contacts.py:TenantContactBridge.release": "contact:bind",
+    "ops/controls.py:Controls.require": "controls:intervene",
+    "ops/tool_registry.py:TrustedToolRegistry.execute": "tool:execute",
     "ops/tenant_contacts.py:TenantContactBook.add": "contact:add",
     "ops/tenant_contacts.py:TenantContactBook.import_csv": "contact:add",
     "ops/tenant_contacts.py:TenantContactBook.resolve_email":

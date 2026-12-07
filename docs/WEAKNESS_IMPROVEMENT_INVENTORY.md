@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 505 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 508 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -910,6 +910,14 @@ Source: PLAN_STATUS "architecture hardening tranche 85" (2026-12-07). `[MEASURED
 503. W-503 `file_intake` read a bound venture's `capability_gaps`/`improvement_candidates` and filed new gap and draft-candidate rows with no tenant check — entry now requires member-level `improve:intake`, composing with SelfImproveLoop's own `improve:sense`/`improve:propose` gates.
 504. W-504 `sync_send_evidence` resolved a workspace label to a venture id and read executed `pending_items`/`tool_receipts` rows with no `data:process:read` check — any caller could enumerate the venture's approval/receipt substrate.
 505. W-505 `make_analytics_snapshot` queried a bound venture's reports/tasks/artifacts/cost aggregates with venture-scope checks but no `data:venture:read` authorization — same-venture reads by unauthorized principals were unrestricted.
+
+### A78. Residual publics on guarded planes (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 86" (2026-12-07). `[MEASURED]` tenant-residual-planes plus the caller regression selection and live surface inventory.
+
+506. W-506 `Controls.require` wrote `intervention_log` audit rows and verified authorization receipts scoped to a caller-supplied `venture_id` with no tenant check — any caller could probe receipt validity for a bound venture or attribute interventions to it.
+507. W-507 `TrustedToolRegistry.execute` ran trusted-binding, idempotency, evidence-binding, cost-cap and task-existence checks before any tenant authorization — a foreign principal could probe tool registration and task details for a bound venture, denied only deep inside `execute_tool`.
+508. W-508 `TenantContactBridge.verify` returned the full cross-venture binding table and every contact label to any caller — an aggregate integrity audit with no principal or read scoping once the tenant layer was initialized.
 
 ## B. Weaknesses — open / documented-not-fixed
 

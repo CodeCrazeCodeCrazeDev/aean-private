@@ -142,10 +142,36 @@ class TenantContactBridge:
         return self.scoped(
             venture_id, principal_id, expected_label=expected_label)
 
-    def verify(self) -> dict:
+    def verify(self, principal_id: str | None = None) -> dict:
+        """Integrity audit over bindings and labels. Once the tenant
+        layer exists the report is scoped to the ventures the calling
+        principal can read (`data:contact:read`): a member of one
+        organization sees only its own bindings' consistency errors and
+        unbound-label names; contact labels that carry no Kernel binding
+        at all are reported count-only because they cannot be attributed
+        to a readable venture. ``principal_id=None`` keeps the legacy
+        global audit only while the tenant layer is absent."""
+        scoped = None
+        if self.tenant_layer_initialized():
+            if not isinstance(principal_id, str) or not principal_id:
+                raise PermissionDenied(
+                    "principal required for scoped verification")
+            known = self.op.db.execute(
+                "SELECT 1 FROM tenant_memberships WHERE principal_id=? "
+                "AND status='active' AND (expires_at IS NULL OR "
+                "expires_at>?) LIMIT 1",
+                (principal_id, time.time())).fetchone()
+            if known is None:
+                raise PermissionDenied("unknown or revoked principal")
+            scoped = set(self.op.tenant_readable_ventures(
+                principal_id, "contact"))
         bindings = [dict(row) for row in self.op.db.execute(
             "SELECT * FROM tenant_contact_venture_bindings ORDER BY "
             "contact_venture")]
+        all_bound = {row["contact_venture"] for row in bindings}
+        if scoped is not None:
+            bindings = [row for row in bindings
+                        if row["venture_id"] in scoped]
         labels = [row[0] for row in self.book.db.execute(
             "SELECT DISTINCT venture FROM contacts ORDER BY venture")]
         active = {row["contact_venture"] for row in bindings
@@ -160,16 +186,28 @@ class TenantContactBridge:
                 errors.append(
                     f"active contact binding lacks active ownership: "
                     f"{row['contact_venture']}")
-        unbound = sorted(set(labels) - active)
-        if self.tenant_layer_initialized() and unbound:
-            errors.append("contact labels without active Kernel binding")
+        unattributable = 0
+        if scoped is None:
+            unbound = sorted(set(labels) - active)
+            if self.tenant_layer_initialized() and unbound:
+                errors.append(
+                    "contact labels without active Kernel binding")
+        else:
+            visible_bound = {row["contact_venture"] for row in bindings}
+            unbound = sorted((set(labels) - active) & visible_bound)
+            unattributable = len(set(labels) - all_bound)
+            if unbound or unattributable:
+                errors.append(
+                    "contact labels without active Kernel binding")
         return {
             "protocol_id": PROTOCOL,
             "valid": not errors,
             "errors": errors,
+            "scoped": scoped is not None,
             "binding_count": len(bindings),
             "contact_label_count": len(labels),
             "unbound_contact_ventures": unbound,
+            "unbound_unattributable": unattributable,
             "pii_copied_to_kernel": False,
             "production_isolation_qualified": False,
         }

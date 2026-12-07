@@ -377,7 +377,8 @@ class Controls:
     def require(self, action_class: str, target: str,
                 approved: bool = False,
                 receipt_id: int | None = None,
-                venture_id: int | None = None) -> dict:
+                venture_id: int | None = None,
+                principal_id: str | None = None) -> dict:
         """Enforce the tier. 'hard'/'lockout' actions refuse to
         proceed without an approval record.
 
@@ -388,6 +389,9 @@ class Controls:
         authorization receipt verified against AuthorizationLedger —
         because a bare self-asserted flag must never unlock a
         lockout-class action."""
+        if venture_id is not None:
+            self.op.require_tenant_access(
+                venture_id, principal_id, "controls:intervene", 1)
         t = self.tier_for(action_class)
         if receipt_id is not None:
             from ops.authorization import AuthorizationLedger
