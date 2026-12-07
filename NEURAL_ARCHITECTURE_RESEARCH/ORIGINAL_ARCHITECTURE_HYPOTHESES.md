@@ -11,7 +11,7 @@ with row constraints on \(C\). Training may prune computation by driving gates t
 
 **Hypothesis.** Entrepreneurial decision models under severe CPU constraints need heterogeneous, learned computation topology rather than uniform depth.
 
-**Status.** Tiny-scale language-model CE support replicated on fresh seeds 101/103/107 (mean +0.2253 nats) `[MEASURED]`; mechanism isolation and entrepreneurial decision utility remain untested.
+**Status.** Tiny-scale language-model CE support replicated on fresh seeds 101/103/107 (mean +0.2253 nats) `[MEASURED]`. Ordering-mechanism isolation and recurrent transfer are positive at head level, but both tested decision contexts rejected the gated-write mechanism (`ranker-gated-write-decision-v1`, `ranker-gated-write-defer-v1`) `[MEASURED]`.
 
 **Complexity.** Structural gates add negligible parameters; dense connections are bounded. Removal benefits are untested locally.
 
@@ -69,7 +69,7 @@ y=\operatorname{sign}(R_2-R_1).
 - **Baselines:** identical control substrate, DCA arm, combined arm, unlooped base.
 - **Ablations:** gates only, dense connections only, no pressure, removal-aware iso-FLOP if branch survives.
 - **Independent qualification criteria:** positive final heldout CE delta on every fresh seed with mean >=0.02 nats, then decision-level benefit under frozen entrepreneurial cases; CE alone cannot qualify.
-- **Current implementation status:** fresh-seed replication complete and positive `[MEASURED]`; suspended pending mechanism isolation or a decision-relevant endpoint, because CE gains alone do not qualify an entrepreneurial architecture.
+- **Current implementation status:** fresh-seed CE replication and head-level ordering transfer are positive `[MEASURED]`; decision utility is negative under both raw PUCT and observable-defer contexts `[MEASURED]`; no entrepreneurial architecture qualification follows.
 
 ### H-E2 hybrid evidence-first entrepreneur operator
 

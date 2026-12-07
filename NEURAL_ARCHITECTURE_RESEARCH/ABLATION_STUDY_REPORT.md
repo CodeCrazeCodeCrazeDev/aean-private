@@ -70,3 +70,8 @@ The strongest initial gated-write arm (`gru128_gate01`) was retested on untouche
 ## gated-write decision-transfer ablation - ranker-gated-write-decision-v1 `[MEASURED]`
 
 The replicated ordering mechanism was tested in paired closed-loop decisions: identical shared weights and labels, fresh train seeds 10401/10502/10603, fresh paired eval seeds 131001/132001/133001, all four canonical tables, raw PUCT n_sims=16/depth=2. Gated-write survival lost to the ordinary GRU on pooled cells (-0.079) and on every table mean; the gated arm also showed a Holm-significant loss versus rules under `shifted_citizens`. Verdict: `GRU_RETAINED_DECISION_LEVEL`; head-level ordering support does not imply decision utility.
+
+
+## gated-write defer-context ablation - ranker-gated-write-defer-v1 `[MEASURED]`
+
+The six saved checkpoint pairs were re-evaluated without retraining under the existing observable-citizen `DeferGate -> rules` wrapper on fresh paired eval seeds 141001/142001/143001. The gate was perfectly healthy in this bounded test: armed on all citizen cells, lag 0, never-defer fraction 0, false-fire rate 0. Citizen tables therefore tied rules exactly. Where the learned ranker still made decisions, the gated write did not help: -0.093 in-distribution and -0.056 ToM versus the matched GRU; pooled survival delta -0.037 (95% CI -0.116..+0.042, p=0.360). Verdict: `GRU_RETAINED_UNDER_DEFER`; the policy context neutralized harm but did not rescue the mechanism.

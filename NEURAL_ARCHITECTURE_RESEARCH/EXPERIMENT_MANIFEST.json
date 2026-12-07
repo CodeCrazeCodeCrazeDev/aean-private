@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T12:48:00+03:00",
+  "updated_eat": "2026-12-07T13:56:26+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -347,6 +347,58 @@
       },
       "measured_resource_consumption": "865.71 wall-seconds of paired simulator evaluation plus shared-label training on one thread",
       "run_log": "data/ranker_gated_write_decision_run.log"
+    },
+    {
+      "protocol": "ranker-gated-write-defer-v1",
+      "status": "COMPLETED",
+      "replicates": "ranker-gated-write-decision-v1",
+      "hypothesis": "Under the existing observable-citizen DeferGate, the replicated gated-write ranker either retains a genuine paired-survival advantage over the identical GRU on non-citizen worlds or is merely protected by the rules fallback.",
+      "target_project": "AEAN",
+      "candidate_architecture": "saved 105,263-parameter gru_gate01 ranker checkpoints wrapped by the existing observable-citizen DeferGate -> rules policy",
+      "baselines": [
+        "matched saved gru128_tokens ranker checkpoints under the identical DeferGate",
+        "rules operating floor on identical worlds"
+      ],
+      "dataset": "paired synthetic-economy worlds; shared-label checkpoint pairs from ranker-gated-write-decision-v1 (train seeds 10401/10502/10603); fresh paired eval seeds 141001/142001/143001; shifted_both held out of training",
+      "evaluation_metrics": [
+        "paired gate-minus-GRU survival delta by table and pooled",
+        "paired arm-minus-rules survival delta by table",
+        "cash-negative probability, mean minimum cash, unsupported actions, decision latency",
+        "defer lag, never-defer fraction, false-fire rate, gate-armed check",
+        "95% confidence intervals, two-sided normal p-values, Holm correction across tables"
+      ],
+      "failure_criteria": [
+        "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+        "any Holm-significant gated loss versus GRU",
+        "any defer-gate health violation",
+        "any Holm-significant loss versus rules in either learned arm"
+      ],
+      "expected_resource_consumption": "CPU-only; roughly 15-25 minutes at one thread because all six checkpoints are reused and no training occurs; no network; no spend",
+      "smoke_test": "passed end-to-end plumbing probe; smoke excluded citizen tables so no defer fires were expected",
+      "actual_start_eat": "2026-12-07T13:51:43+03:00",
+      "raw_output": "data/ranker_gated_write_defer.json",
+      "authority": "paired synthetic-economy defer-context evaluation only; a positive result is candidate evidence only and grants no canonical, deployment, or external authority",
+      "run_log": "data/ranker_gated_write_defer_run.log",
+      "actual_end_eat": "2026-12-07T13:56:26+03:00",
+      "result": {
+        "verdict": "GRU_RETAINED_UNDER_DEFER",
+        "pooled_survival_delta_vs_gru": -0.03703703703703704,
+        "pooled_ci95": [
+          -0.1163212144976781,
+          0.04224714042360401
+        ],
+        "p_raw": 0.3598767332681637,
+        "table_deltas_vs_gru": {
+          "in_distribution": -0.09259259259259262,
+          "shifted_tom": -0.055555555555555566,
+          "shifted_citizens": 0.0,
+          "shifted_both": 0.0
+        },
+        "defer_checks": "all arms armed; median lag 0; never-defer fraction 0; false-fire rate 0",
+        "rules_floor": "no Holm-significant loss versus rules for either learned arm; citizen cells exactly tied rules by construction",
+        "interpretation": "defer gating rescued the rules floor but did not rescue gated-write decision utility; the gated mechanism still trailed the matched GRU where it remained active"
+      },
+      "measured_resource_consumption": "205.75 wall-seconds evaluating 72 learned-policy cells plus 12 rules cells on one thread"
     }
   ]
 }

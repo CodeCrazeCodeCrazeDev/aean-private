@@ -54,3 +54,8 @@ The two-arm independent replication recorded 93.39 CPU-seconds of model fitting 
 ## ranker-gated-write-decision-v1 measured cost `[MEASURED]`
 
 The paired closed-loop architecture test recorded 865.71 wall-seconds for shared-label training and 432 learned-policy episodes across four tables. This is feasible locally and establishes that paired architecture-vs-architecture decision screens can be run before promotion discussion; the failed result does not justify a larger decision-scale rerun.
+
+
+## ranker-gated-write-defer-v1 measured cost `[MEASURED]`
+
+The checkpoint-reuse defer-context test completed in 205.75 wall-seconds for 84 paired cells (72 learned-policy cells plus 12 rules cells). This is substantially cheaper than the raw decision protocol because no training occurred and citizen cells used the rules fallback. The measured cost supports checkpoint-context falsification before any expensive new architecture work, while the negative result closes this gated-write decision branch.

@@ -14,10 +14,10 @@ No neural architecture is qualified for AEAN's operating policy. The operating b
 |---|---|---|---|
 | Deterministic rules + statistical forecast/controller | `QUALIFIED_WITH_SCOPE` as current baseline | Rules remain safest general baseline in tested economy; neural forecast loses to persistence on most fields `[MEASURED]` | Preserve as control in every experiment |
 | `trt_w06_defer` ordering-trained ranker + citizen gate | `QUALIFIED_WITH_SCOPE` in simulator only | First arm to clear frozen promotion rule; replicated ToM survival wins, exact citizen ties by construction; no real-world validity `[MEASURED]` | Fix PRICE/action-mix failure; do not deploy |
-| Counterfactual ordering representation | `RESEARCH_CANDIDATE_IDENTIFIED`; ordinary token-sequence GRU retained | Head-level gated-write transfer replicated (+0.0546), but paired closed-loop test failed: pooled gated-vs-GRU survival -0.079 and Holm-significant citizen loss vs rules `[MEASURED]` | Keep GRU head-level baseline; reject raw-PUCT gated-write transfer; any later test needs gated/defer policy or a new mechanism hypothesis |
+| Counterfactual ordering representation | `RESEARCH_CANDIDATE_IDENTIFIED`; ordinary token-sequence GRU retained | Head-level gated-write transfer replicated (+0.0546), but paired raw-PUCT and defer-context tests failed: pooled gated-vs-GRU survival -0.079 and -0.037 respectively `[MEASURED]` | Keep GRU head-level baseline; close this gated-write decision branch without a new mechanism hypothesis |
 | Looped-deliberation GRU (`gru2`) | `REJECTED` | No table cleared +0.15 paired survival; DELETE-L3 verdict `[MEASURED]` | Do not revive without new mechanism hypothesis |
 | Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
-| Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` at mechanism/head level; raw-PUCT transfer `REJECTED` | CE and ordering gains replicated, but decision test: pooled gated-vs-GRU survival -0.079, citizen loss vs rules `[MEASURED]` | Do not port gated writes into raw PUCT; donor pressure/removal and defer-gated use remain separate unproven questions |
+| Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` at mechanism/head level; decision-context transfer `REJECTED` | CE and ordering gains replicated, but raw-PUCT and defer-context decision tests did not beat GRU (`-0.079` and `-0.037` pooled survival) `[MEASURED]` | Do not port gated writes into PUCT decision use; donor pressure/removal remains a separate unproven question |
 | Inkling short convolutions | `EXPERIMENTALLY_PROMISING` | v2 BORROW-SUPPORTED mean +0.045 nats `[MEASURED]` | Replication/interaction after carve result |
 | Embedding RMSNorm | `EXPERIMENTALLY_PROMISING` | v1 BORROW-SUPPORTED mean +0.076 nats `[MEASURED]` | Replication/interaction after carve result |
 | DeepCrossAttention/DCA depth composition | `REJECTED` at tiny tested scale | v3/v4 BORROW-NEUTRAL; input-dependent variants did not help `[MEASURED]` | Deprioritize |
@@ -67,3 +67,12 @@ The gated arm failed the architecture rule:
 - `gru128_gate01` had a Holm-significant survival loss versus rules under `shifted_citizens` (-0.315, Holm p=0.0009).
 
 Verdict: `GRU_RETAINED_DECISION_LEVEL`. The replicated head-level ordering gain did not transfer into raw-PUCT closed-loop utility. This rejects the tested deployment direction while leaving the narrower head-level mechanism result intact.
+
+
+### Experiment result - ranker-gated-write-defer-v1 `[MEASURED]`
+
+Predeclared and completed the remaining policy-context falsification. The six already-trained `gru`/`gru_gate01` checkpoint pairs from `ranker-gated-write-decision-v1` were evaluated under the same observable-citizen `DeferGate -> rules` wrapper on fresh paired eval seeds 141001/142001/143001. The gate worked as designed: it armed on every citizen cell, deferred at lag 0, never missed a citizen episode, and produced zero false fires on non-citizen tables.
+
+That safety repair did not rescue the mechanism. Pooled gated-vs-GRU survival was **-0.037** (95% CI -0.116..+0.042, p=0.360), with non-citizen table deltas -0.093 in-distribution and -0.056 ToM; citizen tables were exact ties by construction. Neither learned arm had a Holm-significant loss versus rules, so the defer context restored the operating floor but supplied no gated-write advantage.
+
+Verdict: `GRU_RETAINED_UNDER_DEFER`. The ordinary GRU remains the learned head-level baseline, and the tested gated-write mechanism has no defensible decision-authority claim in either tested PUCT context.

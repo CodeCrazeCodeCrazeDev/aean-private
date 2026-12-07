@@ -22,3 +22,8 @@ Negative results constrain the architecture more strongly than positive toy gain
 ## ranker-gated-write-decision-v1 `[MEASURED]`
 
 The independently replicated gated-write ordering mechanism did not transfer to paired closed-loop survival under raw PUCT. Pooled gated-vs-GRU survival delta was -0.079 (95% CI -0.170..+0.013), all four table means were negative, and the gated arm had a Holm-significant citizen-regime loss versus rules. Verdict: retain the ordinary GRU at decision level; reject this raw-PUCT transfer path.
+
+
+## ranker-gated-write-defer-v1 `[MEASURED]`
+
+The same checkpoint pairs were retested under the existing observable-citizen `DeferGate -> rules` policy on fresh paired eval seeds 141001/142001/143001. The gate eliminated the prior citizen-regime loss and produced exact rules ties there, but the gated arm still lost to the matched GRU on non-citizen worlds (-0.093 in-distribution, -0.056 ToM) and on the pooled endpoint (-0.037, p=0.360). Verdict: `GRU_RETAINED_UNDER_DEFER`; defer rescued the rules floor, not the gated mechanism.

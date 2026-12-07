@@ -77,3 +77,14 @@ Completed the paired closed-loop decision gate: three fresh train seeds, three f
 - Gated vs rules under `shifted_citizens`: -0.315 with Holm p=0.0009.
 
 Verdict: `GRU_RETAINED_DECISION_LEVEL`. This falsifies raw-PUCT decision transfer of the replicated ordering gain. The result does not erase the head-level mechanism evidence, but it blocks architecture promotion.
+
+
+### Experiment result - ranker-gated-write-defer-v1 `[MEASURED]`
+
+Completed the predeclared defer-context falsification using the six already-trained checkpoint pairs from `ranker-gated-write-decision-v1` and fresh paired eval seeds 141001/142001/143001. Wall time 205.8 seconds; no retraining occurred.
+
+- Defer diagnostics: armed on every citizen cell, median lag 0, never-defer fraction 0, false-fire rate 0 for both learned arms.
+- Rules floor: no Holm-significant loss versus rules for either learned arm; citizen tables tied rules exactly by construction.
+- Gated-vs-GRU survival: pooled **-0.037** (95% CI -0.116..+0.042, p=0.360); in-distribution -0.093, ToM -0.056, citizen tables 0.
+
+Verdict: `GRU_RETAINED_UNDER_DEFER`. The observable gate rescued the rules floor but not the gated-write mechanism. This closes the tested gated-write PUCT decision path; only a genuinely new mechanism or evidence context would justify reopening it.

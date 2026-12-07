@@ -62,3 +62,10 @@ The strongest gated-write GRU arm replicated on untouched seeds and a fresh held
 ## ranker-gated-write-decision-v1 outcome - 2026-12-07 `[MEASURED]`
 
 The replicated head-level gated-write candidate failed its paired closed-loop decision gate. Its pooled survival delta versus an identically initialized/trained ordinary GRU was -0.079, all four table means were negative, and the gated arm had a Holm-significant `shifted_citizens` loss versus rules. The ordinary GRU remains the learned head-level baseline; the gated write is rejected for raw-PUCT decision use. Overall state remains `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-gated-write-defer-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The remaining policy-context question was falsified under the existing observable-citizen `DeferGate -> rules` wrapper. On fresh paired eval seeds 141001/142001/143001, every learned arm armed the gate on citizen worlds, deferred at lag 0, never missed a citizen episode, and had zero false fires on non-citizen worlds. That made citizen cells exact rules ties but did not help the learned cells: pooled gated-vs-GRU survival was -0.037 (95% CI -0.116..+0.042, p=0.360), with -0.093 in-distribution and -0.056 ToM. No learned arm had a Holm-significant rules loss, but no gated-write advantage remained.
+
+Verdict: `GRU_RETAINED_UNDER_DEFER`. The defer wrapper restored the rules floor; it did not rescue decision utility for the gated-write mechanism. Overall qualification remains `NO_QUALIFIED_ARCHITECTURE`.

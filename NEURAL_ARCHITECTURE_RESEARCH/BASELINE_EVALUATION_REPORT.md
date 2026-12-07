@@ -14,6 +14,7 @@ Repository baseline and canonical-verdict evidence summarized in `AGENTS.md` and
 - PUCT beats rules only under ToM/adaptive competitors in the synthetic economy; in-distribution performance is tied and citizen-demand performance collapses unless gated.
 - Persistence and ridge beat the neural world model on 17–18 of 19 fields for one-step held-out forecasting; the learned model misses even deterministic counters.
 - `trt_w06_defer` is the first ranker arm to clear the canonical promotion rule: replicated ToM survival advantage, exact citizen ties by construction. This is simulator evidence only and depends on a defer gate.
+- `ranker-gated-write-decision-v1` and `ranker-gated-write-defer-v1` failed to beat the ordinary GRU under paired raw-PUCT and defer contexts; learned-mechanism ordering gains do not yet justify changing the decision baseline.
 - Environment oracle leaves substantial headroom, so better decisions remain possible, but current learned state prediction is not the mechanism capturing it.
 
 ## Scientific conclusion
