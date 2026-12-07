@@ -1,6 +1,6 @@
 # Tenant data surface v1
 
-**Status:** two bounded sensitive-surface migrations implemented and
+**Status:** bounded sensitive-surface migrations are implemented and
 synthetically tested; complete application coverage and production isolation
 are false.
 
@@ -83,6 +83,13 @@ decide or revoke another organization's records, and outcome-order/software-
 selection cockpit aggregates expose only visible ventures. Public package and
 connector metadata remains separate from those customer-specific rows.
 
+The selection-closeout migration adds the two customer-facing read surfaces in
+`ops/selection_closeout.py`: `followups_due` and `closeout_report` now require
+`data:selection:read`. `founder_tick`, `weekly_report` and the decision-spine
+context pass the local `operator` principal explicitly. The outcome writer was
+already guarded through `Operator.require()`; the new checks close only the
+previously unguarded read paths.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -98,6 +105,16 @@ expansion (the count change is wider inventory coverage, not a regression):
 - 157 contained some visible Kernel/tenant guard call;
 - 151 had no directly visible guard call;
 - all 37 required direct sensitive reads, four guarded delegations and 33
+  protected control-plane mutations/actions were present;
+- `complete_query_coverage` was false; and
+- `production_isolation_qualified` was false.
+
+As measured on 2026-12-07 after the selection-closeout migration:
+
+- 373 candidate venture-related database surfaces were found;
+- 165 contained some visible Kernel/tenant guard call;
+- 208 had no directly visible guard call;
+- all 39 required direct sensitive reads, four guarded delegations and 33
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

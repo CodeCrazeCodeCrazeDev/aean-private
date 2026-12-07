@@ -185,7 +185,8 @@ def build_context(ventures_dir: str, venture: str, *,
         try:
             if vid is not None:
                 from .selection_closeout import followups_due
-                fctx["selection_followups"] = followups_due(op, vid)
+                fctx["selection_followups"] = followups_due(
+                    op, vid, principal_id="operator")
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"followups context failed: {e}")
         finally:

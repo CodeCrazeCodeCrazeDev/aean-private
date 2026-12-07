@@ -97,7 +97,8 @@ def main(argv=None) -> int:
         if op is not None:
             if vid is not None:
                 from ops.selection_closeout import followups_due
-                ctx["selection_followups"] = followups_due(op, vid)
+                ctx["selection_followups"] = followups_due(
+                    op, vid, principal_id="operator")
             op.db.close()
             op = None
         from ops.providers.send_guard import cap_status

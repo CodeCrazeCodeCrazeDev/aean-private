@@ -60,6 +60,10 @@ REQUIRED_GUARDED_READS = {
         "data:order:read",
     "ops/outcome_orders.py:OutcomeOrderService.resolve_subject":
         "data:research:read",
+    "ops/selection_closeout.py:closeout_report":
+        "data:selection:read",
+    "ops/selection_closeout.py:followups_due":
+        "data:selection:read",
     "ops/software_selection.py:SoftwareSelectionService.replay":
         "data:selection:read",
     "ops/software_selection_screen.py:build_selection_screen":

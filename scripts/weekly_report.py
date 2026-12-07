@@ -77,7 +77,8 @@ def build(args) -> dict:
         if op is not None:
             if vid is not None:
                 from ops.selection_closeout import followups_due
-                ctx["selection_followups"] = followups_due(op, vid)
+                ctx["selection_followups"] = followups_due(
+                    op, vid, principal_id="operator")
             from ops.operator_time import totals as _time_totals
             ctx["operator_time"] = _time_totals(op, vid)
             op.db.close()

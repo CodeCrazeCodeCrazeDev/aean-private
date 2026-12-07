@@ -132,7 +132,8 @@ def _outcome_times(op, venture_id: int, case_id: str) -> list[float]:
 
 
 def followups_due(op, venture_id: int, *, today: float | None = None,
-                  days=FOLLOWUP_DAYS) -> list[dict]:
+                  days=FOLLOWUP_DAYS,
+                  principal_id: str | None = None) -> list[dict]:
     """Pilot cases whose follow-up checkpoint passed without an outcome.
 
     Anchor is the approving review's ``created_at`` — the moment the
@@ -142,6 +143,7 @@ def followups_due(op, venture_id: int, *, today: float | None = None,
     event recorded at or after that checkpoint became due, so a day-14
     recording never silently covers the day-30 window. Read-only.
     """
+    op.require_tenant_read(venture_id, principal_id, "selection")
     now = time.time() if today is None else float(today)
     horizon = sorted(int(d) for d in days)
     tables = {r["name"] for r in op.db.execute(
@@ -186,12 +188,14 @@ def followups_due(op, venture_id: int, *, today: float | None = None,
     return due
 
 
-def closeout_report(op, venture_id: int, case_id: str) -> dict:
+def closeout_report(op, venture_id: int, case_id: str, *,
+                    principal_id: str | None = None) -> dict:
     """Directive-14 evaluation for one selection case.
 
     Read-only. Emits a conservative recommendation; never claims
     commercial viability — one pilot cannot establish it.
     """
+    op.require_tenant_read(venture_id, principal_id, "selection")
     case = _case(op, venture_id, case_id)
     result = op.db.execute(
         "SELECT * FROM software_selection_results WHERE case_id=? "

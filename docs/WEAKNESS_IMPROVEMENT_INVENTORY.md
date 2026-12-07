@@ -667,6 +667,13 @@ Source: PLAN_STATUS "Business-state source-reader qualification/integration revi
 425. W-425 `waitlist.ingest` called `fields.get()` on `sub['fields']` unguarded — a non-dict truthy value raised `AttributeError`.
 426. W-426 `netlify_api._request` caught only `ValueError` on `r.json()` — a deeply-nested remote body escaped as `RecursionError`.
 
+### A45. Tenant selection-closeout reads (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 53" (2026-12-07). `[MEASURED]` tenant-closeout plus existing closeout/data-access regression selection and live surface inventory.
+
+427. W-427 `selection_closeout.followups_due` returned reviewed customer pilot cases and due follow-up metadata after only a `venture_id` filter, without checking the caller's organization membership or `data:selection:read` policy.
+428. W-428 `selection_closeout.closeout_report` returned customer case, review and realized-outcome fields through the same unguarded tenant-bearing read path.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

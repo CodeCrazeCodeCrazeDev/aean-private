@@ -2110,3 +2110,15 @@ Fifty-second scoped hardening tranche — two same-class foreign-exception escap
 Regressions `[MEASURED]`: `test_waitlist_ingest_nonstring_fields_bounded` extended for `fields:[...]` → ingested; `test_netlify_request_deep_json_bounded` — `RecursionError` → `{"raw": "deep"}`. `tests/test_landing_waitlist.py` **15 passed in 5.23s**.
 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **426 verified fixed weaknesses** and **250 bounded improvements**. `[NOT RUN]` whole-repo suite is running against HEAD for an independent measurement.
+
+## architecture hardening tranche 53: tenant-guarded selection-closeout reads (2026-12-07, branch `devin/megaplan-v2`)
+
+Fifty-third scoped hardening tranche — closes the customer-facing software-selection closeout read gap left by the earlier control/data migrations.
+
+1. W-427 `selection_closeout.followups_due` now requires `data:selection:read` through an explicit `principal_id`; reviewed customer case aliases and due checkpoints no longer expose on `venture_id` filtering alone.
+2. W-428 `selection_closeout.closeout_report` now applies the same read gate before returning customer case, review and realized-outcome fields.
+3. `founder_tick`, `weekly_report` and the decision-spine context now pass the local `operator` principal explicitly. The outcome write already passes through `Operator.require()` and therefore the tenant check; no write semantics changed.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **428 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_tenant_selection_closeout.py tests/test_selection_closeout.py tests/test_tenant_data_access.py` **17 passed in 17.01s**; live `tenant_surface inspect` returned `valid:true`, 373 surfaces, 165 visibly guarded, 208 unmigrated, and both new required read pins green. `[NOT RUN]` whole-repo suite for this bounded read-guard change. `[REPO]` this is application-layer tenant filtering only; complete query coverage, managed IAM/session recovery, production RLS and independent isolation assessment remain absent.
