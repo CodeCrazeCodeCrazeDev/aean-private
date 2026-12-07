@@ -329,6 +329,18 @@ graph-row-scoped — `venture_graph` rows carry no venture attribution,
 so the surface is not tenant-bearing and stays documented-not-fixed.
 Principal-less engines fail closed on owned ventures.
 
+The sleep-cycle stage functions (`scripts/sleep_cycle.py`) now carry
+gates when running against a bound venture: `stage_attribute` and
+`stage_rebuild` require `data:research:read`, and `stage_consolidate`
+requires `research:write`, all attributed to an explicit
+`principal_id` (the `--principal` CLI flag threads it through
+`run()`; `stage_prune`'s `MemorySystem` is constructed with the same
+principal). `vid=None` keeps the documented operator-global read path;
+consolidation at `vid=None` remains denied by MemorySystem's own
+scoping rule. Principal-less stages fail closed on owned ventures;
+unowned ventures keep the local path in optional mode and are denied
+in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

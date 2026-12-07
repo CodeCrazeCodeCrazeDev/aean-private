@@ -131,7 +131,10 @@ def _open_workspace(jsonl_path: str | None):
 
 
 def stage_attribute(op: Operator, vid: int | None,
-                    ws_report: dict | None) -> dict:
+                    ws_report: dict | None,
+                    principal_id: str | None = None) -> dict:
+    if vid is not None:
+        op.require_tenant_read(vid, principal_id, "research")
     sc, args = (" WHERE venture_id=?", [vid]) if vid is not None else ("", [])
     by_prov, by_status = {}, {}
     for r in op.db.execute(
@@ -296,13 +299,16 @@ def _auto_claim(cluster: list[dict], shared: set) -> str:
 
 
 def stage_consolidate(op: Operator, vid: int | None,
-                      max_clusters: int = 4) -> dict:
+                      max_clusters: int = 4,
+                      principal_id: str | None = None) -> dict:
     """Cluster unconsolidated episodic memories by shared significant
     tokens and consolidate clusters of >=2. Claims are mechanically
     generated from the shared terms -- the semantic memory states what
     the cluster literally shares; epistemic floor propagation keeps a
     counterfactual/proxy source from upgrading the result."""
-    mem = MemorySystem(op, vid)
+    if vid is not None:
+        op.require_tenant_access(vid, principal_id, "research:write", 1)
+    mem = MemorySystem(op, vid, principal_id=principal_id)
     done = set()
     for c in op.db.execute("SELECT episode_ids FROM consolidations"):
         done.update(json.loads(c["episode_ids"]))
@@ -343,9 +349,12 @@ def stage_consolidate(op: Operator, vid: int | None,
 
 
 def stage_rebuild(op: Operator, vid: int | None, as_of: float | None,
-                  dataset_dir: str) -> dict:
+                  dataset_dir: str,
+                  principal_id: str | None = None) -> dict:
     """Time-safe dataset: only reports knowable at --as-of. Provenance
     and status ride along; nothing is re-labeled."""
+    if vid is not None:
+        op.require_tenant_read(vid, principal_id, "research")
     cutoff = as_of if as_of is not None else time.time()
     sc, args = (" AND venture_id=?", [vid]) if vid is not None else ("", [])
     rows = [dict(r) for r in op.db.execute(
@@ -425,21 +434,28 @@ def run(args) -> dict:
             "ledger": ledger_diag,
             "stages": {
                 "reconcile": rec,
-                "attribute": stage_attribute(op, vid, ws_report),
+                "attribute": stage_attribute(op, vid, ws_report,
+                                             getattr(args, "principal",
+                                                   None)),
                 "outcome": stage_outcome(ws),
                 "beliefs": stage_beliefs(ws, beliefs_today),
                 "marketplace": stage_marketplace(
                     getattr(args, "marketplace", "data/marketplace")),
-                "consolidate": stage_consolidate(op, vid,
-                                                 args.max_clusters),
+                "consolidate": stage_consolidate(
+                    op, vid, args.max_clusters,
+                    getattr(args, "principal", None)),
                 "rebuild": stage_rebuild(op, vid, as_of,
-                                         args.dataset_dir),
+                                         args.dataset_dir,
+                                         getattr(args, "principal",
+                                               None)),
                 "candidate": stage_candidate(args.candidate, args.smoke),
                 "self_development": stage_self_development(
                     getattr(args, "ventures_dir", "data/ventures"),
                     args.db,
                     getattr(args, "marketplace", "data/marketplace")),
-                "prune": stage_prune(MemorySystem(op, vid)),
+                "prune": stage_prune(MemorySystem(
+                    op, vid,
+                    principal_id=getattr(args, "principal", None))),
             },
             "external_actions": 0,
         }
@@ -508,6 +524,9 @@ def main(argv=None) -> int:
     ap.add_argument("--venture", default=None,
                     help="venture name (created if missing)")
     ap.add_argument("--venture-id", type=int, default=None)
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     ap.add_argument("--jsonl", default=None,
                     help="venture workspace JSONL to reconcile first")
     ap.add_argument("--as-of", default=None,

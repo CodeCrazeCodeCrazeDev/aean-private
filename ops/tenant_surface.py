@@ -122,6 +122,8 @@ REQUIRED_GUARDED_READS = {
     "ops/research.py:ResearchEngine.evaluate_policy":
         "data:research:read",
     "ops/research.py:ResearchEngine.is_stale": "data:research:read",
+    "scripts/sleep_cycle.py:stage_attribute": "data:research:read",
+    "scripts/sleep_cycle.py:stage_rebuild": "data:research:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -240,6 +242,7 @@ REQUIRED_GUARDED_MUTATIONS = {
         "entrepreneur:economics",
     "ops/entrepreneur.py:EntrepreneurEngine.cashflow_survival":
         "entrepreneur:cashflow",
+    "scripts/sleep_cycle.py:stage_consolidate": "research:write",
 }
 
 

@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 491 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 493 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -866,6 +866,13 @@ Source: PLAN_STATUS "architecture hardening tranche 79" (2026-12-07). `[MEASURED
 
 490. W-490 `EntrepreneurEngine.record_pain`/`score_opportunity`/`unit_economics`/`cashflow_survival` wrote pain records, opportunity scores, unit-economics rows and cashflow simulations against a resolvable venture label with no actor or `entrepreneur:*` policy.
 491. W-491 `EntrepreneurEngine.pain_gate`/`burn_check`/`assess_business`/`tick`/`commercial_cycle` returned a bound venture's pain gate, spend-vs-capital burn check, full business assessment and commercial-cycle handle to any caller with no `data:venture:read` check; `commercial_cycle` also built its `CommercialCycle` principal-less and `run_interview` called Controls is_paused/customer_event principal-less.
+
+### A72. Sleep-cycle read/consolidation plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 80" (2026-12-07). `[MEASURED]` tenant-sleep-cycle plus the caller regression selection and live surface inventory.
+
+492. W-492 `stage_attribute` and `stage_rebuild` returned a bound venture's report aggregates and time-safe dataset rows to any caller with no `data:research:read` check.
+493. W-493 `stage_consolidate` had no principal path — the CLI offered no `--principal` and the stage built its `MemorySystem` unattributed, so consolidation on a tenant-owned venture could only fail closed inside the memory layer rather than run as an authorized operator action; the stage now requires `research:write` and threads the principal into `MemorySystem`.
 
 ## B. Weaknesses — open / documented-not-fixed
 
