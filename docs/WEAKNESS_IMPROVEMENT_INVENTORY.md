@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 448 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 450 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -738,6 +738,13 @@ Source: PLAN_STATUS "architecture hardening tranche 62" (2026-12-07). `[MEASURED
 
 447. W-447 `AutonomyPolicy.promotion_review` returned a venture's autonomy grant levels, completed-receipt counts and level recommendations to any caller — control-plane telemetry with no `data:autonomy:read` check.
 448. W-448 `AutonomyPolicy.self_funding_status` returned a venture's recorded revenue, cost and net position to any caller with no `data:economic:read` check.
+
+### A55. Kernel process telemetry and receipt reconciliation (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 63" (2026-12-07). `[MEASURED]` tenant-kernel-task plus all tenant regression selections and live surface inventory.
+
+449. W-449 `Operator.score_episode` exposed per-venture process metrics to any caller with no `data:process:read` check — and counted `tool_called`/denial event kinds from the global audit log, folding every tenant's events into one venture's metrics.
+450. W-450 `Operator.reconcile_tool_receipt` trusted the literal `by='operator'` string — any caller could post actual costs to a tenant-owned venture's failed or interrupted receipts and adjust task budget accounting.
 
 ## B. Weaknesses — open / documented-not-fixed
 

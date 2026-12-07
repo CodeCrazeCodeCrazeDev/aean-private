@@ -807,9 +807,15 @@ class Operator:
 
     # ---------- episode scoring (HDS6 axes) ----------
 
-    def score_episode(self, venture_id: int) -> dict:
+    def score_episode(self, venture_id: int,
+                      principal_id: str | None = None) -> dict:
         """Process metrics, not outcome metrics — HDS6 axes for how the
-        system worked. Rates are None when the denominator is 0."""
+        system worked. Rates are None when the denominator is 0.
+
+        A tenant-owned venture requires `data:process:read`.  Event
+        kinds are counted through the venture-scoped projection, never
+        across the global audit log."""
+        self.require_tenant_read(venture_id, principal_id, "process")
         tasks = self.db.execute(
             "SELECT id,kind,status,depends_on FROM tasks "
             "WHERE venture_id=?", (venture_id,)).fetchall()
@@ -821,7 +827,7 @@ class Operator:
             "v.report_id=r.id WHERE r.venture_id=?",
             (venture_id,)).fetchall()
         kinds = [e["kind"] for e in
-                 self.db.execute("SELECT kind FROM events")]
+                 self.events_for_venture(venture_id)]
 
         tool_calls = kinds.count("tool_called")
         denials = (kinds.count("permission_denied") +
@@ -1055,8 +1061,15 @@ class Operator:
         return bind_task_evidence(self, task_id, venture_id, **kwargs)
 
     def reconcile_tool_receipt(self, receipt_id, venture_id, *, actual_cost, source, by='operator'):
-        """Record an uncertain execution's cost; never replay its side effects."""
-        if by != 'operator': raise PermissionDenied('operator reconciliation required')
+        """Record an uncertain execution's cost; never replay its side effects.
+
+        A tenant-owned venture requires `receipt:reconcile` at admin
+        level attributed to `by`; unowned ventures keep the legacy
+        literal-operator requirement."""
+        decision = self.require_tenant_access(
+            venture_id, by, "receipt:reconcile", 2)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionDenied('operator reconciliation required')
         self._nonnegative(actual_cost,'reconciled actual cost')
         if not isinstance(source,str) or not source.strip(): raise ValueError('reconciliation source required')
         self.db.execute('BEGIN IMMEDIATE')

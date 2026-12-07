@@ -2235,3 +2235,16 @@ Sixty-second scoped hardening tranche — closes the autonomy control plane's te
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **448 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_autonomy.py test_autonomy.py test_venture_viability.py` **43 passed in 5.52s**; full tenant regression selection **190 passed in 138.94s**; live `tenant_surface` report `valid:true`, 379 surfaces, 185 visibly guarded, 194 unmigrated, both new required read pins green (the +1 total reflects scanner coverage); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded telemetry-read change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 63: tenant-guarded process telemetry and receipt reconciliation (2026-12-07, branch `devin/megaplan-v2`)
+
+Sixty-third scoped hardening tranche — closes the kernel's per-venture process metrics and the literal-operator receipt reconciliation path.
+
+1. W-449 `Operator.score_episode` now requires `data:process:read` on tenant-owned ventures and counts event kinds through the existing venture-scoped `events_for_venture` projection — the metric no longer folds foreign organizations' `tool_called`/`permission_denied`/`budget_denied` events into a venture's rates.
+2. W-450 `Operator.reconcile_tool_receipt` now requires `receipt:reconcile` at admin level attributed to `by` on tenant-owned ventures; unowned ventures keep the legacy literal-operator requirement, strict mode denies them, and databases without the tenant layer are unchanged.
+3. Both surfaces pinned; the kernel-task adversarial suite grew process-read denials (foreign/missing/unknown), cross-organization event-count isolation, admin-floor reconciliation denial, no-mutation-after-denial, unowned literal-operator fallback and chain-validity checks.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **450 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_kernel_tasks.py test_tenant_access.py test_operator.py test_evidence_chain.py test_staged_restart.py` **349 passed in 42.60s**; full tenant regression selection **194 passed in 73.23s**; live `tenant_surface` report `valid:true`, 379 surfaces, 187 visibly guarded, 192 unmigrated, both new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded telemetry/reconcile change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

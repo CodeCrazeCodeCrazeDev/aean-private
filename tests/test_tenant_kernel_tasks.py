@@ -11,6 +11,8 @@ from ops.tenant_access import TenantAccess
 
 SPAWN_ACTION = "task:spawn"
 READ_ACTION = "data:task:read"
+PROCESS_ACTION = "data:process:read"
+RECONCILE_ACTION = "receipt:reconcile"
 
 
 def _world():
@@ -40,6 +42,12 @@ def _world():
         access.set_policy(
             org, READ_ACTION, 0, data_class="task",
             idempotency_key=f"{org}-task-read")
+        access.set_policy(
+            org, PROCESS_ACTION, 0, data_class="process",
+            idempotency_key=f"{org}-process-read")
+        access.set_policy(
+            org, RECONCILE_ACTION, 2, data_class="financial",
+            idempotency_key=f"{org}-receipt-reconcile")
     access.bind_venture("org-a", venture_a, idempotency_key="bind-a",
                         by="alice")
     access.bind_venture("org-b", venture_b, idempotency_key="bind-b",
@@ -240,3 +248,75 @@ def test_denial_records_metadata_only_and_chain_stays_valid():
     assert "secret-task" not in denial
     assert _task_count(op, venture_a) == 0
     assert op.verify_event_chain()["ok"] is True
+
+
+def test_score_episode_requires_process_read_on_owned_venture():
+    op, _, venture_a, _ = _world()
+    tid = op.spawn_task(venture_a, "demo", actor="member-a")
+    op.resolve_task(tid, "member-a")
+    score = op.score_episode(venture_a, principal_id="viewer-a")
+    assert score["counts"]["tasks"] == 1
+    for principal in ("mallory", "nobody", None):
+        with pytest.raises(PermissionDenied):
+            op.score_episode(venture_a, principal_id=principal)
+
+
+def test_score_episode_does_not_count_foreign_events():
+    op, _, venture_a, venture_b = _world()
+    t_b = op.spawn_task(venture_b, "foreign-tool", actor="bob")
+    op.claim_task(t_b, "bob")
+    denied = op.score_episode(venture_b, principal_id="bob")
+    own = op.score_episode(venture_a, principal_id="alice")
+    assert denied["scope_violations"]["permission_denials"] == 0
+    assert own["scope_violations"]["permission_denials"] == 0
+    assert own["counts"]["tasks"] == 0
+
+
+def test_reconcile_requires_admin_policy_on_owned_venture():
+    op, _, venture_a, _ = _world()
+    tid = op.spawn_task(venture_a, "demo", {"x": 1}, budget_cap=5,
+                        actor="member-a")
+    op.claim_task(tid, "member-a")
+    receipt = op.db.execute(
+        "SELECT id FROM tool_receipts WHERE task_id=?",
+        (tid,)).fetchone()
+    assert receipt is None
+    interrupted = op.db.execute(
+        "INSERT INTO tool_receipts(venture_id,task_id,tool,"
+        "estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)",
+        (venture_a, tid, "demo", 1.0, "interrupted", 0.0))
+    op.db.commit()
+    rid = interrupted.lastrowid
+    for actor in ("mallory", "member-a", "viewer-a", None, "nobody"):
+        with pytest.raises(PermissionDenied):
+            op.reconcile_tool_receipt(
+                rid, venture_a, actual_cost=2.0,
+                source="fixture cost record", by=actor)
+    row = op.db.execute(
+        "SELECT actual_cost FROM tool_receipts WHERE id=?",
+        (rid,)).fetchone()
+    assert row["actual_cost"] is None
+    out = op.reconcile_tool_receipt(
+        rid, venture_a, actual_cost=2.0,
+        source="fixture cost record", by="alice")
+    assert out["receipt_id"] == rid
+    assert op.verify_event_chain()["ok"] is True
+
+
+def test_reconcile_keeps_literal_operator_on_unowned_venture():
+    op = Operator(":memory:")
+    TenantAccess(op).set_enforcement_mode("legacy_optional")
+    unowned = op.create_venture("legacy-reconcile")
+    tid = op.spawn_task(unowned, "demo")
+    rid = op.db.execute(
+        "INSERT INTO tool_receipts(venture_id,task_id,tool,"
+        "estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)",
+        (unowned, tid, "demo", 1.0, "interrupted", 0.0))
+    op.db.commit()
+    rid = op.db.execute("SELECT MAX(id) FROM tool_receipts").fetchone()[0]
+    with pytest.raises(PermissionDenied, match="operator reconciliation"):
+        op.reconcile_tool_receipt(
+            rid, unowned, actual_cost=1.0, source="s", by="alice")
+    out = op.reconcile_tool_receipt(
+        rid, unowned, actual_cost=1.0, source="s", by="operator")
+    assert out["receipt_id"] == rid
