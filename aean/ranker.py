@@ -118,7 +118,8 @@ class RankerLoopTF(_RankerBase):
     donor pressure/removal machinery remains outside this screen."""
 
     def __init__(self, emb: int = 64, hidden: int = 64,
-                 carve: bool = False):
+                 carve: bool = False, carve_gates: bool = False,
+                 carve_connections: bool = False):
         super().__init__(emb, hidden)
         self.embed = nn.Identity()
         cfg = LoopTFConfig(
@@ -130,6 +131,8 @@ class RankerLoopTF(_RankerBase):
             indexer_group=1, window_size=8, n_experts=2, moe_top_k=1,
             n_shared=1, expert_hidden=16, shared_hidden=16,
             vision=False, max_seq_len=32, carve=carve,
+            carve_gates=carve_gates,
+            carve_connections=carve_connections,
             init_scheme='scaled')
         self.substrate = LoopTransformer(cfg)
 
@@ -139,9 +142,13 @@ class RankerLoopTF(_RankerBase):
 
 def make_ranker(kind: str = "gru", emb: int = 64,
                 hidden: int = 128) -> _RankerBase:
-    if kind in ("looptf", "looptf_carve"):
-        return RankerLoopTF(emb=emb, hidden=hidden,
-                            carve=(kind == "looptf_carve"))
+    if kind in ("looptf", "looptf_carve", "looptf_gates",
+                "looptf_connections"):
+        return RankerLoopTF(
+            emb=emb, hidden=hidden,
+            carve=(kind == "looptf_carve"),
+            carve_gates=(kind == "looptf_gates"),
+            carve_connections=(kind == "looptf_connections"))
     return {"gru": RankerGRU, "gru2": RankerGRUTwoPass,
             "mlp": RankerMLP,
             "cont": RankerCont}[kind](emb=emb, hidden=hidden)

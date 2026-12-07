@@ -151,6 +151,8 @@ class LoopTFConfig:
                                   # NOT implemented — it cannot operate inside a
                                   # 120-step tiny run (donor: pressure starts update
                                   # 340, removal every 300, exponent fit ~1400).
+    carve_gates: bool = False     # isolation arm: gated rms-normalized writes only
+    carve_connections: bool = False  # isolation arm: bounded dense depth links only
     init_scheme: str = 'scaled'   # 'scaled': token embedding re-initialized
                                   # N(0, 0.02) after construction — library
                                   # default N(0,1) embeddings put logit std
@@ -1082,7 +1084,10 @@ class LoopTransformer(nn.Module):
     def _depth_rt(self, x):
         """Per-forward runtime state for the depth borrows; None when both
         are off so the runners cost nothing."""
-        if not (getattr(self.cfg, 'dca', False) or getattr(self.cfg, 'carve', False)):
+        if not (getattr(self.cfg, 'dca', False)
+                or getattr(self.cfg, 'carve', False)
+                or getattr(self.cfg, 'carve_gates', False)
+                or getattr(self.cfg, 'carve_connections', False)):
             return None
         return dict(x0=x, deltas=[], states=[], e=0)
 
@@ -1148,7 +1153,8 @@ class LoopTransformer(nn.Module):
         if getattr(self.cfg, 'dca', False):
             extra['q_in'] = self._grn_mix(rt, 0)
             extra['kv_in'] = self._grn_mix(rt, 1)
-        if getattr(self.cfg, 'carve', False):
+        if (getattr(self.cfg, 'carve', False)
+                or getattr(self.cfg, 'carve_gates', False)):
             extra['write_gates'] = (self.carve_g[e, 0], self.carve_g[e, 1])
         return extra
 
@@ -1159,7 +1165,8 @@ class LoopTransformer(nn.Module):
         if rt is None:
             return x
         rt['deltas'].append(x - xin)
-        if getattr(self.cfg, 'carve', False):
+        if (getattr(self.cfg, 'carve', False)
+                or getattr(self.cfg, 'carve_connections', False)):
             x = self._carve_connect(rt, x)
         rt['states'].append(x)
         rt['e'] += 1

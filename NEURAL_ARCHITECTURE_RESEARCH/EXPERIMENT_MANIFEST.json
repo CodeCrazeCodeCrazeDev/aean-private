@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T11:10:56+03:00",
+  "updated_eat": "2026-12-07T11:51:41+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -142,6 +142,56 @@
         "scope": "mechanism-level support inside a non-competitive LoopTF substrate; no canonical or entrepreneurial promotion"
       },
       "interpretation": "The carve=True arm improved the bitwise-paired LoopTF control on 2/3 seeds and mean sign accuracy, satisfying the predeclared mechanism attribution rule. It still lost to the GRU on all three seeds and therefore failed the architecture challenge. This is evidence for the carving mechanisms at a decision-relevant head-level endpoint, not evidence that a LoopTF ranker should replace the GRU."
+    },
+    {
+      "protocol": "ranker-carve-isolation-v1",
+      "status": "MEASURED",
+      "hypothesis": "The substrate-scoped ordering gain observed for carve=True is attributable to a separable structural component: gated rms-normalized writes or bounded dense depth connections.",
+      "target_project": "AEAN",
+      "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for carve gates only, dense connections only, and both mechanisms",
+      "baselines": [
+        "gru128_tokens current head-level ordering architecture",
+        "looptf64_control identical substrate with all carve paths disabled"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 7407/7508/7609 and eval seed 930001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus GRU and LoopTF control",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+        "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+        "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+      ],
+      "expected_resource_consumption": "CPU-only; approximately 20-30 minutes at one thread; no network; no spend",
+      "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+      "actual_start_eat": "2026-12-07T11:26:59+03:00",
+      "raw_output": "data/ranker_carve_isolation.json",
+      "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+      "run_log": "data/ranker_carve_isolation_run.log",
+      "actual_end_eat": "2026-12-07T11:51:41+03:00",
+      "result": {
+        "verdict": "CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_connections,looptf64_both",
+        "heldout_ordering_n": 247,
+        "component_mean_gain_vs_control": {
+          "looptf64_gates": 0.11470985155195684,
+          "looptf64_connections": 0.05937921727395412,
+          "looptf64_both": 0.10391363022941974
+        },
+        "mean_gain_vs_gru": {
+          "looptf64_control": -0.07017543859649124,
+          "looptf64_gates": 0.0445344129554656,
+          "looptf64_connections": -0.010796221322537122,
+          "looptf64_both": 0.033738191632928495
+        },
+        "architecture_promising_arms": [],
+        "model_fit_seconds": 756.10027551651,
+        "raw_output": "data/ranker_carve_isolation.json"
+      },
+      "interpretation": "Both structural components independently improve the same LoopTF control on all three fresh seeds. Gated writes carry the larger effect (+0.1147) and are stronger than the combined arm (+0.1039), while dense connections are positive (+0.0594). The gates-only LoopTF narrows but does not clear the GRU challenge (+0.0445 mean, below the +0.05 predeclared floor)."
     }
   ]
 }

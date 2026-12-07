@@ -45,3 +45,7 @@ Completed in approximately 80 seconds. On held-out counterfactual ordering pairs
 ### Experiment result — ranker-carve-ordering-v1 `[MEASURED]`
 
 Predeclared and completed a decision-relevant carve mechanism screen on fresh train seeds 6404/6505/6606 and held-out eval seed 830001. The 106,408-parameter `carve=True` LoopTF ranker improved its bitwise-paired `carve=False` control by +0.0529/+0.1013/+0.0088 sign accuracy (mean +0.0543; 2/3 seeds above +0.02; reward-MSE ratios <=1.112). It still lost to the GRU on every seed (mean -0.0734). Verdict: `CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY`. Raw artifact: `data/ranker_carve_ordering.json`; log: `data/ranker_carve_ordering_run.log`. This supports the mechanisms, not the tested substrate, and grants no promotion.
+
+### Experiment result - ranker-carve-isolation-v1 `[MEASURED]`
+
+Predeclared and completed component isolation on fresh seeds 7407/7508/7609 and eval seed 930001. Gated writes were the largest mechanism (+0.1147 mean sign accuracy versus the identical LoopTF control), dense connections were independently positive (+0.0594), and the combined arm was +0.1039. The gates-only arm nearly challenged the GRU but remained below the frozen +0.05 floor (+0.0445 mean). Verdict: `CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY`. Raw artifact: `data/ranker_carve_isolation.json`; log: `data/ranker_carve_isolation_run.log`. Model fitting cost 756.1 CPU-seconds.

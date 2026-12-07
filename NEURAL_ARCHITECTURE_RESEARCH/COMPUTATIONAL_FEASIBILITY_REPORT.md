@@ -35,3 +35,7 @@ The four-arm, three-seed counterfactual architecture screen completed in approxi
 ## ranker-carve-ordering-v1 measured cost `[MEASURED]`
 
 The three-arm, three-seed LoopTF/carve ordering screen recorded 173.5 CPU-seconds of model fitting plus environment collection. The LoopTF substrate was roughly 6-10x slower to train than the GRU on the same labels, which is an additional reason it is not an operating candidate even where the carve mechanisms improve its own control.
+
+## ranker-carve-isolation-v1 measured cost `[MEASURED]`
+
+The five-arm, three-seed component-isolation screen recorded 756.1 CPU-seconds of model fitting plus environment collection. This remains feasible but materially more expensive than the first ordering screen because each seed trains four LoopTF variants in addition to the GRU.

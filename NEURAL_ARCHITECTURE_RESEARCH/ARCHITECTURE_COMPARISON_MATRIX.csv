@@ -15,3 +15,6 @@ ranker_arch_mlp704,orderless capacity-matched ranker,held-out counterfactual act
 ranker_arch_cont128,continuous-input GRU ranker,held-out counterfactual action ordering,gru128,-0.1159 mean sign_acc,medium,rejected,quantization control under fixed objective
 ranker_looptf64_control,loop-transformer ranker,held-out counterfactual action ordering,gru128,-0.1278 mean sign_acc,medium,rejected,head-level synthetic economy only
 ranker_looptf64_carve,carved loop-transformer ranker,held-out counterfactual action ordering,gru128 and looptf64_control,-0.0734 vs GRU but +0.0543 vs identical control,medium,experimentally_promising,mechanism support only substrate not competitive
+ranker_looptf64_gates,gated-write LoopTF ranker,held-out counterfactual action ordering,looptf64_control and gru128,+0.1147 vs control and +0.0445 vs GRU,medium,experimentally_promising,strongest component but fails GRU challenge
+ranker_looptf64_connections,dense-depth LoopTF ranker,held-out counterfactual action ordering,looptf64_control,+0.0594 vs control but -0.0108 vs GRU,medium,experimentally_promising,secondary mechanism only
+ranker_looptf64_both,carved LoopTF ranker,held-out counterfactual action ordering,looptf64_control,+0.1039 vs control and +0.0337 vs GRU,medium,experimentally_promising,combined mechanism below gates-only

@@ -45,3 +45,13 @@ A new frozen protocol reused the pairwise counterfactual-ordering objective and 
 - carve versus the identical LoopTF control was +0.0529/+0.1013/+0.0088 sign accuracy, mean +0.0543, satisfying the predeclared mechanism-attribution rule (>=+0.02 on >=2/3 seeds and reward-MSE ratio <=1.25).
 
 Verdict: `CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY`. This is the first decision-relevant head-level evidence that the carving mechanisms do useful work outside byte-LM CE, but the tested substrate is not competitive with the GRU and earns no promotion.
+
+## carve component isolation - ranker-carve-isolation-v1 `[MEASURED]`
+
+Fresh seeds 7407/7508/7609 and held-out eval seed 930001 separated the two carve mechanisms inside the identical 106,408-parameter LoopTF ranker:
+
+- gated writes only: +0.0567/+0.1700/+0.1174 sign accuracy versus control, mean +0.1147;
+- dense depth connections only: +0.0567/+0.0526/+0.0688, mean +0.0594;
+- gates plus connections: +0.0486/+0.1700/+0.0931, mean +0.1039.
+
+All three component arms met the predeclared mechanism rule on every seed. Against the GRU baseline, none cleared the +0.05 architecture rule; gates-only was closest at +0.0445 mean. Interpretation: the gated-write path is the strongest transferable mechanism; the dense-depth path is secondary and does not add to gates under this endpoint.

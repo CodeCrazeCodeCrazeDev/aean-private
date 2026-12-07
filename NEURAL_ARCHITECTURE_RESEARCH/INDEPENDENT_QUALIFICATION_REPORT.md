@@ -43,3 +43,7 @@ The fixed counterfactual-ordering objective was used to compare representation c
 ## ranker-carve-ordering-v1 outcome — 2026-12-07 `[MEASURED]`
 
 The Model Carving mechanisms were tested on a decision-relevant counterfactual action-ordering endpoint under a fresh protocol. `carve=True` improved the identical LoopTF control by +0.0543 mean held-out sign accuracy and met the predeclared mechanism rule. However, both LoopTF arms remained below the token-sequence GRU on every seed; the carved arm's mean delta versus GRU was -0.0734. The correct interpretation is mechanism-level support inside a non-competitive substrate. This does not qualify Model Carving as an entrepreneurial architecture, does not replace the GRU, and leaves the overall state at `NO_QUALIFIED_ARCHITECTURE`.
+
+## ranker-carve-isolation-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The carve mechanisms were separated under a fresh counterfactual action-ordering protocol. Gated writes improved the identical LoopTF control by +0.1147 mean sign accuracy, dense depth connections by +0.0594, and both by +0.1039; all passed the mechanism rule on every seed. The strongest gates-only substrate reached +0.0445 versus the GRU, below the +0.05 promotion floor. This isolates gated writes as the best candidate mechanism but does not qualify the LoopTF ranker or change `NO_QUALIFIED_ARCHITECTURE`.

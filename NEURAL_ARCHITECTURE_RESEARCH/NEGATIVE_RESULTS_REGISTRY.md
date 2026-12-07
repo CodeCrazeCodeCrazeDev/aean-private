@@ -16,3 +16,4 @@ Negative results constrain the architecture more strongly than positive toy gain
 | Capacity-matched orderless MLP fails the frozen counterfactual ordering screen | ranker-arch-ordering-v1 `[MEASURED]` | More parameters do not turn pooling into a reliable ordering architecture |
 | Continuous-input GRU loses badly under identical counterfactual labels | ranker-arch-ordering-v1 mean delta -0.1159 `[MEASURED]` | Quantization remains unsupported as the binding handicap under the fixed objective |
 | Capacity-matched LoopTF ranker loses to GRU on all ordering seeds | ranker-carve-ordering-v1 mean delta -0.1278 control / -0.0734 carved `[MEASURED]` | Do not replace the token-sequence GRU with this substrate despite carve mechanism gain |
+| Gates-only LoopTF still misses the GRU architecture challenge despite component support | ranker-carve-isolation-v1 +0.0445 mean vs GRU, below +0.05 floor `[MEASURED]` | Mechanism transfer, not substrate replacement, is the next test |
