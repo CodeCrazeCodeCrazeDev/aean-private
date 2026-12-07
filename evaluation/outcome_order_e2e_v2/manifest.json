@@ -3,7 +3,7 @@
     "evaluation/outcome_order_e2e_v2/cases.json": "c62fb128fbd4aa9020e931d963c9e3a474737c3eb8508eb1bae8777a9827f5ff",
     "evaluation/outcome_order_e2e_v2/protocol.json": "1fea04f6c6d791fc512884579be58bcbefd30443e6b0a2ad16f5e35951379f47",
     "ops/outcome_order_screen.py": "fcd511277ce6c84516dd0819ae2852e5674439c0be265947aa4187b30bbb5d70",
-    "ops/outcome_orders.py": "0480eca70983ede23e247bc22d1527646665045ba6d8a5411b2d4a5bb193a207",
+    "ops/outcome_orders.py": "a8f64479b4a372f966658b8db0bcbec5e85bc0a940f3637d2446162cc5ffd9a3",
     "scripts/outcome_order.py": "a9ca9173e7cb3054fb6a2d03155baf96afb5f1d30beef6169d9e5f89362532ca",
     "scripts/outcome_order_e2e.py": "91bf391cda4e86a7de13caa80e2b5cde06092e388c1a0c88fe571c9b98a1fac6",
     "scripts/outcome_order_e2e_v2.py": "6b98fce2d88ddfe80bfdbe950cdc8f4f04a957cb128e6afc26ab8a15096114d2"
