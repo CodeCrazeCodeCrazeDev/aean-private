@@ -510,6 +510,16 @@ needed no change: `--requested-by` already carries the
 `approval:request` principal and its catalog scan reads the shared
 marketplace substrate, not venture-keyed rows.
 
+The cockpit's session `u` claim now comes from
+`CockpitSettings.principal_id` (`serve_cockpit --principal`), still
+defaulting to `"operator"` — the designed decide identity
+(`decided_by != "operator"` is rejected below the tenant layer: a model
+can never approve). On owned ventures the operator registers
+`"operator"` as a member at the role their actions need — `approval:
+decide` wants admin. Denials render a clean 403 rather than a bare 500;
+aggregate `pending`/`history` filter to zero rows for foreign
+principals rather than erroring.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

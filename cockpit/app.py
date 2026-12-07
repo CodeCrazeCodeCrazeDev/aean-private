@@ -31,6 +31,7 @@ from fastapi.templating import Jinja2Templates
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from ops import venture_lifecycle as vl
+from ops.kernel import PermissionDenied
 from ops.ledger_read import (load_venture, list_ventures,
                              workspace_for, VID_RE)
 
@@ -46,6 +47,8 @@ class CockpitSettings:
     kernel_db: str = "data/kernel-beta.sqlite"
     marketplace_dir: str = "data/marketplace"
     cookie_secure: bool = False          # 127.0.0.1 only -> no https
+    principal_id: str = "operator"       # session identity — set a real
+                                         # tenant member on owned ventures
 
     @property
     def console_file(self) -> str:
@@ -190,7 +193,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
                     request, setup=False, error="wrong passphrase"),
                     status_code=403)
         token = _serializer(settings).dumps(
-            {"u": "operator", "csrf": secrets.token_hex(16)})
+            {"u": settings.principal_id, "csrf": secrets.token_hex(16)})
         resp = RedirectResponse("/", status_code=303)
         resp.set_cookie(SESSION_COOKIE, token, max_age=SESSION_MAX_AGE,
                         httponly=True, samesite="lax",
@@ -404,6 +407,10 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         try:
             pending = appr.pending(principal_id=sess["u"])
             history = appr.history(limit=50, principal_id=sess["u"])
+        except (PermissionDenied, PermissionError):
+            return HTMLResponse(
+                "session principal is not authorized for this venture",
+                status_code=403)
         finally:
             appr.op.db.close()
         for row in pending:
@@ -430,6 +437,10 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             appr.decide(item_id, approve == "approve",
                         decided_by=sess["u"],
                         seconds=seconds or None)
+        except (PermissionDenied, PermissionError):
+            return HTMLResponse(
+                "session principal is not authorized to decide",
+                status_code=403)
         finally:
             appr.op.db.close()
         return RedirectResponse("/approvals", status_code=303)
