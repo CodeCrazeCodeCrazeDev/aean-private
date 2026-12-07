@@ -395,3 +395,45 @@ def test_consent_withdrawal_on_deleted_order_is_clean_error():
     with pytest.raises(ValueError, match="deleted"):
         service.withdraw_consent(order_id, venture_id, consent_ref="deleted",
                                  actor="operator")
+
+
+def test_cancel_refuses_when_status_raced(monkeypatch):
+    """A status flip between the order read and the status UPDATE must
+    be refused by the conditional transition itself — the cancel can
+    never land on a row that already moved."""
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    service.authorize_order(order_id, venture_id)
+    real_order = service._order
+
+    def stale(oid, vid):
+        row = dict(real_order(oid, vid))
+        row["status"] = "executing"   # raced read — real is 'authorized'
+        return row
+    monkeypatch.setattr(service, "_order", stale)
+    with pytest.raises(ValueError, match="concurrently"):
+        service.cancel_order(order_id, venture_id, reason="r",
+                             idempotency_key="k-race")
+    assert real_order(order_id, venture_id)["status"] == "authorized"
+
+
+def test_withdraw_consent_refuses_stale_status(monkeypatch):
+    """The consent-withdrawal transition carries the same conditional
+    guard — a raced status read can never retarget a moved order."""
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    service.authorize_order(order_id, venture_id)
+    real_order = service._order
+
+    def stale(oid, vid):
+        row = dict(real_order(oid, vid))
+        row["status"] = "review"   # raced read — real is 'authorized'
+        return row
+    monkeypatch.setattr(service, "_order", stale)
+    with pytest.raises(ValueError, match="concurrently"):
+        service.withdraw_consent(
+            order_id, venture_id, consent_ref="consent-1",
+            actor="customer-1")
+    row = real_order(order_id, venture_id)
+    assert row["status"] == "authorized"
+    assert row["consent_status"] == "active"

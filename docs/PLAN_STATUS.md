@@ -2759,3 +2759,15 @@ Ninety-ninth scoped hardening tranche — continued the conditional-transition a
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **525 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 14 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: focused `test_transition_races.py` **7 passed in 1.94s**; caller regression (`test_transition_races`, `test_entitlements`, `test_operator`, `test_tenant_kernel_tasks`, `test_tenant_kernel_permissions`, `test_marketplace_bridge`) **345 passed in 35.82s**; `py_compile` + `git diff --check` clean; no frozen-receipt hash pins touch `ops/kernel.py`/`ops/entitlements.py` (audit contracts reference them by path only). Whole-repo suite remains `[NOT RUN]` — disk still at ~100% (operator item O-8).
+
+## architecture hardening tranche 100: outcome-order lifecycle conditional transitions (2026-12-08, branch `devin/megaplan-v2`)
+
+One-hundredth scoped hardening tranche — closed the deferred gap from tranche 99: `ops/outcome_orders.py` (frozen-manifest-pinned) carried unconditional order-status UPDATEs.
+
+1. W-526 all 14 order/settlement/dispute status UPDATEs were guarded only by the method's earlier status read — a concurrent transition could land a cancel on a settled order, a review on a cancelled one, or a dispute over a settle. Each UPDATE is now conditional on the read status (`AND status=?`) or the declared prior literal, with rowcount refusals inside `_tx` — a lost race rolls back with no false transition event. Covered: evidence-pause/dispute loops, authorize, executing, delivery review, settlement candidate, cancel, dispute open/resolve, settle, refund, delete-redact, consent-withdraw.
+2. New adversarial tests in `test_outcome_orders.py`: stale-view cancel refused (row stays `authorized`), stale-view consent-withdraw refused (status + consent_status untouched).
+3. Frozen-chain maintenance per the re-pin playbook: `evaluation/outcome_order_e2e_v2/manifest.json` re-pinned to the new `ops/outcome_orders.py` hash; the 13-case suite re-ran at the new hashes — **13/13 passed**, `gate_passed:true`, safety clean (0 broken replays / dup orders / dup settlements / privacy failures / unauthorized actions), zero spend/external actions, including its own `concurrent-order-request`/`concurrent-settlement-request` cases passing with the new guards; fresh results installed at the pinned `run-20261112/` path; `gate_a_technical_evidence_v1.json` rebuilt and downstream sha bindings re-pinned in the receipt commit.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **526 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 14 items, all operator-decision or external-evidence gated.
+
+Validation `[MEASURED]`: focused `test_outcome_orders`+`test_transition_races` **25 passed in 2.89s**; frozen e2e re-run **13/13 in 10.42s**; `py_compile` + `git diff --check` clean. Whole-repo suite remains `[NOT RUN]` — disk still at ~100% (operator item O-8).

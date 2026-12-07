@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 525 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 526 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -996,6 +996,12 @@ Source: PLAN_STATUS "architecture hardening tranche 99" (2026-12-08). `[MEASURED
 524. W-524 `Operator.complete_task` ran an unconditional `UPDATE tasks SET status=?` — a racing cancel or complete could be overwritten and a second `task_completed` event logged for the same row. The UPDATE is now conditional on the non-terminal set matching `execute_tool`'s executable statuses, with a rowcount refusal inside `_tx`.
 525. W-525 `EntitlementService._transition` validated `TRANSITIONS` against a status read outside the mutation, then wrote an unconditional UPDATE — concurrent transitions on one entitlement could compound into a state neither side intended (and cascade inconsistent license/subscription rows). The UPDATE is now conditional on the read status with a rowcount refusal that rolls back the whole `_tx` before any cascade runs.
 
+### A91. Outcome-order lifecycle conditional transitions (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 100" (2026-12-08). `[MEASURED]` adversarial suite plus the frozen e2e re-run at re-pinned hashes.
+
+526. W-526 every `UPDATE outcome_orders SET status` was guarded only by the method's earlier status read — the order row itself carried no conditional clause, so a concurrent transition could land on a moved row (a cancel on a settled order, a delivery review on a cancelled one, a dispute overwriting a settle). All 14 order/settlement/dispute status UPDATEs are now conditional on the read status (`AND status=?`) or the declared prior literal, with rowcount refusals inside `_tx` so a lost race rolls back with no false transition event — including the delete-redaction and consent-withdraw paths.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1279,6 +1285,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (525) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (526) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

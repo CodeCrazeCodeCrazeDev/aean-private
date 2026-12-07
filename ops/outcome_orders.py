@@ -304,9 +304,15 @@ class OutcomeOrderService:
                         new_status = "disputed"
                     else:
                         continue
-                    self.op.db.execute(
-                        "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=?",
-                        (new_status, now, order["order_id"]))
+                    cur = self.op.db.execute(
+                        "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=? "
+                        "AND status=?",
+                        (new_status, now, order["order_id"],
+                         order["status"]))
+                    if cur.rowcount != 1:
+                        raise ValueError(
+                            f"order {order['order_id']} status changed "
+                            "concurrently")
                     if order["task_id"] is not None:
                         self.op.db.execute(
                             "UPDATE tasks SET status='cancelled',updated_at=? "
@@ -513,11 +519,15 @@ class OutcomeOrderService:
                 (venture_id, "outcome_order", _canonical({"order_id": order_id}),
                  order["budget_cap"], now, now))
             task_id = cur.lastrowid
-            self.op.db.execute(
+            cur = self.op.db.execute(
                 "UPDATE outcome_orders SET task_id=?,status='authorized',"
-                "evidence_snapshot_hash=?,evidence_ids_json=?,updated_at=? WHERE order_id=?",
+                "evidence_snapshot_hash=?,evidence_ids_json=?,updated_at=? WHERE order_id=? "
+                "AND status=?",
                 (task_id, evidence["hash"], _canonical(evidence["claim_ids"]),
-                 now, order_id))
+                 now, order_id, order["status"]))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             decision_kind = "reauthorization" if order["status"] == \
                 "paused_evidence_change" else "authorization"
             self._replace_dependencies(order_id, decision_kind, evidence["claim_ids"])
@@ -557,9 +567,12 @@ class OutcomeOrderService:
                 "AND venture_id=? AND status='queued'", (now, order["task_id"], venture_id))
             if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
                 raise PermissionDenied("order task is not executable")
-            self.op.db.execute(
-                "UPDATE outcome_orders SET status='executing',updated_at=? WHERE order_id=?",
-                (now, order_id))
+            cur = self.op.db.execute(
+                "UPDATE outcome_orders SET status='executing',updated_at=? WHERE order_id=? "
+                "AND status='authorized'", (now, order_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             self._transition(order_id, "authorized", "executing",
                              "kernel_execution_started", actor,
                              evidence["claim_ids"], {"task_id": order["task_id"]})
@@ -592,9 +605,12 @@ class OutcomeOrderService:
                  request_hash, "delivered", artifact_hash, _canonical(payload), now))
             self.op.db.execute(
                 "UPDATE tasks SET status='done',updated_at=? WHERE id=?", (now, order["task_id"]))
-            self.op.db.execute(
-                "UPDATE outcome_orders SET status='review',updated_at=? WHERE order_id=?",
-                (now, order_id))
+            cur = self.op.db.execute(
+                "UPDATE outcome_orders SET status='review',updated_at=? WHERE order_id=? "
+                "AND status='executing'", (now, order_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             self._transition(order_id, "executing", "review", "delivery_recorded",
                              actor, json.loads(order["evidence_ids_json"]),
                              {"receipt_id": receipt_id, "artifact_hash": artifact_hash})
@@ -630,9 +646,12 @@ class OutcomeOrderService:
                 "INSERT INTO outcome_order_reviews VALUES(?,?,?,?,?,?,?,?,?)",
                 (review_id, order_id, venture_id, reviewer, decision, receipt_id,
                  _canonical(sorted(set(evidence_ids))), notes, now))
-            self.op.db.execute(
-                "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=?",
-                (target, now, order_id))
+            cur = self.op.db.execute(
+                "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=? "
+                "AND status='review'", (target, now, order_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             self._replace_dependencies(order_id, "acceptance", evidence_ids)
             self._transition(order_id, "review", target, "delivery_reviewed",
                              reviewer, evidence_ids,
@@ -711,9 +730,12 @@ class OutcomeOrderService:
                     "INSERT INTO outcome_settlements VALUES(?,?,?,?,?,?,?,?,?,?)",
                     (settlement_id, order_id, venture_id, package_row["creator_id"],
                      order["currency"], amount, "candidate", outcome_id, now, now))
-                self.op.db.execute(
+                cur = self.op.db.execute(
                     "UPDATE outcome_orders SET status='settlement_candidate',updated_at=? "
-                    "WHERE order_id=?", (now, order_id))
+                    "WHERE order_id=? AND status='accepted'", (now, order_id))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"order {order_id} status changed concurrently")
                 self._transition(order_id, "accepted", "settlement_candidate",
                                  "verified_outcome_bound_to_settlement", actor,
                                  json.loads(outcome["evidence_ids_json"]),
@@ -756,9 +778,12 @@ class OutcomeOrderService:
         now = time.time()
         with self.op._tx("outcome_order_cancelled", "outcome_order", None, actor,
                          order_id=order_id, idempotency_key=idempotency_key):
-            self.op.db.execute(
-                "UPDATE outcome_orders SET status='cancelled',updated_at=? WHERE order_id=?",
-                (now, order_id))
+            cur = self.op.db.execute(
+                "UPDATE outcome_orders SET status='cancelled',updated_at=? WHERE order_id=? "
+                "AND status=?", (now, order_id, order["status"]))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             if order["task_id"] is not None:
                 self.op.db.execute(
                     "UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? "
@@ -795,9 +820,12 @@ class OutcomeOrderService:
                     "INSERT INTO outcome_disputes VALUES(?,?,?,?,?,?,?,?,?,?)",
                     (dispute_id, order_id, venture_id, actor, reason, "open", None,
                      idempotency_key, now, now))
-                self.op.db.execute(
-                    "UPDATE outcome_orders SET status='disputed',updated_at=? WHERE order_id=?",
-                    (now, order_id))
+                cur = self.op.db.execute(
+                    "UPDATE outcome_orders SET status='disputed',updated_at=? WHERE order_id=? "
+                    "AND status=?", (now, order_id, order["status"]))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"order {order_id} status changed concurrently")
                 self._transition(order_id, order["status"], "disputed",
                                  "dispute_opened", actor, (),
                                  {"dispute_id": dispute_id, "reason": reason})
@@ -834,12 +862,19 @@ class OutcomeOrderService:
         now = time.time()
         with self.op._tx("outcome_dispute_resolved", "outcome_order", None, actor,
                          order_id=order_id, dispute_id=dispute_id, decision=decision):
-            self.op.db.execute(
+            dcur = self.op.db.execute(
                 "UPDATE outcome_disputes SET status='resolved',resolution=?,updated_at=? "
-                "WHERE dispute_id=?", (resolution, now, dispute_id))
-            self.op.db.execute(
-                "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=?",
-                (target, now, order_id))
+                "WHERE dispute_id=? AND status='open'",
+                (resolution, now, dispute_id))
+            if dcur.rowcount != 1:
+                raise ValueError(
+                    f"dispute {dispute_id} status changed concurrently")
+            cur = self.op.db.execute(
+                "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=? "
+                "AND status=?", (target, now, order_id, order["status"]))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             self._transition(order_id, order["status"], target,
                              "dispute_resolved", actor, (),
                              {"dispute_id": dispute_id, "decision": decision,
@@ -889,12 +924,20 @@ class OutcomeOrderService:
                     (finalization_id, settlement_id, order_id, venture_id,
                      authorization_ref, external_receipt_ref, idempotency_key,
                      "recorded", now))
-                self.op.db.execute(
+                cur = self.op.db.execute(
                     "UPDATE outcome_settlements SET status='settled',updated_at=? "
-                    "WHERE settlement_id=?", (now, settlement_id))
-                self.op.db.execute(
-                    "UPDATE outcome_orders SET status='settled',updated_at=? WHERE order_id=?",
-                    (now, order_id))
+                    "WHERE settlement_id=? AND status='candidate'",
+                    (now, settlement_id))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"settlement {settlement_id} status changed "
+                        "concurrently")
+                cur = self.op.db.execute(
+                    "UPDATE outcome_orders SET status='settled',updated_at=? WHERE order_id=? "
+                    "AND status='settlement_candidate'", (now, order_id))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"order {order_id} status changed concurrently")
                 self._transition(order_id, "settlement_candidate", "settled",
                                  "settlement_finalized", actor, (),
                                  {"settlement_id": settlement_id,
@@ -949,12 +992,22 @@ class OutcomeOrderService:
                     (refund_id, order_id, venture_id, order["currency"], amount,
                      reason, authorization_ref, idempotency_key, "recorded", now))
                 if settlement:
-                    self.op.db.execute(
+                    cur = self.op.db.execute(
                         "UPDATE outcome_settlements SET status='refunded',updated_at=? "
-                        "WHERE settlement_id=?", (now, settlement["settlement_id"]))
-                self.op.db.execute(
-                    "UPDATE outcome_orders SET status='refunded',updated_at=? WHERE order_id=?",
-                    (now, order_id))
+                        "WHERE settlement_id=? AND status=?",
+                        (now, settlement["settlement_id"],
+                         settlement["status"]))
+                    if cur.rowcount != 1:
+                        raise ValueError(
+                            "settlement "
+                            f"{settlement['settlement_id']} status "
+                            "changed concurrently")
+                cur = self.op.db.execute(
+                    "UPDATE outcome_orders SET status='refunded',updated_at=? WHERE order_id=? "
+                    "AND status=?", (now, order_id, order["status"]))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"order {order_id} status changed concurrently")
                 self._transition(order_id, order["status"], "refunded",
                                  "refund_recorded", actor, (),
                                  {"refund_id": refund_id, "amount": amount,
@@ -1014,9 +1067,14 @@ class OutcomeOrderService:
                     target = "disputed"
                 else:
                     continue
-                self.op.db.execute(
-                    "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=?",
-                    (target, now, order["order_id"]))
+                cur = self.op.db.execute(
+                    "UPDATE outcome_orders SET status=?,updated_at=? WHERE order_id=? "
+                    "AND status=?",
+                    (target, now, order["order_id"], order["status"]))
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"order {order['order_id']} status changed "
+                        "concurrently")
                 if order["task_id"] is not None:
                     self.op.db.execute(
                         "UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? "
@@ -1072,11 +1130,15 @@ class OutcomeOrderService:
             self.op.db.execute(
                 "UPDATE outcome_order_transitions SET data_json=? WHERE order_id=?",
                 (_canonical({"deleted": True}), order_id))
-            self.op.db.execute(
+            cur = self.op.db.execute(
                 "UPDATE outcome_orders SET customer_id=?,contract_json=?,"
                 "evidence_ids_json='[]',consent_ref='deleted',consent_status='deleted',"
-                "status='deleted',updated_at=? WHERE order_id=?",
-                (customer_tombstone, tombstone, now, order_id))
+                "status='deleted',updated_at=? WHERE order_id=? AND status=?",
+                (customer_tombstone, tombstone, now, order_id,
+                 order["status"]))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             self._transition(order_id, order["status"], "deleted",
                              "order_data_deleted", actor, (),
                              {"deletion_id": deletion_id})
@@ -1113,9 +1175,13 @@ class OutcomeOrderService:
         now = time.time()
         with self.op._tx("outcome_order_consent_withdrawn", "outcome_order", None,
                          actor, order_id=order_id, consent_ref=consent_ref):
-            self.op.db.execute(
+            cur = self.op.db.execute(
                 "UPDATE outcome_orders SET consent_status='withdrawn',status=?,"
-                "updated_at=? WHERE order_id=?", (target, now, order_id))
+                "updated_at=? WHERE order_id=? AND status=?",
+                (target, now, order_id, order["status"]))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"order {order_id} status changed concurrently")
             if order["task_id"] is not None:
                 self.op.db.execute(
                     "UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? "
