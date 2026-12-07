@@ -90,6 +90,7 @@ REQUIRED_GUARDED_READS = {
         "data:research:read",
     "ops/web_research.py:web_brief": "data:research:read",
     "ops/agentos.py:AgentOS.monitor_tick": "data:process:read",
+    "ops/controls.py:Controls.is_paused": "data:control:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -156,6 +157,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/sensing.py:Sensor.resolve_signal": "sense:resolve",
     "ops/research_observer.py:ResearchObserver.create": "research:write",
     "ops/web_research.py:record_source_origin": "research:write",
+    "ops/controls.py:Controls.monitor": "controls:monitor",
+    "ops/controls.py:Controls.customer_event": "controls:event",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",

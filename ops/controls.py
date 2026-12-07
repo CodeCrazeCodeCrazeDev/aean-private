@@ -87,6 +87,17 @@ class Controls:
         self._last = t
         return t
 
+    def _venture_label(self, venture: str) -> int | None:
+        """Resolve a monitor/customer-event label to a Kernel venture.
+
+        A label matching exactly one venture row is tenant-scoped;
+        anything else is a local non-venture label (e.g. a free-form
+        monitor target) and keeps legacy behavior. Never auto-creates.
+        """
+        rows = self.op.db.execute(
+            "SELECT id FROM ventures WHERE name=?", (venture,)).fetchall()
+        return rows[0]["id"] if len(rows) == 1 else None
+
     # ---------------- entity ----------------
     def set_entity(self, legal_name: str, entity_type: str,
                    jurisdiction: str, signatory: str) -> int:
@@ -318,10 +329,15 @@ class Controls:
 
     # ---------------- failure auto-pause ----------------
     def monitor(self, venture: str, rule: str, threshold: float,
-                consecutive: int) -> dict:
+                consecutive: int,
+                actor: str | None = None) -> dict:
         """Auto-pause: 'kill-switch' as a mechanism. A rule like
         'loss_streak' with threshold 3 pauses after 3 straight
         bad outcomes — no human required to notice."""
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, actor, "controls:monitor", 1)
         n = self.op.db.execute(
             "SELECT COUNT(*) c FROM failure_monitors WHERE "
             "venture=? AND rule=? AND paused=0",
@@ -342,7 +358,12 @@ class Controls:
         return {"venture": venture, "rule": rule,
                 "consecutive": consecutive, "action": "monitoring"}
 
-    def is_paused(self, venture: str) -> bool:
+    def is_paused(self, venture: str,
+                  principal_id: str | None = None) -> bool:
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(
+                vid, principal_id, "control")
         return self.op.db.execute(
             "SELECT 1 FROM failure_monitors WHERE venture=? AND "
             "paused=1", (venture,)).fetchone() is not None
@@ -417,9 +438,14 @@ class Controls:
 
     # ---------------- customer ops ----------------
     def customer_event(self, venture: str, kind: str, detail: str,
-                       requires_review: bool = False) -> int:
+                       requires_review: bool = False,
+                       actor: str | None = None) -> int:
         """Support/refund/reputation events are records, not
         inboxes. 'publish_claim' always requires review."""
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, actor, "controls:event", 1)
         req = requires_review or kind in ("refund", "public_claim",
                                          "legal_threat")
         with self.op._tx("customer_event_recorded",

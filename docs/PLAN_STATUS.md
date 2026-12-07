@@ -2395,3 +2395,17 @@ Seventy-third scoped hardening tranche — closes the direct brain-call boundary
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **476 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_brain_jobs.py test_brain_redact_verify.py` **33 passed in 12.41s**; focused + tenant regression **40 passed in 9.44s**; live `tenant_surface` report `valid:true`, 395 surfaces, 226 visibly guarded, 169 unmigrated (+1 surface is `complete` scanned as guarded); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded attribution change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 74: tenant-guarded Controls venture-label plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Seventy-fourth scoped hardening tranche — first label-keyed migration: the Controls monitor/pause/customer-event surfaces key on free-text venture labels, and a label matching exactly one Kernel venture name now carries tenant gates.
+
+1. W-477 `Controls.monitor` now requires `controls:monitor` at member level attributed to `actor` when the label resolves to a venture.
+2. W-478 `Controls.is_paused` now requires `data:control:read` attributed to `principal_id` when the label resolves.
+3. W-479 `Controls.customer_event` now requires `controls:event` at member level attributed to `actor` when the label resolves.
+4. `_venture_label` resolves `ventures.name` without auto-creating — labels matching zero or multiple ventures stay local (free-form monitor targets like 'reply-time' keep legacy behavior). `customer.py`'s principal-less callers fail closed on bound ventures and keep the local path on unowned ones.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **479 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_controls.py` **7 passed in 0.38s**; focused + caller regression (`test_tenant_controls.py test_customer_workflow.py test_operator.py test_operator_time.py test_economic_evidence.py test_capability_map.py`) **374 passed in 35.94s**; live `tenant_surface` report `valid:true`, 396 surfaces, 229 visibly guarded, 167 unmigrated, all three new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded label-plane change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

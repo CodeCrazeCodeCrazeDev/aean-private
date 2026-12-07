@@ -251,6 +251,13 @@ databases — checked before the model call runs, so a denied call accrues
 no spend. The queued-worker path threads the `brain:execute` actor into
 `complete`; the `llm_calls` telemetry write is the audited surface.
 
+The label-keyed Controls plane now carries gates when a label resolves
+to exactly one Kernel venture name: `monitor` requires `controls:monitor`
+at member level, `customer_event` requires `controls:event` at member
+level, and `is_paused` requires `data:control:read`. Labels resolving to
+no venture (free-form monitor targets) keep legacy local behavior and
+never auto-create ventures.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

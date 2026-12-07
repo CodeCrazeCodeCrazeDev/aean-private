@@ -822,6 +822,14 @@ Source: PLAN_STATUS "architecture hardening tranche 73" (2026-12-07). `[MEASURED
 
 476. W-476 `BrainClient.complete` wrote `llm_calls` telemetry (purpose, cost, token counts) attributed to any `venture_id` — or unattributed — with no actor or `brain:call` policy; a foreign principal could write cost telemetry into another organization's ledger before the model call even ran.
 
+### A66. Controls venture-label plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 74" (2026-12-07). `[MEASURED]` tenant-controls plus the caller regression selection and live surface inventory.
+
+477. W-477 `Controls.monitor` wrote failure-monitor rows and could auto-pause a venture identified by name label with no actor or `controls:monitor` policy.
+478. W-478 `Controls.is_paused` read a venture's pause state by name label with no `data:control:read` check.
+479. W-479 `Controls.customer_event` wrote support/refund/injection-attempt records against a venture name label with no actor or `controls:event` policy.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
