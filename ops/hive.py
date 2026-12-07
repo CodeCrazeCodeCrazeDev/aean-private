@@ -323,10 +323,16 @@ class Hive:
             raise PermissionError(
                 f"agent {agent_id} lacks required capabilities "
                 f"{sorted(missing)} — routing is capability-aware")
-        self.op.db.execute(
+        # Conditional transition: the open-check above raced a
+        # concurrent assign — the UPDATE itself must refuse a task
+        # that left 'open' in between, never silently reassign it.
+        cur = self.op.db.execute(
             "UPDATE hive_tasks SET agent_id=?, status='assigned', "
-            "assigned_at=? WHERE id=?",
+            "assigned_at=? WHERE id=? AND status='open'",
             (agent_id, time.time(), task_id))
+        if cur.rowcount != 1:
+            raise PermissionError(
+                'task is not available for assignment')
         self.op.db.commit()
 
     def complete_task(self, task_id: int, result: str = "",
@@ -354,9 +360,14 @@ class Hive:
                 f"task {task_id} has unfinished dependencies "
                 f"{sorted(pending)} — completing it early would "
                 "leak downstream work past its prerequisites")
-        self.op.db.execute(
+        # Conditional transition matching the terminal check above —
+        # a racing completion/cancellation must not be overwritten.
+        cur = self.op.db.execute(
             "UPDATE hive_tasks SET status='done', result=?, cost=? "
-            "WHERE id=?", (result, cost, task_id))
+            "WHERE id=? AND status NOT IN ('done','failed','cancelled')",
+            (result, cost, task_id))
+        if cur.rowcount != 1:
+            raise PermissionError('task is terminal')
         self.op.db.commit()
 
     MAX_STALLS = 3

@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 521 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 523 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -982,6 +982,13 @@ Source: PLAN_STATUS "architecture hardening tranche 97" (2026-12-08). `[MEASURED
 
 521. W-521 `pending_items` status transitions were guarded only by reads outside the mutation transaction — `decide`, `_expire`, and both `execute` UPDATEs carried no status clause, so a concurrent caller could flip a decided item, an expiry could overwrite `approved`→`expired`, or two executors could double-log `approval_effected`. All four UPDATEs are now conditional on the expected prior status with rowcount checks inside `_tx` (a lost race rolls back with no false event); `execute` mirrors its idempotent early-return contract for a racing caller, and `expire_old` tolerates a row decided between its scan and the conditional expire.
 
+### A89. Job-claim and task-assignment races (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 98" (2026-12-08). `[MEASURED]` adversarial transition suite plus caller regression.
+
+522. W-522 `brain_jobs.run_pending` selected `status='queued'` rows, ran `brain.complete` (a remote LLM call — real spend), then wrote an unguarded `UPDATE` — two concurrent workers paid for the same job twice and double-logged `brain_job_done`. Each job is now claimed with a conditional `queued→running` UPDATE committed *before* the call, the done-write is conditional on `status='running'`, and `run_pending` first reclaims `running` rows older than `STALE_RUNNING_SECONDS` (crashed claimants) — venture-scoped when the worker is scoped.
+523. W-523 `Hive.assign` and `Hive.complete_task` checked status via reads outside their `commit`, then ran unconditional UPDATEs — a concurrent assign could silently re-seat a task on a different agent, and a racing completion could overwrite a terminal result/cost. Both UPDATEs are now conditional on the accepted prior-status set with rowcount refusal, preserving the original error contract.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1265,6 +1272,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (521) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (523) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

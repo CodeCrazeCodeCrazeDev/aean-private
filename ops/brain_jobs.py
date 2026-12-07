@@ -9,6 +9,10 @@ import time
 
 from .kernel import PermissionDenied
 
+# a 'running' job older than this is treated as a crashed claimant and
+# reclaimed — generous vs the 30s remote timeout in ops/brain.py
+STALE_RUNNING_SECONDS = 600.0
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS brain_jobs(
   id INTEGER PRIMARY KEY,
@@ -84,6 +88,23 @@ def run_pending(op, brain, limit: int = 10,
     if not actor or not isinstance(actor, str):
         raise ValueError("actor is required")
     init(op)
+    # Reclaim jobs whose claimant died mid-call BEFORE selecting:
+    # 'running' rows older than the stale window go back to 'queued'
+    # (done_at doubles as the claim timestamp while running).
+    # Generous vs the 30s remote timeout in ops/brain.py. Scoped to
+    # the worker's venture — a scoped drain must not touch foreign
+    # jobs, even for maintenance.
+    if tenant_on or venture_id is not None:
+        op.db.execute(
+            "UPDATE brain_jobs SET status='queued', done_at=NULL "
+            "WHERE status='running' AND done_at<=? AND venture_id=?",
+            (time.time() - STALE_RUNNING_SECONDS, venture_id))
+    else:
+        op.db.execute(
+            "UPDATE brain_jobs SET status='queued', done_at=NULL "
+            "WHERE status='running' AND done_at<=?",
+            (time.time() - STALE_RUNNING_SECONDS,))
+    op.db.commit()
     if tenant_on or venture_id is not None:
         rows = op.db.execute(
             "SELECT id,venture_id,purpose,prompt,backend FROM brain_jobs "
@@ -96,6 +117,17 @@ def run_pending(op, brain, limit: int = 10,
             (limit,)).fetchall()
     done = []
     for r in rows:
+        # Claim BEFORE the call: two concurrent workers must never pay
+        # for the same job. The conditional UPDATE is the atomic gate;
+        # commit immediately so other connections see the claim before
+        # the remote call starts.
+        cur = op.db.execute(
+            "UPDATE brain_jobs SET status='running', done_at=? "
+            "WHERE id=? AND status='queued'",
+            (time.time(), r["id"]))
+        op.db.commit()
+        if cur.rowcount != 1:
+            continue
         res = brain.complete(r["purpose"], r["prompt"],
                              backend=r["backend"],
                              venture_id=r["venture_id"], actor=actor)
@@ -109,7 +141,7 @@ def run_pending(op, brain, limit: int = 10,
                     status=res.status):
             op.db.execute(
                 "UPDATE brain_jobs SET status=?, result_json=?, "
-                "done_at=? WHERE id=?",
+                "done_at=? WHERE id=? AND status='running'",
                 ("done" if res.status == "completed" else res.status,
                  json.dumps(payload), time.time(), r["id"]))
         done.append(r["id"])
