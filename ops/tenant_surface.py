@@ -16,7 +16,8 @@ SCAN_ROOTS = ("ops", "scripts", "cockpit")
 DB_CALLS = {"execute", "executemany", "executescript"}
 GUARDS = {"require", "require_tenant_access", "require_tenant_read",
           "tenant_readable_ventures", "_authorize_read",
-          "_authorize_write", "_scope"}
+          "_authorize_write", "_scope", "_authorize_org",
+          "_authorize_operator", "_read_scope"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {

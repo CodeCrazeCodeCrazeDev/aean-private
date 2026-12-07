@@ -810,6 +810,12 @@ Source: PLAN_STATUS "architecture hardening tranche 71" (2026-12-07). `[MEASURED
 473. W-473 `SelfImproveLoop.record_capability` wrote capability/gap rows on a bound venture with no actor or `improve:sense` policy — reachable through `file_intake` and the research-system path.
 474. W-474 `SelfImproveLoop.propose` queued improvement candidates on a bound venture with no actor or `improve:propose` policy.
 
+### A64. Inventory guard recognition (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 72" (2026-12-07). `[MEASURED]` live surface inventory plus tenant regression selection.
+
+475. W-475 The static inventory undercounted guarded surfaces: `Approvals._read_scope`, `TenantAccess._authorize_org` and `BusinessStateService._authorize_operator` are real authorization paths (they call `require_tenant_read`/`tenant_readable_ventures`/`require_tenant_access`/`require`) but were not recognized guard names, so 13 genuinely guarded surfaces were misreported as unmigrated.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
