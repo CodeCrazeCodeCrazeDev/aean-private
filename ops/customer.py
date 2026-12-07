@@ -108,7 +108,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     own = op is None
     op = op or Operator(os.path.join(tempfile.mkdtemp(),'interview.db'))
     vid=venture_id(op,venture)
-    mem=MemorySystem(op, venture_id=vid); ee=EntrepreneurEngine(op); controls=Controls(op)
+    mem=MemorySystem(op, venture_id=vid); ee=EntrepreneurEngine(op, principal_id=principal_id); controls=Controls(op)
     op.db.execute('PRAGMA secure_delete=ON')
     op.db.executescript(SCHEMA)
     if 'eligible' not in {r['name'] for r in op.db.execute('PRAGMA table_info(interview_sessions)')}:
@@ -119,7 +119,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     old=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
     if old and old['venture_id']!=vid: raise PermissionError('session belongs to another venture')
     if old and old['status']=='deleted': raise PermissionError('session has been deleted')
-    if controls.is_paused(venture):
+    if controls.is_paused(venture, principal_id=principal_id):
         raise PermissionError(f'venture {venture} is auto-paused by a failure '
                               'monitor — resolve it before contacting customers')
     if not old and not contact_consent:
@@ -127,7 +127,8 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                               'assert the person agreed to be interviewed')
     controls.require('external_message',f'interview:{session_id}',approved=True)
     controls.customer_event(venture,'interview',
-                            f'session {session_id} {"resumed" if old else "started"}')
+                            f'session {session_id} {"resumed" if old else "started"}',
+                            actor=principal_id)
     if not old:
         with op.db:
             op.db.execute('INSERT INTO interview_sessions(id,venture_id,status,created_at,updated_at) VALUES(?,?,?,?,?)',
@@ -155,7 +156,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
             controls.customer_event(
                 venture,'injection_attempt',
                 f'field={key} tier={scan["tier"]} score={scan["score"]}',
-                requires_review=True)
+                requires_review=True, actor=principal_id)
             print(f'  [flagged: instruction-like content '
                   f'({scan["tier"]}) — stored as reported, queued for review]')
         return answer,scan

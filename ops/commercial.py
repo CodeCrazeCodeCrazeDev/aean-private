@@ -223,7 +223,7 @@ class CommercialCycle:
         if operating_constraints is not None:
             from .operating_constraints import validate_constraints
             operating_constraints = validate_constraints(operating_constraints)
-        gate = EntrepreneurEngine(self.op).assess_business(venture['name'], session_id=session_id)
+        gate = EntrepreneurEngine(self.op, principal_id=self.principal_id).assess_business(venture['name'], session_id=session_id)
         if not all(gate['checks'][k] for k in ('active', 'confirmed_interview', 'pain_complete')):
             raise PermissionError('confirmed consenting customer problem required')
         fields = {r['field']: json.loads(r['structured']) for r in self.op.db.execute(

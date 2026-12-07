@@ -24,6 +24,8 @@ ACTIONS = (
     ("task:spawn", 1),
     ("research:write", 1),
     ("data:research:read", 0),
+    ("entrepreneur:pain", 1),
+    ("data:venture:read", 0),
 )
 
 
@@ -63,7 +65,7 @@ def _world():
         "INSERT INTO interview_sessions(id,venture_id,status,eligible,"
         "created_at,updated_at) VALUES(?,?,?,?,?,?)",
         ("s1", vid, "confirmed", 1, time.time(), time.time()))
-    EntrepreneurEngine(op).record_pain(
+    EntrepreneurEngine(op, principal_id="member-a").record_pain(
         "t-a", "who", 5.0, 100.0, "voicemail", "lost bookings", 50.0,
         session_id="s1")
     op.db.execute(

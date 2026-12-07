@@ -311,6 +311,24 @@ cognitive-runtime challenge stage and the research system now pass
 on owned ventures; unowned ventures keep the local path in optional
 mode and are denied in strict mode.
 
+The label-keyed EntrepreneurEngine plane now carries gates when a
+venture label resolves to exactly one existing venture: `record_pain`
+requires `entrepreneur:pain`, `score_opportunity` requires
+`entrepreneur:score`, `unit_economics` requires
+`entrepreneur:economics`, `cashflow_survival` requires
+`entrepreneur:cashflow`, and `pain_gate`/`burn_check`/
+`assess_business`/`tick`/`commercial_cycle` require
+`data:venture:read` — all attributed to `principal_id`. Labels
+resolving to no venture or to several keep legacy local behavior and
+never auto-create ventures. `commercial_cycle` threads the principal
+into `CommercialCycle`; `run_interview`, `ResearchSystem` and
+`CommercialCycle.create_case` now pass `principal_id` into
+`EntrepreneurEngine` (and `run_interview` into the Controls pause and
+customer-event calls). `EntrepreneurEngine.kill` remains
+graph-row-scoped — `venture_graph` rows carry no venture attribution,
+so the surface is not tenant-bearing and stays documented-not-fixed.
+Principal-less engines fail closed on owned ventures.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

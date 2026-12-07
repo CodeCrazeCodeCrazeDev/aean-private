@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 489 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 491 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -860,6 +860,13 @@ Source: PLAN_STATUS "architecture hardening tranche 78" (2026-12-07). `[MEASURED
 488. W-488 `ExecutiveCore.compile_goal`, `record_belief` and `tick` wrote objectives/belief-ledger rows and ran the decide/adversarial cognition cycle on a bound venture with no actor or `exec:*` policy; `tick` also built its `AgentLoop` and `CommercialCycle` principal-less.
 489. W-489 `ExecutiveCore.goal` and `stale_beliefs` returned a bound venture's objective payloads and open belief ledger to any caller with no `data:goal:read`/`data:exec:read` check.
 
+### A71. Entrepreneur assessment plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 79" (2026-12-07). `[MEASURED]` tenant-entrepreneur plus the caller regression selection and live surface inventory.
+
+490. W-490 `EntrepreneurEngine.record_pain`/`score_opportunity`/`unit_economics`/`cashflow_survival` wrote pain records, opportunity scores, unit-economics rows and cashflow simulations against a resolvable venture label with no actor or `entrepreneur:*` policy.
+491. W-491 `EntrepreneurEngine.pain_gate`/`burn_check`/`assess_business`/`tick`/`commercial_cycle` returned a bound venture's pain gate, spend-vs-capital burn check, full business assessment and commercial-cycle handle to any caller with no `data:venture:read` check; `commercial_cycle` also built its `CommercialCycle` principal-less and `run_interview` called Controls is_paused/customer_event principal-less.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1142,6 +1149,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (489) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (491) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

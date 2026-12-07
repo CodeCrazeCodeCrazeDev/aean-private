@@ -99,6 +99,15 @@ REQUIRED_GUARDED_READS = {
         "data:commercial:read",
     "ops/executive.py:ExecutiveCore.goal": "data:goal:read",
     "ops/executive.py:ExecutiveCore.stale_beliefs": "data:exec:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.pain_gate":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.burn_check":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.assess_business":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.tick": "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.commercial_cycle":
+        "data:venture:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -223,6 +232,14 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/executive.py:ExecutiveCore.compile_goal": "exec:goal",
     "ops/executive.py:ExecutiveCore.record_belief": "exec:belief",
     "ops/executive.py:ExecutiveCore.tick": "exec:tick",
+    "ops/entrepreneur.py:EntrepreneurEngine.record_pain":
+        "entrepreneur:pain",
+    "ops/entrepreneur.py:EntrepreneurEngine.score_opportunity":
+        "entrepreneur:score",
+    "ops/entrepreneur.py:EntrepreneurEngine.unit_economics":
+        "entrepreneur:economics",
+    "ops/entrepreneur.py:EntrepreneurEngine.cashflow_survival":
+        "entrepreneur:cashflow",
 }
 
 

@@ -62,7 +62,7 @@ class ResearchSystem:
         from .research import ResearchEngine
         self.perception=PerceptionFabric(op);self.memory=MemorySystem(op,venture_id=self.vid,principal_id=principal_id)
         self.hypotheses=HypothesisEngine(op);self.discovery=DiscoveryEngine(op)
-        self.entrepreneur=EntrepreneurEngine(op);self.simulation=SimulationEngine(op)
+        self.entrepreneur=EntrepreneurEngine(op,principal_id=principal_id);self.simulation=SimulationEngine(op)
         self.goals=GoalEngine(op);self.self_model=SelfModel(op)
         self.executive=ExecutiveCore(op,venture_id,principal_id=principal_id);self.adversary=AdversarialFabric(op)
         self.improvement=SelfImproveLoop(op,venture_id);self.hive=Hive(op,venture_id)
