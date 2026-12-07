@@ -417,6 +417,8 @@ class AgentLoop:
                 or not isinstance(expected_value, (int, float))
                 or not math.isfinite(expected_value)):
             raise ValueError("expected_value must be finite when supplied")
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, "loop:predict", 1)
         cur = self.op.db.execute(
             "INSERT INTO predictions(venture_id,action_id,domain,"
             "expected,confidence,agent_id,created_at)"
@@ -444,6 +446,8 @@ class AgentLoop:
         err = (abs(realized_value - expected_value)
                if realized_value is not None and
                expected_value is not None else None)
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, "loop:observe", 1)
         cur = self.op.db.execute(
             "UPDATE predictions SET realized=?,error=?,resolved_at=?"
             " WHERE id=? AND venture_id=?",
@@ -454,7 +458,9 @@ class AgentLoop:
     def self_model(self, domain: str | None = None) -> dict:
         """How reliable are our predictions, per domain. This is the
         SECOND model — the world model says what will happen, this
-        says how much to trust it."""
+        says how much to trust it. A tenant-owned venture requires
+        `data:process:read`."""
+        self.op.require_tenant_read(self.vid, self.principal_id, "process")
         q = ("SELECT domain,AVG(ABS(error)) AS e,COUNT(*) AS n,"
              "AVG(confidence) AS c FROM predictions WHERE venture_id=? "
              "AND realized IS NOT NULL")
@@ -473,7 +479,9 @@ class AgentLoop:
     def memory(self) -> dict:
         """Episodic = event log; semantic = committed pool;
         procedural = winning patterns. Unified but never flattened —
-        each entry keeps its provenance."""
+        each entry keeps its provenance. A tenant-owned venture
+        requires `data:research:read`."""
+        self.op.require_tenant_read(self.vid, self.principal_id, "research")
         episodic = self.op.events_for_venture(self.vid)[-20:]
         semantic = [{"claim": r.claim, "prov": r.provenance,
                      "status": r.status}

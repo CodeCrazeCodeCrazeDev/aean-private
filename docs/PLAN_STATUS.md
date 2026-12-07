@@ -2248,3 +2248,18 @@ Sixty-third scoped hardening tranche — closes the kernel's per-venture process
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **450 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_kernel_tasks.py test_tenant_access.py test_operator.py test_evidence_chain.py test_staged_restart.py` **349 passed in 42.60s**; full tenant regression selection **194 passed in 73.23s**; live `tenant_surface` report `valid:true`, 379 surfaces, 187 visibly guarded, 192 unmigrated, both new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded telemetry/reconcile change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 64: tenant-guarded agent-loop prediction and memory plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Sixty-fourth scoped hardening tranche — closes the agent loop's public prediction/calibration surfaces: foreign principals could write forecast records and read the venture's memory.
+
+1. W-451 `AgentLoop.predict` now requires `loop:predict` at member level attributed to `principal_id` on tenant-owned ventures.
+2. W-452 `AgentLoop.observe_result` now requires `loop:observe` at member level.
+3. W-453 `AgentLoop.self_model` now requires `data:process:read`.
+4. W-454 `AgentLoop.memory` now requires `data:research:read` before aggregating episodic events, semantic pool and procedural patterns.
+5. Constructors without a principal (cognitive-runtime, executive, proving-ground call sites) fail closed on owned ventures — unchanged for unowned ventures pending their own principal threading. Internal surfaces (`__init__` schema setup, `_uncertainty_penalty`, `_require_recorded_execution`, `_require_observation`, `_stage_event`) remain reachable only behind guarded callers.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **454 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_agent_loop.py test_evidence_adjustment.py` **35 passed in 6.66s**; broad tenant + caller regression selection **518 passed in 72.79s**; live `tenant_surface` report `valid:true`, 379 surfaces, 191 visibly guarded, 188 unmigrated, all four new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded agent-loop change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

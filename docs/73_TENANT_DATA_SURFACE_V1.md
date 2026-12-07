@@ -194,6 +194,15 @@ denial events no longer enter a caller's per-venture metrics.
 level attributed to `by` on tenant-owned ventures; unowned ventures keep
 the legacy literal-operator requirement.
 
+The agent-loop prediction/memory plane now carries gates on its public
+surfaces: `AgentLoop.predict` requires `loop:predict` at member level and
+`observe_result` requires `loop:observe` at member level, both attributed
+to the loop's `principal_id`; `self_model` requires `data:process:read`
+and `memory` requires `data:research:read`. Constructors that do not pass
+a principal fail closed on tenant-owned ventures — including the
+cognitive-runtime, executive and proving-ground call sites, which remain
+usable on unowned ventures pending their own principal threading.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -216,9 +225,9 @@ expansion (the count change is wider inventory coverage, not a regression):
 As measured on 2026-12-07 after the tenant-ownership migration:
 
 - 379 candidate venture-related database surfaces were found;
-- 187 contained some visible Kernel/tenant guard call;
-- 192 had no directly visible guard call;
-- all 47 required direct sensitive reads, four guarded delegations and 47
+- 191 contained some visible Kernel/tenant guard call;
+- 188 had no directly visible guard call;
+- all 49 required direct sensitive reads, four guarded delegations and 49
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 450 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 454 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -745,6 +745,15 @@ Source: PLAN_STATUS "architecture hardening tranche 63" (2026-12-07). `[MEASURED
 
 449. W-449 `Operator.score_episode` exposed per-venture process metrics to any caller with no `data:process:read` check — and counted `tool_called`/denial event kinds from the global audit log, folding every tenant's events into one venture's metrics.
 450. W-450 `Operator.reconcile_tool_receipt` trusted the literal `by='operator'` string — any caller could post actual costs to a tenant-owned venture's failed or interrupted receipts and adjust task budget accounting.
+
+### A56. Agent-loop prediction and memory plane (4)
+
+Source: PLAN_STATUS "architecture hardening tranche 64" (2026-12-07). `[MEASURED]` tenant-agent-loop plus all tenant regression selections and live surface inventory.
+
+451. W-451 `AgentLoop.predict` inserted venture-owned prediction rows for any caller — no principal, no `loop:predict` policy — so a foreign principal could write forecast records into another organization's calibration data.
+452. W-452 `AgentLoop.observe_result` resolved predictions and fed errors into self-model calibration without checking the caller's organization or `loop:observe` policy.
+453. W-453 `AgentLoop.self_model` returned per-domain calibration telemetry for any venture with no `data:process:read` check.
+454. W-454 `AgentLoop.memory` aggregated the venture's episodic events, semantic pool and procedural patterns with no `data:research:read` check — a single call exported the venture's memory surface.
 
 ## B. Weaknesses — open / documented-not-fixed
 

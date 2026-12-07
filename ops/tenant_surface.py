@@ -81,6 +81,8 @@ REQUIRED_GUARDED_READS = {
     "ops/kernel.py:Operator.read_pool": "data:research:read",
     "ops/kernel.py:Operator.task_table": "data:task:read",
     "ops/kernel.py:Operator.score_episode": "data:process:read",
+    "ops/agent_loop.py:AgentLoop.self_model": "data:process:read",
+    "ops/agent_loop.py:AgentLoop.memory": "data:research:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -138,6 +140,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/kernel.py:Operator.revoke": "permission:revoke",
     "ops/kernel.py:Operator.reconcile_tool_receipt":
         "receipt:reconcile",
+    "ops/agent_loop.py:AgentLoop.predict": "loop:predict",
+    "ops/agent_loop.py:AgentLoop.observe_result": "loop:observe",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
