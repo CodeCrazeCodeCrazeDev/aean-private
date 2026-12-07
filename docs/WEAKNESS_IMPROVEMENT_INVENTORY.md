@@ -771,6 +771,14 @@ Source: PLAN_STATUS "architecture hardening tranche 66" (2026-12-07). `[MEASURED
 459. W-459 `SelfImproveLoop.review_release` trusted the literal `by='operator'` string, so any caller could record a held-out review onto a tenant-owned venture's frozen release.
 460. W-460 `SelfImproveLoop.rehearse_rollback` mutated `rollback_tested` on a venture-scoped release row with no principal or `release:rehearse` check.
 
+### A59. Filesystem sensing plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 67" (2026-12-07). `[MEASURED]` tenant-sensing plus all tenant regression selections and live surface inventory.
+
+461. W-461 `Sensor._signal` inserted venture-attributed signal rows with no actor or `sense:emit` policy — a foreign principal could write filesystem-diff signals into another organization's signal feed.
+462. W-462 `Sensor.pending` returned a venture's pending signal list with no `data:signal:read` check.
+463. W-463 `Sensor.resolve_signal` transitioned signal status (triaged/noise/promoted) with no principal or `sense:resolve` check.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

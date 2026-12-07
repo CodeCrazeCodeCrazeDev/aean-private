@@ -35,8 +35,10 @@ def _hash_file(path: str) -> str:
 
 
 class Sensor:
-    def __init__(self, op, venture_id: int, watch_dir: str):
+    def __init__(self, op, venture_id: int, watch_dir: str,
+                 principal_id: str | None = None):
         self.op, self.vid, self.dir = op, venture_id, watch_dir
+        self.principal_id = principal_id
         op.db.executescript(SENSING_SCHEMA)
         op.db.commit()
         os.makedirs(watch_dir, exist_ok=True)
@@ -80,6 +82,8 @@ class Sensor:
 
     def _signal(self, kind: str, source: str, detail: str,
                 ch: str | None) -> int:
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, "sense:emit", 1)
         cur = self.op.db.execute(
             "INSERT INTO signals(venture_id,kind,source,detail,"
             "content_hash,known_at,created_at) VALUES(?,?,?,?,?,?,?)",
@@ -88,6 +92,8 @@ class Sensor:
         return cur.lastrowid
 
     def pending(self) -> list[dict]:
+        self.op.require_tenant_read(
+            self.vid, self.principal_id, "signal")
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM signals WHERE venture_id=? AND "
             "status='pending' ORDER BY created_at", (self.vid,))]
@@ -98,6 +104,8 @@ class Sensor:
         research contract) or -> noise."""
         if status not in ("triaged", "noise", "promoted"):
             raise ValueError("status must be triaged|noise|promoted")
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, "sense:resolve", 1)
         owner = self.op.db.execute(
             "SELECT venture_id FROM signals WHERE id=?",
             (signal_id,)).fetchone()

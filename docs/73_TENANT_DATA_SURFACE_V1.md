@@ -45,6 +45,7 @@ data:task:read
 data:autonomy:read
 data:process:read
 data:goal:read
+data:signal:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -220,6 +221,11 @@ and `rehearse_rollback` requires `release:rehearse` at member level, all
 attributed to the loop's `principal_id`. `venture_id=None` remains the
 operator-local legacy scope; unowned ventures keep the local path in
 optional mode and are denied in strict mode.
+
+The filesystem sensing plane now carries gates: `Sensor._signal` (reached
+through `poll`) requires `sense:emit` at member level, `resolve_signal`
+requires `sense:resolve` at member level, and `pending` requires
+`data:signal:read`, all attributed to the sensor's `principal_id`.
 
 ## Executable surface inventory
 

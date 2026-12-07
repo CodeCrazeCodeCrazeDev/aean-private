@@ -84,6 +84,7 @@ REQUIRED_GUARDED_READS = {
     "ops/agent_loop.py:AgentLoop.self_model": "data:process:read",
     "ops/agent_loop.py:AgentLoop.memory": "data:research:read",
     "ops/goals.py:GoalEngine.require_execution": "data:goal:read",
+    "ops/sensing.py:Sensor.pending": "data:signal:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -146,6 +147,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/goals.py:GoalEngine.lock_contract": "goal:contract",
     "ops/goals.py:GoalEngine.review_contract": "goal:review",
     "ops/self_improve.py:SelfImproveLoop.freeze_release": "release:freeze",
+    "ops/sensing.py:Sensor._signal": "sense:emit",
+    "ops/sensing.py:Sensor.resolve_signal": "sense:resolve",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
