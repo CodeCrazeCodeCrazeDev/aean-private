@@ -137,6 +137,8 @@ REQUIRED_GUARDED_READS = {
     "ops/hive.py:Hive.verify_independence": "data:hive:read",
     "ops/hive.py:Hive.calibration": "data:hive:read",
     "ops/hive.py:Hive.meta_coordinate": "data:hive:read",
+    "ops/founder.py:FounderLoop.step": "data:task:read",
+    "ops/agents.py:VerifierAgent.sweep": "data:research:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded

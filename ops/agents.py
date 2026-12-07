@@ -99,6 +99,8 @@ class VerifierAgent:
 
     def sweep(self, venture_id: int) -> dict:
         import json
+        self.op.require_tenant_read(venture_id, self.agent_id,
+                                    "research")
         checked = {"verified": [], "rejected": []}
         for r in self.op.read_pool(
                 venture_id, status="draft", principal_id=self.agent_id):

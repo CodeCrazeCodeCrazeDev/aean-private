@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 499 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 501 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -889,6 +889,13 @@ Source: PLAN_STATUS "architecture hardening tranche 82" (2026-12-07). `[MEASURED
 497. W-497 `Hive.spawn`/`terminate`/`transition`/`evaluate_agent`/`post`/`write`/`add_task`/`assign`/`complete_task`/`reclaim_stale`/`submit`/`referee` wrote agents, messages, blackboard versions, task DAGs, submissions and reputation rows on venture-ambiguous shared tables with no tenant action policy — the only checks were the `_isolate` dedicated-database invariant and a `required_perm` kernel grant.
 498. W-498 `Hive.token_allows`/`inbox`/`read`/`history`/`ready_tasks`/`blocked_tasks`/`contest`/`verify_independence`/`calibration`/`meta_coordinate` returned a bound venture's agent tokens, message inbox, blackboard state, task queues and submission/reputation data to any caller with no `data:hive:read` check — including the AgentOS monitor path.
 499. W-499 `AgentOS.monitor_tick` and `ResearchSystem` constructed their `Hive` unattributed, so a tenant-owned venture could not run hive reads or writes as an authorized principal — both now pass `principal_id`.
+
+### A75. Founder-loop read plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 83" (2026-12-07). `[MEASURED]` tenant-founder-loop plus the caller regression selection and live surface inventory.
+
+500. W-500 `FounderLoop.step` drained a bound venture's queued task list with a raw unfiltered `SELECT` — any caller could enumerate the venture's pending retrieve work with no `data:task:read` check.
+501. W-501 `VerifierAgent.sweep` re-read report rows (evidence, provenance, `known_at`, confidence) with a raw `SELECT` after the gated `read_pool` — the verifier agent's own principal was never authorized for the report read itself.
 
 ## B. Weaknesses — open / documented-not-fixed
 

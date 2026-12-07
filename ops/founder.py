@@ -34,6 +34,7 @@ class FounderLoop:
         sweep the pool, commit what verifies, synthesize, propose.
         `principal` is the acting member a queued synthesize task is
         attributed to on tenant-owned ventures."""
+        self.op.require_tenant_read(venture_id, principal, "task")
         out = {"retrieved": [], "verified": [], "rejected": [],
                "committed": [], "proposals": []}
 

@@ -380,6 +380,17 @@ mode denies. The `_isolate` dedicated-database invariant and the
 `_perm_gate` kernel-grant revocation check remain additional
 documented controls.
 
+The founder-loop read boundary is closed: `FounderLoop.step` now
+requires `data:task:read` attributed to the caller's `principal`
+before draining the venture's queued task list, and
+`VerifierAgent.sweep` requires `data:research:read` attributed to
+the verifier's own agent id before re-reading report rows. The
+sub-agents (`retriever-1`/`verifier-1`/`analyst-1`) act as tenant
+principals in their own right — they must be registered members on
+an owned venture, and an unregistered agent id fails closed.
+Principal-less loops fail closed on owned ventures; unowned keep
+the optional-mode local path; strict mode denies.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
