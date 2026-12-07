@@ -183,3 +183,58 @@ def test_hive_complete_refuses_terminal_overwrite(tmp_path):
         (tid,)).fetchone()
     assert row["status"] == "done" and row["result"] == "first"
     op.db.close()
+
+
+def test_kernel_complete_refuses_terminal_overwrite(tmp_path):
+    """complete_task on an already-terminal task must refuse — a
+    racing cancel is never overwritten by a late completion."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    tid = op.spawn_task(vid, "work", actor="operator")
+    op.db.execute(
+        "UPDATE tasks SET status='cancelled' WHERE id=?", (tid,))
+    op.db.commit()
+    with pytest.raises(ValueError, match="terminal"):
+        op.complete_task(tid, "operator")
+    assert op.db.execute(
+        "SELECT status FROM tasks WHERE id=?",
+        (tid,)).fetchone()["status"] == "cancelled"
+    op.db.close()
+
+
+def test_entitlement_transition_refuses_stale_status(tmp_path):
+    """TRANSITIONS validated a stale read — the conditional UPDATE
+    must refuse when the row already moved to a different status."""
+    from ops.entitlements import EntitlementService
+    from ops.authorization import AuthorizationLedger
+
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    ent = EntitlementService(op, AuthorizationLedger(op))
+    op.db.execute(
+        "INSERT INTO marketplace_entitlements(entitlement_id,"
+        "venture_id,order_id,package_id,package_version,customer_id,"
+        "product_type,provider_id,status,terms_json,terms_hash,"
+        "starts_at,ends_at,seats,idempotency_key,request_hash,"
+        "created_at,updated_at) "
+        "VALUES('e1',?,'o1','p1',1,'c1','saas','prov',"
+        "'pending_authorization','{}','h',0,0,1,'k','h',0,0)",
+        (vid,))
+    op.db.commit()
+    stale = dict(op.db.execute(
+        "SELECT * FROM marketplace_entitlements WHERE "
+        "entitlement_id='e1'").fetchone())
+    stale["status"] = "active"  # the raced read
+    with pytest.raises(ValueError, match="concurrently"):
+        ent._transition(stale, "suspension_pending", "r", "operator",
+                        "ik-1", {})
+    real = dict(op.db.execute(
+        "SELECT * FROM marketplace_entitlements WHERE "
+        "entitlement_id='e1'").fetchone())
+    assert real["status"] == "pending_authorization"
+    # and a consistent transition still lands
+    ent._transition(real, "cancelled", "r", "operator", "ik-2", {})
+    assert op.db.execute(
+        "SELECT status FROM marketplace_entitlements WHERE "
+        "entitlement_id='e1'").fetchone()["status"] == "cancelled"
+    op.db.close()

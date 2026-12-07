@@ -2746,3 +2746,16 @@ Ninety-eighth scoped hardening tranche — verified the tranche-97 "single-actor
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **523 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 14 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: focused `test_transition_races.py` **5 passed in 3.17s**; caller regression (`test_transition_races`, `test_tenant_brain_jobs`, `test_tenant_hive`, `test_release_demo`, `test_marketplace_brain_failure_drill`) **50 passed in 7.68s**; `tenant_surface` `valid:true`; `py_compile` + `git diff --check` clean; no frozen-receipt pins touch `brain_jobs.py`/`hive.py`/`approvals.py` (the drill pins `ops/brain.py`, unchanged). Whole-repo suite remains `[NOT RUN]` — disk still at ~100% (operator item O-8).
+
+## architecture hardening tranche 99: kernel task completion + entitlement transitions (2026-12-08, branch `devin/megaplan-v2`)
+
+Ninety-ninth scoped hardening tranche — continued the conditional-transition audit into `kernel.py` and `entitlements.py` (both unpinned).
+
+1. W-524 `Operator.complete_task` ran an unconditional `UPDATE tasks SET status=?` — a racing cancel/complete could be overwritten with a second `task_completed` event. Now conditional on the non-terminal set matching `execute_tool`'s executable statuses (`done/failed/cancelled/resolved/partial` excluded), rowcount refusal inside `_tx`.
+2. W-525 `EntitlementService._transition` validated `TRANSITIONS` against a stale read then wrote unconditionally — concurrent transitions could compound and cascade inconsistent license/subscription rows. The UPDATE is now `AND status=<read status>` with rowcount refusal that rolls back before any cascade.
+3. `kernel.claim_task` audited — already correctly conditional (`AND status='queued'` + rowcount). `financial_journal` period close already carries `AND status='open'`. `outcome_orders` status transitions remain unconditional at the order level (the task row is `changes()`-guarded) — that file is frozen-manifest-pinned, so its hardening is deferred to a dedicated tranche with the receipt re-pin playbook rather than folded in here.
+4. `tests/test_transition_races.py` grew to 7 tests: terminal-overwrite refusal on kernel tasks (cancelled stays cancelled) and stale-status entitlement transition refusal with the consistent path still landing.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **525 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 14 items, all operator-decision or external-evidence gated.
+
+Validation `[MEASURED]`: focused `test_transition_races.py` **7 passed in 1.94s**; caller regression (`test_transition_races`, `test_entitlements`, `test_operator`, `test_tenant_kernel_tasks`, `test_tenant_kernel_permissions`, `test_marketplace_bridge`) **345 passed in 35.82s**; `py_compile` + `git diff --check` clean; no frozen-receipt hash pins touch `ops/kernel.py`/`ops/entitlements.py` (audit contracts reference them by path only). Whole-repo suite remains `[NOT RUN]` — disk still at ~100% (operator item O-8).

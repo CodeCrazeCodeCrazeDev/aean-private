@@ -355,10 +355,18 @@ class EntitlementService:
             raise ValueError(f"illegal entitlement transition "
                              f"{row['status']} -> {target}")
         now = self.clock()
-        self.op.db.execute(
+        # Conditional transition: TRANSITIONS was validated against the
+        # status read above — a concurrent transition landing in
+        # between must be refused by the UPDATE itself, not compound.
+        cur = self.op.db.execute(
             "UPDATE marketplace_entitlements SET status=?,updated_at=? "
-            "WHERE entitlement_id=? AND venture_id=?",
-            (target, now, row["entitlement_id"], row["venture_id"]))
+            "WHERE entitlement_id=? AND venture_id=? AND status=?",
+            (target, now, row["entitlement_id"], row["venture_id"],
+             row["status"]))
+        if cur.rowcount != 1:
+            raise ValueError(
+                f"entitlement {row['entitlement_id']} transitioned "
+                "concurrently")
         license_status = {
             "active": "active", "suspended": "suspended",
             "revoked": "revoked", "expired": "expired",

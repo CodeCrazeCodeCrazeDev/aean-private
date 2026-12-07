@@ -564,9 +564,16 @@ class Operator:
     def complete_task(self, task_id: int, agent_id: str,
                       ok: bool = True) -> None:
         with self._tx("task_completed", "task", task_id, agent_id, ok=ok):
-            self.db.execute(
-                "UPDATE tasks SET status=?,updated_at=? WHERE id=?",
+            # Terminal statuses match execute_tool's non-executable
+            # set — a racing cancel/complete must not be overwritten.
+            cur = self.db.execute(
+                "UPDATE tasks SET status=?,updated_at=? WHERE id=? "
+                "AND status NOT IN "
+                "('done','failed','cancelled','resolved','partial')",
                 ("done" if ok else "failed", time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"task {task_id} is already terminal")
 
     def record_cost(self, task_id: int, amount: float,
                     kind: str = "compute",
