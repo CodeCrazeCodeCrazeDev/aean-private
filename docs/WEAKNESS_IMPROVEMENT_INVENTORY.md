@@ -709,6 +709,14 @@ Source: PLAN_STATUS "architecture hardening tranche 58" (2026-12-07). `[MEASURED
 437. W-437 `operator_time.record` accepted any `recorded_by` string for any numeric `venture_id`; on tenant-owned ventures it did not verify membership or an explicit economic-write action before appending self-reported minute evidence, and it allowed unattributed cross-tenant rows.
 438. W-438 `operator_time.totals` exposed a specific venture's minute totals, or every venture's minutes when `venture_id` was omitted, without checking the principal's organization membership or `data:economic:read` policy.
 
+### A51. Tenant queued model-job boundary (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 59" (2026-12-07). `[MEASURED]` tenant-brain-job plus release/brain/economic/data-access regression selection and live surface inventory.
+
+439. W-439 `brain_jobs.enqueue` accepted any caller string and any numeric `venture_id`; on tenant-owned ventures it did not verify membership or an explicit queue-write action before storing a prompt for later model execution.
+440. W-440 `brain_jobs.run_pending` drained every queued job globally; a worker with kernel access could execute one tenant's prompt while operating under another tenant's context or no tenant scope at all.
+441. W-441 `brain_jobs.get` returned stored prompt and result metadata for any caller who knew the job id, without checking the job's owning organization or `data:model_job:read` policy.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

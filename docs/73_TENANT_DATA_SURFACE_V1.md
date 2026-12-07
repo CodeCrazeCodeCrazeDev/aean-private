@@ -39,6 +39,7 @@ data:authorization:read
 data:marketplace_aggregate:read
 data:contact:read
 data:economic:read
+data:model_job:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -135,6 +136,15 @@ only owned ventures readable by the principal; unowned and unattributed legacy
 rows are not guessed into a tenant aggregate. Unowned ventures retain their
 optional-mode legacy path, and strict mode still denies them.
 
+The brain-job migration closes the queued-model boundary:
+`brain_jobs.enqueue` requires `brain:enqueue` at member level on a bound
+venture, `brain_jobs.run_pending` requires `brain:execute` at admin level for
+one explicit venture, and `brain_jobs.get` requires `data:model_job:read`.
+The worker now takes `--venture` and `--actor`, so a tenant-managed kernel
+cannot drain another organization's queued prompts or results by running a
+global worker. Unattributed legacy job rows remain hidden once tenant tables
+exist; unowned ventures retain their optional-mode local path.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -154,12 +164,13 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the operator-time migration:
+As measured on 2026-12-07 after the brain-job migration (the total count
+also reflects expanded scanner coverage from unrelated in-flight files):
 
-- 375 candidate venture-related database surfaces were found;
-- 175 contained some visible Kernel/tenant guard call;
+- 378 candidate venture-related database surfaces were found;
+- 178 contained some visible Kernel/tenant guard call;
 - 200 had no directly visible guard call;
-- all 41 required direct sensitive reads, four guarded delegations and 41
+- all 42 required direct sensitive reads, four guarded delegations and 43
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

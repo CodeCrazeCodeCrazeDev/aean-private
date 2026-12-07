@@ -30,6 +30,7 @@ REQUIRED_GUARDED_READS = {
         "data:authorization:read",
     "ops/authorization.py:AuthorizationLedger.verify":
         "data:authorization:read",
+    "ops/brain_jobs.py:get": "data:model_job:read",
     "ops/tenant_contacts.py:TenantContactBook._resolve":
         "data:contact:read",
     "ops/tenant_contacts.py:TenantContactBook.eligibility":
@@ -112,6 +113,8 @@ REQUIRED_GUARDED_MUTATIONS = {
         "authorization:issue",
     "ops/authorization.py:AuthorizationLedger.revoke":
         "authorization:revoke",
+    "ops/brain_jobs.py:enqueue": "brain:enqueue",
+    "ops/brain_jobs.py:run_pending": "brain:execute",
     "ops/tenant_contacts.py:TenantContactBridge.bind": "contact:bind",
     "ops/tenant_contacts.py:TenantContactBridge.release": "contact:bind",
     "ops/tenant_contacts.py:TenantContactBook.add": "contact:add",
