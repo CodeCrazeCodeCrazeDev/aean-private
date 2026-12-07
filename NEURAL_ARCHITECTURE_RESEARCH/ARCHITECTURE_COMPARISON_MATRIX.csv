@@ -1,0 +1,15 @@
+candidate,type,measured_task,baseline,result,computational_cost,qualification_state,scope
+rules,deterministic controller,synthetic economy survival,random,current safest general baseline,negligible,qualified_with_scope,operating baseline only
+persistence/ridge forecast,statistical,19-field next-state forecast,neural WM,better on 17-18/19 fields,very low,baseline retained,forecasting not decision proof
+puct neural WM,neural world model+search,synthetic survival,rules,wins only adaptive-competitor regime; collapses under citizens,high,qualified_with_scope,simulator-only
+trt_w06_defer,learned ranker+gate,synthetic canonical eval,rules,ToM win replicated; citizens exact tie by construction,medium,qualified_with_scope,simulator-only not founder authority
+ranker_gru2 looped deliberation,recurrent loop,synthetic survival,ranker_gru,no +0.15 win; DELETE-L3,medium,rejected,tiny/mirrored protocol
+loop transformer loop2,loop transformer,tiny byte LM CE,loop1/control,LOOP-NEUTRAL and CONVERT-NEUTRAL,medium,rejected,tiny scale only
+DCA depth composition,depth routing,tiny byte LM CE,control,BORROW-NEUTRAL,medium,rejected,tiny scale only
+carve structural gates,learned topology,tiny byte LM CE,control,v4 mean +0.170 nats; fresh-seed v5 mean +0.225 nats replicated,medium,experimentally_promising,tiny substrate only no decision utility
+short causal convolutions,local mixing,tiny byte LM CE,control,BORROW-SUPPORTED mean +0.045 nats,low,experimentally_promising,replication pending
+embedding RMSNorm,normalization,tiny byte LM CE,control,BORROW-SUPPORTED mean +0.076 nats,negligible,experimentally_promising,replication pending
+Nanbeige4.1-3B route,pretrained HF backbone,none,none,weights missing; no eval,high,blocked_external_resource,disk/weights operator decision
+ranker_arch_gru128,token-sequence ranker,held-out counterfactual action ordering,orderless/continuous challengers,mean sign_acc 0.703; retained under frozen rule,low,baseline retained,head-level synthetic economy only
+ranker_arch_mlp704,orderless capacity-matched ranker,held-out counterfactual action ordering,gru128,+0.0145 mean sign_acc but failed seed and reward-MSE rules,very low,rejected,head-level synthetic economy only
+ranker_arch_cont128,continuous-input GRU ranker,held-out counterfactual action ordering,gru128,-0.1159 mean sign_acc,medium,rejected,quantization control under fixed objective

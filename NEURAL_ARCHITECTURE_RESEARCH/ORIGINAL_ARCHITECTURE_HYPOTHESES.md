@@ -1,0 +1,94 @@
+# AEAN Original Architecture Hypotheses
+
+## H-E1 — Carved evidence-decision substrate (active)
+
+**Form.** A compact transformer/loop substrate with learnable non-negative sublayer gates \(g_u\ge0\) and bounded dense connections \(C\):
+\[
+z \leftarrow z + g_u\,y_u,\qquad
+x_\ell = \mathrm{RMSNorm}(z_\ell) + \sum_{j<\ell} c_{\ell j} z_j,
+\]
+with row constraints on \(C\). Training may prune computation by driving gates toward zero.
+
+**Hypothesis.** Entrepreneurial decision models under severe CPU constraints need heterogeneous, learned computation topology rather than uniform depth.
+
+**Status.** Tiny-scale language-model CE support replicated on fresh seeds 101/103/107 (mean +0.2253 nats) `[MEASURED]`; mechanism isolation and entrepreneurial decision utility remain untested.
+
+**Complexity.** Structural gates add negligible parameters; dense connections are bounded. Removal benefits are untested locally.
+
+**Falsifier.** If fresh-seed replication is not positive on every seed with mean >= 0.02 nats, branch returns to unadopted.
+
+## H-E2 — Hybrid evidence-first entrepreneur operator
+
+**Form.** Deterministic evidence ledger + statistical belief state + constrained planner; learned modules only rank actions where adaptation/search measurably helps:
+\[
+a_t=\pi_\mathrm{rules}(s_t,e_t)\quad\text{unless}\quad q_\psi(s_t,e_t,a)\ \text{passes defer, cost, risk, and evidence gates.}
+\]
+
+**Hypothesis.** The first useful entrepreneurial architecture is not a monolithic neural network; it is a governed hybrid where learned computation is narrow and auditable.
+
+**Status.** Strongly supported as current operating direction by negative neural forecast evidence and bounded ranker results. This is a systems architecture, not a neural superiority claim.
+
+## H-E3 — Mechanism-composing world model
+
+**Form.** Base statistical transition \(T_0\) plus explicit mechanism corrections \(m_k\):
+\[
+T(s,a)=T_0(s,a)+\sum_k \lambda_k m_k(s,a),
+\]
+with detection proposing and held-out validation deciding promotion.
+
+**Status.** Settlement-delay mechanism composition is a bounded positive result; price-latency was negative. This is architecture-by-construction, not dense neural emergence.
+
+## H-E4 — Counterfactual ordering architecture screen
+
+**Form.** Under the fixed pairwise-ordering objective that repaired the reward head's action ordering, compare token-sequence GRU, orderless token pools, and a continuous-input GRU on identical counterfactual action labels:
+\[
+\Delta\hat r=f_	heta(s,a_2,p_2)-f_	heta(s,a_1,p_1),\qquad
+y=\operatorname{sign}(R_2-R_1).
+\]
+
+**Hypothesis.** If AEAN's learned value is action ranking rather than state forecasting, architecture should be selected on held-out counterfactual ordering, not language-model CE or closed-loop outcome alone. A sequence model must beat a capacity-matched orderless model and a continuous-feature control to justify its representation.
+
+**Status.** `MEASURED`; `ranker-arch-ordering-v1` retained the GRU baseline: mlp128 mean delta -0.0338, capacity-matched mlp704 +0.0145 but failed seed/guardrail criteria, continuous input -0.1159 `[MEASURED]`.
+
+**Complexity.** Same objective/data as the promoted w=0.6 head-level ranker; four arms, three fresh training seeds, one held-out eval seed. Token and continuous observations are recorded from the same environment state so labels are identical.
+
+**Falsifier result.** No challenger was head-level promising under the frozen rule. The GRU remains provisional; orderless pooling and continuous inputs are rejected at this screen. Positive head-level evidence would still have required canonical decision evaluation.
+
+## H-E5 — Shared AlphaAlgo/AEAN neural foundation
+
+**Status.** `REJECTED` now. Shared benchmarks, provenance, and evaluation discipline: yes. Shared weights/core: no evidence and substantial negative-transfer/security coupling risk.
+
+## Required qualification protocol for original hypotheses
+
+### H-E1 carved evidence-decision substrate
+
+- **Expected advantage:** learns heterogeneous computation topology under tight CPU/latency budgets; potentially preserves capability while pruning unneeded sublayers.
+- **Known limitations:** tiny-scale CE gains may reflect optimization noise; gates may not actually remove work; donor's efficiency evidence depends on a pressure/removal schedule not replicated locally.
+- **Computational complexity:** gates add O(S) parameters for S sublayers; dense depth connections add at most O(D^2d) mixing cost before pruning under the bounded local implementation. Removal benefits require an iso-FLOP test, not the current iso-step test.
+- **Implementation path:** tiny loop-transformer substrate on pinned docs corpus; bitwise-paired control; fresh-seed replication; then interaction with embedding norm/short convolutions.
+- **Baselines:** identical control substrate, DCA arm, combined arm, unlooped base.
+- **Ablations:** gates only, dense connections only, no pressure, removal-aware iso-FLOP if branch survives.
+- **Independent qualification criteria:** positive final heldout CE delta on every fresh seed with mean >=0.02 nats, then decision-level benefit under frozen entrepreneurial cases; CE alone cannot qualify.
+- **Current implementation status:** fresh-seed replication complete and positive `[MEASURED]`; suspended pending mechanism isolation or a decision-relevant endpoint, because CE gains alone do not qualify an entrepreneurial architecture.
+
+### H-E2 hybrid evidence-first entrepreneur operator
+
+- **Expected advantage:** auditable evidence and defer behavior dominate brittle end-to-end neural prediction in low-data entrepreneurial settings.
+- **Known limitations:** may miss nonlinear opportunities; operator workflow cost is nonzero; rules can encode wrong assumptions.
+- **Computational complexity:** ledger/evidence operations are approximately linear in records; statistical state updates are constant per field; learned ranker cost is bounded per decision.
+- **Implementation path:** Gate-0/Gate-1 workflow first; neural ranker only behind canonical defer and approval gates.
+- **Baselines:** pure rules, rules+statistical forecaster, ungated ranker, human/operator recommendation where available.
+- **Ablations:** remove defer gate, remove evidence provenance, replace statistical state with neural WM, remove planner/search.
+- **Independent qualification criteria:** improved verified decision/outcome lifecycle on frozen cases without increased unauthorized actions, constraint violations, or unsupported claims; prospective prediction-outcome calibration required before bounded use.
+- **Current implementation status:** current operating direction, not a neural superiority claim.
+
+### H-E3 mechanism-composing world model
+
+- **Expected advantage:** explicit sparse mechanisms are easier to validate and govern than dense monolithic dynamics.
+- **Known limitations:** mechanism detection can overfit simulator idiosyncrasies; composition assumes approximate additivity; real entrepreneurial mechanisms may not decompose cleanly.
+- **Computational complexity:** base forecast plus K mechanism evaluations; cost scales linearly with active mechanisms and can be gated by expected decision value.
+- **Implementation path:** extend AWI settlement-delay style construction only to new mechanism families with held-out validation.
+- **Baselines:** universal ridge, persistence, pooled statistical model, GRU implicit constructor.
+- **Ablations:** remove each mechanism, randomize lag/coefficients, train on wrong regime as negative control.
+- **Independent qualification criteria:** held-out improvement plus no regression versus base; replication in a fresh mechanism family; calibrated defer when evidence insufficient.
+- **Current implementation status:** narrow settlement-delay support only; not a general world model.

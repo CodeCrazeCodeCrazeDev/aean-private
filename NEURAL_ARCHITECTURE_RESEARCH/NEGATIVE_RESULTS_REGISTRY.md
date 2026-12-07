@@ -1,0 +1,17 @@
+# AEAN Negative Results Registry
+
+| Negative result | Evidence | Consequence |
+|---|---|---|
+| Neural world model loses to persistence/ridge on most forecast fields | forecast_baselines `[MEASURED]` | State forecasting is not justification for PUCT or a large neural core |
+| PUCT collapses under citizen demand | closed-loop baseline bakeoff `[MEASURED]` | Ungated search is unsafe in this regime |
+| Ungated learned ranker harms citizen scenarios | decision audit/canonical eval `[MEASURED]` | Defer/governance is mandatory |
+| Looped GRU deliberation fails KEEP-L3 | x2-looped-deliberation `[MEASURED]` | Loop layer removed from design |
+| Tiny loop transformer central-loop mechanisms neutral | loop-ablation-v1/v2 `[MEASURED]` | Do not scale loop-only design |
+| DeepCrossAttention neutral at tested scale | substrate v3/v4 `[MEASURED]` | Rejected at tested scale |
+| Unmarked dynamics-shift detection is an information limit under compensating rules | shift-stat battery `[MEASURED]` | Defer gate scoped; outcome-side control required |
+| Simulated economic outcomes are not real entrepreneurial evidence | repository protocol `[REPO]` | No deployment or value claim from synthetic wins |
+| Pretrained local route unmeasured because weights absent | route inspection `[REPO]` | No capability claim |
+
+Negative results constrain the architecture more strongly than positive toy gains. They are retained as primary scientific evidence.
+| Capacity-matched orderless MLP fails the frozen counterfactual ordering screen | ranker-arch-ordering-v1 `[MEASURED]` | More parameters do not turn pooling into a reliable ordering architecture |
+| Continuous-input GRU loses badly under identical counterfactual labels | ranker-arch-ordering-v1 mean delta -0.1159 `[MEASURED]` | Quantization remains unsupported as the binding handicap under the fixed objective |

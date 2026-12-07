@@ -1,0 +1,41 @@
+# AEAN Independent Qualification Report
+
+## Overall state
+
+**`NO_QUALIFIED_ARCHITECTURE`** for entrepreneurial intelligence.
+
+## Component-level qualification
+
+### Rules + statistical controls
+
+`QUALIFIED_WITH_SCOPE` as the current operating baseline inside controlled workflows. This is not a neural architecture and does not solve entrepreneurship; it is the safety/evidence floor.
+
+### `trt_w06_defer`
+
+`QUALIFIED_WITH_SCOPE` for a narrow simulator action-ranking comparison: adaptive-competitor survival improves while citizen harm is gated. It does not have real-world authority and still has known action-mix/PRICE failure modes.
+
+### Model Carving substrate
+
+`INDEPENDENT_VERIFICATION_REQUIRED` / `EXPERIMENTALLY_PROMISING` at tiny byte-LM scale. Fresh-seed replication completed positive on all three seeds. It is not an entrepreneurial architecture.
+
+### Other neural architectures
+
+Unqualified or rejected for AEAN decision use.
+
+## Required independent gates
+
+Before any architecture can move beyond research:
+
+1. replicate substrate result on untouched seeds;
+2. demonstrate decision-relevant benefit over rules/statistical controls under frozen cases;
+3. preserve calibration/defer behavior;
+4. use only authorized evidence and tools;
+5. pass real Gate 0–3 workflow evidence before any operator-approved bounded use.
+
+## substrate-upgrade-v5 replication outcome — 2026-12-07 `[MEASURED]`
+
+Fresh seeds replicated the tiny-scale carve CE result: +0.0376/+0.3494/+0.2889 nats, mean +0.2253. This moves Model Carving from a single-panel promising result to a replicated tiny-substrate candidate. It does **not** change the overall `NO_QUALIFIED_ARCHITECTURE` state because the test is one byte-LM corpus, 120 steps, iso-step rather than iso-FLOP, does not test topology removal, and has no entrepreneurial decision endpoint.
+
+## ranker-arch-ordering-v1 outcome — 2026-12-07 `[MEASURED]`
+
+The fixed counterfactual-ordering objective was used to compare representation choices on fresh train seeds and a fresh held-out eval seed. No challenger cleared the frozen screen. Capacity-matched orderless MLP was positive on mean sign accuracy (+0.0145) but failed seed consistency and the reward-MSE guardrail; continuous-input GRU was materially worse (-0.1159). Therefore the token-sequence GRU remains the provisional head-level ordering architecture, but this is not entrepreneurial qualification and does not change `NO_QUALIFIED_ARCHITECTURE`.

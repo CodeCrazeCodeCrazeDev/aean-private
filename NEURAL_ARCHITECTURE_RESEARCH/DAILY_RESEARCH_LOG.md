@@ -1,0 +1,43 @@
+# AEAN Daily Research Log
+
+## 2026-12-07 (EAT)
+
+### Completed
+
+- Re-read the owner direction, Megaplan guardrails, and verification instructions relevant to autonomous architecture research.
+- Audited existing measured evidence in `AGENTS.md`: canonical ranker, loop ablation, substrate upgrade, forecasting, defer/shift, and eval-track results.
+- Initialized versioned research artifacts under `NEURAL_ARCHITECTURE_RESEARCH/`.
+- Selected fresh-seed replication of Model Carving as the highest-value next experiment because it is the strongest surviving substrate branch and cheap enough for the CPU budget.
+- Implemented/compiled `scripts/substrate_upgrade_v5.py`; smoke plumbing completed in approximately 103 seconds and was explicitly meaningless numerically.
+
+### Completed experiment
+
+- `substrate-upgrade-v5-carve-replication` started ~00:31 EAT and completed; final target artifact: `data/substrate_upgrade_v5_carve_replication.json` `[MEASURED]`.
+
+### Rejected today
+
+- Treating synthetic ranker promotion as entrepreneurial qualification.
+- Treating vendor GLM/Inkling/scale claims as local evidence.
+- Scaling or downloading large pretrained weights under current disk/memory constraints.
+
+### Next autonomously selected direction
+
+Carve replication is complete and positive. The next architecture-substrate question is mechanism isolation (gates-only versus connections-only) or interaction with short convolutions/embedding RMSNorm, but both are lower priority than a decision-relevant endpoint. Gate-0 evidence/decision trustworthiness remains the product-level priority.
+
+### Experiment result — substrate-upgrade-v5 `[MEASURED]`
+
+Fresh-seed carve replication completed. Control-minus-carve final heldout CE deltas were +0.0376, +0.3494, and +0.2889 nats on seeds 101/103/107; mean +0.2253. Under the predeclared rule (positive on every fresh seed and mean >=0.02), verdict: **REPLICATED**. Raw artifact: `data/substrate_upgrade_v5_carve_replication.json`; measured run time 0.567 wall-hours. Scope remains tiny model, one corpus, 120 steps, iso-step. This does not validate donor pressure/removal efficiency or entrepreneurial decision utility.
+
+Operational incident: the first run hit a Windows `PermissionError` replacing the partial file after control seed107; the run was transparently resumed, a retrying partial writer was added, tests passed, and the final artifact contains six complete arm-seeds.
+
+### Next protocol implemented — ranker-arch-ordering-v1 `[REPO]`
+
+Implemented `scripts/ranker_arch_ordering.py` and focused tests. The experiment fixes the previously promoted counterfactual pairwise objective (rank weight 0.6) and compares a 105k token-sequence GRU against a legacy 39k orderless MLP, an approximately 104k capacity-matched orderless MLP, and a 105k continuous-input GRU. Token and continuous observations are recorded at the same environment state so action labels are identical. Fresh train seeds: 6101/6202/6303; held-out eval seed: 820001. No full result has been produced yet; this remains a head-level screen, not canonical evidence.
+
+### Experiment started — ranker-arch-ordering-v1 `[REPO]`
+
+Smoke completed successfully on one seed/all four arms in approximately 10.4 seconds of model training plus environment collection; smoke metrics are ignored. The full experiment started ~09:55 EAT with train seeds 6101/6202/6303, eval seed 820001, horizon 24, cf_depth 1, rank weight 0.6. Target artifact: `data/ranker_arch_ordering.json`; log `data/ranker_arch_ordering_run.log`. No full result yet.
+
+### Experiment result — ranker-arch-ordering-v1 `[MEASURED]`
+
+Completed in approximately 80 seconds. On held-out counterfactual ordering pairs (n=138 usable non-tie pairs), the token-sequence GRU baseline had sign accuracies 0.667/0.739/0.703 across seeds 6101/6202/6303. Challenger mean deltas: mlp128 -0.0338, capacity-matched mlp704 +0.0145, cont128 -0.1159. No challenger met the frozen rule, so the verdict is `GRU_RETAINED_HEAD_LEVEL`. Scope: synthetic-economy head-level representation screen only; no canonical promotion or entrepreneurial authority.

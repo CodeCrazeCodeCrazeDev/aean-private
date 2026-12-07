@@ -1,0 +1,33 @@
+# AEAN Computational Feasibility Report
+
+## Constraints
+
+- CPU-only low-memory workstation; repository instructions require `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`.
+- No new dependencies beyond the observed environment.
+- Disk is constrained; downloading pretrained weights is blocked pending operator disposition.
+- No unapproved spend or external actions.
+
+## Feasible experiment classes
+
+- Tiny byte-level language-model substrate ablations with bitwise-paired seeds.
+- Synthetic economy decision comparisons using frozen canonical protocols, with runtime in tens of CPU-minutes.
+- Statistical baseline and calibration evaluations.
+- Offline literature/mechanism verification and mathematical design.
+
+## Currently infeasible/unjustified
+
+- 3B/pretrained local evaluation until weights, memory, and disk are explicitly available.
+- Frontier-scale or 10B-class loop-transformer training.
+- Claiming capability from vendor benchmark tables without local reproduction.
+
+## Resource decision
+
+Replication of the surviving small mechanism (Model Carving) has completed successfully at tiny scale. Further compute should first go to mechanism isolation or a decision-boundary test with a declared path to Gate 0–3 relevance; broad substrate scale-up remains unjustified.
+
+## substrate-upgrade-v5 measured cost `[MEASURED]`
+
+Fresh-seed replication cost 0.567 wall-hours for 6 arm-seeds (3 seeds × control/carve), approximately 190–569 seconds per arm-seed under concurrent CPU/memory pressure. This is feasible locally. A removal/pressure iso-FLOP experiment would require longer training and is not justified until a decision-relevant use case exists.
+
+## ranker-arch-ordering-v1 measured cost `[MEASURED]`
+
+The four-arm, three-seed counterfactual architecture screen completed in approximately 80 CPU-seconds after implementation/smoke, well below the two-CPU-hour budget. This demonstrates that representation-level action-ordering screens are cheap; the expensive gate remains paired closed-loop canonical evaluation, which should be reserved for arms that pass head-level criteria.

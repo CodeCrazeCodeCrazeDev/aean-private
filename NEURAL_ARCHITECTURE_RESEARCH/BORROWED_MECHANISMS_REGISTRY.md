@@ -1,0 +1,20 @@
+# AEAN Borrowed Mechanisms Registry
+
+| Mechanism | Source/model family | Local test | Result | Decision |
+|---|---|---|---|---|
+| Weight-shared looped depth | Universal/looped transformers; GLM-5.4 conversion recipe | loop-ablation-v1/v2 tiny byte LM; x2 looped GRU decision test | LM neutral; decision DELETE-L3 | Rejected as standalone direction |
+| Damped write-back gates | GLM-5.4 loop conversion | ablated in loop tests | Neutral under tested tiny conversion | Not adopted independently |
+| Pass-1 latent bank + pass-2 window | GLM/DSA-style sparse attention | loop2_nobank ablation | No consistent advantage | Not adopted |
+| Sparse attention indexer + distillation | DeepSeek-style sparse attention adaptation | Required to train indexer; gate alternatives tested | gate+aux gradient conflict; distillation retained as necessary machinery, not a capability win | Retain only inside loop substrate |
+| DeepCrossAttention / GRN depth composition | arXiv:2502.06785 | substrate v3/v4 | Neutral | Rejected at tested scale |
+| Model Carving gates + bounded dense connections | arXiv:2611.27962 | substrate v4/v5 | Positive tiny-scale CE deltas; fresh-seed v5 replication positive on all seeds, mean +0.2253 nats `[MEASURED]` | Replicated tiny-substrate candidate; decision utility untested |
+| Inkling short convolutions | Inkling implementation | substrate v2 | Positive tiny-scale CE deltas | Experimentally promising |
+| Embedding RMSNorm | Inkling implementation | substrate v1 | Positive tiny-scale CE deltas | Experimentally promising |
+| Quantile router balancing | MoE load balancing | substrate v1 | Neutral | Not adopted |
+| Multi-token prediction auxiliary | MTP literature | substrate v1 | Neutral | Not adopted |
+| Theory-of-mind/search planning | AlphaZero/MuZero-style PUCT | baseline bakeoff/canonical verdict | Helps under adaptive competitors in synthetic env; collapses under citizen demand unless deferred | Bounded simulator evidence only |
+| Hybrid deterministic grounding | tool-use neuro-symbolic design | local model battery | Improved frozen tool-case success vs raw tiny model; deterministic copying/grounding carries functions model did not learn | Retain as architecture pattern |
+
+## Transfer rule
+
+A borrowed mechanism must identify the local bottleneck it addresses, beat a simpler mechanism under matched evidence/compute, survive independent replication, and then prove decision utility. CE improvements alone cannot promote an entrepreneurial architecture.

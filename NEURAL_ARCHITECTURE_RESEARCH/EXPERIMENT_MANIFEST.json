@@ -1,0 +1,90 @@
+{
+  "manifest_version": 1,
+  "project": "AEAN",
+  "updated_eat": "2026-12-07T09:56:00+03:00",
+  "experiments": [
+    {
+      "protocol": "substrate-upgrade-v5-carve-replication",
+      "status": "MEASURED",
+      "hypothesis": "The Model Carving structural arm's tiny-scale held-out CE advantage replicates on untouched seeds; if it does not, the v4 positive result was seed-panel-specific and carve remains unadopted.",
+      "target_project": "AEAN",
+      "candidate_architecture": "LoopTransformer tiny substrate with carve=True structural gates and bounded dense connections",
+      "baselines": [
+        "bitwise-paired control with carve=False"
+      ],
+      "dataset": "sha256-pinned docs corpus used by substrate-upgrade-v1..v4; train/heldout split unchanged",
+      "evaluation_metrics": [
+        "final heldout main-next-token cross-entropy",
+        "paired control-carve delta per seed",
+        "mean delta",
+        "wall time"
+      ],
+      "failure_criteria": [
+        "any fresh seed has non-positive control-carve delta",
+        "mean delta below 0.02 nats"
+      ],
+      "expected_resource_consumption": "CPU-only approximately 30-45 minutes at one thread; no network; no spend",
+      "smoke_test": "passed plumbing probe in 103.2 seconds; numbers meaningless",
+      "actual_start_eat": "2026-12-07T00:31:00+03:00",
+      "raw_output": "data/substrate_upgrade_v5_carve_replication.json",
+      "run_log": "data/substrate_upgrade_v5_run.log",
+      "authority": "research-only; no deployment, external action, or operating-policy change",
+      "actual_end_eat": "2026-12-07T01:05:00+03:00",
+      "result": {
+        "replication_verdict": "REPLICATED",
+        "deltas_per_seed": {
+          "101": 0.0376434326171875,
+          "103": 0.34935426712036133,
+          "107": 0.2888906002044678
+        },
+        "mean_delta": 0.2252960999806722,
+        "wall_hours": 0.5670265056388921,
+        "raw_output": "data/substrate_upgrade_v5_carve_replication.json"
+      },
+      "operational_incident": "first run hit Windows PermissionError replacing .partial after control seed107; no measurements lost from final artifact because resume reconstructed missing arm-seeds; resilient retry writer added before final completion"
+    },
+    {
+      "protocol": "ranker-arch-ordering-v1",
+      "status": "MEASURED",
+      "hypothesis": "Under fixed counterfactual pairwise supervision, sequence position and/or continuous observations produce materially better held-out action ordering than a capacity-matched orderless token model.",
+      "target_project": "AEAN",
+      "candidate_architecture": "GRU token sequence versus orderless MLP token pools versus continuous-input GRU, all trained with rank_weight=0.6 pairwise objective",
+      "baselines": [
+        "gru128_tokens current head-level ordering architecture"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; identical labels recorded in token and continuous representations; shifted_both held out of training",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward MSE ratio versus baseline",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "challenger mean sign-accuracy gain below +0.05",
+        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+        "held-out reward-MSE ratio above 1.25 on any seed"
+      ],
+      "expected_resource_consumption": "CPU-only; target under two CPU-hours; no network; no spend",
+      "smoke_test": "passed end-to-end plumbing probe on one seed/all four arms; numerical smoke output explicitly non-evidential",
+      "actual_start_eat": "2026-12-07T09:55:00+03:00",
+      "raw_output": "data/ranker_arch_ordering.json",
+      "authority": "research-only head-level screen; no canonical promotion, deployment, or external action",
+      "smoke_output": "data/ranker_arch_ordering_smoke.json",
+      "run_log": "data/ranker_arch_ordering_run.log",
+      "actual_end_eat": "2026-12-07T09:55:10+03:00",
+      "result": {
+        "verdict": "GRU_RETAINED_HEAD_LEVEL: no challenger cleared the screen",
+        "heldout_ordering_n": 138,
+        "base_mean_sign_acc": 0.7028985507246377,
+        "mlp128_mean_gain": -0.03381642512077291,
+        "mlp704_mean_gain": 0.014492753623188396,
+        "cont128_mean_gain": -0.11594202898550725,
+        "mlp704_reward_mse_ratio_max": 1.2826217206059431,
+        "wall_seconds_estimate": 80,
+        "scope": "head-level pairwise ordering in synthetic economy; not canonical decision evidence"
+      },
+      "interpretation": "No challenger met the predeclared promotion rule. Capacity-matched orderless MLP had a positive mean gain but failed seed consistency and reward-MSE guardrail; continuous input was materially worse. GRU remains the provisional architecture for this head-level task only."
+    }
+  ]
+}
