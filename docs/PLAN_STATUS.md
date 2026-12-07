@@ -2669,3 +2669,15 @@ Ninety-third scoped hardening tranche — closes the last literal-'operator' sur
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **516 verified fixed weaknesses** and **251 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_cockpit.py` **6 passed in 26.87s**; focused + caller regression (`test_tenant_cockpit.py test_cockpit.py test_approvals.py test_tenant_contact_commands.py`) **49 passed in 107.09s**; live `tenant_surface` report `valid:true`, 442 surfaces, 325 visibly guarded, 117 unmigrated, all pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. Whole-repo suite in progress as the first fresh baseline since the tranche-74 arc; a mid-run block of failures is queued for triage on completion, alongside the documented pyarrow import-chain access violation (O-9, environment issue). `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+## frozen-receipt re-pin after reviewed drift (2026-12-08, branch `devin/megaplan-v2`)
+
+First whole-repo suite since the tranche-74 arc: **3283 passed, 18 failed, 1 skipped in 35m17s** — all 18 were hash-drift detectors firing on legitimate arc changes (`ops/outcome_orders.py` via b427a75, `ops/brain.py` via 83b2ad3). Zero functional regressions.
+
+Re-pinned per the 75d2908 playbook:
+- `outcome_order_e2e_v2` manifest re-pinned; suite re-ran at new hashes — **13/13 gate_passed, safety clean** (0 broken replays/dupes/leaks/unauthorized), zero external actions/spend.
+- `gate_a_technical_evidence` receipt rebuilt: 12 replay tests re-measured green (1.48s), new source_commit + stdout sha.
+- Review request + response sha bindings re-pinned surgically (byte-preserving — the response's `checks` object order is contract-enforced).
+- Marketplace brain-failure drill receipt rebuilt via `build_receipt()` — drill re-ran clean, replay matches.
+
+Post-fix: all 40 tests across the five detector files green (26.60s); `contract_coverage`, `tenant_surface`, `full_system_architecture` all `valid:true`. One caveat `[REPO]`: the mid-run `pyarrow`/`transformers` import-chain access violation (O-9, documented environment issue) recurred — pytest completed and reported normally. Frozen receipts attest only the reviewed source state; no production/security qualification is asserted.
