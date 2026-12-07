@@ -59,3 +59,10 @@ Completed the predeclared transfer of the isolated rms-normalized gated-write me
 - `gru128_gate01` (105,263 params): mean +0.0660; +0.1198/+0.1510/-0.0729 by seed; all reward-MSE ratios <=0.968.
 
 Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL`. This is a narrow positive for mechanism transfer under the fixed ordering objective. Because both gated arms regressed on one fresh seed, the next step is fresh-seed replication; paired closed-loop decision utility remains unmeasured. No canonical promotion, deployment, or authority follows.
+
+
+### Experiment result - ranker-gated-write-replication-v1 `[MEASURED]`
+
+Independent replication completed on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. `gru128_gate01` gained +0.0565/+0.0678/+0.0395 held-out sign accuracy versus `gru128_tokens`, mean +0.0546; reward-MSE ratios were <=1.008. Model fitting cost 93.39 CPU-seconds.
+
+Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`. The positive head-level transfer replicates under the frozen rule, including one seed below the +0.05 per-seed threshold. This is not closed-loop decision evidence and grants no operating authority.

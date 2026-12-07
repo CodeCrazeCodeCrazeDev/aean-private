@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T11:56:38+03:00",
+  "updated_eat": "2026-12-07T12:24:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -247,6 +247,54 @@
       },
       "measured_resource_consumption": "39.85 CPU-seconds model fitting plus environment collection on one thread",
       "run_log": "data/ranker_gated_write_ordering_run.log"
+    },
+    {
+      "protocol": "ranker-gated-write-replication-v1",
+      "status": "COMPLETED",
+      "replicates": "ranker-gated-write-v1",
+      "hypothesis": "The positive 0.1-init recurrent gated-write ordering result replicates on untouched training and evaluation seeds.",
+      "target_project": "AEAN",
+      "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+      "baselines": [
+        "gru128_tokens current head-level ordering baseline"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 9701/9802/9903 and eval seed 1130001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus baseline",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "challenger mean sign-accuracy gain below +0.05",
+        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+        "held-out reward-MSE ratio exceeds 1.25 on any seed"
+      ],
+      "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+      "actual_start_eat": "2026-12-07T12:14:43+03:00",
+      "raw_output": "data/ranker_gated_write_replication.json",
+      "authority": "independent head-level replication only; no canonical promotion, deployment, or external action",
+      "actual_complete_eat": "2026-12-07T12:24:00+03:00",
+      "result": {
+        "verdict": "GATED_WRITE_REPLICATED_HEAD_LEVEL",
+        "challenger": "gru128_gate01",
+        "mean_sign_acc_gain": 0.0546139,
+        "seed_gains": [
+          0.0564972,
+          0.0677966,
+          0.039548
+        ],
+        "seeds_meeting_gain": 2,
+        "reward_mse_ratios": [
+          1.0078,
+          0.7938,
+          0.6522
+        ],
+        "interpretation": "independent head-level replication supports the mechanism candidate; paired closed-loop decision-level evaluation is now the relevant gate"
+      },
+      "measured_resource_consumption": "93.39 CPU-seconds model fitting plus environment collection on one thread",
+      "run_log": "data/ranker_gated_write_replication_run.log"
     }
   ]
 }

@@ -14,10 +14,10 @@ No neural architecture is qualified for AEAN's operating policy. The operating b
 |---|---|---|---|
 | Deterministic rules + statistical forecast/controller | `QUALIFIED_WITH_SCOPE` as current baseline | Rules remain safest general baseline in tested economy; neural forecast loses to persistence on most fields `[MEASURED]` | Preserve as control in every experiment |
 | `trt_w06_defer` ordering-trained ranker + citizen gate | `QUALIFIED_WITH_SCOPE` in simulator only | First arm to clear frozen promotion rule; replicated ToM survival wins, exact citizen ties by construction; no real-world validity `[MEASURED]` | Fix PRICE/action-mix failure; do not deploy |
-| Counterfactual ordering representation | `EXPERIMENTALLY_PROMISING`; GRU plus recurrent gated write is the provisional head-level candidate | ranker-gated-write-v1: gate0 +0.0521 and gate01 +0.0660 mean sign accuracy vs GRU; both pass the frozen head-level rule on 2/3 seeds, but seed 8603 regresses for both `[MEASURED]` | Replicate on a fresh frozen protocol; do not promote before paired decision-level evaluation |
+| Counterfactual ordering representation | `EXPERIMENTALLY_PROMISING`; GRU plus recurrent gated write is the replicated head-level candidate | ranker-gated-write-v1 initial +0.0660; replication +0.0546 on untouched seeds/eval, meeting the frozen rule on 2/3 seeds `[MEASURED]` | Run paired closed-loop decision-level evaluation; do not promote on head-level evidence alone |
 | Looped-deliberation GRU (`gru2`) | `REJECTED` | No table cleared +0.15 paired survival; DELETE-L3 verdict `[MEASURED]` | Do not revive without new mechanism hypothesis |
 | Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
-| Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` with fresh-seed CE replication, substrate component isolation, and head-level GRU transfer support | v4/v5 CE positive; isolation: gates +0.1147 vs LoopTF control; recurrent transfer: gate0 +0.0521 and gate01 +0.0660 vs GRU under frozen head-level rule `[MEASURED]` | Fresh-seed replication and paired decision-level test; donor pressure/removal remains unvalidated |
+| Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` with replicated head-level mechanism transfer | v4/v5 CE positive; isolation: gates +0.1147 vs LoopTF control; recurrent transfer +0.0660 initial and +0.0546 replicated vs GRU under frozen head-level rules `[MEASURED]` | Paired decision-level test; donor pressure/removal remains unvalidated |
 | Inkling short convolutions | `EXPERIMENTALLY_PROMISING` | v2 BORROW-SUPPORTED mean +0.045 nats `[MEASURED]` | Replication/interaction after carve result |
 | Embedding RMSNorm | `EXPERIMENTALLY_PROMISING` | v1 BORROW-SUPPORTED mean +0.076 nats `[MEASURED]` | Replication/interaction after carve result |
 | DeepCrossAttention/DCA depth composition | `REJECTED` at tiny tested scale | v3/v4 BORROW-NEUTRAL; input-dependent variants did not help `[MEASURED]` | Deprioritize |
@@ -46,3 +46,10 @@ Predeclared and completed the GRU-compatible mechanism-transfer screen on fresh 
 - 0.1-init gate: +0.1198/+0.1510/-0.0729, mean +0.0660; reward-MSE ratios <=0.968.
 
 Both arms met the frozen head-level rule (>=+0.05 mean and >=+0.05 on 2/3 seeds), but both regressed on seed 8603. Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL` for mechanism transfer, not architecture qualification. The result supports a fresh independent replication and then a paired decision-level evaluation before the GRU baseline can be replaced.
+
+
+### Experiment result - ranker-gated-write-replication-v1 `[MEASURED]`
+
+Predeclared and completed independent replication on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. The 0.1-init recurrent gated-write GRU gained +0.0565/+0.0678/+0.0395 held-out sign accuracy versus the ordinary GRU, mean +0.0546, satisfying the frozen rule (>=+0.05 mean, >=+0.05 on 2/3 seeds, reward-MSE ratios <=1.008). Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`.
+
+This moves the gated-write arm from a one-screen promising result to a replicated head-level candidate. It is still not an operating architecture or entrepreneurial evidence: paired closed-loop decision utility is the next required gate.

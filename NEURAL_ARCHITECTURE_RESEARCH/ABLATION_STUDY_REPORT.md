@@ -60,3 +60,8 @@ All three component arms met the predeclared mechanism rule on every seed. Again
 ## gated-write transfer ablation - ranker-gated-write-v1 `[MEASURED]`
 
 The strongest isolated Model Carving mechanism was adapted to the competitive token-sequence GRU as `h_head = h_prev + g * rms(h_prev)/rms(h_final) * h_final`, with `h_prev` the prior recurrent state and `h_final` the final recurrent output. Fresh seeds 8401/8502/8603 and held-out eval seed 1030001 produced mean sign-accuracy gains of +0.0521 (zero-init gate) and +0.0660 (0.1-init gate) versus the bitwise-paired GRU. Both met the predeclared head-level rule and reward-MSE guardrails, but both regressed on seed 8603. Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL`; mechanism transfer is promising, not yet a validated architecture replacement.
+
+
+## gated-write independent replication - ranker-gated-write-replication-v1 `[MEASURED]`
+
+The strongest initial gated-write arm (`gru128_gate01`) was retested on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. Seed gains were +0.0565/+0.0678/+0.0395, mean +0.0546, with reward-MSE ratios <=1.008. The arm cleared the frozen replication rule (2/3 seeds >=+0.05 and mean >=+0.05). Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`. This is replicated head-level mechanism support, not a closed-loop or entrepreneurial qualification.

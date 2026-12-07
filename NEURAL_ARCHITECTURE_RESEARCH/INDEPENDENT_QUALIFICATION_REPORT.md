@@ -52,3 +52,8 @@ The carve mechanisms were separated under a fresh counterfactual action-ordering
 ## ranker-gated-write-v1 outcome - 2026-12-07 `[MEASURED]`
 
 The isolated gated-write mechanism transferred into the GRU substrate under a fresh frozen ordering protocol. `gru128_gate0` gained +0.0521 mean sign accuracy and `gru128_gate01` gained +0.0660 versus the same-data GRU baseline; both met the predeclared 2/3-seed and reward-MSE criteria. This is head-level experimental support only. Because each gated arm regressed on seed 8603 and no closed-loop decision evaluation has been run, this does not replace the GRU operating baseline and does not change `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-gated-write-replication-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The strongest gated-write GRU arm replicated on untouched seeds and a fresh held-out evaluation seed: +0.0565/+0.0678/+0.0395 sign-accuracy gains, mean +0.0546, with reward-MSE ratios <=1.008. This satisfies the frozen head-level replication rule. It does not replace the GRU operating baseline because paired closed-loop decision utility remains untested, and it does not change `NO_QUALIFIED_ARCHITECTURE`.
