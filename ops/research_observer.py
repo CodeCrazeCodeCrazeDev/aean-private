@@ -47,6 +47,7 @@ class ResearchObserver:
         return row
 
     def create(self,contract_id,kind,target,run_ids):
+        self.engine._authorize_write()
         c=_contract(self.engine,contract_id)
         if c['status']!='open':raise PermissionError('research contract is not open')
         target_urls(kind,target)  # validate the selected public target
@@ -91,6 +92,7 @@ class ResearchObserver:
         return result
 
     def record_claim(self,target_id,aspect,status,statement,*,citations=(),rationale=''):
+        self.engine._authorize_write()
         target=self._target(target_id,editable=True)
         if aspect not in ASPECTS:raise ValueError('invalid design aspect')
         if status not in ('reported','inferred','unknown'):raise ValueError('status must be reported, inferred or unknown')
@@ -106,6 +108,7 @@ class ResearchObserver:
                         baseline,metric,success_rule,falsifier,evaluation_set,holdout_rule,
                         stop_rule,tradeoffs,budget_cap=0):
         """Record an untested idea. A limitation never establishes its own cure."""
+        self.engine._authorize_write()
         target=self._target(target_id,editable=True)
         fields=dict(weakness=weakness,mechanism=mechanism,intervention=intervention,benefit=benefit,
             baseline=baseline,metric=metric,success_rule=success_rule,falsifier=falsifier,
@@ -122,6 +125,7 @@ class ResearchObserver:
                 (target_id,json.dumps(fields),time.time())).lastrowid
 
     def dossier(self,target_id):
+        self.engine._authorize_read()
         target=self._target(target_id)
         briefs=[self.engine.web_brief(target['contract_id'],rid) for rid in json.loads(target['run_ids'])]
         sources=[s for b in briefs for s in b['sources']]

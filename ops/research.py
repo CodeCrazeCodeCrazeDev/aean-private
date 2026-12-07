@@ -433,6 +433,7 @@ class ResearchEngine:
     def confidence_profile(self, hypothesis_id: int) -> dict:
         """Not TRUE/FALSE — a profile: how much evidence, at what tier,
         how many independent replications, what attacks survived."""
+        self._authorize_read()
         self._owned_hypothesis(hypothesis_id)
         links = self.op.db.execute(
             "SELECT DISTINCT c.direction,c.tier,r.id,r.status,r.provenance FROM claim_links c "

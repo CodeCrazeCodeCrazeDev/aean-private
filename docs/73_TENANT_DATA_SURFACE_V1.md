@@ -227,6 +227,12 @@ through `poll`) requires `sense:emit` at member level, `resolve_signal`
 requires `sense:resolve` at member level, and `pending` requires
 `data:signal:read`, all attributed to the sensor's `principal_id`.
 
+The research observation plane now carries gates: `ResearchObserver.create`,
+`record_claim` and `invert_weakness` require `research:write` at member
+level, and `dossier` requires `data:research:read` — all delegated to the
+engine's principal-aware authorization helpers.
+`ResearchEngine.confidence_profile` now requires `data:research:read`.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

@@ -779,6 +779,16 @@ Source: PLAN_STATUS "architecture hardening tranche 67" (2026-12-07). `[MEASURED
 462. W-462 `Sensor.pending` returned a venture's pending signal list with no `data:signal:read` check.
 463. W-463 `Sensor.resolve_signal` transitioned signal status (triaged/noise/promoted) with no principal or `sense:resolve` check.
 
+### A60. Research observation plane (5)
+
+Source: PLAN_STATUS "architecture hardening tranche 68" (2026-12-07). `[MEASURED]` tenant-observer plus all tenant regression selections and live surface inventory.
+
+464. W-464 `ResearchObserver.create` inserted venture-scoped research targets with no `research:write` check — a foreign principal could bind observation targets to another organization's contract.
+465. W-465 `ResearchObserver.record_claim` wrote design-claim rows against a venture's research target with no actor or policy check.
+466. W-466 `ResearchObserver.invert_weakness` wrote weakness-inversion proposals against a venture's research target with no actor or policy check.
+467. W-467 `ResearchObserver.dossier` returned the full evidence dossier (sources, claims, inversions, design map) with no `data:research:read` check.
+468. W-468 `ResearchEngine.confidence_profile` returned hypothesis evidence-tier/attack profiles with no `data:research:read` check.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

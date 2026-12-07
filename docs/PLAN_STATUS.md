@@ -2306,3 +2306,21 @@ Sixty-seventh scoped hardening tranche — closes the filesystem sensing boundar
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **463 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_sensing.py` **8 passed in 2.16s**; focused + caller regression (`test_tenant_sensing.py test_operator.py test_tenant_access.py`) **299 passed in 21.40s**; live `tenant_surface` report `valid:true`, 383 surfaces, 201 visibly guarded, 182 unmigrated, all three new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded sensing change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+Validation `[MEASURED]`: focused `test_tenant_sensing.py` **8 passed in 2.16s**; focused + caller regression (`test_tenant_sensing.py test_operator.py test_tenant_access.py`) **299 passed in 21.40s**; live `tenant_surface` report `valid:true`, 383 surfaces, 201 visibly guarded, 182 unmigrated, all three new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded sensing change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 68: tenant-guarded research observation plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Sixty-eighth scoped hardening tranche — closes the research-observation boundary: targets, design claims and weakness inversions could be written, and full evidence dossiers and confidence profiles read, by any caller.
+
+1. W-464 `ResearchObserver.create` now requires `research:write` at member level via the engine's principal-aware authorization.
+2. W-465 `ResearchObserver.record_claim` now requires `research:write`.
+3. W-466 `ResearchObserver.invert_weakness` now requires `research:write`.
+4. W-467 `ResearchObserver.dossier` now requires `data:research:read`.
+5. W-468 `ResearchEngine.confidence_profile` now requires `data:research:read`.
+6. All gates delegate to `ResearchEngine._authorize_read`/`_authorize_write`, so the engine's `principal_id` carries through; principal-less engines fail closed on owned ventures and keep the local path on unowned/pre-tenant ventures. Two-org adversarial suite covers member create/claim/read, viewer dossier, foreign/missing/unknown denial, no-mutation-after-denial, revocation, unowned optional fallback, strict mode and chain validity.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **468 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_research_observer.py` **7 passed in 1.06s**; focused + caller regression (observer/research/outcome/selection/entitlements files) **94 passed in 23.77s**; live `tenant_surface` report `valid:true`, 386 surfaces, 206 visibly guarded, 180 unmigrated, both new required pins green (+3 surfaces is expanded scanner coverage of the observer writes/dossier); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded observation-plane change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
