@@ -2681,3 +2681,16 @@ Re-pinned per the 75d2908 playbook:
 - Marketplace brain-failure drill receipt rebuilt via `build_receipt()` — drill re-ran clean, replay matches.
 
 Post-fix: all 40 tests across the five detector files green (26.60s); `contract_coverage`, `tenant_surface`, `full_system_architecture` all `valid:true`. One caveat `[REPO]`: the mid-run `pyarrow`/`transformers` import-chain access violation (O-9, documented environment issue) recurred — pytest completed and reported normally. Frozen receipts attest only the reviewed source state; no production/security qualification is asserted.
+
+## architecture hardening tranche 94: atomic check-write windows (O-15) (2026-12-08, branch `devin/megaplan-v2`)
+
+Ninety-fourth scoped hardening tranche — closes O-15, the last agent-executable integrity gap in the open-weakness list.
+
+1. W-517 every `file_snapshot` guard detected foreign writes between open and commit but left a post-check/pre-write race — a cooperating writer landing in the window could corrupt the venture-ledger hash chain (each event hashes off its predecessor) or silently clobber an atomic-replace store.
+2. `aean.memory.file_lock(path)`: a per-path `threading.Lock` plus an OS advisory lock on a `<path>.lock` sidecar (msvcrt on Windows, fcntl elsewhere) held across the entire check→write→snapshot-update window. Semantics preserved: the snapshot check still runs inside the lock, so stale detection fires identically — now race-free rather than racy-but-detected. Non-cooperating writers can still race; the snapshot check remains the detection layer (advisory locking documented).
+3. Wrapped: `VentureWorkspace._append`; `_persist` in all twelve atomic-replace stores (claim_graph, connectors, disputes, manual_outcome, onboarding_records, org_identity, package_registry, quotes, role_policy, settlement, skill_registry, work_orders); the `note_send`/`imap` CAS paths in `send_guard._save_state` and `inbound._save_state` — which also closes a shared-`.tmp`-path clobber between concurrent savers. `*.lock` sidecars added to `.gitignore`. The SQLite kernel is already transactional and out of scope.
+4. New `tests/test_file_lock.py` (7 tests): thread serialization + release-on-exception, stale detection preserved between objects, non-cooperating-writer detection, 4-writer×4-append convergence with valid chain, two-real-process convergence, send-state CAS with no lost update (9/9 sends recorded), atomic-restore stale persistence.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **517 verified fixed weaknesses** and **251 bounded improvements**; the open list drops to 14 items, all operator-decision or external-evidence gated. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_file_lock.py` **7 passed in 3.54s**; focused + touched-store caller regression (22 files incl. `test_aean`, `test_quotes_disputes`, `test_package_work_orders`, `test_settlement`, `test_inbound`, `test_marketplace_bridge`, `test_outcome_package`) **314 passed in 267.10s**; `py_compile` clean on all 15 touched modules. `[REPO]` advisory locking only — no atomic cross-store transaction or non-cooperating-writer protection is claimed.

@@ -30,7 +30,7 @@ import re
 import time
 from typing import Any
 
-from aean.memory import file_snapshot, fsync_dir
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .audit_emit import emit
 
 CONTRACT = "skill-contract-v1"
@@ -278,18 +278,19 @@ class SkillRegistry:
     def _persist(self):
         if not self.path:
             return
-        self._check_fresh()
-        doc = {"contract": CONTRACT, "catalog": {
-            sid: {"versions": {str(v): rec for v, rec in vers.items()}}
-            for sid, vers in self._catalog.items()}}
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True, indent=1)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, self.path)
-        fsync_dir(os.path.dirname(self.path))
-        self._snap = file_snapshot(self.path)
+        with file_lock(self.path):
+            self._check_fresh()
+            doc = {"contract": CONTRACT, "catalog": {
+                sid: {"versions": {str(v): rec for v, rec in vers.items()}}
+                for sid, vers in self._catalog.items()}}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(doc, f, sort_keys=True, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.path)
+            fsync_dir(os.path.dirname(self.path))
+            self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:

@@ -11,11 +11,13 @@ hierarchy (working/episodic/semantic live in the tokenizer corpus and
 env state; retrieval handles semantic recall).
 """
 
+import contextlib
 import copy
 import hashlib
 import json
 import math
 import os
+import threading
 import time
 from datetime import date, datetime, timezone
 from dataclasses import dataclass, field, asdict
@@ -29,6 +31,64 @@ def file_snapshot(path: str):
             return f.read()
     except OSError:
         return None
+
+
+_PATH_LOCKS: dict = {}
+_PATH_LOCKS_GUARD = threading.Lock()
+
+
+def _path_lock(path: str) -> threading.Lock:
+    key = os.path.abspath(path)
+    with _PATH_LOCKS_GUARD:
+        lock = _PATH_LOCKS.get(key)
+        if lock is None:
+            lock = _PATH_LOCKS[key] = threading.Lock()
+        return lock
+
+
+@contextlib.contextmanager
+def file_lock(path: str):
+    """Serialize a check-and-write window on `path`.
+
+    The file_snapshot guards detect a foreign write between open and
+    commit but leave a race between the check and the write itself —
+    a second writer can land in that window and corrupt the hash chain
+    or silently replace-state. This advisory lock closes the window for
+    cooperating writers: an in-process threading.Lock per path plus an
+    OS advisory lock on a `<path>.lock` sidecar (msvcrt on Windows,
+    fcntl elsewhere). Non-cooperating writers can still race; the
+    snapshot check remains the detection layer underneath.
+    """
+    thread_lock = _path_lock(path)
+    fd = None
+    held = False
+    thread_lock.acquire()
+    try:
+        fd = os.open(path + ".lock", os.O_RDWR | os.O_CREAT)
+        if os.name == "nt":
+            import msvcrt
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        held = True
+        yield
+    finally:
+        if held:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+        if fd is not None:
+            os.close(fd)
+        thread_lock.release()
 
 
 def fsync_dir(path: str):
@@ -780,19 +840,20 @@ class VentureWorkspace:
         event["id"] = event["hash"][:16]
         event["hash"] = self._hash({k: v for k, v in event.items() if k != "hash"})
         line = json.dumps(event, sort_keys=True, allow_nan=False) + "\n"
-        if file_snapshot(self.path) != self._snap:
-            raise ValueError(
-                "venture ledger changed on disk since open — reopen "
-                "before appending")
-        created = self._snap is None
-        with open(self.path, "a", encoding="utf-8", newline="") as f:
-            f.write(line)
-            f.flush()
-            os.fsync(f.fileno())
-        if created:
-            fsync_dir(os.path.dirname(self.path))
-        self._snap = (self._snap or b"") + line.encode("utf-8")
-        self._events.append(event)
+        with file_lock(self.path):
+            if file_snapshot(self.path) != self._snap:
+                raise ValueError(
+                    "venture ledger changed on disk since open — reopen "
+                    "before appending")
+            created = self._snap is None
+            with open(self.path, "a", encoding="utf-8", newline="") as f:
+                f.write(line)
+                f.flush()
+                os.fsync(f.fileno())
+            if created:
+                fsync_dir(os.path.dirname(self.path))
+            self._snap = (self._snap or b"") + line.encode("utf-8")
+            self._events.append(event)
         return copy.deepcopy(event)
 
     def _find(self, event_id: str, kind: str) -> dict:

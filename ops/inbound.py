@@ -21,7 +21,7 @@ import os
 import re
 import time
 
-from aean.memory import file_snapshot, fsync_dir
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .ledger_read import VID_RE
 
 STOP_RE = re.compile(
@@ -366,16 +366,17 @@ def _load_state(path: str) -> dict:
 def _save_state(path: str, state: dict,
                 expected: bytes | None = "__sentinel__"):
     import json
-    if expected != "__sentinel__" and \
-            file_snapshot(path) != expected:
-        raise RuntimeError(
-            "imap state changed on disk since read — retry poll")
     os.makedirs(os.path.dirname(os.path.abspath(path)),
                 exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(state, f)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
-    fsync_dir(os.path.dirname(os.path.abspath(path)))
+    with file_lock(path):
+        if expected != "__sentinel__" and \
+                file_snapshot(path) != expected:
+            raise RuntimeError(
+                "imap state changed on disk since read — retry poll")
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        fsync_dir(os.path.dirname(os.path.abspath(path)))

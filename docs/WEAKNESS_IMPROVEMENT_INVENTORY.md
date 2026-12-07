@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 516 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 517 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -957,6 +957,12 @@ Source: PLAN_STATUS "architecture hardening tranche 93" (2026-12-08). `[MEASURED
 
 516. W-516 the cockpit session minted a literal `"operator"` identity with no way to name the operator's tenant member — on owned ventures `pending`/`history` silently returned zero foreign rows and `decide` 500'd on an uncaught `PermissionError`; denials now render a clean 403 and the session principal is configurable while `decide`'s operator-only invariant stays enforced below the tenant layer.
 
+### A85. Atomic check-write windows (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 94" (2026-12-08). `[MEASURED]` file-lock suite plus the touched-store caller regression selection.
+
+517. W-517 (was O-15) every `file_snapshot` guard had a post-check/pre-write race window — a cooperating writer landing in it could corrupt the venture-ledger hash chain or silently replace-state; `aean.memory.file_lock` now serializes every check+append/CAS site across threads and cooperating processes (advisory; the snapshot check remains the detection layer for non-cooperating writers).
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -975,7 +981,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-12 forecast isolation: neural WM loses to persistence/ridge on most fields (mean bin miss 0.30–0.49 vs 0.08–0.20) — scale decision evidence-gated.
 - O-13 EDGAR importer infers actions/zero-fills missing fields — labeled proxies, not ground truth; external validation pending.
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
-- O-15 stale-write guards are snapshot detection, not cross-process locking or atomic compare-and-swap — a writer can still race in the post-check/pre-replace window; no atomic cross-store or cross-process write protocol is claimed.
+- ~~O-15~~ resolved as W-517: check+append/CAS windows now hold `file_lock` (per-path thread lock + sidecar OS advisory lock). Still unclaimed: atomic cross-store transactions and protection against writers that bypass the advisory lock — the snapshot check remains the detection layer there.
 
 ## C. Improvements shipped — bounded registry (251)
 
@@ -1240,6 +1246,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (516) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (517) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

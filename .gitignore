@@ -38,3 +38,5 @@ nul
 *.log
 traces.jsonl
 cockpit_session*
+# advisory write-lock sidecars (aean.memory.file_lock)
+*.lock

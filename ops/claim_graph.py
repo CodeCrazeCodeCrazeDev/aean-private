@@ -24,7 +24,7 @@ import os
 import re
 import time
 
-from aean.memory import file_snapshot, fsync_dir
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .audit_emit import emit
 from .kernel import PROVENANCE
 
@@ -229,19 +229,20 @@ class ClaimStore:
     def _persist(self):
         if not self.path:
             return
-        self._check_fresh()
-        doc = {"contract": CONTRACT,
-               "claims": self._claims,
-               "dependencies": {f"{k[0]}|{k[1]}": sorted(v)
-                                for k, v in self._deps.items()}}
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True, indent=1)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, self.path)
-        fsync_dir(os.path.dirname(self.path))
-        self._snap = file_snapshot(self.path)
+        with file_lock(self.path):
+            self._check_fresh()
+            doc = {"contract": CONTRACT,
+                   "claims": self._claims,
+                   "dependencies": {f"{k[0]}|{k[1]}": sorted(v)
+                                    for k, v in self._deps.items()}}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(doc, f, sort_keys=True, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.path)
+            fsync_dir(os.path.dirname(self.path))
+            self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:

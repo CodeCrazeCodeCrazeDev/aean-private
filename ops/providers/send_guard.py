@@ -18,7 +18,7 @@ import os
 import re
 import time
 
-from aean.memory import file_snapshot, fsync_dir
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from ..copylint import lint
 
 TEMPLATES = {
@@ -114,17 +114,18 @@ def _state(private_dir: str) -> dict:
 def _save_state(private_dir: str, state: dict,
                 expected: bytes | None = "__sentinel__"):
     os.makedirs(private_dir, exist_ok=True)
-    if expected != "__sentinel__" and \
-            file_snapshot(_state_path(private_dir)) != expected:
-        raise RuntimeError(
-            "send state changed on disk since read — retry")
-    tmp = _state_path(private_dir) + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(state, f)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, _state_path(private_dir))
-    fsync_dir(private_dir)
+    with file_lock(_state_path(private_dir)):
+        if expected != "__sentinel__" and \
+                file_snapshot(_state_path(private_dir)) != expected:
+            raise RuntimeError(
+                "send state changed on disk since read — retry")
+        tmp = _state_path(private_dir) + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, _state_path(private_dir))
+        fsync_dir(private_dir)
 
 
 def sends_today(private_dir: str, now: float | None = None) -> int:
