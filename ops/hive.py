@@ -82,12 +82,24 @@ FORBIDDEN_SELF_GRANTS = {"approve_own_work", "modify_eval",
 
 
 class Hive:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.venture_id = venture_id
+        self.principal_id = principal_id
         op.db.executescript(SCHEMA)
         self._ensure_liveness_cols()
         op.db.commit()
+
+    def _gate(self, action: str, needed: int = 1) -> None:
+        if self.venture_id is not None:
+            self.op.require_tenant_access(
+                self.venture_id, self.principal_id, action, needed)
+
+    def _read_gate(self) -> None:
+        if self.venture_id is not None:
+            self.op.require_tenant_read(
+                self.venture_id, self.principal_id, "hive")
 
     # ---------------- lifecycle + tokens ----------------
     def spawn(self, role: str, capabilities: list,
@@ -96,6 +108,7 @@ class Hive:
         """Instantiate an agent with an explicit authority envelope.
         Tokens can only SHRINK authority — self-approval fields and
         capability claims outside the kernel grant table are dead."""
+        self._gate('hive:agent')
         self._isolate()
         token = dict(token or {})
         bad = FORBIDDEN_SELF_GRANTS & set(token.get("can", []))
@@ -117,6 +130,7 @@ class Hive:
         return cur.lastrowid
 
     def terminate(self, agent_id: int, reason: str = "") -> None:
+        self._gate('hive:agent')
         self.op.db.execute(
             "UPDATE hive_agents SET status='terminated',"
             " terminated_at=? WHERE id=?",
@@ -124,6 +138,7 @@ class Hive:
         self.op.db.commit()
 
     def transition(self, agent_id: int, status: str) -> None:
+        self._gate('hive:agent')
         if status not in LIFECYCLE:
             raise ValueError(f"status must be in {LIFECYCLE}")
         self._live_agent(agent_id)
@@ -134,6 +149,7 @@ class Hive:
 
     def token_allows(self, agent_id: int, action: str) -> bool:
         """Authority check — the token, not vibes, decides."""
+        self._read_gate()
         r = self.op.db.execute(
             "SELECT token FROM hive_agents WHERE id=? AND status!='terminated'",
             (agent_id,)).fetchone()
@@ -151,6 +167,7 @@ class Hive:
              evidence: list | None = None,
              deadline: float | None = None,
              task_id: int | None = None) -> int:
+        self._gate('hive:message')
         self._live_agent(sender_id)
         if recipient_id is not None: self._live_agent(recipient_id)
         if mtype not in MSG_TYPES:
@@ -169,6 +186,7 @@ class Hive:
 
     def inbox(self, recipient_id: int,
               mtype: str | None = None) -> list[dict]:
+        self._read_gate()
         q = "SELECT * FROM hive_messages WHERE recipient_id=?"
         args = [recipient_id]
         if mtype:
@@ -183,6 +201,7 @@ class Hive:
         """Versioned write — overwriting increments version and keeps
         the old row (superseded, not deleted). No silent reality
         rewrites."""
+        self._gate('hive:write')
         self.op.db.execute('BEGIN IMMEDIATE')
         with self.op._tx('hive_blackboard_written','hive_agent',author_id,domain=domain,key=key):
             return self._write_locked(domain,key,value,author_id,confidence,provenance,expected_version)
@@ -209,6 +228,7 @@ class Hive:
         return cur.lastrowid
 
     def read(self, domain: str, key: str) -> dict | None:
+        self._read_gate()
         self._isolate()
         r = self.op.db.execute(
             "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
@@ -216,6 +236,7 @@ class Hive:
         return dict(r) if r else None
 
     def history(self, domain: str, key: str) -> list[dict]:
+        self._read_gate()
         self._isolate()
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM hive_blackboard WHERE domain=? AND k=? "
@@ -235,6 +256,7 @@ class Hive:
     def add_task(self, name: str, depends_on: list[int] | None = None,
                  required_caps: list | None = None,
                  required_perm: str | None = None) -> int:
+        self._gate('hive:task')
         self._isolate()
         for dep in depends_on or []:
             if type(dep) is not int or not self.op.db.execute('SELECT 1 FROM hive_tasks WHERE id=?',(dep,)).fetchone():
@@ -267,6 +289,7 @@ class Hive:
     def ready_tasks(self) -> list[dict]:
         """Concurrency comes from dependencies — a task is ready only
         when every dep is 'done'."""
+        self._read_gate()
         self._isolate()
         done = {r["id"] for r in self.op.db.execute(
             "SELECT id FROM hive_tasks WHERE status='done'")}
@@ -280,6 +303,7 @@ class Hive:
         return out
 
     def assign(self, task_id: int, agent_id: int) -> None:
+        self._gate('hive:task')
         self._live_agent(agent_id)
         self._perm_gate(task_id)
         task=self.op.db.execute('SELECT status,agent_id,depends FROM hive_tasks WHERE id=?',(task_id,)).fetchone()
@@ -309,6 +333,7 @@ class Hive:
                       cost: float = 0.0, *, agent_id: int | None = None) -> None:
         """A task completes only when its dependencies are done —
         'ready' is a rule enforced here, not just a query filter."""
+        self._gate('hive:task')
         self._isolate()
         row = self.op.db.execute(
             "SELECT depends,status,agent_id FROM hive_tasks WHERE id=?",
@@ -342,6 +367,7 @@ class Hive:
         back to 'open' and its stall count rises. After MAX_STALLS it
         fails — dependents surface as 'blocked', not silently pending
         forever. The task graph can idle; it must not wedge."""
+        self._gate('hive:task')
         self._ensure_liveness_cols()
         now = time.time() if now is None else now
         reclaimed = []
@@ -365,6 +391,7 @@ class Hive:
 
     def blocked_tasks(self) -> list[dict]:
         """Tasks whose dependencies failed — visible, not silent."""
+        self._read_gate()
         failed = {r["id"] for r in self.op.db.execute(
             "SELECT id FROM hive_tasks WHERE status='failed'")}
         out = []
@@ -380,6 +407,7 @@ class Hive:
     def contest(self, task_id: int) -> dict:
         """All submissions on a task with their independence status —
         the referee's raw material."""
+        self._read_gate()
         subs = self.op.db.execute(
             "SELECT * FROM hive_submissions WHERE task_id=? ORDER BY "
             "created_at", (task_id,)).fetchall()
@@ -391,6 +419,7 @@ class Hive:
     def submit(self, task_id: int, agent_id: int, answer: str) -> int:
         """An answer submitted while other answers exist is flagged —
         it MIGHT be independent, and verify_independence decides."""
+        self._gate('hive:task')
         self._live_agent(agent_id)
         prior = self.op.db.execute(
             "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=?",
@@ -410,6 +439,7 @@ class Hive:
         return cur.lastrowid
 
     def verify_independence(self, task_id: int) -> bool:
+        self._read_gate()
         subs = self.op.db.execute(
             "SELECT consulted FROM hive_submissions WHERE task_id=?",
             (task_id,)).fetchall()
@@ -419,6 +449,7 @@ class Hive:
                 rationale: str) -> dict:
         """Referees resolve by evidence and independence — and may
         not have submitted an answer themselves."""
+        self._gate('hive:task')
         self._live_agent(winner_agent)
         own = self.op.db.execute(
             "SELECT COUNT(*) c FROM hive_submissions WHERE task_id=? "
@@ -450,6 +481,7 @@ class Hive:
     def evaluate_agent(self, agent_id: int, domain: str,
                        correct: bool, confidence: float,
                        severity: float = 0.0) -> None:
+        self._gate('hive:agent')
         self.op.db.execute(
             "INSERT INTO hive_evals(agent_id,domain,confidence,"
             "correct,severity,created_at) VALUES(?,?,?,?,?,?)",
@@ -471,6 +503,7 @@ class Hive:
     def calibration(self, agent_id: int, domain: str) -> dict:
         """Said-confidence vs realized-accuracy — the orchestrator
         uses REAL reliability, not self-reported confidence."""
+        self._read_gate()
         rows = self.op.db.execute(
             "SELECT confidence,correct FROM hive_evals WHERE "
             "agent_id=? AND domain=?", (agent_id, domain)).fetchall()
@@ -505,6 +538,7 @@ class Hive:
         was redundant, where the bottleneck sat. Feeds the
         orchestration policy — the system learns how to organize
         thinking."""
+        self._read_gate()
         task = self.op.db.execute(
             "SELECT * FROM hive_tasks WHERE id=?", (task_id,)
         ).fetchone()

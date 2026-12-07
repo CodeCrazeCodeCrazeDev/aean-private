@@ -127,6 +127,16 @@ REQUIRED_GUARDED_READS = {
     "scripts/sleep_cycle.py:stage_rebuild": "data:research:read",
     "ops/field_trial.py:FieldTrial.evidence": "data:field_trial:read",
     "ops/field_trial.py:FieldTrial.report": "data:field_trial:read",
+    "ops/hive.py:Hive.token_allows": "data:hive:read",
+    "ops/hive.py:Hive.inbox": "data:hive:read",
+    "ops/hive.py:Hive.read": "data:hive:read",
+    "ops/hive.py:Hive.history": "data:hive:read",
+    "ops/hive.py:Hive.ready_tasks": "data:hive:read",
+    "ops/hive.py:Hive.blocked_tasks": "data:hive:read",
+    "ops/hive.py:Hive.contest": "data:hive:read",
+    "ops/hive.py:Hive.verify_independence": "data:hive:read",
+    "ops/hive.py:Hive.calibration": "data:hive:read",
+    "ops/hive.py:Hive.meta_coordinate": "data:hive:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -258,6 +268,18 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/field_trial.py:FieldTrial.stop": "field_trial:decide",
     "ops/field_trial.py:FieldTrial.close": "field_trial:decide",
     "ops/field_trial.py:FieldTrial.review": "field_trial:review",
+    "ops/hive.py:Hive.spawn": "hive:agent",
+    "ops/hive.py:Hive.terminate": "hive:agent",
+    "ops/hive.py:Hive.transition": "hive:agent",
+    "ops/hive.py:Hive.evaluate_agent": "hive:agent",
+    "ops/hive.py:Hive.post": "hive:message",
+    "ops/hive.py:Hive.write": "hive:write",
+    "ops/hive.py:Hive.add_task": "hive:task",
+    "ops/hive.py:Hive.assign": "hive:task",
+    "ops/hive.py:Hive.complete_task": "hive:task",
+    "ops/hive.py:Hive.reclaim_stale": "hive:task",
+    "ops/hive.py:Hive.submit": "hive:task",
+    "ops/hive.py:Hive.referee": "hive:task",
 }
 
 

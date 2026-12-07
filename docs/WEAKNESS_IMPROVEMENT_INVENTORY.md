@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 496 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 499 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -881,6 +881,14 @@ Source: PLAN_STATUS "architecture hardening tranche 81" (2026-12-07). `[MEASURED
 494. W-494 `FieldTrial.create`/`consent`/`constraints`/`record`/`freeze`/`recommend`/`start`/`stop`/`review`/`sampling`/`followup`/`close` ran trial writes on a bound venture with no tenant action policy — the only checks were the `_isolate` single-venture invariant and a `manual_trial:{id}` kernel grant evaluated under the literal `'operator'`, which is never a tenant member; baseline-phase `record` had no authorization check at all.
 495. W-495 `FieldTrial.evidence`/`report` returned a bound venture's frozen evidence snapshot and outcome aggregates to any caller with no `data:field_trial:read` check.
 496. W-496 `authorize_manual_trial` → `assert_manual_trial_ready` re-checked `manual_trial:{id}` under the literal `'operator'` — a latent fail-closed path on owned ventures (same class as the commercial `manual_offer` defect); both layers now thread the executing agent/principal.
+
+### A74. Hive coordination plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 82" (2026-12-07). `[MEASURED]` tenant-hive plus the caller regression selection and live surface inventory.
+
+497. W-497 `Hive.spawn`/`terminate`/`transition`/`evaluate_agent`/`post`/`write`/`add_task`/`assign`/`complete_task`/`reclaim_stale`/`submit`/`referee` wrote agents, messages, blackboard versions, task DAGs, submissions and reputation rows on venture-ambiguous shared tables with no tenant action policy — the only checks were the `_isolate` dedicated-database invariant and a `required_perm` kernel grant.
+498. W-498 `Hive.token_allows`/`inbox`/`read`/`history`/`ready_tasks`/`blocked_tasks`/`contest`/`verify_independence`/`calibration`/`meta_coordinate` returned a bound venture's agent tokens, message inbox, blackboard state, task queues and submission/reputation data to any caller with no `data:hive:read` check — including the AgentOS monitor path.
+499. W-499 `AgentOS.monitor_tick` and `ResearchSystem` constructed their `Hive` unattributed, so a tenant-owned venture could not run hive reads or writes as an authorized principal — both now pass `principal_id`.
 
 ## B. Weaknesses — open / documented-not-fixed
 

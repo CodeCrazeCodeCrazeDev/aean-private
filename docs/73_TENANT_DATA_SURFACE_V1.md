@@ -362,6 +362,24 @@ local path; strict mode denies. The `_isolate` single-venture
 invariant remains an additional documented integrity control, not a
 substitute for the tenant gate.
 
+The `Hive` coordination plane now carries per-action gates on its
+venture-ambiguous shared tables when constructed with a
+`venture_id`: `spawn`/`terminate`/`transition`/`evaluate_agent`
+require `hive:agent`, `post` requires `hive:message`, `write`
+requires `hive:write`, `add_task`/`assign`/`complete_task`/
+`reclaim_stale`/`submit`/`referee` require `hive:task`, and
+`token_allows`/`inbox`/`read`/`history`/`ready_tasks`/
+`blocked_tasks`/`contest`/`verify_independence`/`calibration`/
+`meta_coordinate` require `data:hive:read` — all attributed to
+`principal_id`. `venture_id=None` keeps the documented
+supervisor-global path with the gates skipped, matching the
+AgentOS/ExecutiveCore posture; `AgentOS` and `ResearchSystem` now
+pass `principal_id` into `Hive`. Principal-less hives fail closed on
+owned ventures; unowned keep the optional-mode local path; strict
+mode denies. The `_isolate` dedicated-database invariant and the
+`_perm_gate` kernel-grant revocation check remain additional
+documented controls.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

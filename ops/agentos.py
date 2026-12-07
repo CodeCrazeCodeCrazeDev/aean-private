@@ -193,7 +193,8 @@ class AgentOS:
 
         try:
             from .hive import Hive
-            blocked = Hive(self.op, self.vid).blocked_tasks()
+            blocked = Hive(self.op, self.vid,
+                           principal_id=self.principal_id).blocked_tasks()
             if blocked:
                 report["alerts"].append(
                     {"kind": "hive_blocked", "count": len(blocked)})

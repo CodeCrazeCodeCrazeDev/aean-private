@@ -27,6 +27,9 @@ def _world():
         access.set_policy(
             org, "data:process:read", 0, data_class="process",
             idempotency_key=f"{org}-process-read")
+        access.set_policy(
+            org, "data:hive:read", 0, data_class="hive",
+            idempotency_key=f"{org}-hive-read")
     access.bind_venture("org-a", venture_a, idempotency_key="bind-a",
                         by="alice")
     access.bind_venture("org-b", venture_b, idempotency_key="bind-b",
