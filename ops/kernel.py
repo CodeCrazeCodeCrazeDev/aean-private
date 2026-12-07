@@ -417,11 +417,17 @@ class Operator:
                    payload: dict | None = None,
                    budget_cap: float | None = None,
                    parent_id: int | None = None,
-                   depends_on: list[int] | None = None) -> int:
+                   depends_on: list[int] | None = None,
+                   actor: str | None = None) -> int:
         """budget_cap: NULL = uncapped, 0 = strict zero spend.
         depends_on/parent_id must be tasks in THIS venture — a foreign
-        task id is an ownership violation, not a typo."""
+        task id is an ownership violation, not a typo.
+        actor: the principal the task write is attributed to.  Required on
+        tenant-owned ventures (`task:spawn` at member level); legacy
+        databases and unowned ventures keep their local behavior."""
         self.require_active_venture(venture_id)
+        self.require_tenant_access(
+            venture_id, actor, "task:spawn", 1)
         self._nonempty_text(kind, 'task kind')
         if payload is not None and not isinstance(payload, dict):
             raise ValueError('task payload must be a JSON object')
@@ -582,14 +588,29 @@ class Operator:
             self.db.execute("UPDATE tasks SET cost_incurred=? WHERE id=?",
                             (new, task_id))
 
-    def task_table(self, venture_id: int | None = None) -> list[dict]:
-        """The orchestrator's status view — the Apodex status table."""
+    def task_table(self, venture_id: int | None = None,
+                   principal_id: str | None = None) -> list[dict]:
+        """The orchestrator's status view — the Apodex status table.
+
+        A specific tenant-owned venture requires `data:task:read`.
+        An aggregate view returns only the caller's readable owned
+        ventures; unowned rows never enter a tenant aggregate.  Legacy
+        databases without the tenant layer keep the unfiltered table."""
         q = "SELECT id,venture_id,kind,status,budget_cap,cost_incurred," \
             "assignee,parent_id FROM tasks"
-        rows = (self.db.execute(q + " WHERE venture_id=?",
-                                (venture_id,)) if venture_id is not None
-                else self.db.execute(q))
-        return [dict(r) for r in rows]
+        if venture_id is not None:
+            self.require_tenant_read(venture_id, principal_id, "task")
+            rows = self.db.execute(q + " WHERE venture_id=?",
+                                   (venture_id,))
+            return [dict(r) for r in rows]
+        readable = self.tenant_readable_ventures(principal_id, "task")
+        if readable is None:
+            return [dict(r) for r in self.db.execute(q)]
+        if not readable:
+            return []
+        marks = ",".join("?" for _ in readable)
+        return [dict(r) for r in self.db.execute(
+            q + f" WHERE venture_id IN ({marks})", tuple(readable))]
 
     # ---------- report pool ----------
 

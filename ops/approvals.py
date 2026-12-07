@@ -221,7 +221,8 @@ class Approvals:
         if fn is None:
             raise ValueError(f"no provider registered for {kind}")
         tid = self.op.spawn_task(r["venture_id"], f"approval:{kind}",
-                                 payload={"approval_id": item_id})
+                                 payload={"approval_id": item_id},
+                                 actor=agent_id)
         # the approved item IS the authorization; the transient grant
         # is the kernel mechanism that lets execute_tool run once
         self.op.grant(r["venture_id"], f"tool:{kind}", 1, "operator",

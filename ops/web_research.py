@@ -242,7 +242,8 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
         engine.vid, 'tool:public_web', 1, engine.principal_id)
     ensure_schema(op)
     client=client or PublicWebClient(policy)
-    tid=op.spawn_task(engine.vid,'public_web_research',parent_id=c['task_id'])
+    tid=op.spawn_task(engine.vid,'public_web_research',
+                      parent_id=c['task_id'],actor=engine.principal_id)
     with op.db:
         run_id=op.db.execute('INSERT INTO web_runs(venture_id,contract_id,task_id,queries,providers,limits_json,status,started_at) VALUES(?,?,?,?,?,?,?,?)',
                             (engine.vid,contract_id,tid,json.dumps(queries),json.dumps(providers),json.dumps(asdict(policy)),'running',time.time())).lastrowid

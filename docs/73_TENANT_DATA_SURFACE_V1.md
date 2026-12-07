@@ -41,6 +41,7 @@ data:contact:read
 data:economic:read
 data:model_job:read
 data:organization:read
+data:task:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -157,6 +158,20 @@ a revoked owner cannot replay a stored bind. The CLI's `venture-bind` and
 literal-`operator` path; every other TenantAccess mutation is unchanged for
 this tranche.
 
+The kernel task plane now guards its primitive write and status read:
+`Operator.spawn_task` requires `task:spawn` at member level on tenant-owned
+ventures, attributed to the caller's `actor`, and `Operator.task_table`
+requires `data:task:read` for a specific venture while the aggregate view
+returns only the caller's readable owned ventures (unowned rows never enter
+a tenant aggregate). Internal orchestrator callers that already run inside
+an authorized path thread their real principal: `ResearchEngine` passes
+`principal_id`, `web_research` passes `engine.principal_id`,
+`Approvals.execute` passes the executor, `cognitive_runtime` passes the
+recorded operator reviewer, and `FounderLoop.step` accepts an optional
+`principal`. Legacy callers without a tenant layer keep local behavior;
+callers still on the literal-`operator` path (field trial, commercial,
+`Venture`) fail closed on owned ventures pending their own tranche.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -179,9 +194,9 @@ expansion (the count change is wider inventory coverage, not a regression):
 As measured on 2026-12-07 after the tenant-ownership migration:
 
 - 378 candidate venture-related database surfaces were found;
-- 181 contained some visible Kernel/tenant guard call;
-- 197 had no directly visible guard call;
-- all 43 required direct sensitive reads, four guarded delegations and 45
+- 183 contained some visible Kernel/tenant guard call;
+- 195 had no directly visible guard call;
+- all 44 required direct sensitive reads, four guarded delegations and 46
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

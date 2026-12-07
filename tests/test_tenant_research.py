@@ -59,6 +59,9 @@ def protected_world():
             org, "tenant:venture:bind", 3,
             data_class="tenant_ownership",
             idempotency_key=f"{org}-tenant:venture:bind")
+        access.set_policy(
+            org, "task:spawn", 1, data_class="operational",
+            idempotency_key=f"{org}-task:spawn")
     access.bind_venture(
         "org-a", venture_a, idempotency_key="bind-a", by="alice")
     access.bind_venture(

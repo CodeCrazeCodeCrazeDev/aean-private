@@ -787,7 +787,8 @@ class UnifiedCognitiveRuntime:
                     self.vid, "ucr_synthetic_measurement",
                     payload={"ucr_run_id": run_id, "proposal_id": pid,
                              "metric": spec["metric"]},
-                    budget_cap=spec["cost_cap"])
+                    budget_cap=spec["cost_cap"],
+                    actor=(existing or {}).get("reviewer"))
         return {"review_id": existing.get("id") if existing else None,
                 "operator_approved": approved,
                 "reviewer": existing.get("reviewer") if existing else None,

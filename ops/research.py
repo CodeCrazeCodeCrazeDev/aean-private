@@ -129,7 +129,8 @@ class ResearchEngine:
             self.vid, "research",
             payload={"question": question, "stop_rule": stop_rule},
             budget_cap=budget_cap,
-            parent_id=self._task_of(parent_id) if parent_id else None)
+            parent_id=self._task_of(parent_id) if parent_id else None,
+            actor=self.principal_id)
         cur = self.op.db.execute(
             "INSERT INTO research_contracts(venture_id,question,"
             "decision,scope,falsifiers,allowed_sources,stop_rule,"

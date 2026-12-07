@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 438 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 446 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -724,6 +724,13 @@ Source: PLAN_STATUS "architecture hardening tranche 60" (2026-12-07). `[MEASURED
 442. W-442 `TenantAccess.bind_venture` accepted only the literal `by='operator'` — the unauthenticated local actor string could attach any active venture to any organization, the very row that decides every other tenant guard.
 443. W-443 `TenantAccess.release_venture` trusted the same literal actor; any caller releasing ownership dropped every venture-scoped guard to the legacy unowned fallback.
 444. W-444 `TenantAccess.organization_view` checked only raw membership — no `data:organization:read` policy, no access audit event — and the membership check bypassed the shared tenant-access decision path (policy-aware reasons, denied-event metadata).
+
+### A53. Kernel task plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 61" (2026-12-07). `[MEASURED]` tenant-kernel-task plus all tenant regression selections and live surface inventory.
+
+445. W-445 `Operator.spawn_task` accepted no actor at all — any code path could attribute a task to any tenant-owned venture, while cross-venture `depends_on`/`parent_id` checks only validated task rows, never the writer's organization or `task:spawn` policy.
+446. W-446 `Operator.task_table` returned the full cross-tenant task table to any caller (`venture_id=None`) and any single venture's tasks without `data:task:read` — exposing foreign organizations' task kinds, budgets, spend and assignees.
 
 ## B. Weaknesses — open / documented-not-fixed
 

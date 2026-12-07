@@ -68,6 +68,9 @@ def _files(tmp_path, *, bind=True):
     access.set_policy(
         "org-a", "data:economic:read", 0, data_class="economic",
         idempotency_key="data:economic:read")
+    access.set_policy(
+        "org-a", "task:spawn", 1, data_class="operational",
+        idempotency_key="task:spawn")
     access.bind_venture(
         "org-a", venture, idempotency_key="bind-a", by="operator")
     book = ContactBook(contacts)

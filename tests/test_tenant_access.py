@@ -54,6 +54,9 @@ def world():
         data_class="tenant_ownership",
         idempotency_key="policy-venture-release")
     access.set_policy(
+        "acme", "task:spawn", 1, data_class="operational",
+        idempotency_key="policy-task-spawn")
+    access.set_policy(
         "other", "tenant:venture:bind", 3,
         data_class="tenant_ownership",
         idempotency_key="other-policy-venture-bind")
@@ -146,7 +149,8 @@ def test_idempotency_last_owner_and_scoped_organization_view():
 
 def test_tool_gateway_rechecks_tenant_and_flags_completion_after_revocation():
     op, access, venture, _, _ = world()
-    task = op.spawn_task(venture, "demo", {}, budget_cap=0)
+    task = op.spawn_task(venture, "demo", {}, budget_cap=0,
+                         actor="alice")
     op.register_agent("alice", "worker")
     op.claim_task(task, "alice")
 
