@@ -18,8 +18,9 @@ No neural architecture is qualified for AEAN's operating policy. The operating b
 | Looped-deliberation GRU (`gru2`) | `REJECTED` | No table cleared +0.15 paired survival; DELETE-L3 verdict `[MEASURED]` | Do not revive without new mechanism hypothesis |
 | Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
 | Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` at mechanism/head level; decision-context transfer `REJECTED` | CE and ordering gains replicated, but raw-PUCT and defer-context decision tests did not beat GRU (`-0.079` and `-0.037` pooled survival) `[MEASURED]` | Do not port gated writes into PUCT decision use; donor pressure/removal remains a separate unproven question |
-| Inkling short convolutions | `EXPERIMENTALLY_PROMISING` | v2 BORROW-SUPPORTED mean +0.045 nats `[MEASURED]` | Replication/interaction after carve result |
-| Embedding RMSNorm | `EXPERIMENTALLY_PROMISING` | v1 BORROW-SUPPORTED mean +0.076 nats `[MEASURED]` | Replication/interaction after carve result |
+| Inkling short convolutions | `RESEARCH_CANDIDATE_IDENTIFIED` | Tiny byte-LM CE gain was positive, but the ranker-ordering factorial failed the mechanism rule: +0.0159 mean vs identical LoopTF control and reward-MSE guard breach `[MEASURED]` | Deprioritize unless a new bottleneck hypothesis appears |
+| Embedding RMSNorm | `EXPERIMENTALLY_PROMISING` | v1 BORROW-SUPPORTED mean +0.076 nats; ranker-ordering transfer gained +0.0476 vs identical LoopTF control on all seeds and passed reward-MSE guards `[MEASURED]` | Isolate in the competitive GRU substrate; still no decision authority |
+| Inkling normalization + short conv combination | `RESEARCH_CANDIDATE_IDENTIFIED` | Ordering gain was +0.0659 vs control but failed the frozen reward-MSE guard on one seed `[MEASURED]` | Do not treat as supported under the fixed rule |
 | DeepCrossAttention/DCA depth composition | `REJECTED` at tiny tested scale | v3/v4 BORROW-NEUTRAL; input-dependent variants did not help `[MEASURED]` | Deprioritize |
 | Kimi-K3-style compact backbone | `SUSPENDED` | Useful reference implementation; resemblance is not capability; no qualified decision advantage `[REPO]` | Use only as controlled experimental substrate |
 | Nanbeige4.1-3B HF route | `BLOCKED_EXTERNAL_RESOURCE` | Registered route/config verified; weights absent because disk/memory constraints; no capability measured `[REPO]` | Operator decision on disk/weights only |
@@ -76,3 +77,12 @@ Predeclared and completed the remaining policy-context falsification. The six al
 That safety repair did not rescue the mechanism. Pooled gated-vs-GRU survival was **-0.037** (95% CI -0.116..+0.042, p=0.360), with non-citizen table deltas -0.093 in-distribution and -0.056 ToM; citizen tables were exact ties by construction. Neither learned arm had a Holm-significant loss versus rules, so the defer context restored the operating floor but supplied no gated-write advantage.
 
 Verdict: `GRU_RETAINED_UNDER_DEFER`. The ordinary GRU remains the learned head-level baseline, and the tested gated-write mechanism has no defensible decision-authority claim in either tested PUCT context.
+
+
+### Experiment result - ranker-inkling-ordering-v1 `[MEASURED]`
+
+Predeclared and completed the factorial Inkling transfer screen on fresh train seeds 17107/17208/17309 and held-out eval seed 171001. All four LoopTF arms had identical 106,408-parameter contracts; the GRU baseline had 105,262 parameters.
+
+Against the identical LoopTF control, embedding RMSNorm gained +0.0256/+0.0623/+0.0549 held-out sign accuracy (mean +0.0476) and passed every reward-MSE guard. Short convolutions alone gained +0.0256/-0.0293/+0.0513 (mean +0.0159) and breached the reward-MSE guard on seed 17107. The combined arm gained +0.0476/+0.0696/+0.0806 (mean +0.0659) but also breached the reward-MSE guard on seed 17107.
+
+Against the GRU, no LoopTF arm was architecture-promising: control -0.0733, embedding RMSNorm -0.0256, short convolutions -0.0574, and combined -0.0073 mean sign accuracy. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. This isolates embedding RMSNorm as a transferable mechanism candidate, not a qualified ranker or decision architecture.

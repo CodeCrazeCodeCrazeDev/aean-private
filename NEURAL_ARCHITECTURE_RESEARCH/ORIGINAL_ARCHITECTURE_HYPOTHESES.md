@@ -58,6 +58,19 @@ y=\operatorname{sign}(R_2-R_1).
 
 **Status.** `REJECTED` now. Shared benchmarks, provenance, and evaluation discipline: yes. Shared weights/core: no evidence and substantial negative-transfer/security coupling risk.
 
+## H-E6 — Inkling normalization/local-mixing transfer
+
+**Form.** Factorial behavioral flags inside the same capacity-matched LoopTF ranker: RMSNorm immediately after token embedding, causal depthwise kernel-4 convolutions on substrate branch/KV paths, and both:
+\[
+x_0=\mathrm{RMSNorm}(E(s)),\qquad y_\ell=\mathrm{DWConv}_{k=4}^{\mathrm{causal}}(u_\ell).
+\]
+
+**Hypothesis.** If Inkling's tiny-substrate gains reflect stable input calibration and local temporal mixing rather than CE idiosyncrasy, one component should improve held-out counterfactual action ordering under identical labels, parameters, and seeds.
+
+**Status.** `MEASURED` by `ranker-inkling-ordering-v1`: embedding RMSNorm passed the predeclared mechanism rule (+0.0476 mean sign accuracy vs identical LoopTF control, all seeds positive, reward-MSE ratios <=1.166). Short convolutions failed (+0.0159 mean and a 1.968 reward-MSE ratio), and the combined arm failed the risk guard (+0.0659 mean but ratio 1.479). No arm cleared the +0.05 GRU architecture challenge `[MEASURED]`.
+
+**Consequence.** Embedding RMSNorm remains a mechanism candidate worth isolating in the competitive GRU; short-conv and combined Inkling variants are unsupported on this endpoint. No decision-level or entrepreneurial qualification follows.
+
 ## Required qualification protocol for original hypotheses
 
 ### H-E1 carved evidence-decision substrate

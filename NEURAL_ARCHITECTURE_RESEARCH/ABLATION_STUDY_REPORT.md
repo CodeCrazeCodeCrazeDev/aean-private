@@ -15,7 +15,7 @@
 - Pass-2 bank removal / damping removal: no consistent improvement sufficient for adoption.
 - DeepCrossAttention and input-dependent variants: neutral.
 - Model Carving structural arm: positive on the first tiny search panel and independently replicated on fresh seeds 101/103/107; mean control-minus-carve CE delta +0.2253 nats `[MEASURED]`.
-- Inkling short convolutions and embedding normalization: positive in first panels; replication pending.
+- Inkling embedding RMSNorm: positive in the first byte-LM panel and now supported on the ranker-ordering mechanism endpoint (+0.0476 mean vs identical LoopTF control) `[MEASURED]`; Inkling short convolutions alone and the combined arm failed the fixed ordering mechanism rule.
 
 ## Boundary
 
@@ -75,3 +75,14 @@ The replicated ordering mechanism was tested in paired closed-loop decisions: id
 ## gated-write defer-context ablation - ranker-gated-write-defer-v1 `[MEASURED]`
 
 The six saved checkpoint pairs were re-evaluated without retraining under the existing observable-citizen `DeferGate -> rules` wrapper on fresh paired eval seeds 141001/142001/143001. The gate was perfectly healthy in this bounded test: armed on all citizen cells, lag 0, never-defer fraction 0, false-fire rate 0. Citizen tables therefore tied rules exactly. Where the learned ranker still made decisions, the gated write did not help: -0.093 in-distribution and -0.056 ToM versus the matched GRU; pooled survival delta -0.037 (95% CI -0.116..+0.042, p=0.360). Verdict: `GRU_RETAINED_UNDER_DEFER`; the policy context neutralized harm but did not rescue the mechanism.
+
+
+## Inkling mechanism isolation - ranker-inkling-ordering-v1 `[MEASURED]`
+
+Fresh seeds 17107/17208/17309 and held-out eval seed 171001 factorially separated the Inkling mechanisms inside the identical 106,408-parameter LoopTF ranker:
+
+- embedding RMSNorm: +0.0256/+0.0623/+0.0549 sign accuracy versus control, mean +0.0476, all reward-MSE ratios <=1.166;
+- causal short convolutions: +0.0256/-0.0293/+0.0513, mean +0.0159, with a seed-17107 reward-MSE ratio of 1.968;
+- both mechanisms: +0.0476/+0.0696/+0.0806, mean +0.0659, but the seed-17107 reward-MSE ratio was 1.479.
+
+Under the frozen +0.02 mechanism rule, only `looptf64_embnorm` is supported. None of the LoopTF arms cleared the +0.05 challenge versus the 105,262-parameter GRU; the best combined arm remained -0.0073 mean behind. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. The result supports a GRU-compatible embedding-RMSNorm isolation, not a LoopTF promotion or a decision claim.

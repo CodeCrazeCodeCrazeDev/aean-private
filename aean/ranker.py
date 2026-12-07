@@ -143,7 +143,8 @@ class RankerLoopTF(_RankerBase):
 
     def __init__(self, emb: int = 64, hidden: int = 64,
                  carve: bool = False, carve_gates: bool = False,
-                 carve_connections: bool = False):
+                 carve_connections: bool = False,
+                 embed_norm: bool = False, short_convs: bool = False):
         super().__init__(emb, hidden)
         self.embed = nn.Identity()
         cfg = LoopTFConfig(
@@ -154,7 +155,8 @@ class RankerLoopTF(_RankerBase):
             indexer_heads=2, indexer_dim=8, indexer_topk=8,
             indexer_group=1, window_size=8, n_experts=2, moe_top_k=1,
             n_shared=1, expert_hidden=16, shared_hidden=16,
-            vision=False, max_seq_len=32, carve=carve,
+            vision=False, max_seq_len=32, embed_norm=embed_norm,
+            short_convs=short_convs, carve=carve,
             carve_gates=carve_gates,
             carve_connections=carve_connections,
             init_scheme='scaled')
@@ -166,13 +168,18 @@ class RankerLoopTF(_RankerBase):
 
 def make_ranker(kind: str = "gru", emb: int = 64,
                 hidden: int = 128) -> _RankerBase:
-    if kind in ("looptf", "looptf_carve", "looptf_gates",
-                "looptf_connections"):
-        return RankerLoopTF(
-            emb=emb, hidden=hidden,
-            carve=(kind == "looptf_carve"),
-            carve_gates=(kind == "looptf_gates"),
-            carve_connections=(kind == "looptf_connections"))
+    looptf_kinds = {
+        "looptf": {},
+        "looptf_carve": {"carve": True},
+        "looptf_gates": {"carve_gates": True},
+        "looptf_connections": {"carve_connections": True},
+        "looptf_embnorm": {"embed_norm": True},
+        "looptf_convs": {"short_convs": True},
+        "looptf_inkling": {"embed_norm": True, "short_convs": True},
+    }
+    if kind in looptf_kinds:
+        return RankerLoopTF(emb=emb, hidden=hidden,
+                            **looptf_kinds[kind])
     if kind in ("gru_gate0", "gru_gate01"):
         return RankerGRUGatedWrite(
             emb=emb, hidden=hidden,

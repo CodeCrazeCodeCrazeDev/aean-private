@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T13:56:26+03:00",
+  "updated_eat": "2026-12-07T15:38:31+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -399,6 +399,75 @@
         "interpretation": "defer gating rescued the rules floor but did not rescue gated-write decision utility; the gated mechanism still trailed the matched GRU where it remained active"
       },
       "measured_resource_consumption": "205.75 wall-seconds evaluating 72 learned-policy cells plus 12 rules cells on one thread"
+    },
+    {
+      "protocol": "ranker-inkling-ordering-v1",
+      "status": "MEASURED",
+      "hypothesis": "The Inkling embedding-RMSNorm and/or short-causal-convolution mechanisms, previously promising only at tiny-substrate endpoints, improve the capacity-matched LoopTF action ranker on the fixed counterfactual ordering objective.",
+      "target_project": "AEAN",
+      "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for embedding RMSNorm only, causal short convolutions only, and both mechanisms",
+      "baselines": [
+        "gru128_tokens current head-level ordering architecture",
+        "looptf64_control identical substrate with both Inkling paths disabled"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 17107/17208/17309 and eval seed 171001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus GRU and LoopTF control",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+        "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+        "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+      ],
+      "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
+      "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+      "registered_before_results_eat": "2026-12-07T15:16:30+03:00",
+      "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+      "smoke_output": "data/ranker_inkling_ordering_smoke.json",
+      "run_log": "data/ranker_inkling_ordering_run.log",
+      "actual_start_eat": "2026-12-07T15:20:00+03:00",
+      "raw_output": "data/ranker_inkling_ordering.json",
+      "actual_end_eat": "2026-12-07T15:38:31+03:00",
+      "result": {
+        "verdict": "INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm",
+        "heldout_ordering_n": 322,
+        "component_mean_gain_vs_control": {
+          "looptf64_embnorm": 0.047619047619047596,
+          "looptf64_convs": 0.015873015873015855,
+          "looptf64_inkling": 0.06593406593406592
+        },
+        "component_deltas_vs_control": {
+          "looptf64_embnorm": [0.02564102564102566, 0.06227106227106227, 0.05494505494505486],
+          "looptf64_convs": [0.02564102564102566, -0.02930402930402931, 0.05128205128205121],
+          "looptf64_inkling": [0.04761904761904767, 0.06959706959706957, 0.08058608058608052]
+        },
+        "component_reward_mse_ratios": {
+          "looptf64_embnorm": [1.1664144510857724, 0.9270033622227372, 0.8802170123634836],
+          "looptf64_convs": [1.9675921477617788, 1.1845591080310167, 0.8520209231076976],
+          "looptf64_inkling": [1.4794317321183201, 0.8611483193150014, 0.890290407335583]
+        },
+        "mean_gain_vs_gru": {
+          "looptf64_control": -0.07326007326007326,
+          "looptf64_embnorm": -0.02564102564102566,
+          "looptf64_convs": -0.057387057387057405,
+          "looptf64_inkling": -0.007326007326007337
+        },
+        "architecture_promising_arms": [],
+        "parameters": {
+          "gru128_tokens": 105262,
+          "looptf64_control": 106408,
+          "looptf64_embnorm": 106408,
+          "looptf64_convs": 106408,
+          "looptf64_inkling": 106408
+        },
+        "model_fit_seconds": 546.9623029232025,
+        "interpretation": "Embedding RMSNorm alone met the frozen mechanism rule against the identical LoopTF control on all three seeds and passed every reward-MSE guard. Short convolutions alone did not meet the rule; the combined arm had larger ordering gain but failed the reward-MSE guard on seed 17107. No arm met the +0.05 architecture challenge versus the GRU."
+      },
+      "measured_resource_consumption": "546.96 CPU-seconds of model fitting plus environment collection for 15 arm-seeds"
     }
   ]
 }

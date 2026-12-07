@@ -88,3 +88,15 @@ Completed the predeclared defer-context falsification using the six already-trai
 - Gated-vs-GRU survival: pooled **-0.037** (95% CI -0.116..+0.042, p=0.360); in-distribution -0.093, ToM -0.056, citizen tables 0.
 
 Verdict: `GRU_RETAINED_UNDER_DEFER`. The observable gate rescued the rules floor but not the gated-write mechanism. This closes the tested gated-write PUCT decision path; only a genuinely new mechanism or evidence context would justify reopening it.
+
+
+### Experiment result - ranker-inkling-ordering-v1 `[MEASURED]`
+
+Registered the protocol before results, completed a plumbing smoke (non-evidential), and ran the full factorial Inkling ordering screen on fresh train seeds 17107/17208/17309 and held-out eval seed 171001. Model fitting cost 546.96 CPU-seconds for 15 arm-seeds.
+
+- `looptf64_embnorm`: +0.0256/+0.0623/+0.0549 vs identical LoopTF control, mean +0.0476; all reward-MSE ratios <=1.166 — supported.
+- `looptf64_convs`: +0.0256/-0.0293/+0.0513, mean +0.0159; reward-MSE ratio 1.968 on seed 17107 — not supported.
+- `looptf64_inkling`: +0.0476/+0.0696/+0.0806, mean +0.0659; reward-MSE ratio 1.479 on seed 17107 — not supported under the frozen guard.
+- Architecture challenge vs GRU: all four LoopTF arms failed; best mean delta was `looptf64_inkling` -0.0073, followed by `looptf64_embnorm` -0.0256.
+
+Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. Embedding RMSNorm is a real mechanism-level ordering candidate inside the non-competitive LoopTF substrate; it does not replace the GRU or provide decision authority. Raw artifact: `data/ranker_inkling_ordering.json`; run log: `data/ranker_inkling_ordering_run.log`.

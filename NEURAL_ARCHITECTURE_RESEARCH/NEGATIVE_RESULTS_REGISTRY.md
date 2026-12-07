@@ -17,6 +17,9 @@ Negative results constrain the architecture more strongly than positive toy gain
 | Continuous-input GRU loses badly under identical counterfactual labels | ranker-arch-ordering-v1 mean delta -0.1159 `[MEASURED]` | Quantization remains unsupported as the binding handicap under the fixed objective |
 | Capacity-matched LoopTF ranker loses to GRU on all ordering seeds | ranker-carve-ordering-v1 mean delta -0.1278 control / -0.0734 carved `[MEASURED]` | Do not replace the token-sequence GRU with this substrate despite carve mechanism gain |
 | Gates-only LoopTF still misses the GRU architecture challenge despite component support | ranker-carve-isolation-v1 +0.0445 mean vs GRU, below +0.05 floor `[MEASURED]` | Mechanism transfer, not substrate replacement, is the next test |
+| Inkling short convolutions alone fail the ordering mechanism rule | ranker-inkling-ordering-v1 +0.0159 mean vs control and reward-MSE guard breach `[MEASURED]` | Tiny byte-LM support does not transfer automatically to action ordering |
+| Combined Inkling normalization+convolution arm fails the reward-MSE guard | ranker-inkling-ordering-v1 +0.0659 mean vs control but seed-17107 ratio 1.479 `[MEASURED]` | Larger ordering gain is not accepted when the frozen risk guard fails |
+| Every Inkling LoopTF arm loses the GRU architecture challenge | ranker-inkling-ordering-v1 best mean delta -0.0073 `[MEASURED]` | The mechanism result is substrate-scoped and does not replace GRU |
 
 
 ## ranker-gated-write-decision-v1 `[MEASURED]`
@@ -27,3 +30,8 @@ The independently replicated gated-write ordering mechanism did not transfer to 
 ## ranker-gated-write-defer-v1 `[MEASURED]`
 
 The same checkpoint pairs were retested under the existing observable-citizen `DeferGate -> rules` policy on fresh paired eval seeds 141001/142001/143001. The gate eliminated the prior citizen-regime loss and produced exact rules ties there, but the gated arm still lost to the matched GRU on non-citizen worlds (-0.093 in-distribution, -0.056 ToM) and on the pooled endpoint (-0.037, p=0.360). Verdict: `GRU_RETAINED_UNDER_DEFER`; defer rescued the rules floor, not the gated mechanism.
+
+
+## ranker-inkling-ordering-v1 `[MEASURED]`
+
+The factorial Inkling screen produced one supported mechanism and two negative branches. Embedding RMSNorm met the frozen rule against the identical LoopTF control (+0.0476 mean sign accuracy, all seeds positive, all reward-MSE guards passed). Short convolutions did not (+0.0159 mean, one negative seed, one reward-MSE guard breach), and the combined arm did not (+0.0659 mean but reward-MSE ratio 1.479 on seed 17107). No arm cleared the +0.05 GRU architecture challenge; the best mean delta remained -0.0073. Consequence: embedding RMSNorm is a substrate-level mechanism candidate; short-conv and combined Inkling transfer are unsupported on this endpoint.

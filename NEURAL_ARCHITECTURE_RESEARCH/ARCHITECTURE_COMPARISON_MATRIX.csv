@@ -7,8 +7,8 @@ ranker_gru2 looped deliberation,recurrent loop,synthetic survival,ranker_gru,no 
 loop transformer loop2,loop transformer,tiny byte LM CE,loop1/control,LOOP-NEUTRAL and CONVERT-NEUTRAL,medium,rejected,tiny scale only
 DCA depth composition,depth routing,tiny byte LM CE,control,BORROW-NEUTRAL,medium,rejected,tiny scale only
 carve structural gates,learned topology,tiny byte LM CE,control,v4 mean +0.170 nats; fresh-seed v5 mean +0.225 nats replicated,medium,experimentally_promising,tiny substrate only no decision utility
-short causal convolutions,local mixing,tiny byte LM CE,control,BORROW-SUPPORTED mean +0.045 nats,low,experimentally_promising,replication pending
-embedding RMSNorm,normalization,tiny byte LM CE,control,BORROW-SUPPORTED mean +0.076 nats,negligible,experimentally_promising,replication pending
+short causal convolutions,local mixing,tiny byte LM CE and ranker ordering,control,CE BORROW-SUPPORTED +0.045 nats but ordering +0.0159 vs LoopTF control failed rule,low,research_candidate_identified,ordering transfer unsupported
+embedding RMSNorm,normalization,tiny byte LM CE and ranker ordering,control,CE BORROW-SUPPORTED +0.076 nats; ordering +0.0476 vs LoopTF control,negligible,experimentally_promising,mechanism support only substrate not competitive
 Nanbeige4.1-3B route,pretrained HF backbone,none,none,weights missing; no eval,high,blocked_external_resource,disk/weights operator decision
 ranker_arch_gru128,token-sequence ranker,held-out counterfactual action ordering,orderless/continuous challengers,mean sign_acc 0.703; retained under frozen rule,low,baseline retained,head-level synthetic economy only
 ranker_arch_mlp704,orderless capacity-matched ranker,held-out counterfactual action ordering,gru128,+0.0145 mean sign_acc but failed seed and reward-MSE rules,very low,rejected,head-level synthetic economy only
@@ -23,3 +23,6 @@ ranker_gru128_gate01,0.1-init recurrent gated-write GRU,held-out counterfactual 
 ranker_gru128_gate01_replication,replicated 0.1-init recurrent gated-write GRU,held-out counterfactual action ordering,gru128,+0.0546 mean sign_acc; passed frozen replication rule on 2/3 seeds,low,experimentally_promising,replicated head-level candidate; decision utility untested
 ranker_gru128_gate01_decision,recurrent gated-write GRU raw PUCT,paired closed-loop survival,gru128 and rules,-0.079 pooled survival vs GRU; citizen loss vs rules,medium,rejected,head-level gain failed decision transfer
 ranker_gru128_gate01_defer,recurrent gated-write GRU + observable defer gate,paired closed-loop survival under defer,gru128 and rules,-0.037 pooled survival vs GRU; citizen cells exact rules ties,medium,rejected,defer rescued rules floor but not gated mechanism
+ranker_looptf64_embnorm,embedding-RMSNorm LoopTF ranker,held-out counterfactual action ordering,looptf64_control and gru128,+0.0476 vs control and -0.0256 vs GRU,medium,experimentally_promising,supported mechanism only substrate not competitive
+ranker_looptf64_convs,short-convolution LoopTF ranker,held-out counterfactual action ordering,looptf64_control,+0.0159 vs control and reward-MSE guard breach,medium,rejected,ordering mechanism transfer unsupported
+ranker_looptf64_inkling,combined Inkling LoopTF ranker,held-out counterfactual action ordering,looptf64_control,+0.0659 vs control but reward-MSE ratio 1.479 on one seed,medium,rejected,frozen risk guard failed despite ordering gain

@@ -69,3 +69,10 @@ The replicated head-level gated-write candidate failed its paired closed-loop de
 The remaining policy-context question was falsified under the existing observable-citizen `DeferGate -> rules` wrapper. On fresh paired eval seeds 141001/142001/143001, every learned arm armed the gate on citizen worlds, deferred at lag 0, never missed a citizen episode, and had zero false fires on non-citizen worlds. That made citizen cells exact rules ties but did not help the learned cells: pooled gated-vs-GRU survival was -0.037 (95% CI -0.116..+0.042, p=0.360), with -0.093 in-distribution and -0.056 ToM. No learned arm had a Holm-significant rules loss, but no gated-write advantage remained.
 
 Verdict: `GRU_RETAINED_UNDER_DEFER`. The defer wrapper restored the rules floor; it did not rescue decision utility for the gated-write mechanism. Overall qualification remains `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-inkling-ordering-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The remaining Inkling mechanisms were factorially isolated inside the identical 106,408-parameter LoopTF action ranker on fresh train seeds 17107/17208/17309 and held-out eval seed 171001. Embedding RMSNorm met the frozen mechanism rule: +0.0256/+0.0623/+0.0549 sign-accuracy gains versus control, mean +0.0476, with all reward-MSE ratios <=1.25. Short convolutions did not meet the rule (mean +0.0159 and one reward-MSE guard breach); the combined arm had +0.0659 mean gain but failed the reward-MSE guard on seed 17107.
+
+No arm cleared the +0.05 architecture challenge versus the ordinary GRU; the best LoopTF variant remained -0.0073 mean behind. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. Embedding RMSNorm is now the remaining transferable mechanism candidate at this head-level endpoint; it is not a qualified architecture and overall state remains `NO_QUALIFIED_ARCHITECTURE`.

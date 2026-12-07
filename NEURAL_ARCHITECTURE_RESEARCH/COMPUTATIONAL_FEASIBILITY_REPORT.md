@@ -59,3 +59,8 @@ The paired closed-loop architecture test recorded 865.71 wall-seconds for shared
 ## ranker-gated-write-defer-v1 measured cost `[MEASURED]`
 
 The checkpoint-reuse defer-context test completed in 205.75 wall-seconds for 84 paired cells (72 learned-policy cells plus 12 rules cells). This is substantially cheaper than the raw decision protocol because no training occurred and citizen cells used the rules fallback. The measured cost supports checkpoint-context falsification before any expensive new architecture work, while the negative result closes this gated-write decision branch.
+
+
+## ranker-inkling-ordering-v1 measured cost `[MEASURED]`
+
+The five-arm, three-seed Inkling factorial screen recorded 546.96 CPU-seconds of model fitting plus environment collection. It is cheaper than the 756.1-second carve factorial because the LoopTF arms train somewhat faster under the fresh seed block, but the substrate remains materially more expensive than the GRU. This keeps factorial mechanism isolation feasible; it does not justify substrate promotion because every LoopTF arm still lost the frozen GRU architecture challenge.
