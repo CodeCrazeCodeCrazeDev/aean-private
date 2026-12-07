@@ -28,6 +28,9 @@ def assess_business(engine, venture, *, session_id=None, economics=None):
         raise ValueError('ambiguous venture name')
     tables = {r['name'] for r in op.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     owner = owners[0] if owners else None
+    if owner is not None:
+        op.require_tenant_read(
+            owner['id'], getattr(engine, 'principal_id', None), 'venture')
     session = None
     if session_id is not None:
         if not owner or 'interview_sessions' not in tables:

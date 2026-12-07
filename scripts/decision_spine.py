@@ -31,6 +31,9 @@ def main(argv=None) -> int:
     ap.add_argument("--rows", action="store_true",
                     help="dump proposal->result decision rows across "
                          "all ledgers instead of the card report")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args(argv)
     if not VID_RE.match(args.venture or ""):
         ap.error(f"invalid venture id: {args.venture!r}")
@@ -46,7 +49,8 @@ def main(argv=None) -> int:
         ctx = build_context(
             args.ventures_dir, args.venture, today=args.today,
             kernel_db=args.db, private_dir=args.private,
-            marketplace_dir=args.marketplace)
+            marketplace_dir=args.marketplace,
+            principal_id=args.principal)
         out = run(ctx)
     print(json.dumps(out, indent=1, default=str))
     return 0

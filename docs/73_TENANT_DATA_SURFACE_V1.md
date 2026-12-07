@@ -456,6 +456,17 @@ once the tenant layer exists, reporting globally-unbound contact labels
 count-only because they cannot be attributed to a readable venture.
 `scripts/tenant_contacts.py verify` gained `--principal`.
 
+The decision-context assembly reads are gated too: `build_context`
+requires `data:venture:read` attributed to the executing principal once
+its ledger name resolves to a kernel venture (a denial is fail-visible —
+a warning, kernel fields withheld — matching the report-builder
+contract), and its `pending`/`scoped_or_legacy`/`followups_due` calls
+thread the real principal instead of the literal `'operator'` dead path.
+`business_gates.assess_business` requires the same read gate before its
+venture/interview/pain queries. `scripts/decision_spine.py` gained
+`--principal`. Ledger JSONL reads remain filesystem-scoped — the kernel
+layer is the documented tenant boundary.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

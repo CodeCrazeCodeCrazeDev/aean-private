@@ -141,6 +141,8 @@ REQUIRED_GUARDED_READS = {
     "ops/agents.py:VerifierAgent.sweep": "data:research:read",
     "ops/metrics.py:sync_send_evidence": "data:process:read",
     "ops/tenant_contacts.py:TenantContactBridge.verify": "data:contact:read",
+    "ops/business_gates.py:assess_business": "data:venture:read",
+    "ops/decision_spine.py:build_context": "data:venture:read",
     "ops/adapters.py:make_analytics_snapshot": "data:venture:read",
 }
 

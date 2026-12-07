@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 508 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 510 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -918,6 +918,13 @@ Source: PLAN_STATUS "architecture hardening tranche 86" (2026-12-07). `[MEASURED
 506. W-506 `Controls.require` wrote `intervention_log` audit rows and verified authorization receipts scoped to a caller-supplied `venture_id` with no tenant check — any caller could probe receipt validity for a bound venture or attribute interventions to it.
 507. W-507 `TrustedToolRegistry.execute` ran trusted-binding, idempotency, evidence-binding, cost-cap and task-existence checks before any tenant authorization — a foreign principal could probe tool registration and task details for a bound venture, denied only deep inside `execute_tool`.
 508. W-508 `TenantContactBridge.verify` returned the full cross-venture binding table and every contact label to any caller — an aggregate integrity audit with no principal or read scoping once the tenant layer was initialized.
+
+### A79. Decision-context assembly reads (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 87" (2026-12-07). `[MEASURED]` tenant-decision-context plus the caller regression selection and live surface inventory.
+
+509. W-509 `build_context` resolved a bound venture in the kernel then called `pending`, `scoped_or_legacy` and `followups_due` under the literal `'operator'` — a fail-closed dead path on owned ventures (silently swallowed into warnings) with no principal threading at all.
+510. W-510 `business_gates.assess_business` ran raw `SELECT`s over `ventures`, `interview_sessions`, `failure_monitors`, `interview_answers` and `pain_records` for a bound venture before any tenant authorization — the gated `pain_gate` only fired deep inside the consent path.
 
 ## B. Weaknesses — open / documented-not-fixed
 

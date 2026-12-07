@@ -97,7 +97,8 @@ def build_context(ventures_dir: str, venture: str, *,
                   kernel_db: str | None = None,
                   private_dir: str = "data/private",
                   marketplace_dir: str | None = None,
-                  registry_path: str | None = None) -> dict:
+                  registry_path: str | None = None,
+                  principal_id: str | None = None) -> dict:
     """Assemble the shared venture decision context once. Read-only:
     ledger parse + verifies the hash chain; VentureWorkspace is opened
     only when a real genesis event exists (constructing it on an empty
@@ -158,8 +159,9 @@ def build_context(ventures_dir: str, venture: str, *,
                 (venture,)).fetchone()
             if row:
                 vid = row["id"]
+                op.require_tenant_read(vid, principal_id, "venture")
                 fctx["pending"] = Approvals(op).pending(
-                    vid, principal_id="operator")
+                    vid, principal_id=principal_id)
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"kernel context failed: {e}")
     contacts_db = os.path.join(private_dir, "contacts.sqlite")
@@ -170,7 +172,7 @@ def build_context(ventures_dir: str, venture: str, *,
             from .tenant_contacts import TenantContactBridge
             raw_book = ContactBook(contacts_db)
             book = (TenantContactBridge(op, raw_book).scoped_or_legacy(
-                        vid if vid is not None else -1, "operator",
+                        vid if vid is not None else -1, principal_id,
                         expected_label=venture)
                     if op is not None else raw_book)
             clist = book.list(venture)
@@ -186,7 +188,7 @@ def build_context(ventures_dir: str, venture: str, *,
             if vid is not None:
                 from .selection_closeout import followups_due
                 fctx["selection_followups"] = followups_due(
-                    op, vid, principal_id="operator")
+                    op, vid, principal_id=principal_id)
         except Exception as e:  # noqa: BLE001
             ctx["warnings"].append(f"followups context failed: {e}")
         finally:
