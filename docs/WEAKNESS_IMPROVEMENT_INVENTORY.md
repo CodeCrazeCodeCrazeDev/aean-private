@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 518 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 520 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -969,6 +969,13 @@ Source: PLAN_STATUS "architecture hardening tranche 95" (2026-12-08). `[MEASURED
 
 518. W-518 `HashChainJournal.append` had no freshness guard at all — a second writer object appended with a stale `seq`/`previous_hash` and corrupted the journal silently (the chain verify only ran at open, too late); `waitlist._store`/`_note_seen` likewise appended and read-modify-replaced with no guard, so concurrent ingest lost dedup updates and could tear a line on Windows. All three now run inside `file_lock`, the journal checking the on-disk tail under the lock (fail-closed, reopen to continue).
 
+### A87. Cockpit console-state mutation windows (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 96" (2026-12-08). `[MEASURED]` file-lock suite plus the cockpit caller regression.
+
+519. W-519 `console.json` (operator passphrase hash + session secret, `data/private/`) was read-modify-replaced with no lock at three sites — `_serializer`'s lazy secret mint, `login`'s first-run setup, and `rotate_console_passphrase`. Concurrent requests could lose updates; worst case, a rotation's session-revoking `session_secret` change could be overwritten by a stale read, silently un-revoking prior sessions (and a mint's whole-dict save could drop a rotation's new passphrase entirely). All three now go through `_mutate_console_state`, which holds `file_lock` across the read-check-write window; a losing first-run validates against the winner's passphrase instead of overwriting it.
+520. W-520 `file_lock` itself crashed with `FileNotFoundError` when the sidecar's parent directory did not yet exist — latent for any caller whose directory is first created by the write it guards (surfaced by `_serializer` on a fresh `private_dir`). The helper now `makedirs` the sidecar's parent before opening it.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1252,6 +1259,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (518) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (520) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

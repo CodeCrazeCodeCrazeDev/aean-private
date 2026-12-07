@@ -239,3 +239,63 @@ def test_atomic_replace_store_serializes_two_objects(tmp_path):
     a._persist()
     with pytest.raises(RuntimeError, match="changed on disk"):
         b._persist()
+
+
+def test_cockpit_secret_mint_single_winner(tmp_path):
+    """Concurrent first-hit secret mints must converge on ONE secret —
+    under the unlocked read-mint-write each thread could mint its own
+    and the last save won, invalidating sessions minted by the rest."""
+    from cockpit.app import CockpitSettings, _serializer, _console_state
+
+    settings = CockpitSettings(private_dir=str(tmp_path))
+    secrets_seen = []
+    barrier = threading.Barrier(8)
+
+    def mint():
+        barrier.wait()
+        secrets_seen.append(_serializer(settings).secret_key)
+
+    threads = [threading.Thread(target=mint) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(set(secrets_seen)) == 1
+    assert (_console_state(settings)["session_secret"]
+            == secrets_seen[0].decode())
+
+
+def test_cockpit_rotation_never_loses_fields_under_contention(tmp_path):
+    """A rotation racing a first-hit mint must leave a complete state:
+    passphrase hash + session secret together. Unlocked, the mint's
+    whole-dict save could land after the rotation's and drop the new
+    passphrase — the rotation reported success while silently lost."""
+    from cockpit.app import (CockpitSettings, _serializer,
+                             rotate_console_passphrase, _console_state,
+                             _hash_passphrase)
+    import hmac
+
+    for _ in range(6):
+        d = tmp_path / f"r{_}"
+        settings = CockpitSettings(private_dir=str(d))
+        barrier = threading.Barrier(2)
+
+        def rotate():
+            barrier.wait()
+            rotate_console_passphrase(settings, "rotated passphrase")
+
+        def mint():
+            barrier.wait()
+            _serializer(settings)
+
+        a, b = threading.Thread(target=rotate), threading.Thread(
+            target=mint)
+        a.start(); b.start(); a.join(); b.join()
+
+        state = _console_state(settings)
+        assert "passphrase_pbkdf2" in state, (
+            "rotation's passphrase update was lost to a racing write")
+        salt, want = state["passphrase_pbkdf2"].split("$", 1)
+        assert hmac.compare_digest(
+            _hash_passphrase("rotated passphrase", salt), want)
+        assert len(state["session_secret"]) == 64

@@ -64,6 +64,9 @@ def file_lock(path: str):
     held = False
     thread_lock.acquire()
     try:
+        parent = os.path.dirname(path + ".lock")
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         fd = os.open(path + ".lock", os.O_RDWR | os.O_CREAT)
         if os.name == "nt":
             import msvcrt
