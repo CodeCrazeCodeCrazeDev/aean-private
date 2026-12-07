@@ -498,6 +498,18 @@ their own; they are pinned as delegated reads to the guarded
 `sync_send_evidence`, `web_brief` and `session_summary` targets so the
 inventory alarms if the entry point ever stops delegating to a gate.
 
+`founder_tick.main` threads `--principal` into `pending`,
+`scoped_or_legacy` and `followups_due` — the literal `'operator'` failed
+closed on every owned venture — and is pinned as a delegated read to
+`followups_due`. `long_horizon_agent.main` threads `--principal` into
+its `AgentLoop`; `LongHorizonAgentRunner._prediction_health` now
+requires `data:process:read` (attributed to the loop's principal) before
+its raw `predictions` count — a denied caller degrades to a fail-visible
+"unavailable" health check, never a leaked count. `marketplace_tick`
+needed no change: `--requested-by` already carries the
+`approval:request` principal and its catalog scan reads the shared
+marketplace substrate, not venture-keyed rows.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

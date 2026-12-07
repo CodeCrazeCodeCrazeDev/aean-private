@@ -47,6 +47,9 @@ def main(argv=None) -> int:
     ap.add_argument("--uncertainty", type=float, default=0.0)
     ap.add_argument("--candidates-json", default=None,
                     help="JSON list literal or path to a JSON file")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args(argv)
 
     if not os.path.exists(args.db):
@@ -71,7 +74,7 @@ def main(argv=None) -> int:
             run_id=args.run_id,
             resume=args.resume)
         report = LongHorizonAgentRunner(cfg).run(
-            AgentLoop(op, row["id"]),
+            AgentLoop(op, row["id"], principal_id=args.principal),
             candidates=_load_candidates(args.candidates_json),
             context={"uncertainty": args.uncertainty})
         print(json.dumps(report, indent=2, sort_keys=True))

@@ -225,6 +225,8 @@ class LongHorizonAgentRunner:
         if op is None or not hasattr(op, "db"):
             return {"available": False, "reason": "prediction store unavailable"}
         try:
+            op.require_tenant_read(
+                vid, getattr(agent_loop, "principal_id", None), "process")
             row = op.db.execute(
                 "SELECT COUNT(*) AS total, "
                 "SUM(CASE WHEN realized IS NULL THEN 1 ELSE 0 END) AS unresolved "

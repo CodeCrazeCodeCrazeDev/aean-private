@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 513 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 515 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -944,6 +944,13 @@ Source: PLAN_STATUS "architecture hardening tranche 90" (2026-12-08). `[MEASURED
 
 513. W-513 `scripts/commercial_readiness.py run`'s `list`/`--history` path ran a raw `SELECT` over `commercial_readiness_records` for a bound venture with no tenant authorization — the `compliance:*` gates covered the four mutating/assessing commands only, leaving record enumeration open to any caller.
 
+### A83. Script entry-point principal threading (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 92" (2026-12-08). `[MEASURED]` tenant-script-entrypoints plus the caller regression selection and live surface inventory.
+
+514. W-514 `LongHorizonAgentRunner._prediction_health` ran a raw `COUNT` over a bound venture's `predictions` rows through whatever `op` the agent loop carried — no principal was ever consulted, and the health check silently degraded on error.
+515. W-515 `founder_tick.main` called `pending`, `scoped_or_legacy` and `followups_due` under the literal `'operator'` — a fail-closed dead path on owned ventures with no way to pass a real principal — and `long_horizon_agent.main` constructed a principal-less `AgentLoop` whose `self_model` health check could never authorize on an owned venture.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1227,6 +1234,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (513) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (515) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

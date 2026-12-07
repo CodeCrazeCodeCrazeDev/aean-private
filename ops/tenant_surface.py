@@ -148,6 +148,8 @@ REQUIRED_GUARDED_READS = {
     "scripts/venture_decision_report.py:_pending_marketplace":
         "data:process:read",
     "scripts/commercial_readiness.py:run": "data:commercial:read",
+    "ops/long_horizon.py:LongHorizonAgentRunner._prediction_health":
+        "data:process:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -168,6 +170,8 @@ REQUIRED_DELEGATED_READS = {
         "ops/web_research.py:web_brief",
     "scripts/customer_interview.py:main":
         "ops/customer.py:session_summary",
+    "scripts/founder_tick.py:main":
+        "ops/selection_closeout.py:followups_due",
 }
 
 REQUIRED_GUARDED_MUTATIONS = {

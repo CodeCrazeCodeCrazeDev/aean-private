@@ -45,6 +45,9 @@ def main(argv=None) -> int:
     ap.add_argument("--db", default=None, help="kernel sqlite path")
     ap.add_argument("--private", default="data/private")
     ap.add_argument("--marketplace", default="data/marketplace")
+    ap.add_argument("--principal", default="operator",
+                    help="executing principal id — must be a tenant "
+                         "member on owned ventures")
     args = ap.parse_args(argv)
     if not VID_RE.match(args.venture or ""):
         ap.error(f"invalid venture id: {args.venture!r}")
@@ -75,7 +78,7 @@ def main(argv=None) -> int:
                 vid = row["id"]
                 appr = Approvals(op)
                 ctx["pending"] = appr.pending(
-                    vid, principal_id="operator")
+                    vid, principal_id=args.principal)
         contacts_db = os.path.join(args.private, "contacts.sqlite")
         customers = []
         if os.path.exists(contacts_db):
@@ -85,7 +88,7 @@ def main(argv=None) -> int:
             if op is not None:
                 from ops.tenant_contacts import TenantContactBridge
                 book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-                    vid if vid is not None else -1, "operator",
+                    vid if vid is not None else -1, args.principal,
                     expected_label=args.venture)
             clist = book.list(args.venture)
             ctx["contacts"] = {"eligible": sum(
@@ -98,7 +101,7 @@ def main(argv=None) -> int:
             if vid is not None:
                 from ops.selection_closeout import followups_due
                 ctx["selection_followups"] = followups_due(
-                    op, vid, principal_id="operator")
+                    op, vid, principal_id=args.principal)
             op.db.close()
             op = None
         from ops.providers.send_guard import cap_status
