@@ -23,6 +23,8 @@ from __future__ import annotations
 import math
 import time
 
+from .kernel import PermissionDenied
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS operator_time(
   id INTEGER PRIMARY KEY,
@@ -53,12 +55,29 @@ def init(op):
     op.db.commit()
 
 
+def _tenant_initialized(op) -> bool:
+    return op.db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+        "name='tenant_venture_ownership'").fetchone() is not None
+
+
+def _venture_exists(op, venture_id: int) -> bool:
+    return op.db.execute(
+        "SELECT 1 FROM ventures WHERE id=?",
+        (venture_id,)).fetchone() is not None
+
+
+def _empty_totals(available: bool) -> dict:
+    return {"available": available, "by_activity": {},
+            "total_minutes": 0, "basis": BASIS,
+            "note": "operator self-reports — not measured time"}
+
+
 def record(op, venture_id, activity_class: str, minutes: float,
            *, note: str = "", recorded_by: str = "operator") -> int:
     """Append one self-reported time row inside a kernel event. Returns
     the row id. Raises on invalid input — a bad time row is worse than
     no row."""
-    init(op)
     if activity_class not in ACTIVITY_CLASSES:
         raise ValueError(
             f"activity_class must be one of {ACTIVITY_CLASSES}")
@@ -70,8 +89,21 @@ def record(op, venture_id, activity_class: str, minutes: float,
             or not isinstance(venture_id, int) or venture_id < 0):
         raise ValueError("venture_id must be a non-negative int or None")
     note = (note or "")[:MAX_NOTE]
+    if _tenant_initialized(op):
+        if venture_id is None:
+            op._log_only(
+                "tenant_access_denied", "venture", None, recorded_by,
+                action_class="operator_time:record",
+                reason="venture_attribution_required")
+            raise PermissionDenied(
+                "tenant access denied: venture_attribution_required")
+        if not _venture_exists(op, venture_id):
+            raise ValueError("unknown venture")
+        op.require_tenant_access(
+            venture_id, recorded_by, "operator_time:record", 1)
     if not recorded_by or not isinstance(recorded_by, str):
         raise ValueError("recorded_by is required")
+    init(op)
     with op._tx("operator_time_recorded", "operator_time", None,
                 recorded_by, venture_id=venture_id,
                 activity_class=activity_class, minutes=minutes):
@@ -84,14 +116,35 @@ def record(op, venture_id, activity_class: str, minutes: float,
     return cur.lastrowid
 
 
-def totals(op, venture_id=None) -> dict:
+def totals(op, venture_id=None, *, principal_id=None) -> dict:
     """Read-only aggregation: minutes by activity class. Absent table
-    reports empty, never invented zeros."""
+    reports empty, never invented zeros. On tenant-bound databases an
+    aggregate read is scoped to the principal's readable owned ventures."""
     tables = {r[0] for r in op.db.execute(
         "SELECT name FROM sqlite_master WHERE type='table'")}
-    if "operator_time" not in tables:
+    table_available = "operator_time" in tables
+    scope = None
+    if _tenant_initialized(op):
+        if venture_id is not None:
+            if not _venture_exists(op, venture_id):
+                raise ValueError("unknown venture")
+            op.require_tenant_read(
+                venture_id, principal_id, "economic")
+            scope = [venture_id]
+        else:
+            scope = op.tenant_readable_ventures(
+                principal_id, "economic")
+            if not scope:
+                return _empty_totals(table_available)
+    if not table_available:
         return {"available": False, "by_activity": {}, "total_minutes": 0}
-    if venture_id is None:
+    if scope is not None:
+        rows = op.db.execute(
+            "SELECT activity_class, SUM(minutes) m, COUNT(*) n "
+            "FROM operator_time WHERE venture_id IN (" +
+            ",".join("?" for _ in scope) + ") "
+            "GROUP BY activity_class", scope).fetchall()
+    elif venture_id is None:
         rows = op.db.execute(
             "SELECT activity_class, SUM(minutes) m, COUNT(*) n "
             "FROM operator_time GROUP BY activity_class").fetchall()

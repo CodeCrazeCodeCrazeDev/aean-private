@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 436 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 438 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -701,6 +701,13 @@ Source: PLAN_STATUS "architecture hardening tranche 57" (2026-12-07). `[MEASURED
 
 435. W-435 `Operator.grant` accepted only the literal `granted_by='operator'`; on a tenant-owned venture it did not check organization membership or a dedicated permission-management action before inserting or replacing an authority row.
 436. W-436 `Operator.revoke` accepted only the literal `by='operator'`; it deleted permission rows without resolving the target venture's owning organization or requiring a same-tenant permission-management action.
+
+### A50. Tenant operator-time evidence feed (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 58" (2026-12-07). `[MEASURED]` tenant-operator-time plus existing operator-time/weekly-report/tenant-access regression selection and live surface inventory.
+
+437. W-437 `operator_time.record` accepted any `recorded_by` string for any numeric `venture_id`; on tenant-owned ventures it did not verify membership or an explicit economic-write action before appending self-reported minute evidence, and it allowed unattributed cross-tenant rows.
+438. W-438 `operator_time.totals` exposed a specific venture's minute totals, or every venture's minutes when `venture_id` was omitted, without checking the principal's organization membership or `data:economic:read` policy.
 
 ## B. Weaknesses — open / documented-not-fixed
 

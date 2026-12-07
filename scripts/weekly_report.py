@@ -80,7 +80,8 @@ def build(args) -> dict:
                 ctx["selection_followups"] = followups_due(
                     op, vid, principal_id="operator")
             from ops.operator_time import totals as _time_totals
-            ctx["operator_time"] = _time_totals(op, vid)
+            ctx["operator_time"] = _time_totals(
+                op, vid, principal_id="operator")
             op.db.close()
             op = None
         from ops import venture_lifecycle as vl

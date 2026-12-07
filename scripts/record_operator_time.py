@@ -35,6 +35,8 @@ def main(argv=None):
                     choices=ACTIVITY_CLASSES)
     ap.add_argument("--minutes", required=True, type=float)
     ap.add_argument("--note", default="")
+    ap.add_argument("--actor", default="operator",
+                    help="tenant principal used for guarded reads/writes")
     ap.add_argument("--totals", action="store_true",
                     help="just print totals, record nothing")
     args = ap.parse_args(argv)
@@ -43,10 +45,12 @@ def main(argv=None):
     try:
         vid = _venture_id(op, args.venture) if args.venture else None
         if args.totals:
-            print(json.dumps(totals(op, vid), indent=1, sort_keys=True))
+            print(json.dumps(
+                totals(op, vid, principal_id=args.actor),
+                indent=1, sort_keys=True))
             return 0
         row_id = record(op, vid, args.activity, args.minutes,
-                        note=args.note)
+                        note=args.note, recorded_by=args.actor)
         print(json.dumps({"recorded": row_id,
                           "basis": "reported_by_source",
                           "venture_id": vid,

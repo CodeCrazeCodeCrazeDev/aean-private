@@ -61,6 +61,7 @@ REQUIRED_GUARDED_READS = {
         "data:order:read",
     "ops/outcome_orders.py:OutcomeOrderService.resolve_subject":
         "data:research:read",
+    "ops/operator_time.py:totals": "data:economic:read",
     "ops/selection_closeout.py:closeout_report":
         "data:selection:read",
     "ops/selection_closeout.py:followups_due":
@@ -135,6 +136,7 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/memory.py:MemorySystem.link": "research:write",
     "ops/outcome_orders.py:OutcomeOrderService.record_claim":
         "research:write",
+    "ops/operator_time.py:record": "operator_time:record",
     "ops/outcome_orders.py:OutcomeOrderService.withdraw_consent":
         "order:consent:withdraw",
     "ops/research.py:ResearchEngine.add_hypothesis": "research:write",

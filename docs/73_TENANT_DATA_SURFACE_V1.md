@@ -38,6 +38,7 @@ data:approval:read
 data:authorization:read
 data:marketplace_aggregate:read
 data:contact:read
+data:economic:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -125,6 +126,15 @@ not require the venture to be active, so cleanup remains possible after a
 venture pauses. Unowned legacy databases retain the former literal-`operator`
 fallback.
 
+The operator-time migration closes the economic-minute feed boundary:
+`operator_time.record` requires `operator_time:record` at member level on a
+bound venture and denies unattributed rows once tenant tables exist, while
+`operator_time.totals` requires `data:economic:read` for a specific venture.
+An aggregate totals call uses `tenant_readable_ventures` and therefore reports
+only owned ventures readable by the principal; unowned and unattributed legacy
+rows are not guessed into a tenant aggregate. Unowned ventures retain their
+optional-mode legacy path, and strict mode still denies them.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -144,12 +154,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the kernel-permission migration:
+As measured on 2026-12-07 after the operator-time migration:
 
 - 375 candidate venture-related database surfaces were found;
-- 173 contained some visible Kernel/tenant guard call;
-- 202 had no directly visible guard call;
-- all 40 required direct sensitive reads, four guarded delegations and 40
+- 175 contained some visible Kernel/tenant guard call;
+- 200 had no directly visible guard call;
+- all 41 required direct sensitive reads, four guarded delegations and 41
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
