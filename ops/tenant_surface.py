@@ -88,6 +88,7 @@ REQUIRED_GUARDED_READS = {
     "ops/research.py:ResearchEngine.confidence_profile":
         "data:research:read",
     "ops/web_research.py:web_brief": "data:research:read",
+    "ops/agentos.py:AgentOS.monitor_tick": "data:process:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":

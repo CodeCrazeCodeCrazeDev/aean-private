@@ -237,6 +237,12 @@ The module-level web-research functions carry the same delegation:
 requires `research:write` at member level, attributed to the engine's
 `principal_id`.
 
+The AgentOS monitor plane now carries gates on venture-bound
+supervisors: `monitor_tick` and `_snapshot` require `data:process:read`
+attributed to `principal_id`. `venture_id=None` remains the documented
+operator-global supervisor path; unowned ventures keep the local path in
+optional mode and are denied in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

@@ -796,6 +796,13 @@ Source: PLAN_STATUS "architecture hardening tranche 69" (2026-12-07). `[MEASURED
 469. W-469 `web_brief` returned a venture's full web-source cards (URLs, excerpts, provenance, origins) with no `data:research:read` check.
 470. W-470 `record_source_origin` wrote reviewed source-attribution rows with no `research:write` check — only a local reviewer-role attestation.
 
+### A62. AgentOS monitor plane (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 70" (2026-12-07). `[MEASURED]` tenant-agentos plus the operator regression selection and live surface inventory.
+
+471. W-471 `AgentOS.monitor_tick` returned a venture's stalled tasks, budget saturation and watcher alerts with no principal or `data:process:read` check.
+472. W-472 `AgentOS._snapshot` returned a venture's resumable run state (tasks, open reports, spend) with no `data:process:read` check.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

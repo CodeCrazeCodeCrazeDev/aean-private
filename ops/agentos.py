@@ -35,9 +35,11 @@ class AgentOS:
     be called.
     """
 
-    def __init__(self, op: Operator, venture_id: int | None = None):
+    def __init__(self, op: Operator, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.vid = venture_id
+        self.principal_id = principal_id
         op.db.executescript("""
         CREATE TABLE IF NOT EXISTS checkpoints(
           id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, name TEXT,
@@ -58,6 +60,9 @@ class AgentOS:
 
     def _snapshot(self, run_id: str) -> dict:
         """The resumable state of a run: tasks, open reports, spend."""
+        if self.vid is not None:
+            self.op.require_tenant_read(
+                self.vid, self.principal_id, "process")
         scope, args = self._vscope()
         tasks = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,status,budget_cap,cost_incurred,"
@@ -138,6 +143,9 @@ class AgentOS:
         """One scheduled pass over the surface-only watchers. Returns
         what needs attention; the orchestrator (or operator) decides
         what to do — this reports, it does not act."""
+        if self.vid is not None:
+            self.op.require_tenant_read(
+                self.vid, self.principal_id, "process")
         report = {"run_id": run_id, "ts": time.time(), "alerts": []}
 
         vscope, vargs = self._vscope()
