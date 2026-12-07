@@ -964,7 +964,7 @@ Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs op
 - O-14 entry evidence gate: 11 real dated decision rows across 4 ventures vs required ≥500/≥20 — operator-side corpus growth, not engineering.
 - O-15 stale-write guards are snapshot detection, not cross-process locking or atomic compare-and-swap — a writer can still race in the post-check/pre-replace window; no atomic cross-store or cross-process write protocol is claimed.
 
-## C. Improvements shipped — bounded registry (250)
+## C. Improvements shipped — bounded registry (251)
 
 Improvements = capability/measurement surfaces added beyond defect repair (PLAN_STATUS-sourced):
 
@@ -1223,9 +1223,10 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 - I-248 business-state failure/recovery integration gate -- kernel tip staleness, financial reversal, JSONL correction, append-only recovery, cross-venture/unsupported rejection and corrupted-ledger failure are measured against real local stores (`tests/test_business_state_integration.py`).
 - I-249 `venture_decision_report`, `go_live_preflight` and `build_landing` validate `--venture` against `VID_RE` at parse time — the last `--venture`-to-path interpolation sites now exit 2 with typed argparse errors instead of traversal or unhandled `ValueError` tracebacks.
 - I-250 size-bounded remote response reads — `env/edgar._get` (64MB, covers SEC's largest public JSON), `aean/escalation.HTTPEndpointAdapter` and `aean/weights.ExternalK3Provider` (16MB each) read at most `_MAX_RESPONSE + 1` bytes and fail closed with `ValueError`/`endpoint error` on overflow instead of buffering unbounded remote bytes (`tests/test_edgar_boundaries.py`, `tests/test_aean.py`, `tests/test_k3_parity.py`).
+- I-251 unmigrated-surface disposition sweep — every remaining flagged tenant surface classified by call path into schema constructors, guard machinery, transitively-guarded helpers, `mode=ro` documented primitives or synthetic/demo code, with `ops/recovery.py` recorded as an inherently cross-tenant whole-store primitive (`docs/73_TENANT_DATA_SURFACE_V1.md` §"Unmigrated-surface disposition").
 
 ## D. Residual gap — what this inventory does and does not establish
 
 - The fixed-weakness count (513) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
-- The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
+- The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

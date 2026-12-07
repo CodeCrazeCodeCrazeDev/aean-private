@@ -504,6 +504,59 @@ caller. A visible call also cannot prove control-flow dominance or correct
 runtime identity. The inventory is therefore a migration ledger and drift
 alarm, not a security proof.
 
+## Unmigrated-surface disposition (tranche 91 sweep)
+
+After tranche 90 every remaining flagged surface was reviewed by call
+path. Each falls into one of five non-gatable classes — none is a
+reachable unguarded tenant read or write:
+
+1. **Schema constructors** (`__init__` on `AgentLoop`, `AgentOS`,
+   `UnifiedCognitiveRuntime`, `Hive`, `MemorySystem`, `GoalEngine`,
+   `Sensor`, `ResearchEngine`, `ResearchObserver`, `SelfImproveLoop`,
+   `Venture`, `Operator._init`, `BrainClient` schema, `ResearchSystem`):
+   DDL and invariant setup with no principal in scope.
+2. **Guard machinery** (`Operator.check`, `tenant_access_decision`,
+   `require_active_venture`, `_event_venture_id`, `_insert_report`):
+   the authorization primitives themselves; gating them would be
+   circular.
+3. **Transitively-guarded helpers** (`jsonl_bridge._artifact_rows`/
+   `_report_rows` inside the gated `import_ledger`; `customer.py`'s
+   `delete_session_commercial`/`delete_session_trials` purge helpers
+   called only inside `customer:session:delete`'s authorized
+   transaction; `selection_closeout`/`outcome_orders`/
+   `software_selection`/`financial_journal` lookup helpers behind
+   `data:selection:read`, `data:order:read`, `data:financial:read`;
+   `agent_loop`, `autonomy`, `hive`, `cognitive_runtime` stage
+   internals behind their gated entry methods; `Venture._escalate_insert`
+   "behind an already-authorized caller"; `web_research._source_row`
+   inside `research:write`; `BrainClient._log` inside the gated call
+   path; name→id resolvers `_venture_exists`/`_venture_id` that return
+   no tenant rows).
+4. **Documented read-only primitives** (`autonomy.self_funding_snapshot`,
+   `order_projection.project_outcome_orders`, `store_adapters.adapt_kernel`,
+   `store_consistency.reconcile_venture_kernel`,
+   `venture_lifecycle.kernel_operate_counts`,
+   `venture_viability._kernel_finance`,
+   `canonical_ownership._inspect_kernel`,
+   `self_development.scan`/`_milestone_facts`,
+   `program_status._kernel`/`_contacts`): `mode=ro` or JSONL/filesystem
+   projections with no principal in scope — `Operator` construction
+   itself writes schema, so they cannot carry the check without breaking
+   their read-only invariant. The guarded Operator-facing entry is the
+   migration boundary.
+5. **Synthetic/demo scripts** (`outcome_order_e2e`, `stage1_workflow_demo`,
+   `software_selection_eval`, `ucr_lifecycle_qualification`,
+   `sleep_cycle` helpers): exercise fixtures, not live tenant planes.
+   `ops/business_state*.py` internals belong to the in-flight
+   ownership/normalization contract layer and keep their own gate
+   trajectory.
+
+`ops/recovery.py` (encrypted backup/restore drill) is filesystem-scoped:
+it snapshots whole stores — the kernel database is multi-tenant by
+design, so a backup is inherently cross-tenant and must never become a
+per-tenant export. Any future per-tenant export feature needs its own
+gate and is out of scope for the current plane.
+
 ## Remaining gate
 
 The first prior item—research/evidence, reports, exports and derived
