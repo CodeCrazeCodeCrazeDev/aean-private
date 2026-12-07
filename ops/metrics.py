@@ -174,7 +174,7 @@ def record_close(ws, proposal_id: str, value: float, source_id: str,
         return {"status": "blocked", "reason": str(e)}
 
 
-def sync_send_evidence(ws, op) -> int:
+def sync_send_evidence(ws, op, principal_id=None) -> int:
     """Executed email_send receipts -> ledger evidence, idempotent by
     source_id. The receipt's status becomes the field value:
     'sent' / 'dry_run' / 'unknown' — only 'sent' feeds rate
@@ -188,6 +188,7 @@ def sync_send_evidence(ws, op) -> int:
         (ws.venture_id,)).fetchone()
     if venture is None:
         return 0
+    op.require_tenant_read(venture["id"], principal_id, "process")
     rows = op.db.execute(
         "SELECT p.id AS item_id, p.payload_json, tr.id AS receipt_id "
         "FROM pending_items p JOIN tool_receipts tr "

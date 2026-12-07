@@ -40,6 +40,9 @@ def main() -> int:
     ap.add_argument("--file", action="store_true",
                     help="file gaps + draft candidates (still draft-only)")
     ap.add_argument("--venture-id", type=int, default=None)
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     ap.add_argument("--max-candidates", type=int, default=8)
     args = ap.parse_args()
 
@@ -55,7 +58,8 @@ def main() -> int:
         try:
             out = file_intake(op, doc,
                               max_candidates=args.max_candidates,
-                              vid=args.venture_id)
+                              vid=args.venture_id,
+                              principal_id=args.principal)
             print("\nintake:", json.dumps(out, indent=2))
         finally:
             op.db.close()

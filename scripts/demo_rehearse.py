@@ -24,7 +24,7 @@ TODAY = time.strftime("%Y-%m-%d", time.gmtime())
 SYNTH = {"basis": "observed", "synthetic": True}
 
 
-def run(demo_dir: str) -> dict:
+def run(demo_dir: str, principal_id: str | None = None) -> dict:
     from aean.memory import VentureWorkspace
     from ops import inbound, metrics
     from ops.approvals import Approvals
@@ -96,7 +96,8 @@ def run(demo_dir: str) -> dict:
              dry_run=out["result"].get("dry_run"))
 
         # 3. receipt -> ledger send evidence; scripted reply -> inbound
-        synced = metrics.sync_send_evidence(ws, op)
+        synced = metrics.sync_send_evidence(
+            ws, op, principal_id=principal_id)
         step("sync", send_evidence=synced)
         raw = (b"From: synthetic.friend@example.test\r\n"
                b"To: me@aean.dev\r\nSubject: re: quick question\r\n"
@@ -142,8 +143,11 @@ def run(demo_dir: str) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="data/demo")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args(argv)
-    log = run(args.dir)
+    log = run(args.dir, principal_id=args.principal)
     print(json.dumps(log, indent=1, default=str))
     return 0 if log["ok"] else 1
 

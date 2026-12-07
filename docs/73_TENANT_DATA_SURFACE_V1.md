@@ -431,6 +431,19 @@ As measured on 2026-12-07 after the tenant-ownership migration:
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
+The three kernel-resident read/intake adapters are now gated too:
+`file_intake` requires member-level `improve:intake` on a bound venture
+before reading gap rows or filing draft candidates (composing with
+SelfImproveLoop's own `improve:sense`/`improve:propose` gates);
+`sync_send_evidence` requires `data:process:read` attributed to the
+executing principal once its workspace label resolves to a venture —
+unbound labels return without touching the kernel; and
+`make_analytics_snapshot` requires `data:venture:read`, taking the
+executing principal from tool args when present (`args.principal_id`
+overrides the factory default). The operator CLIs
+(`scripts/capability_map.py`, `scripts/approval_exec.py`,
+`scripts/demo_rehearse.py`) gained `--principal`.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

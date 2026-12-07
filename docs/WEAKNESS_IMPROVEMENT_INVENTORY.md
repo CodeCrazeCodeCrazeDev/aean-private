@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 502 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 505 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -902,6 +902,14 @@ Source: PLAN_STATUS "architecture hardening tranche 83" (2026-12-07). `[MEASURED
 Source: PLAN_STATUS "architecture hardening tranche 84" (2026-12-07). `[MEASURED]` tenant-revenue plus the caller regression selection and live surface inventory.
 
 502. W-502 `RevenueGraph.emit` wrote attribution-DAG rows (`flow_objects`) attributed to a free-text venture label with no actor or `revenue:emit` policy — any caller could write signal/lead/deal records under a bound venture's name.
+
+### A77. Kernel-resident read/intake adapters (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 85" (2026-12-07). `[MEASURED]` tenant-read-adapters plus the caller regression selection and live surface inventory.
+
+503. W-503 `file_intake` read a bound venture's `capability_gaps`/`improvement_candidates` and filed new gap and draft-candidate rows with no tenant check — entry now requires member-level `improve:intake`, composing with SelfImproveLoop's own `improve:sense`/`improve:propose` gates.
+504. W-504 `sync_send_evidence` resolved a workspace label to a venture id and read executed `pending_items`/`tool_receipts` rows with no `data:process:read` check — any caller could enumerate the venture's approval/receipt substrate.
+505. W-505 `make_analytics_snapshot` queried a bound venture's reports/tasks/artifacts/cost aggregates with venture-scope checks but no `data:venture:read` authorization — same-venture reads by unauthorized principals were unrestricted.
 
 ## B. Weaknesses — open / documented-not-fixed
 

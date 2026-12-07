@@ -70,6 +70,9 @@ def main(argv=None) -> int:
     ap.add_argument("--marketplace", default="data/marketplace",
                     help="dir holding the marketplace catalogs")
     ap.add_argument("--env", default=".env")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args(argv)
 
     envfile.load(args.env)   # AEAN_SMTP_*, NETLIFY_AUTH_TOKEN
@@ -162,7 +165,8 @@ def main(argv=None) -> int:
             if os.path.exists(path):
                 ws = VentureWorkspace(path, venture_id=args.venture)
                 from ops.metrics import sync_send_evidence
-                synced = sync_send_evidence(ws, op)
+                synced = sync_send_evidence(ws, op,
+                                            principal_id=args.principal)
 
         orphans = appr.orphan_receipts(principal_id="operator")
         print(json.dumps({"executed": results,

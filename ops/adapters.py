@@ -289,7 +289,8 @@ def make_run_python(root: str, timeout: float = 15.0,
 # operator to name one AND approve each scoped action.
 
 
-def make_analytics_snapshot(operator, venture_id: int | None = None):
+def make_analytics_snapshot(operator, venture_id: int | None = None,
+                            principal_id: str | None = None):
     """Read-only funnel view over the kernel store. Acquisition ->
     activation -> retention -> revenue proxies stay SEPARATE observed
     counts -- collapsing them into one number is how funnels lie.
@@ -324,6 +325,8 @@ def make_analytics_snapshot(operator, venture_id: int | None = None):
         if not operator.db.execute(
                 "SELECT 1 FROM ventures WHERE id=?", (vid,)).fetchone():
             raise ValueError("unknown venture")
+        operator.require_tenant_read(
+            vid, args.get("principal_id", principal_id), "venture")
         reports = operator.db.execute(
             "SELECT status, provenance, COUNT(*) c FROM reports "
             "WHERE venture_id=? GROUP BY status, provenance",

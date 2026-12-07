@@ -405,7 +405,8 @@ def _candidate_draft(m: dict) -> dict:
 
 
 def file_intake(op, doc: dict, max_candidates: int = 8,
-                vid: int | None = None) -> dict:
+                vid: int | None = None,
+                principal_id: str | None = None) -> dict:
     """Self-taught intake: the system files its own measured gaps and
     drafts its own improvement candidates. Draft-only — candidates
     stay 'proposed' and still need the SelfImproveLoop's locked
@@ -414,7 +415,10 @@ def file_intake(op, doc: dict, max_candidates: int = 8,
     from .self_improve import SelfImproveLoop
     if doc.get("protocol_id") != PROTOCOL:
         raise ValueError("intake requires a capability-map scan doc")
-    loop = SelfImproveLoop(op, venture_id=vid)
+    if vid is not None:
+        op.require_tenant_access(vid, principal_id, "improve:intake", 1)
+    loop = SelfImproveLoop(op, venture_id=vid,
+                           principal_id=principal_id)
     open_gaps = {r["capability"]: dict(r) for r in op.db.execute(
         "SELECT * FROM capability_gaps WHERE status='open'")}
     pending_caps = {r["capability"] for r in op.db.execute(

@@ -71,6 +71,9 @@ def _files(tmp_path, *, bind=True):
     access.set_policy(
         "org-a", "task:spawn", 1, data_class="operational",
         idempotency_key="task:spawn")
+    access.set_policy(
+        "org-a", "data:process:read", 0, data_class="operational",
+        idempotency_key="data:process:read")
     access.bind_venture(
         "org-a", venture, idempotency_key="bind-a", by="operator")
     book = ContactBook(contacts)
@@ -210,7 +213,8 @@ def test_trace_linked_v2_command_path_syncs_dry_run(
     assert approval_exec_main([
         "--db", kernel, "--item", str(item_id),
         "--venture", "contact-a", "--ventures-dir", str(ventures),
-        "--private", str(private), "--env", no_env]) == 0
+        "--private", str(private), "--env", no_env,
+        "--principal", "operator"]) == 0
     assert len(list((private / "outbox").glob("*.eml"))) == 1
 
     synced = VentureWorkspace(str(ledger), "contact-a",

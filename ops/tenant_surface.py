@@ -139,6 +139,8 @@ REQUIRED_GUARDED_READS = {
     "ops/hive.py:Hive.meta_coordinate": "data:hive:read",
     "ops/founder.py:FounderLoop.step": "data:task:read",
     "ops/agents.py:VerifierAgent.sweep": "data:research:read",
+    "ops/metrics.py:sync_send_evidence": "data:process:read",
+    "ops/adapters.py:make_analytics_snapshot": "data:venture:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -187,6 +189,7 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/goals.py:GoalEngine.lock_contract": "goal:contract",
     "ops/goals.py:GoalEngine.review_contract": "goal:review",
     "ops/self_improve.py:SelfImproveLoop.freeze_release": "release:freeze",
+    "ops/capability_map.py:file_intake": "improve:intake",
     "ops/sensing.py:Sensor._signal": "sense:emit",
     "ops/sensing.py:Sensor.resolve_signal": "sense:resolve",
     "ops/research_observer.py:ResearchObserver.create": "research:write",
