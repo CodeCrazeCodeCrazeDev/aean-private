@@ -19,6 +19,9 @@ from .kernel import PermissionDenied
 
 PROTOCOL = "tenant-access-v1"
 ROLES = {"owner": 3, "admin": 2, "member": 1, "viewer": 0}
+ORG_READ_ACTION = "data:organization:read"
+VENTURE_BIND_ACTION = "tenant:venture:bind"
+VENTURE_RELEASE_ACTION = "tenant:venture:release"
 MODES = ("legacy_optional", "strict")
 _ID = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}\Z")
 _ACTION = re.compile(r"[a-z][a-z0-9_.*:-]{1,127}\Z")
@@ -140,6 +143,70 @@ class TenantAccess:
         if row is None:
             raise PermissionDenied("organization is missing")
         return row
+
+    def _org_access_decision(self, org_id: str, principal_id: str | None,
+                             action_class: str, needed: int) -> dict:
+        org = self._org(org_id)
+        base = {"org_id": org_id, "principal_id": principal_id,
+                "action_class": action_class, "needed": needed,
+                "allowed": False, "role": None, "required_level": needed}
+        if org["status"] != "active":
+            return {**base, "reason": "organization_inactive"}
+        try:
+            principal = _identifier(principal_id, "principal_id")
+        except ValueError:
+            return {**base, "reason": "principal_required"}
+        membership = self.op.db.execute(
+            "SELECT * FROM tenant_memberships WHERE org_id=? AND "
+            "principal_id=?", (org_id, principal)).fetchone()
+        if membership is None:
+            return {**base, "reason": "principal_not_member"}
+        now = self.clock()
+        if membership["status"] != "active":
+            return {**base, "reason": "membership_revoked"}
+        if membership["expires_at"] is not None and \
+                membership["expires_at"] <= now:
+            return {**base, "reason": "membership_expired"}
+        policy = self.op.db.execute(
+            "SELECT * FROM tenant_action_policies WHERE org_id=? AND "
+            "action_class=?", (org_id, action_class)).fetchone()
+        if policy is None:
+            return {**base, "reason": "policy_missing"}
+        required = max(needed, policy["required_level"])
+        level = ROLES.get(membership["role"], -1)
+        base.update({"required_level": required, "role": membership["role"],
+                     "membership": dict(membership)})
+        if level < required:
+            return {**base, "reason": "role_below_required_level"}
+        return {**base, "allowed": True, "reason": "allowed"}
+
+    def _authorize_read(self, org_id: str, principal_id: str | None,
+                        action_class: str, needed: int) -> dict:
+        return self._authorize_org(
+            org_id, principal_id, action_class, needed, audit_read=True)
+
+    def _authorize_write(self, org_id: str, principal_id: str | None,
+                         action_class: str, needed: int) -> dict:
+        return self._authorize_org(org_id, principal_id, action_class, needed)
+
+    def _authorize_org(self, org_id: str, principal_id: str | None,
+                       action_class: str, needed: int,
+                       *, audit_read: bool = False) -> dict:
+        decision = self._org_access_decision(
+            org_id, principal_id, action_class, needed)
+        if not decision["allowed"]:
+            self.op._log_only(
+                "tenant_access_denied", "organization", org_id,
+                principal_id, action_class=action_class,
+                reason=decision["reason"], org_id=org_id, needed=needed)
+            raise PermissionDenied(
+                f"tenant access denied: {decision['reason']}")
+        if audit_read:
+            self.op._log_only(
+                "tenant_read_authorized", "organization", org_id,
+                principal_id, action_class=action_class,
+                org_id=org_id, role=decision["role"])
+        return decision
 
     def _request(self, org_id: str, key: str,
                  payload: Mapping[str, Any]) -> tuple[str, dict | None]:
@@ -359,9 +426,9 @@ class TenantAccess:
 
     def bind_venture(self, org_id: str, venture_id: int, *,
                      idempotency_key: str, by: str = "operator") -> dict:
-        self._operator(by)
         org_id = _identifier(org_id, "org_id")
-        self._org(org_id)
+        self._authorize_write(
+            org_id, by, VENTURE_BIND_ACTION, ROLES["owner"])
         venture = self.op.db.execute(
             "SELECT status FROM ventures WHERE id=?", (venture_id,)).fetchone()
         if venture is None or venture["status"] != "active":
@@ -392,8 +459,9 @@ class TenantAccess:
 
     def release_venture(self, org_id: str, venture_id: int, *,
                         idempotency_key: str, by: str = "operator") -> dict:
-        self._operator(by)
         org_id = _identifier(org_id, "org_id")
+        self._authorize_write(
+            org_id, by, VENTURE_RELEASE_ACTION, ROLES["owner"])
         row = self.op.db.execute(
             "SELECT * FROM tenant_venture_ownership WHERE venture_id=? AND "
             "org_id=?", (venture_id, org_id)).fetchone()
@@ -472,17 +540,11 @@ class TenantAccess:
             venture_id, principal_id, action_class, needed)
         return self.decision(venture_id, principal_id, action_class, needed)
 
-    def organization_view(self, org_id: str, principal_id: str) -> dict:
+    def organization_view(self, org_id: str, principal_id: str | None) -> dict:
         org_id = _identifier(org_id, "org_id")
-        principal = _identifier(principal_id, "principal_id")
-        membership = self.op.db.execute(
-            "SELECT * FROM tenant_memberships WHERE org_id=? AND principal_id=?",
-            (org_id, principal)).fetchone()
-        now = self.clock()
-        if membership is None or membership["status"] != "active" or \
-                (membership["expires_at"] is not None and
-                 membership["expires_at"] <= now):
-            raise PermissionDenied("active organization membership is required")
+        decision = self._authorize_read(
+            org_id, principal_id, ORG_READ_ACTION, 0)
+        membership = decision["membership"]
         org = self._org(org_id)
         ventures = [dict(row) for row in self.op.db.execute(
             "SELECT * FROM tenant_venture_ownership WHERE org_id=? ORDER BY "

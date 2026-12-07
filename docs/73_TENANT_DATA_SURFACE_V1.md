@@ -40,6 +40,7 @@ data:marketplace_aggregate:read
 data:contact:read
 data:economic:read
 data:model_job:read
+data:organization:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -145,6 +146,17 @@ cannot drain another organization's queued prompts or results by running a
 global worker. Unattributed legacy job rows remain hidden once tenant tables
 exist; unowned ventures retain their optional-mode local path.
 
+The tenant-ownership migration closes the control-plane boundary that binds
+the whole layer: `TenantAccess.bind_venture` requires `tenant:venture:bind`
+at owner level in the *target* organization, `release_venture` requires
+`tenant:venture:release` at owner level, and `organization_view` requires
+`data:organization:read` (member roster stays admin-gated as before).
+Authorization is org-scoped, checked before idempotency replay is honored —
+a revoked owner cannot replay a stored bind. The CLI's `venture-bind` and
+`venture-release` take `--by`. Organization creation remains the bootstrap
+literal-`operator` path; every other TenantAccess mutation is unchanged for
+this tranche.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -164,13 +176,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the brain-job migration (the total count
-also reflects expanded scanner coverage from unrelated in-flight files):
+As measured on 2026-12-07 after the tenant-ownership migration:
 
 - 378 candidate venture-related database surfaces were found;
-- 178 contained some visible Kernel/tenant guard call;
-- 200 had no directly visible guard call;
-- all 42 required direct sensitive reads, four guarded delegations and 43
+- 181 contained some visible Kernel/tenant guard call;
+- 197 had no directly visible guard call;
+- all 43 required direct sensitive reads, four guarded delegations and 45
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

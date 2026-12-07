@@ -43,8 +43,14 @@ def _world():
         access.set_policy(
             org, DELETE_ACTION, 2, data_class="contact",
             idempotency_key=f"{org}-{DELETE_ACTION}")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="operator")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
 
     op.db.executescript(CUSTOMER_SCHEMA)
     op.db.executescript(MEMORY_SCHEMA)

@@ -52,7 +52,24 @@ def _files(tmp_path, *, bind=True):
         access.set_policy(
             "org-a", action, level, data_class="contact",
             idempotency_key=action)
-    access.bind_venture("org-a", venture, idempotency_key="bind-a")
+    access.set_policy(
+        "org-a", "tenant:venture:bind", 3,
+        data_class="tenant_ownership",
+        idempotency_key="tenant:venture:bind")
+    access.set_policy(
+        "org-a", "permission:grant", 3, data_class="control",
+        idempotency_key="permission:grant")
+    access.set_policy(
+        "org-a", "permission:revoke", 3, data_class="control",
+        idempotency_key="permission:revoke")
+    access.set_policy(
+        "org-a", "data:selection:read", 0, data_class="selection",
+        idempotency_key="data:selection:read")
+    access.set_policy(
+        "org-a", "data:economic:read", 0, data_class="economic",
+        idempotency_key="data:economic:read")
+    access.bind_venture(
+        "org-a", venture, idempotency_key="bind-a", by="operator")
     book = ContactBook(contacts)
     book.add("contact-a", "owner@example.com", "inbound_optin")
     if bind:

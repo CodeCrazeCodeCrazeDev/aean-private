@@ -717,6 +717,14 @@ Source: PLAN_STATUS "architecture hardening tranche 59" (2026-12-07). `[MEASURED
 440. W-440 `brain_jobs.run_pending` drained every queued job globally; a worker with kernel access could execute one tenant's prompt while operating under another tenant's context or no tenant scope at all.
 441. W-441 `brain_jobs.get` returned stored prompt and result metadata for any caller who knew the job id, without checking the job's owning organization or `data:model_job:read` policy.
 
+### A52. Tenant ownership-control plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 60" (2026-12-07). `[MEASURED]` tenant-ownership plus all tenant regression selections and live surface inventory.
+
+442. W-442 `TenantAccess.bind_venture` accepted only the literal `by='operator'` — the unauthenticated local actor string could attach any active venture to any organization, the very row that decides every other tenant guard.
+443. W-443 `TenantAccess.release_venture` trusted the same literal actor; any caller releasing ownership dropped every venture-scoped guard to the legacy unowned fallback.
+444. W-444 `TenantAccess.organization_view` checked only raw membership — no `data:organization:read` policy, no access audit event — and the membership check bypassed the shared tenant-access decision path (policy-aware reasons, denied-event metadata).
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

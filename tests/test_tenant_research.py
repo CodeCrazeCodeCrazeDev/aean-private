@@ -55,8 +55,14 @@ def protected_world():
             access.set_policy(
                 org, action, level, data_class="research",
                 idempotency_key=f"{org}-{action}")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="alice")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
     for agent, role in (("source-a", "worker"),
                         ("source-b", "worker"),
                         ("verifier-a", "verifier"),

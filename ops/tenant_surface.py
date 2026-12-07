@@ -71,6 +71,8 @@ REQUIRED_GUARDED_READS = {
         "data:selection:read",
     "ops/software_selection_screen.py:build_selection_screen":
         "data:selection:read",
+    "ops/tenant_access.py:TenantAccess.organization_view":
+        "data:organization:read",
     "ops/evidence_guard.py:memory_snapshot": "data:research:read",
     "ops/evidence_guard.py:report_snapshot": "data:research:read",
     "ops/evidence_guard.py:review_context": "data:research:read",
@@ -156,6 +158,10 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/research.py:ResearchEngine.resolve_attack": "research:write",
     "ops/research.py:ResearchEngine.set_boundary": "research:write",
     "ops/research.py:ResearchEngine.synthesize": "research:export",
+    "ops/tenant_access.py:TenantAccess.bind_venture":
+        "tenant:venture:bind",
+    "ops/tenant_access.py:TenantAccess.release_venture":
+        "tenant:venture:release",
 }
 
 

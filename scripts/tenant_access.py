@@ -45,10 +45,14 @@ def parser() -> argparse.ArgumentParser:
     bind.add_argument("--org", required=True)
     bind.add_argument("--venture", type=int, required=True)
     bind.add_argument("--key", required=True)
+    bind.add_argument("--by", default="operator",
+                    help="organization owner principal")
     release = sub.add_parser("venture-release")
     release.add_argument("--org", required=True)
     release.add_argument("--venture", type=int, required=True)
     release.add_argument("--key", required=True)
+    release.add_argument("--by", default="operator",
+                       help="organization owner principal")
     status = sub.add_parser("org-status")
     status.add_argument("--org", required=True)
     status.add_argument("--status", choices=("active", "suspended"),
@@ -93,10 +97,12 @@ def main(argv=None) -> int:
                 idempotency_key=args.key)
         elif args.command == "venture-bind":
             result = access.bind_venture(
-                args.org, args.venture, idempotency_key=args.key)
+                args.org, args.venture, idempotency_key=args.key,
+                by=args.by)
         elif args.command == "venture-release":
             result = access.release_venture(
-                args.org, args.venture, idempotency_key=args.key)
+                args.org, args.venture, idempotency_key=args.key,
+                by=args.by)
         elif args.command == "org-status":
             result = access.set_organization_status(
                 args.org, args.status, idempotency_key=args.key)

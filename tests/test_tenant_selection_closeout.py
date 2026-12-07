@@ -39,8 +39,14 @@ def _world():
         access.set_policy(
             org, "permission:grant", 3, data_class="control",
             idempotency_key=f"{org}-permission:grant")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="operator")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
 
     SoftwareSelectionService(op)
     now = time.time()

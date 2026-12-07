@@ -39,8 +39,14 @@ def _world(tmp_path):
             access.set_policy(
                 org, action, level, data_class="contact",
                 idempotency_key=f"{org}-{action}")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="operator")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
 
     book = ContactBook(str(tmp_path / "contacts.sqlite"))
     contact_a = book.add(
@@ -158,7 +164,12 @@ def test_tenant_mode_rejects_unbound_labels_but_legacy_mode_is_preserved(
         access.set_policy(
             "org", action, level, data_class="contact",
             idempotency_key=action)
-    access.bind_venture("org", venture, idempotency_key="bind")
+    access.set_policy(
+        "org", "tenant:venture:bind", 3,
+        data_class="tenant_ownership",
+        idempotency_key="tenant:venture:bind")
+    access.bind_venture(
+        "org", venture, idempotency_key="bind", by="operator")
     book = ContactBook(str(tmp_path / "unbound.sqlite"))
     book.add("unbound", "unbound@example.com", "inbound_optin")
     bridge = TenantContactBridge(op, book)

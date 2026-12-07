@@ -31,8 +31,14 @@ def _world():
             access.set_policy(
                 org, action, 3, data_class="kernel_permission",
                 idempotency_key=f"{org}-{action}")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="alice")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
     return op, access, venture_a, venture_b
 
 
