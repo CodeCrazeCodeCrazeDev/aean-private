@@ -10,6 +10,7 @@ the neural contribution lives in these heads — and it is 18x cheaper.
 import torch
 import torch.nn as nn
 
+from aean.loop_transformer import LoopTFConfig, LoopTransformer
 from env.economy import N_STATE_FIELDS, BINS_PER_FIELD, ACTION_TOKEN_BASE
 
 N_ACTION_TYPES = 11
@@ -108,8 +109,39 @@ class RankerCont(_RankerBase):
         return h[:, -1]
 
 
+class RankerLoopTF(_RankerBase):
+    """Loop-transformer substrate behind the shared ranker heads.
+
+    The tiny control/carve configs are capacity-matched to the 105k-token
+    GRU. `carve=True` enables the measured Model-Carving structural pair
+    (rms-normalized gated writes + bounded dense depth connections); the
+    donor pressure/removal machinery remains outside this screen."""
+
+    def __init__(self, emb: int = 64, hidden: int = 64,
+                 carve: bool = False):
+        super().__init__(emb, hidden)
+        self.embed = nn.Identity()
+        cfg = LoopTFConfig(
+            vocab_size=VOCAB, d_model=hidden,
+            prelude_layers=1, loop_layers=2, coda_layers=1,
+            loop_passes=2, n_heads=2, qk_nope_dim=8, qk_rope_dim=4,
+            v_head_dim=8, kv_lora_rank=16, q_lora_rank=16,
+            indexer_heads=2, indexer_dim=8, indexer_topk=8,
+            indexer_group=1, window_size=8, n_experts=2, moe_top_k=1,
+            n_shared=1, expert_hidden=16, shared_hidden=16,
+            vision=False, max_seq_len=32, carve=carve,
+            init_scheme='scaled')
+        self.substrate = LoopTransformer(cfg)
+
+    def feats(self, toks):
+        return self.substrate.encode(toks)[:, -1]
+
+
 def make_ranker(kind: str = "gru", emb: int = 64,
                 hidden: int = 128) -> _RankerBase:
+    if kind in ("looptf", "looptf_carve"):
+        return RankerLoopTF(emb=emb, hidden=hidden,
+                            carve=(kind == "looptf_carve"))
     return {"gru": RankerGRU, "gru2": RankerGRUTwoPass,
             "mlp": RankerMLP,
             "cont": RankerCont}[kind](emb=emb, hidden=hidden)

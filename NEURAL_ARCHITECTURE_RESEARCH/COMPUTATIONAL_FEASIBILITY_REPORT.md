@@ -31,3 +31,7 @@ Fresh-seed replication cost 0.567 wall-hours for 6 arm-seeds (3 seeds × control
 ## ranker-arch-ordering-v1 measured cost `[MEASURED]`
 
 The four-arm, three-seed counterfactual architecture screen completed in approximately 80 CPU-seconds after implementation/smoke, well below the two-CPU-hour budget. This demonstrates that representation-level action-ordering screens are cheap; the expensive gate remains paired closed-loop canonical evaluation, which should be reserved for arms that pass head-level criteria.
+
+## ranker-carve-ordering-v1 measured cost `[MEASURED]`
+
+The three-arm, three-seed LoopTF/carve ordering screen recorded 173.5 CPU-seconds of model fitting plus environment collection. The LoopTF substrate was roughly 6-10x slower to train than the GRU on the same labels, which is an additional reason it is not an operating candidate even where the carve mechanisms improve its own control.

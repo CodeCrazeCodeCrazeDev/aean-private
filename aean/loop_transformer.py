@@ -1257,11 +1257,12 @@ class LoopTransformer(nn.Module):
 
     # --- top-level ---
 
-    def forward(self, input_ids: torch.Tensor, media: dict | None = None,
-                return_detail: bool = False, pop_outs: dict | None = None):
-        """pop_outs: internal decode-cache populate hook (prefill) — a dict
-        keyed (exec-kind, layer) filled with the per-execution tensors the
-        incremental cache stores. Bookkeeping only; identical output."""
+    def encode(self, input_ids: torch.Tensor, media: dict | None = None,
+               return_detail: bool = False, pop_outs: dict | None = None):
+        """Token/media input -> final normalized hidden states (B,T,d_model).
+
+        This is the feature path used when the substrate is wrapped by a
+        task-specific ranker head; forward() applies the LM head on top."""
         if input_ids.ndim != 2 or not input_ids.shape[0] or not input_ids.shape[1]:
             raise ValueError('input_ids must have nonempty batch and token dimensions')
         x = self.embed(input_ids)
@@ -1305,6 +1306,19 @@ class LoopTransformer(nn.Module):
         x = self._run_section(self.coda, x2, 'coda', pos, detail, rt,
                               pop=pop_outs)
         x = self.norm(x)
+        if return_detail:
+            detail.update(beta1=beta1, beta2=beta2,
+                          loop_indices=stored['indices'])
+            return x, detail
+        return x
+
+    def forward(self, input_ids: torch.Tensor, media: dict | None = None,
+                return_detail: bool = False, pop_outs: dict | None = None):
+        """pop_outs: internal decode-cache populate hook (prefill) — a dict
+        keyed (exec-kind, layer) filled with the per-execution tensors the
+        incremental cache stores. Bookkeeping only; identical output."""
+        x, detail = self.encode(input_ids, media=media, return_detail=True,
+                                pop_outs=pop_outs)
         if (self.training and getattr(self.cfg, 'mtp', False) and media is None and input_ids.shape[1] >= 3):
             h = F.silu(self.mtp_proj(x))
             if self.cfg.tie_lm_head:
@@ -1321,8 +1335,6 @@ class LoopTransformer(nn.Module):
         else:
             logits = self.lm_head(x)
         if return_detail:
-            detail.update(beta1=beta1, beta2=beta2,
-                          loop_indices=stored['indices'])
             return logits, detail
         return logits
 

@@ -15,3 +15,4 @@
 Negative results constrain the architecture more strongly than positive toy gains. They are retained as primary scientific evidence.
 | Capacity-matched orderless MLP fails the frozen counterfactual ordering screen | ranker-arch-ordering-v1 `[MEASURED]` | More parameters do not turn pooling into a reliable ordering architecture |
 | Continuous-input GRU loses badly under identical counterfactual labels | ranker-arch-ordering-v1 mean delta -0.1159 `[MEASURED]` | Quantization remains unsupported as the binding handicap under the fixed objective |
+| Capacity-matched LoopTF ranker loses to GRU on all ordering seeds | ranker-carve-ordering-v1 mean delta -0.1278 control / -0.0734 carved `[MEASURED]` | Do not replace the token-sequence GRU with this substrate despite carve mechanism gain |

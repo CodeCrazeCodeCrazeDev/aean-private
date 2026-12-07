@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T09:56:00+03:00",
+  "updated_eat": "2026-12-07T11:10:56+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -85,6 +85,63 @@
         "scope": "head-level pairwise ordering in synthetic economy; not canonical decision evidence"
       },
       "interpretation": "No challenger met the predeclared promotion rule. Capacity-matched orderless MLP had a positive mean gain but failed seed consistency and reward-MSE guardrail; continuous input was materially worse. GRU remains the provisional architecture for this head-level task only."
+    },
+    {
+      "protocol": "ranker-carve-ordering-v1",
+      "status": "MEASURED",
+      "hypothesis": "The Model Carving structural mechanisms that improved tiny LM held-out CE also improve counterfactual action ordering when a capacity-matched LoopTransformer ranker is compared bitwise against carve=False.",
+      "target_project": "AEAN",
+      "candidate_architecture": "106,408-parameter LoopTransformer action ranker, identical except carve=False versus carve=True, behind the shared PUCT ranker heads",
+      "baselines": [
+        "gru128_tokens current head-level ordering architecture",
+        "looptf64_control identical substrate with carve=False"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 6404/6505/6606 and eval seed 830001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus GRU and versus loop-transformer control",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "carve arm does not beat GRU by >=+0.05 sign accuracy on >=2/3 seeds with mean >=+0.05",
+        "carve arm does not beat carve=False control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+        "held-out reward-MSE ratio exceeds 1.25 on any seed"
+      ],
+      "expected_resource_consumption": "CPU-only; approximately 15-25 minutes at one thread; no network; no spend",
+      "actual_start_eat": "2026-12-07T11:03:14+03:00",
+      "raw_output": "data/ranker_carve_ordering.json",
+      "authority": "research-only head-level mechanism screen; no canonical promotion, deployment, or external action",
+      "smoke_test": "passed end-to-end plumbing probe on one seed/all three arms; numerical smoke output explicitly non-evidential",
+      "smoke_output": "data/ranker_carve_ordering_smoke.json",
+      "run_log": "data/ranker_carve_ordering_run.log",
+      "actual_end_eat": "2026-12-07T11:10:56+03:00",
+      "result": {
+        "verdict": "CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY",
+        "heldout_ordering_n": 227,
+        "looptf_control_mean_gain_vs_gru": -0.12775330396475773,
+        "looptf_carve_mean_gain_vs_gru": -0.0734214390602056,
+        "carve_vs_control_deltas": [
+          0.052863436123347984,
+          0.10132158590308366,
+          0.008810572687224738
+        ],
+        "carve_vs_control_mean_gain": 0.05433186490455213,
+        "carve_vs_control_reward_mse_ratios": [
+          0.8937973457388825,
+          1.0300647761612765,
+          1.1119867876400538
+        ],
+        "parameters": {
+          "gru128_tokens": 105262,
+          "looptf64_control": 106408,
+          "looptf64_carve": 106408
+        },
+        "raw_output": "data/ranker_carve_ordering.json",
+        "scope": "mechanism-level support inside a non-competitive LoopTF substrate; no canonical or entrepreneurial promotion"
+      },
+      "interpretation": "The carve=True arm improved the bitwise-paired LoopTF control on 2/3 seeds and mean sign accuracy, satisfying the predeclared mechanism attribution rule. It still lost to the GRU on all three seeds and therefore failed the architecture challenge. This is evidence for the carving mechanisms at a decision-relevant head-level endpoint, not evidence that a LoopTF ranker should replace the GRU."
     }
   ]
 }

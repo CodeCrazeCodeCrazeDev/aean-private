@@ -35,3 +35,13 @@ Under the fixed pairwise-ordering objective (rank weight 0.6), fresh train seeds
 - continuous-input GRU mean delta -0.1159 and failed every seed.
 
 Verdict: `GRU_RETAINED_HEAD_LEVEL`. Sequence/token representation remains the provisional ordering architecture; continuous features and orderless pooling did not clear the frozen head-level screen. This does not establish closed-loop decision utility.
+
+## carve action-ordering mechanism screen — ranker-carve-ordering-v1 `[MEASURED]`
+
+A new frozen protocol reused the pairwise counterfactual-ordering objective and GRU baseline with fresh train seeds 6404/6505/6606 and held-out eval seed 830001. Both LoopTF ranker arms had 106,408 parameters versus the 105,262-parameter GRU:
+
+- unmodified LoopTF control lost to the GRU on every seed; mean sign-accuracy delta -0.1278;
+- carved LoopTF also lost to the GRU on every seed; mean delta -0.0734;
+- carve versus the identical LoopTF control was +0.0529/+0.1013/+0.0088 sign accuracy, mean +0.0543, satisfying the predeclared mechanism-attribution rule (>=+0.02 on >=2/3 seeds and reward-MSE ratio <=1.25).
+
+Verdict: `CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY`. This is the first decision-relevant head-level evidence that the carving mechanisms do useful work outside byte-LM CE, but the tested substrate is not competitive with the GRU and earns no promotion.

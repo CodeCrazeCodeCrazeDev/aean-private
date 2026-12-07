@@ -13,3 +13,5 @@ Nanbeige4.1-3B route,pretrained HF backbone,none,none,weights missing; no eval,h
 ranker_arch_gru128,token-sequence ranker,held-out counterfactual action ordering,orderless/continuous challengers,mean sign_acc 0.703; retained under frozen rule,low,baseline retained,head-level synthetic economy only
 ranker_arch_mlp704,orderless capacity-matched ranker,held-out counterfactual action ordering,gru128,+0.0145 mean sign_acc but failed seed and reward-MSE rules,very low,rejected,head-level synthetic economy only
 ranker_arch_cont128,continuous-input GRU ranker,held-out counterfactual action ordering,gru128,-0.1159 mean sign_acc,medium,rejected,quantization control under fixed objective
+ranker_looptf64_control,loop-transformer ranker,held-out counterfactual action ordering,gru128,-0.1278 mean sign_acc,medium,rejected,head-level synthetic economy only
+ranker_looptf64_carve,carved loop-transformer ranker,held-out counterfactual action ordering,gru128 and looptf64_control,-0.0734 vs GRU but +0.0543 vs identical control,medium,experimentally_promising,mechanism support only substrate not competitive

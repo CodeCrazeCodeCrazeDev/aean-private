@@ -41,3 +41,7 @@ Smoke completed successfully on one seed/all four arms in approximately 10.4 sec
 ### Experiment result — ranker-arch-ordering-v1 `[MEASURED]`
 
 Completed in approximately 80 seconds. On held-out counterfactual ordering pairs (n=138 usable non-tie pairs), the token-sequence GRU baseline had sign accuracies 0.667/0.739/0.703 across seeds 6101/6202/6303. Challenger mean deltas: mlp128 -0.0338, capacity-matched mlp704 +0.0145, cont128 -0.1159. No challenger met the frozen rule, so the verdict is `GRU_RETAINED_HEAD_LEVEL`. Scope: synthetic-economy head-level representation screen only; no canonical promotion or entrepreneurial authority.
+
+### Experiment result — ranker-carve-ordering-v1 `[MEASURED]`
+
+Predeclared and completed a decision-relevant carve mechanism screen on fresh train seeds 6404/6505/6606 and held-out eval seed 830001. The 106,408-parameter `carve=True` LoopTF ranker improved its bitwise-paired `carve=False` control by +0.0529/+0.1013/+0.0088 sign accuracy (mean +0.0543; 2/3 seeds above +0.02; reward-MSE ratios <=1.112). It still lost to the GRU on every seed (mean -0.0734). Verdict: `CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY`. Raw artifact: `data/ranker_carve_ordering.json`; log: `data/ranker_carve_ordering_run.log`. This supports the mechanisms, not the tested substrate, and grants no promotion.

@@ -39,3 +39,7 @@ Fresh seeds replicated the tiny-scale carve CE result: +0.0376/+0.3494/+0.2889 n
 ## ranker-arch-ordering-v1 outcome — 2026-12-07 `[MEASURED]`
 
 The fixed counterfactual-ordering objective was used to compare representation choices on fresh train seeds and a fresh held-out eval seed. No challenger cleared the frozen screen. Capacity-matched orderless MLP was positive on mean sign accuracy (+0.0145) but failed seed consistency and the reward-MSE guardrail; continuous-input GRU was materially worse (-0.1159). Therefore the token-sequence GRU remains the provisional head-level ordering architecture, but this is not entrepreneurial qualification and does not change `NO_QUALIFIED_ARCHITECTURE`.
+
+## ranker-carve-ordering-v1 outcome — 2026-12-07 `[MEASURED]`
+
+The Model Carving mechanisms were tested on a decision-relevant counterfactual action-ordering endpoint under a fresh protocol. `carve=True` improved the identical LoopTF control by +0.0543 mean held-out sign accuracy and met the predeclared mechanism rule. However, both LoopTF arms remained below the token-sequence GRU on every seed; the carved arm's mean delta versus GRU was -0.0734. The correct interpretation is mechanism-level support inside a non-competitive substrate. This does not qualify Model Carving as an entrepreneurial architecture, does not replace the GRU, and leaves the overall state at `NO_QUALIFIED_ARCHITECTURE`.

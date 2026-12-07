@@ -7,7 +7,7 @@
 | Pass-1 latent bank + pass-2 window | GLM/DSA-style sparse attention | loop2_nobank ablation | No consistent advantage | Not adopted |
 | Sparse attention indexer + distillation | DeepSeek-style sparse attention adaptation | Required to train indexer; gate alternatives tested | gate+aux gradient conflict; distillation retained as necessary machinery, not a capability win | Retain only inside loop substrate |
 | DeepCrossAttention / GRN depth composition | arXiv:2502.06785 | substrate v3/v4 | Neutral | Rejected at tested scale |
-| Model Carving gates + bounded dense connections | arXiv:2611.27962 | substrate v4/v5 | Positive tiny-scale CE deltas; fresh-seed v5 replication positive on all seeds, mean +0.2253 nats `[MEASURED]` | Replicated tiny-substrate candidate; decision utility untested |
+| Model Carving gates + bounded dense connections | arXiv:2611.27962 | substrate v4/v5; ranker-carve-ordering-v1 | Positive tiny-scale CE deltas; fresh-seed v5 replication mean +0.2253 nats; decision-endpoint carve +0.0543 over identical LoopTF control but -0.0734 vs GRU `[MEASURED]` | Mechanism-supported at substrate/head level; no ranker promotion |
 | Inkling short convolutions | Inkling implementation | substrate v2 | Positive tiny-scale CE deltas | Experimentally promising |
 | Embedding RMSNorm | Inkling implementation | substrate v1 | Positive tiny-scale CE deltas | Experimentally promising |
 | Quantile router balancing | MoE load balancing | substrate v1 | Neutral | Not adopted |
