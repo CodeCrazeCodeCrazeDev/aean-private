@@ -20,6 +20,7 @@ Negative results constrain the architecture more strongly than positive toy gain
 | Inkling short convolutions alone fail the ordering mechanism rule | ranker-inkling-ordering-v1 +0.0159 mean vs control and reward-MSE guard breach `[MEASURED]` | Tiny byte-LM support does not transfer automatically to action ordering |
 | Combined Inkling normalization+convolution arm fails the reward-MSE guard | ranker-inkling-ordering-v1 +0.0659 mean vs control but seed-17107 ratio 1.479 `[MEASURED]` | Larger ordering gain is not accepted when the frozen risk guard fails |
 | Every Inkling LoopTF arm loses the GRU architecture challenge | ranker-inkling-ordering-v1 best mean delta -0.0073 `[MEASURED]` | The mechanism result is substrate-scoped and does not replace GRU |
+| GRU embedding-RMSNorm transfer misses the frozen ordering threshold | ranker-embnorm-ordering-v1 +0.0182 mean sign accuracy, no seed >=+0.05 `[MEASURED]` | Small favorable deltas do not justify architecture promotion or a decision gate |
 
 
 ## ranker-gated-write-decision-v1 `[MEASURED]`
@@ -35,3 +36,8 @@ The same checkpoint pairs were retested under the existing observable-citizen `D
 ## ranker-inkling-ordering-v1 `[MEASURED]`
 
 The factorial Inkling screen produced one supported mechanism and two negative branches. Embedding RMSNorm met the frozen rule against the identical LoopTF control (+0.0476 mean sign accuracy, all seeds positive, all reward-MSE guards passed). Short convolutions did not (+0.0159 mean, one negative seed, one reward-MSE guard breach), and the combined arm did not (+0.0659 mean but reward-MSE ratio 1.479 on seed 17107). No arm cleared the +0.05 GRU architecture challenge; the best mean delta remained -0.0073. Consequence: embedding RMSNorm is a substrate-level mechanism candidate; short-conv and combined Inkling transfer are unsupported on this endpoint.
+
+
+## ranker-embnorm-ordering-v1 `[MEASURED]`
+
+The minimal GRU transfer of embedding RMSNorm was favorable but below the frozen threshold: +0.0149/+0.0198/+0.0198 held-out sign-accuracy gains, mean +0.0182, with reward-MSE ratios 0.970/0.945/0.840. No seed reached +0.05, so the arm fails the predeclared head-level rule. Consequence: retain the ordinary GRU; this mechanism does not justify paired decision evaluation.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T15:38:31+03:00",
+  "updated_eat": "2026-12-07T16:09:09+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -468,6 +468,59 @@
         "interpretation": "Embedding RMSNorm alone met the frozen mechanism rule against the identical LoopTF control on all three seeds and passed every reward-MSE guard. Short convolutions alone did not meet the rule; the combined arm had larger ordering gain but failed the reward-MSE guard on seed 17107. No arm met the +0.05 architecture challenge versus the GRU."
       },
       "measured_resource_consumption": "546.96 CPU-seconds of model fitting plus environment collection for 15 arm-seeds"
+    },
+    {
+      "protocol": "ranker-embnorm-ordering-v1",
+      "status": "MEASURED",
+      "hypothesis": "The Inkling embedding-RMSNorm mechanism, isolated as the only supported ordering component inside the non-competitive LoopTF ranker, transfers to the competitive token-sequence GRU when applied immediately after token embedding lookup.",
+      "target_project": "AEAN",
+      "candidate_architecture": "105,326-parameter token-sequence GRU action ranker with RMSNorm after token embedding",
+      "baselines": [
+        "gru128_tokens current 105,262-parameter head-level ordering architecture"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 19107/19208/19309 and eval seed 191001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus GRU",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "candidate does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+        "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed"
+      ],
+      "expected_resource_consumption": "CPU-only; approximately 3-6 minutes at one thread; no network; no spend",
+      "authority": "research-only head-level mechanism transfer; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+      "registered_before_results_eat": "2026-12-07T16:05:30+03:00",
+      "smoke_test": "passed end-to-end plumbing probe on one seed/two arms; numerical smoke output explicitly non-evidential",
+      "smoke_output": "data/ranker_embnorm_ordering_smoke.json",
+      "run_log": "data/ranker_embnorm_ordering_run.log",
+      "actual_start_eat": "2026-12-07T16:08:00+03:00",
+      "raw_output": "data/ranker_embnorm_ordering.json",
+      "actual_end_eat": "2026-12-07T16:09:09+03:00",
+      "result": {
+        "verdict": "EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL",
+        "heldout_ordering_n": 280,
+        "sign_acc_gains_vs_gru": [
+          0.014851485148514865,
+          0.01980198019801971,
+          0.01980198019801982
+        ],
+        "mean_sign_acc_gain": 0.018151815181518132,
+        "reward_mse_ratios": [
+          0.9697695854172372,
+          0.9447249739221608,
+          0.8397815283514664
+        ],
+        "parameters": {
+          "gru128_tokens": 105262,
+          "gru128_embnorm": 105326
+        },
+        "model_fit_seconds": 39.60565996170044,
+        "interpretation": "Embedding RMSNorm improved held-out ordering slightly on all three seeds and improved reward MSE on every seed, but no seed reached the predeclared +0.05 sign-accuracy threshold and the mean gain was +0.0182. The ordinary GRU remains the head-level baseline."
+      },
+      "measured_resource_consumption": "39.61 CPU-seconds of model fitting plus environment collection for 6 arm-seeds"
     }
   ]
 }

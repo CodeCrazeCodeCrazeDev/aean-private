@@ -10,6 +10,7 @@ the neural contribution lives in these heads — and it is 18x cheaper.
 import torch
 import torch.nn as nn
 
+from aean.attention import RMSNorm
 from aean.loop_transformer import LoopTFConfig, LoopTransformer
 from env.economy import N_STATE_FIELDS, BINS_PER_FIELD, ACTION_TOKEN_BASE
 
@@ -103,6 +104,24 @@ class RankerGRUGatedWrite(RankerGRU):
         return z + self.write_gate * scale * y
 
 
+class RankerGRUEmbedRMS(RankerGRU):
+    """Inkling embedding RMSNorm adapted to the GRU input path.
+
+    The mechanism is deliberately narrower than a recurrent-state write:
+    normalize each token embedding immediately after lookup, before the
+    GRU consumes the sequence. It adds `emb` parameters and changes no
+    heads, labels, or readout."""
+
+    def __init__(self, emb: int = 64, hidden: int = 128):
+        super().__init__(emb, hidden)
+        self.embedding_norm = RMSNorm(emb)
+
+    def feats(self, toks):
+        x = self.embedding_norm(self.embed(toks))
+        h, _ = self.gru(x.transpose(0, 1).contiguous())
+        return h[-1]
+
+
 class RankerMLP(_RankerBase):
     """Orderless control: mean-pool token embeddings -> MLP. If it
     matches the GRU, sequence position isn't doing the work."""
@@ -185,5 +204,6 @@ def make_ranker(kind: str = "gru", emb: int = 64,
             emb=emb, hidden=hidden,
             gate_init=0.0 if kind == "gru_gate0" else 0.1)
     return {"gru": RankerGRU, "gru2": RankerGRUTwoPass,
+            "gru_embnorm": RankerGRUEmbedRMS,
             "mlp": RankerMLP,
             "cont": RankerCont}[kind](emb=emb, hidden=hidden)

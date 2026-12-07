@@ -64,3 +64,8 @@ The checkpoint-reuse defer-context test completed in 205.75 wall-seconds for 84 
 ## ranker-inkling-ordering-v1 measured cost `[MEASURED]`
 
 The five-arm, three-seed Inkling factorial screen recorded 546.96 CPU-seconds of model fitting plus environment collection. It is cheaper than the 756.1-second carve factorial because the LoopTF arms train somewhat faster under the fresh seed block, but the substrate remains materially more expensive than the GRU. This keeps factorial mechanism isolation feasible; it does not justify substrate promotion because every LoopTF arm still lost the frozen GRU architecture challenge.
+
+
+## ranker-embnorm-ordering-v1 measured cost `[MEASURED]`
+
+The two-arm, three-seed competitive-GRU transfer recorded 39.61 CPU-seconds of model fitting plus environment collection. Embedding RMSNorm adds only 64 parameters and trains in the same inexpensive envelope as the baseline. The cheap negative result is useful evidence: it closes the competitive-transfer question without consuming paired closed-loop evaluation budget.

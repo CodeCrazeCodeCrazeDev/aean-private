@@ -86,3 +86,8 @@ Fresh seeds 17107/17208/17309 and held-out eval seed 171001 factorially separate
 - both mechanisms: +0.0476/+0.0696/+0.0806, mean +0.0659, but the seed-17107 reward-MSE ratio was 1.479.
 
 Under the frozen +0.02 mechanism rule, only `looptf64_embnorm` is supported. None of the LoopTF arms cleared the +0.05 challenge versus the 105,262-parameter GRU; the best combined arm remained -0.0073 mean behind. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. The result supports a GRU-compatible embedding-RMSNorm isolation, not a LoopTF promotion or a decision claim.
+
+
+## GRU embedding-RMSNorm transfer - ranker-embnorm-ordering-v1 `[MEASURED]`
+
+The supported LoopTF mechanism was ported directly into the competitive GRU as `GRU(RMSNorm(E(s)))`, adding 64 parameters. Fresh seeds 19107/19208/19309 and held-out eval seed 191001 produced +0.0149/+0.0198/+0.0198 sign-accuracy gains, mean +0.0182, with reward-MSE ratios 0.970/0.945/0.840. The direction is consistently favorable, but the frozen head-level rule requires +0.05 on at least two seeds and +0.05 mean; no seed met it. Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`; the substrate-scoped LoopTF gain does not transfer strongly enough to justify promotion or a decision gate.

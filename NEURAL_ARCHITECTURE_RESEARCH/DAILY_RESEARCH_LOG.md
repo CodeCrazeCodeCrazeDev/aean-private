@@ -100,3 +100,10 @@ Registered the protocol before results, completed a plumbing smoke (non-evidenti
 - Architecture challenge vs GRU: all four LoopTF arms failed; best mean delta was `looptf64_inkling` -0.0073, followed by `looptf64_embnorm` -0.0256.
 
 Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. Embedding RMSNorm is a real mechanism-level ordering candidate inside the non-competitive LoopTF substrate; it does not replace the GRU or provide decision authority. Raw artifact: `data/ranker_inkling_ordering.json`; run log: `data/ranker_inkling_ordering_run.log`.
+
+
+### Experiment result - ranker-embnorm-ordering-v1 `[MEASURED]`
+
+Registered the minimal competitive-substrate transfer before results, completed a non-evidential smoke probe, and ran fresh train seeds 19107/19208/19309 with held-out eval seed 191001. `gru128_embnorm` adds 64 RMSNorm parameters (105,326 versus 105,262 for the GRU) and normalizes token embeddings before recurrence.
+
+Held-out sign-accuracy gains versus GRU were +0.0149/+0.0198/+0.0198, mean +0.0182; reward-MSE ratios were 0.970/0.945/0.840. The direction is consistently favorable, but no seed reached the frozen +0.05 threshold. Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`. The ordinary GRU remains the learned ordering baseline, and no paired decision-level gate is justified. Raw artifact: `data/ranker_embnorm_ordering.json`; run log: `data/ranker_embnorm_ordering_run.log`.

@@ -67,9 +67,9 @@ x_0=\mathrm{RMSNorm}(E(s)),\qquad y_\ell=\mathrm{DWConv}_{k=4}^{\mathrm{causal}}
 
 **Hypothesis.** If Inkling's tiny-substrate gains reflect stable input calibration and local temporal mixing rather than CE idiosyncrasy, one component should improve held-out counterfactual action ordering under identical labels, parameters, and seeds.
 
-**Status.** `MEASURED` by `ranker-inkling-ordering-v1`: embedding RMSNorm passed the predeclared mechanism rule (+0.0476 mean sign accuracy vs identical LoopTF control, all seeds positive, reward-MSE ratios <=1.166). Short convolutions failed (+0.0159 mean and a 1.968 reward-MSE ratio), and the combined arm failed the risk guard (+0.0659 mean but ratio 1.479). No arm cleared the +0.05 GRU architecture challenge `[MEASURED]`.
+**Status.** `MEASURED` by `ranker-inkling-ordering-v1` and `ranker-embnorm-ordering-v1`: embedding RMSNorm passed the predeclared mechanism rule inside LoopTF (+0.0476 mean sign accuracy vs identical control, all seeds positive, reward-MSE ratios <=1.166), but its minimal GRU transfer gained only +0.0182 mean and no seed reached +0.05. Short convolutions failed the ordering mechanism rule (+0.0159 mean and a 1.968 reward-MSE ratio), and the combined arm failed the risk guard (+0.0659 mean but ratio 1.479). No arm cleared the +0.05 GRU architecture challenge `[MEASURED]`.
 
-**Consequence.** Embedding RMSNorm remains a mechanism candidate worth isolating in the competitive GRU; short-conv and combined Inkling variants are unsupported on this endpoint. No decision-level or entrepreneurial qualification follows.
+**Consequence.** Embedding RMSNorm remains substrate-scoped mechanism evidence, not a competitive GRU architecture improvement; short-conv, combined, and GRU-transfer variants are unsupported on this endpoint. No decision-level or entrepreneurial qualification follows.
 
 ## Required qualification protocol for original hypotheses
 

@@ -16,6 +16,7 @@ Repository baseline and canonical-verdict evidence summarized in `AGENTS.md` and
 - `trt_w06_defer` is the first ranker arm to clear the canonical promotion rule: replicated ToM survival advantage, exact citizen ties by construction. This is simulator evidence only and depends on a defer gate.
 - `ranker-gated-write-decision-v1` and `ranker-gated-write-defer-v1` failed to beat the ordinary GRU under paired raw-PUCT and defer contexts; learned-mechanism ordering gains do not yet justify changing the decision baseline.
 - `ranker-inkling-ordering-v1` supports embedding RMSNorm only as a substrate-level mechanism (+0.0476 mean vs identical LoopTF control); no tested LoopTF arm beat the GRU baseline under the architecture rule.
+- `ranker-embnorm-ordering-v1` shows embedding RMSNorm does not clear the same mechanism threshold inside the GRU (+0.0182 mean; no seed >=+0.05), so the ordinary GRU remains the learned ordering baseline.
 - Environment oracle leaves substantial headroom, so better decisions remain possible, but current learned state prediction is not the mechanism capturing it.
 
 ## Scientific conclusion

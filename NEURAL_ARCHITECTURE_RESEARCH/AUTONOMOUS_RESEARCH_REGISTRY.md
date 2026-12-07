@@ -19,7 +19,7 @@ No neural architecture is qualified for AEAN's operating policy. The operating b
 | Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
 | Model Carving structural mechanisms | `EXPERIMENTALLY_PROMISING` at mechanism/head level; decision-context transfer `REJECTED` | CE and ordering gains replicated, but raw-PUCT and defer-context decision tests did not beat GRU (`-0.079` and `-0.037` pooled survival) `[MEASURED]` | Do not port gated writes into PUCT decision use; donor pressure/removal remains a separate unproven question |
 | Inkling short convolutions | `RESEARCH_CANDIDATE_IDENTIFIED` | Tiny byte-LM CE gain was positive, but the ranker-ordering factorial failed the mechanism rule: +0.0159 mean vs identical LoopTF control and reward-MSE guard breach `[MEASURED]` | Deprioritize unless a new bottleneck hypothesis appears |
-| Embedding RMSNorm | `EXPERIMENTALLY_PROMISING` | v1 BORROW-SUPPORTED mean +0.076 nats; ranker-ordering transfer gained +0.0476 vs identical LoopTF control on all seeds and passed reward-MSE guards `[MEASURED]` | Isolate in the competitive GRU substrate; still no decision authority |
+| Embedding RMSNorm | `RESEARCH_CANDIDATE_IDENTIFIED` | v1 BORROW-SUPPORTED mean +0.076 nats; +0.0476 vs identical LoopTF ranker control, but competitive-GRU transfer gained only +0.0182 mean and missed the +0.05 rule `[MEASURED]` | Retain as substrate-scoped evidence; no decision test justified |
 | Inkling normalization + short conv combination | `RESEARCH_CANDIDATE_IDENTIFIED` | Ordering gain was +0.0659 vs control but failed the frozen reward-MSE guard on one seed `[MEASURED]` | Do not treat as supported under the fixed rule |
 | DeepCrossAttention/DCA depth composition | `REJECTED` at tiny tested scale | v3/v4 BORROW-NEUTRAL; input-dependent variants did not help `[MEASURED]` | Deprioritize |
 | Kimi-K3-style compact backbone | `SUSPENDED` | Useful reference implementation; resemblance is not capability; no qualified decision advantage `[REPO]` | Use only as controlled experimental substrate |
@@ -86,3 +86,10 @@ Predeclared and completed the factorial Inkling transfer screen on fresh train s
 Against the identical LoopTF control, embedding RMSNorm gained +0.0256/+0.0623/+0.0549 held-out sign accuracy (mean +0.0476) and passed every reward-MSE guard. Short convolutions alone gained +0.0256/-0.0293/+0.0513 (mean +0.0159) and breached the reward-MSE guard on seed 17107. The combined arm gained +0.0476/+0.0696/+0.0806 (mean +0.0659) but also breached the reward-MSE guard on seed 17107.
 
 Against the GRU, no LoopTF arm was architecture-promising: control -0.0733, embedding RMSNorm -0.0256, short convolutions -0.0574, and combined -0.0073 mean sign accuracy. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. This isolates embedding RMSNorm as a transferable mechanism candidate, not a qualified ranker or decision architecture.
+
+
+### Experiment result - ranker-embnorm-ordering-v1 `[MEASURED]`
+
+Predeclared and completed the minimal GRU transfer on fresh train seeds 19107/19208/19309 and held-out eval seed 191001. `gru128_embnorm` adds 64 embedding-normalization parameters (105,326 versus the 105,262-parameter GRU) and normalizes each token embedding immediately after lookup.
+
+Held-out sign-accuracy gains versus GRU were +0.0149/+0.0198/+0.0198, mean +0.0182; reward-MSE ratios were 0.970/0.945/0.840. Although all three ordering deltas and all reward-MSE deltas were favorable, no seed reached the frozen +0.05 threshold. Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`. The ordinary GRU remains the learned ordering baseline and no paired decision-level test is justified.

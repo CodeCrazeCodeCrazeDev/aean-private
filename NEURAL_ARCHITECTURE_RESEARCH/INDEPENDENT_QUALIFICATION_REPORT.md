@@ -76,3 +76,10 @@ Verdict: `GRU_RETAINED_UNDER_DEFER`. The defer wrapper restored the rules floor;
 The remaining Inkling mechanisms were factorially isolated inside the identical 106,408-parameter LoopTF action ranker on fresh train seeds 17107/17208/17309 and held-out eval seed 171001. Embedding RMSNorm met the frozen mechanism rule: +0.0256/+0.0623/+0.0549 sign-accuracy gains versus control, mean +0.0476, with all reward-MSE ratios <=1.25. Short convolutions did not meet the rule (mean +0.0159 and one reward-MSE guard breach); the combined arm had +0.0659 mean gain but failed the reward-MSE guard on seed 17107.
 
 No arm cleared the +0.05 architecture challenge versus the ordinary GRU; the best LoopTF variant remained -0.0073 mean behind. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. Embedding RMSNorm is now the remaining transferable mechanism candidate at this head-level endpoint; it is not a qualified architecture and overall state remains `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-embnorm-ordering-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The remaining Inkling mechanism was transferred minimally into the competitive GRU: RMSNorm after token embedding, adding 64 parameters. On fresh train seeds 19107/19208/19309 and held-out eval seed 191001, `gru128_embnorm` improved sign accuracy on every seed (+0.0149/+0.0198/+0.0198; mean +0.0182) and improved reward MSE on every seed. However, the frozen architecture rule requires +0.05 on at least two seeds and +0.05 mean; no seed met it.
+
+Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`. The ordinary GRU remains the provisional learned ordering baseline, no paired decision-level gate is justified, and overall state remains `NO_QUALIFIED_ARCHITECTURE`.
