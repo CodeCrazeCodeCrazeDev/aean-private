@@ -79,6 +79,30 @@ class RankerGRUTwoPass(RankerGRU):
         return h2[-1]
 
 
+class RankerGRUGatedWrite(RankerGRU):
+    """Model-Carving gated write adapted to a GRU readout.
+
+    The prior hidden state is the stream z, the final GRU output is the
+    branch y, and the readout is z + g*(rms(z)/rms(y))*y. This isolates
+    the strongest mechanism from ranker-carve-isolation-v1 inside the
+    competitive recurrent substrate; it adds exactly one parameter."""
+
+    def __init__(self, emb: int = 64, hidden: int = 128,
+                 gate_init: float = 0.1):
+        super().__init__(emb, hidden)
+        self.write_gate = nn.Parameter(torch.tensor(float(gate_init)))
+
+    def feats(self, toks):
+        h, _ = self.gru(self.embed(toks).transpose(0, 1).contiguous())
+        z, y = h[-2], h[-1]
+        z_rms = z.pow(2).mean(-1, keepdim=True).sqrt()
+        y_rms = y.pow(2).mean(-1, keepdim=True).sqrt()
+        scale = torch.where(y_rms != 0,
+                            z_rms / y_rms.clamp_min(1e-12),
+                            torch.zeros_like(y_rms))
+        return z + self.write_gate * scale * y
+
+
 class RankerMLP(_RankerBase):
     """Orderless control: mean-pool token embeddings -> MLP. If it
     matches the GRU, sequence position isn't doing the work."""
@@ -149,6 +173,10 @@ def make_ranker(kind: str = "gru", emb: int = 64,
             carve=(kind == "looptf_carve"),
             carve_gates=(kind == "looptf_gates"),
             carve_connections=(kind == "looptf_connections"))
+    if kind in ("gru_gate0", "gru_gate01"):
+        return RankerGRUGatedWrite(
+            emb=emb, hidden=hidden,
+            gate_init=0.0 if kind == "gru_gate0" else 0.1)
     return {"gru": RankerGRU, "gru2": RankerGRUTwoPass,
             "mlp": RankerMLP,
             "cont": RankerCont}[kind](emb=emb, hidden=hidden)

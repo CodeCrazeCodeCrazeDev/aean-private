@@ -47,3 +47,8 @@ The Model Carving mechanisms were tested on a decision-relevant counterfactual a
 ## ranker-carve-isolation-v1 outcome - 2026-12-07 `[MEASURED]`
 
 The carve mechanisms were separated under a fresh counterfactual action-ordering protocol. Gated writes improved the identical LoopTF control by +0.1147 mean sign accuracy, dense depth connections by +0.0594, and both by +0.1039; all passed the mechanism rule on every seed. The strongest gates-only substrate reached +0.0445 versus the GRU, below the +0.05 promotion floor. This isolates gated writes as the best candidate mechanism but does not qualify the LoopTF ranker or change `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-gated-write-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The isolated gated-write mechanism transferred into the GRU substrate under a fresh frozen ordering protocol. `gru128_gate0` gained +0.0521 mean sign accuracy and `gru128_gate01` gained +0.0660 versus the same-data GRU baseline; both met the predeclared 2/3-seed and reward-MSE criteria. This is head-level experimental support only. Because each gated arm regressed on seed 8603 and no closed-loop decision evaluation has been run, this does not replace the GRU operating baseline and does not change `NO_QUALIFIED_ARCHITECTURE`.

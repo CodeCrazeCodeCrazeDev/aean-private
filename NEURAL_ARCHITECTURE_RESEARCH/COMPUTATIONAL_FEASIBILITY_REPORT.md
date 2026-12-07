@@ -39,3 +39,8 @@ The three-arm, three-seed LoopTF/carve ordering screen recorded 173.5 CPU-second
 ## ranker-carve-isolation-v1 measured cost `[MEASURED]`
 
 The five-arm, three-seed component-isolation screen recorded 756.1 CPU-seconds of model fitting plus environment collection. This remains feasible but materially more expensive than the first ordering screen because each seed trains four LoopTF variants in addition to the GRU.
+
+
+## ranker-gated-write-v1 measured cost `[MEASURED]`
+
+The three-arm, three-seed recurrent gated-write transfer screen recorded 39.85 CPU-seconds of model fitting plus environment collection. Each gated arm adds exactly one trainable scalar (105,263 parameters versus 105,262 for GRU) and trains in roughly the same wall-time envelope as the baseline under this workload; observed train-time ratios ranged from 0.37 to 1.30, too variable to claim a consistent speed difference. This is inexpensive enough to require fresh independent replication before any promotion discussion.

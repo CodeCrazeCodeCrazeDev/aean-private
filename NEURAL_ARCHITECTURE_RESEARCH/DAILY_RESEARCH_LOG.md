@@ -49,3 +49,13 @@ Predeclared and completed a decision-relevant carve mechanism screen on fresh tr
 ### Experiment result - ranker-carve-isolation-v1 `[MEASURED]`
 
 Predeclared and completed component isolation on fresh seeds 7407/7508/7609 and eval seed 930001. Gated writes were the largest mechanism (+0.1147 mean sign accuracy versus the identical LoopTF control), dense connections were independently positive (+0.0594), and the combined arm was +0.1039. The gates-only arm nearly challenged the GRU but remained below the frozen +0.05 floor (+0.0445 mean). Verdict: `CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY`. Raw artifact: `data/ranker_carve_isolation.json`; log: `data/ranker_carve_isolation_run.log`. Model fitting cost 756.1 CPU-seconds.
+
+
+### Experiment result - ranker-gated-write-v1 `[MEASURED]`
+
+Completed the predeclared transfer of the isolated rms-normalized gated-write mechanism into the competitive token-sequence GRU substrate. Fresh train seeds 8401/8502/8603, held-out eval seed 1030001, 240 usable held-out counterfactual pairs. Model fitting cost 39.85 CPU-seconds.
+
+- `gru128_gate0` (105,263 params): mean +0.0521 sign accuracy vs `gru128_tokens`; +0.0990/+0.1146/-0.0573 by seed; all reward-MSE ratios <=1.067.
+- `gru128_gate01` (105,263 params): mean +0.0660; +0.1198/+0.1510/-0.0729 by seed; all reward-MSE ratios <=0.968.
+
+Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL`. This is a narrow positive for mechanism transfer under the fixed ordering objective. Because both gated arms regressed on one fresh seed, the next step is fresh-seed replication; paired closed-loop decision utility remains unmeasured. No canonical promotion, deployment, or authority follows.

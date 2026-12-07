@@ -55,3 +55,8 @@ Fresh seeds 7407/7508/7609 and held-out eval seed 930001 separated the two carve
 - gates plus connections: +0.0486/+0.1700/+0.0931, mean +0.1039.
 
 All three component arms met the predeclared mechanism rule on every seed. Against the GRU baseline, none cleared the +0.05 architecture rule; gates-only was closest at +0.0445 mean. Interpretation: the gated-write path is the strongest transferable mechanism; the dense-depth path is secondary and does not add to gates under this endpoint.
+
+
+## gated-write transfer ablation - ranker-gated-write-v1 `[MEASURED]`
+
+The strongest isolated Model Carving mechanism was adapted to the competitive token-sequence GRU as `h_head = h_prev + g * rms(h_prev)/rms(h_final) * h_final`, with `h_prev` the prior recurrent state and `h_final` the final recurrent output. Fresh seeds 8401/8502/8603 and held-out eval seed 1030001 produced mean sign-accuracy gains of +0.0521 (zero-init gate) and +0.0660 (0.1-init gate) versus the bitwise-paired GRU. Both met the predeclared head-level rule and reward-MSE guardrails, but both regressed on seed 8603. Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL`; mechanism transfer is promising, not yet a validated architecture replacement.

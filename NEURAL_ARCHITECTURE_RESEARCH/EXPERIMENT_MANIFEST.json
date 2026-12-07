@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T11:51:41+03:00",
+  "updated_eat": "2026-12-07T11:56:38+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -192,6 +192,61 @@
         "raw_output": "data/ranker_carve_isolation.json"
       },
       "interpretation": "Both structural components independently improve the same LoopTF control on all three fresh seeds. Gated writes carry the larger effect (+0.1147) and are stronger than the combined arm (+0.1039), while dense connections are positive (+0.0594). The gates-only LoopTF narrows but does not clear the GRU challenge (+0.0445 mean, below the +0.05 predeclared floor)."
+    },
+    {
+      "protocol": "ranker-gated-write-v1",
+      "status": "COMPLETED",
+      "hypothesis": "The strongest isolated Model Carving component, rms-normalized gated writes, transfers to the competitive token-sequence GRU substrate and improves held-out counterfactual action ordering.",
+      "target_project": "AEAN",
+      "candidate_architecture": "105,263-parameter GRU ranker with one scalar recurrent gated write; zero-init and donor-init 0.1 variants",
+      "baselines": [
+        "gru128_tokens current head-level ordering architecture"
+      ],
+      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and eval seed 1030001",
+      "evaluation_metrics": [
+        "held-out counterfactual pairwise sign accuracy",
+        "held-out predicted/realized delta Pearson",
+        "held-out reward-MSE ratio versus baseline",
+        "parameter count",
+        "training wall time"
+      ],
+      "failure_criteria": [
+        "challenger mean sign-accuracy gain below +0.05",
+        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+        "held-out reward-MSE ratio exceeds 1.25 on any seed"
+      ],
+      "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+      "actual_start_eat": "2026-12-07T11:56:38+03:00",
+      "raw_output": "data/ranker_gated_write_ordering.json",
+      "authority": "research-only head-level mechanism transfer; no canonical promotion, deployment, or external action",
+      "actual_complete_eat": "2026-12-07T12:03:00+03:00",
+      "result": {
+        "verdict": "GATED_WRITE_SUPPORTED_HEAD_LEVEL: gru128_gate0,gru128_gate01",
+        "base_sign_acc_mean": 0.623264,
+        "gate0": {
+          "mean_sign_acc_gain": 0.0520833,
+          "seeds_meeting_gain": 2,
+          "reward_mse_ratios": [
+            1.0672,
+            0.7284,
+            0.8882
+          ],
+          "head_level_promising": true
+        },
+        "gate01": {
+          "mean_sign_acc_gain": 0.0659722,
+          "seeds_meeting_gain": 2,
+          "reward_mse_ratios": [
+            0.9683,
+            0.6611,
+            0.8131
+          ],
+          "head_level_promising": true
+        },
+        "interpretation": "head-level mechanism transfer supported; one of three fresh seeds regressed for each gated arm, so paired decision-level replication is required before any architecture promotion"
+      },
+      "measured_resource_consumption": "39.85 CPU-seconds model fitting plus environment collection on one thread",
+      "run_log": "data/ranker_gated_write_ordering_run.log"
     }
   ]
 }
