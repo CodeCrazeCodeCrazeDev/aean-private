@@ -282,6 +282,7 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/hive.py:Hive.reclaim_stale": "hive:task",
     "ops/hive.py:Hive.submit": "hive:task",
     "ops/hive.py:Hive.referee": "hive:task",
+    "ops/revenue.py:RevenueGraph.emit": "revenue:emit",
 }
 
 

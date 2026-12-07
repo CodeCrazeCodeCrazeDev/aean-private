@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 501 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 502 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -896,6 +896,12 @@ Source: PLAN_STATUS "architecture hardening tranche 83" (2026-12-07). `[MEASURED
 
 500. W-500 `FounderLoop.step` drained a bound venture's queued task list with a raw unfiltered `SELECT` — any caller could enumerate the venture's pending retrieve work with no `data:task:read` check.
 501. W-501 `VerifierAgent.sweep` re-read report rows (evidence, provenance, `known_at`, confidence) with a raw `SELECT` after the gated `read_pool` — the verifier agent's own principal was never authorized for the report read itself.
+
+### A76. RevenueGraph emit plane (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 84" (2026-12-07). `[MEASURED]` tenant-revenue plus the caller regression selection and live surface inventory.
+
+502. W-502 `RevenueGraph.emit` wrote attribution-DAG rows (`flow_objects`) attributed to a free-text venture label with no actor or `revenue:emit` policy — any caller could write signal/lead/deal records under a bound venture's name.
 
 ## B. Weaknesses — open / documented-not-fixed
 

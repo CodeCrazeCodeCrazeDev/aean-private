@@ -2538,3 +2538,16 @@ Eighty-third scoped hardening tranche — closes two residual raw reads inside t
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **501 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_founder_loop.py` **11 passed in 6.22s**; focused + caller regression (`test_tenant_founder_loop.py test_founder_tick.py test_founder_bench.py test_founder_bench_v2.py test_founder_tick_marketplace.py test_evidence_chain.py`) **79 passed in 136.98s**; live `tenant_surface` report `valid:true`, 442 surfaces, 312 visibly guarded, 130 unmigrated, both new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded founder-loop change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 84: tenant-guarded RevenueGraph emit plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Eighty-fourth scoped hardening tranche — closes the last flagged label-keyed write plane: the legacy `RevenueGraph` attribution DAG.
+
+1. W-502 `emit` now resolves its `venture` label via a new `_vid_label` (exact-unique `ventures.name`, never auto-creates — same posture as Controls/EntrepreneurEngine) and requires member-level `revenue:emit` attributed to `principal_id` when the label binds. Empty, unknown and ambiguous labels keep the legacy local path.
+2. `CommercialCycle` passes its `principal_id` into the `RevenueGraph` it constructs. `deals`, `cost_ledger`, `winning_patterns` and `flow_objects` reads carry no venture column — documented venture-ambiguous legacy substrate, not silently mapped to an owner.
+3. `ops/tenant_surface.py` pins the surface. New `tests/test_tenant_revenue.py` covers member emit, viewer/foreign/missing/None denial, cross-venture denial, free-form and empty label locality, revocation, unowned optional/strict, and event-chain validity.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **502 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_revenue.py` **10 passed in 1.54s**; focused + caller regression (`test_tenant_revenue.py test_commercial.py test_operator.py test_tenant_commercial.py`) **343 passed in 98.99s**; live `tenant_surface` report `valid:true`, 442 surfaces, 313 visibly guarded, 129 unmigrated, new required pin green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded emit-plane change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

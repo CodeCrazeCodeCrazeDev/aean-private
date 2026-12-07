@@ -391,6 +391,17 @@ an owned venture, and an unregistered agent id fails closed.
 Principal-less loops fail closed on owned ventures; unowned keep
 the optional-mode local path; strict mode denies.
 
+`RevenueGraph.emit` now resolves its free-text `venture` label
+through the same exact-unique `ventures.name` resolver (never
+auto-creates) and requires member-level `revenue:emit` attributed
+to `principal_id` when the label binds. Empty, unknown and
+ambiguous labels keep the legacy local path. `CommercialCycle`
+passes its `principal_id` into the `RevenueGraph` it constructs.
+The remaining RevenueGraph tables (`deals`, `cost_ledger`,
+`winning_patterns`, `flow_objects` reads) carry no venture column
+— they stay documented venture-ambiguous legacy substrate rather
+than silently mapped to an owner.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

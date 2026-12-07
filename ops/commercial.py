@@ -172,7 +172,7 @@ class CommercialCycle:
         _isolate(op, venture_id)
         self.venture = Venture(op, venture_id,
                                principal_id=principal_id)
-        self.revenue = RevenueGraph(op)
+        self.revenue = RevenueGraph(op, principal_id=principal_id)
         from .controls import Controls
         Controls(op)
         op.db.executescript(SCHEMA)
