@@ -487,6 +487,17 @@ breaking the read-only invariant. Like `self_funding_snapshot` and
 `order_projection`, they are documented raw primitives outside the
 guarded Operator-facing boundary.
 
+`commercial_readiness.run`'s `list`/`--history` path now requires
+`data:commercial:read` attributed to `--actor` before its raw
+`commercial_readiness_records` SELECT — the four service commands
+(`check`/`record`/`assess`/`review`) were already gated at
+`compliance:*`, but the listing path enumerated a bound venture's
+records with no check. The CLI entry points `approval_exec.main`,
+`research_web.main` and `customer_interview.main` carry no queries of
+their own; they are pinned as delegated reads to the guarded
+`sync_send_evidence`, `web_brief` and `session_summary` targets so the
+inventory alarms if the entry point ever stops delegating to a gate.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

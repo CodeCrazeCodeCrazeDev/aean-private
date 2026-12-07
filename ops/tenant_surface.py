@@ -147,6 +147,7 @@ REQUIRED_GUARDED_READS = {
     "scripts/weekly_report.py:build": "data:venture:read",
     "scripts/venture_decision_report.py:_pending_marketplace":
         "data:process:read",
+    "scripts/commercial_readiness.py:run": "data:commercial:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -161,6 +162,12 @@ REQUIRED_DELEGATED_READS = {
         "ops/approvals.py:Approvals._read_scope",
     "ops/outcome_order_screen.py:build_order_screen":
         "ops/outcome_orders.py:OutcomeOrderService.replay_order",
+    "scripts/approval_exec.py:main":
+        "ops/metrics.py:sync_send_evidence",
+    "scripts/research_web.py:main":
+        "ops/web_research.py:web_brief",
+    "scripts/customer_interview.py:main":
+        "ops/customer.py:session_summary",
 }
 
 REQUIRED_GUARDED_MUTATIONS = {
@@ -443,7 +450,7 @@ def report(root: str | Path) -> dict[str, Any]:
     for surface, target in REQUIRED_DELEGATED_READS.items():
         path_text = surface.split(":", 1)[0]
         present = (base / path_text).is_file()
-        target_call = target.rsplit(".", 1)[-1]
+        target_call = target.split(":", 1)[-1].rsplit(".", 1)[-1]
         delegates = target_call in _surface_call_names(base, surface)
         target_guarded = any(
             row["surface"] == target and row["directly_guarded"]

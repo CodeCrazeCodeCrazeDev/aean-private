@@ -70,6 +70,8 @@ def run(args):
                 expected_snapshot_hash=args.expected_snapshot_hash,
                 notes=args.notes, reviewed_by=args.reviewed_by,
                 idempotency_key=args.idempotency_key, actor=args.actor)
+        operator.require_tenant_read(
+            args.venture, args.actor, "commercial")
         where = ["venture_id=?"]
         values = [args.venture]
         if args.control:
