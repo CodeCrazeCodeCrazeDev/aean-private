@@ -475,6 +475,18 @@ the ledger name resolves and `data:process:read` before the raw
 every owned venture. The CLI gained `--principal`; Namespace callers
 without the attribute keep the legacy `None` path via `getattr`.
 
+`venture_decision_report._pending_marketplace` resolves a ledger venture
+name to a kernel venture and requires `data:process:read` before reading
+its `pending_items` queue; `marketplace_lines` threads the CLI's
+`--principal` and renders a denial as a fail-visible error line rather
+than silently showing no pending approvals. `program_status._kernel` and
+`_contacts` stay unmigrated by design — they deliberately open
+`mode=ro` readonly-URI connections for status tooling, and `Operator`
+construction itself writes schema, so they cannot carry the check without
+breaking the read-only invariant. Like `self_funding_snapshot` and
+`order_projection`, they are documented raw primitives outside the
+guarded Operator-facing boundary.
+
 The scanner intentionally over-approximates. It includes private helpers,
 schema setup, synthetic experiment scripts and functions guarded by their
 caller. A visible call also cannot prove control-flow dominance or correct

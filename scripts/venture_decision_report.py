@@ -33,7 +33,8 @@ def load_ledger(path):
     return view.events, view.ok
 
 
-def _pending_marketplace(db_path: str, venture: str) -> list:
+def _pending_marketplace(db_path: str, venture: str, *,
+                         principal_id: str | None = None) -> list:
     """Pending approval items for the venture — read-only. A missing
     db or unknown venture is an honest empty list; a store that
     exists but errors must propagate — pending approvals may never
@@ -49,6 +50,7 @@ def _pending_marketplace(db_path: str, venture: str) -> list:
             (venture,)).fetchone()
         if row is None:
             return []
+        op.require_tenant_read(row["id"], principal_id, "process")
         return [dict(r) for r in op.db.execute(
             "SELECT id,kind,requested_by FROM pending_items "
             "WHERE venture_id=? AND status='pending' "
@@ -58,7 +60,8 @@ def _pending_marketplace(db_path: str, venture: str) -> list:
 
 
 def marketplace_lines(mdir: str, db_path: str,
-                      venture: str) -> list:
+                      venture: str, *,
+                      principal_id: str | None = None) -> list:
     """Optional 'Marketplace & approvals' section — read-only over the
     catalog dir and kernel queue. Returns [] when there's nothing to
     show, so ventures without a marketplace see no change."""
@@ -74,7 +77,8 @@ def marketplace_lines(mdir: str, db_path: str,
         health_error = str(e)[:160]
     pending_error = None
     try:
-        pending = _pending_marketplace(db_path, venture)
+        pending = _pending_marketplace(db_path, venture,
+                                       principal_id=principal_id)
     except Exception as e:
         pending = None
         pending_error = str(e)[:160]
@@ -203,13 +207,16 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args()
     if not VID_RE.match(args.venture or ""):
         ap.error(f"invalid venture id: {args.venture!r}")
     path = LEDGER.format(vid=args.venture)
     recs, ok = load_ledger(path)
     extra = marketplace_lines(args.marketplace, args.db,
-                              args.venture)
+                              args.venture, principal_id=args.principal)
     md = report(recs, ok, args.venture, extra_lines=extra)
     out = args.out or f"data/ventures/{args.venture}-decision-report.md"
     with open(out, "w", encoding="utf-8") as f:

@@ -145,6 +145,8 @@ REQUIRED_GUARDED_READS = {
     "ops/decision_spine.py:build_context": "data:venture:read",
     "ops/adapters.py:make_analytics_snapshot": "data:venture:read",
     "scripts/weekly_report.py:build": "data:venture:read",
+    "scripts/venture_decision_report.py:_pending_marketplace":
+        "data:process:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
