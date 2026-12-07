@@ -109,6 +109,14 @@ unowned databases retain the former operator-only fallback. Foreign, missing,
 unknown, viewer and revoked principals are denied before any claim, order or
 task row changes.
 
+The autonomy-control migration closes the highest-privilege self-authority
+boundary in the live inventory: `AutonomyPolicy.grant` requires the dedicated
+`autonomy:grant` action at owner level before creating an envelope, while
+`AutonomyPolicy.revoke` resolves the stored grant owner and requires
+`autonomy:revoke` at owner level. Unowned legacy databases retain the former
+literal-`operator` fallback; foreign, missing, unknown, non-owner and revoked
+principals fail before grant rows are written or revocation state changes.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -128,12 +136,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the outcome-lifecycle migration:
+As measured on 2026-12-07 after the autonomy-control migration:
 
 - 375 candidate venture-related database surfaces were found;
-- 169 contained some visible Kernel/tenant guard call;
-- 206 had no directly visible guard call;
-- all 40 required direct sensitive reads, four guarded delegations and 36
+- 171 contained some visible Kernel/tenant guard call;
+- 204 had no directly visible guard call;
+- all 40 required direct sensitive reads, four guarded delegations and 38
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

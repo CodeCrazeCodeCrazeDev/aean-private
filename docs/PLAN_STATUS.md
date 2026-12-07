@@ -2146,3 +2146,15 @@ Fifty-fifth scoped hardening tranche — closes two tenant-boundary gaps in the 
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **432 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: `tests/test_tenant_outcome_lifecycle.py tests/test_outcome_orders.py tests/test_selection_closeout.py tests/test_software_selection.py tests/test_software_selection_screen.py tests/test_entitlements.py tests/test_research_observer.py tests/test_outcome_loop.py tests/test_outcome_package.py tests/test_tenant_data_access.py tests/test_tenant_control_access.py` **113 passed in 50.48s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 169 visibly guarded, 206 unmigrated, and both new required mutation pins green. `[NOT RUN]` whole-repo suite for this bounded lifecycle-guard change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+## architecture hardening tranche 56: tenant-guarded autonomy control (2026-12-07, branch `devin/megaplan-v2`)
+
+Fifty-sixth scoped hardening tranche — closes the self-authority grant/revocation boundary, the highest-privilege unmigrated mutation class in the live tenant inventory.
+
+1. W-433 `AutonomyPolicy.grant` now resolves the target venture and requires the dedicated `autonomy:grant` action at owner level on tenant-owned ventures before creating an autonomy envelope. Unknown or inactive ventures fail before authorization or policy validation.
+2. W-434 `AutonomyPolicy.revoke` resolves the stored grant's owning venture and requires `autonomy:revoke` at owner level before revocation. Foreign, missing, unknown, non-owner and revoked principals cannot observe or change revocation state.
+3. Unowned ventures retain the former local `operator` fallback in optional tenant mode; `evaluate`, budget caps, promotion review and self-funding telemetry remain unchanged. The system still cannot grant itself authority: a same-organization human owner principal is now the narrowest tenant-managed grant authority.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **434 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_tenant_autonomy.py tests/test_autonomy.py tests/test_venture_viability.py tests/test_tenant_control_access.py tests/test_tenant_access.py` **48 passed in 22.67s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 171 visibly guarded, 204 unmigrated, and both new required mutation pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false. `[NOT RUN]` whole-repo suite for this bounded control-plane guard change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

@@ -102,6 +102,8 @@ REQUIRED_DELEGATED_READS = {
 }
 
 REQUIRED_GUARDED_MUTATIONS = {
+    "ops/autonomy.py:AutonomyPolicy.grant": "autonomy:grant",
+    "ops/autonomy.py:AutonomyPolicy.revoke": "autonomy:revoke",
     "ops/approvals.py:Approvals.request": "approval:request",
     "ops/approvals.py:Approvals.decide": "approval:decide",
     "ops/approvals.py:Approvals.execute": "approval:execute",

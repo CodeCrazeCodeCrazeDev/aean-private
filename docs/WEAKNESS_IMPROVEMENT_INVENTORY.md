@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 432 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 434 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -688,6 +688,13 @@ Source: PLAN_STATUS "architecture hardening tranche 55" (2026-12-07). `[MEASURED
 431. W-431 `OutcomeOrderService.record_claim` wrote an evidence claim and could pause or dispute dependent orders after reading a committed report, but never required a tenant write action for the mutation itself.
 432. W-432 `OutcomeOrderService.withdraw_consent` allowed the unauthenticated literal `operator` actor to cancel or dispute an order when a matching consent reference was supplied; tenant-owned ventures had no same-organization action check for non-customer withdrawal.
 
+### A48. Tenant autonomy grant/revocation authority (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 56" (2026-12-07). `[MEASURED]` tenant-autonomy plus autonomy/viability/tenant-control regression selection and live surface inventory.
+
+433. W-433 `AutonomyPolicy.grant` accepted only the literal actor string `operator`; on a tenant-owned venture it did not resolve organization ownership, membership, or a dedicated autonomy action before creating an authority envelope.
+434. W-434 `AutonomyPolicy.revoke` trusted the same literal actor string and did not resolve the stored grant's owning venture before revocation, allowing no same-organization owner-level check on tenant-managed records.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -970,6 +977,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (432) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (434) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

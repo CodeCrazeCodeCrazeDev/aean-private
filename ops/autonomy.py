@@ -1,11 +1,12 @@
 """autonomy-policy-v1 — bounded per-action-class autonomy envelopes.
 
 The self-sustainability scaffold: autonomy is granted per
-(venture, action_class) by the operator only, carries a hard budget
+(venture, action_class) by a human principal, carries a hard budget
 cap, and is revocable. The system may *recommend* promotion or
 demotion from measured evidence but can never grant itself a level —
-``grant``/``revoke`` require ``actor='operator'`` exactly like
-``Approvals.decide``.
+tenant-owned ventures require an owner-level grant/revoke action;
+legacy unowned ventures retain the literal ``actor='operator'``
+fallback.
 
 Levels (matching .devin/rules/ai-entrepreneur-direction.md):
   L0 research/analysis     — read-only, always allowed
@@ -73,12 +74,15 @@ class AutonomyPolicy:
         self.op.db.executescript(SCHEMA)
         self.op.db.commit()
 
-    # ---------------- grants (operator-only) ----------------
+    # ---------------- grants (human-controlled) ----------------
     def grant(self, venture_id: int, action_class: str, level: str,
               budget_minor: int = 0, *, currency: str = "USD",
               evidence_ref: str | None = None,
               actor: str = "operator") -> dict:
-        if actor != "operator":
+        self.op.require_active_venture(venture_id)
+        decision = self.op.require_tenant_access(
+            venture_id, actor, "autonomy:grant", 3)
+        if decision["org_id"] is None and actor != "operator":
             raise PermissionError(
                 "only the operator grants autonomy — the system "
                 "cannot promote itself")
@@ -111,13 +115,16 @@ class AutonomyPolicy:
 
     def revoke(self, grant_id: int, *, reason: str,
                actor: str = "operator") -> dict:
-        if actor != "operator":
-            raise PermissionError("only the operator revokes autonomy")
+        self._ensure_schema()
         row = self.op.db.execute(
             "SELECT * FROM autonomy_grants WHERE id=?",
             (grant_id,)).fetchone()
         if row is None:
             raise ValueError(f"no grant {grant_id}")
+        decision = self.op.require_tenant_access(
+            row["venture_id"], actor, "autonomy:revoke", 3)
+        if decision["org_id"] is None and actor != "operator":
+            raise PermissionError("only the operator revokes autonomy")
         if row["revoked_at"] is not None:
             return {"grant_id": grant_id, "status": "already_revoked"}
         with self.op._tx("autonomy_revoked", "venture",
