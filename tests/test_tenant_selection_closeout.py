@@ -36,6 +36,9 @@ def _world():
         access.set_policy(
             org, WRITE_ACTION, 1, data_class="control",
             idempotency_key=f"{org}-{WRITE_ACTION}")
+        access.set_policy(
+            org, "permission:grant", 3, data_class="control",
+            idempotency_key=f"{org}-permission:grant")
     access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
     access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
 

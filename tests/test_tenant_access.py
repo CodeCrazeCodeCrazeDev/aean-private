@@ -38,6 +38,9 @@ def world():
     access.set_policy(
         "acme", "tenant:read", 0, data_class="internal",
         idempotency_key="policy-read")
+    access.set_policy(
+        "acme", "permission:grant", 3, data_class="control",
+        idempotency_key="policy-permission-grant")
     access.bind_venture("acme", venture, idempotency_key="bind-owned")
     for action in ("tool:demo", "finance:journal:post", "tenant:read"):
         op.grant(venture, action, 3, "operator")

@@ -117,6 +117,14 @@ boundary in the live inventory: `AutonomyPolicy.grant` requires the dedicated
 literal-`operator` fallback; foreign, missing, unknown, non-owner and revoked
 principals fail before grant rows are written or revocation state changes.
 
+The kernel-permission migration applies the same ownership boundary to the
+lower-level authority store: `Operator.grant` requires `permission:grant` at
+owner level before writing a permission row, and `Operator.revoke` requires
+`permission:revoke` at owner level before deleting one. Revocation still does
+not require the venture to be active, so cleanup remains possible after a
+venture pauses. Unowned legacy databases retain the former literal-`operator`
+fallback.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -136,12 +144,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the autonomy-control migration:
+As measured on 2026-12-07 after the kernel-permission migration:
 
 - 375 candidate venture-related database surfaces were found;
-- 171 contained some visible Kernel/tenant guard call;
-- 204 had no directly visible guard call;
-- all 40 required direct sensitive reads, four guarded delegations and 38
+- 173 contained some visible Kernel/tenant guard call;
+- 202 had no directly visible guard call;
+- all 40 required direct sensitive reads, four guarded delegations and 40
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

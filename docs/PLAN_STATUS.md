@@ -2158,3 +2158,15 @@ Fifty-sixth scoped hardening tranche — closes the self-authority grant/revocat
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **434 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: `tests/test_tenant_autonomy.py tests/test_autonomy.py tests/test_venture_viability.py tests/test_tenant_control_access.py tests/test_tenant_access.py` **48 passed in 22.67s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 171 visibly guarded, 204 unmigrated, and both new required mutation pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false. `[NOT RUN]` whole-repo suite for this bounded control-plane guard change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+## architecture hardening tranche 57: tenant-guarded kernel permissions (2026-12-07, branch `devin/megaplan-v2`)
+
+Fifty-seventh scoped hardening tranche — closes the lower-level kernel authority boundary beneath the autonomy-policy migration.
+
+1. W-435 `Operator.grant` now requires `permission:grant` at owner level before inserting or replacing a permission on a tenant-owned venture. Unknown or inactive ventures still fail before authorization.
+2. W-436 `Operator.revoke` now requires `permission:revoke` at owner level before deleting a permission on a tenant-owned venture. Revocation intentionally does not require the venture to remain active, preserving cleanup after a pause.
+3. Unowned ventures retain the local `operator` fallback in optional tenant mode. Tenant-bound grants record the authorized principal (`granted_by`) rather than silently rewriting it to `operator`; `check`, expiry and tool-execution semantics remain unchanged.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **436 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_tenant_kernel_permissions.py tests/test_tenant_access.py tests/test_tenant_selection_closeout.py tests/test_tenant_control_access.py tests/test_tenant_autonomy.py tests/test_approvals.py` **63 passed in 6.58s**; targeted `tests/test_operator.py` permission/revocation selection **5 passed, 279 deselected**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 173 visibly guarded, 202 unmigrated, and both new required mutation pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false. `[NOT RUN]` whole-repo suite for this bounded kernel-authority guard change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

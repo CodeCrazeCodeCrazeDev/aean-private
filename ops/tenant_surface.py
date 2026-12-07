@@ -122,6 +122,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/customer.py:delete_session": "customer:session:delete",
     "ops/evidence_guard.py:bind_task_evidence": "research:write",
     "ops/kernel.py:Operator.commit_report": "research:write",
+    "ops/kernel.py:Operator.grant": "permission:grant",
+    "ops/kernel.py:Operator.revoke": "permission:revoke",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
     "ops/kernel.py:Operator.verify_report": "research:write",

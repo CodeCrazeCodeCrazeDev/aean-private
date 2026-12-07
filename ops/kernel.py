@@ -1106,9 +1106,11 @@ class Operator:
         self._nonempty_text(action_class, 'action class')
         if isinstance(level, bool) or not isinstance(level, int) or level < 0:
             raise ValueError('permission level must be a nonnegative integer')
-        # authority must resolve to a real principal: the human
-        # operator or a registered agent — not a bare label.
-        if granted_by != "operator":
+        decision = self.require_tenant_access(
+            venture_id, granted_by, "permission:grant", 3)
+        # authority must resolve to a real principal: a tenant owner on an
+        # owned venture, or the local operator on a legacy unowned venture.
+        if decision["org_id"] is None and granted_by != "operator":
             raise PermissionDenied(
                 'only the operator can grant authority')
         if expires_at is not None:
@@ -1278,7 +1280,10 @@ class Operator:
         return ventures
 
     def revoke(self, venture_id, action_class, by='operator'):
-        if by != 'operator': raise PermissionDenied('only the operator can revoke authority')
+        decision = self.require_tenant_access(
+            venture_id, by, "permission:revoke", 3)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionDenied('only the operator can revoke authority')
         with self._tx('permission_revoked','venture',venture_id,by,action_class=action_class):
             self.db.execute('DELETE FROM permissions WHERE venture_id=? AND action_class=?', (venture_id,action_class))
 
