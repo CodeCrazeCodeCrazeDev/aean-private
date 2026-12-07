@@ -97,6 +97,8 @@ REQUIRED_GUARDED_READS = {
     "ops/commercial.py:CommercialCycle.report": "data:commercial:read",
     "ops/commercial.py:CommercialCycle.capability_report":
         "data:commercial:read",
+    "ops/executive.py:ExecutiveCore.goal": "data:goal:read",
+    "ops/executive.py:ExecutiveCore.stale_beliefs": "data:exec:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -218,6 +220,9 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/commercial.py:CommercialCycle.record": "commercial:record",
     "ops/commercial.py:CommercialCycle.review": "commercial:review",
     "ops/commercial.py:CommercialCycle.close": "commercial:close",
+    "ops/executive.py:ExecutiveCore.compile_goal": "exec:goal",
+    "ops/executive.py:ExecutiveCore.record_belief": "exec:belief",
+    "ops/executive.py:ExecutiveCore.tick": "exec:tick",
 }
 
 

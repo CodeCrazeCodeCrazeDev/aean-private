@@ -78,9 +78,11 @@ ATTRIBUTION_CLASSES = ["plan_quality", "luck", "env_change",
 
 
 class ExecutiveCore:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.venture_id = venture_id
+        self.principal_id = principal_id
         op.db.executescript(SCHEMA)
         for table in ("objectives", "belief_ledger"):
             cols = {r["name"] for r in op.db.execute(
@@ -105,6 +107,8 @@ class ExecutiveCore:
                      authority_level: int = 0) -> int:
         """NL objective -> typed objective. Ambiguity is the failure
         this prevents: 'make it better' becomes measurable."""
+        self.op.require_tenant_access(
+            self._scope_venture_id(), self.principal_id, "exec:goal", 1)
         if not metrics:
             raise ValueError("objective requires >=1 measurable "
                              "metric — drift prevention")
@@ -121,6 +125,8 @@ class ExecutiveCore:
         return cur.lastrowid
 
     def goal(self, oid: int) -> dict:
+        self.op.require_tenant_read(
+            self._scope_venture_id(), self.principal_id, "goal")
         r = self.op.db.execute(
             "SELECT * FROM objectives WHERE id=? AND venture_id=?",
             (oid, self._scope_venture_id())).fetchone()
@@ -307,6 +313,8 @@ class ExecutiveCore:
                       contradictions: list | None = None,
                       assumptions: list | None = None,
                       origin: str = "") -> int:
+        self.op.require_tenant_access(
+            self._scope_venture_id(), self.principal_id, "exec:belief", 1)
         cur = self.op.db.execute(
             "INSERT INTO belief_ledger(venture_id,claim,confidence,evidence,"
             "contradictions,assumptions,origin,last_verified,status)"
@@ -318,6 +326,8 @@ class ExecutiveCore:
         return cur.lastrowid
 
     def stale_beliefs(self, older_than: float = 86400.0) -> list[dict]:
+        self.op.require_tenant_read(
+            self._scope_venture_id(), self.principal_id, "exec")
         rows = self.op.db.execute(
             "SELECT * FROM belief_ledger WHERE status='open' AND "
             "venture_id=? AND last_verified<?",
@@ -368,8 +378,12 @@ class ExecutiveCore:
         search -> adversarial -> verify -> decide -> progressive
         execute -> attribute. The executive doesn't perform each —
         it routes to the owning subsystem and keeps the contract."""
+        if self.venture_id is not None:
+            self.op.require_tenant_access(
+                self.venture_id, self.principal_id, "exec:tick", 1)
         from .agent_loop import AgentLoop
-        al = AgentLoop(self.op, venture_id=self.venture_id or 0)
+        al = AgentLoop(self.op, venture_id=self.venture_id or 0,
+                       principal_id=self.principal_id)
         out = {"stages": []}
 
         # 1. goal state
@@ -420,7 +434,8 @@ class ExecutiveCore:
             if self.venture_id is None:
                 raise PermissionError('commercial decisions require an owned venture context')
             from .commercial import CommercialCycle
-            report = CommercialCycle(self.op, self.venture_id).report(state['commercial_case_id'])
+            report = CommercialCycle(self.op, self.venture_id,
+                                     principal_id=self.principal_id).report(state['commercial_case_id'])
             out['stages'].append({'stage':'commercial','report':report})
             out['verdict'] = report['next_decision']
             out['action_authorized'] = False

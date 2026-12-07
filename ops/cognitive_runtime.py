@@ -732,7 +732,8 @@ class UnifiedCognitiveRuntime:
                 "calibrated_economic_utility": False}
 
     def _stage_challenge(self, spec, run_id, outputs):
-        ec = ExecutiveCore(self.op, self.vid)
+        ec = ExecutiveCore(self.op, self.vid,
+                           principal_id=self.principal_id)
         objective_text = f"UCR {spec['venture_id']}: {spec['objective']}"
         row = self.op.db.execute(
             "SELECT id FROM objectives WHERE text=?", (objective_text,)).fetchone()

@@ -299,6 +299,18 @@ constructor threads `principal_id` into its `Venture` handle.
 cross-venture access is structurally unreachable. Principal-less
 cycles fail closed on owned ventures.
 
+The executive cognition plane now carries gates:
+`ExecutiveCore.compile_goal` requires `exec:goal`, `record_belief`
+requires `exec:belief`, `tick` requires `exec:tick` (member level, and
+skipped entirely on `venture_id=None`, which keeps the documented
+operator-global cognition path), `goal` requires `data:goal:read` and
+`stale_beliefs` requires `data:exec:read`. `tick` threads the executing
+principal into its `AgentLoop` and `CommercialCycle` calls; the
+cognitive-runtime challenge stage and the research system now pass
+`principal_id` into `ExecutiveCore`. Principal-less cores fail closed
+on owned ventures; unowned ventures keep the local path in optional
+mode and are denied in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

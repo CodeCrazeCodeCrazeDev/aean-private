@@ -38,7 +38,11 @@ def _world():
                 ("permission:grant", 3, "tenant_ownership"),
                 ("tool:synthetic_measure", 1, "operational"),
                 ("improve:sense", 1, "operational"),
-                ("improve:propose", 1, "operational")):
+                ("improve:propose", 1, "operational"),
+                ("exec:goal", 1, "operational"),
+                ("exec:belief", 1, "operational"),
+                ("exec:tick", 1, "operational"),
+                ("data:exec:read", 0, "operational")):
             access.set_policy(
                 org, action, level, data_class=dc,
                 idempotency_key=f"{org}-{action}")
