@@ -16,7 +16,7 @@ AEAN should remain a **governed hybrid evidence-decision system**:
 
 ## Neural substrate role
 
-The neural substrate is replaceable and currently unproven. Carve replication succeeded at tiny byte-LM CE scale. Ordering screens isolated the mechanism, and a fresh transfer screen then showed recurrent gated writes can improve the competitive GRU at head level: +0.0521 (zero-init) and +0.0660 (0.1-init) mean sign accuracy, with independent replication on untouched seeds (+0.0546 mean gain). The provisional learned module is therefore the GRU-plus-gated-write head-level candidate; it must pass paired decision-level evaluation before entering the founder loop.
+The neural substrate is replaceable and currently unproven. Carve replication succeeded at tiny byte-LM CE scale. Ordering screens isolated the mechanism, and a fresh transfer screen then showed recurrent gated writes can improve the competitive GRU at head level: +0.0521 (zero-init) and +0.0660 (0.1-init) mean sign accuracy, with independent replication on untouched seeds (+0.0546 mean gain). The provisional learned module remains the ordinary token-sequence GRU because the replicated head-level gated-write gain failed its paired decision-level test (-0.079 pooled survival vs GRU, plus a citizen loss vs rules).
 
 ## Explicitly rejected architecture assumptions
 
@@ -28,4 +28,4 @@ The neural substrate is replaceable and currently unproven. Carve replication su
 
 ## Next design checkpoint
 
-After the GRU gated-write transfer screen: keep the ordinary GRU as the operating baseline, but treat the recurrent gated-write GRU as the provisional head-level challenger. The next step is paired closed-loop decision evaluation before any ranker replacement. Dense connections are positive but weaker and do not add to gates under the ordering endpoint; another CE-only expansion or non-competitive LoopTF variant is not warranted.
+After the GRU gated-write transfer screen: keep the ordinary GRU as the operating baseline, but the raw-PUCT gated-write challenger is rejected at decision level. A later mechanism test would need a different policy context (for example the observable defer gate) or a new falsifiable reason that the ordering gain should affect survival; otherwise architecture work should move to evidence/decision trustworthiness. Dense connections are positive but weaker and do not add to gates under the ordering endpoint; another CE-only expansion or non-competitive LoopTF variant is not warranted.

@@ -66,3 +66,14 @@ Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL`. This is a narrow positive for mecha
 Independent replication completed on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. `gru128_gate01` gained +0.0565/+0.0678/+0.0395 held-out sign accuracy versus `gru128_tokens`, mean +0.0546; reward-MSE ratios were <=1.008. Model fitting cost 93.39 CPU-seconds.
 
 Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`. The positive head-level transfer replicates under the frozen rule, including one seed below the +0.05 per-seed threshold. This is not closed-loop decision evidence and grants no operating authority.
+
+
+### Experiment result - ranker-gated-write-decision-v1 `[MEASURED]`
+
+Completed the paired closed-loop decision gate: three fresh train seeds, three fresh paired eval seeds, all four canonical tables, identical training labels and initialization for `gru` and `gru_gate01`, PUCT n_sims=16/depth=2. Wall time 865.7 seconds.
+
+- Gated vs GRU pooled survival delta: **-0.079** (95% CI -0.170..+0.013).
+- Per-table deltas vs GRU: -0.037 / -0.148 / -0.093 / -0.037.
+- Gated vs rules under `shifted_citizens`: -0.315 with Holm p=0.0009.
+
+Verdict: `GRU_RETAINED_DECISION_LEVEL`. This falsifies raw-PUCT decision transfer of the replicated ordering gain. The result does not erase the head-level mechanism evidence, but it blocks architecture promotion.

@@ -65,3 +65,8 @@ The strongest isolated Model Carving mechanism was adapted to the competitive to
 ## gated-write independent replication - ranker-gated-write-replication-v1 `[MEASURED]`
 
 The strongest initial gated-write arm (`gru128_gate01`) was retested on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. Seed gains were +0.0565/+0.0678/+0.0395, mean +0.0546, with reward-MSE ratios <=1.008. The arm cleared the frozen replication rule (2/3 seeds >=+0.05 and mean >=+0.05). Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`. This is replicated head-level mechanism support, not a closed-loop or entrepreneurial qualification.
+
+
+## gated-write decision-transfer ablation - ranker-gated-write-decision-v1 `[MEASURED]`
+
+The replicated ordering mechanism was tested in paired closed-loop decisions: identical shared weights and labels, fresh train seeds 10401/10502/10603, fresh paired eval seeds 131001/132001/133001, all four canonical tables, raw PUCT n_sims=16/depth=2. Gated-write survival lost to the ordinary GRU on pooled cells (-0.079) and on every table mean; the gated arm also showed a Holm-significant loss versus rules under `shifted_citizens`. Verdict: `GRU_RETAINED_DECISION_LEVEL`; head-level ordering support does not imply decision utility.

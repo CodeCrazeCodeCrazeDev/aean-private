@@ -57,3 +57,8 @@ The isolated gated-write mechanism transferred into the GRU substrate under a fr
 ## ranker-gated-write-replication-v1 outcome - 2026-12-07 `[MEASURED]`
 
 The strongest gated-write GRU arm replicated on untouched seeds and a fresh held-out evaluation seed: +0.0565/+0.0678/+0.0395 sign-accuracy gains, mean +0.0546, with reward-MSE ratios <=1.008. This satisfies the frozen head-level replication rule. It does not replace the GRU operating baseline because paired closed-loop decision utility remains untested, and it does not change `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## ranker-gated-write-decision-v1 outcome - 2026-12-07 `[MEASURED]`
+
+The replicated head-level gated-write candidate failed its paired closed-loop decision gate. Its pooled survival delta versus an identically initialized/trained ordinary GRU was -0.079, all four table means were negative, and the gated arm had a Holm-significant `shifted_citizens` loss versus rules. The ordinary GRU remains the learned head-level baseline; the gated write is rejected for raw-PUCT decision use. Overall state remains `NO_QUALIFIED_ARCHITECTURE`.

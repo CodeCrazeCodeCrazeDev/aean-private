@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-07T12:24:00+03:00",
+  "updated_eat": "2026-12-07T12:48:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -295,6 +295,58 @@
       },
       "measured_resource_consumption": "93.39 CPU-seconds model fitting plus environment collection on one thread",
       "run_log": "data/ranker_gated_write_replication_run.log"
+    },
+    {
+      "protocol": "ranker-gated-write-decision-v1",
+      "status": "COMPLETED",
+      "replicates": "ranker-gated-write-replication-v1",
+      "hypothesis": "The replicated recurrent gated write improves paired closed-loop survival when its ranker drives PUCT decisions, not merely held-out pairwise ordering.",
+      "target_project": "AEAN",
+      "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+      "baselines": [
+        "gru128_tokens trained on identical shared labels and initialization",
+        "rules operating floor on identical worlds"
+      ],
+      "dataset": "shared counterfactual labels from base/tom2/citizens64; shifted_both held out of training; fresh train seeds 10401/10502/10603; fresh paired eval seeds 131001/132001/133001",
+      "evaluation_metrics": [
+        "paired survival delta versus matched GRU",
+        "paired survival delta versus rules",
+        "cash-negative probability",
+        "mean minimum cash",
+        "mean decision latency",
+        "per-table Holm-corrected comparisons"
+      ],
+      "failure_criteria": [
+        "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+        "any Holm-significant gated loss versus GRU",
+        "any Holm-significant gated loss versus rules"
+      ],
+      "expected_resource_consumption": "CPU-only; tens of minutes at one thread; no network; no spend",
+      "actual_start_eat": "2026-12-07T12:26:44+03:00",
+      "raw_output": "data/ranker_gated_write_decision.json",
+      "authority": "paired synthetic-economy decision evaluation only; no canonical promotion, deployment, or external action",
+      "actual_complete_eat": "2026-12-07T12:48:00+03:00",
+      "result": {
+        "verdict": "GRU_RETAINED_DECISION_LEVEL",
+        "pooled_survival_delta_vs_gru": -0.0787037,
+        "pooled_ci95": [
+          -0.1703,
+          0.0129
+        ],
+        "p_raw": 0.092,
+        "table_deltas_vs_gru": {
+          "in_distribution": -0.037,
+          "shifted_tom": -0.1481,
+          "shifted_citizens": -0.0926,
+          "shifted_both": -0.037
+        },
+        "holm_significant_losses_vs_rules": [
+          "shifted_citizens"
+        ],
+        "interpretation": "head-level ordering gain did not transfer to raw-PUCT closed-loop survival; ordinary GRU retained and gated write rejected for this decision substrate"
+      },
+      "measured_resource_consumption": "865.71 wall-seconds of paired simulator evaluation plus shared-label training on one thread",
+      "run_log": "data/ranker_gated_write_decision_run.log"
     }
   ]
 }

@@ -49,3 +49,8 @@ The three-arm, three-seed recurrent gated-write transfer screen recorded 39.85 C
 ## ranker-gated-write-replication-v1 measured cost `[MEASURED]`
 
 The two-arm independent replication recorded 93.39 CPU-seconds of model fitting plus environment collection. This keeps fresh-seed head-level verification cheap; the next expensive gate is paired closed-loop decision evaluation rather than another representation screen.
+
+
+## ranker-gated-write-decision-v1 measured cost `[MEASURED]`
+
+The paired closed-loop architecture test recorded 865.71 wall-seconds for shared-label training and 432 learned-policy episodes across four tables. This is feasible locally and establishes that paired architecture-vs-architecture decision screens can be run before promotion discussion; the failed result does not justify a larger decision-scale rerun.

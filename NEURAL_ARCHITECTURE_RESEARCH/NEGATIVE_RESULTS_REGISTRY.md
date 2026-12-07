@@ -17,3 +17,8 @@ Negative results constrain the architecture more strongly than positive toy gain
 | Continuous-input GRU loses badly under identical counterfactual labels | ranker-arch-ordering-v1 mean delta -0.1159 `[MEASURED]` | Quantization remains unsupported as the binding handicap under the fixed objective |
 | Capacity-matched LoopTF ranker loses to GRU on all ordering seeds | ranker-carve-ordering-v1 mean delta -0.1278 control / -0.0734 carved `[MEASURED]` | Do not replace the token-sequence GRU with this substrate despite carve mechanism gain |
 | Gates-only LoopTF still misses the GRU architecture challenge despite component support | ranker-carve-isolation-v1 +0.0445 mean vs GRU, below +0.05 floor `[MEASURED]` | Mechanism transfer, not substrate replacement, is the next test |
+
+
+## ranker-gated-write-decision-v1 `[MEASURED]`
+
+The independently replicated gated-write ordering mechanism did not transfer to paired closed-loop survival under raw PUCT. Pooled gated-vs-GRU survival delta was -0.079 (95% CI -0.170..+0.013), all four table means were negative, and the gated arm had a Holm-significant citizen-regime loss versus rules. Verdict: retain the ordinary GRU at decision level; reject this raw-PUCT transfer path.
