@@ -37,6 +37,12 @@ def _world():
             org, "tenant:venture:bind", 3,
             data_class="tenant_ownership",
             idempotency_key=f"{org}-tenant:venture:bind")
+        access.set_policy(
+            org, "data:autonomy:read", 0, data_class="control_plane",
+            idempotency_key=f"{org}-data:autonomy:read")
+        access.set_policy(
+            org, "data:economic:read", 0, data_class="economic",
+            idempotency_key=f"{org}-data:economic:read")
     access.bind_venture(
         "org-a", venture_a, idempotency_key="bind-a", by="alice")
     access.bind_venture(
@@ -146,3 +152,65 @@ def test_grant_rejects_unknown_or_inactive_venture_before_authorization():
     with pytest.raises(PermissionDenied, match="no longer active"):
         policy.grant(venture_a, "draft", "L1", actor="alice")
     assert op.verify_event_chain()["ok"] is True
+
+
+def test_promotion_review_and_self_funding_require_organization_read():
+    op, _, policy, venture_a, venture_b = _world()
+    review = policy.promotion_review(venture_a, principal_id="member-a")
+    assert review["venture_id"] == venture_a
+    assert review["self_promotion"] is False
+    status = policy.self_funding_status(venture_a, principal_id="viewer-a")
+    assert status["mutates"] is False
+    assert status["revenue_minor"] == 0
+
+
+@pytest.mark.parametrize(
+    "principal", [None, "bob", "unknown", "mallory"])
+def test_telemetry_reads_deny_foreign_missing_and_unknown(principal):
+    op, _, policy, venture_a, _ = _world()
+    with pytest.raises(PermissionDenied, match="tenant access denied"):
+        policy.promotion_review(venture_a, principal_id=principal)
+    with pytest.raises(PermissionDenied, match="tenant access denied"):
+        policy.self_funding_status(venture_a, principal_id=principal)
+    denied = op.db.execute(
+        "SELECT data FROM events WHERE kind='tenant_access_denied' "
+        "ORDER BY id DESC LIMIT 1").fetchone()
+    assert denied and "data:economic:read" in denied["data"]
+    assert op.verify_event_chain()["ok"] is True
+
+
+def test_telemetry_reads_stop_at_organization_boundary():
+    op, _, policy, venture_a, venture_b = _world()
+    policy.grant(venture_a, "draft", "L2", actor="alice")
+    policy.grant(venture_b, "draft", "L3", actor="bob")
+    review_a = policy.promotion_review(venture_a, principal_id="alice")
+    review_b = policy.promotion_review(venture_b, principal_id="bob")
+    assert review_a["venture_id"] != review_b["venture_id"]
+    with pytest.raises(PermissionDenied):
+        policy.promotion_review(venture_b, principal_id="alice")
+    with pytest.raises(PermissionDenied):
+        policy.self_funding_status(venture_a, principal_id="bob")
+
+
+def test_revoked_member_loses_telemetry_reads():
+    op, access, policy, venture_a, _ = _world()
+    policy.self_funding_status(venture_a, principal_id="member-a")
+    access.revoke_member(
+        "org-a", "member-a", idempotency_key="member-a-revoke-read")
+    with pytest.raises(PermissionDenied, match="membership_revoked"):
+        policy.promotion_review(venture_a, principal_id="member-a")
+    assert op.verify_event_chain()["ok"] is True
+
+
+def test_unowned_venture_keeps_legacy_telemetry_behavior():
+    op = Operator(":memory:")
+    TenantAccess(op).set_enforcement_mode("legacy_optional")
+    policy = AutonomyPolicy(op)
+    unowned = op.create_venture("legacy-telemetry")
+    assert policy.promotion_review(unowned)["self_promotion"] is False
+    assert policy.self_funding_status(unowned)["mutates"] is False
+    TenantAccess(op).set_enforcement_mode("strict")
+    with pytest.raises(PermissionDenied):
+        policy.promotion_review(unowned, principal_id="owner")
+    with pytest.raises(PermissionDenied):
+        policy.self_funding_status(unowned, principal_id="owner")

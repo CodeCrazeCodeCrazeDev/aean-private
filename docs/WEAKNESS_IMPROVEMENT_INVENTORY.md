@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 446 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 448 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -731,6 +731,13 @@ Source: PLAN_STATUS "architecture hardening tranche 61" (2026-12-07). `[MEASURED
 
 445. W-445 `Operator.spawn_task` accepted no actor at all — any code path could attribute a task to any tenant-owned venture, while cross-venture `depends_on`/`parent_id` checks only validated task rows, never the writer's organization or `task:spawn` policy.
 446. W-446 `Operator.task_table` returned the full cross-tenant task table to any caller (`venture_id=None`) and any single venture's tasks without `data:task:read` — exposing foreign organizations' task kinds, budgets, spend and assignees.
+
+### A54. Autonomy telemetry reads (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 62" (2026-12-07). `[MEASURED]` tenant-autonomy plus all tenant regression selections and live surface inventory.
+
+447. W-447 `AutonomyPolicy.promotion_review` returned a venture's autonomy grant levels, completed-receipt counts and level recommendations to any caller — control-plane telemetry with no `data:autonomy:read` check.
+448. W-448 `AutonomyPolicy.self_funding_status` returned a venture's recorded revenue, cost and net position to any caller with no `data:economic:read` check.
 
 ## B. Weaknesses — open / documented-not-fixed
 

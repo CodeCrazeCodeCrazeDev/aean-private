@@ -193,10 +193,13 @@ class AutonomyPolicy:
         return int(round((row["s"] or 0.0) * 100))
 
     # ---------------- evidence-gated promotion (advisory only) ------
-    def promotion_review(self, venture_id: int) -> dict:
+    def promotion_review(self, venture_id: int,
+                         principal_id: str | None = None) -> dict:
         """Recommend level changes from measured receipts. The system
         never applies these — every change is an operator grant/revoke.
-        """
+        Grant levels and receipt counts are control-plane telemetry:
+        a tenant-owned venture requires `data:autonomy:read`."""
+        self.op.require_tenant_read(venture_id, principal_id, "autonomy")
         receipts = self.op.db.execute(
             "SELECT COUNT(*) c FROM tool_receipts WHERE venture_id=? "
             "AND status='completed'", (venture_id,)).fetchone()["c"]
@@ -221,12 +224,14 @@ class AutonomyPolicy:
                 "note": "recommendations only — operator grants apply"}
 
     # ---------------- self-funding telemetry ----------------
-    def self_funding_status(self, venture_id: int) -> dict:
+    def self_funding_status(self, venture_id: int,
+                            principal_id: str | None = None) -> dict:
         """Read-only: does recorded revenue cover recorded cost?
         Revenue = commercial_events payment minus refund (minor units).
         Cost = tool_receipts.actual_cost + llm_calls.cost_usd.
         Absence of tables/records reports zeros, never estimates.
-        """
+        A tenant-owned venture requires `data:economic:read`."""
+        self.op.require_tenant_read(venture_id, principal_id, "economic")
         return self_funding_snapshot(self.op.db, venture_id)
 
 

@@ -42,6 +42,7 @@ data:economic:read
 data:model_job:read
 data:organization:read
 data:task:read
+data:autonomy:read
 ```
 
 The gate reuses `tenant-access-v1`: active ownership, organization,
@@ -172,6 +173,17 @@ recorded operator reviewer, and `FounderLoop.step` accepts an optional
 callers still on the literal-`operator` path (field trial, commercial,
 `Venture`) fail closed on owned ventures pending their own tranche.
 
+The autonomy telemetry reads now carry tenant gates:
+`AutonomyPolicy.promotion_review` requires `data:autonomy:read` and
+`self_funding_status` requires `data:economic:read` before returning grant
+levels, receipt counts, revenue or net position for a tenant-owned
+venture. `self_funding_snapshot(db, vid)` remains the raw reporting
+primitive — it is a pure function over a caller-provided connection used
+by local status tooling (`self_development`, `program_status` mode=ro)
+that has no principal in scope; like `ContactBook`, the guarded
+Operator-facing entry point is the migration boundary, and the raw
+primitive stays counted in the unmigrated inventory below.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -193,10 +205,10 @@ expansion (the count change is wider inventory coverage, not a regression):
 
 As measured on 2026-12-07 after the tenant-ownership migration:
 
-- 378 candidate venture-related database surfaces were found;
-- 183 contained some visible Kernel/tenant guard call;
-- 195 had no directly visible guard call;
-- all 44 required direct sensitive reads, four guarded delegations and 46
+- 379 candidate venture-related database surfaces were found;
+- 185 contained some visible Kernel/tenant guard call;
+- 194 had no directly visible guard call;
+- all 46 required direct sensitive reads, four guarded delegations and 46
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

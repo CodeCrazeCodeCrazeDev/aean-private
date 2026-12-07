@@ -80,6 +80,10 @@ REQUIRED_GUARDED_READS = {
     "ops/kernel.py:Operator.get_artifacts": "data:research:read",
     "ops/kernel.py:Operator.read_pool": "data:research:read",
     "ops/kernel.py:Operator.task_table": "data:task:read",
+    "ops/autonomy.py:AutonomyPolicy.promotion_review":
+        "data:autonomy:read",
+    "ops/autonomy.py:AutonomyPolicy.self_funding_status":
+        "data:economic:read",
     "ops/memory.py:MemorySystem._owned_memory": "data:research:read",
     "ops/memory.py:MemorySystem._visible_rows": "data:research:read",
     "ops/memory.py:MemorySystem.due": "data:research:read",
