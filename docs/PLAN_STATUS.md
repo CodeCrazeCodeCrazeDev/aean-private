@@ -2134,3 +2134,15 @@ Fifty-fourth scoped hardening tranche — closes the customer interview read/del
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **430 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: `tests/test_tenant_customer_session.py tests/test_customer_workflow.py tests/test_business_decisions.py tests/test_pilot_followup.py tests/test_commercial.py tests/test_tenant_data_access.py` **148 passed in 151.54s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 167 visibly guarded, 208 unmigrated, and both new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all declared paths/contracts green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false. `[NOT RUN]` whole-repo suite for this bounded tenant-boundary change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS, physical backup/export deletion and independent isolation assessment remain absent.
+
+## architecture hardening tranche 55: tenant-guarded outcome lifecycle (2026-12-07, branch `devin/megaplan-v2`)
+
+Fifty-fifth scoped hardening tranche — closes two tenant-boundary gaps in the Outcome Package evidence/consent lifecycle.
+
+1. W-431 `OutcomeOrderService.record_claim` now requires `research:write` before recording a verified claim or pausing/disputing dependent orders. The existing committed-report, source-snapshot, provenance, immutability and correction rules are unchanged.
+2. W-432 `OutcomeOrderService.withdraw_consent` now requires `order:consent:withdraw` for non-customer callers on tenant-owned ventures. A customer identified by the stored order alias still uses the matching consent reference; legacy unowned databases retain the operator-only fallback.
+3. Foreign, missing, unknown, viewer and revoked principals fail before claim, order or task mutations; denial events remain metadata-only and the Kernel event chain stays valid.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **432 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_tenant_outcome_lifecycle.py tests/test_outcome_orders.py tests/test_selection_closeout.py tests/test_software_selection.py tests/test_software_selection_screen.py tests/test_entitlements.py tests/test_research_observer.py tests/test_outcome_loop.py tests/test_outcome_package.py tests/test_tenant_data_access.py tests/test_tenant_control_access.py` **113 passed in 50.48s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 169 visibly guarded, 206 unmigrated, and both new required mutation pins green. `[NOT RUN]` whole-repo suite for this bounded lifecycle-guard change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

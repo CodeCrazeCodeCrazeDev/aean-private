@@ -202,6 +202,8 @@ class OutcomeOrderService:
     def record_claim(self, venture_id: int, claim: Mapping[str, Any],
                      *, actor: str = "operator") -> dict:
         self._venture(venture_id)
+        self.op.require_tenant_access(
+            venture_id, actor, "research:write", 1)
         required = ("claim_id", "subject", "value", "source_id", "source_owner",
                     "event_time", "retrieval_time", "provenance",
                     "verification_status", "report_id")
@@ -1083,12 +1085,18 @@ class OutcomeOrderService:
 
     def withdraw_consent(self, order_id: str, venture_id: int, *,
                          consent_ref: str, actor: str) -> dict:
-        """Customer or operator withdrawal immediately stops pending work."""
+        """Customer or authorized-principal withdrawal stops pending work."""
         order = self._order(order_id, venture_id)
         if order["consent_status"] == "deleted":
             raise ValueError("order data is deleted")
-        if actor not in ("operator", order["customer_id"]):
-            raise PermissionDenied("only the customer or operator may withdraw consent")
+        if actor != order["customer_id"]:
+            decision = self.op.require_tenant_access(
+                venture_id, actor, "order:consent:withdraw", 1)
+            tenant_managed = decision["enforced"] and \
+                decision["org_id"] is not None
+            if not tenant_managed and actor != "operator":
+                raise PermissionDenied(
+                    "only the customer or operator may withdraw consent")
         if consent_ref != order["consent_ref"]:
             raise PermissionDenied("consent reference does not match this order")
         if order["consent_status"] == "withdrawn":

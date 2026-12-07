@@ -129,6 +129,10 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/memory.py:MemorySystem.delete": "research:delete",
     "ops/memory.py:MemorySystem.invalidate": "research:correct",
     "ops/memory.py:MemorySystem.link": "research:write",
+    "ops/outcome_orders.py:OutcomeOrderService.record_claim":
+        "research:write",
+    "ops/outcome_orders.py:OutcomeOrderService.withdraw_consent":
+        "order:consent:withdraw",
     "ops/research.py:ResearchEngine.add_hypothesis": "research:write",
     "ops/research.py:ResearchEngine.generate_attacks": "research:write",
     "ops/research.py:ResearchEngine.invalidate": "research:correct",

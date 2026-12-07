@@ -48,8 +48,10 @@ task.
 
 Reauthorization after an evidence correction requires written operator review
 notes. The review, replacement evidence IDs and reviewed snapshot hash are
-stored with the transition. Customer or operator consent withdrawal cancels a
-pending task immediately and records the matching consent reference.
+stored with the transition. Customer or authorized-principal consent
+withdrawal cancels a pending task immediately and records the matching consent
+reference. On tenant-owned ventures, claim recording requires `research:write`
+and non-customer withdrawal requires `order:consent:withdraw`.
 
 ## Order states implemented
 
@@ -66,9 +68,10 @@ any retained order -> deleted (customer payloads redacted; audit hash retained)
 ```
 
 The service checks venture ownership on every operation. It requires explicit
-Kernel permissions for publishing, ordering, authorization, execution,
-delivery, review, outcome recording, settlement proposal/finalization,
-cancellation, dispute resolution, refund and deletion. Orders, deliveries,
+Kernel permissions for claim recording, publishing, ordering, authorization,
+execution, delivery, review, outcome recording, settlement
+proposal/finalization, cancellation, dispute resolution, refund, deletion and
+non-customer consent withdrawal. Orders, deliveries,
 cancellations, disputes, refunds and finalizations use idempotency keys. Budget
 and currency are pinned to the purchased package version. Positive settlement
 amounts require an external payment receipt; AEAN records that receipt but does

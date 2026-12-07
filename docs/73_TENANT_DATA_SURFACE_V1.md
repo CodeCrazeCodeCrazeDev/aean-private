@@ -100,6 +100,15 @@ and terminal history, exports, backups and external copies stay out of scope.
 A successful deletion emits only venture/organization/store metadata keyed by
 a SHA-256 session alias.
 
+The outcome-lifecycle migration closes two remaining control gaps:
+`record_claim` now requires `research:write` before it can record a verified
+claim or pause dependent orders; non-customer `withdraw_consent` calls now
+require the dedicated `order:consent:withdraw` action. A customer identified by
+the stored order alias still uses the matching consent reference, while legacy
+unowned databases retain the former operator-only fallback. Foreign, missing,
+unknown, viewer and revoked principals are denied before any claim, order or
+task row changes.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -119,12 +128,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the customer-session migration:
+As measured on 2026-12-07 after the outcome-lifecycle migration:
 
 - 375 candidate venture-related database surfaces were found;
-- 167 contained some visible Kernel/tenant guard call;
-- 208 had no directly visible guard call;
-- all 40 required direct sensitive reads, four guarded delegations and 34
+- 169 contained some visible Kernel/tenant guard call;
+- 206 had no directly visible guard call;
+- all 40 required direct sensitive reads, four guarded delegations and 36
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
