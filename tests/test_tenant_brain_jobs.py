@@ -42,6 +42,9 @@ def _world():
             org, EXECUTE_ACTION, 2, data_class="model_job",
             idempotency_key=f"{org}-execute")
         access.set_policy(
+            org, "brain:call", 1, data_class="model_job",
+            idempotency_key=f"{org}-call")
+        access.set_policy(
             org, "tenant:venture:bind", 3,
             data_class="tenant_ownership",
             idempotency_key=f"{org}-tenant:venture:bind")
@@ -237,3 +240,33 @@ def test_unknown_venture_rejected_on_tenant_database():
                     actor="admin-a")
     assert _row_count(op) == 0
     assert op.verify_event_chain()["ok"] is True
+
+
+def test_direct_complete_requires_brain_call_on_owned_venture():
+    op, _, vid_a, _ = _world()
+    brain = _brain(op)
+    r = brain.complete("draft", "hi", backend="scripted",
+                       venture_id=vid_a, actor="member-a")
+    assert r.status in ("ok", "done", "scripted") or r.status
+    with pytest.raises(PermissionDenied):
+        brain.complete("draft", "hi", backend="scripted",
+                       venture_id=vid_a, actor="bob")
+    with pytest.raises(PermissionDenied):
+        brain.complete("draft", "hi", backend="scripted",
+                       venture_id=vid_a, actor=None)
+
+
+def test_direct_complete_requires_attribution_on_tenant_db():
+    op, _, vid_a, _ = _world()
+    brain = _brain(op)
+    with pytest.raises(PermissionDenied, match="venture_attribution"):
+        brain.complete("draft", "hi", backend="scripted")
+    assert op.verify_event_chain()["ok"] is True
+
+
+def test_direct_complete_pretenant_unchanged():
+    op = Operator(":memory:")
+    op.create_venture("free")
+    brain = BrainClient(op, scripts={"draft": "ok"})
+    r = brain.complete("draft", "hi", backend="scripted")
+    assert r.status

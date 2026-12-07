@@ -245,6 +245,12 @@ attributed to `principal_id`. `venture_id=None` remains the documented
 operator-global supervisor path; unowned ventures keep the local path in
 optional mode and are denied in strict mode.
 
+Direct LLM calls now carry a gate: `BrainClient.complete` requires
+venture attribution plus `brain:call` at member level on tenant-aware
+databases — checked before the model call runs, so a denied call accrues
+no spend. The queued-worker path threads the `brain:execute` actor into
+`complete`; the `llm_calls` telemetry write is the audited surface.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

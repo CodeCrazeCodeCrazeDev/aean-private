@@ -816,6 +816,12 @@ Source: PLAN_STATUS "architecture hardening tranche 72" (2026-12-07). `[MEASURED
 
 475. W-475 The static inventory undercounted guarded surfaces: `Approvals._read_scope`, `TenantAccess._authorize_org` and `BusinessStateService._authorize_operator` are real authorization paths (they call `require_tenant_read`/`tenant_readable_ventures`/`require_tenant_access`/`require`) but were not recognized guard names, so 13 genuinely guarded surfaces were misreported as unmigrated.
 
+### A65. Direct LLM call attribution (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 73" (2026-12-07). `[MEASURED]` tenant-brain-jobs plus the operator regression selection and live surface inventory.
+
+476. W-476 `BrainClient.complete` wrote `llm_calls` telemetry (purpose, cost, token counts) attributed to any `venture_id` — or unattributed — with no actor or `brain:call` policy; a foreign principal could write cost telemetry into another organization's ledger before the model call even ran.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

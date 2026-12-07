@@ -98,7 +98,7 @@ def run_pending(op, brain, limit: int = 10,
     for r in rows:
         res = brain.complete(r["purpose"], r["prompt"],
                              backend=r["backend"],
-                             venture_id=r["venture_id"])
+                             venture_id=r["venture_id"], actor=actor)
         payload = {"status": res.status, "text": res.text,
                    "model": res.model, "in_tokens": res.in_tokens,
                    "out_tokens": res.out_tokens,

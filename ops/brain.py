@@ -133,7 +133,17 @@ class BrainClient:
     def complete(self, purpose: str, prompt: str,
                  backend: str | None = None,
                  venture_id: int | None = None,
-                 max_new_tokens: int = 200) -> BrainResult:
+                 max_new_tokens: int = 200,
+                 actor: str | None = None) -> BrainResult:
+        if self.op is not None and self.op.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+                "name='tenant_venture_ownership'").fetchone():
+            from .kernel import PermissionDenied
+            if venture_id is None:
+                raise PermissionDenied(
+                    "venture_attribution_required")
+            self.op.require_tenant_access(
+                venture_id, actor, "brain:call", 1)
         backend = (backend or os.environ.get("AEAN_BRAIN_BACKEND")
                    or "local")
         started = time.time()
