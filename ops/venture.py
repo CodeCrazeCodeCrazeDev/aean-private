@@ -64,8 +64,10 @@ CREATE TABLE IF NOT EXISTS escalations(
 
 
 class Venture:
-    def __init__(self, op, venture_id: int):
+    def __init__(self, op, venture_id: int,
+                 principal_id: str | None = None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         if not op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
             raise ValueError('unknown venture')
         ensure_domain_schema(op)
@@ -81,6 +83,11 @@ class Venture:
                 "DEFAULT 0")
         op.db.commit()
 
+    def _gate(self, action: str, needed: int = 1,
+              actor: str | None = None) -> None:
+        self.op.require_tenant_access(
+            self.vid, actor or self.principal_id, action, needed)
+
     # ---------- contacts / offers / experiments ----------
 
     def add_contact(self, name: str, channel: str,
@@ -90,6 +97,7 @@ class Venture:
         (alias + sha256, consent ledger). Kept for legacy tests;
         do not call from new code — real PII belongs in
         data/private/, never the shared db."""
+        self._gate("venture:contact")
         if not isinstance(consent_source,str) or not consent_source.strip():
             raise ValueError('contact requires a consent source')
         with self.op._tx("contact_added", "contact", None, None,
@@ -103,6 +111,7 @@ class Venture:
 
     def add_offer(self, statement: str, predicted_metric: float,
                   deadline: float) -> int:
+        self._gate("venture:offer")
         with self.op._tx("offer_added", "offer", None, None,
                          venture_id=self.vid):
             cur = self.op.db.execute(
@@ -119,6 +128,7 @@ class Venture:
                         interview_session_id: str | None = None) -> int:
         """Preregister an experiment AND its task in one step — the
         task carries the hypothesis so the audit trail links them."""
+        self._gate("venture:experiment")
         self.op._nonnegative(cost_cap,'experiment cost cap')
         if baseline is not None and not math.isfinite(baseline):
             raise ValueError('baseline must be finite')
@@ -138,7 +148,7 @@ class Venture:
         tid = self.op.spawn_task(
             self.vid, f"experiment:{action}",
             payload={"hypothesis": hypothesis, "stop_rule": stop_rule},
-            budget_cap=cost_cap)
+            budget_cap=cost_cap, actor=self.principal_id)
         with self.op._tx("experiment_opened", "experiment", None,
                          None, venture_id=self.vid, task_id=tid,
                          action=action):
@@ -158,6 +168,7 @@ class Venture:
                         supporting_signals: list | None = None) -> int:
         """Sensed demand. Advances to 'corroborated' only when >=2
         independent signals back it — the AI-EOS anti-noise rule."""
+        self._gate("venture:opportunity")
         with self.op._tx("opportunity_added", "opportunity", None,
                          None, venture_id=self.vid):
             cur = self.op.db.execute(
@@ -173,6 +184,7 @@ class Venture:
                                 threshold: float = 0.7) -> bool:
         """Advance iff probability >= threshold AND >=2 independent
         signals — the AI-EOS 'don't chase a single spike' rule."""
+        self._gate("venture:opportunity")
         self._owned('opportunities',opportunity_id)
         r = self.op.db.execute(
             "SELECT probability,supporting_signals FROM opportunities "
@@ -195,6 +207,7 @@ class Venture:
                        min_samples: int = 20) -> int | None:
         """Store past a sample floor; this is not a significance test
         and does not itself establish a pattern, truth or customer benefit."""
+        self._gate("venture:pattern")
         if sample_size < min_samples:
             return None
         if opportunity_id is not None:
@@ -218,6 +231,16 @@ class Venture:
 
     def escalate(self, raised_by: str, kind: str, severity: str,
                  detail: str = "", ref_id: int | None = None) -> int:
+        self._gate("venture:escalate", actor=raised_by)
+        return self._escalate_insert(raised_by, kind, severity, detail,
+                                   ref_id)
+
+    def _escalate_insert(self, raised_by: str, kind: str,
+                         severity: str, detail: str = "",
+                         ref_id: int | None = None) -> int:
+        """Insert behind an already-authorized caller — `escalate`
+        (actor gate) or `drain_escalations` (principal gate, where the
+        raised_by agent may not hold venture membership)."""
         if severity not in self.SEVERITY:
             raise ValueError(f"severity must be one of {self.SEVERITY}")
         with self.op._tx("escalation_raised", "escalation", None,
@@ -232,6 +255,8 @@ class Venture:
         return cur.lastrowid
 
     def escalation_queue(self, status: str = "open") -> list[dict]:
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "venture")
         return [dict(r) for r in self.op.db.execute(
             "SELECT * FROM escalations WHERE venture_id=? AND status=?"
             " ORDER BY CASE severity WHEN 'immediate_stop' THEN 0 "
@@ -260,8 +285,10 @@ class Venture:
         """Sweep permission_denied / budget_denied / rejected-verification
         events into the queue — one place for the human to look.
         Returns how many new rows were queued."""
+        self._gate("venture:escalate")
         kinds = {"permission_denied": "same_day",
                  "budget_denied": "same_day",
+                 "tenant_access_denied": "immediate_stop",
                  "self_verify_denied": "immediate_stop",
                  "unregistered_verifier_denied": "immediate_stop"}
         n = 0
@@ -276,8 +303,9 @@ class Venture:
                 "SELECT 1 FROM escalations WHERE kind=? AND ref_id=?",
                 (e["kind"], e["id"])).fetchone()
             if not exists:
-                self.escalate(e["agent_id"] or "system", e["kind"],
-                              kinds[e["kind"]], e["data"], e["id"])
+                self._escalate_insert(e["agent_id"] or "system",
+                                      e["kind"], kinds[e["kind"]],
+                                      e["data"], e["id"])
                 n += 1
         return n
 
@@ -286,6 +314,7 @@ class Venture:
         """Immutable contract rule: once locked, the preregistered
         hypothesis/baseline/stop-rule cannot be rewritten to make the
         experiment pass."""
+        self._gate("experiment:lock", actor=by)
         self._owned('experiments',experiment_id)
         if not isinstance(by,str) or not by.strip(): raise ValueError('reviewer is required')
         with self.op._tx("experiment_locked", "experiment",
@@ -297,6 +326,7 @@ class Venture:
     def amend_experiment(self, experiment_id: int, **fields) -> None:
         """Refuses on a locked experiment — a preregistered contract
         is not a document you edit after seeing the result."""
+        self._gate("venture:experiment")
         self._owned('experiments',experiment_id)
         locked = self.op.db.execute(
             "SELECT locked FROM experiments WHERE id=?",
@@ -337,6 +367,7 @@ class Venture:
         """Log a REAL result and file it as observed evidence. Returns
         the outcome id, the report id, and the delta vs the
         experiment's baseline (None if no baseline was preregistered)."""
+        self._gate("venture:outcome", actor=by)
         exp=self._owned('experiments',experiment_id)
         if not isinstance(source,str) or not source.strip():
             raise ValueError('outcome requires a source')
@@ -363,6 +394,7 @@ class Venture:
 
     def cash(self, amount: float, reason: str, by: str,
              experiment_id: int | None = None) -> int:
+        self._gate("venture:cash", actor=by)
         if not math.isfinite(amount): raise ValueError('cash amount must be finite')
         if experiment_id is not None: self._owned('experiments',experiment_id)
         with self.op._tx("cash_recorded", "cash_ledger", None, by,
@@ -376,6 +408,8 @@ class Venture:
         return cur.lastrowid
 
     def balance(self) -> float:
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "venture")
         r = self.op.db.execute(
             "SELECT COALESCE(SUM(amount),0) AS b FROM cash_ledger "
             "WHERE venture_id=?", (self.vid,)).fetchone()
@@ -384,6 +418,8 @@ class Venture:
     # ---------- status board ----------
 
     def board(self) -> dict:
+        self.op.require_tenant_read(self.vid, self.principal_id,
+                                    "venture")
         q = lambda t: [dict(r) for r in self.op.db.execute(
             f"SELECT * FROM {t} WHERE venture_id=?", (self.vid,))]
         return {"contacts": q("contacts"), "offers": q("offers"),

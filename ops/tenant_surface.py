@@ -17,7 +17,7 @@ DB_CALLS = {"execute", "executemany", "executescript"}
 GUARDS = {"require", "require_tenant_access", "require_tenant_read",
           "tenant_readable_ventures", "_authorize_read",
           "_authorize_write", "_scope", "_authorize_org",
-          "_authorize_operator", "_read_scope"}
+          "_authorize_operator", "_read_scope", "_gate"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
@@ -91,6 +91,9 @@ REQUIRED_GUARDED_READS = {
     "ops/web_research.py:web_brief": "data:research:read",
     "ops/agentos.py:AgentOS.monitor_tick": "data:process:read",
     "ops/controls.py:Controls.is_paused": "data:control:read",
+    "ops/venture.py:Venture.escalation_queue": "data:venture:read",
+    "ops/venture.py:Venture.balance": "data:venture:read",
+    "ops/venture.py:Venture.board": "data:venture:read",
     "ops/autonomy.py:AutonomyPolicy.promotion_review":
         "data:autonomy:read",
     "ops/autonomy.py:AutonomyPolicy.self_funding_status":
@@ -194,6 +197,19 @@ REQUIRED_GUARDED_MUTATIONS = {
         "tenant:venture:bind",
     "ops/tenant_access.py:TenantAccess.release_venture":
         "tenant:venture:release",
+    "ops/venture.py:Venture.add_contact": "venture:contact",
+    "ops/venture.py:Venture.add_offer": "venture:offer",
+    "ops/venture.py:Venture.open_experiment": "venture:experiment",
+    "ops/venture.py:Venture.amend_experiment": "venture:experiment",
+    "ops/venture.py:Venture.lock_experiment": "experiment:lock",
+    "ops/venture.py:Venture.add_opportunity": "venture:opportunity",
+    "ops/venture.py:Venture.corroborate_opportunity":
+        "venture:opportunity",
+    "ops/venture.py:Venture.record_pattern": "venture:pattern",
+    "ops/venture.py:Venture.escalate": "venture:escalate",
+    "ops/venture.py:Venture.drain_escalations": "venture:escalate",
+    "ops/venture.py:Venture.record_outcome": "venture:outcome",
+    "ops/venture.py:Venture.cash": "venture:cash",
 }
 
 
@@ -363,7 +379,7 @@ def report(root: str | Path) -> dict[str, Any]:
         row = indexed.get(surface)
         guarded = bool(row and any(
             guard in row["direct_guards"] for guard in
-            ("require_tenant_access", "_authorize_write")))
+            ("require_tenant_access", "_authorize_write", "_gate")))
         mutations.append({"surface": surface, "action": action,
                           "present": row is not None,
                           "directly_guarded": guarded})

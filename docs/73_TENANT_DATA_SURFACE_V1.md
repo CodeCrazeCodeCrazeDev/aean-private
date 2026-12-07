@@ -268,6 +268,22 @@ executing principal into `AgentLoop`, `ResearchEngine`, `SelfImproveLoop`,
 Principal-less runtimes fail closed on owned ventures; unowned ventures
 keep the local path in optional mode and are denied in strict mode.
 
+The Venture founder-workspace plane now carries gates on every public
+surface: writes require member-level `venture:contact`, `venture:offer`,
+`venture:experiment`, `venture:opportunity`, `venture:pattern`,
+`venture:escalate`, `venture:outcome`, `venture:cash` or
+`experiment:lock`, attributed to the method's actor parameter where one
+exists (`cash(by)`, `record_outcome(by)`, `lock_experiment(by)`,
+`escalate(raised_by)`) and to `principal_id` otherwise. Reads
+(`balance`, `board`, `escalation_queue`) require `data:venture:read`.
+`open_experiment` threads the principal into `spawn_task`;
+`drain_escalations` inserts through a private path so a denied foreign
+agent's escalation still queues under the draining principal's
+authorization, and `tenant_access_denied` events now drain at
+`immediate_stop` severity. Principal-less Venture handles fail closed
+on owned ventures; unowned ventures keep the local path in optional
+mode and are denied in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
