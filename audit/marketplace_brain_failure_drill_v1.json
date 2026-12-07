@@ -3,11 +3,11 @@
   "as_of": "2026-11-14",
   "source_hashes": {
     "ops/brain.py": "c307bf48d616f0978e19d36b58cdd2964727701dcabf6a522d7099457f4dcf6a",
-    "ops/org_identity.py": "1bad565ca59932278e55e0302a69696663c8d5681089b047a9faae15c69eede8",
-    "ops/package_registry.py": "59cf30af739b68599b6f15a2e67d52b317e22b6570fbe13c8642b4a81fd82e2a",
-    "ops/quotes.py": "6f9f7e71448870a7f9a09bb2d34ff089b89cd845415f126dc3a7228e4e0d2c06",
-    "ops/work_orders.py": "8cec8b19eddd7acfba0163db150f924a7a423501a1885fb5e1eb38afdebfa633",
-    "ops/settlement.py": "1b3b3ec136049f28c6cb6b76126c70f24530a753e88154831df005d1f448e383",
+    "ops/org_identity.py": "d28afcc3238ef327878b34bd249074ad71b8f08e71ac61588a80dea3321c3527",
+    "ops/package_registry.py": "e7e8d308a9c3153f488cf3133b95f6311834cee90063e9d6d88df4de8e577ea0",
+    "ops/quotes.py": "b84a3a1fd4b873a0285cb6ed98a45f0a06d3b8b151b3ebf97805033d68b2f3b5",
+    "ops/work_orders.py": "8a7bcce87e6d5c99d83c719a1cfbaa829ec10c35eef0f50818adcc4d45858d26",
+    "ops/settlement.py": "fe5c5d894e9aa21ff7b075943041445660edaf3eb81348cdc21c428a14e76d6a",
     "scripts/marketplace_brain_failure_drill.py": "5284ff64e3afeeb5561dbcb2c01cb79982f816905b71aab34f7f641f94a3546a",
     "tests/test_marketplace_brain_failure_drill.py": "95f08e55a7c03ba94c75fe00f31056b56136fbceab0d317b99bc6779bf89fbbb"
   },
