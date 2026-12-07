@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 426 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 430 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -674,6 +674,13 @@ Source: PLAN_STATUS "architecture hardening tranche 53" (2026-12-07). `[MEASURED
 427. W-427 `selection_closeout.followups_due` returned reviewed customer pilot cases and due follow-up metadata after only a `venture_id` filter, without checking the caller's organization membership or `data:selection:read` policy.
 428. W-428 `selection_closeout.closeout_report` returned customer case, review and realized-outcome fields through the same unguarded tenant-bearing read path.
 
+### A46. Tenant customer-session read/deletion (2)
+
+Source: PLAN_STATUS "architecture hardening tranche 54" (2026-12-07). `[MEASURED]` tenant-session plus customer/commercial/field-trial/data-access regression selection and live surface inventory.
+
+429. W-429 `customer.session_summary` returned interview session metadata and stored answer content after resolving `session_id` only; a tenant-owned venture's customer record did not check principal membership or `data:contact:read` before disclosure.
+430. W-430 `customer.delete_session` performed logical deletion of interview answers, derived memories, field-trial records and commercial records for any caller who knew `session_id`; it did not verify the session's owning organization or require a higher-privilege `customer:session:delete` action.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -956,6 +963,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (426) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (430) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

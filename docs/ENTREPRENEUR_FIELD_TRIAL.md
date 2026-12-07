@@ -90,7 +90,7 @@ python scripts/field_trial.py --db <journal.sqlite3> --venture reply-time report
 On withdrawal, stop immediately; if deletion is requested, use the existing session deletion command in the same journal:
 
 ```powershell
-python scripts/customer_interview.py --db <journal.sqlite3> --venture reply-time --session owner-001 --delete-session
+python scripts/customer_interview.py --db <journal.sqlite3> --venture reply-time --session owner-001 --delete-session --actor <authorized-principal>
 ```
 
 ## What would support a stronger capability claim?

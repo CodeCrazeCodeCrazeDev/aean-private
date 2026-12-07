@@ -90,6 +90,16 @@ context pass the local `operator` principal explicitly. The outcome writer was
 already guarded through `Operator.require()`; the new checks close only the
 previously unguarded read paths.
 
+The customer-session migration closes the interview read/deletion boundary:
+`session_summary` now requires `data:contact:read`; `delete_session` resolves
+the session owner and requires `customer:session:delete` at admin level before
+its logical deletion transaction. The interview CLI and demo callers pass an
+explicit actor/principal. Deletion keeps its existing boundary: managed answer
+and registered derived records are removed, an ID/status tombstone remains,
+and terminal history, exports, backups and external copies stay out of scope.
+A successful deletion emits only venture/organization/store metadata keyed by
+a SHA-256 session alias.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.
@@ -109,12 +119,12 @@ expansion (the count change is wider inventory coverage, not a regression):
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.
 
-As measured on 2026-12-07 after the selection-closeout migration:
+As measured on 2026-12-07 after the customer-session migration:
 
-- 373 candidate venture-related database surfaces were found;
-- 165 contained some visible Kernel/tenant guard call;
+- 375 candidate venture-related database surfaces were found;
+- 167 contained some visible Kernel/tenant guard call;
 - 208 had no directly visible guard call;
-- all 39 required direct sensitive reads, four guarded delegations and 33
+- all 40 required direct sensitive reads, four guarded delegations and 34
   protected control-plane mutations/actions were present;
 - `complete_query_coverage` was false; and
 - `production_isolation_qualified` was false.

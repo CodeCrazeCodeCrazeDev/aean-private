@@ -40,6 +40,7 @@ REQUIRED_GUARDED_READS = {
         "data:contact:read",
     "ops/tenant_contacts.py:TenantContactBook.resolve_email":
         "data:contact:read",
+    "ops/customer.py:session_summary": "data:contact:read",
     "ops/entitlements.py:EntitlementService.get": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.list": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.effective_access":
@@ -116,6 +117,7 @@ REQUIRED_GUARDED_MUTATIONS = {
         "contact:resolve",
     "ops/tenant_contacts.py:TenantContactBook.suppress":
         "contact:suppress",
+    "ops/customer.py:delete_session": "customer:session:delete",
     "ops/evidence_guard.py:bind_task_evidence": "research:write",
     "ops/kernel.py:Operator.commit_report": "research:write",
     "ops/kernel.py:Operator.store_artifact": "research:write",

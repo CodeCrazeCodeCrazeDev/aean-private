@@ -87,18 +87,19 @@ def main():
     parser.add_argument('--venture',default='reply-time')
     parser.add_argument('--currency',default='USD',help='explicit default currency for unlabelled money (default USD)')
     parser.add_argument('--consented',action='store_true',help='assert the person agreed to be interviewed; required for live sessions')
+    parser.add_argument('--actor',default='operator',help='tenant principal for session reads and deletion')
     args=parser.parse_args()
     if (args.show_session or args.delete_session) and not (args.db and args.session):
         parser.error('--show-session and --delete-session require --db and --session')
     op=Operator(args.db) if args.db else None
     try:
         if args.show_session or args.delete_session:
-            summary=session_summary(op,args.session)
+            summary=session_summary(op,args.session,principal_id=args.actor)
             owners=op.db.execute('SELECT id FROM ventures WHERE name=?',(args.venture,)).fetchall()
             if len(owners)!=1 or owners[0]['id']!=summary['session']['venture_id']:
                 raise PermissionError('session belongs to another venture')
             if args.delete_session:
-                delete_session(op,args.session)
+                delete_session(op,args.session,principal_id=args.actor)
                 print('Session answers deleted. Terminal history and external copies are outside this database.')
             else:
                 print(json.dumps(summary,indent=2,ensure_ascii=False))
@@ -118,7 +119,7 @@ def main():
         try:
             run_interview(answer,op=op,venture=args.venture,session_id=args.session,
                           default_currency=args.currency,review=True,
-                          contact_consent=consent)
+                          contact_consent=consent,principal_id=args.actor)
         except PermissionError as e:
             parser.exit(2,f'refused: {e}\n(pass --consented once the person has agreed)')
     finally:

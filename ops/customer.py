@@ -1,4 +1,5 @@
 """Session-scoped, consent-aware customer discovery; no external delivery."""
+import hashlib
 import json
 import os
 import tempfile
@@ -37,20 +38,28 @@ class InterviewStopped(Exception):
     def __init__(self, purge=False): self.purge=purge
 
 
-def session_summary(op, session_id):
+def _session(op, session_id):
     session=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
     if session is None: raise ValueError('unknown interview session')
-    return dict(session=dict(session), fields={r['field']:json.loads(r['structured']) for r in op.db.execute(
+    return dict(session)
+
+
+def session_summary(op, session_id, *, principal_id=None):
+    session=_session(op,session_id)
+    op.require_tenant_read(session['venture_id'], principal_id, 'contact')
+    return dict(session=session, fields={r['field']:json.loads(r['structured']) for r in op.db.execute(
         'SELECT * FROM interview_answers WHERE session_id=?',(session_id,))})
 
 
-def delete_session(op, session_id):
+def delete_session(op, session_id, *, principal_id=None):
     """Logical deletion of this session and its derived intake records only.
 
     Does not claim to erase terminal history, exports, backups or OS storage.
     The tombstone contains IDs/timestamps/status, never answer content.
     """
-    row=session_summary(op,session_id)['session']
+    row=_session(op,session_id)
+    decision=op.require_tenant_access(
+        row['venture_id'],principal_id,'customer:session:delete',2)
     with op.db:
         from .field_trial import delete_session_trials
         delete_session_trials(op,session_id)
@@ -74,11 +83,18 @@ def delete_session(op, session_id):
         op.db.execute('DELETE FROM interview_answers WHERE session_id=?',(session_id,))
         op.db.execute('DELETE FROM pain_records WHERE id=?',(row['pain_id'],))
         op.db.execute('DELETE FROM opportunities WHERE id=?',(row['opportunity_id'],))
-        op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=?",(time.time(),session_id))
+        metadata={'venture_id':row['venture_id'],
+                  'registered_stores':'interview answers, derived memories, field trials, commercial records'}
+        if decision.get('org_id'): metadata['org_id']=decision['org_id']
+        session_hash=hashlib.sha256(session_id.encode('utf-8')).hexdigest()
+        with op._tx('customer_session_deleted','interview_session',session_hash,
+                    principal_id or 'operator',**metadata):
+            op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=?",(time.time(),session_id))
 
 
 def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
-                  default_currency='USD', review=False, contact_consent=False):
+                  default_currency='USD', review=False, contact_consent=False,
+                  principal_id=None):
     """Programmatic callers retain per-answer confirmation; CLI enables final review.
 
     Pass an Operator and session ID to resume the same local venture. All answers
@@ -197,10 +213,10 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         save(key,answer,field)
 
     try:
-        existing=session_summary(op,session_id)['fields']
+        existing=session_summary(op,session_id,principal_id=principal_id)['fields']
         if old and old['status']=='confirmed':
             result=dict(session_id=session_id,confirmed=True,
-                        summary=session_summary(op,session_id))
+                        summary=session_summary(op,session_id,principal_id=principal_id))
             if own: op.db.close()
             return result
         for key,q in QUESTIONS:
@@ -208,7 +224,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         if review:
             for attempt in range(5):
                 print('\nREVIEW — reported answers, not independently verified:')
-                print(json.dumps(session_summary(op,session_id)['fields'],indent=2,ensure_ascii=False))
+                print(json.dumps(session_summary(op,session_id,principal_id=principal_id)['fields'],indent=2,ensure_ascii=False))
                 answer,_=ask('review',"Confirm this summary with yes; use 'correct: field=answer', stop, or delete.")
                 if normalized(answer) in ('yes','y','confirm','confirmed'): break
                 if normalized(answer).startswith('correct:') and '=' in answer:
@@ -224,17 +240,17 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                         continue
                 print('Summary not confirmed. Please correct it or say stop.')
             else:
-                return dict(session_id=session_id,confirmed=False,summary=session_summary(op,session_id))
+                return dict(session_id=session_id,confirmed=False,summary=session_summary(op,session_id,principal_id=principal_id))
     except InterviewStopped as exc:
         if exc.purge:
-            delete_session(op,session_id); print('[purged session answers; customer withdrew consent]')
+            delete_session(op,session_id,principal_id=principal_id); print('[purged session answers; customer withdrew consent]')
         else:
             with op.db: op.db.execute("UPDATE interview_sessions SET status='stopped',updated_at=? WHERE id=?",(time.time(),session_id))
             print('[interview ended by customer; saved answers can be resumed or deleted]')
         if own: op.db.close()
         return dict(stopped=True,deleted=exc.purge,session_id=session_id)
 
-    fields=session_summary(op,session_id)['fields']
+    fields=session_summary(op,session_id,principal_id=principal_id)['fields']
     fmap={'who':'who','frequency':'frequency','cost':'cost','current':'current_solution','inadequacy':'inadequacy','wtp':'willingness_to_pay'}
     answered=[fmap[k] for k in fmap if fields[k]['status'] in ('answered','zero')]
     freq=scale01([weekly_frequency(fields['frequency'])],0,21) if fields['frequency'].get('value') is not None else 0

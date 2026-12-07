@@ -2122,3 +2122,15 @@ Fifty-third scoped hardening tranche — closes the customer-facing software-sel
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **428 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: `tests/test_tenant_selection_closeout.py tests/test_selection_closeout.py tests/test_tenant_data_access.py` **17 passed in 17.01s**; live `tenant_surface inspect` returned `valid:true`, 373 surfaces, 165 visibly guarded, 208 unmigrated, and both new required read pins green. `[NOT RUN]` whole-repo suite for this bounded read-guard change. `[REPO]` this is application-layer tenant filtering only; complete query coverage, managed IAM/session recovery, production RLS and independent isolation assessment remain absent.
+
+## architecture hardening tranche 54: tenant-guarded customer sessions (2026-12-07, branch `devin/megaplan-v2`)
+
+Fifty-fourth scoped hardening tranche — closes the customer interview read/deletion boundary identified by the live tenant-surface migration order.
+
+1. W-429 `customer.session_summary` now resolves the session owner and requires `data:contact:read` before returning session metadata or stored answer content. The customer interview CLI passes `--actor`; `run_interview` and the synthetic commercial/field-trial callers pass an explicit principal.
+2. W-430 `customer.delete_session` now resolves the session owner and requires the higher-privilege `customer:session:delete` action at admin level before logical deletion. A caller with only contact-read authority cannot delete; foreign, missing, unknown and revoked principals fail before records are removed.
+3. Logical deletion semantics are unchanged: managed interview answers, registered memory derivatives, field-trial records, commercial records, pain/opportunity intake rows are removed and an ID/status/timestamp tombstone remains. Successful deletion records a metadata-only `customer_session_deleted` event keyed by a SHA-256 session alias; terminal history, exports, backups and OS copies remain outside scope.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **430 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: `tests/test_tenant_customer_session.py tests/test_customer_workflow.py tests/test_business_decisions.py tests/test_pilot_followup.py tests/test_commercial.py tests/test_tenant_data_access.py` **148 passed in 151.54s**; live `tenant_surface verify` returned `valid:true`, 375 surfaces, 167 visibly guarded, 208 unmigrated, and both new required pins green; `contract_coverage verify` rows=148, declared_paths=395, audits=39, all declared paths/contracts green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false. `[NOT RUN]` whole-repo suite for this bounded tenant-boundary change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS, physical backup/export deletion and independent isolation assessment remain absent.
