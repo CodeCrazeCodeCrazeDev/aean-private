@@ -247,10 +247,12 @@ class UnifiedCognitiveRuntime:
     """Bounded, receipted entrepreneurial cycle over existing owners."""
 
     def __init__(self, op, workspace_path: str, kernel_venture_id: int,
-                 tool_registry: TrustedToolRegistry | None = None):
+                 tool_registry: TrustedToolRegistry | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.workspace_path = workspace_path
         self.vid = kernel_venture_id
+        self.principal_id = principal_id
         self.registry = tool_registry or TrustedToolRegistry(op)
         self._workspace_identity: tuple[str, str] | None = None
         op.db.executescript(UCR_SCHEMA)
@@ -346,6 +348,8 @@ class UnifiedCognitiveRuntime:
         return "ucr-" + _sha(spec)[:16]
 
     def run(self, input_spec: dict) -> dict:
+        self.op.require_tenant_access(
+            self.vid, self.principal_id, "cognitive:run", 1)
         spec = validate_cycle_spec(input_spec)
         self._workspace_identity = (spec["venture_id"], spec["business_type"])
         if spec["venture_id"] != self._ws().venture_id:
@@ -555,7 +559,7 @@ class UnifiedCognitiveRuntime:
             artifact_id = self.op.store_artifact(
                 self.vid, ev["source_id"], locator=locator,
                 content=ev["claim"], excerpt=ev["claim"][:500],
-                observed_at=time.time(), agent_id="ucr-runtime")
+                observed_at=time.time(), agent_id=self.principal_id or "ucr-runtime")
         else:
             artifact_id = artifact["id"]
         claim = f"[ucr-grounding:{run_id}] {ev['claim']}"
@@ -564,7 +568,7 @@ class UnifiedCognitiveRuntime:
             (self.vid, claim)).fetchone()
         if report is None:
             report_id = self.op.submit_report(
-                self.vid, "ucr-runtime", claim,
+                self.vid, self.principal_id or "ucr-runtime", claim,
                 "reported_by_source" if ev["basis"] == "reported_by_source"
                 else ev["basis"], confidence=0.5,
                 evidence=[artifact_id], known_at=time.time())
@@ -577,12 +581,14 @@ class UnifiedCognitiveRuntime:
             # The fixture verifier is part of the synthetic harness. This
             # path must never be used to upgrade real advisory evidence.
             if status == "draft":
-                self.op.register_agent(verifier, "verifier")
-                self.op.verify_report(report_id, verifier, "supported",
+                attestor = self.principal_id or verifier
+                self.op.register_agent(attestor, "verifier")
+                self.op.verify_report(report_id, attestor, "supported",
                                       "synthetic fixture evidence binding")
                 status = "verified"
             if status == "verified":
-                self.op.commit_report(report_id, by=verifier)
+                self.op.commit_report(report_id,
+                                      by=self.principal_id or verifier)
                 status = "committed"
             verification = "synthetic_fixture_verifier"
         elif status != "committed":
@@ -595,7 +601,8 @@ class UnifiedCognitiveRuntime:
                 "grounding": "local source copy and provenance, not truth"}
 
     def _stage_understand(self, spec, run_id, outputs):
-        research = ResearchEngine(self.op, self.vid)
+        research = ResearchEngine(self.op, self.vid,
+                                  principal_id=self.principal_id)
         question = f"UCR {run_id}: {spec['hypothesis']}"
         decision = spec["objective"]
         row = self.op.db.execute(
@@ -656,14 +663,15 @@ class UnifiedCognitiveRuntime:
                 provenance={"sources": ["ucr-1"], "run_id": run_id,
                             "synthetic_fixture": ev_basis_is_simulated(spec)},
                 allow_simulated_evidence=ev_basis_is_simulated(spec))
-        al = AgentLoop(self.op, self.vid)
+        al = AgentLoop(self.op, self.vid,
+                       principal_id=self.principal_id)
         expected = (f"ucr:{run_id}:{proposal['id']}:{spec['metric']}="
                     f"{spec['predicted_value']}")
         row = self.op.db.execute(
             "SELECT id FROM predictions WHERE venture_id=? AND domain=? "
             "AND expected=?", (self.vid, spec["metric"], expected)).fetchone()
         prediction_id = row["id"] if row else al.predict(
-            spec["metric"], expected, 0.5, "ucr-runtime")
+            spec["metric"], expected, 0.5, self.principal_id or "ucr-runtime")
         return {"proposal_id": proposal["id"], "prediction_id": prediction_id,
                 "predicted_value": spec["predicted_value"],
                 "preregistered": True}
@@ -698,6 +706,7 @@ class UnifiedCognitiveRuntime:
 
     def _stage_evaluate(self, spec, run_id, outputs):
         al = AgentLoop(self.op, self.vid,
+                       principal_id=self.principal_id,
                        belief_source=self._belief_source())
         choice = al.choose(spec["candidates"])
         # The deterministic founder policy remains visible as the operating
@@ -788,7 +797,8 @@ class UnifiedCognitiveRuntime:
                     payload={"ucr_run_id": run_id, "proposal_id": pid,
                              "metric": spec["metric"]},
                     budget_cap=spec["cost_cap"],
-                    actor=(existing or {}).get("reviewer"))
+                    actor=(self.principal_id or
+                           (existing or {}).get("reviewer")))
         return {"review_id": existing.get("id") if existing else None,
                 "operator_approved": approved,
                 "reviewer": existing.get("reviewer") if existing else None,
@@ -834,7 +844,7 @@ class UnifiedCognitiveRuntime:
         tool = spec["measurement"].get("tool", "synthetic_measure")
         key = f"ucr-{run_id}-measure"
         result = self.registry.execute(
-            task_id, self.vid, "ucr-runtime", tool,
+            task_id, self.vid, self.principal_id or "ucr-runtime", tool,
             {"value": spec["measurement"]["value"],
              "metric": spec["metric"], "run_id": run_id},
             est_cost=0.0, idempotency_key=key)
@@ -868,7 +878,8 @@ class UnifiedCognitiveRuntime:
         if outputs["observe_outcomes"].get("skipped"):
             return {"skipped": True, "reason": "no outcome to learn from"}
         realized = outputs["observe_outcomes"]["realized"]
-        al = AgentLoop(self.op, self.vid)
+        al = AgentLoop(self.op, self.vid,
+                       principal_id=self.principal_id)
         pred_id = outputs["predict"]["prediction_id"]
         row = self.op.db.execute(
             "SELECT realized FROM predictions WHERE id=? AND venture_id=?",
@@ -909,7 +920,8 @@ class UnifiedCognitiveRuntime:
 
     def _stage_improve_or_terminate(self, spec, run_id, outputs):
         learn = outputs["learn"]
-        si = SelfImproveLoop(self.op, self.vid)
+        si = SelfImproveLoop(self.op, self.vid,
+                             principal_id=self.principal_id)
         if learn.get("skipped"):
             capability_id = si.record_capability(
                 "ucr_cycle_completion", 0.0, 1.0)

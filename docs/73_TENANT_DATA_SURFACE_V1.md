@@ -258,6 +258,16 @@ level, and `is_paused` requires `data:control:read`. Labels resolving to
 no venture (free-form monitor targets) keep legacy local behavior and
 never auto-create ventures.
 
+The cognitive-runtime entry point now carries a gate:
+`UnifiedCognitiveRuntime.run` requires `cognitive:run` at member level
+attributed to `principal_id` before writing `ucr_runs`, replaying stored
+receipts or executing any stage. Internal stage helpers thread the same
+executing principal into `AgentLoop`, `ResearchEngine`, `SelfImproveLoop`,
+`store_artifact`/`submit_report`/`verify_report`/`commit_report` and
+`spawn_task` so downstream guarded APIs see the caller's identity.
+Principal-less runtimes fail closed on owned ventures; unowned ventures
+keep the local path in optional mode and are denied in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

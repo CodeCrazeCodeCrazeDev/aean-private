@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 457 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 480 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -830,6 +830,12 @@ Source: PLAN_STATUS "architecture hardening tranche 74" (2026-12-07). `[MEASURED
 478. W-478 `Controls.is_paused` read a venture's pause state by name label with no `data:control:read` check.
 479. W-479 `Controls.customer_event` wrote support/refund/injection-attempt records against a venture name label with no actor or `controls:event` policy.
 
+### A67. Cognitive-runtime cycle plane (1)
+
+Source: PLAN_STATUS "architecture hardening tranche 75" (2026-12-07). `[MEASURED]` tenant-cognitive-runtime plus the caller regression selection and live surface inventory.
+
+480. W-480 `UnifiedCognitiveRuntime.run` wrote `ucr_runs`/`ucr_receipts` rows, replayed stored cycle state and executed every stage (predict, understand, ground, execute, learn, improve) on a bound venture with no actor or `cognitive:run` policy; its internal `AgentLoop`/`ResearchEngine`/`SelfImproveLoop`/`spawn_task`/report calls all ran principal-less.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1112,6 +1118,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (436) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (480) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (250) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-250) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

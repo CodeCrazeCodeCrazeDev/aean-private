@@ -159,6 +159,8 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/web_research.py:record_source_origin": "research:write",
     "ops/controls.py:Controls.monitor": "controls:monitor",
     "ops/controls.py:Controls.customer_event": "controls:event",
+    "ops/cognitive_runtime.py:UnifiedCognitiveRuntime.run":
+        "cognitive:run",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
