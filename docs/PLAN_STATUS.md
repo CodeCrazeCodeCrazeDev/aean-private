@@ -2277,3 +2277,17 @@ Sixty-fifth scoped hardening tranche — closes the goal-contract boundary: cont
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **457 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
 
 Validation `[MEASURED]`: focused `test_tenant_goals.py test_evidence_chain.py` **45 passed in 3.17s**; full tenant + operator regression selection **499 passed in 122.12s**; live `tenant_surface` report `valid:true`, 380 surfaces, 194 visibly guarded, 186 unmigrated, all three new required pins green (+1 total is expanded scanner coverage); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded goal-contract change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.
+
+
+## architecture hardening tranche 66: tenant-guarded release-control plane (2026-12-07, branch `devin/megaplan-v2`)
+
+Sixty-sixth scoped hardening tranche — closes the self-improvement release-control boundary: frozen release contracts, held-out reviews and rollback rehearsals could be written against any venture scope by any caller.
+
+1. W-458 `SelfImproveLoop.freeze_release` now requires `release:freeze` at admin level attributed to `principal_id` on tenant-owned ventures.
+2. W-459 `SelfImproveLoop.review_release` now requires `release:review` at admin level attributed to `by`; the operator-local scope (`venture_id=None`) and unowned ventures keep the legacy literal-operator requirement.
+3. W-460 `SelfImproveLoop.rehearse_rollback` now requires `release:rehearse` at member level attributed to `principal_id`.
+4. `venture_id=None` remains the operator-local legacy scope; unowned ventures in optional mode keep the local path and strict mode denies them. Two-org adversarial suite covers owner freeze, member below-role denial, foreign/missing/unknown denial, cross-venture release-scope isolation, revocation, unowned fallback, strict mode, literal-operator review and chain validity.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **460 verified fixed weaknesses** and **250 bounded improvements**. Both floors remain crossed.
+
+Validation `[MEASURED]`: focused `test_tenant_self_improve.py` **11 passed in 0.45s**; focused + caller regression (`test_tenant_self_improve.py test_evidence_versions.py test_evidence_chain.py test_capability_map.py test_operator.py`) **361 passed in 25.36s**; live `tenant_surface` report `valid:true`, 383 surfaces, 198 visibly guarded, 185 unmigrated, the new `release:freeze` pin green (+3 surfaces is expanded scanner coverage of the release methods); `contract_coverage verify` rows=148, declared_paths=395, audits=39, all green; `full_system_architecture verify` valid:true, mutates:false, authorizes:false, external_actions_authorized:false, production_qualified:false, real_world_competence_demonstrated:false; `py_compile` + `git diff --check` clean. `[NOT RUN]` whole-repo suite for this bounded release-control change. `[REPO]` application-layer tenant filtering only; managed authentication/session recovery, production RLS and independent isolation assessment remain absent.

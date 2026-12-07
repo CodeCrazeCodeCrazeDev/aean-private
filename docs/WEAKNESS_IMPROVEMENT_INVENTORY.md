@@ -763,6 +763,14 @@ Source: PLAN_STATUS "architecture hardening tranche 65" (2026-12-07). `[MEASURED
 456. W-456 `GoalEngine.review_contract` trusted the literal `by='operator'` string, so any caller could record a review onto a tenant-owned venture's frozen contract.
 457. W-457 `GoalEngine.require_execution` returned the frozen contract payload (guardrails, budget, deadlines) to any caller with no `data:goal:read` check.
 
+### A58. Release-control plane (3)
+
+Source: PLAN_STATUS "architecture hardening tranche 66" (2026-12-07). `[MEASURED]` tenant-self-improve plus all tenant regression selections and live surface inventory.
+
+458. W-458 `SelfImproveLoop.freeze_release` froze an immutable release-evaluation contract under any venture scope with no actor or `release:freeze` policy — a foreign principal could pin baseline/candidate versions and case sets into another organization's release ledger.
+459. W-459 `SelfImproveLoop.review_release` trusted the literal `by='operator'` string, so any caller could record a held-out review onto a tenant-owned venture's frozen release.
+460. W-460 `SelfImproveLoop.rehearse_rollback` mutated `rollback_tested` on a venture-scoped release row with no principal or `release:rehearse` check.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.

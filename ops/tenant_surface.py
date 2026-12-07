@@ -145,6 +145,7 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/agent_loop.py:AgentLoop.observe_result": "loop:observe",
     "ops/goals.py:GoalEngine.lock_contract": "goal:contract",
     "ops/goals.py:GoalEngine.review_contract": "goal:review",
+    "ops/self_improve.py:SelfImproveLoop.freeze_release": "release:freeze",
     "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",

@@ -213,6 +213,14 @@ kernel's `execute_tool` path passes the executing `agent_id`. Goals
 themselves remain global records; the tenant boundary is the contract's
 venture binding.
 
+The release-control plane now carries gates: `SelfImproveLoop.freeze_release`
+requires `release:freeze` at admin level, `review_release` requires
+`release:review` at admin level attributed to the reviewing principal,
+and `rehearse_rollback` requires `release:rehearse` at member level, all
+attributed to the loop's `principal_id`. `venture_id=None` remains the
+operator-local legacy scope; unowned ventures keep the local path in
+optional mode and are denied in strict mode.
+
 ## Executable surface inventory
 
 `ops/tenant_surface.py` parses Python under `ops/`, `scripts/` and `cockpit/`.

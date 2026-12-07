@@ -71,8 +71,10 @@ CANDIDATE_STATES = ("proposed", "contracted", "experimenting",
 
 
 class SelfImproveLoop:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         op.db.executescript(SI_SCHEMA)
         op.db.executescript('''CREATE TABLE IF NOT EXISTS release_evaluations(
             candidate_id INTEGER PRIMARY KEY, scope TEXT NOT NULL, contract TEXT NOT NULL,
@@ -96,9 +98,29 @@ class SelfImproveLoop:
                 op.db.execute(ddl)
         op.db.commit()
 
+    def _authorize_write(self, action: str, level: int,
+                         actor: str | None, *,
+                         legacy_operator: bool = False) -> None:
+        """Tenant gate for the release-control plane.
+
+        ``venture_id=None`` is the operator-local scope and keeps legacy
+        behavior.  On a bound venture the actor needs the action policy;
+        an unowned venture in optional mode keeps the local path."""
+        from .kernel import PermissionDenied
+        if self.vid is None:
+            if legacy_operator and actor != "operator":
+                raise PermissionDenied("operator authority required")
+            return
+        decision = self.op.require_tenant_access(
+            self.vid, actor, action, level)
+        if decision["org_id"] is None and legacy_operator and \
+                actor != "operator":
+            raise PermissionDenied("operator authority required")
+
     def freeze_release(self, candidate_id, *, development_cases, heldout_cases,
                        baseline_version, candidate_version):
         """Freeze case identifiers and version pointers before measuring a change."""
+        self._authorize_write("release:freeze", 2, self.principal_id)
         ec=self._contract(candidate_id)
         if not ec: raise PermissionError('lock evaluation metrics first')
         if self.op.db.execute('SELECT 1 FROM delta_reports WHERE candidate_id=?',(candidate_id,)).fetchone():
@@ -145,7 +167,7 @@ class SelfImproveLoop:
 
     def review_release(self, candidate_id, *, case_ids, reviewer, review_seconds, by='operator'):
         """Record human review of the frozen holdout; role labels are attestations."""
-        if by!='operator': raise PermissionError('operator records release review')
+        self._authorize_write("release:review", 2, by, legacy_operator=True)
         row=self._release(candidate_id)
         result_hash=self._result_hash(candidate_id)
         c=json.loads(row['contract'])
@@ -159,6 +181,7 @@ class SelfImproveLoop:
 
     def rehearse_rollback(self, candidate_id):
         """Exercise version-pointer restoration in a savepoint; no code deployment."""
+        self._authorize_write("release:rehearse", 1, self.principal_id)
         row=self._release(candidate_id)
         c=json.loads(row['contract'])
         self.op.db.execute('SAVEPOINT rollback_rehearsal')
