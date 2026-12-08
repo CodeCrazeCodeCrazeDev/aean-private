@@ -162,7 +162,7 @@ class ResearchSystem:
         with self.op.db:
             claimed=self.op.db.execute("UPDATE research_jobs SET status='researching' WHERE id=? AND status=?",(jid,job['status']))
             if claimed.rowcount!=1:raise PermissionError('research job moved concurrently')
-        self._event(jid,'acquisition_started',dict(requests_remaining=s['max_requests']-requests))
+            self._event(jid,'acquisition_started',dict(requests_remaining=s['max_requests']-requests))
         try:
             brief=self.research.research_web(job['contract_id'],queries=queries,urls=urls,providers=providers,policy=chosen,client=client)
             self._done(job,'acquire',dict(run_id=brief['run_id'],status=brief['status']))
@@ -170,12 +170,14 @@ class ResearchSystem:
             self._done(job,'index',indexed)
             self.perception.observe('research-system',f'job:{jid}:retrieved_source_count',float(indexed['accepted']),provenance='local acquisition telemetry, not source truth')
             self.self_model.record_performance(f'job:{jid}:retrieval_integrity',indexed['accepted']>0,context='Operational retrieval only; not factual accuracy')
-            with self.op.db:self.op.db.execute("UPDATE research_jobs SET status='awaiting_review' WHERE id=? AND status='researching'",(jid,))
-            self._event(jid,'acquisition_completed',dict(run_id=brief['run_id'],indexed=indexed,requests_used=brief['requests_used']))
+            with self.op.db:
+                self.op.db.execute("UPDATE research_jobs SET status='awaiting_review' WHERE id=? AND status='researching'",(jid,))
+                self._event(jid,'acquisition_completed',dict(run_id=brief['run_id'],indexed=indexed,requests_used=brief['requests_used']))
             return brief
         except Exception as exc:
-            with self.op.db:self.op.db.execute("UPDATE research_jobs SET status='acquisition_failed' WHERE id=? AND status='researching'",(jid,))
-            self._event(jid,'acquisition_failed',{'error':type(exc).__name__})
+            with self.op.db:
+                self.op.db.execute("UPDATE research_jobs SET status='acquisition_failed' WHERE id=? AND status='researching'",(jid,))
+                self._event(jid,'acquisition_failed',{'error':type(exc).__name__})
             raise
 
     def _source_ok(self,row):
@@ -296,7 +298,7 @@ class ResearchSystem:
             closed=self.op.db.execute("UPDATE research_jobs SET status='closed' WHERE id=? AND status=?",(jid,job['status']))
             if closed.rowcount!=1:raise PermissionError('research job moved concurrently')
             self.op.db.execute("UPDATE research_contracts SET status='closed' WHERE id=? AND status='open'",(job['contract_id'],))
-        self._event(jid,'closed',{'reason':reason})
+            self._event(jid,'closed',{'reason':reason})
 
     def reopen(self,jid,reason):
         self._authorize_write()
@@ -306,4 +308,4 @@ class ResearchSystem:
             reopened=self.op.db.execute("UPDATE research_jobs SET status='awaiting_review' WHERE id=? AND status='closed'",(jid,))
             if reopened.rowcount!=1:raise PermissionError('research job moved concurrently')
             self.op.db.execute("UPDATE research_contracts SET status='open' WHERE id=? AND status='closed'",(job['contract_id'],))
-        self._event(jid,'reopened',{'reason':reason,'limits_reset':False})
+            self._event(jid,'reopened',{'reason':reason,'limits_reset':False})

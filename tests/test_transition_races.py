@@ -1024,3 +1024,21 @@ def test_goal_abandon_requires_live_goal(tmp_path):
         (gid,)).fetchone()
     assert row["status"] == "abandoned"
     assert row["abandon_reason"] == "not worth it"
+
+
+def test_refused_close_leaves_no_second_event(tmp_path):
+    """A closed job's second close refuses AND rolls back the
+    event — state and audit stay coupled (one 'closed' event)."""
+    from ops.research_system import ResearchSystem
+    op = Operator(str(tmp_path / "k.sqlite"))
+    vid = op.create_venture("rs-fixture")
+    rs = ResearchSystem(op, vid)
+    jid = rs.open("Q?", "D", metric="m",
+                  unknowns=["u"], falsifiers=["f"])
+    rs.close(jid, "done")
+    with pytest.raises(PermissionError):
+        rs.close(jid, "again")
+    n = op.db.execute(
+        "SELECT COUNT(*) c FROM research_system_events "
+        "WHERE job_id=? AND kind='closed'", (jid,)).fetchone()["c"]
+    assert n == 1

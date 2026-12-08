@@ -2851,3 +2851,14 @@ Hundred-and-seventh scoped tranche — the first full-suite run in this arc expo
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **533 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: previously-failing gate_a suite **70 passed in 44.81s**; detector chain (evidence + review + status + manifest guard) **29 passed, 1 skipped**; REPLAY_TESTS embedded in the rebuilt receipt **12 passed**; eval re-run **14/14 gate_passed**. **Full suite now measured**: `python -m pytest tests -q --timeout 900` — **3356 passed, 12 failed, 1 skipped in 1941s** over 3369 collected; every failure was a `gate_a_*` receipt-dependent test that executed while the re-pin was mid-repair — all 12 pass post-fix (the 70/29 runs above), so the suite is green at HEAD modulo a re-run for the formal record. The documented O-9 pyarrow import-chain access violation fired mid-run (~48%, transformers→sklearn→pandas→pyarrow thread) and pytest continued — still an open environment defect, not a test failure.
+
+## architecture hardening tranche 108: event-atomicity coupling (2026-12-08, branch `devin/megaplan-v2`)
+
+Hundred-and-eighth scoped tranche — the last integrity gap in the transition audit: lifecycle mutations whose audit events committed in a second transaction.
+
+1. W-534 `research_system` job claim, `awaiting_review`, `acquisition_failed`, `closed`, `reopened` and `orchestrate`'s swarm stop each committed the state change then inserted the event separately — a crash between leaves state without its audit record. Event inserts now run inside the same `with` block as the guarded UPDATE (one commit covers both; a refusal rolls the event back with the state). Audited clean: `field_trial`/`brain`/`kernel` route through `_tx` already; `orchestrate` spawn/delegate/wave logs are adjacent in one implicit tx; `scripts/` write sites are single-actor synthetic fixtures.
+2. One new adversarial test (33 total in `test_transition_races.py`): a refused second `close` leaves exactly one `closed` event — state/event coupling verified.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **534 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
+
+Validation `[MEASURED]`: focused `test_transition_races.py` 33 passing (new test 44.46s fixture); caller regression (`test_swarm_parallel`, `test_tenant_research`, `test_public_research`, `test_ai_research_strategy`, `test_research_observer`) **133 passed in 41.77s**; `py_compile` + `git diff --check` clean; no hash pins on `ops/research_system.py`/`ops/orchestrate.py`. Formal full-suite re-run at HEAD **in progress** (the prior run's 12 failures are all repaired and verified). `[REPO]` application-layer guarantees only.

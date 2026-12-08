@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 533 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 534 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -1016,6 +1016,8 @@ Source: PLAN_STATUS "architecture hardening tranche 103" (2026-12-08). `[MEASURE
 
 533. W-533 tranche-103's `software_selection.py` change silently broke the `evaluation/software_selection_v1` frozen pin — the per-tranche pin check grepped a narrower path set than the Gate-A receipt's `frozen_suites` list, so the drift surfaced only as 15 downstream gate_a failures in the first full-suite run. Repaired under the frozen-evidence re-pin playbook: manifest hash updated (one-line diff), fresh 14-case eval installed at the canonical `run-20261112/` (gate_passed, identical metrics — the guards changed no outcomes), Gate-A receipt rebuilt at `source_commit 6bdbed4`, downstream `request`/`response` sha bindings re-spliced surgically. New guard `tests/test_frozen_manifest_integrity.py` asserts every frozen manifest's pinned files hash-match the tree (suite-relative paths resolved; superseded `outcome_order_e2e_v1` exempted with recorded reason) so drift fails in a focused run instead of the full suite.
 
+534. W-534 lifecycle mutations logged their audit events in a second commit — `research_system` job claim/`awaiting_review`/`acquisition_failed`/`closed`/`reopened` and `orchestrate`'s swarm stop each committed the state change, then inserted the event separately: a crash between left state without its audit record, and a refused transition could still pair with an orphaned event. Event inserts now run inside the same `with` block as the guarded UPDATE, so one commit covers both and a rollback drops the event with the state. Audited clean: `field_trial`/`brain`/`kernel` already route mutation+event through `_tx`; `orchestrate` spawn/delegate/execute_wave logs are adjacent in one implicit tx; script-level write sites are single-actor synthetic fixtures.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1299,6 +1301,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (533) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (534) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

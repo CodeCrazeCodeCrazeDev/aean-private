@@ -356,13 +356,13 @@ class Orchestrator:
                            "diminishing returns")
         stop = bool(reasons)
         if stop:
-            changed = self.op.db.execute(
-                "UPDATE swarms SET status='stopped' WHERE id=? "
-                "AND status='running'", (swarm_id,))
-            self.op.db.commit()
-            if changed.rowcount == 1:
-                self._log(swarm_id, None, "stop",
-                          {"reasons": reasons})
+            with self.op.db:
+                changed = self.op.db.execute(
+                    "UPDATE swarms SET status='stopped' WHERE id=? "
+                    "AND status='running'", (swarm_id,))
+                if changed.rowcount == 1:
+                    self._log(swarm_id, None, "stop",
+                              {"reasons": reasons})
         return {"stop": stop, "reasons": reasons,
                 "cycles": n_cycles, "spent": s["spent"]}
 
