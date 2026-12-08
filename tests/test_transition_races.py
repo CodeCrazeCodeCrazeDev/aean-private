@@ -483,3 +483,200 @@ def test_authorization_revoke_is_single(tmp_path):
         ).fetchone()["c"]
     assert events == 1
     op1.db.close()
+
+
+def test_cancel_refuses_completed_task(tmp_path):
+    """A cancel landing after completion must refuse — the terminal
+    row is never overwritten and no false task_cancelled event lands."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    tid = op.spawn_task(vid, "work", actor="operator")
+    op.complete_task(tid, "operator")
+    with pytest.raises(ValueError, match="already terminal"):
+        op.cancel_task(tid)
+    row = op.db.execute(
+        "SELECT status FROM tasks WHERE id=?", (tid,)).fetchone()
+    assert row["status"] == "done"
+    assert op.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='task_cancelled'"
+        ).fetchone()["c"] == 0
+    op.db.close()
+
+
+def test_cancel_racing_complete_refused(tmp_path):
+    """Real two-connection race: the cancel is parked inside its tx
+    until the complete commits — the conditional UPDATE sees the
+    terminal row and refuses."""
+    import contextlib
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    vid = op1.create_venture("v")
+    tid = op1.spawn_task(vid, "work", actor="operator")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        real_tx = op2._tx
+
+        @contextlib.contextmanager
+        def delayed_tx(*a, **kw):
+            with real_tx(*a, **kw):
+                started.set()
+                done.wait(10)
+                yield
+
+        op2._tx = delayed_tx
+        try:
+            op2.cancel_task(tid)
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    op1.complete_task(tid, "operator")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], ValueError) and \
+        "already terminal" in str(errors[0])
+    assert op1.db.execute(
+        "SELECT status FROM tasks WHERE id=?", (tid,)
+        ).fetchone()["status"] == "done"
+    assert op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='task_cancelled'"
+        ).fetchone()["c"] == 0
+    op1.db.close()
+
+
+def test_fail_task_refuses_terminal(tmp_path):
+    """failing an already-done task must refuse, not overwrite."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    tid = op.spawn_task(vid, "work", actor="operator")
+    op.complete_task(tid, "operator")
+    with pytest.raises(ValueError, match="already terminal"):
+        op.fail_task(tid, "operator")
+    assert op.db.execute(
+        "SELECT status FROM tasks WHERE id=?", (tid,)
+        ).fetchone()["status"] == "done"
+    op.db.close()
+
+
+def test_fail_cascade_skips_terminal_dependents(tmp_path):
+    """A completed dependent is never 'cancelled' by a parent's
+    failure — the cascade predicate treats terminal as untouchable."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    a = op.spawn_task(vid, "work", actor="operator")
+    b = op.spawn_task(vid, "work", actor="operator", depends_on=[a])
+    op.complete_task(b, "operator")
+    cancelled = op.fail_task(a, "operator")
+    assert b not in cancelled
+    assert op.db.execute(
+        "SELECT status FROM tasks WHERE id=?", (b,)
+        ).fetchone()["status"] == "done"
+    assert op.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='task_cancelled' "
+        "AND entity_id=?", (b,)).fetchone()["c"] == 0
+    op.db.close()
+
+
+def test_verify_refuses_committed_report(tmp_path):
+    """A verify landing after commit must refuse — committed evidence
+    is never re-signed; re-verifying a rejected report still works."""
+    from ops.kernel import VerificationError
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    op.register_agent("author")
+    op.register_agent("reviewer")
+    rid = op.submit_report(vid, "author", "claim", "simulated")
+    op.verify_report(rid, "reviewer", "supported")
+    op.commit_report(rid)
+    with pytest.raises(VerificationError, match="committed"):
+        op.verify_report(rid, "reviewer", "contradicted")
+    rid2 = op.submit_report(vid, "author", "claim2", "simulated")
+    op.verify_report(rid2, "reviewer", "contradicted")
+    op.verify_report(rid2, "reviewer", "supported")
+    assert op.db.execute(
+        "SELECT status FROM reports WHERE id=?", (rid2,)
+        ).fetchone()["status"] == "verified"
+    op.db.close()
+
+
+def test_commit_refuses_stale_report_status(tmp_path):
+    """A commit whose validating read said 'draft' must refuse when a
+    racing verify already moved the row — no report_committed event."""
+    import contextlib
+    from ops.kernel import VerificationError
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    vid = op1.create_venture("v")
+    op1.register_agent("author")
+    op1.register_agent("reviewer")
+    rid = op1.submit_report(vid, "author", "claim", "simulated")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        real_tx = op2._tx
+
+        @contextlib.contextmanager
+        def delayed_tx(*a, **kw):
+            with real_tx(*a, **kw):
+                started.set()
+                done.wait(10)
+                yield
+
+        op2._tx = delayed_tx
+        try:
+            op2.commit_report(rid)
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    op1.verify_report(rid, "reviewer", "contradicted")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], VerificationError)
+    assert op1.db.execute(
+        "SELECT status FROM reports WHERE id=?", (rid,)
+        ).fetchone()["status"] == "rejected"
+    assert op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='report_committed'"
+        ).fetchone()["c"] == 0
+    op1.db.close()
+
+
+def test_reaper_skips_terminal_and_preserves_done(tmp_path):
+    """The reaper only interrupts receipts still running — a second
+    sweep is a no-op, and a 'done' task is never flipped to failed."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    tid = op.spawn_task(vid, "work", actor="operator")
+    op.db.execute(
+        "INSERT INTO tool_receipts(task_id,venture_id,tool,"
+        "estimated_cost,status,started_at) VALUES(?,?,?,?,?,?)",
+        (tid, vid, "local", 0, "started", time.time() - 7200))
+    rid = op.db.execute("SELECT last_insert_rowid()").fetchone()[0]
+    op.complete_task(tid, "operator")
+    reaped = op.reconcile_receipts(max_age=900)
+    assert reaped == [rid]
+    assert op.db.execute(
+        "SELECT status FROM tool_receipts WHERE id=?", (rid,)
+        ).fetchone()["status"] == "interrupted"
+    assert op.db.execute(
+        "SELECT status FROM tasks WHERE id=?", (tid,)
+        ).fetchone()["status"] == "done"
+    assert op.reconcile_receipts(max_age=900) == []
+    assert op.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='receipt_interrupted'"
+        ).fetchone()["c"] == 1
+    op.db.close()

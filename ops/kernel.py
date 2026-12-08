@@ -101,6 +101,15 @@ class PermissionDenied(Exception):
     pass
 
 
+class _ConcurrentTransition(Exception):
+    """A row moved between the validating read and the conditional
+    write — roll back and refuse; never overwrite a newer state."""
+    pass
+
+
+_TERMINAL_TASK_STATUSES = "'done','failed','cancelled','resolved','partial'"
+
+
 class VerificationError(Exception):
     pass
 
@@ -483,24 +492,30 @@ class Operator:
             "SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
         if t is None:
             raise ValueError(f"task {task_id} does not exist")
-        for dep in self._deps_of(task_id):
-            d = self.db.execute("SELECT status FROM tasks WHERE id=?",
-                                (dep,)).fetchone()
-            if d and d["status"] not in ("resolved", "cancelled"):
-                raise VerificationError(
-                    f"task {task_id} blocked by unresolved dep {dep}")
-        pending = self.db.execute(
-            "SELECT id FROM reports WHERE task_id=? AND provenance IN "
-            "('observed','reported_by_source') AND status NOT IN "
-            "('verified','committed')", (task_id,)).fetchall()
-        if pending:
-            raise VerificationError(
-                f"task {task_id}: {len(pending)} evidence-claim report(s) "
-                f"unverified — resolve needs checked work")
         with self._tx("task_resolved", "task", task_id, agent_id):
-            self.db.execute(
+            if not self.db.in_transaction:
+                self.db.execute('BEGIN IMMEDIATE')
+            for dep in self._deps_of(task_id):
+                d = self.db.execute("SELECT status FROM tasks WHERE id=?",
+                                    (dep,)).fetchone()
+                if d and d["status"] not in ("resolved", "cancelled"):
+                    raise VerificationError(
+                        f"task {task_id} blocked by unresolved dep {dep}")
+            pending = self.db.execute(
+                "SELECT id FROM reports WHERE task_id=? AND provenance IN "
+                "('observed','reported_by_source') AND status NOT IN "
+                "('verified','committed')", (task_id,)).fetchall()
+            if pending:
+                raise VerificationError(
+                    f"task {task_id}: {len(pending)} evidence-claim "
+                    f"report(s) unverified — resolve needs checked work")
+            cur = self.db.execute(
                 "UPDATE tasks SET status='resolved',updated_at=? "
-                "WHERE id=?", (time.time(), task_id))
+                "WHERE id=? AND status NOT IN "
+                "(" + _TERMINAL_TASK_STATUSES + ")",
+                (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
 
     def fail_task(self, task_id: int, agent_id: str,
                   reason: str = "") -> list[int]:
@@ -510,23 +525,33 @@ class Operator:
         cancelled = []
         with self._tx("task_failed", "task", task_id, agent_id,
                       reason=reason):
-            self.db.execute(
-                "UPDATE tasks SET status='failed',updated_at=? WHERE id=?",
+            cur = self.db.execute(
+                "UPDATE tasks SET status='failed',updated_at=? WHERE id=? "
+                "AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
                 (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
         frontier = [task_id]
         while frontier:
             cur = frontier.pop()
             rows = self.db.execute(
                 "SELECT id,depends_on FROM tasks WHERE status NOT IN "
-                "('resolved','cancelled','failed','partial')").fetchall()
+                "(" + _TERMINAL_TASK_STATUSES + ")").fetchall()
             nxt = [r["id"] for r in rows
                    if cur in json.loads(r["depends_on"])]
             for nid in nxt:
-                with self._tx("task_cancelled", "task", nid, agent_id,
-                              reason=f"dep {cur} failed"):
-                    self.db.execute(
-                        "UPDATE tasks SET status='cancelled',updated_at=?"
-                        " WHERE id=?", (time.time(), nid))
+                try:
+                    with self._tx("task_cancelled", "task", nid, agent_id,
+                                  reason=f"dep {cur} failed"):
+                        c = self.db.execute(
+                            "UPDATE tasks SET status='cancelled',"
+                            "updated_at=? WHERE id=? AND status NOT IN "
+                            "(" + _TERMINAL_TASK_STATUSES + ")",
+                            (time.time(), nid))
+                        if c.rowcount != 1:
+                            raise _ConcurrentTransition(nid)
+                except _ConcurrentTransition:
+                    continue
                 cancelled.append(nid)
             frontier.extend(nxt)
         return cancelled
@@ -543,9 +568,13 @@ class Operator:
             committed.append(r["id"])
         with self._tx("task_partial", "task", task_id, agent_id,
                       committed=committed):
-            self.db.execute(
+            cur = self.db.execute(
                 "UPDATE tasks SET status='partial',updated_at=? "
-                "WHERE id=?", (time.time(), task_id))
+                "WHERE id=? AND status NOT IN "
+                "(" + _TERMINAL_TASK_STATUSES + ")",
+                (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
         return {"committed": committed}
 
     def claim_task(self, task_id: int, agent_id: str) -> bool:
@@ -721,11 +750,14 @@ class Operator:
                 "report_hash,notes,created_at,context_hash) VALUES(?,?,?,?,?,?,?)",
                 (report_id, verifier_id, outcome, r["content_hash"],
                  notes, time.time(), context_hash))
-            self.db.execute(
+            cur = self.db.execute(
                 "UPDATE reports SET status=?,verifier_id=?,verified_at=?"
-                " WHERE id=?",
+                " WHERE id=? AND status!='committed'",
                 ("verified" if ok else "rejected", verifier_id,
                  time.time(), report_id))
+            if cur.rowcount != 1:
+                raise VerificationError(
+                    f"report {report_id} is already committed")
 
     def commit_report(self, report_id: int, by: str = "operator") -> None:
         """Move a report into committed evidence. OBSERVED/REPORTED must
@@ -751,9 +783,13 @@ class Operator:
             except PermissionError as exc:
                 raise VerificationError(str(exc)) from exc
         with self._tx("report_committed", "report", report_id, by):
-            self.db.execute(
-                "UPDATE reports SET status='committed' WHERE id=?",
-                (report_id,))
+            cur = self.db.execute(
+                "UPDATE reports SET status='committed' WHERE id=? "
+                "AND status=?",
+                (report_id, r["status"]))
+            if cur.rowcount != 1:
+                raise VerificationError(
+                    f"report {report_id} changed concurrently")
 
     def read_pool(self, venture_id: int | None = None,
                   status: str | None = None,
@@ -1027,8 +1063,10 @@ class Operator:
             with self._tx('tool_failed', 'task', task_id, agent_id, receipt=receipt, error=type(exc).__name__):
                 # Failure does not establish zero incurred cost. Hold the
                 # reservation until an operator reconciles the unknown receipt.
-                self.db.execute("UPDATE tasks SET status='failed',updated_at=? WHERE id=?", (time.time(), task_id))
-                self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=?", (type(exc).__name__, time.time(), receipt))
+                # Conditional writes: a reconciled/interrupted receipt or a
+                # terminal task is never overwritten by a late failure.
+                self.db.execute("UPDATE tasks SET status='failed',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")", (time.time(), task_id))
+                self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=? AND status IN ('started','running')", (type(exc).__name__, time.time(), receipt))
             raise
         self.db.execute('BEGIN IMMEDIATE')
         receipt_state = self.db.execute('SELECT status,actual_cost FROM tool_receipts WHERE id=?', (receipt,)).fetchone()
@@ -1128,12 +1166,15 @@ class Operator:
         ids = []
         try:
             for r in rows:
-                self.db.execute(
+                c = self.db.execute(
                     "UPDATE tool_receipts SET status='interrupted',"
                     "error='no completion recorded',completed_at=? "
-                    "WHERE id=?", (now, r["id"]))
+                    "WHERE id=? AND status IN ('started','running')",
+                    (now, r["id"]))
+                if c.rowcount != 1:
+                    continue
                 self.db.execute(
-                    "UPDATE tasks SET status=CASE WHEN status='cancelled' THEN status ELSE 'failed' END,updated_at=? WHERE id=?",
+                    "UPDATE tasks SET status='failed',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
                     (now, r['task_id']))
                 self._append_event('receipt_interrupted','receipt',r['id'],None,
                                    json.dumps({'task_id':r['task_id'],'reservation_retained':True}))
@@ -1336,7 +1377,9 @@ class Operator:
     def cancel_task(self, task_id, by='operator'):
         if by != 'operator': raise PermissionDenied('only the operator can cancel this task')
         with self._tx('task_cancelled','task',task_id,by):
-            self.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(),task_id))
+            cur = self.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")", (time.time(),task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
 
     def require(self, venture_id: int, action_class: str,
                 needed: int, agent_id: str | None = None) -> None:
