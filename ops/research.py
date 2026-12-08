@@ -363,10 +363,14 @@ class ResearchEngine:
         self._owned_attack(attack_id)
         if status not in ("survived", "killed", "unresolved"):
             raise ValueError("status must be survived|killed|unresolved")
-        self.op.db.execute(
-            "UPDATE attacks SET status=?,description=? WHERE id=?",
-            (status, description, attack_id))
+        changed = self.op.db.execute(
+            "UPDATE attacks SET status=?,description=? WHERE id=? "
+            "AND status!='killed' AND status!=?",
+            (status, description, attack_id, status))
         self.op.db.commit()
+        if changed.rowcount != 1:
+            raise PermissionError(
+                f"attack {attack_id} cannot move to {status}")
 
     def attack_board(self, hypothesis_id: int) -> list[dict]:
         self._owned_hypothesis(hypothesis_id)

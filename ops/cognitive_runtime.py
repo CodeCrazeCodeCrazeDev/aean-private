@@ -418,7 +418,11 @@ class UnifiedCognitiveRuntime:
                   else terminal["terminal_status"])
         self.op.db.execute(
             "UPDATE ucr_runs SET status=?,completed_at=?,updated_at=? "
-            "WHERE run_id=?", (status, time.time(), time.time(), run_id))
+            "WHERE run_id=? AND (status='running' OR status=?)",
+            (status, time.time(), time.time(), run_id, status))
+        if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+            self.op.db.rollback()
+            raise PermissionError(f"ucr run {run_id} is no longer running")
         self.op.db.commit()
         replay = self.replay(run_id)
         return {"protocol": PROTOCOL, "run_id": run_id, "status": status,

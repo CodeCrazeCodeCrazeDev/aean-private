@@ -229,8 +229,13 @@ class GoalEngine:
         if status not in TRANSITIONS.get(g["status"], set()):
             raise PermissionError(
                 f"{g['status']} -> {status} not allowed")
-        self.op.db.execute(
-            "UPDATE goals SET status=? WHERE id=?", (status, gid))
+        changed = self.op.db.execute(
+            "UPDATE goals SET status=? WHERE id=? AND status=?",
+            (status, gid, g["status"]))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"goal {gid} moved concurrently (was {g['status']})")
         if status in TERMINAL:
             self.op.db.execute(
                 "UPDATE goals SET closed_at=? WHERE id=?",

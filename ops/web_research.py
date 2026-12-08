@@ -332,9 +332,9 @@ def run_research(engine,contract_id,*,queries=None,urls=(),providers=('wikipedia
         op.complete_task(tid,'web-retriever')
         status='no_evidence' if not result['sources'] else 'partial' if failures else 'completed'
     except Exception as exc:
-        with op.db:op.db.execute("UPDATE web_runs SET status='failed',completed_at=?,requests_used=?,error=? WHERE id=?",(time.time(),client.requests_used,type(exc).__name__,run_id))
+        with op.db:op.db.execute("UPDATE web_runs SET status='failed',completed_at=?,requests_used=?,error=? WHERE id=? AND status='running'",(time.time(),client.requests_used,type(exc).__name__,run_id))
         raise
-    with op.db:op.db.execute('UPDATE web_runs SET status=?,requests_used=?,completed_at=?,error=? WHERE id=?',
+    with op.db:op.db.execute("UPDATE web_runs SET status=?,requests_used=?,completed_at=?,error=? WHERE id=? AND status='running'",
                             (status,client.requests_used,time.time(),json.dumps(failures),run_id))
     return web_brief(engine,contract_id,run_id)
 

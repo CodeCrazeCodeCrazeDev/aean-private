@@ -866,3 +866,84 @@ def test_concurrent_branch_reports_one_wins(tmp_path):
     t.join()
     assert len(results) == 1, f"both reports landed: {results}"
     assert len(errors) == 1 and isinstance(errors[0], PermissionError)
+
+
+def test_goal_transition_race_one_wins(tmp_path):
+    """Two connections approving one proposed goal: TRANSITIONS
+    passed on the same stale 'proposed' read — the conditional
+    UPDATE must refuse the loser, not compound the state."""
+    from ops.goals import GoalEngine
+    kdb = str(tmp_path / "k.sqlite")
+    op = Operator(kdb)
+    gid = GoalEngine(op).propose("ship v1")
+    barrier, results, errors = threading.Barrier(2), [], []
+
+    def mover():
+        opw = Operator(kdb)
+        try:
+            barrier.wait()
+            results.append(GoalEngine(opw)._set_status(gid, "evaluated"))
+        except Exception as e:
+            errors.append(e)
+        finally:
+            opw.db.close()
+
+    t = threading.Thread(target=mover)
+    t.start()
+    mover()
+    t.join()
+    assert len(results) == 1, f"both transitions landed: {results}"
+    assert len(errors) == 1 and isinstance(errors[0], PermissionError)
+    row = op.db.execute(
+        "SELECT status FROM goals WHERE id=?", (gid,)).fetchone()
+    assert row["status"] == "evaluated"
+
+
+def test_primitive_verify_is_single_shot(tmp_path):
+    """Re-verifying a primitive would silently overwrite its
+    evidence — the second promote must refuse."""
+    from ops.eos import EOSSubstrate
+    op = Operator(str(tmp_path / "k.sqlite"))
+    eos = EOSSubstrate(op)
+    pid = eos.register_primitive("lagged_flow", {"f": ["x"]})
+    eos.promote_primitive(pid, {"source": "m1"})
+    with pytest.raises(PermissionError):
+        eos.promote_primitive(pid, {"source": "m2"})
+    row = op.db.execute(
+        "SELECT status,evidence FROM primitives WHERE id=?",
+        (pid,)).fetchone()
+    assert row["status"] == "verified"
+    assert json.loads(row["evidence"])["source"] == "m1"
+
+
+def test_mark_insufficient_is_terminal(tmp_path):
+    """A question already marked insufficient must not be
+    re-marked — the second call refuses instead of double-writing."""
+    from ops.discovery import DiscoveryEngine
+    op = Operator(str(tmp_path / "k.sqlite"))
+    de = DiscoveryEngine(op)
+    qid = de.decompose("why churn?", unknowns=["segment"])
+    de.mark_insufficient(qid)
+    with pytest.raises(PermissionError):
+        de.mark_insufficient(qid)
+    row = op.db.execute(
+        "SELECT status FROM research_questions WHERE id=?",
+        (qid,)).fetchone()
+    assert row["status"] == "insufficient"
+
+
+def test_venture_kill_is_terminal(tmp_path):
+    """A killed venture stays killed — a second kill refuses
+    rather than overwriting the kill reason."""
+    from ops.entrepreneur import EntrepreneurEngine
+    op = Operator(str(tmp_path / "k.sqlite"))
+    ee = EntrepreneurEngine(op)
+    vid = ee.propose_solution("pain", "fix")
+    ee.kill(vid, "death criteria fired")
+    with pytest.raises(PermissionError):
+        ee.kill(vid, "different reason")
+    row = op.db.execute(
+        "SELECT status,kill_reason FROM venture_graph WHERE id=?",
+        (vid,)).fetchone()
+    assert row["status"] == "killed"
+    assert row["kill_reason"] == "death criteria fired"

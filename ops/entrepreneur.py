@@ -458,10 +458,12 @@ class EntrepreneurEngine:
     def kill(self, vid: int, reason: str) -> dict:
         """KILL != FAIL. A venture dies when death criteria fire —
         sunk cost is not a reason."""
-        self.op.db.execute(
+        killed = self.op.db.execute(
             "UPDATE venture_graph SET status='killed',kill_reason=?"
-            " WHERE id=?", (reason, vid))
+            " WHERE id=? AND status!='killed'", (reason, vid))
         self.op.db.commit()
+        if killed.rowcount != 1:
+            raise PermissionError(f"venture {vid} is already killed")
         return {"killed": vid, "reason": reason,
                 "note": "killed is a decision, not an accident"}
 

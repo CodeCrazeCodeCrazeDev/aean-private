@@ -114,6 +114,6 @@ class Sensor:
         if owner["venture_id"] != self.vid:
             raise PermissionError("signal belongs to another venture")
         self.op.db.execute(
-            "UPDATE signals SET status=? WHERE id=?",
-            (status, signal_id))
+            "UPDATE signals SET status=? WHERE id=? AND status!=?",
+            (status, signal_id, status))
         self.op.db.commit()

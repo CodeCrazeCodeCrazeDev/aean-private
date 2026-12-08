@@ -280,10 +280,13 @@ class DiscoveryEngine:
     def mark_insufficient(self, question_id: int) -> None:
         """Ontology can't explain the observation — that's a NEW
         variable candidate, not a failed hypothesis."""
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE research_questions SET status='insufficient' "
-            "WHERE id=?", (question_id,))
+            "WHERE id=? AND status IN ('open','active')", (question_id,))
         self.op.db.commit()
+        if changed.rowcount != 1:
+            raise PermissionError(
+                f"question {question_id} already resolved or insufficient")
 
     # ---------------- portfolio ----------------
     def portfolio(self) -> dict:

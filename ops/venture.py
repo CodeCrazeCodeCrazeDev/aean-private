@@ -194,9 +194,13 @@ class Venture:
         if ok:
             with self.op._tx("opportunity_corroborated",
                              "opportunity", opportunity_id, None):
-                self.op.db.execute(
+                changed = self.op.db.execute(
                     "UPDATE opportunities SET status='corroborated' "
-                    "WHERE id=?", (opportunity_id,))
+                    "WHERE id=? AND status!='corroborated'",
+                    (opportunity_id,))
+                if changed.rowcount != 1:
+                    raise PermissionError(
+                        'opportunity already corroborated or moved')
         return ok
 
     def record_pattern(self, pattern_type: str, outcome_metric: float,
