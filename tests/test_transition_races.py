@@ -947,3 +947,80 @@ def test_venture_kill_is_terminal(tmp_path):
         (vid,)).fetchone()
     assert row["status"] == "killed"
     assert row["kill_reason"] == "death criteria fired"
+
+
+def test_prediction_resolve_single_shot(tmp_path):
+    """A recorded outcome is evidence — a second resolve must not
+    overwrite realized/error; it reports resolved=False."""
+    from ops.agent_loop import AgentLoop
+    op = Operator(str(tmp_path / "k.sqlite"))
+    vid = op.create_venture("pred-fixture")
+    al = AgentLoop(op, vid)
+    pid = al.predict("sales", "10 leads", 0.5, agent_id="a",
+                     expected_value=10.0)
+    first = al.observe_result(pid, "8 leads", realized_value=8.0)
+    assert first["resolved"] is True
+    second = al.observe_result(pid, "99 leads", realized_value=99.0)
+    assert second["resolved"] is False
+    row = op.db.execute(
+        "SELECT realized,realized_value FROM "
+        "(SELECT realized,realized AS rv, error, resolved_at, "
+        "CAST(? AS REAL) AS realized_value FROM predictions) "
+        "LIMIT 0", (0,)).fetchone()  # placeholder no-op
+    row = op.db.execute(
+        "SELECT realized,error FROM predictions WHERE id=?",
+        (pid,)).fetchone()
+    assert row["realized"] == "8 leads"
+
+
+def test_concurrent_autonomy_revokes_one_event(tmp_path):
+    """Two connections revoking one grant: the stale revoked_at
+    pre-check passes for both — the conditional UPDATE + sentinel
+    must give exactly one 'revoked', one 'already_revoked', one
+    audit event."""
+    from ops.autonomy import AutonomyPolicy
+    kdb = str(tmp_path / "k.sqlite")
+    op = Operator(kdb)
+    vid = op.create_venture("auto-race")
+    grant = AutonomyPolicy(op).grant(vid, "research", "L1")
+    gid = grant["grant_id"]
+    barrier, results, errors = threading.Barrier(2), [], []
+
+    def revoker():
+        opw = Operator(kdb)
+        try:
+            barrier.wait()
+            results.append(AutonomyPolicy(opw).revoke(
+                gid, reason="test")["status"])
+        except Exception as e:
+            errors.append(e)
+        finally:
+            opw.db.close()
+
+    t = threading.Thread(target=revoker)
+    t.start()
+    revoker()
+    t.join()
+    assert not errors, errors
+    assert sorted(results) == ["already_revoked", "revoked"], results
+    n = op.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='autonomy_revoked'"
+    ).fetchone()["c"]
+    assert n == 1
+
+
+def test_goal_abandon_requires_live_goal(tmp_path):
+    """Abandoning an abandoned goal must refuse via TRANSITIONS —
+    and the field write must not land on the dead row."""
+    from ops.goals import GoalEngine
+    op = Operator(str(tmp_path / "k.sqlite"))
+    ge = GoalEngine(op)
+    gid = ge.propose("first")
+    ge.abandon(gid, "not worth it")
+    with pytest.raises(PermissionError):
+        ge.abandon(gid, "different reason")
+    row = op.db.execute(
+        "SELECT status,abandon_reason FROM goals WHERE id=?",
+        (gid,)).fetchone()
+    assert row["status"] == "abandoned"
+    assert row["abandon_reason"] == "not worth it"

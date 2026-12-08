@@ -391,19 +391,22 @@ class GoalEngine:
                 if abandon else "still worth pursuing"}
 
     def abandon(self, gid: int, reason: str) -> dict:
+        out = self._set_status(gid, "abandoned")
         self.op.db.execute(
-            "UPDATE goals SET abandon_reason=? WHERE id=?",
-            (reason, gid))
-        return self._set_status(gid, "abandoned")
+            "UPDATE goals SET abandon_reason=? WHERE id=? "
+            "AND status='abandoned'", (reason, gid))
+        self.op.db.commit()
+        return out
 
     # ---------------- outcome & learning ----------------
     def complete(self, gid: int, realized_value: float) -> dict:
         """'Did success create value?' realized vs predicted is the
         goal-level error that trains the goal prior."""
-        self.op.db.execute(
-            "UPDATE goals SET realized_value=? WHERE id=?",
-            (realized_value, gid))
         self._set_status(gid, "completed")
+        self.op.db.execute(
+            "UPDATE goals SET realized_value=? WHERE id=? "
+            "AND status='completed'", (realized_value, gid))
+        self.op.db.commit()
         g = self._get(gid)
         err = realized_value - (g["predicted_value"] or 0)
         return {"goal": gid, "error": round(err, 3),

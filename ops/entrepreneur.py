@@ -132,7 +132,7 @@ class EntrepreneurEngine:
                                      "willingness_to_pay"]),
              self._now(), json.dumps(structured or {})))
         if session_id is not None:
-            self.op.db.execute('UPDATE interview_sessions SET pain_id=? WHERE id=?',(cur.lastrowid,session_id))
+            self.op.db.execute("UPDATE interview_sessions SET pain_id=? WHERE id=? AND status!='deleted'",(cur.lastrowid,session_id))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -223,7 +223,7 @@ class EntrepreneurEngine:
              time_to_revenue, optionality, score, conf,
              evidence_quality, json.dumps(unknowns), self._now()))
         if session_id is not None:
-            self.op.db.execute('UPDATE interview_sessions SET opportunity_id=? WHERE id=?',(cur.lastrowid,session_id))
+            self.op.db.execute("UPDATE interview_sessions SET opportunity_id=? WHERE id=? AND status!='deleted'",(cur.lastrowid,session_id))
         self.op.db.commit()
         # score * confidence: a high-score guess < lower-score fact
         return {"id": cur.lastrowid, "score": round(score, 3),

@@ -450,7 +450,7 @@ class AgentLoop:
             self.vid, self.principal_id, "loop:observe", 1)
         cur = self.op.db.execute(
             "UPDATE predictions SET realized=?,error=?,resolved_at=?"
-            " WHERE id=? AND venture_id=?",
+            " WHERE id=? AND venture_id=? AND resolved_at IS NULL",
             (realized, err, time.time(), prediction_id, self.vid))
         self.op.db.commit()
         return {"error": err, "resolved": cur.rowcount > 0}

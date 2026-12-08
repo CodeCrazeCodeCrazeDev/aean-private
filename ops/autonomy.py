@@ -58,6 +58,10 @@ CREATE TABLE IF NOT EXISTS autonomy_grants(
 """
 
 
+class _RacedRevocation(Exception):
+    pass
+
+
 def _month() -> str:
     return time.strftime("%Y-%m", time.gmtime())
 
@@ -127,13 +131,18 @@ class AutonomyPolicy:
             raise PermissionError("only the operator revokes autonomy")
         if row["revoked_at"] is not None:
             return {"grant_id": grant_id, "status": "already_revoked"}
-        with self.op._tx("autonomy_revoked", "venture",
-                         row["venture_id"], actor, grant_id=grant_id,
-                         reason=reason):
-            self.op.db.execute(
-                "UPDATE autonomy_grants SET revoked_at=?,"
-                "revoke_reason=? WHERE id=?",
-                (time.time(), reason, grant_id))
+        try:
+            with self.op._tx("autonomy_revoked", "venture",
+                             row["venture_id"], actor,
+                             grant_id=grant_id, reason=reason):
+                revoked = self.op.db.execute(
+                    "UPDATE autonomy_grants SET revoked_at=?,"
+                    "revoke_reason=? WHERE id=? AND revoked_at IS NULL",
+                    (time.time(), reason, grant_id))
+                if revoked.rowcount != 1:
+                    raise _RacedRevocation()
+        except _RacedRevocation:
+            return {"grant_id": grant_id, "status": "already_revoked"}
         return {"grant_id": grant_id, "status": "revoked"}
 
     def _active(self, venture_id: int, action_class: str):
