@@ -284,13 +284,21 @@ class TenantAccess:
             (org_id, principal)).fetchone()
         if current and current["status"] == "active":
             raise ValueError("principal already has an active membership")
-        version = (current["version"] + 1) if current else 1
-        result = {"org_id": org_id, "principal_id": principal, "role": role,
-                  "status": "active", "expires_at": expires,
-                  "version": version, "authorizes": False}
         self.op.db.execute("BEGIN IMMEDIATE")
         with self.op._tx("tenant_member_added", "organization", None, by,
                          org_id=org_id, principal_id=principal, role=role):
+            fresh = self.op.db.execute(
+                "SELECT status,version FROM tenant_memberships WHERE "
+                "org_id=? AND principal_id=?",
+                (org_id, principal)).fetchone()
+            if fresh and fresh["status"] == "active":
+                raise ValueError(
+                    "principal already has an active membership")
+            version = (fresh["version"] + 1) if fresh else 1
+            result = {"org_id": org_id, "principal_id": principal,
+                      "role": role, "status": "active",
+                      "expires_at": expires, "version": version,
+                      "authorizes": False}
             self.op.db.execute(
                 "INSERT OR IGNORE INTO tenant_principals VALUES(?,?,?,?)",
                 (principal, "active", now, now))
@@ -299,9 +307,12 @@ class TenantAccess:
                 "ON CONFLICT(org_id,principal_id) DO UPDATE SET role=excluded.role,"
                 "status='active',expires_at=excluded.expires_at,"
                 "version=excluded.version,updated_by=excluded.updated_by,"
-                "updated_at=excluded.updated_at",
+                "updated_at=excluded.updated_at "
+                "WHERE tenant_memberships.status!='active'",
                 (org_id, principal, role, "active", expires, version,
                  by, now, now))
+            if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+                raise PermissionDenied("membership changed concurrently")
             self._record_request(
                 org_id, idempotency_key, request_hash, result, now)
         return {**result, "replayed": False}
@@ -330,17 +341,35 @@ class TenantAccess:
         request_hash, replay = self._request(org_id, idempotency_key, payload)
         if replay is not None:
             return {**replay, "replayed": True}
-        now, version = self.clock(), current["version"] + 1
-        result = {"org_id": org_id, "principal_id": principal,
-                  "role": role, "status": "active", "version": version,
-                  "authorizes": False}
+        now = self.clock()
         self.op.db.execute("BEGIN IMMEDIATE")
         with self.op._tx("tenant_member_role_changed", "organization", None,
                          by, org_id=org_id, principal_id=principal, role=role):
+            fresh = self.op.db.execute(
+                "SELECT status,role,version FROM tenant_memberships WHERE "
+                "org_id=? AND principal_id=?",
+                (org_id, principal)).fetchone()
+            if fresh is None or fresh["status"] != "active":
+                raise PermissionDenied("membership changed concurrently")
+            if fresh["role"] == "owner" and role != "owner":
+                owners = self.op.db.execute(
+                    "SELECT COUNT(*) FROM tenant_memberships WHERE org_id=? "
+                    "AND role='owner' AND status='active'",
+                    (org_id,)).fetchone()[0]
+                if owners <= 1:
+                    raise ValueError("cannot demote the last active owner")
+            version = fresh["version"] + 1
+            result = {"org_id": org_id, "principal_id": principal,
+                      "role": role, "status": "active", "version": version,
+                      "authorizes": False}
             self.op.db.execute(
                 "UPDATE tenant_memberships SET role=?,version=?,updated_by=?,"
-                "updated_at=? WHERE org_id=? AND principal_id=?",
-                (role, version, by, now, org_id, principal))
+                "updated_at=? WHERE org_id=? AND principal_id=? AND "
+                "status='active' AND version=?",
+                (role, version, by, now, org_id, principal,
+                 fresh["version"]))
+            if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+                raise PermissionDenied("membership changed concurrently")
             self._record_request(
                 org_id, idempotency_key, request_hash, result, now)
         return {**result, "replayed": False}
@@ -368,17 +397,34 @@ class TenantAccess:
                 "role='owner' AND status='active'", (org_id,)).fetchone()[0]
             if owners <= 1:
                 raise ValueError("cannot revoke the last active owner")
-        now, version = self.clock(), current["version"] + 1
-        result = {"org_id": org_id, "principal_id": principal,
-                  "role": current["role"], "status": "revoked",
-                  "version": version, "authorizes": False}
+        now = self.clock()
         self.op.db.execute("BEGIN IMMEDIATE")
         with self.op._tx("tenant_member_revoked", "organization", None, by,
                          org_id=org_id, principal_id=principal):
+            fresh = self.op.db.execute(
+                "SELECT status,role,version FROM tenant_memberships WHERE "
+                "org_id=? AND principal_id=?",
+                (org_id, principal)).fetchone()
+            if fresh is None or fresh["status"] != "active":
+                raise PermissionDenied("membership changed concurrently")
+            if fresh["role"] == "owner":
+                owners = self.op.db.execute(
+                    "SELECT COUNT(*) FROM tenant_memberships WHERE org_id=? "
+                    "AND role='owner' AND status='active'",
+                    (org_id,)).fetchone()[0]
+                if owners <= 1:
+                    raise ValueError("cannot revoke the last active owner")
+            version = fresh["version"] + 1
+            result = {"org_id": org_id, "principal_id": principal,
+                      "role": fresh["role"], "status": "revoked",
+                      "version": version, "authorizes": False}
             self.op.db.execute(
                 "UPDATE tenant_memberships SET status='revoked',version=?,"
-                "updated_by=?,updated_at=? WHERE org_id=? AND principal_id=?",
-                (version, by, now, org_id, principal))
+                "updated_by=?,updated_at=? WHERE org_id=? AND principal_id=? "
+                "AND status='active' AND version=?",
+                (version, by, now, org_id, principal, fresh["version"]))
+            if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+                raise PermissionDenied("membership changed concurrently")
             self._record_request(
                 org_id, idempotency_key, request_hash, result, now)
         return {**result, "replayed": False}
@@ -450,6 +496,12 @@ class TenantAccess:
         self.op.db.execute("BEGIN IMMEDIATE")
         with self.op._tx("tenant_venture_bound", "venture", venture_id, by,
                          org_id=org_id):
+            if self.op.db.execute(
+                    "SELECT 1 FROM tenant_venture_ownership WHERE "
+                    "venture_id=?", (venture_id,)).fetchone():
+                raise PermissionDenied(
+                    "venture ownership is already bound and cannot be "
+                    "replaced")
             self.op.db.execute(
                 "INSERT INTO tenant_venture_ownership VALUES(?,?,?,?,?,NULL)",
                 (venture_id, org_id, "active", by, now))
@@ -483,7 +535,11 @@ class TenantAccess:
                          org_id=org_id):
             self.op.db.execute(
                 "UPDATE tenant_venture_ownership SET status='released',"
-                "released_at=? WHERE venture_id=?", (now, venture_id))
+                "released_at=? WHERE venture_id=? AND status='active'",
+                (now, venture_id))
+            if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+                raise PermissionDenied(
+                    "venture ownership changed concurrently")
             self._record_request(
                 org_id, idempotency_key, request_hash, result, now)
         return {**result, "replayed": False}
@@ -511,7 +567,10 @@ class TenantAccess:
                          None, by, org_id=org_id, status=status):
             self.op.db.execute(
                 "UPDATE tenant_organizations SET status=?,updated_at=? WHERE "
-                "org_id=?", (status, now, org_id))
+                "org_id=? AND status=?", (status, now, org_id, row["status"]))
+            if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+                raise PermissionDenied(
+                    "organization status changed concurrently")
             self._record_request(
                 org_id, idempotency_key, request_hash, result, now)
         return {**result, "replayed": False}

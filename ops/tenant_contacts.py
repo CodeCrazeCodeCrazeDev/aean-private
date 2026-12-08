@@ -111,7 +111,12 @@ class TenantContactBridge:
                 contact_venture=row["contact_venture"]):
             self.op.db.execute(
                 "UPDATE tenant_contact_venture_bindings SET status='released',"
-                "released_at=? WHERE venture_id=?", (now, venture_id))
+                "released_at=? WHERE venture_id=? AND status='active'",
+                (now, venture_id))
+            if self.op.db.execute(
+                    "SELECT changes()").fetchone()[0] != 1:
+                raise ValueError(
+                    "contact venture binding is already released")
         return {**dict(row), "status": "released", "released_at": now}
 
     def _binding(self, venture_id: int):

@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 526 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 527 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -998,9 +998,11 @@ Source: PLAN_STATUS "architecture hardening tranche 99" (2026-12-08). `[MEASURED
 
 ### A91. Outcome-order lifecycle conditional transitions (1)
 
-Source: PLAN_STATUS "architecture hardening tranche 100" (2026-12-08). `[MEASURED]` adversarial suite plus the frozen e2e re-run at re-pinned hashes.
+Source: PLAN_STATUS "architecture hardening tranche 101" (2026-12-08). `[MEASURED]` adversarial suite plus caller regression.
 
 526. W-526 every `UPDATE outcome_orders SET status` was guarded only by the method's earlier status read — the order row itself carried no conditional clause, so a concurrent transition could land on a moved row (a cancel on a settled order, a delivery review on a cancelled one, a dispute overwriting a settle). All 14 order/settlement/dispute status UPDATEs are now conditional on the read status (`AND status=?`) or the declared prior literal, with rowcount refusals inside `_tx` so a lost race rolls back with no false transition event — including the delete-redaction and consent-withdraw paths.
+
+527. W-527 the tenant authority plane validated membership/org state on reads taken before `BEGIN IMMEDIATE` — `add_member`'s upsert could silently re-activate a concurrently revoked row, `change_role`/`revoke_member` last-owner checks could pass on stale counts (two racing owner revokes leaving an org ownerless), `release_venture`/`set_organization_status` could land on moved rows, `bind_venture` relied on a bare INSERT's IntegrityError, `tenant_contacts.release` and `authorization.revoke` could double-fire audit events. Membership invariants are now rechecked inside `BEGIN IMMEDIATE` (authoritative under write-serialization) and every transition carries a conditional `AND status=?`/`AND version=?`/upsert-`WHERE` clause plus `changes()` refusal inside `_tx`.
 
 ## B. Weaknesses — open / documented-not-fixed
 

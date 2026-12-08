@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from ops.kernel import Operator
+from ops.kernel import Operator, PermissionDenied
 from ops.brain_jobs import enqueue, run_pending, STALE_RUNNING_SECONDS
 from ops.brain import BrainClient
 from ops.hive import Hive
@@ -238,3 +238,248 @@ def test_entitlement_transition_refuses_stale_status(tmp_path):
         "SELECT status FROM marketplace_entitlements WHERE "
         "entitlement_id='e1'").fetchone()["status"] == "cancelled"
     op.db.close()
+
+
+def _delayed_request(access, started, done):
+    """Delay the idempotency-request step until `done` is set — this
+    parks the caller in the window between its stale pre-reads and
+    BEGIN IMMEDIATE, exactly where the race lives."""
+    real = access._request
+
+    def delayed(org_id, key, payload):
+        started.set()
+        done.wait(10)
+        return real(org_id, key, payload)
+
+    access._request = delayed
+
+
+def test_concurrent_owner_revokes_keep_last_owner(tmp_path):
+    """Two owners, two racing revokes: checks ran on stale reads, so
+    the in-transaction recount must refuse the second — an org is
+    never left ownerless."""
+    from ops.tenant_access import TenantAccess
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    a1 = TenantAccess(op1)
+    a1.create_organization(
+        "acme", "Acme", "operator", idempotency_key="org-acme")
+    a1.add_member("acme", "alice", "owner", expires_at=None,
+                  idempotency_key="alice")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        a2 = TenantAccess(op2)
+        _delayed_request(a2, started, done)
+        try:
+            a2.revoke_member("acme", "alice", idempotency_key="rev-alice")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    a1.revoke_member("acme", "operator", idempotency_key="rev-operator")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], ValueError) and \
+        "last active owner" in str(errors[0])
+    owners = op1.db.execute(
+        "SELECT COUNT(*) c FROM tenant_memberships WHERE org_id='acme' "
+        "AND role='owner' AND status='active'").fetchone()["c"]
+    assert owners == 1
+    events = op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='tenant_member_revoked'"
+        ).fetchone()["c"]
+    assert events == 1
+    op1.db.close()
+
+
+def test_concurrent_add_member_refuses_second(tmp_path):
+    """Two racing adds for one principal on a revoked/absent row:
+    the loser's in-tx recheck sees the winner's active row and
+    refuses instead of overwriting it."""
+    from ops.tenant_access import TenantAccess
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    a1 = TenantAccess(op1)
+    a1.create_organization(
+        "acme", "Acme", "operator", idempotency_key="org-acme")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        a2 = TenantAccess(op2)
+        _delayed_request(a2, started, done)
+        try:
+            a2.add_member("acme", "bob", "admin", expires_at=None,
+                          idempotency_key="bob-2")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    a1.add_member("acme", "bob", "member", expires_at=None,
+                  idempotency_key="bob-1")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], ValueError) and \
+        "active membership" in str(errors[0])
+    row = op1.db.execute(
+        "SELECT role,status FROM tenant_memberships WHERE org_id='acme' "
+        "AND principal_id='bob'").fetchone()
+    assert row["status"] == "active" and row["role"] == "member"
+    events = op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='tenant_member_added'"
+        ).fetchone()["c"]
+    assert events == 1
+    op1.db.close()
+
+
+def test_release_venture_refuses_stale_active(tmp_path):
+    """A release racing a release: the second caller's stale 'active'
+    read must fail the conditional UPDATE — no double release event."""
+    from ops.tenant_access import TenantAccess
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    a1 = TenantAccess(op1)
+    a1.create_organization(
+        "acme", "Acme", "operator", idempotency_key="org-acme")
+    a1.set_policy("acme", "tenant:venture:bind", 3,
+                  data_class="tenant_ownership",
+                  idempotency_key="p-bind")
+    a1.set_policy("acme", "tenant:venture:release", 3,
+                  data_class="tenant_ownership",
+                  idempotency_key="p-release")
+    vid = op1.create_venture("v")
+    a1.bind_venture("acme", vid, idempotency_key="bind")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        a2 = TenantAccess(op2)
+        _delayed_request(a2, started, done)
+        try:
+            a2.release_venture("acme", vid, idempotency_key="rel-2")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    a1.release_venture("acme", vid, idempotency_key="rel-1")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], PermissionDenied)
+    row = op1.db.execute(
+        "SELECT status FROM tenant_venture_ownership WHERE venture_id=?",
+        (vid,)).fetchone()
+    assert row["status"] == "released"
+    events = op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE "
+        "kind='tenant_venture_released'").fetchone()["c"]
+    assert events == 1
+    op1.db.close()
+
+
+def test_set_organization_status_refuses_concurrent(tmp_path):
+    """Two racing suspends on one org: the loser's UPDATE predicate
+    fails on the moved row — one event, not two."""
+    from ops.tenant_access import TenantAccess
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    a1 = TenantAccess(op1)
+    a1.create_organization(
+        "acme", "Acme", "operator", idempotency_key="org-acme")
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        a2 = TenantAccess(op2)
+        _delayed_request(a2, started, done)
+        try:
+            a2.set_organization_status(
+                "acme", "suspended", idempotency_key="sus-2")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    a1.set_organization_status(
+        "acme", "suspended", idempotency_key="sus-1")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], PermissionDenied)
+    assert op1.db.execute(
+        "SELECT status FROM tenant_organizations WHERE org_id='acme'"
+        ).fetchone()["status"] == "suspended"
+    events = op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE "
+        "kind='tenant_organization_status_changed'").fetchone()["c"]
+    assert events == 1
+    op1.db.close()
+
+
+def test_authorization_revoke_is_single(tmp_path):
+    """Two racing revokes on one receipt: the loser's conditional
+    UPDATE changes nothing and refuses before the audit event — no
+    double authorization_revoked."""
+    from ops.authorization import AuthorizationLedger
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    vid = op1.create_venture("v")
+    receipt = AuthorizationLedger(op1).issue(
+        vid, "tool:demo", by="operator")
+    rid = receipt["id"]
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        real = op2.require_tenant_access
+
+        def delayed(venture_id, by, action_class, needed):
+            started.set()
+            done.wait(10)
+            return real(venture_id, by, action_class, needed)
+
+        op2.require_tenant_access = delayed
+        try:
+            AuthorizationLedger(op2).revoke(rid, by="operator")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    AuthorizationLedger(op1).revoke(rid, by="operator")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], ValueError) and \
+        "already revoked" in str(errors[0])
+    row = op1.db.execute(
+        "SELECT status FROM authorization_receipts WHERE id=?",
+        (rid,)).fetchone()
+    assert row["status"] == "revoked"
+    events = op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE kind='authorization_revoked'"
+        ).fetchone()["c"]
+    assert events == 1
+    op1.db.close()
