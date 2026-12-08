@@ -133,11 +133,14 @@ def test_steps_arithmetic_is_provably_blind_to_execution_reality(orch):
     empty pool startup, per-thread startup stagger)."""
     def cpu_worker(payload):
         x = 0
-        for i in range(payload.get("n", 20_000)):  # small fixed demand
+        # n must keep each worker above Windows thread_time()
+        # granularity (~15.6ms): 20k iterations measured 0.0s and
+        # made the cpu assertion flaky; 500k measures ~0.3s.
+        for i in range(payload.get("n", 500_000)):
             x += i * i
         return {"x": x, "steps": 3}
 
-    units = [{"name": f"u{i}", "payload": {"n": 20_000}}
+    units = [{"name": f"u{i}", "payload": {"n": 500_000}}
              for i in range(4)]
     s1 = orch.swarm("cpu-serial", budget=10, horizon=100)
     serial = orch.execute_wave(s1, units, cpu_worker, max_workers=1,

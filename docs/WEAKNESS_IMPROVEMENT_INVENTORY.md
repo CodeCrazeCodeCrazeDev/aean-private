@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 534 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 535 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -1018,6 +1018,8 @@ Source: PLAN_STATUS "architecture hardening tranche 103" (2026-12-08). `[MEASURE
 
 534. W-534 lifecycle mutations logged their audit events in a second commit — `research_system` job claim/`awaiting_review`/`acquisition_failed`/`closed`/`reopened` and `orchestrate`'s swarm stop each committed the state change, then inserted the event separately: a crash between left state without its audit record, and a refused transition could still pair with an orphaned event. Event inserts now run inside the same `with` block as the guarded UPDATE, so one commit covers both and a rollback drops the event with the state. Audited clean: `field_trial`/`brain`/`kernel` already route mutation+event through `_tx`; `orchestrate` spawn/delegate/execute_wave logs are adjacent in one implicit tx; script-level write sites are single-actor synthetic fixtures.
 
+535. W-535 `test_steps_arithmetic_is_provably_blind_to_execution_reality` was timing-flaky — its 20k-iteration worker ran below Windows `thread_time()` granularity (~15.6ms) so `worker_cpu_sum_seconds` measured 0.0 and the assert failed nondeterministically on a loaded box. Workload raised to 500k iterations (~0.3s thread time measured), keeping the blindness proof identical while the cpu reading is reliably nonzero.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1301,6 +1303,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (534) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (535) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

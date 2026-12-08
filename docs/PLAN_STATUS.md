@@ -2862,3 +2862,13 @@ Hundred-and-eighth scoped tranche — the last integrity gap in the transition a
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **534 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: focused `test_transition_races.py` 33 passing (new test 44.46s fixture); caller regression (`test_swarm_parallel`, `test_tenant_research`, `test_public_research`, `test_ai_research_strategy`, `test_research_observer`) **133 passed in 41.77s**; `py_compile` + `git diff --check` clean; no hash pins on `ops/research_system.py`/`ops/orchestrate.py`. Formal full-suite re-run at HEAD **`[MEASURED]` green**: `python -m pytest tests -q --timeout 900` — **3372 passed, 2 skipped, 0 failed in 1761s** (the 2 skips are the superseded `outcome_order_e2e_v1` manifest exemption plus one pre-existing skip). WP-S0.3's baseline number is now on record. `[REPO]` application-layer guarantees only.
+
+## architecture hardening tranche 109: swarm-parallel timing flake (2026-12-08, branch `devin/megaplan-v2`)
+
+Hundred-and-ninth scoped tranche — a test-quality fix surfaced by the full-suite runs.
+
+1. W-535 `tests/test_swarm_parallel.py::test_steps_arithmetic_is_provably_blind_to_execution_reality` failed nondeterministically: its cpu worker burned 20k iterations, below Windows `thread_time()` granularity (~15.6ms), so `worker_cpu_sum_seconds` measured `0.0` and the `> 0` assert flaked. Workload raised to 500k iterations (measured ~0.3s thread time per worker); the structural blindness proof (`parallel_gain_steps_upper_bound` identical serial vs parallel) is unchanged.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **535 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
+
+Validation `[MEASURED]`: `tests/test_swarm_parallel.py` **22 passed in 13.14s**; `py_compile` + `git diff --check` clean. Full suite at HEAD already measured **3372 passed / 2 skipped / 0 failed** — this change only raises a workload constant inside one test. `[REPO]` test-harness fix only.
