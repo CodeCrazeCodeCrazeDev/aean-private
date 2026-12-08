@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 532 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 533 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -1014,6 +1014,8 @@ Source: PLAN_STATUS "architecture hardening tranche 103" (2026-12-08). `[MEASURE
 
 532. W-532 non-status TOCTOU sites could overwrite evidence and authority fields — `agent_loop` prediction resolution could silently rewrite `realized`/`error`/`resolved_at` on an already-resolved prediction (prediction–outcome pairing is a Gate-0 contract), `autonomy.revoke` checked `revoked_at` on a stale read then double-logged `autonomy_revoked`, `goals.abandon`/`complete` wrote `abandon_reason`/`realized_value` before the guarded status transition (a refused transition could still leave the field write committed by a later tx), `discovery.resolve_cluster` re-resolved clusters, and `entrepreneur` session links could resurrect `pain_id`/`opportunity_id` on a consent-deleted session. Resolutions now carry `resolved_at IS NULL`/`resolved=0`/`revoked_at IS NULL` predicates — prediction re-resolve reports `resolved:False`, revoke races get idempotent `already_revoked` via a rollback sentinel (one audit event), goal field writes run after the guarded transition bound to the new status, and session links require `status!='deleted'`.
 
+533. W-533 tranche-103's `software_selection.py` change silently broke the `evaluation/software_selection_v1` frozen pin — the per-tranche pin check grepped a narrower path set than the Gate-A receipt's `frozen_suites` list, so the drift surfaced only as 15 downstream gate_a failures in the first full-suite run. Repaired under the frozen-evidence re-pin playbook: manifest hash updated (one-line diff), fresh 14-case eval installed at the canonical `run-20261112/` (gate_passed, identical metrics — the guards changed no outcomes), Gate-A receipt rebuilt at `source_commit 6bdbed4`, downstream `request`/`response` sha bindings re-spliced surgically. New guard `tests/test_frozen_manifest_integrity.py` asserts every frozen manifest's pinned files hash-match the tree (suite-relative paths resolved; superseded `outcome_order_e2e_v1` exempted with recorded reason) so drift fails in a focused run instead of the full suite.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1297,6 +1299,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (532) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (533) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

@@ -2,7 +2,7 @@
   "files": {
     "evaluation/software_selection_v1/cases.json": "99cc0c68b7799c7fcd8adb4a295a234fcd62488f0f1f2ba7c85e51e9704ec2aa",
     "evaluation/software_selection_v1/protocol.json": "9323b26f97192000f095f408d5b6ec753665a20045a03c25deeac2ccae7f13c9",
-    "ops/software_selection.py": "e75ff5b70f41e67e66b4e99c1ade6f4574283870c00424090ff3d85c1264ed17",
+    "ops/software_selection.py": "60d3660cfd150c6ec8ba17996fa4292061239eae0d31a20e3e625242c7508d72",
     "scripts/software_selection_eval.py": "668a2ec64d649ff103c4f56d955ea22624da3490e549bbab02122dd1a4548b96"
   },
   "frozen_at": 1794916658.8701162,

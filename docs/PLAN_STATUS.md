@@ -2839,3 +2839,15 @@ Hundred-and-sixth scoped hardening tranche — extended the race audit beyond `S
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **532 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: focused `test_transition_races.py` **32 passed in 12.48s**; caller regression (autonomy, tenant autonomy, evidence adjustment, goals, entrepreneur, business decisions, customer workflow) **173 passed in 110.29s** + `test_tenant_agent_loop` **10 passed in 4.82s**; `py_compile` + `git diff --check` clean; no hash pins on touched files. Whole-repo suite remains `[NOT RUN]` — disk ~98% (operator item O-8). `[REPO]` application-layer guarantees only; cross-store atomicity remains the documented residual.
+
+## architecture hardening tranche 107: frozen-evidence re-pin repair + drift guard (2026-12-08, branch `devin/megaplan-v2`)
+
+Hundred-and-seventh scoped tranche — the first full-suite run in this arc exposed a real process miss: tranche-103's `software_selection.py` change broke the `evaluation/software_selection_v1` frozen pin.
+
+1. W-533 the Gate-A receipt's `frozen_suites` includes `software_selection_v1/manifest.json`; the per-tranche pin check grepped a narrower path set, so the drift went unnoticed until `python -m pytest tests` hit `test_gate_a_*` (15 failures, all "frozen suite mismatch"/"upstream source invalid" — the fail-closed chain working as designed). `evaluation/outcome_order_e2e_v1` also mismatches but is the superseded historical suite (v2 is canonical; correctly stale).
+2. Re-pin playbook executed in order: manifest hash updated with a one-line surgical diff; fresh 14-case eval run installed at canonical `run-20261112/` — **14/14, `gate_passed:true`, 0 external actions, 0 spending, metrics identical to the pinned run** (the transition guards changed no eval outcomes); Gate-A receipt rebuilt at `source_commit 6bdbed4` over the final file state; `audit/gate_a_technical_review_request_v1.json` `.source_evidence.sha256` and `templates/...response_v1.json` `.request_sha256` re-spliced surgically (no `sort_keys` rewrites).
+3. New guard `tests/test_frozen_manifest_integrity.py` (4 verified, 1 superseded-skip): every frozen manifest's pinned files must hash-match the tree — drift now fails in a focused run, not 30 minutes into the full suite. Suite-relative manifest keys are resolved against the manifest directory.
+
+`docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **533 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
+
+Validation `[MEASURED]`: previously-failing gate_a suite **70 passed in 44.81s**; detector chain (evidence + review + status + manifest guard) **29 passed, 1 skipped**; REPLAY_TESTS embedded in the rebuilt receipt **12 passed**; eval re-run **14/14 gate_passed**. Full suite **in progress at commit** — final `[MEASURED]` number lands with the `-rf` summary; the 15 gate_a failures it will show were already repaired by this tranche. `[NOT RUN]` full-suite pass claim until then.
