@@ -680,3 +680,141 @@ def test_reaper_skips_terminal_and_preserves_done(tmp_path):
         "SELECT COUNT(*) c FROM events WHERE kind='receipt_interrupted'"
         ).fetchone()["c"] == 1
     op.db.close()
+
+
+def test_decide_refuses_promoted_candidate(tmp_path):
+    """decide is a lazy transition — a candidate already promoted by
+    a racing promote must not be demoted back to canary."""
+    from ops.self_improve import SelfImproveLoop
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    si = SelfImproveLoop(op, vid)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    d = si.report_delta(cid, {"x": 0.12}, {})
+    assert d["decision"] == "success" and si.decide(cid) == "canary"
+    op.db.execute(
+        "UPDATE improvement_candidates SET status='promoted' WHERE id=?",
+        (cid,))
+    op.db.commit()
+    with pytest.raises(PermissionError, match="not evaluated"):
+        si.decide(cid)
+    assert op.db.execute(
+        "SELECT status FROM improvement_candidates WHERE id=?", (cid,)
+        ).fetchone()["status"] == "promoted"
+    op.db.close()
+
+
+def test_lock_contract_refuses_moved_candidate(tmp_path):
+    """A contract locking onto a candidate whose status moved must
+    roll back the contract row too — no orphan contract."""
+    from ops.self_improve import SelfImproveLoop
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    si = SelfImproveLoop(op, vid)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    op.db.execute(
+        "UPDATE improvement_candidates SET status='rolled_back' WHERE id=?",
+        (cid,))
+    op.db.commit()
+    with pytest.raises(PermissionError, match="no longer proposed"):
+        si.lock_eval_contract(cid, "x", "completion_rate")
+    assert op.db.execute(
+        "SELECT COUNT(*) c FROM eval_contracts WHERE candidate_id=?",
+        (cid,)).fetchone()["c"] == 0
+    assert op.db.execute(
+        "SELECT status FROM improvement_candidates WHERE id=?", (cid,)
+        ).fetchone()["status"] == "rolled_back"
+    op.db.close()
+
+
+def test_rollback_refuses_non_canary(tmp_path):
+    """rollback on a proposed/evaluated candidate must refuse — only
+    canary/promoted rows have a release to unwind."""
+    from ops.self_improve import SelfImproveLoop
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    si = SelfImproveLoop(op, vid)
+    gid = si.record_capability("x", 0.5, 0.9)
+    cid = si.propose(gid, "h")
+    with pytest.raises(PermissionError, match="not canary"):
+        si.rollback(cid)
+    assert op.db.execute(
+        "SELECT status FROM improvement_candidates WHERE id=?", (cid,)
+        ).fetchone()["status"] == "proposed"
+    op.db.close()
+
+
+def test_software_review_refuses_racing_review(tmp_path):
+    """Two reviews on one pending_review result: the loser's
+    conditional UPDATE changes nothing — one review row, one event."""
+    import contextlib, time as _time
+    from ops.software_selection import SoftwareSelectionService
+    kdb = str(tmp_path / "k.sqlite")
+    op1 = Operator(kdb)
+    vid = op1.create_venture("v")
+    for p in ("software:selection", "software:review"):
+        op1.grant(vid, p, 1, "operator")
+    svc1 = SoftwareSelectionService(op1)
+    req = {
+        "goal": "select invoicing software",
+        "required_capabilities": ["invoicing"],
+        "required_integrations": [], "preferred_capabilities": [],
+        "excluded_vendors": [], "non_goals": [],
+        "budget_minor": 3000, "currency": "KES",
+        "billing_period": "month", "consent_ref": "c1",
+        "consent_status": "active",
+        "consent_expires_at": _time.time() + 3600,
+    }
+    case_id = svc1.open_case(vid, "alias-1", req,
+                             idempotency_key="case-1")["case_id"]
+    rid = "selr-race1"
+    op1.db.execute(
+        "INSERT INTO software_selection_results VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (rid, case_id, vid, "ik-1", "h",
+         "recommend_for_human_purchase_decision", "{}", "dh",
+         "pending_review", _time.time()))
+    op1.db.commit()
+    started, done, errors = threading.Event(), threading.Event(), []
+
+    def second():
+        op2 = Operator(kdb)
+        svc2 = SoftwareSelectionService(op2)
+        real_tx = op2._tx
+
+        @contextlib.contextmanager
+        def delayed_tx(*a, **kw):
+            with real_tx(*a, **kw):
+                started.set()
+                done.wait(10)
+                yield
+
+        op2._tx = delayed_tx
+        try:
+            svc2.review(rid, case_id, vid, decision="reject",
+                        notes="racing review")
+        except Exception as e:
+            errors.append(e)
+        finally:
+            op2.db.close()
+
+    t = threading.Thread(target=second)
+    t.start()
+    assert started.wait(10)
+    svc1.review(rid, case_id, vid, decision="approve",
+                notes="checked sources")
+    done.set()
+    t.join()
+    assert len(errors) == 1
+    assert isinstance(errors[0], PermissionDenied)
+    assert op1.db.execute(
+        "SELECT status FROM software_selection_results WHERE result_id=?",
+        (rid,)).fetchone()["status"] == "reviewed"
+    assert op1.db.execute(
+        "SELECT COUNT(*) c FROM software_selection_reviews WHERE "
+        "result_id=?", (rid,)).fetchone()["c"] == 1
+    assert op1.db.execute(
+        "SELECT COUNT(*) c FROM events WHERE "
+        "kind='software_selection_reviewed'").fetchone()["c"] == 1
+    op1.db.close()

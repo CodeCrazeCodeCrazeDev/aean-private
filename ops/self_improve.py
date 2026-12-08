@@ -326,9 +326,13 @@ class SelfImproveLoop:
              int(higher_is_better), baseline, min_delta, min_samples,
              json.dumps(secondary or []),
              json.dumps(regression_set or []), budget, time.time()))
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE improvement_candidates SET status='contracted' "
-            "WHERE id=?", (candidate_id,))
+            "WHERE id=? AND status='proposed'", (candidate_id,))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"candidate {candidate_id} is no longer proposed")
         self.op.db.commit()
         return cur.lastrowid
 
@@ -404,9 +408,14 @@ class SelfImproveLoop:
                   "inconclusive": "evaluated",
                   "insufficient": "evaluated",
                   "reject": "rejected"}[decision]
-        self.op.db.execute(
-            "UPDATE improvement_candidates SET status=? WHERE id=?",
+        changed = self.op.db.execute(
+            "UPDATE improvement_candidates SET status=? WHERE id=? "
+            "AND status IN ('proposed','contracted','evaluated','rejected')",
             (status, candidate_id))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"candidate {candidate_id} changed concurrently")
         self.op.db.commit()
         return {"decision": decision, "primary_gain": primary_gain,
                 "regression": regression}
@@ -423,9 +432,14 @@ class SelfImproveLoop:
         if r is None or r["decision"] == "insufficient":
             return "insufficient_evidence"
         if r["decision"] == "success":
-            self.op.db.execute(
+            changed = self.op.db.execute(
                 "UPDATE improvement_candidates SET status='canary' "
-                "WHERE id=?", (candidate_id,))
+                "WHERE id=? AND status IN ('evaluated','canary')",
+                (candidate_id,))
+            if changed.rowcount != 1:
+                self.op.db.rollback()
+                raise PermissionError(
+                    f"candidate {candidate_id} is not evaluated")
             self.op.db.commit()
             return "canary"
         return r["decision"]          # reject | mixed | inconclusive
@@ -520,7 +534,8 @@ class SelfImproveLoop:
             changed=self.op.db.execute('UPDATE release_versions SET version=? WHERE scope=? AND version=?',
                 (c['candidate_version'],release['scope'],c['baseline_version']))
             if changed.rowcount!=1: raise PermissionError('baseline changed; reevaluate before promotion')
-            self.op.db.execute("UPDATE improvement_candidates SET status='promoted' WHERE id=?",(candidate_id,))
+            promoted=self.op.db.execute("UPDATE improvement_candidates SET status='promoted' WHERE id=? AND status='canary'",(candidate_id,))
+            if promoted.rowcount!=1: raise PermissionError(f'candidate {candidate_id} is no longer a canary')
 
     def rollback(self, candidate_id: int, reason: str = "") -> None:
         release=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
@@ -531,7 +546,8 @@ class SelfImproveLoop:
                 changed=self.op.db.execute('UPDATE release_versions SET version=? WHERE scope=? AND version=?',
                     (c['baseline_version'],release['scope'],c['candidate_version']))
                 if changed.rowcount!=1: raise PermissionError('a different release is active; do not overwrite it')
-            self.op.db.execute("UPDATE improvement_candidates SET status='rolled_back' WHERE id=?",(candidate_id,))
+            rolled=self.op.db.execute("UPDATE improvement_candidates SET status='rolled_back' WHERE id=? AND status IN ('canary','promoted')",(candidate_id,))
+            if rolled.rowcount!=1: raise PermissionError(f'candidate {candidate_id} is not canary/promoted')
 
     # ---------- 9-12. research debt + meta-improvement ----------
 

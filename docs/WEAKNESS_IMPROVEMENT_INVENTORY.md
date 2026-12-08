@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 528 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 529 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -998,13 +998,15 @@ Source: PLAN_STATUS "architecture hardening tranche 99" (2026-12-08). `[MEASURED
 
 ### A91. Outcome-order lifecycle conditional transitions (1)
 
-Source: PLAN_STATUS "architecture hardening tranche 102" (2026-12-08). `[MEASURED]` adversarial suite plus caller regression.
+Source: PLAN_STATUS "architecture hardening tranche 103" (2026-12-08). `[MEASURED]` adversarial suite plus caller regression.
 
 526. W-526 every `UPDATE outcome_orders SET status` was guarded only by the method's earlier status read — the order row itself carried no conditional clause, so a concurrent transition could land on a moved row (a cancel on a settled order, a delivery review on a cancelled one, a dispute overwriting a settle). All 14 order/settlement/dispute status UPDATEs are now conditional on the read status (`AND status=?`) or the declared prior literal, with rowcount refusals inside `_tx` so a lost race rolls back with no false transition event — including the delete-redaction and consent-withdraw paths.
 
 527. W-527 the tenant authority plane validated membership/org state on reads taken before `BEGIN IMMEDIATE` — `add_member`'s upsert could silently re-activate a concurrently revoked row, `change_role`/`revoke_member` last-owner checks could pass on stale counts (two racing owner revokes leaving an org ownerless), `release_venture`/`set_organization_status` could land on moved rows, `bind_venture` relied on a bare INSERT's IntegrityError, `tenant_contacts.release` and `authorization.revoke` could double-fire audit events. Membership invariants are now rechecked inside `BEGIN IMMEDIATE` (authoritative under write-serialization) and every transition carries a conditional `AND status=?`/`AND version=?`/upsert-`WHERE` clause plus `changes()` refusal inside `_tx`.
 
 528. W-528 kernel lifecycle writes were unconditional — `resolve_task` re-validated nothing inside its tx (a dep or unverified-evidence report could change between check and resolve), `fail_task`/`finalize_partial`/`cancel_task` overwrote terminal rows, the fail-cascade could 'cancel' a **done** dependent (its exclusion list omitted `done`), `tool_failed` overwrote reconciled receipts and terminal tasks, the receipt reaper could interrupt a receipt that completed mid-sweep and flip a `done` task to `failed` (its CASE guarded only `cancelled`), `verify_report` could re-sign committed evidence, and `commit_report` could land on a row moved by a racing verify. All task/report/receipt transitions are now conditional on the shared terminal set or the read status, with rowcount refusals inside `_tx`; resolve re-checks deps and pending evidence under `BEGIN IMMEDIATE`.
+
+529. W-529 the self-improvement candidate lifecycle and software-selection review path wrote status unconditionally — `decide` could demote a `promoted` candidate back to `canary`, `lock_eval_contract` could contract a moved candidate (orphan contract row), `promote`/`rollback`/`report_delta` overwrote moved rows, `record_claim`'s supersede could re-supersede an inactive claim and its stale-marking cascade lacked status predicates, `compare` could mark a moved case `compared`, and `review` could double-review a result. All UPDATEs now carry prior-status predicates with rowcount/rollback refusal; `decide` stays idempotent on `canary`.
 
 ## B. Weaknesses — open / documented-not-fixed
 
