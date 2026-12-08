@@ -18,7 +18,7 @@ Section D states the residual gap.
 
 | Class | Count | Basis |
 |---|---|---|
-| Weaknesses fixed (verified) | 529 | Section A, tranche-sourced |
+| Weaknesses fixed (verified) | 530 | Section A, tranche-sourced |
 | Weaknesses open / documented-not-fixed | 15 | Section B |
 | Improvements shipped (bounded registry) | 250 | Section C |
 
@@ -1008,6 +1008,8 @@ Source: PLAN_STATUS "architecture hardening tranche 103" (2026-12-08). `[MEASURE
 
 529. W-529 the self-improvement candidate lifecycle and software-selection review path wrote status unconditionally — `decide` could demote a `promoted` candidate back to `canary`, `lock_eval_contract` could contract a moved candidate (orphan contract row), `promote`/`rollback`/`report_delta` overwrote moved rows, `record_claim`'s supersede could re-supersede an inactive claim and its stale-marking cascade lacked status predicates, `compare` could mark a moved case `compared`, and `review` could double-review a result. All UPDATEs now carry prior-status predicates with rowcount/rollback refusal; `decide` stays idempotent on `canary`.
 
+530. W-530 the lower-stakes workflow services wrote status unconditionally — `orchestrate` `report`/`execute_wave` could overwrite a done/failed branch or double-log a swarm stop, `field_trial` breach-stop/`stop`/`review` could re-stop a deleted/closed trial and its purge could cancel a terminal task, `commercial` close could land on a moved case and purge-cancel terminal tasks, and `customer` session delete/draft/stop/confirm could resurrect a deleted or confirmed interview (the draft-write now transitions the session before writing answers). All transitions carry prior-status/terminal-set predicates with rowcount refusal inside their transaction; a lost race raises without committing a false event.
+
 ## B. Weaknesses — open / documented-not-fixed
 
 Deliberately unfixed items recorded in PLAN_STATUS with rationale; each needs operator decision or further evidence — not silent debt.
@@ -1291,6 +1293,6 @@ Source: PLAN_STATUS sessions through the hardening arc + `[REPO]` re-verificatio
 
 ## D. Residual gap — what this inventory does and does not establish
 
-- The fixed-weakness count (526) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
+- The fixed-weakness count (530) is enumerated and tranche-verified; it crosses the owner's 100-weakness floor, but the broader architecture audit is not thereby complete — Section B still records open boundaries that need evidence or operator decisions.
 - The improvement registry (251) now enumerates the hardening-arc additions (I-1–I-109, I-235–I-251) plus the WP-era shipped surfaces (I-110–I-234), each `[REPO]`-verified to a module + test file or contract/architecture audit — the 200-item count is crossed at one-entry-per-surface granularity. This is an existence-verified capability registry, not a claim that the surfaces are production-proven or externally exercised.
 - Every fixed item's verification is `[MEASURED]` in its tranche's PLAN_STATUS entry; this document re-ran nothing. Open items in Section B are declared, not hidden.

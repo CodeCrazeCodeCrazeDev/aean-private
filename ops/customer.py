@@ -89,7 +89,9 @@ def delete_session(op, session_id, *, principal_id=None):
         session_hash=hashlib.sha256(session_id.encode('utf-8')).hexdigest()
         with op._tx('customer_session_deleted','interview_session',session_hash,
                     principal_id or 'operator',**metadata):
-            op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=?",(time.time(),session_id))
+            deleted=op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=? AND status!='deleted'",(time.time(),session_id))
+            if deleted.rowcount!=1:
+                raise ValueError('session is already deleted')
 
 
 def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
@@ -165,6 +167,9 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         previous=op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND field=?',(session_id,key)).fetchone()
         # One transaction keeps the answer and its reported memory in sync.
         with op.db:
+            drafted=op.db.execute("UPDATE interview_sessions SET status='draft',updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(time.time(),session_id))
+            if drafted.rowcount!=1:
+                raise PermissionError('session is deleted or confirmed — answers cannot be re-drafted')
             if previous and previous['memory_id']:
                 mid=previous['memory_id']
                 op.db.execute('UPDATE memories SET content=? WHERE id=?',(f'customer said [{key}]: {answer}',mid))
@@ -173,7 +178,6 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                                   (f'customer said [{key}]: {answer}','interview:'+session_id,time.time())).lastrowid
             op.db.execute('INSERT OR REPLACE INTO interview_answers(session_id,field,content,structured,memory_id) VALUES(?,?,?,?,?)',
                           (session_id,key,answer,json.dumps(field),mid))
-            op.db.execute("UPDATE interview_sessions SET status='draft',updated_at=? WHERE id=?",(time.time(),session_id))
 
     def collect(key,question):
         answer,scan=ask(key,question)
@@ -246,7 +250,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         if exc.purge:
             delete_session(op,session_id,principal_id=principal_id); print('[purged session answers; customer withdrew consent]')
         else:
-            with op.db: op.db.execute("UPDATE interview_sessions SET status='stopped',updated_at=? WHERE id=?",(time.time(),session_id))
+            with op.db: op.db.execute("UPDATE interview_sessions SET status='stopped',updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(time.time(),session_id))
             print('[interview ended by customer; saved answers can be resumed or deleted]')
         if own: op.db.close()
         return dict(stopped=True,deleted=exc.purge,session_id=session_id)
@@ -275,7 +279,9 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     if not gate['pass']: verdict='COMPLETE MISSING ANSWERS — no experiment yet'
     if contradictions: verdict='CLARIFY CONTRADICTIONS — no experiment yet'
     with op.db:
-        op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,eligible=?,updated_at=? WHERE id=?",(pain_id,score['id'],gate['pass'] and not contradictions,time.time(),session_id))
+        confirmed=op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,eligible=?,updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(pain_id,score['id'],gate['pass'] and not contradictions,time.time(),session_id))
+        if confirmed.rowcount!=1:
+            raise PermissionError('session is deleted or already confirmed')
     print('\nSYSTEM VERDICT')
     print('pain_gate:',gate['pass'],'score:',score,'verdict:',verdict)
     if unconverted: print('Unconverted currency fields omitted from USD scoring:',unconverted)

@@ -172,7 +172,7 @@ def delete_session_trials(op, session_id):
                 op.db.execute(f'DELETE FROM {table} WHERE trial_id=?', (row['id'],))
         op.db.execute("UPDATE field_trials SET state='deleted',protocol='{}',consent=NULL,snapshot=NULL,snapshot_hash=NULL,chosen_action=NULL WHERE id=?", (row['id'],))
         if row['task_id']:
-            op.db.execute("UPDATE tasks SET status='cancelled',payload='{}',updated_at=? WHERE id=?", (time.time(), row['task_id']))
+            op.db.execute("UPDATE tasks SET status='cancelled',payload='{}',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), row['task_id']))
 
 
 class FieldTrial:
@@ -333,8 +333,8 @@ class FieldTrial:
             self.op.db.execute('INSERT INTO field_observations(trial_id,phase,observed_at,source,source_hash,missed_calls,callbacks,bookings,effort_minutes,new_spending,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                                (trial_id, phase, observed, source, _hash(source), missed_calls, callbacks, bookings, effort_minutes, new_spending, time.time()))
             if breach:
-                self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=?", (trial_id,))
-                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(), trial['task_id']))
+                self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=? AND state NOT IN ('deleted','closed')", (trial_id,))
+                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
         return dict(recorded=True, stopped=breach, basis=trial['basis'], verification='operator_reported')
 
     def freeze(self, trial_id):
@@ -453,9 +453,11 @@ class FieldTrial:
         self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         with self._event('field_trial_stopped', trial_id):
-            self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=?", (trial_id,))
+            stopped = self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=? AND state NOT IN ('deleted','closed')", (trial_id,))
+            if stopped.rowcount != 1:
+                raise PermissionError('trial cannot be stopped from its current state')
             if trial['task_id']:
-                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(), trial['task_id']))
+                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
 
     def review(self, trial_id, *, reviewer, collect):
         self._gate('field_trial:review', actor=reviewer)
@@ -625,6 +627,8 @@ class FieldTrial:
             for answer in self.op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND memory_id IS NOT NULL', (trial['session_id'],)).fetchall():
                 self.op.db.execute("INSERT INTO memory_links(src,dst,rel,created_at) VALUES(?,?,'depends_on',?)",
                                    (mid, answer['memory_id'], time.time()))
-            self.op.db.execute("UPDATE field_trials SET state='closed' WHERE id=?", (trial_id,))
-            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id=? AND status!='cancelled'", (time.time(), trial['task_id']))
+            closed = self.op.db.execute("UPDATE field_trials SET state='closed' WHERE id=? AND state=?", (trial_id, trial['state']))
+            if closed.rowcount != 1:
+                raise PermissionError('trial changed concurrently')
+            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
         return self.report(trial_id)

@@ -168,9 +168,13 @@ class Orchestrator:
                   {"to": to_id, "message": message})
 
     def report(self, branch_id: int, result: dict) -> None:
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE branches SET status='done',result=? WHERE "
-            "id=?", (json.dumps(result), branch_id))
+            "id=? AND status='open'", (json.dumps(result), branch_id))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"branch {branch_id} is no longer open")
         self.op.db.commit()
 
     # ---------------- parallel wave execution ----------------
@@ -254,13 +258,17 @@ class Orchestrator:
                 finished += 1
             else:
                 n_steps = 1
-                self.op.db.execute(
+                changed = self.op.db.execute(
                     "UPDATE branches SET status='failed',result=? "
-                    "WHERE id=?",
+                    "WHERE id=? AND status='open'",
                     (json.dumps({"error": out["error"],
                                  "wall_seconds": round(out["wall"], 6),
                                  "cpu_seconds": round(out["cpu"], 6)}),
                      bid))
+                if changed.rowcount != 1:
+                    self.op.db.rollback()
+                    raise PermissionError(
+                        f"branch {bid} is no longer open")
                 self.op.db.commit()
             steps.append(max(1, n_steps))
 
@@ -348,12 +356,13 @@ class Orchestrator:
                            "diminishing returns")
         stop = bool(reasons)
         if stop:
-            self.op.db.execute(
-                "UPDATE swarms SET status='stopped' WHERE id=?",
-                (swarm_id,))
+            changed = self.op.db.execute(
+                "UPDATE swarms SET status='stopped' WHERE id=? "
+                "AND status='running'", (swarm_id,))
             self.op.db.commit()
-            self._log(swarm_id, None, "stop",
-                      {"reasons": reasons})
+            if changed.rowcount == 1:
+                self._log(swarm_id, None, "stop",
+                          {"reasons": reasons})
         return {"stop": stop, "reasons": reasons,
                 "cycles": n_cycles, "spent": s["spent"]}
 

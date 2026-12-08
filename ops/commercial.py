@@ -155,7 +155,7 @@ def delete_session_commercial(op, session_id):
         for offer in op.db.execute('SELECT flow_id,task_id FROM commercial_offers WHERE case_id=?', (case['id'],)).fetchall():
             flow_ids.append(offer['flow_id'])
             if offer['task_id']:
-                op.db.execute("UPDATE tasks SET status='cancelled',payload='{}' WHERE id=?", (offer['task_id'],))
+                op.db.execute("UPDATE tasks SET status='cancelled',payload='{}' WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (offer['task_id'],))
         for fid in flow_ids:
             if fid:
                 op.db.execute('DELETE FROM flow_objects WHERE id=?', (fid,))
@@ -535,6 +535,8 @@ class CommercialCycle:
             for answer in self.op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND memory_id IS NOT NULL', (case['session_id'],)).fetchall():
                 self.op.db.execute("INSERT INTO memory_links(src,dst,rel,created_at) VALUES(?,?,'depends_on',?)", (mid, answer[0], time.time()))
             self.op.db.execute('INSERT INTO commercial_lessons VALUES(?,?,?,?,?)', (cid, outcome, lesson, mid, time.time()))
-            self.op.db.execute("UPDATE commercial_cases SET state='closed' WHERE id=?", (cid,))
-            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id IN (SELECT task_id FROM commercial_offers WHERE case_id=?) AND status NOT IN ('failed','cancelled')", (time.time(), cid))
+            closed = self.op.db.execute("UPDATE commercial_cases SET state='closed' WHERE id=? AND state=?", (cid, case['state']))
+            if closed.rowcount != 1:
+                raise PermissionError('commercial case changed concurrently')
+            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id IN (SELECT task_id FROM commercial_offers WHERE case_id=?) AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), cid))
         return self.report(cid)

@@ -818,3 +818,51 @@ def test_software_review_refuses_racing_review(tmp_path):
         "SELECT COUNT(*) c FROM events WHERE "
         "kind='software_selection_reviewed'").fetchone()["c"] == 1
     op1.db.close()
+
+
+def test_branch_report_is_single_shot(tmp_path):
+    """A second report on a done branch refuses — the raced
+    UPDATE must not overwrite the recorded result."""
+    from ops.orchestrate import Orchestrator
+    op = Operator(str(tmp_path / "k.sqlite"))
+    orch = Orchestrator(op)
+    sid = orch.swarm("t", 1.0, 10)
+    bid = orch.spawn(sid, "b", {})
+    orch.report(bid, {"ok": 1})
+    with pytest.raises(PermissionError):
+        orch.report(bid, {"ok": 2})
+    row = op.db.execute(
+        "SELECT status,result FROM branches WHERE id=?",
+        (bid,)).fetchone()
+    assert row["status"] == "done"
+    assert json.loads(row["result"])["ok"] == 1
+
+
+def test_concurrent_branch_reports_one_wins(tmp_path):
+    """Two connections reporting one branch: exactly one lands,
+    the loser gets a refusal — not a silent overwrite."""
+    from ops.orchestrate import Orchestrator
+    kdb = str(tmp_path / "k.sqlite")
+    op = Operator(kdb)
+    orch = Orchestrator(op)
+    sid = orch.swarm("t", 1.0, 10)
+    bid = orch.spawn(sid, "b", {})
+    barrier, results, errors = threading.Barrier(2), [], []
+
+    def reporter(tag):
+        opw = Operator(kdb)
+        try:
+            barrier.wait()
+            Orchestrator(opw).report(bid, {"who": tag})
+            results.append(tag)
+        except Exception as e:
+            errors.append(e)
+        finally:
+            opw.db.close()
+
+    t = threading.Thread(target=reporter, args=("b",))
+    t.start()
+    reporter("a")
+    t.join()
+    assert len(results) == 1, f"both reports landed: {results}"
+    assert len(errors) == 1 and isinstance(errors[0], PermissionError)
