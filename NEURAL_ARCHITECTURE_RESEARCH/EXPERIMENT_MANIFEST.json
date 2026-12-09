@@ -1343,6 +1343,32 @@
       "authority": "last nonstationary shape test; does not change deployed defaults",
       "artifact": "data/awi_mech_v19.json",
       "result": "RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT: segments flag drift 2/3 with mid-lag signature (3,0)/(4,0) distinguishing ramp from step's endpoint (3,0)/(5,0); PipeLagRamp exact 3/3 (0.000) vs step-compose 0.33-0.68; zero false drift on stationary. Nonstationarity frontier closed."
+    },
+    {
+      "protocol": "awi-mech-v20",
+      "status": "PREDECLARED",
+      "hypothesis": "Under delivery drops (order lands w.p. 1-p), the window-assignment scan still argmins the true lag but the residual floor tracks p; a leak-aware (d,p) grid recovers both parameters.",
+      "target_project": "AEAN",
+      "candidate_architecture": "WarehouseConfig.drop_prob; scan_delivery_window_leaky ((d,j,p) grid, unmatched-order allowance p); PipeLagJitter compose baseline",
+      "baselines": [
+        "stationary d3/d5 anchors",
+        "jitter-only cell (p=0 equivalent)",
+        "stale ridge"
+      ],
+      "dataset": "warehouse probe+eval; cells drop10 (p=.1,D=3), drop30 (p=.3,D=3), jit1 control, d3/d5; seeds 30-32",
+      "evaluation_metrics": [
+        "(d,j,p) per cell",
+        "bin miss per arm",
+        "false flags on no-drop cells"
+      ],
+      "failure_criteria": [
+        "true lag not argmin on >1/3 drop cells",
+        "leak-aware scan flags drops on no-drop cells >1/3",
+        "compose worse than stale on >1/3"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "closes the last conservation-class question (leakage); does not change deployed defaults",
+      "artifact": "data/awi_mech_v20.json"
     }
   ]
 }
