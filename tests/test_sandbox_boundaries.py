@@ -181,3 +181,36 @@ def test_budget_and_stakes_inputs_fail_closed():
                return_value={0: float("nan"), 7: 1.0}):
         with pytest.raises(ValueError):
             stakes_estimate(obs)
+
+
+def test_same_action_param_variants_are_independent_candidates():
+    """Gate-0 regression: candidates keyed by action type collapsed
+    same-action param variants onto one stats entry — the second
+    write silently overwrote the first, the margin compared an action
+    to itself, and certificate params could misattribute. Candidates
+    must be scored by POSITION so (0, low-spend) and (0, high-spend)
+    are independently simulated and the winning params preserved."""
+    calls = []
+
+    def _sim(model, obs, action, params, **kw):
+        calls.append((action, list(params)))
+        return {"mean_value": float(params[0]), "std_value": 0.0,
+                "p_death": 0.0, "spread": 0.0, "futures": []}
+
+    candidates = [(0, [0.1] * 4), (0, [0.9] * 4)]
+    with patch("aean.sandbox.simulate_futures", side_effect=_sim), \
+         patch("aean.ensemble.wm_predict_ensemble",
+               return_value=_finite_ensemble()), \
+         patch("aean.planner.decode_state",
+               return_value={0: 0.0, 7: 1.0}):
+        cert = sandbox_decide(_Model(), _obs(), candidates,
+                              n_futures=1, steps=1,
+                              margin_floor=-1e9,
+                              uncertainty_ceiling=1e9,
+                              p_death_ceiling=1e9)
+    assert len(calls) == 2
+    assert [p for _a, p in calls] == [[0.1] * 4, [0.9] * 4]
+    assert cert.commit
+    assert cert.action_idx == 0
+    assert list(cert.params) == [0.9] * 4
+    assert cert.candidate_index == 1
