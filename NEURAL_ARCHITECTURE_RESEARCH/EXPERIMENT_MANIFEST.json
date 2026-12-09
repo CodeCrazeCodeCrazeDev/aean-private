@@ -1394,6 +1394,28 @@
       "authority": "consolidation only \u2014 no new mechanism claims",
       "artifact": "data/awi_mech_v21.json",
       "result": "CLASS_CORRECT: classify_delivery() returns the exact mechanism class on 21/21 cells x 3 seeds; compounds resolve as flag unions (drift+jitter). The v9-v20 taxonomy is now callable machinery."
+    },
+    {
+      "protocol": "awi-mech-v22",
+      "status": "PREDECLARED",
+      "hypothesis": "Flag-union classification degrades gracefully on a 3-way compound (conditional+jitter+drift): >=2/3 true flags fire with no false flags on controls.",
+      "target_project": "AEAN",
+      "candidate_architecture": "existing env params compose (delay_fast + delay_step + delay_jitter); classify_delivery union",
+      "baselines": [
+        "each 2-way cell from v15-v18 as controls"
+      ],
+      "dataset": "cells cjs (conditional{2,5}+j1+step{5->6}@13), condjit25 (v16 anchor), step35; seeds 30-32",
+      "evaluation_metrics": [
+        "flags fired vs true set per cell",
+        "false flags"
+      ],
+      "failure_criteria": [
+        "<2/3 true flags on >1/3 compound cells",
+        "false flags on controls"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "boundary probe for the classifier \u2014 no deployment change",
+      "artifact": "data/awi_mech_v22.json"
     }
   ]
 }
