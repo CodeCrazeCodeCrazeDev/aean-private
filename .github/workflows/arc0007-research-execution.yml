@@ -1,0 +1,65 @@
+name: ARC-0007 isolated research execution
+on:
+  push:
+    branches: [research/arc0005-state-recovery]
+    paths: [.github/workflows/arc0007-research-execution.yml]
+permissions:
+  contents: read
+concurrency:
+  group: arc0007-aean-frozen-pilot
+  cancel-in-progress: false
+jobs:
+  frozen-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - name: Acquire pinned simulator source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9b1991cf9de5fa3a1f3120e36abb22a203380a1d
+          path: simulator
+          persist-credentials: false
+      - name: Acquire pinned frozen diagnostic runner
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b
+          path: protocol
+          persist-credentials: false
+      - name: Verify source identities and checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C simulator rev-parse HEAD)" = "9b1991cf9de5fa3a1f3120e36abb22a203380a1d"
+          test "$(git -C protocol rev-parse HEAD)" = "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b"
+          test "$(git hash-object simulator/data/ranker_v3.pt)" = "eb3170215d0a880039c2d3f3f88db8c48f7e1b29"
+          test "$(git hash-object simulator/eval/baselines.py)" = "7963f011575c51dc4ed38a5fd905da603bc8b9e3"
+          test "$(git hash-object protocol/research/dil12/simulator_pilot.py)" = "f2beeeee102a25feb9b224526050b36ca9408cc9"
+          test "$(git hash-object protocol/research/dil12/lifecycle_probe.py)" = "c10fb1462b687749fd4d7cb3ef7325ed96529"
+          mkdir -p simulator/research/dil12
+          cp protocol/research/dil12/{simulator_pilot,lifecycle_probe}.py simulator/research/dil12/
+          echo "PINNED_CHECKOUT_AND_CHECKPOINT_VERIFIED"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Install bounded CPU dependencies
+        run: |
+          python -m pip install --no-cache-dir torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir numpy==2.3.5
+          python -m pip freeze
+      - name: Execute frozen lifecycle diagnostic
+        working-directory: simulator
+        run: python research/dil12/lifecycle_probe.py
+      - name: Execute frozen DIL12 pilot
+        working-directory: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 480s python research/dil12/simulator_pilot.py | tee /tmp/dil12-pilot.jsonl
+          python -c 'import json; r=json.loads(open("/tmp/dil12-pilot.jsonl").read().splitlines()[-1]); assert r["protocol"]=="dil12-history-pilot-v1"; assert len(r["rows"])==64; print("DIL12_64_ROWS_VERIFIED")'
+          sha256sum /tmp/dil12-pilot.jsonl
