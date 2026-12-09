@@ -93,3 +93,14 @@ Against the GRU, no LoopTF arm was architecture-promising: control -0.0733, embe
 Predeclared and completed the minimal GRU transfer on fresh train seeds 19107/19208/19309 and held-out eval seed 191001. `gru128_embnorm` adds 64 embedding-normalization parameters (105,326 versus the 105,262-parameter GRU) and normalizes each token embedding immediately after lookup.
 
 Held-out sign-accuracy gains versus GRU were +0.0149/+0.0198/+0.0198, mean +0.0182; reward-MSE ratios were 0.970/0.945/0.840. Although all three ordering deltas and all reward-MSE deltas were favorable, no seed reached the frozen +0.05 threshold. Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`. The ordinary GRU remains the learned ordering baseline and no paired decision-level test is justified.
+
+
+### Experiment result - awi-mech-v12 `[MEASURED]`
+
+Predeclared episodic-mechanism family (whale churn): `scan_whale_churn` (median+max(4*MAD,0.08) spike gate on churn field 8, w_hat = median spike excess) + `WhaleChurnRidge` (churn-bin +round(0.02*w_hat^2*B) expected correction). Cells w in {0,0.2,0.4} x seeds 30-32, no probe policy (events fire under scripted_founder). Result: `EPISODIC_DETECTED_NOT_LOAD_BEARING` —
+
+- Detection: promote 4/6 fired cells — all 3 w=0.4 cells (n=10-26 spikes), w=0.2 only 1/3 (fire rate 0.4%/segment-month under probe budget). w=0 controls reject 3/3 — specificity clean. w_hat = event magnitude proxy (0.08-0.14 vs true w) — spike-excess measures churn-fraction size, not whale_fraction; count is the w-scaling statistic.
+- Compose: every whale arm is BIT-IDENTICAL to stale on all cells — the expected correction rounds to <1 bin even at oracle w; on realized event months every arm misses 1.0 (timing unpredictable ex ante); on non-event months all arms tie at ~0.012. The mechanism's only load-bearing content is event timing, which cannot be predicted.
+- validate_promote promotes whale_det 6/6 (never regresses — it is the same model).
+
+Four-family signature matrix complete: settle lag (identifiable+load-bearing -> compose), price latency (neither -> decline), feedback delay (identifiable, not load-bearing -> detect only), whale churn (detectable rate-limited, not load-bearing — event timing is the value). Raw artifact: `data/awi_mech_v12.json`.

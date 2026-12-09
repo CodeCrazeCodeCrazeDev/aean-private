@@ -185,3 +185,8 @@ Predeclared decision-level mechanism value: deep-queue inbound credit (order = t
 ### Experiment result - awi-mech-v11 `[MEASURED]`
 
 Predeclared calibration-controlled decision value: each reorder arm tunes its own target on a sweep ({40..160}, 4 calib seeds), evaluated at argmax on 8 held-out seeds. Result: `MECHANISM_DECISION_VALUE_REAL` — deep_oracle beats naive on 4/4 cells (+19 to +70 reward) AND on stockout 3/4 (0.10 vs 0.21 at d5j2); the frontier gap grows with pipeline depth. deep_det == deep_oracle everywhere (detected (d,j) exact on all cells; one defer at (5,1) still beat oracle slightly). Calibrated targets shift up as base-stock theory predicts (deep S*=80-130 vs naive 40-70). The v10 negative is fully explained as target-convention artifact. Shallow next-week credit collapses below naive at depth (201@40 at d5j2) — partial mechanism knowledge can be worse than none. Raw artifact: `data/awi_mech_v11.json`.
+
+
+## 2026-12-09 — awi-mech-v12 `[MEASURED]` EPISODIC_DETECTED_NOT_LOAD_BEARING
+
+Fourth (last) signature family: whale churn episodic events. `scan_whale_churn` promote 4/6 fired cells (3/3 at w=0.4, rate-limited 1/3 at w=0.2), w=0 control rejects 3/3. Composed whale arm bit-identical to stale everywhere (expected correction sub-bin); all arms miss 100% of event months — mechanism value is unpredictable timing. Four-family identifiability x impact matrix complete. Artifact `data/awi_mech_v12.json`.

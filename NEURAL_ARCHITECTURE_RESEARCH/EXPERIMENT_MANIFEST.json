@@ -1126,7 +1126,7 @@
     },
     {
       "protocol": "awi-mech-v12",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Episodic mechanisms (whale churn events) are detectable via robust-baseline spike counting on the churn feature, and the composed whale-expectation arm is not load-bearing at bin granularity because event timing is unpredictable ex ante.",
       "target_project": "AEAN",
       "candidate_architecture": "scan_whale_churn (median+MAD spike gate, w_hat=median spike excess) + WhaleChurnRidge (churn-bin +round(0.02*w_hat^2*B) expected correction)",
@@ -1151,7 +1151,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10-15 min",
       "authority": "fourth-family signature-class test for H-E3; does not change deployed defaults",
-      "artifact": "data/awi_mech_v12.json"
+      "artifact": "data/awi_mech_v12.json",
+      "result": "EPISODIC_DETECTED_NOT_LOAD_BEARING: scan promotes 4/6 fired cells (3/3 at w=0.4, rate-limited at w=0.2); w=0 rejects 3/3. All whale arms bit-identical to stale (expected correction <1 bin); all arms miss 1.0 on event months \u2014 mechanism value is unpredictable event timing. Four-family identifiability x impact matrix complete."
     }
   ]
 }

@@ -590,3 +590,34 @@ explained as calibration, and the detect->validate->compose gains
 carry to a real decision endpoint once conventions are matched.
 This completes the value chain: detected -> exact compose ->
 decision-level dominance, all without oracle access.
+
+
+# awi-mech-v12 — episodic family: whale churn `[MEASURED]`
+
+Family 4 signature class: stochastic segment whale-churn events
+(rare large churn spikes, fire prob w*0.02/segment-month).
+`scan_whale_churn` = robust-baseline spike detection (median +
+max(4*MAD, 0.08)); `WhaleChurnRidge` adds the unconditional whale
+expectation to the churn-bin forecast.
+
+| cell | decided | n_spikes | w_hat | event miss (all arms) |
+|---|---|---|---|---|
+| w0.2 x3 | promote 1/3 | 4/0/0 | 0.082 | — (no events) |
+| w0.4 x3 | promote 3/3 | 25/10/26 | 0.10-0.14 | 1.0 (7 event months) |
+| w=0 ctrl x3 | reject 3/3 | 0 | — | — |
+
+## Verdict — EPISODIC_DETECTED_NOT_LOAD_BEARING
+
+Detection works where event rate suffices and is rate-limited below
+it; specificity clean. Compose is maximally not load-bearing: even the
+oracle-w arm is bit-identical to stale (expected correction < 1 bin),
+and every arm misses every realized event — the mechanism's value is
+event timing, ex-ante unpredictable. w_hat recovers event magnitude
+(churn-fraction excess), not w — count is the w-scaling statistic.
+
+Four-family matrix: settle lag -> compose; price latency -> decline;
+feedback delay -> detect only; whale churn -> detect only (episodic).
+The lifecycle's discriminating variable is whether the mechanism's
+conserved quantity is *temporally positioned* (lag families: yes —
+knowing WHEN the mass lands is the value) or *unpositioned* (episodic:
+the mass exists but its timing is noise).
