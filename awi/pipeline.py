@@ -336,6 +336,22 @@ class PipeLagJitter:
         return int(self.next_units(r, ctx) / ARR_BIN)
 
 
+def expected_inbound(ord_seq, t, d, j, K):
+    """E[arrival mass during weeks t+1 .. t+K] under the jitter law
+    U{0..j} at delay d. Only orders already placed (weeks <= t)
+    contribute — computable from ord_seq without oracle access.
+    Deep-queue credit for the reorder policy (awi-mech-v10)."""
+    p = 1.0 / (j + 1)
+    tot = 0.0
+    for m, o in enumerate(ord_seq):
+        if m > t or o <= 0.0:
+            continue
+        for k in range(j + 1):
+            if t + 1 <= m + d + k <= t + K:
+                tot += p * o
+    return tot
+
+
 def validate_warehouse(base, candidate, records, ctx=None):
     """TEST stage: candidate promotes only if it does not regress vs
     base on held-out next-arrived bins."""
