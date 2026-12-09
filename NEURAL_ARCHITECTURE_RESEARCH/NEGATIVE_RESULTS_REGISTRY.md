@@ -46,3 +46,8 @@ The minimal GRU transfer of embedding RMSNorm was favorable but below the frozen
 ## ranker-gates-embnorm-ordering-v1 `[MEASURED]`
 
 First LoopTF arm to clear the +0.05 sign-accuracy leg on all three fresh seeds (+0.117/+0.083/+0.053 vs GRU, mean +0.084), but failed the frozen reward-MSE guard on seed 8401 (1.334 > 1.25; the same seed's anomalously low GRU MSE of 0.064 also made bare looptf64_control breach at 1.421). Additivity was weak: embed_norm contributed ~+0.009 over gates alone. Consequence: substrate-level mechanism support only; GRU retained; no promotion. The partial-positive boundary is now mapped — sign accuracy alone can clear, but the reward-MSE calibration guard is the binding constraint on the LoopTF family.
+
+
+## ranker-gates-embnorm-replication-v1 `[MEASURED]`
+
+Falsified the optimistic reading of v1. On a second fresh seed batch the combo's sign-acc gains versus GRU were +0.032/-0.086/-0.022 (mean -0.025, 0/3 seeds over +0.05) while all reward-MSE ratios passed — so the MSE guard breach was indeed seed-8401 noise, but the sign-acc clear was also seed-favorable. Pooled 6-seed mean ~+0.03. The mechanism-vs-control effect replicates (+0.108), so the failure is transfer-specific, not a broken mechanism. Consequence: LoopTF+mechanisms arm line is terminal at head level; GRU retained. Residual alternatives (gate-init tuning, decision-level pairing) are documented but lower-yield than this mapped boundary.

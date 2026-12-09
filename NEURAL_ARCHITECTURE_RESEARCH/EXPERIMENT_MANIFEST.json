@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T14:16:16+03:00",
+ "updated_eat": "2026-12-09T14:40:06+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -610,7 +610,7 @@
   },
   {
    "protocol": "ranker-gates-embnorm-replication-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "The combo arm's seed-8401 reward-MSE guard breach in v1 was a baseline-denominator artifact, not a systematic LoopTF reward-calibration penalty: on a second fresh seed batch the combo meets all frozen criteria including reward-MSE <=1.25.",
    "target_project": "AEAN",
    "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
@@ -633,7 +633,32 @@
    ],
    "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
    "authority": "research-only replication; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
-   "registered_before_results_eat": "2026-12-09T14:16:16+03:00"
+   "registered_before_results_eat": "2026-12-09T14:16:16+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_gates_embnorm_rep_run.log",
+   "raw_output": "data/ranker_gates_embnorm_rep.json",
+   "actual_start_eat": "2026-12-09T14:20:00+03:00",
+   "actual_end_eat": "2026-12-09T14:40:06+03:00",
+   "result": {
+    "verdict": "COMBO_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_gates_embnorm",
+    "sign_acc_gains_vs_gru": [
+     0.0323,
+     -0.086,
+     -0.0215
+    ],
+    "mean_sign_acc_gain": -0.0251,
+    "seeds_meeting_gain": 0,
+    "reward_mse_ratios_vs_gru": [
+     1.0854,
+     1.0367,
+     0.9192
+    ],
+    "mechanism_vs_control": {
+     "looptf64_gates": 0.0849,
+     "looptf64_gates_embnorm": 0.1076
+    },
+    "replication_note": "MSE hypothesis CONFIRMED (all ratios <=1.25) but sign-acc leg FAILED on 0/3 seeds \u2014 the v1 batch was seed-favorable. Pooled across both batches (6 seeds) combo mean gain vs GRU ~+0.0295, under the +0.05 bar. Mechanism effect replicates vs control (+0.108 vs +0.091) but does not transfer to beating GRU."
+   }
   }
  ]
 }
