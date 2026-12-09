@@ -41,3 +41,8 @@ The factorial Inkling screen produced one supported mechanism and two negative b
 ## ranker-embnorm-ordering-v1 `[MEASURED]`
 
 The minimal GRU transfer of embedding RMSNorm was favorable but below the frozen threshold: +0.0149/+0.0198/+0.0198 held-out sign-accuracy gains, mean +0.0182, with reward-MSE ratios 0.970/0.945/0.840. No seed reached +0.05, so the arm fails the predeclared head-level rule. Consequence: retain the ordinary GRU; this mechanism does not justify paired decision evaluation.
+
+
+## ranker-gates-embnorm-ordering-v1 `[MEASURED]`
+
+First LoopTF arm to clear the +0.05 sign-accuracy leg on all three fresh seeds (+0.117/+0.083/+0.053 vs GRU, mean +0.084), but failed the frozen reward-MSE guard on seed 8401 (1.334 > 1.25; the same seed's anomalously low GRU MSE of 0.064 also made bare looptf64_control breach at 1.421). Additivity was weak: embed_norm contributed ~+0.009 over gates alone. Consequence: substrate-level mechanism support only; GRU retained; no promotion. The partial-positive boundary is now mapped — sign accuracy alone can clear, but the reward-MSE calibration guard is the binding constraint on the LoopTF family.

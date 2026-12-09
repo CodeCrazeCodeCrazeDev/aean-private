@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T13:44:50+03:00",
+ "updated_eat": "2026-12-09T14:14:59+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -548,7 +548,7 @@
   },
   {
    "protocol": "ranker-gates-embnorm-ordering-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Combining the two substrate-supported ordering mechanisms \u2014 Model-Carving gated rms-normalized writes (+0.1147 vs control; +0.0445 vs GRU) and embedding RMSNorm (+0.0476 vs control) \u2014 on an identical-capacity LoopTF ranker clears the frozen +0.05 head-level challenge bar versus the GRU baseline.",
    "target_project": "AEAN",
    "candidate_architecture": "~108k-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
@@ -571,7 +571,42 @@
    ],
    "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
    "authority": "research-only head-level mechanism combination; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
-   "registered_before_results_eat": "2026-12-09T13:44:50+03:00"
+   "registered_before_results_eat": "2026-12-09T13:44:50+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/four arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_gates_embnorm_smoke.json",
+   "run_log": "data/ranker_gates_embnorm_run.log",
+   "raw_output": "data/ranker_gates_embnorm.json",
+   "actual_start_eat": "2026-12-09T13:50:00+03:00",
+   "actual_end_eat": "2026-12-09T14:14:59+03:00",
+   "result": {
+    "verdict": "COMBO_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_gates_embnorm",
+    "heldout_ordering_n": 265,
+    "sign_acc_gains_vs_gru": [
+     0.11698,
+     0.08302,
+     0.05283
+    ],
+    "mean_sign_acc_gain": 0.08428,
+    "seeds_meeting_gain": 3,
+    "reward_mse_ratios_vs_gru": [
+     1.3343,
+     0.9256,
+     0.9188
+    ],
+    "mse_guard_seed_failed": 8401,
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 105312,
+     "looptf64_gates": 106408,
+     "looptf64_gates_embnorm": 106408
+    },
+    "mechanism_vs_control": {
+     "looptf64_gates": 0.0818,
+     "looptf64_gates_embnorm": 0.0906
+    },
+    "additivity_note": "embed_norm added only ~+0.009 mean over gates alone; seed 8401 combo slightly below gates-only (0.698 vs 0.702) \u2014 mechanisms largely redundant, not cleanly additive",
+    "mse_failure_note": "seed 8401 GRU reward-MSE was anomalously low (0.0639 vs 0.098-0.116 on other seeds); even looptf64_control tripped the 1.25 cap there (1.421). Frozen criterion applies regardless \u2014 no promotion."
+   }
   }
  ]
 }
