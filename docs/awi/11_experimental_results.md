@@ -237,3 +237,48 @@ validation decides. This is now the promotion rule going forward.
 The constructor's job is not "always build" — it is "build iff the
 mechanism is identifiable AND load-bearing". Family 1 passes both;
 family 2 fails both.
+
+# 11d — Third mechanism family (`awi-mech-v4`, feedback_delay)
+
+Date: 2026-12-09. Mechanism: `spec.feedback_delay` (forced via
+`EconomyConfig.feedback_delay_months`) — BUILD/BUY/HIRE/PARTNER
+effects land D months late through the pending queue onto
+quality/reputation/team_quality. Deterministic input-side
+fingerprint — no conservation identity, but quality is inert except
+at landing months. Tests: `tests/test_awi_v4.py` 5/5 pass.
+
+## Detection — POSITIVE (6/6 cells)
+
+`scan_feedback_lag` promotes at lag==D on every cell (D in {3,4},
+r=0.15-0.25); forced delay-1 control finds lag=1 on all cells;
+`scan_settle_lag` rejects 6/6; `scan_price_latency` false-promotes
+2/6 (t30) — under the >=2/3 specificity fail bar, consistent with
+family-2's documented weak-scan boundary.
+
+## Impact — NOT load-bearing (oracle-level)
+
+flag_det == flag_all == flag_oracle == retrain_plain on quality
+miss (~0.50-0.59) vs stale 0.32-0.39, persist 0.20, pooled 0.24.
+Even TRUE-lag features give no 1-step prediction gain — delayed
+bumps are rare and bin-small; probe-refit error is recalibration-
+dominated. The family fails the load-bearing test at oracle level —
+no compose class can fix that at 1-step bin granularity.
+
+## Lifecycle — TEST stage correct 6/6
+
+`validate_promote` rejected flag_det vs stale on all 6 cells
+(cand_miss > base_miss on the mechanism fields). Detection proposed;
+validation declined — the v3 promotion rule held.
+
+## Standing result across three families
+
+| | settle_delay (f1) | price_latency (f2) | feedback_delay (f3) |
+|---|---|---|---|
+| fingerprint | exact accounting identity | weak statistical | deterministic input-side |
+| detection | 42/42 | below floor; false-promotes | 6/6 correct lag |
+| impact | large (cash miss x2) | ~nil | nil at oracle level |
+| right action | compose (oracle-level) | decline | detect, do NOT compose |
+
+Rule refined: build iff identifiable AND load-bearing **at oracle
+level** — family 3 shows identifiability alone is not sufficient,
+and the validation gate is what catches the gap.

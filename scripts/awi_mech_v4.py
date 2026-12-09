@@ -112,14 +112,15 @@ def main():
             prop_f = scan_feedback_lag(probe)
             prop_s = scan_settle_lag(probe)    # must NOT fire
             prop_p = scan_price_latency(probe)  # must NOT fire
-            flag = prop_f.lag if prop_f.decided == "promote" else 0
+            flag = prop_f.lag if prop_f.decided == "promote" else ()
             arms = {
                 "persist": PersistTransition(),
                 "stale": stale,
                 "retrain_plain": RidgeTransition.fit(as_pairs(probe)),
                 "pooled": RidgeTransition.fit(as_pairs(train + probe)),
                 "flag_det": FeedbackLagRidge.fit(probe, as_pairs(probe),
-                                               lags=(flag,)),
+                                               lags=tuple([flag])
+                                               if flag else ()),
                 "flag_all": FeedbackLagRidge.fit(probe, as_pairs(probe),
                                                lags=tuple(range(1, 7))),
                 "flag_oracle": FeedbackLagRidge.fit(probe, as_pairs(probe),

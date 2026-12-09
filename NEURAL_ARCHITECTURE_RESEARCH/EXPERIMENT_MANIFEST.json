@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-09T18:44:50+03:00",
+  "updated_eat": "2026-12-09T18:54:49+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -896,7 +896,7 @@
     },
     {
       "protocol": "awi-mech-v4",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "H-E3 generalization: the detect->validate->compose lifecycle replicates on a third mechanism family (spec.feedback_delay \u2014 action->state lag) that is both identifiable (deterministic spend->quality spike fingerprint) and load-bearing (delayed effects hit fields the base obs lacks history for).",
       "target_project": "AEAN",
       "candidate_architecture": "AWI constructor: scan_feedback_lag detector + FeedbackLagRidge feature-compose + EconomyConfig.feedback_delay_months intervention + build_probe_policy",
@@ -919,7 +919,8 @@
         "validate_promote rejects flag_det in >=2/3 seeds"
       ],
       "expected_resource_consumption": "CPU-only; roughly 20-40 minutes at one thread; no network; no spend",
-      "authority": "mechanism-library generalization test (H-E3); does not change deployed defaults"
+      "authority": "mechanism-library generalization test (H-E3); does not change deployed defaults",
+      "result": "FAMILY3_DETECTED_NOT_LOAD_BEARING: 6/6 correct-lag promotes; oracle-lag compose shows no gain over plain refit (impact fails at oracle level); validate_promote correctly rejects 6/6; persist/pooled dominate all probe refits on target fields."
     }
   ]
 }

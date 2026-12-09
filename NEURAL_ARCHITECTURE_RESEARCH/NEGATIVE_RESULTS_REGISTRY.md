@@ -71,3 +71,8 @@ Reachable cuts do not fix the action-mix defect: the ranker picks the x0.8 cut c
 ## ranker-delayed-reward-v1 `[MEASURED]` — program-level finding
 
 Delayed-return reward labels (cf_depth=6 absolute branch returns) de-spam the qualified policy's action mix on every seed but destroy its qualified edge 1:1 (+0.250->-0.250, +0.083->-0.083 shifted_tom delta vs rules). The learned ToM advantage is reducible to myopic price aggression: hikes score positive under the 1-step label and that IS where the survival edge lives. Consequence: trt_w06_defer's scope narrows to an artifact-mediated advantage; mitigation-by-label works mechanistically but removes the only neural edge on this endpoint. Rules/statistical baseline strengthens as the honest default.
+
+
+## awi-mech-v4 (compose leg) `[MEASURED]` — family-3 impact is not load-bearing
+
+scan_feedback_lag recovers the true feedback delay on all 6 cells (lag==D, promote; r=0.15-0.25; controls clean) — but the composed model cannot improve 1-step prediction: flag_det = flag_oracle = retrain_plain = price_wrong (~0.50-0.59 quality miss) vs stale 0.32-0.39 and persist 0.20. The delayed quality bumps are too rare and bin-small to move field-level bin prediction; probe-refit error is dominated by recalibration. Oracle-level failure means the gap is in the mechanism's observability at bin granularity, not the compose class. The correct lifecycle action — detect, then decline to compose — is exactly what the validate_promote TEST stage enforced (6/6 rejections of a regressing candidate).
