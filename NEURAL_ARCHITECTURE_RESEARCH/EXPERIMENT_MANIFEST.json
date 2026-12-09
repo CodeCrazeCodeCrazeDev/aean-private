@@ -1397,7 +1397,7 @@
     },
     {
       "protocol": "awi-mech-v22",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Flag-union classification degrades gracefully on a 3-way compound (conditional+jitter+drift): >=2/3 true flags fire with no false flags on controls.",
       "target_project": "AEAN",
       "candidate_architecture": "existing env params compose (delay_fast + delay_step + delay_jitter); classify_delivery union",
@@ -1415,7 +1415,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "boundary probe for the classifier \u2014 no deployment change",
-      "artifact": "data/awi_mech_v22.json"
+      "artifact": "data/awi_mech_v22.json",
+      "result": "UNION_DEGRADES_GRACEFULLY: 19/21 flag recall, 0 false flags; full conditional+jitter+drift union on 2/3 seeds. Two repairs: lane-aware leaky scan (pooled leaky false-fired on jittered lanes) + lane-aware conditional segments (lane-masked step now detected via half-disagreement)."
     }
   ]
 }

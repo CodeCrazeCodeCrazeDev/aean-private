@@ -250,3 +250,14 @@ conditional/latent/drift/leaky + step+jitter compound as flag
 union). Dispatch rule: specific scans fire flags, window baseline
 suppressed when a specific scan explained the data. The taxonomy
 is now callable machinery. Artifact `data/awi_mech_v21.json`.
+
+
+## 2026-12-10 — awi-mech-v22 `[MEASURED]` UNION_DEGRADES_GRACEFULLY
+
+3-way compound (conditional+jitter+slow-lane drift): 19/21 recall,
+0 false flags; full union on 2/3 seeds. Two repairs: lane-aware
+leaky scan (pooled leaky false-fired on jittered lanes) and
+lane-aware conditional segments (one lane's step was masked by the
+other's shared support; drift now fires on half-disagreement at
+defer level). Scans now compose dimensionally. Artifact
+`data/awi_mech_v22.json`.

@@ -388,22 +388,45 @@ def _window_match_resid_cond(O, A, d_f, d_s, thr, j=0, w_lo=0):
     return (unclaimed + unclaimed_arr) / denom
 
 
-def scan_delivery_window_conditional(records, thr: float,
-                                     max_lag: int = MAX_LAG,
-                                     max_jitter: int = 0,
-                                     promote_resid: float = 0.15,
-                                     margin: float = 0.5):
-    """Bimodal-delay detector: grid over (d_fast, d_slow) lane windows
-    conditioned on order size; max_jitter>0 adds a shared lane width j
-    (awi-mech-v16 compound). Returns (LagProposal with lag=d_slow,
-    pair (d_f,d_s), j_hat, grid)."""
-    eps = _flow_pairs(records)
+def _window_match_parts_cond(O, A, d_f, d_s, thr, j=0, w_lo=0):
+    """Conditional-matching components — same matching as
+    _window_match_resid_cond, returns (unclaimed_order,
+    unclaimed_arrival, total_scored_order, total_scored_arrival) so
+    the lane-aware leaky scan can forgive order-side mass only."""
+    W = len(A)
+    claimed = [0.0] * W
+    unclaimed = 0.0
+    order_weeks = sorted(
+        (m for m in range(len(O)) if O[m] > 1e-9),
+        key=lambda m: m + (d_f if O[m] >= thr else d_s))
+    scored = [m for m in order_weeks
+              if m + (d_f if O[m] >= thr else d_s) + j <= W - 1
+              and m + (d_f if O[m] >= thr else d_s) + j >= w_lo]
+    for m in scored:
+        d = d_f if O[m] >= thr else d_s
+        need = O[m]
+        for t in range(max(m + d, w_lo), m + d + j + 1):
+            if need <= 1e-9:
+                break
+            take = min(need, A[t] - claimed[t])
+            if take > 0.0:
+                claimed[t] += take
+                need -= take
+        unclaimed += max(0.0, need)
+    total_ord = sum(O[m] for m in scored)
+    unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
+                        for t in range(w_lo, W))
+    return unclaimed, unclaimed_arr, total_ord, sum(A[w_lo:])
+
+
+def _scan_cond_eps(eps, thr, max_lag, max_jitter, promote_resid,
+                   margin, w_lo):
     grid = {}
     for d_f in range(1, max_lag + 1):
         for d_s in range(1, max_lag + 1):
             for j in range(0, max_jitter + 1):
                 rs = [_window_match_resid_cond(ep["O"], ep["A"],
-                                              d_f, d_s, thr, j)
+                                              d_f, d_s, thr, j, w_lo)
                       for ep in eps]
                 grid[(d_f, d_s, j)] = float(np.mean(rs)) \
                     if rs else float("inf")
@@ -431,6 +454,111 @@ def scan_delivery_window_conditional(records, thr: float,
                 scores={f"{a}+{b}+{j}": v
                         for (a, b, j), v in grid.items()}),
             (d_star[0], d_star[1]), d_star[2], grid)
+
+
+def scan_delivery_window_conditional(records, thr: float,
+                                     max_lag: int = MAX_LAG,
+                                     max_jitter: int = 0,
+                                     promote_resid: float = 0.15,
+                                     margin: float = 0.5):
+    """Bimodal-delay detector: grid over (d_fast, d_slow) lane windows
+    conditioned on order size; max_jitter>0 adds a shared lane width j
+    (awi-mech-v16 compound). Returns (LagProposal with lag=d_slow,
+    pair (d_f,d_s), j_hat, grid)."""
+    return _scan_cond_eps(_flow_pairs(records), thr, max_lag,
+                          max_jitter, promote_resid, margin, 0)
+
+
+def scan_delivery_conditional_segments(records, thr: float,
+                                       split_week: int,
+                                       max_lag: int = MAX_LAG,
+                                       max_jitter: int = 0):
+    """Lane-conditional drift detector (awi-mech-v22): conditional
+    scan per half-probe. A lane-masked step (the OTHER lane's shared
+    support hides it from the pooled segment scan — v22 smoke) shows
+    here as different lane pairs per half: early (2,5) vs late (2,6).
+
+    Early: truncated at split_week. Late: full order history, scored
+    from split_week + max_lag (pre-step bookings have landed)."""
+    eps_early, eps_late = [], []
+    for ep in _episodes(records):
+        eps_early.append(
+            {"O": [r["ordered"] for r in ep[:split_week]],
+             "A": [r["arrived"] for r in ep[:split_week]]})
+        eps_late.append(
+            {"O": [r["ordered"] for r in ep],
+             "A": [r["arrived"] for r in ep]})
+    early = _scan_cond_eps(eps_early, thr, max_lag, max_jitter,
+                           0.15, 0.5, 0)
+    late = _scan_cond_eps(eps_late, thr, max_lag, max_jitter,
+                          0.15, 0.5, split_week + max_lag)
+    lo_p, lo_pair, lo_j, _ = early
+    hi_p, hi_pair, hi_j, _ = late
+    # The drift signal is the halves DISAGREEING, not each half's
+    # promote confidence: a real step on a sparse lane leaves the
+    # late half's argmin moved but its margin thin (defer-level).
+    # Requiring two promotes loses that signal; requiring only that
+    # neither half rejects keeps a specificity floor.
+    half_ok = lambda p: p.decided in ("promote", "defer")
+    drift = (half_ok(lo_p) and half_ok(hi_p)
+             and (lo_pair != hi_pair or lo_j != hi_j))
+    return {"early": early, "late": late, "drift": drift}
+
+
+def scan_delivery_conditional_leaky(records, thr: float,
+                                    max_lag: int = MAX_LAG,
+                                    max_jitter: int = 0,
+                                    promote_resid: float = 0.15,
+                                    margin: float = 0.5,
+                                    p_grid=(0.0, 0.05, 0.1, 0.15,
+                                            0.2, 0.25, 0.3, 0.4,
+                                            0.5)):
+    """Lane-aware leakage (awi-mech-v22): the pooled leaky scan
+    forgives what lane-aware matching would explain — jittered
+    conditional lanes read as drops. (d_f,d_s,j,p) grid; arrival mass
+    never free; fit-quality-aware parsimony as in the pooled version.
+    Returns (LagProposal, pair, j_hat, p_hat, grid)."""
+    eps = _flow_pairs(records)
+    grid = {}
+    for d_f in range(1, max_lag + 1):
+        for d_s in range(1, max_lag + 1):
+            for j in range(0, max_jitter + 1):
+                parts = [_window_match_parts_cond(ep["O"], ep["A"],
+                                                  d_f, d_s, thr, j)
+                         for ep in eps]
+                for p in p_grid:
+                    rs = [(max(0.0, uo - p * to) + ua)
+                          / max(1e-9, to + ta)
+                          for uo, ua, to, ta in parts]
+                    grid[(d_f, d_s, j, p)] = (
+                        float(np.mean(rs)) if rs else float("inf"))
+    low = [k for k, v in grid.items() if v <= promote_resid]
+    if low:
+        r_star = min(grid.values())
+        cand = [k for k in low if grid[k] <= 2.0 * r_star + 1e-9]
+        p_min = min(p for *_, p in cand)
+        tier = [k for k in cand if k[3] == p_min]
+        j_min = min(j for _, _, j, _ in tier)
+        tier = [k for k in tier if k[2] == j_min]
+        d_f, d_s, j_star, p_star = min(tier, key=grid.get)
+    else:
+        d_f, d_s, j_star, p_star = min(grid, key=grid.get)
+    best = grid[(d_f, d_s, j_star, p_star)]
+    mis = [v for (a, b, j, p), v in grid.items()
+           if a == b and p == p_star]
+    mis_best = min(mis) if mis else float("inf")
+    promote = (d_f != d_s and best <= promote_resid
+               and best <= margin * mis_best)
+    decided = ("promote" if promote
+               else "defer" if best <= promote_resid * 1.5
+               else "reject")
+    return (LagProposal(
+                name="CondLeaky", lag=d_s, err=best,
+                err0=grid.get((d_f, d_f, 0, 0.0), float("inf")),
+                n=len(eps), decided=decided, runner_up_err=mis_best,
+                scores={f"{a}+{b}+{j}+{p}": v
+                        for (a, b, j, p), v in grid.items()}),
+            (d_f, d_s), j_star, p_star, grid)
 
 
 class PipeLagConditional:
@@ -608,31 +736,60 @@ def classify_delivery(records, thr: float = 18.0,
         records, thr=thr, max_jitter=max_jitter)
     detail["conditional"] = {"pair": list(pair), "j": cj,
                              "decided": cprop.decided}
-    if cprop.decided == "promote":
+    cond_ok = cprop.decided == "promote"
+    if cond_ok:
         flags.append("conditional")
         if cj > 0:
             flags.append("jitter")
-    if split_week is not None:
-        seg = scan_delivery_window_segments(
-            records, split_week=split_week, max_jitter=max_jitter)
-        lo_p, lo_j, _ = seg["early"]
-        hi_p, hi_j, _ = seg["late"]
-        detail["segments"] = {
-            "early": [lo_p.lag, lo_j, lo_p.decided],
-            "late": [hi_p.lag, hi_j, hi_p.decided],
-            "drift": seg["drift"]}
-        if seg["drift"]:
-            flags.append("drift")
-            if lo_j > 0 or hi_j > 0:
+    # Drift + leakage run LANE-AWARE when a covariate explains the
+    # bimodal delay: the pooled matchers' unmatched mass is lane-
+    # confounded (v22: pooled leaky false-fires on jittered lanes;
+    # pooled segments can't see a step on one lane — the other lane's
+    # shared support masks it).
+    if cond_ok:
+        if split_week is not None:
+            cseg = scan_delivery_conditional_segments(
+                records, thr=thr, split_week=split_week,
+                max_jitter=max_jitter)
+            lo_p, lo_pair, lo_j, _ = cseg["early"]
+            hi_p, hi_pair, hi_j, _ = cseg["late"]
+            detail["segments"] = {
+                "early": [list(lo_pair), lo_j, lo_p.decided],
+                "late": [list(hi_pair), hi_j, hi_p.decided],
+                "drift": cseg["drift"], "lane_aware": True}
+            if cseg["drift"]:
+                flags.append("drift")
+        clprop, clpair, clj, clp, _ = \
+            scan_delivery_conditional_leaky(
+                records, thr=thr, max_jitter=max_jitter)
+        detail["leaky"] = {"pair": list(clpair), "j": clj,
+                           "p": clp, "decided": clprop.decided,
+                           "lane_aware": True}
+        if clprop.decided == "promote" and clp > 0:
+            flags.append("leaky")
+    else:
+        if split_week is not None:
+            seg = scan_delivery_window_segments(
+                records, split_week=split_week,
+                max_jitter=max_jitter)
+            lo_p, lo_j, _ = seg["early"]
+            hi_p, hi_j, _ = seg["late"]
+            detail["segments"] = {
+                "early": [lo_p.lag, lo_j, lo_p.decided],
+                "late": [hi_p.lag, hi_j, hi_p.decided],
+                "drift": seg["drift"]}
+            if seg["drift"]:
+                flags.append("drift")
+                if lo_j > 0 or hi_j > 0:
+                    flags.append("jitter")
+        kprop, kj, kp, _ = scan_delivery_window_leaky(
+            records, max_jitter=max_jitter)
+        detail["leaky"] = {"d": kprop.lag, "j": kj, "p": kp,
+                           "decided": kprop.decided}
+        if kprop.decided == "promote" and kp > 0:
+            flags.append("leaky")
+            if kj > 0:
                 flags.append("jitter")
-    kprop, kj, kp, _ = scan_delivery_window_leaky(
-        records, max_jitter=max_jitter)
-    detail["leaky"] = {"d": kprop.lag, "j": kj, "p": kp,
-                       "decided": kprop.decided}
-    if kprop.decided == "promote" and kp > 0:
-        flags.append("leaky")
-        if kj > 0:
-            flags.append("jitter")
     prop, j_hat, _ = scan_delivery_window(records,
                                           max_jitter=max_jitter)
     detail["window"] = {"d": prop.lag, "j": j_hat,

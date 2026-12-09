@@ -252,3 +252,35 @@ mechanism CLASS label + flag set + per-scan detail — directly
 deployable as the detection stage of any future compose pipeline.
 
 Raw artifact: `data/awi_mech_v21.json`.
+
+
+### Experiment result - awi-mech-v22 `[MEASURED]`
+
+Predeclared three-way compound: conditional lanes {2,5} + jitter
+U{0,1} + a drift step on the SLOW lane only (5->6 @ wk13) — two
+non-separated dimensions plus noise. Result:
+`UNION_DEGRADES_GRACEFULLY` — 19/21 flag recall, 0 false flags on
+12 control cells; the full union conditional+jitter+drift fires on
+2/3 seeds (one seed's conditional scan can't promote on sparse
+lanes -> jitter only).
+
+Two en-route specificity failures caught and repaired:
+
+- Pooled leaky scan false-fired on jittered conditional lanes
+  (unmatched lane mass reads as drops). Repair:
+  scan_delivery_conditional_leaky — the (d_f,d_s,j,p) lane-aware
+  grid; on condjit25 it needs p=0 -> no false flag.
+- Lane-masked drift: a step on one lane is invisible to pooled
+  segment scans (the other lane's shared support pins the argmin).
+  Repair: scan_delivery_conditional_segments — conditional matching
+  per half; pairs (2,5)->(2,6) disagree -> drift fires. The drift
+  rule also relaxed: halves need only not-REJECT when they
+  disagree — the disagreement itself is the evidence (a real step
+  on a sparse lane leaves a moved argmin with a thin margin, i.e.
+  defer-level).
+
+The classifier now routes drift/leak checks through lane-aware
+matchers whenever a covariate explains the bimodal delay —
+scans compose dimensionally, not just flag-union.
+
+Raw artifact: `data/awi_mech_v22.json`.

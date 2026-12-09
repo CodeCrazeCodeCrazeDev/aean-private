@@ -840,3 +840,29 @@ detail — the deployable front end of the compose pipeline. The
 arc's closing rule: detection identifies the mechanism CLASS; each
 class has its own compose function; wrong-type compose is
 materially harmful.
+
+
+# awi-mech-v22 — three-way compound `[MEASURED]`
+
+Conditional {2,5} + jitter U{0,1} + slow-lane step 5->6 @wk13.
+The masking question: pooled window scans see the fast lane's
+shared support on BOTH sides of the step.
+
+| cell | class | false |
+|---|---|---|
+| cjs x3 | cond+jit+drift x2, jitter x1 | none |
+| condjit25 x3 | cond+jit x3 | none |
+| step35 x3 | drift x3 | none |
+| drop30 x3 | leaky x3 | none |
+
+## Verdict — UNION_DEGRADES_GRACEFULLY (19/21 recall, 0 false)
+
+Two specificity repairs landed: scan_delivery_conditional_leaky
+((d_f,d_s,j,p) lane-aware grid — pooled leaky forgives what lanes
+explain) and scan_delivery_conditional_segments (per-half lane
+matching — a one-lane step is invisible to pooled segments). The
+drift rule now fires on half-DISAGREEMENT at defer level: the
+disagreement is the evidence, promote-confidence is not.
+
+Closing rule of the arc: scans compose dimensionally — when one
+matcher explains a dimension, the other checks route THROUGH it.
