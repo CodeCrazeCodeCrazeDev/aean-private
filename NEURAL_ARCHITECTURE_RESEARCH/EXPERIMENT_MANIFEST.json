@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-09T20:01:21+03:00",
+  "updated_eat": "2026-12-09T20:12:05+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -946,6 +946,35 @@
       "expected_resource_consumption": "CPU-only; roughly 45-80 minutes at one thread (12 GRU fits at 1500 steps dominate); no network; no spend",
       "authority": "implicit-vs-explicit credit test for H-E3; does not change deployed defaults",
       "result": "IMPLICIT_BUDGET_FALSIFIED: gru at hid=128/1500 steps worse than persist on cash (0.50-0.71 vs 0.437) on all 6 cells while constructed==oracle (0.19-0.21); explicit-construction advantage is structural. Caveat: gru_pooled nearly ties constructed on headroom decision reward."
+    },
+    {
+      "protocol": "awi-mech-v6",
+      "status": "PREDECLARED",
+      "hypothesis": "The detect->validate->compose lifecycle (conservation-identity scan + structural equation compose + held-out promotion gate) replicates on a second dynamical-system ontology (warehouse inventory pipeline), not just env/economy.py \u2014 supporting that the constructor is a general method rather than a simulator-specific trick.",
+      "target_project": "AEAN",
+      "candidate_architecture": "env/warehouse.py (new discrete dynamical system, hidden pipeline_delay) + scan_delivery_lag + PipelineTransition compose + delivery probe policy",
+      "baselines": [
+        "persist",
+        "stale (D=1 ridge)",
+        "retrain_plain",
+        "pooled",
+        "pipe_oracle (true D)",
+        "settle_wrong (mismatch)"
+      ],
+      "dataset": "warehouse records under order-probe policy; base D=1 forced; probe/eval D in {3,5}; fresh seeds",
+      "evaluation_metrics": [
+        "scan lag recovery + decided",
+        "held-out next-arrived bin-miss per arm (arrived_{t+1} hidden at decision time; on_hand_{t+1} does not isolate the mechanism since arrived_t is observed)",
+        "validate_warehouse gate",
+        "service-level (stockout rate) decision eval"
+      ],
+      "failure_criteria": [
+        "scan does not recover D in >=2/3 cells",
+        "pipe_det does not beat stale on next-arrived miss in >=2/3",
+        "control cells cross-fire"
+      ],
+      "expected_resource_consumption": "CPU-only; roughly 15-30 minutes; no network; no spend",
+      "authority": "cross-domain replication test (H-E3 / E8 precondition); does not change deployed defaults"
     }
   ]
 }
