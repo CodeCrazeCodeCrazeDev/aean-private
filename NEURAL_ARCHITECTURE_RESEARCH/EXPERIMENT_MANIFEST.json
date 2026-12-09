@@ -1211,7 +1211,7 @@
     },
     {
       "protocol": "awi-mech-v15",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "A compound mechanism (delay step + jitter co-active) decomposes under segmented window scanning into (3,1)/(5,1) per half; whole-scan reads it as wide jitter; joint step+jitter compose is exact where either wrong-type compose fails.",
       "target_project": "AEAN",
       "candidate_architecture": "scan_delivery_window_segments on step+jitter probe; PipeLagStepJitter (lane-dependent lag supports, modal bin)",
@@ -1233,7 +1233,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "compound-mechanism detection test; does not change deployed defaults",
-      "artifact": "data/awi_mech_v15.json"
+      "artifact": "data/awi_mech_v15.json",
+      "result": "COMPOUND_DECOMPOSED: segmented scan recovers (3,1)/(5,1) exactly on step+jitter cells 3/3 with drift=True; zero false flags on jit33/anchors; joint compose beats wrong-type 3/3 (margin floor-limited). Detection decomposes temporally separated superposed mechanisms under concurrent noise."
     }
   ]
 }

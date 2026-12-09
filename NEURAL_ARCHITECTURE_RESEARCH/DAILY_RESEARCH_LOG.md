@@ -200,3 +200,8 @@ Nonstationary delay step 3->5: whole-scan reads it as (3,2) jitter (identical to
 ## 2026-12-09 — awi-mech-v14 `[MEASURED]` CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT
 
 Order-size-conditioned bimodal delay {2,5}: whole-scan reads it as uniform jitter on all cells; per-order-lane conditional matcher recovers (2,5) exactly 3/3 and rejects 6/6 uniform cells. cond_det compose 0.000 vs jitter-compose 0.41. Detection is now class-identifying (window/conditional/segments disagree diagnostically). Artifact `data/awi_mech_v14.json`.
+
+
+## 2026-12-09 — awi-mech-v15 `[MEASURED]` COMPOUND_DECOMPOSED
+
+Step+jitter compound: segmented scan recovers (3,1)/(5,1) exactly with drift=True on all cells — both mechanisms' parameters simultaneously; zero false flags on jitter controls. Joint step+jitter compose beats wrong-type 3/3 (0.32-0.36 vs 0.35-0.38, floor-limited). Detection decomposes temporally-separated superposition under concurrent noise. Artifact `data/awi_mech_v15.json`.

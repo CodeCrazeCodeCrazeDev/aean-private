@@ -671,3 +671,27 @@ Wrong-type compose harmful again (0.41 vs 0.000). The three scans
 form a diagnostic taxonomy: window+conditional+segments disagree in
 patterns that identify the mechanism CLASS (stationary lag /
 jitter / bimodal / regime step).
+
+
+# awi-mech-v15 — compound mechanisms: step + jitter `[MEASURED]`
+
+Delay steps 3->5 @wk13 AND jitters U{0,1} throughout — the first
+superposed-mechanism cell. `PipeLagStepJitter` enumerates lane-
+dependent lag supports (pre-step m in [w-4,w-3], post-step in
+[w-6,w-5]) and predicts the modal bin.
+
+| cell | whole | segments | drift | sj_det | pipe_win | stale |
+|---|---|---|---|---|---|---|
+| step35j1 x3 | (3,2)p x3 | **(3,1)/(5,1) x3** | T x3 | .32-.36 | .35-.38 | ~.63 |
+| jit33 x3 | defer x3 | no 2x-promote | F x3 | .35-.37 | .39-.40 | ~.62 |
+| d3j1/d5j1 x6 | exact x6 | agree x6 | F x6 | .32-.37 | same | ~.62 |
+
+## Verdict — COMPOUND_DECOMPOSED
+
+The segmented window scan decomposes the superposition: both the
+step location AND the jitter width recovered exactly per half,
+3/3, with zero false drift flags on pure-jitter controls. Joint
+compose edges wrong-type on all seeds though the j=1 stochastic
+floor compresses the margin. Detection now decomposes temporally
+separated compounds under concurrent noise — the last named
+detection class is measured.

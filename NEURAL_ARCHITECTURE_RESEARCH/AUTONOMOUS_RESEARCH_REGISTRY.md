@@ -127,3 +127,15 @@ Predeclared conditional-mechanism test: order-size-conditioned delay (orders >=1
 - Synthesis: the three scans now form a diagnostic taxonomy — jitter: window promotes + conditional rejects; bimodal: conditional promotes exact pair; step: segments flag drift. Detection is now class-identifying, not just lag-finding.
 
 Raw artifact: `data/awi_mech_v14.json`.
+
+
+### Experiment result - awi-mech-v15 `[MEASURED]`
+
+Predeclared compound co-active mechanisms: delay step (3->5 @wk13) AND jitter U{0,1} firing together. New machinery: `PipeLagStepJitter` (lane-dependent lag supports, modal bin). Result: `COMPOUND_DECOMPOSED` —
+
+- Whole-scan reads the compound as (3,2) jitter 3/3 — class confusion persists even superposed.
+- Segmented scan decomposes it: (3,1)/(5,1) EXACT with drift=True on all 3 compound cells — recovers BOTH mechanism parameters simultaneously. Zero false drift flags on pure-jitter jit33 (3/3) and 6 anchor cells.
+- Joint compose wins consistently: sj_det 0.32-0.36 vs pipe_win 0.35-0.38 vs stale ~0.63 — margin compressed by the irreducible j=1 stochastic floor (~0.34) but positive on 3/3 seeds. sj_det == anchors' arm-class performance.
+- Anchor cells d3j1/d5j1: exact (3,1)/(5,1) promote 6/6 — the (d,j) detector now handles stationary jitter as a first-class cell.
+
+Detection decomposes superposed mechanisms when they separate temporally; concurrent noise does not prevent regime identification. Raw artifact: `data/awi_mech_v15.json`.
