@@ -41,6 +41,9 @@ class WarehouseConfig:
     delay_fast: int | None = None        # conditional D: orders >=
     delay_fast_min: float = 18.0         # delay_fast_min units book the
                                          # fast lane instead
+    delay_lane_options: tuple | None = None  # latent lane: each reset
+                                           # draws one delay from the
+                                           # tuple (hidden covariate)
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -65,6 +68,8 @@ class WarehouseEnv:
         self.pipeline = []           # [(arrive_week, units)] hidden
         self.sales = self.demand = self.ordered = self.arrived = 0.0
         self.trajectory = []
+        self._lane_delay = (self.rng.choice(cfg.delay_lane_options)
+                            if cfg.delay_lane_options else None)
         return self.obs()
 
     def obs(self):
@@ -93,7 +98,8 @@ class WarehouseEnv:
         self.ordered = float(max(0.0, order_units))
         jitter = (self.rng.randint(0, cfg.delay_jitter)
                   if cfg.delay_jitter else 0)
-        delay = (cfg.delay_step_to
+        delay = (self._lane_delay if self._lane_delay is not None
+                 else cfg.delay_step_to
                  if (cfg.delay_step_week is not None
                      and self.week >= cfg.delay_step_week)
                  else cfg.pipeline_delay)
@@ -123,7 +129,7 @@ def collect_warehouse_records(n_episodes: int, seed: int = 0,
     records = []
     for ep in range(n_episodes):
         env.reset()
-        ord_seq, ep_recs = [], []
+        ord_seq, arr_seq, ep_recs = [], [], []
         for t in range(env.cfg.weeks):
             o = env.obs()
             if rng.random() < explore_frac:
@@ -132,12 +138,15 @@ def collect_warehouse_records(n_episodes: int, seed: int = 0,
                 order = (policy_fn(env) if policy_fn else 0.0)
             _, r, done, srec = env.step(order)
             ord_seq.append(order)
+            arr_seq.append(srec["arrived"])
             ep_recs.append({
                 "week": t, "on_hand": o["on_hand"],
                 "sales": srec["sales"], "demand": srec["demand"],
                 "ordered": srec["ordered"], "arrived": srec["arrived"],
+                "lane_delay": env._lane_delay,
                 "next_on_hand": env.on_hand,
-                "ord_seq": list(ord_seq), "done": done,
+                "ord_seq": list(ord_seq), "arr_seq": list(arr_seq),
+                "done": done,
             })
             if done:
                 break

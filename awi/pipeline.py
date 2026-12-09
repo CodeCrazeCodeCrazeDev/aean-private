@@ -420,6 +420,92 @@ class PipeLagConditionalJitter:
         return int(self.next_units(r, ctx) / ARR_BIN)
 
 
+def scan_delivery_lanes(records, max_lag: int = MAX_LAG,
+                        promote_resid: float = 0.15):
+    """Latent-lane detector (awi-mech-v17): each episode is internally
+    consistent under ONE delay — score per-episode argmin-lag under
+    width-0 windows. Latent mixture: most episodes clean AND their
+    argmin lags split into >=2 supported clusters. Uniform jitter
+    leaves every episode's width-0 residual elevated (the full spread
+    shows inside every episode) -> few clean -> reject."""
+    eps = _flow_pairs(records)
+    per_ep = []
+    for ep in eps:
+        rs = {d: _window_match_resid(ep["O"], ep["A"], d, 0)
+              for d in range(1, max_lag + 1)}
+        d_hat = min(rs, key=rs.get)
+        per_ep.append({"d": d_hat, "resid": rs[d_hat],
+                       "scores": rs})
+    clean = [e["d"] for e in per_ep if e["resid"] <= promote_resid]
+    frac_clean = len(clean) / max(1, len(per_ep))
+    shares = {}
+    for d in clean:
+        shares[d] = shares.get(d, 0) + 1
+    lanes = sorted(d for d, n in shares.items()
+                   if n >= max(2, int(0.25 * max(1, len(clean)))))
+    decided = ("promote" if frac_clean >= 0.6 and len(lanes) >= 2
+               else "defer" if frac_clean >= 0.6 and lanes
+               else "reject")
+    return (LagProposal(
+                name="LaneMix", lag=lanes[0] if lanes else 0,
+                err=frac_clean, err0=0.0, n=len(eps),
+                decided=decided, runner_up_err=float("inf"),
+                scores={str(d): n for d, n in shares.items()}),
+            lanes, per_ep)
+
+
+class PipeLagLaneOracle:
+    """Oracle arm: reads the episode's hidden lane_delay field."""
+
+    def next_units(self, r, ctx=None):
+        d = r.get("lane_delay") or 1
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        idx = r["week"] + 1 - d
+        return hist[idx] if 0 <= idx < len(hist) else 0.0
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
+
+
+class PipeLagLaneAdaptive:
+    """Deployable latent-lane compose (awi-mech-v17): infer the
+    episode's lane online from realized (order, arrival) pairs —
+    candidates' window residuals over history, argmin — then predict
+    next week's arrival from that lane. Uses only observable
+    history; the lane marker stays hidden."""
+
+    def __init__(self, lanes):
+        self.lanes = list(lanes)
+
+    @classmethod
+    def fit(cls, records, lanes):
+        return cls(lanes)
+
+    def _lane(self, r, hist_o, hist_a):
+        best, bres = self.lanes[0], float("inf")
+        for d in self.lanes:
+            err, n = 0.0, 0
+            for w in range(len(hist_a)):
+                m = w - d
+                if 0 <= m < len(hist_o):
+                    err += abs(hist_a[w] - hist_o[m])
+                    n += 1
+            if n and err / n < bres:
+                best, bres = d, err / n
+        return best
+
+    def next_units(self, r, ctx=None):
+        c = ctx or {}
+        hist_o = c.get("ord_seq", r["ord_seq"])
+        hist_a = c.get("arr_seq", r.get("arr_seq") or [])
+        d = self._lane(r, hist_o, hist_a)
+        idx = r["week"] + 1 - d
+        return hist_o[idx] if 0 <= idx < len(hist_o) else 0.0
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
+
+
 class PipeLagStepJitter:
     """Compound compose (awi-mech-v15): step D0->D1 at `step` AND
     jitter U{0..j} co-active. Order booked at m lands at m+d(m)+U{0,j}.
