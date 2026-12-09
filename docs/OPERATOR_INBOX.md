@@ -5,14 +5,12 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
-**Inbound evidence gap — action needed before the Dec-12 read**
-(2026-12-09) `[MEASURED]`: `program_status` shows
-`days_since_inbound_evidence: 11` — the last proven mailbox
-inspection was 2026-11-28, the day sending started. Every reply day
-since is an **unmeasured window**: "0 replies" is currently not
-evidence of absence. The `mail_poll` grant that powered the Nov-28
-polling has lapsed (`sync_inbound` reports `mail_poll: needs L1, not
-granted`). Two ways to restore measurement:
+**RESOLVED 2026-12-09** `[MEASURED]`: mailbox measured twice (0
+replies, 2 sends in transient retry); all 6 outstanding sends
+executed (receipts 21–26 → contact-020..025) — contacted is now
+**20/20** and the stop screen fired; all 4 metric proposals approved
+— `reply_rate` is `closable_awaiting_operator` (your call when to
+close: now vs the Dec-12 calendar horizon). ~~Original entry:~~
 1. Approve queued item **#34 (`mail_poll`)** (the first request,
    #33, expired unapproved — grant requests carry a 7-day TTL) and
    ensure `AEAN_IMAP_*` is set in `.env` — then `python scripts/sync_inbound.py
