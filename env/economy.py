@@ -127,6 +127,12 @@ class EconomyConfig:
                                        # D months after the action). None =
                                        # natural 1+int(4*cycle_time). Third
                                        # mechanism family: action->state lag.
+    whale_fraction_override: float | None = None
+                                       # not None: force every segment's
+                                       # whale_fraction (episodic mass-churn
+                                       # mechanism). None = rng-drawn
+                                       # [0, 0.4] * capital_intensity scale.
+                                       # Fourth mechanism family: episodic.
 
 
 @dataclass
@@ -200,8 +206,10 @@ class EconomyEnv:
                 size=self.spec.market_size * w,
                 price_sensitivity=self.spec.price_sensitivity *
                 self.rng.uniform(0.7, 1.4),
-                whale_fraction=self.rng.uniform(0.0, 0.4) *
-                (0.5 + self.spec.axes.capital_intensity * 0.5),
+                whale_fraction=(self.cfg.whale_fraction_override
+                              if self.cfg.whale_fraction_override is not None
+                              else self.rng.uniform(0.0, 0.4) *
+                              (0.5 + self.spec.axes.capital_intensity * 0.5)),
                 churn_base=0.02 + 0.04 * self.rng.random()))
         return segs
 

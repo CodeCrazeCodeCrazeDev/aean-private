@@ -417,6 +417,87 @@ class FeedbackLagRidge:
         return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
 
 
+# ================= family 4: whale churn (episodic event fingerprint) ===
+#
+# Each segment holds whale_fraction of customers as whales; per segment-
+# month a whale churn fires with probability whale_fraction*0.02 and
+# removes whale_fraction of the segment at once (env/economy.py ~L480).
+# Fingerprint is an EVENT, not a lag: rare large spikes in the churn
+# feature (obs index 8) above a robust baseline. Detection proposes
+# whale_fraction via median spike excess; composition adds the
+# unconditional expectation 0.02*w^2 to the churn forecast — the honest
+# load-bearing surface, since event timing is unpredictable ex ante.
+
+WHALE_CHURN_FIELD = 8
+WHALE_SPIKE_FLOOR = 0.08
+WHALE_MIN_SPIKES = 2
+
+
+def scan_whale_churn(records, min_spikes: int = WHALE_MIN_SPIKES,
+                     max_lag: int = MAX_LAG):
+    """Episodic-mechanism scan: robust-baseline spike detection on the
+    churn feature series. Promote iff >= min_spikes qualified spikes.
+    w_hat = median spike excess over the baseline."""
+    churn = []
+    for r in records:
+        fs = r["feat_seq"]
+        churn.extend(fs[t][WHALE_CHURN_FIELD] for t in range(len(fs)))
+    if not churn:
+        return MechanismProposal(
+            name="WhaleChurn", lag=0, err=float("inf"), err0=float("inf"),
+            n=0, scores={}, decided="reject",
+            reason="no_churn_observations")
+    base = float(np.median(churn))
+    mad = float(np.median([abs(c - base) for c in churn]))
+    thr = base + max(4.0 * mad, WHALE_SPIKE_FLOOR)
+    spikes = [c - base for c in churn if c > thr]
+    w_hat = float(np.median(spikes)) if spikes else 0.0
+    decided = ("promote" if len(spikes) >= min_spikes
+               else "defer" if len(spikes) == 1 else "reject")
+    return MechanismProposal(
+        name="WhaleChurn", lag=0, err=w_hat, err0=base,
+        n=len(spikes), scores={"thr": thr, "median": base},
+        decided=decided, runner_up_err=float("inf"),
+        reason="episodic_spike_count")
+
+
+class WhaleChurnRidge:
+    """Feature-compose for the episodic family: identical to the stale
+    ridge except the churn field's expected-bin prediction is shifted
+    by the whale risk term round(0.02*w_hat^2 * BINS). For realistic w
+    (<=0.4) the shift is <1 bin — the compose is near a no-op, which is
+    exactly the load-bearing statement under test: episodic timing is
+    unpredictable and the expected correction is sub-bin."""
+
+    def __init__(self, base, w_hat: float):
+        self.base = base
+        self.bump = int(round(0.02 * w_hat * w_hat * B))
+
+    @classmethod
+    def fit(cls, records, pairs, w_hat: float, lam: float = 1.0):
+        X, _, Y = featurize(pairs)
+        Xb = np.hstack([X, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        W = [np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+             for f in range(F)]
+        return cls(_RidgeWrapper(W), w_hat)
+
+    def next_bins(self, obs, a, p, ctx=None):
+        nb = self.base.next_bins(obs, a, p)
+        nb[WHALE_CHURN_FIELD] = min(B - 1, nb[WHALE_CHURN_FIELD]
+                                    + self.bump)
+        return nb
+
+
+class _RidgeWrapper:
+    def __init__(self, W):
+        self.W = W
+
+    def next_bins(self, obs, a, p):
+        x = _features_one(obs, a, p)
+        return np.array([(x @ self.W[f]).argmax() for f in range(F)])
+
+
 def validate_promote(base, candidate, records, fields=(0,),
                      ctx_fn=None, tol: float = 0.0) -> dict:
     """Held-out validation gate — the lifecycle's TEST stage.
