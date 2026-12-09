@@ -22,6 +22,13 @@ granted`). Two ways to restore measurement:
 Without one of these, the Dec-12 horizon read can only report an
 unmeasured window, not a reply count.
 
+Related `[REPO]`: pending items **#29–32** (the 4 approved replacement
+sends from 2026-11-28) are still `status='approved'`, never moved to
+`executed` — `approval_exec` was never run for them. `contacted_aliases` is frozen
+at 14/20; running the executor before Dec-12 raises the contacted
+denominator the screen reads against, though replies can no longer
+realistically arrive and be coded inside the window.
+
 **Inbox coverage measured (2026-11-28)** `[MEASURED]`: the
 reply-silence is real signal, not an ingestion artifact. Inbound
 polling ran all day and the last proven mailbox inspection is today
