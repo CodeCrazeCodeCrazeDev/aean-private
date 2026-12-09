@@ -1153,6 +1153,33 @@
       "authority": "fourth-family signature-class test for H-E3; does not change deployed defaults",
       "artifact": "data/awi_mech_v12.json",
       "result": "EPISODIC_DETECTED_NOT_LOAD_BEARING: scan promotes 4/6 fired cells (3/3 at w=0.4, rate-limited at w=0.2); w=0 rejects 3/3. All whale arms bit-identical to stale (expected correction <1 bin); all arms miss 1.0 on event months \u2014 mechanism value is unpredictable event timing. Four-family identifiability x impact matrix complete."
+    },
+    {
+      "protocol": "awi-mech-v13",
+      "status": "PREDECLARED",
+      "hypothesis": "A mid-episode pipeline-delay step (D0->D1) is indistinguishable from stationary jitter covering the same support under whole-probe window scanning, and a segmented scan (probe halves) recovers the step.",
+      "target_project": "AEAN",
+      "candidate_architecture": "scan_delivery_window_segments: split probe by week halves, window-scan each, drift flag iff both halves promote at different lags",
+      "baselines": [
+        "stationary jitter (3,2) control",
+        "stationary D=3 and D=5 anchors",
+        "persist/stale/retrain_plain compose arms"
+      ],
+      "dataset": "warehouse probe+eval records; cells step(3->5@wk10), jitter(3,2), d3j0, d5j0; seeds 30-32",
+      "evaluation_metrics": [
+        "whole-scan (d,j) on step vs jitter cells",
+        "segmented (d,j) per half",
+        "drift flag rate",
+        "composed next_arrived bin miss vs stale"
+      ],
+      "failure_criteria": [
+        "whole-scan (d,j) on step cell differs from jitter control in >1/3 seeds (i.e. it CAN distinguish - unexpected)",
+        "segmented scan fails to recover d=3/d=5 in >1/3 step cells",
+        "w=0-jitter control flags drift (specificity)"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "nonstationarity probe for the joint detector; does not change deployed defaults",
+      "artifact": "data/awi_mech_v13.json"
     }
   ]
 }
