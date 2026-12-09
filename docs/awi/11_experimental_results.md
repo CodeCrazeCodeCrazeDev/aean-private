@@ -646,3 +646,28 @@ unlike v9's parameter-robust compose, wrong-type compose costs
 0.36-0.66 vs 0.000: a covering window is not the mechanism. The
 stationarity assumption is the joint detector's remaining boundary;
 segmented detection closes it for step nonstationarity.
+
+
+# awi-mech-v14 — conditional mechanism: order-size delay `[MEASURED]`
+
+Large orders (>=18u) book fast lane d=2, small book d=5 — bimodal
+{2,5} sharing support with uniform jitter (2,3). The conditional
+matcher gives each order a width-0 window at its OWN lane's lag;
+under the true pair arrivals stay fully attributable.
+
+| cell | whole scan | conditional | pipe_win | cond_det | stale |
+|---|---|---|---|---|---|
+| fast2slow5 x3 | (2,2)p/d x3 | **(2,5) promote x3** | .41-.42 | **.000 x3** | ~.64 |
+| jit23 x3 | (2,x)p/d x3 | reject x3 | .37-.40 | .49-.62 | ~.63 |
+| d2/d5 x6 | exact x6 | same-lag defer | .000 | .000 | ~.64 |
+
+## Verdict — CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT
+
+Whole-scan cannot distinguish a conditioned bimodal delay from
+uniform jitter (containment again). The per-order-lane conditional
+matcher recovers the exact pair 3/3 and rejects all uniform cells —
+detection now attributes lag variation to an observable covariate.
+Wrong-type compose harmful again (0.41 vs 0.000). The three scans
+form a diagnostic taxonomy: window+conditional+segments disagree in
+patterns that identify the mechanism CLASS (stationary lag /
+jitter / bimodal / regime step).

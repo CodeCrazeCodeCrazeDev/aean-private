@@ -115,3 +115,15 @@ Predeclared nonstationary-mechanism test: warehouse pipeline delay steps D0=3->D
 - The ambiguity IS decision-relevant (contrary to predeclared expected-adequate compose): jitter-window compose on a step costs 0.36-0.66 next_arrived bin-miss vs 0.000 for segment-detected step compose on every seed — wrong mechanism TYPE is materially harmful even when the window "covers" the truth. Misapplied step compose on real jitter costs 0.44-0.46 vs 0.36-0.39 — symmetric harm, both directions matter.
 
 Extends the matrix: detection classes now lag / episodic / regime-change; compose requires the right mechanism TYPE, not just parameters. Raw artifact: `data/awi_mech_v13.json`.
+
+
+### Experiment result - awi-mech-v14 `[MEASURED]`
+
+Predeclared conditional-mechanism test: order-size-conditioned delay (orders >=18u book fast lane d=2, else d=5 — bimodal {2,5} sharing support with uniform jitter (2,3)). New machinery: `delay_fast/delay_fast_min` config, `scan_delivery_window_conditional` (per-order width-0 windows by size lane — arrivals stay attributable under the true pair), `PipeLagConditional` compose. Result: `CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT / WRONG_TYPE_HARMFUL` —
+
+- Whole-scan: (2,x) jitter promotes/defers on all 3 bimodal cells — containment signature identical to uniform jitter; cannot detect conditioning.
+- Conditional scan: recovers (2,5) exactly on 3/3 bimodal cells; REJECTS on all 6 uniform cells (jit23 3/3 reject, d2/d5 same-lag defer) — zero false flags.
+- Compose: cond_det 0.000 on all bimodal seeds vs pipe_win 0.41-0.42 vs stale ~0.64 — wrong-type harm again load-bearing; cond arms exact on anchors.
+- Synthesis: the three scans now form a diagnostic taxonomy — jitter: window promotes + conditional rejects; bimodal: conditional promotes exact pair; step: segments flag drift. Detection is now class-identifying, not just lag-finding.
+
+Raw artifact: `data/awi_mech_v14.json`.

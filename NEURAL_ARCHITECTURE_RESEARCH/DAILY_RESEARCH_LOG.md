@@ -195,3 +195,8 @@ Fourth (last) signature family: whale churn episodic events. `scan_whale_churn` 
 ## 2026-12-09 — awi-mech-v13 `[MEASURED]` DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR
 
 Nonstationary delay step 3->5: whole-scan reads it as (3,2) jitter (identical to matched-jitter control) but segmented half-probe scan recovers (3,0)/(5,0) exactly, drift flag 3/3, zero false flags on stationary cells. Ambiguity is load-bearing: jitter compose on step = 0.36-0.66 miss vs 0.000 step-aware; wrong-type harm symmetric. Third detection class (regime-change) added to the family matrix. Artifact `data/awi_mech_v13.json`.
+
+
+## 2026-12-09 — awi-mech-v14 `[MEASURED]` CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT
+
+Order-size-conditioned bimodal delay {2,5}: whole-scan reads it as uniform jitter on all cells; per-order-lane conditional matcher recovers (2,5) exactly 3/3 and rejects 6/6 uniform cells. cond_det compose 0.000 vs jitter-compose 0.41. Detection is now class-identifying (window/conditional/segments disagree diagnostically). Artifact `data/awi_mech_v14.json`.
