@@ -1235,6 +1235,32 @@
       "authority": "compound-mechanism detection test; does not change deployed defaults",
       "artifact": "data/awi_mech_v15.json",
       "result": "COMPOUND_DECOMPOSED: segmented scan recovers (3,1)/(5,1) exactly on step+jitter cells 3/3 with drift=True; zero false flags on jit33/anchors; joint compose beats wrong-type 3/3 (margin floor-limited). Detection decomposes temporally separated superposed mechanisms under concurrent noise."
+    },
+    {
+      "protocol": "awi-mech-v16",
+      "status": "PREDECLARED",
+      "hypothesis": "A non-separated compound (conditional bimodal delay + per-lane jitter) decomposes under a (d_f, d_s, j) conditional-window grid; joint compose beats wrong-type.",
+      "target_project": "AEAN",
+      "candidate_architecture": "scan_delivery_window_conditional extended to lane windows [m+d_lane, m+d_lane+j]; PipeLagConditionalJitter modal compose",
+      "baselines": [
+        "uniform jitter (2,4) covering same support",
+        "stationary conditional (v14) cells",
+        "PipeLagJitter/PipeLagConditional wrong-type"
+      ],
+      "dataset": "warehouse probe+eval; cells cond_jit, jit24, cond_static; seeds 30-32",
+      "evaluation_metrics": [
+        "(d_f,d_s,j) recovery",
+        "window-scan reading on same cells",
+        "next_arrived bin miss per arm"
+      ],
+      "failure_criteria": [
+        "(d_f,d_s,j) not recovered on >1/3 cells",
+        "false conditional on uniform jitter >1/3",
+        "joint compose not best on >1/3 compound cells"
+      ],
+      "expected_resource_consumption": "CPU-only; ~15 min (3x conditional grid)",
+      "authority": "non-separated compound detection test; does not change deployed defaults",
+      "artifact": "data/awi_mech_v16.json"
     }
   ]
 }
