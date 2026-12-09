@@ -56,3 +56,8 @@ Falsified the optimistic reading of v1. On a second fresh seed batch the combo's
 ## ranker-carve-removal-v1 `[MEASURED]`
 
 Tested the carve mechanism's last named question: do learned gate magnitudes mark removable computation? Zeroing the 4 lowest-|gate| writes vs 4 random writes on identical trained weights gave guided-minus-random benefits of +0.019/+0.006/+0.002 (mean +0.009, 0/3 seeds >=0.02) — NOT SUPPORTED. Instructive failure mode: guided removal itself cost only ~0.013 sign-acc, but random removal cost the same. The flat removal surface means the writes are broadly redundant and the gates carry no dispensability ranking; the donor's pressure-training schedule (never implemented) is what would create that signal. Consequence: carve line terminal — mechanism supported vs control, but no head-level transfer, no decision transfer, and no removal information.
+
+
+## action-mix-audit-v1 `[MEASURED]`
+
+The promoted PRICE cap de-spams the realized mix (0.66 -> 0.33 PRICE share) but does not preserve the qualified edge: shifted_tom paired survival delta vs rules falls from +0.111 to +0.056 (< +0.15). The hike behavior is partially load-bearing — the ToM edge is partly made of periodic hikes. Secondary finding: defer's own edge attenuates to +0.111 on fresh eval seeds versus +0.39 canonical — the qualification margin is seed-sensitive. Consequence: PRICE/action-mix defect NOT resolved by the promoted mitigation; the untried root-cause fix is a declared-protocol-change grid variant with a reachable price-cut cell.

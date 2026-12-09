@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T15:43:03+03:00",
+ "updated_eat": "2026-12-09T16:28:39+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -709,7 +709,7 @@
   },
   {
    "protocol": "action-mix-audit-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "The promoted PRICE frequency cap (defer_p0gap2, min_gap=2) de-spams the realized executed-action mix: it reduces PRICE share by >=0.30 absolute versus unmitigated defer on tables where defer's share >=0.5, while preserving the shifted_tom survival edge (mean paired delta vs rules >= +0.15).",
    "target_project": "AEAN",
    "candidate_architecture": "trt_w06_defer ranker (3 checkpoints) with citizen gate, with and without the PRICE frequency cap",
@@ -729,7 +729,33 @@
    ],
    "expected_resource_consumption": "CPU-only; approximately 5-10 minutes at one thread; no network; no spend",
    "authority": "diagnostic measurement on simulated episodes; not a promotion gate; grants no deployment or external action",
-   "registered_before_results_eat": "2026-12-09T15:43:03+03:00"
+   "registered_before_results_eat": "2026-12-09T15:43:03+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/action_mix_audit_run.log",
+   "raw_output": "data/action_mix_audit.json",
+   "actual_start_eat": "2026-12-09T15:45:00+03:00",
+   "actual_end_eat": "2026-12-09T16:28:39+03:00",
+   "result": {
+    "verdict": "PRICE_CAP_FIX_NOT_SUPPORTED",
+    "price_shares": {
+     "defer_in_dist": 0.66,
+     "defer_tom": 0.66,
+     "deferf_in_dist": 0.33,
+     "deferf_tom": 0.32,
+     "rules_all": 0.0
+    },
+    "shifted_tom_delta_vs_rules": {
+     "defer": 0.111,
+     "deferf": 0.056
+    },
+    "findings": [
+     "cap halves realized PRICE share (0.66 -> 0.33) on both non-citizen tables \u2014 the mix fix itself works",
+     "but shifted_tom survival delta falls from +0.111 to +0.056 \u2014 below the +0.15 bar; the hike behavior is partially load-bearing for the ToM edge",
+     "fresh-seed attenuation note: unmitigated defer edge is +0.111 on this 3-seed batch vs +0.39 on the canonical batch \u2014 the qualified edge is seed-sensitive",
+     "citizen tables: gate fires to rules, identical 0.00 PRICE and identical survival \u2014 gate integrity confirmed by construction"
+    ],
+    "consequence": "the named action-mix defect is NOT resolved by the promoted mitigation under the predeclared rule; root cause is hike-only grid coverage (cuts unreachable) \u2014 the declared-protocol-change grid-variant eval is the remaining alternative"
+   }
   }
  ]
 }
