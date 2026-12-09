@@ -42,9 +42,13 @@ approach survives off the deterministic-conservation case.
 
 ## Transfer (E8 precondition)
 
-- Same mechanism, different substrate: `citizen_population=64` and
-  `tom_competitors=2` cells — does detection degrade when demand is
-  micro-generated (noisier inflow residuals)?
+- Same mechanism, different substrate: DONE in archived
+  `awi-mech-v2` cells (`citizens`/`tom`, `[MEASURED]`). Detection
+  does NOT degrade under micro-generated demand: `scan_settle_lag`
+  promotes at lag=3 on all substrate cells (residual ~4e-17) with
+  `detect_robust` = [3,3,3,3] on every eval seed — the settle
+  identity lives on the cash flow, which is exact regardless of
+  demand microstructure.
 - Environment B (mandate §13): DONE — `awi-mech-v6` (`[MEASURED]`,
   `CROSS_DOMAIN_SUPPORTED`). `env/warehouse.py` (weekly inventory,
   hidden inbound pipeline lag) replicates the full lifecycle: 6/6
