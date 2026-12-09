@@ -61,3 +61,8 @@ Tested the carve mechanism's last named question: do learned gate magnitudes mar
 ## action-mix-audit-v1 `[MEASURED]`
 
 The promoted PRICE cap de-spams the realized mix (0.66 -> 0.33 PRICE share) but does not preserve the qualified edge: shifted_tom paired survival delta vs rules falls from +0.111 to +0.056 (< +0.15). The hike behavior is partially load-bearing — the ToM edge is partly made of periodic hikes. Secondary finding: defer's own edge attenuates to +0.111 on fresh eval seeds versus +0.39 canonical — the qualification margin is seed-sensitive. Consequence: PRICE/action-mix defect NOT resolved by the promoted mitigation; the untried root-cause fix is a declared-protocol-change grid variant with a reachable price-cut cell.
+
+
+## grid-cut-mix-v1 `[MEASURED]`
+
+Reachable cuts do not fix the action-mix defect: the ranker picks the x0.8 cut cell on only 1.5-1.9% of PRICE choices (CUT_IGNORED). The defect is in the learned objective — hikes score positive under 1-step rewards while their harm compounds over months — not in grid coverage. Adding the cell still perturbed hike share downward (0.66->0.47) and cost deferf its ToM edge (-0.019 vs rules). Consequence: mitigation-by-environment exhausted; the remaining alternative is delayed-return reward training, which addresses the label rather than the grid.
