@@ -34,6 +34,21 @@ reply_rate --dry-run` → **0/19, Wilson [0, 0.168], due, powered**
 (n=19 ≥ min_n=10) — but k counts *ingested* replies, so the numerator
 is only as measured as the mailbox above.
 
+Third blocker, same read `[MEASURED]`: **all 4 sprint metric
+proposals are unreviewed** (`blocked_unreviewed_proposal`), including
+reply_rate — at Dec-12 the report shows blocked rows, not values.
+Approve or reject each via `venture_cycle.py review`, e.g.:
+
+```
+PYTHONPATH=. python scripts/venture_cycle.py review --venture aean-beta \
+    --proposal 7fa02021953d7d40 --reviewer peterson --approve
+```
+
+proposals: `7fa02021953d7d40` reply_rate · `5c4543800bee009b`
+problem_confirm_rate · `f9380ae70a02a198` pilot_optin_rate ·
+`3f07b6fe47d405d5` signup_rate (reviewing is your call — the
+preregistered specs are what the sprint measured against).
+
 **Inbox coverage measured (2026-11-28)** `[MEASURED]`: the
 reply-silence is real signal, not an ingestion artifact. Inbound
 polling ran all day and the last proven mailbox inspection is today
