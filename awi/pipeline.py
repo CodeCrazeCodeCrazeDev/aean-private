@@ -139,21 +139,24 @@ def scan_delivery_lag_relaxed(records, max_lag: int = MAX_LAG):
 # under greedy earliest-deadline matching — optimal for nested
 # intervals. At the true (d,j) the residual is ~0 regardless of j.
 
-def _window_match_resid(O, A, d, j):
+def _window_match_resid(O, A, d, j, w_lo: int = 0):
     """Unmatched order+arrival mass fraction under window (d,j).
     Orders processed by earliest deadline; each claims arrival mass
     in [m+d, m+d+j], earliest week first. Only orders whose window
     closes inside the episode are scored (boundary orders may not
-    have landed yet under ANY hypothesis)."""
+    have landed yet under ANY hypothesis). w_lo: score only arrivals
+    at weeks >= w_lo and only orders whose window reaches the scored
+    band — the segmented-scan burn-in for nonstationary probes."""
     W = len(A)
     claimed = [0.0] * W
     unclaimed = 0.0
     order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9
-                          and m + d + j <= W - 1),
+                          and m + d + j <= W - 1
+                          and m + d + j >= w_lo),
                          key=lambda m: m + d + j)
     for m in order_weeks:
         need = O[m]
-        for t in range(m + d, m + d + j + 1):
+        for t in range(max(m + d, w_lo), m + d + j + 1):
             if need <= 1e-9:
                 break
             take = min(need, A[t] - claimed[t])
@@ -163,21 +166,27 @@ def _window_match_resid(O, A, d, j):
         unclaimed += max(0.0, need)
     total_ord = sum(O[m] for m in order_weeks)
     unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
-                        for t in range(W))
-    denom = max(1e-9, total_ord + sum(A))
+                        for t in range(w_lo, W))
+    denom = max(1e-9, total_ord + sum(A[w_lo:]))
     return (unclaimed + unclaimed_arr) / denom
 
 
 def scan_delivery_window(records, max_lag: int = MAX_LAG,
                          max_jitter: int = 5,
                          promote_resid: float = 0.15,
-                         margin: float = 0.5):
+                         margin: float = 0.5,
+                         w_lo: int = 0):
     """Joint (d,j) detector. Returns (LagProposal, j_hat, grid)."""
-    eps = _flow_pairs(records)
+    return _scan_window_eps(_flow_pairs(records), max_lag, max_jitter,
+                            promote_resid, margin, w_lo)
+
+
+def _scan_window_eps(eps, max_lag, max_jitter, promote_resid, margin,
+                     w_lo):
     grid = {}
     for d in range(0, max_lag + 1):
         for j in range(0, max_jitter + 1):
-            rs = [_window_match_resid(ep["O"], ep["A"], d, j)
+            rs = [_window_match_resid(ep["O"], ep["A"], d, j, w_lo)
                   for ep in eps]
             grid[(d, j)] = float(np.mean(rs)) if rs else float("inf")
     # Parsimony selection: matching only tests CONTAINMENT, so wider
@@ -210,6 +219,81 @@ def scan_delivery_window(records, max_lag: int = MAX_LAG,
                 decided=decided,
                 runner_up_err=mis_best),
             j_star, grid)
+
+
+def _episodes(records):
+    eps, cur = [], None
+    for r in records:
+        if r["week"] == 0:
+            cur = []
+            eps.append(cur)
+        cur.append(r)
+    return eps
+
+
+def scan_delivery_window_segments(records, split_week: int,
+                                  max_lag: int = MAX_LAG,
+                                  max_jitter: int = 5):
+    """Nonstationarity disambiguator (awi-mech-v13): window-scan the
+    early and late regimes of the probe separately. A stationary
+    mechanism recovers the same (d,j) in both; a mid-episode step
+    D0->D1 promotes at different lags per half — the whole-probe
+    scan cannot distinguish that from stationary jitter covering the
+    same support, the halves can.
+
+    Early: records truncated at split_week (pre-step landings only).
+    Late: FULL order history with arrivals scored only at weeks >=
+    split_week + max_lag — pre-step bookings keep their context (they
+    are real observable history) but their landings, which all occur
+    by split + max_lag, are excluded from scoring."""
+    eps_early, eps_late = [], []
+    for ep in _episodes(records):
+        eps_early.append(
+            {"O": [r["ordered"] for r in ep[:split_week]],
+             "A": [r["arrived"] for r in ep[:split_week]]})
+        eps_late.append(
+            {"O": [r["ordered"] for r in ep],
+             "A": [r["arrived"] for r in ep]})
+    early = _scan_window_eps(eps_early, max_lag, max_jitter,
+                             0.15, 0.5, 0)
+    late = _scan_window_eps(eps_late, max_lag, max_jitter,
+                            0.15, 0.5, split_week + max_lag)
+    out = {"early": early, "late": late}
+    lo_p, lo_j, _ = early
+    hi_p, hi_j, _ = late
+    out["drift"] = (lo_p.decided == "promote"
+                    and hi_p.decided == "promote"
+                    and lo_p.lag != hi_p.lag)
+    return out
+
+
+class PipeLagStep:
+    """Step-delay compose (awi-mech-v13): order booked at week m
+    arrives at m + d(m), d(m) = d0 for m < step, d1 for m >= step —
+    in-flight orders keep their booked arrival week. Predicts
+    arrived_{t+1} by summing the (at most one) order from each regime
+    scheduled to land then."""
+
+    def __init__(self, d0: int, d1: int, step: int):
+        self.d0, self.d1, self.step = d0, d1, step
+
+    @classmethod
+    def fit(cls, records, d0: int, d1: int, step: int):
+        return cls(d0, d1, step)
+
+    def next_units(self, r, ctx=None):
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        w = r["week"] + 1
+        val = 0.0
+        m0, m1 = w - self.d0, w - self.d1
+        if 0 <= m0 < len(hist) and m0 < self.step:
+            val += hist[m0]
+        if self.step <= m1 < len(hist):
+            val += hist[m1]
+        return val
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
 
 
 def _wh_features(r):

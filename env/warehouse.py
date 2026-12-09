@@ -34,6 +34,10 @@ class WarehouseConfig:
     demand_sd: float = 4.0
     pipeline_delay: int = 1        # hidden mechanism: order -> +D arrival
     delay_jitter: int = 0          # order at t lands at t+D+U{0..j}
+    delay_step_week: int | None = None   # nonstationary D: bookings at
+    delay_step_to: int | None = None     # week >= delay_step_week use
+                                         # delay_step_to (in-flight
+                                         # orders keep booked week)
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -86,7 +90,11 @@ class WarehouseEnv:
         self.ordered = float(max(0.0, order_units))
         jitter = (self.rng.randint(0, cfg.delay_jitter)
                   if cfg.delay_jitter else 0)
-        self.pipeline.append((self.week + cfg.pipeline_delay + jitter,
+        delay = (cfg.delay_step_to
+                 if (cfg.delay_step_week is not None
+                     and self.week >= cfg.delay_step_week)
+                 else cfg.pipeline_delay)
+        self.pipeline.append((self.week + delay + jitter,
                               self.ordered))
         reward = (cfg.unit_price * self.sales - cfg.hold_cost
                   * self.on_hand - cfg.lost_cost * lost
