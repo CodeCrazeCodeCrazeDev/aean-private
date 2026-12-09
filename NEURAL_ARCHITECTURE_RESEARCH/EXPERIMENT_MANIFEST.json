@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T16:28:39+03:00",
+ "updated_eat": "2026-12-09T16:31:53+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -756,6 +756,30 @@
     ],
     "consequence": "the named action-mix defect is NOT resolved by the promoted mitigation under the predeclared rule; root cause is hike-only grid coverage (cuts unreachable) \u2014 the declared-protocol-change grid-variant eval is the remaining alternative"
    }
+  },
+  {
+   "protocol": "grid-cut-mix-v1",
+   "status": "PREDECLARED",
+   "hypothesis": "The action-mix failure is grid-coverage-driven: with a reachable cut cell (0,[0.3,0,0,0] -> x0.8), the citizen-gated ranker's realized PRICE share de-spams without losing the shifted_tom survival edge.",
+   "target_project": "AEAN",
+   "candidate_architecture": "trt_w06_defer and trt_w06_defer_p0gap2 (3 checkpoints each) on grid + cut cell",
+   "baselines": [
+    "paired frozen-grid cells from action-mix-audit-v1 on identical seeds/axes/ckpts",
+    "rules_policy"
+   ],
+   "dataset": "paired instrumented episodes, 4 canonical tables, horizon 24, PUCT sims=16 depth=2, eval seeds 990001/991001/992001, 6 episodes per table",
+   "evaluation_metrics": [
+    "executed PRICE share per arm/ckpt/table",
+    "chosen cut-cell share of PRICE picks",
+    "paired shifted_tom survival delta vs rules"
+   ],
+   "failure_criteria": [
+    "cut share <10% of chosen PRICE picks (CUT_IGNORED)",
+    "adopted but shifted_tom delta drops >0.05 vs frozen-grid arm (CUT_ADOPTED_EDGE_LOST)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
+   "authority": "diagnostic grid-variant measurement; declared protocol change, frozen action_grid untouched; not a promotion gate",
+   "registered_before_results_eat": "2026-12-09T16:31:53+03:00"
   }
  ]
 }
