@@ -13,8 +13,9 @@ since is an **unmeasured window**: "0 replies" is currently not
 evidence of absence. The `mail_poll` grant that powered the Nov-28
 polling has lapsed (`sync_inbound` reports `mail_poll: needs L1, not
 granted`). Two ways to restore measurement:
-1. Approve queued item **#33 (`mail_poll`)** and ensure `AEAN_IMAP_*`
-   is set in `.env` — then `python scripts/sync_inbound.py
+1. Approve queued item **#34 (`mail_poll`)** (the first request,
+   #33, expired unapproved — grant requests carry a 7-day TTL) and
+   ensure `AEAN_IMAP_*` is set in `.env` — then `python scripts/sync_inbound.py
    --venture aean-beta --db data/kernel-beta.sqlite` polls daily.
 2. Grant-free: drop reply `.eml` files into
    `data/private/inbox/aean-beta/` and re-run the same command —
