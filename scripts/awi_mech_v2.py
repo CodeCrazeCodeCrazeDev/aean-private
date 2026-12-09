@@ -157,6 +157,8 @@ def main():
     ap.add_argument("--probes", type=int, nargs="+", default=[4, 10, 20])
     ap.add_argument("--gru-steps", type=int, default=150)
     ap.add_argument("--gru-hid", type=int, default=64)
+    ap.add_argument("--substrates", nargs="*",
+                    default=["citizens", "tom"])
     ap.add_argument("--protocol", default=PROTOCOL)
     ap.add_argument("--out", default="data/awi_mech_v2.json")
     args = ap.parse_args()
@@ -175,7 +177,7 @@ def main():
     gru_cells = {f"d{D}_p{P}" for D in args.delays for P in args.probes
                  if P >= 10}
     gru_cells |= {f"d3_p{max(args.probes)}"}
-    gru_cells |= {"citizens", "tom"}
+    gru_cells |= set(args.substrates)
     args.gru_cells = gru_cells
 
     report = {"protocol": args.protocol,
@@ -198,7 +200,7 @@ def main():
                       f"con={cells[lab]['prediction']['constructed'][0]:.3f} "
                       f"stl={cells[lab]['prediction']['stale'][0]:.3f} "
                       f"pool={cells[lab]['prediction']['pooled'][0]:.3f}")
-        for sub in ("citizens", "tom"):
+        for sub in args.substrates:
             cells[sub] = run_cell(sub, tseed, train, stale, 3, 10, sub,
                                   args, d_rng)
             print(f"[t{tseed} {sub}] lag={cells[sub]['adapt']['lag']} "
