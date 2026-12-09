@@ -650,6 +650,35 @@ class PipeLagStep:
         return to_arrived_bin(self.next_units(r, ctx))
 
 
+class PipeLagRamp:
+    """Ramp-delay compose (awi-mech-v19): order booked at week m
+    arrives at m + d(m), d(m) = d0 for m < step, then
+    min(d1, d0 + (m - step) // ramp) for m >= step — a staircase of
+    micro-regimes. Predicts arrived_{t+1} by summing every booked
+    order whose arrival week lands at t+1."""
+
+    def __init__(self, d0: int, d1: int, step: int, ramp: int):
+        self.d0, self.d1, self.step, self.ramp = d0, d1, step, ramp
+
+    @classmethod
+    def fit(cls, records, d0: int, d1: int, step: int, ramp: int):
+        return cls(d0, d1, step, ramp)
+
+    def _delay(self, m: int) -> int:
+        if m < self.step:
+            return self.d0
+        return int(min(self.d1, self.d0 + (m - self.step) // self.ramp))
+
+    def next_units(self, r, ctx=None):
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        w = r["week"] + 1
+        return sum(q for m, q in enumerate(hist)
+                   if m + self._delay(m) == w)
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
+
+
 def _wh_features(r):
     return np.array([r["on_hand"] / 200.0, r["sales"] / 50.0,
                      r["demand"] / 50.0, r["ordered"] / 50.0,

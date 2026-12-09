@@ -44,6 +44,10 @@ class WarehouseConfig:
     delay_lane_options: tuple | None = None  # latent lane: each reset
                                            # draws one delay from the
                                            # tuple (hidden covariate)
+    delay_ramp_weeks: int | None = None  # linear ramp: bookings at week
+                                         # m >= delay_step_week get
+                                         # D0 + (m-S)//ramp capped at
+                                         # delay_step_to
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -103,6 +107,12 @@ class WarehouseEnv:
                  if (cfg.delay_step_week is not None
                      and self.week >= cfg.delay_step_week)
                  else cfg.pipeline_delay)
+        if cfg.delay_ramp_weeks and cfg.delay_step_week is not None:
+            ramp = cfg.delay_ramp_weeks
+            delay = int(min(cfg.delay_step_to or cfg.pipeline_delay,
+                            cfg.pipeline_delay
+                            + max(0, self.week - cfg.delay_step_week)
+                            // ramp))
         if (cfg.delay_fast is not None
                 and self.ordered >= cfg.delay_fast_min):
             delay = cfg.delay_fast
