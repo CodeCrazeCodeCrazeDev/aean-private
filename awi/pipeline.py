@@ -130,6 +130,88 @@ def scan_delivery_lag_relaxed(records, max_lag: int = MAX_LAG):
         runner_up_err=ratio), j_hat
 
 
+# --- v9: joint (d,j) window-assignment detector -----------------------------
+#
+# Under a jittered delay t+D+U{0..j}, NO single-lag residual reaches
+# zero — the per-lag dip dilutes with support width (v7/v8). The
+# conserved quantity that survives: EVERY ORDER LANDS ONCE inside
+# its window [m+d, m+d+j]. Score each (d,j) by unmatched flow mass
+# under greedy earliest-deadline matching — optimal for nested
+# intervals. At the true (d,j) the residual is ~0 regardless of j.
+
+def _window_match_resid(O, A, d, j):
+    """Unmatched order+arrival mass fraction under window (d,j).
+    Orders processed by earliest deadline; each claims arrival mass
+    in [m+d, m+d+j], earliest week first. Only orders whose window
+    closes inside the episode are scored (boundary orders may not
+    have landed yet under ANY hypothesis)."""
+    W = len(A)
+    claimed = [0.0] * W
+    unclaimed = 0.0
+    order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9
+                          and m + d + j <= W - 1),
+                         key=lambda m: m + d + j)
+    for m in order_weeks:
+        need = O[m]
+        for t in range(m + d, m + d + j + 1):
+            if need <= 1e-9:
+                break
+            take = min(need, A[t] - claimed[t])
+            if take > 0.0:
+                claimed[t] += take
+                need -= take
+        unclaimed += max(0.0, need)
+    total_ord = sum(O[m] for m in order_weeks)
+    unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
+                        for t in range(W))
+    denom = max(1e-9, total_ord + sum(A))
+    return (unclaimed + unclaimed_arr) / denom
+
+
+def scan_delivery_window(records, max_lag: int = MAX_LAG,
+                         max_jitter: int = 5,
+                         promote_resid: float = 0.15,
+                         margin: float = 0.5):
+    """Joint (d,j) detector. Returns (LagProposal, j_hat, grid)."""
+    eps = _flow_pairs(records)
+    grid = {}
+    for d in range(0, max_lag + 1):
+        for j in range(0, max_jitter + 1):
+            rs = [_window_match_resid(ep["O"], ep["A"], d, j)
+                  for ep in eps]
+            grid[(d, j)] = float(np.mean(rs)) if rs else float("inf")
+    # Parsimony selection: matching only tests CONTAINMENT, so wider
+    # windows always score ~0 (any [d,d+j] containing the true
+    # support matches). The true support is the NARROWEST window
+    # that still matches — pick min jitter width j among low-resid
+    # cells, then argmin residual within that tier.
+    low = [(d, j) for (d, j), v in grid.items() if v <= promote_resid]
+    if low:
+        j_min = min(j for _, j in low)
+        tier = [(d, j) for (d, j) in low if j == j_min]
+        d_star, j_star = min(tier, key=grid.get)
+    else:
+        d_star, j_star = min(grid, key=grid.get)
+    best = grid[(d_star, j_star)]
+    # misaligned comparison: best cell whose support does not
+    # overlap the winner's [d*, d*+j*]
+    mis = [v for (d, j), v in grid.items()
+           if d > d_star + j_star or d + j < d_star]
+    mis_best = min(mis) if mis else float("inf")
+    promote = (d_star > 0 and best <= promote_resid
+               and best <= margin * mis_best)
+    decided = ("promote" if promote
+               else "defer" if best <= promote_resid * 1.5
+               else "reject")
+    return (LagProposal(
+                name="DeliveryWindow", lag=d_star, err=best,
+                err0=grid.get((0, 0), float("inf")), n=len(eps),
+                scores={f"{d}+{j}": v for (d, j), v in grid.items()},
+                decided=decided,
+                runner_up_err=mis_best),
+            j_star, grid)
+
+
 def _wh_features(r):
     return np.array([r["on_hand"] / 200.0, r["sales"] / 50.0,
                      r["demand"] / 50.0, r["ordered"] / 50.0,
