@@ -38,6 +38,9 @@ class WarehouseConfig:
     delay_step_to: int | None = None     # week >= delay_step_week use
                                          # delay_step_to (in-flight
                                          # orders keep booked week)
+    delay_fast: int | None = None        # conditional D: orders >=
+    delay_fast_min: float = 18.0         # delay_fast_min units book the
+                                         # fast lane instead
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -94,6 +97,9 @@ class WarehouseEnv:
                  if (cfg.delay_step_week is not None
                      and self.week >= cfg.delay_step_week)
                  else cfg.pipeline_delay)
+        if (cfg.delay_fast is not None
+                and self.ordered >= cfg.delay_fast_min):
+            delay = cfg.delay_fast
         self.pipeline.append((self.week + delay + jitter,
                               self.ordered))
         reward = (cfg.unit_price * self.sales - cfg.hold_cost

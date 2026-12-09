@@ -267,6 +267,93 @@ def scan_delivery_window_segments(records, split_week: int,
     return out
 
 
+def _window_match_resid_cond(O, A, d_f, d_s, thr, w_lo=0):
+    """Conditional-window matching (awi-mech-v14): order m's window is
+    width-0 at m+d_f when O[m] >= thr, m+d_s otherwise. Each order's
+    lane is observable — under the true (d_f,d_s) pair arrivals stay
+    attributable, which is exactly what a size-split scan cannot do."""
+    W = len(A)
+    claimed = [0.0] * W
+    unclaimed = 0.0
+    order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9),
+                         key=lambda m: m)
+    scored = [m for m in order_weeks
+              if m + (d_f if O[m] >= thr else d_s) <= W - 1
+              and m + (d_f if O[m] >= thr else d_s) >= w_lo]
+    for m in scored:
+        d = d_f if O[m] >= thr else d_s
+        take = min(O[m], A[m + d] - claimed[m + d])
+        if take > 0.0:
+            claimed[m + d] += take
+        unclaimed += O[m] - max(0.0, take)
+    total_ord = sum(O[m] for m in scored)
+    unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
+                        for t in range(w_lo, W))
+    denom = max(1e-9, total_ord + sum(A[w_lo:]))
+    return (unclaimed + unclaimed_arr) / denom
+
+
+def scan_delivery_window_conditional(records, thr: float,
+                                     max_lag: int = MAX_LAG,
+                                     promote_resid: float = 0.15,
+                                     margin: float = 0.5):
+    """Bimodal-delay detector: grid over (d_fast, d_slow) width-0
+    windows conditioned on order size. Returns (LagProposal with
+    lag=d_slow and runner_up encoding d_fast), pair, grid)."""
+    eps = _flow_pairs(records)
+    grid = {}
+    for d_f in range(1, max_lag + 1):
+        for d_s in range(1, max_lag + 1):
+            rs = [_window_match_resid_cond(ep["O"], ep["A"], d_f, d_s,
+                                           thr)
+                  for ep in eps]
+            grid[(d_f, d_s)] = float(np.mean(rs)) if rs else float("inf")
+    d_star = min(grid, key=grid.get)
+    best = grid[d_star]
+    # misaligned: single-lag cells (d_f==d_s) and non-overlapping pairs
+    mis = [v for k, v in grid.items() if k[0] == k[1]]
+    mis_best = min(mis) if mis else float("inf")
+    promote = (d_star[0] != d_star[1] and best <= promote_resid
+               and best <= margin * mis_best)
+    decided = ("promote" if promote
+               else "defer" if best <= promote_resid * 1.5
+               else "reject")
+    return (LagProposal(
+                name="CondWindow", lag=d_star[1], err=best,
+                err0=grid.get((d_star[0], d_star[0]), float("inf")),
+                n=len(eps), decided=decided, runner_up_err=mis_best,
+                scores={f"{a}+{b}": v for (a, b), v in grid.items()}),
+            d_star, grid)
+
+
+class PipeLagConditional:
+    """Conditional-delay compose (awi-mech-v14): order booked at m
+    lands at m+d_f if it was large (>= thr), m+d_s if small. Predicts
+    arrived_{t+1} = O[w-d_f]*1[O[w-d_f]>=thr]
+                  + O[w-d_s]*1[O[w-d_s]<thr]."""
+
+    def __init__(self, d_fast: int, d_slow: int, thr: float):
+        self.d_f, self.d_s, self.thr = d_fast, d_slow, thr
+
+    @classmethod
+    def fit(cls, records, d_fast: int, d_slow: int, thr: float):
+        return cls(d_fast, d_slow, thr)
+
+    def next_units(self, r, ctx=None):
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        w = r["week"] + 1
+        val = 0.0
+        m_f, m_s = w - self.d_f, w - self.d_s
+        if 0 <= m_f < len(hist) and hist[m_f] >= self.thr:
+            val += hist[m_f]
+        if 0 <= m_s < len(hist) and hist[m_s] < self.thr:
+            val += hist[m_s]
+        return val
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
+
+
 class PipeLagStep:
     """Step-delay compose (awi-mech-v13): order booked at week m
     arrives at m + d(m), d(m) = d0 for m < step, d1 for m >= step —
