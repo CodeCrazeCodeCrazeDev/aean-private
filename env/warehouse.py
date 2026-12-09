@@ -136,6 +136,12 @@ def collect_warehouse_records(n_episodes: int, seed: int = 0,
     policy_fn(env) -> order units; explore fraction orders U(0,30)."""
     rng = random.Random(seed)
     env = WarehouseEnv(cfg or WarehouseConfig())
+    if env.cfg.seed is None:
+        # cfg.seed=None -> random.Random(None) reseeds per process,
+        # making jitter/demand draws irreproducible. Seed the env
+        # stream from the collection seed so every recorded cell is
+        # bit-reproducible; an explicit cfg.seed still wins.
+        env.rng.seed(seed)
     records = []
     for ep in range(n_episodes):
         env.reset()
