@@ -1123,6 +1123,35 @@
       "authority": "calibration-controlled decision-value test; does not change deployed defaults",
       "result": "MECHANISM_DECISION_VALUE_REAL: deep_oracle beats naive on 4/4 calibrated cells (+19..+70 reward) and stockout 3/4; deep_det == oracle everywhere (detected params exact). v10 negative was a target-convention artifact. Frontier gap grows with depth.",
       "artifact": "data/awi_mech_v11.json"
+    },
+    {
+      "protocol": "awi-mech-v12",
+      "status": "PREDECLARED",
+      "hypothesis": "Episodic mechanisms (whale churn events) are detectable via robust-baseline spike counting on the churn feature, and the composed whale-expectation arm is not load-bearing at bin granularity because event timing is unpredictable ex ante.",
+      "target_project": "AEAN",
+      "candidate_architecture": "scan_whale_churn (median+MAD spike gate, w_hat=median spike excess) + WhaleChurnRidge (churn-bin +round(0.02*w_hat^2*B) expected correction)",
+      "baselines": [
+        "persist",
+        "stale",
+        "retrain_plain",
+        "pooled",
+        "whale_wrong (w=0.6 misread)"
+      ],
+      "dataset": "economy probe+eval records under EconomyConfig.whale_fraction in {0,0.2,0.4}; seeds 30-32 train, eval 52000-52002; no probe policy (mechanism fires under scripted_founder)",
+      "evaluation_metrics": [
+        "spike count + decided per cell",
+        "w_hat vs true w",
+        "next-churn bin miss overall and on event months",
+        "validate_promote on churn field"
+      ],
+      "failure_criteria": [
+        "no promote on >=2/3 cells at w in {0.2,0.4}",
+        "w=0 control promotes (specificity)",
+        "whale_oracle >=20% better than stale on event months (would make compose load-bearing)"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10-15 min",
+      "authority": "fourth-family signature-class test for H-E3; does not change deployed defaults",
+      "artifact": "data/awi_mech_v12.json"
     }
   ]
 }
