@@ -139,3 +139,15 @@ Predeclared compound co-active mechanisms: delay step (3->5 @wk13) AND jitter U{
 - Anchor cells d3j1/d5j1: exact (3,1)/(5,1) promote 6/6 — the (d,j) detector now handles stationary jitter as a first-class cell.
 
 Detection decomposes superposed mechanisms when they separate temporally; concurrent noise does not prevent regime identification. Raw artifact: `data/awi_mech_v15.json`.
+
+
+### Experiment result - awi-mech-v16 `[MEASURED]`
+
+Predeclared non-separated compound: order-size-conditional bimodal delay AND per-lane jitter co-active (big orders m+2+U{0,1}, small m+5+U{0,1}). Extended the conditional matcher to width-j lane windows ((d_f,d_s,j) grid, parsimony j-selection) + `PipeLagConditionalJitter` modal compose. Result: `CONDITIONAL_JITTER_DECOMPOSED` —
+
+- Conditional scan recovers the full triple (2,5,j=1) with promote on all 3 compound cells; uniform wide-jitter jit24 defers 3/3 (no false bimodal flag); static v14 cell recovers (2,5)+j0 3/3 (backward compatible).
+- Whole-scan confounded on compound (defer/defer/(2,3)promote).
+- Joint compose best on 3/3 compound cells (0.35-0.37 vs wrong-type 0.36-0.39, stale ~0.64); exact 0.000 on static cells.
+- Combined with v15: superposed mechanisms decompose whether separated temporally (step) or by covariate (lane); the detector taxonomy is now closed on every named class — stationary lag, jitter, bimodal-conditional, regime step, and both compound forms.
+
+Raw artifact: `data/awi_mech_v16.json`.

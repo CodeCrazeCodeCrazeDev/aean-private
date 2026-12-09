@@ -205,3 +205,8 @@ Order-size-conditioned bimodal delay {2,5}: whole-scan reads it as uniform jitte
 ## 2026-12-09 — awi-mech-v15 `[MEASURED]` COMPOUND_DECOMPOSED
 
 Step+jitter compound: segmented scan recovers (3,1)/(5,1) exactly with drift=True on all cells — both mechanisms' parameters simultaneously; zero false flags on jitter controls. Joint step+jitter compose beats wrong-type 3/3 (0.32-0.36 vs 0.35-0.38, floor-limited). Detection decomposes temporally-separated superposition under concurrent noise. Artifact `data/awi_mech_v15.json`.
+
+
+## 2026-12-09 — awi-mech-v16 `[MEASURED]` CONDITIONAL_JITTER_DECOMPOSED
+
+Non-separated compound (conditional bimodal + per-lane jitter): (d_f,d_s,j) grid recovers (2,5,1) exactly 3/3, zero false flags on 6 control cells, joint compose best on all compound cells. With v15, both compound forms decompose — the detector taxonomy is closed on every named class. Artifact `data/awi_mech_v16.json`.

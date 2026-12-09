@@ -1238,7 +1238,7 @@
     },
     {
       "protocol": "awi-mech-v16",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "A non-separated compound (conditional bimodal delay + per-lane jitter) decomposes under a (d_f, d_s, j) conditional-window grid; joint compose beats wrong-type.",
       "target_project": "AEAN",
       "candidate_architecture": "scan_delivery_window_conditional extended to lane windows [m+d_lane, m+d_lane+j]; PipeLagConditionalJitter modal compose",
@@ -1260,7 +1260,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~15 min (3x conditional grid)",
       "authority": "non-separated compound detection test; does not change deployed defaults",
-      "artifact": "data/awi_mech_v16.json"
+      "artifact": "data/awi_mech_v16.json",
+      "result": "CONDITIONAL_JITTER_DECOMPOSED: (d_f,d_s,j) grid recovers (2,5,1) exactly 3/3 on the non-separated compound; zero false flags on uniform/static controls; joint compose best 3/3. With v15 both compound forms decompose \u2014 taxonomy closed on all named detection classes."
     }
   ]
 }

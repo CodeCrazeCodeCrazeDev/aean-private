@@ -695,3 +695,26 @@ compose edges wrong-type on all seeds though the j=1 stochastic
 floor compresses the margin. Detection now decomposes temporally
 separated compounds under concurrent noise — the last named
 detection class is measured.
+
+
+# awi-mech-v16 — non-separated compound: conditional + jitter `[MEASURED]`
+
+Big orders book m+2+U{0,1}, small book m+5+U{0,1} — bimodal AND
+jittered with no temporal separation. The conditional matcher
+generalizes to width-j lane windows: grid (d_f, d_s, j) with
+parsimony j-selection.
+
+| cell | whole | conditional | cj_det | pipe_win | stale |
+|---|---|---|---|---|---|
+| cond_jit x3 | confused | **(2,5)+j1 promote x3** | .35-.37 | .36-.39 | ~.64 |
+| jit24 x3 | (2,3)p/d | (2,2)+j3 defer x3 | .36-.38 | .36-.38 | ~.64 |
+| cond_static x3 | (2,2)p/d | (2,5)+j0 x3 | .000 | .41 | ~.65 |
+
+## Verdict — CONDITIONAL_JITTER_DECOMPOSED
+
+The (d_f,d_s,j) triple recovers exactly 3/3 on the compound with
+zero false flags — concurrent non-separated mechanisms decompose
+when the conditioning covariate is observable. Combined with v15,
+both compound forms are solved. Detector taxonomy closed on all
+named classes: stationary lag / jitter / conditional / step /
+separated + non-separated compounds.
