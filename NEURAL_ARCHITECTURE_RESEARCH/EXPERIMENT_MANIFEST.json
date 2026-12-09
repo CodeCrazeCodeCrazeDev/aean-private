@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T14:14:59+03:00",
+ "updated_eat": "2026-12-09T14:16:16+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -607,6 +607,33 @@
     "additivity_note": "embed_norm added only ~+0.009 mean over gates alone; seed 8401 combo slightly below gates-only (0.698 vs 0.702) \u2014 mechanisms largely redundant, not cleanly additive",
     "mse_failure_note": "seed 8401 GRU reward-MSE was anomalously low (0.0639 vs 0.098-0.116 on other seeds); even looptf64_control tripped the 1.25 cap there (1.421). Frozen criterion applies regardless \u2014 no promotion."
    }
+  },
+  {
+   "protocol": "ranker-gates-embnorm-replication-v1",
+   "status": "PREDECLARED",
+   "hypothesis": "The combo arm's seed-8401 reward-MSE guard breach in v1 was a baseline-denominator artifact, not a systematic LoopTF reward-calibration penalty: on a second fresh seed batch the combo meets all frozen criteria including reward-MSE <=1.25.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture",
+    "looptf64_control identical carve=False LoopTF substrate",
+    "looptf64_gates single-mechanism arm"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 91011/92012/93013 and fresh eval seed 960001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out reward-MSE ratio versus GRU and versus looptf64_control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "combo does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed",
+    "combo does not beat looptf64_control by >=+0.02 on >=2/3 seeds with mean >=+0.02"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
+   "authority": "research-only replication; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T14:16:16+03:00"
   }
  ]
 }
