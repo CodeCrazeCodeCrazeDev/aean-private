@@ -29,6 +29,11 @@ at 14/20; running the executor before Dec-12 raises the contacted
 denominator the screen reads against, though replies can no longer
 realistically arrive and be coded inside the window.
 
+Dry-run read now `[MEASURED]`: `venture_metric_close --metric
+reply_rate --dry-run` → **0/19, Wilson [0, 0.168], due, powered**
+(n=19 ≥ min_n=10) — but k counts *ingested* replies, so the numerator
+is only as measured as the mailbox above.
+
 **Inbox coverage measured (2026-11-28)** `[MEASURED]`: the
 reply-silence is real signal, not an ingestion artifact. Inbound
 polling ran all day and the last proven mailbox inspection is today
