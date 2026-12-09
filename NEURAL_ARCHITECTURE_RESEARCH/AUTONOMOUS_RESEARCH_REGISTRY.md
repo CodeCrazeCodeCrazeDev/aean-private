@@ -163,3 +163,15 @@ Predeclared latent-covariate compound: each episode draws a hidden delay lane fr
 - This is the realistic hidden-regime case (supplier/market lanes drawn per episode). Detection is now marker-agnostic: consistency clustering, not covariate correlation.
 
 Raw artifact: `data/awi_mech_v17.json`.
+
+
+### Experiment result - awi-mech-v18 `[MEASURED]`
+
+Predeclared latent+jitter compound: hidden per-episode lanes {2,5} AND per-landing jitter U{0,1}. Extended scan_delivery_lanes to per-episode (d,j) argmin + PipeLagLaneJitterAdaptive. Result: `LATENT_JITTER_DECOMPOSED` —
+
+- Per-episode (d,j) argmins cluster exactly: [2,5]+j1 promote 3/3 (clean=1.00) — full lane+jitter decomposition without any marker.
+- En-route specificity failure caught by the jit24 control and repaired pre-results: under wide uniform jitter every episode argmins onto a narrow slice of one shared support (clean=0.83-1.00 with fake lane clusters). The distinguishing statistic is the lane MARGIN — a true-lane episode's winner beats other lanes at the same width by ~0.5; a flat-landscape slice wins by ~0. Margin gate turns the false-positive into a correct defer on all 3 jit24 seeds.
+- Adaptive lane+jitter compose best on 3/3 latent cells (0.35-0.37 vs wrong-type 0.39-0.62, floor-limited); backward compatible on static cells ([2,5]+j0).
+- The detection taxonomy is now closed through every named superposition: stationary/jitter/episodic/conditional/step/latent and their pairwise compounds.
+
+Raw artifact: `data/awi_mech_v18.json`.

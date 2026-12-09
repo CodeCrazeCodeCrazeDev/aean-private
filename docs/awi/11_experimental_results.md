@@ -741,3 +741,27 @@ online from realized flow pairs (deployable, no oracle) and reaches
 near-oracle compose after ~2 observed landings. Whole-scan not only
 mislabels — it cannot stabilize a reading at all (3/3 defer). The
 taxonomy's hardest named case is measured.
+
+
+# awi-mech-v18 — latent lanes + jitter `[MEASURED]`
+
+Hidden per-episode lane {2,5} AND per-landing jitter U{0,1}: each
+episode is internally consistent only under a (d,j) pair.
+scan_delivery_lanes clusters per-episode (d,j) argmins.
+
+| cell | whole | lanes | clean | lane_det | pipe_win | stale |
+|---|---|---|---|---|---|---|
+| latent25_j1 x3 | defer x3 | **[2,5]+j1 promote x3** | 1.00 | .35-.37 | .39-.62 | ~.63 |
+| jit24 x3 | promote | [2,3]+j(2-3) **defer x3** | .83-1.0 | — | .35-.39 | ~.63 |
+| latent25_j0 x3 | defer x3 | [2,5]+j0 promote x3 | 1.00 | .18-.23 | .44-.49 | ~.63 |
+
+## Verdict — LATENT_JITTER_DECOMPOSED
+
+Both latent structure AND noise width recover simultaneously. The
+jit24 control caught a genuine specificity failure pre-results:
+wide jitter makes each episode argmin onto a different narrow slice
+of one shared support — false lane clusters. The lane-margin gate
+(winner must beat other lanes at its own width by >= resid
+threshold) separates real lanes from flat-landscape slices: jit24
+defers, latent25_j1 promotes. The taxonomy is closed through every
+named superposition.

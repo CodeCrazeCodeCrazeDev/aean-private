@@ -215,3 +215,8 @@ Non-separated compound (conditional bimodal + per-lane jitter): (d_f,d_s,j) grid
 ## 2026-12-09 — awi-mech-v17 `[MEASURED]` LATENT_LANE_DECOMPOSED
 
 Hidden per-episode delay lane {2,5}, no observable marker: per-episode argmin-lag clustering recovers [2,5] promote 3/3 (clean=1.00); uniform jitter rejects (every episode shows full spread); stationary gives single-lane defer. Adaptive online lane inference: 0.04-0.05 miss vs 0.43-0.63 jitter/stale — near-oracle after ~2 landings. Detection is now marker-agnostic. Artifact `data/awi_mech_v17.json`.
+
+
+## 2026-12-09 — awi-mech-v18 `[MEASURED]` LATENT_JITTER_DECOMPOSED
+
+Hidden lanes + jitter: per-episode (d,j) argmin clustering recovers [2,5]+j1 exactly 3/3; margin gate (winner vs other lanes at same width) separates true lanes from uniform-jitter flat-landscape slices (jit24 defers 3/3 — a specificity failure caught pre-results by the control and repaired). Adaptive compose wins 3/3. Taxonomy closed through every named superposition. Artifact `data/awi_mech_v18.json`.
