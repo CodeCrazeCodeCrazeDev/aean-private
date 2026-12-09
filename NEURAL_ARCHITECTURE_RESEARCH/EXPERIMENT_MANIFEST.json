@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T14:40:06+03:00",
+ "updated_eat": "2026-12-09T14:43:59+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -659,6 +659,29 @@
     },
     "replication_note": "MSE hypothesis CONFIRMED (all ratios <=1.25) but sign-acc leg FAILED on 0/3 seeds \u2014 the v1 batch was seed-favorable. Pooled across both batches (6 seeds) combo mean gain vs GRU ~+0.0295, under the +0.05 bar. Mechanism effect replicates vs control (+0.108 vs +0.091) but does not transfer to beating GRU."
    }
+  },
+  {
+   "protocol": "ranker-carve-removal-v1",
+   "status": "PREDECLARED",
+   "hypothesis": "Learned carve_g magnitudes carry dispensability information: zeroing the K=4 lowest-|gate| sublayer writes degrades held-out ordering less than zeroing K=4 seeded-random writes on identical trained weights.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True (12 gate-controlled writes across 6 executions)",
+   "baselines": [
+    "seeded-random write ablation on identical trained weights (J=5 draws averaged)"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8801/8902/9003 and fresh eval seed 970001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy under each ablation",
+    "held-out reward-MSE under each ablation",
+    "learned gate-value distribution"
+   ],
+   "failure_criteria": [
+    "guided-minus-random sign accuracy < +0.02 mean or on fewer than 2/3 seeds",
+    "guided removal itself degrades >=0.05 mean sign accuracy (all writes matter \u2014 no removal information regardless of random comparison)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 5-8 minutes at one thread; no network; no spend",
+   "authority": "research-only removal-information screen; not a FLOP-savings proof; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T14:43:59+03:00"
   }
  ]
 }
