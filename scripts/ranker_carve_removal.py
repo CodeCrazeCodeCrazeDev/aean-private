@@ -199,7 +199,7 @@ def main() -> None:
     done = {r["seed"] for r in records}
 
     print("[eval] collecting held-out pairs ...")
-    _, eval_tok = rao.collect_mixed_dual(eval_episodes, args.eval_seed,
+    eval_tok, _ = rao.collect_mixed_dual(eval_episodes, args.eval_seed,
                                        PROTOCOL["horizon"],
                                        n_alt=PROTOCOL["n_alt"],
                                        cf_depth=PROTOCOL["cf_depth"])

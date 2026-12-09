@@ -51,3 +51,8 @@ First LoopTF arm to clear the +0.05 sign-accuracy leg on all three fresh seeds (
 ## ranker-gates-embnorm-replication-v1 `[MEASURED]`
 
 Falsified the optimistic reading of v1. On a second fresh seed batch the combo's sign-acc gains versus GRU were +0.032/-0.086/-0.022 (mean -0.025, 0/3 seeds over +0.05) while all reward-MSE ratios passed — so the MSE guard breach was indeed seed-8401 noise, but the sign-acc clear was also seed-favorable. Pooled 6-seed mean ~+0.03. The mechanism-vs-control effect replicates (+0.108), so the failure is transfer-specific, not a broken mechanism. Consequence: LoopTF+mechanisms arm line is terminal at head level; GRU retained. Residual alternatives (gate-init tuning, decision-level pairing) are documented but lower-yield than this mapped boundary.
+
+
+## ranker-carve-removal-v1 `[MEASURED]`
+
+Tested the carve mechanism's last named question: do learned gate magnitudes mark removable computation? Zeroing the 4 lowest-|gate| writes vs 4 random writes on identical trained weights gave guided-minus-random benefits of +0.019/+0.006/+0.002 (mean +0.009, 0/3 seeds >=0.02) — NOT SUPPORTED. Instructive failure mode: guided removal itself cost only ~0.013 sign-acc, but random removal cost the same. The flat removal surface means the writes are broadly redundant and the gates carry no dispensability ranking; the donor's pressure-training schedule (never implemented) is what would create that signal. Consequence: carve line terminal — mechanism supported vs control, but no head-level transfer, no decision transfer, and no removal information.

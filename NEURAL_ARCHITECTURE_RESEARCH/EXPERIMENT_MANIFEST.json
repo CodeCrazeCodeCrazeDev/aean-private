@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T14:43:59+03:00",
+ "updated_eat": "2026-12-09T15:31:29+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -662,7 +662,7 @@
   },
   {
    "protocol": "ranker-carve-removal-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Learned carve_g magnitudes carry dispensability information: zeroing the K=4 lowest-|gate| sublayer writes degrades held-out ordering less than zeroing K=4 seeded-random writes on identical trained weights.",
    "target_project": "AEAN",
    "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True (12 gate-controlled writes across 6 executions)",
@@ -681,7 +681,31 @@
    ],
    "expected_resource_consumption": "CPU-only; approximately 5-8 minutes at one thread; no network; no spend",
    "authority": "research-only removal-information screen; not a FLOP-savings proof; grants no promotion, deployment, or external action",
-   "registered_before_results_eat": "2026-12-09T14:43:59+03:00"
+   "registered_before_results_eat": "2026-12-09T14:43:59+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_carve_removal_run.log",
+   "raw_output": "data/ranker_carve_removal.json",
+   "actual_start_eat": "2026-12-09T14:48:00+03:00",
+   "actual_end_eat": "2026-12-09T15:31:29+03:00",
+   "result": {
+    "verdict": "REMOVAL_INFORMATION_NOT_SUPPORTED",
+    "guided_minus_random_sign_acc": [
+     0.0189,
+     0.0056,
+     0.0021
+    ],
+    "mean_benefit": 0.0089,
+    "seeds_meeting_0p02": 0,
+    "guided_degradations_k4": [
+     0.028,
+     0.007,
+     0.0035
+    ],
+    "mean_guided_degradation": 0.0128,
+    "gate_spreads": "narrow; trained gates 0.09-0.12 vs 0.1 init \u2014 no pressure schedule so little differentiation",
+    "interpretation": "removal surface is flat, not discriminative: guided AND random removal of 1/3 writes both cost ~0.01 sign-acc. Gates carry no dispensability information without pressure training; most writes are individually redundant at this scale.",
+    "consequence": "closes the carve line: mechanism vs control SUPPORTED (+0.08-0.11 replicated), head-level vs GRU NOT SUPPORTED (pooled ~+0.03), decision transfer REJECTED (-0.079/-0.037), removal information NOT SUPPORTED."
+   }
   }
  ]
 }
