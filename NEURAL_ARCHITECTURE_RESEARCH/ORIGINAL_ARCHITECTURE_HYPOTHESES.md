@@ -36,7 +36,7 @@ T(s,a)=T_0(s,a)+\sum_k \lambda_k m_k(s,a),
 \]
 with detection proposing and held-out validation deciding promotion.
 
-**Status.** Settlement-delay mechanism composition is a bounded positive result; price-latency was negative. This is architecture-by-construction, not dense neural emergence.
+**Status.** Settlement-delay composition is a bounded positive result; price-latency was negative; feedback-delay (awi-mech-v4, `[MEASURED]`) completes the three-family matrix: detection generalizes across all three fingerprint types (6/6 correct-lag promotes on a deterministic input-side signature), but composition only helps when the mechanism is load-bearing at oracle level — true-lag features gave zero gain there, and `validate_promote` correctly declined 6/6. Rule: build iff identifiable AND load-bearing at oracle level; detection alone is not sufficient. This is architecture-by-construction, not dense neural emergence.
 
 ## H-E4 — Counterfactual ordering architecture screen
 
@@ -104,4 +104,4 @@ x_0=\mathrm{RMSNorm}(E(s)),\qquad y_\ell=\mathrm{DWConv}_{k=4}^{\mathrm{causal}}
 - **Baselines:** universal ridge, persistence, pooled statistical model, GRU implicit constructor.
 - **Ablations:** remove each mechanism, randomize lag/coefficients, train on wrong regime as negative control.
 - **Independent qualification criteria:** held-out improvement plus no regression versus base; replication in a fresh mechanism family; calibrated defer when evidence insufficient.
-- **Current implementation status:** narrow settlement-delay support only; not a general world model.
+- **Current implementation status:** narrow settlement-delay composition support; detection layer demonstrated on three families (settle identity, price-latency weak-statistical, feedback-delay input-side); composition correctly gated by oracle-level load-bearingness. Not a general world model.
