@@ -354,6 +354,55 @@ class PipeLagConditional:
         return to_arrived_bin(self.next_units(r, ctx))
 
 
+class PipeLagStepJitter:
+    """Compound compose (awi-mech-v15): step D0->D1 at `step` AND
+    jitter U{0..j} co-active. Order booked at m lands at m+d(m)+U{0,j}.
+    Candidates for arrival at w: m in [w-d0-j, w-d0] with m < step,
+    plus m in [w-d1-j, w-d1] with m >= step — each contributes with
+    prob 1/(j+1) when its draw lands exactly on w. Modal bin over the
+    enumerated configuration, same 0/1-loss argument as
+    PipeLagJitter."""
+
+    def __init__(self, d0: int, d1: int, step: int, jitter: int):
+        self.d0, self.d1, self.step, self.jitter = d0, d1, step, jitter
+
+    @classmethod
+    def fit(cls, records, d0, d1, step, jitter):
+        return cls(d0, d1, step, jitter)
+
+    def next_units(self, r, ctx=None):
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        w = r["week"] + 1
+        j, p = self.jitter, 1.0 / (self.jitter + 1)
+        cand = []
+        for m in range(max(0, w - self.d0 - j),
+                       min(len(hist), w - self.d0 + 1)):
+            if m < self.step and hist[m] > 0 and \
+                    w - m - self.d0 <= j:
+                cand.append((hist[m], p))
+        for m in range(max(self.step, w - self.d1 - j),
+                       min(len(hist), w - self.d1 + 1)):
+            if hist[m] > 0 and w - m - self.d1 <= j:
+                cand.append((hist[m], p))
+        bin_mass = {}
+        n = len(cand)
+        for mask in range(1 << n):
+            val, pr = 0.0, 1.0
+            for k, (o, pk) in enumerate(cand):
+                if mask >> k & 1:
+                    val += o
+                    pr *= pk
+                else:
+                    pr *= (1.0 - pk)
+            b = to_arrived_bin(val)
+            bin_mass[b] = bin_mass.get(b, 0.0) + pr
+        best = max(bin_mass.items(), key=lambda kv: (kv[1], kv[0]))
+        return best[0] * ARR_BIN
+
+    def next_bin(self, r, ctx=None):
+        return int(self.next_units(r, ctx) / ARR_BIN)
+
+
 class PipeLagStep:
     """Step-delay compose (awi-mech-v13): order booked at week m
     arrives at m + d(m), d(m) = d0 for m < step, d1 for m >= step —
