@@ -1208,6 +1208,32 @@
       "authority": "conditional-mechanism detection test; does not change deployed defaults",
       "artifact": "data/awi_mech_v14.json",
       "result": "CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT: whole-scan reads bimodal {2,5} as uniform jitter; per-order-lane conditional matcher recovers (2,5) exactly 3/3, rejects all uniform cells. cond_det 0.000 vs pipe_win 0.41. Three scans now form a class-identifying diagnostic taxonomy."
+    },
+    {
+      "protocol": "awi-mech-v15",
+      "status": "PREDECLARED",
+      "hypothesis": "A compound mechanism (delay step + jitter co-active) decomposes under segmented window scanning into (3,1)/(5,1) per half; whole-scan reads it as wide jitter; joint step+jitter compose is exact where either wrong-type compose fails.",
+      "target_project": "AEAN",
+      "candidate_architecture": "scan_delivery_window_segments on step+jitter probe; PipeLagStepJitter (lane-dependent lag supports, modal bin)",
+      "baselines": [
+        "pure jitter (3,3) matched-support control",
+        "stationary step-only and jitter-only anchors",
+        "PipeLagJitter and PipeLagStep wrong-type composes"
+      ],
+      "dataset": "warehouse probe+eval; cells step35j1, jit33, d3j1, d5j1; seeds 30-32",
+      "evaluation_metrics": [
+        "per-segment (d,j) + drift flag",
+        "whole-scan (d,j)",
+        "next_arrived bin miss per compose type"
+      ],
+      "failure_criteria": [
+        "segments fail to recover both (d,j) on >1/3 step cells",
+        "false drift on >1/3 pure-jitter cells",
+        "joint compose not better than best wrong-type on >1/3 step cells"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "compound-mechanism detection test; does not change deployed defaults",
+      "artifact": "data/awi_mech_v15.json"
     }
   ]
 }
