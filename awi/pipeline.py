@@ -722,23 +722,111 @@ def economy_flow_pairs(records):
     O[m] = rev_seq[m] — revenue BILLED at month m (the "order").
     A[t] = realized cash inflow at t = cash_next - cash_t + burn_next
     + spend — DERIVED, not directly observed: it is None on RAISE /
-    KILL / gated transitions (arrival channel has holes -> 0)."""
+    KILL / gated transitions (arrival channel has holes -> A=0,
+    M[t]=False)."""
     eps, cur = [], None
     for r in records:
         if r["t"] == 0:
-            cur = {"O": [], "A": []}
+            cur = {"O": [], "A": [], "M": []}
             eps.append(cur)
         cur["O"] = list(r["rev_seq"])
-        if r["action"] in _SKIP_ACTIONS or r["gated"]:
-            cur["A"].append(0.0)
-        else:
-            cur["A"].append(float(r["cash_next"] - r["cash_t"]
-                                  + r["burn_next"] + r["spend"]))
+        ok = not (r["action"] in _SKIP_ACTIONS or r["gated"])
+        cur["M"].append(ok)
+        cur["A"].append(float(r["cash_next"] - r["cash_t"]
+                              + r["burn_next"] + r["spend"])
+                        if ok else 0.0)
     # pad O to the arrival axis length (O accumulates only through t)
     for ep in eps:
         while len(ep["O"]) < len(ep["A"]):
             ep["O"].append(0.0)
     return eps
+
+
+def _window_match_resid_masked(O, A, M, d, j, w_lo: int = 0):
+    """Masked variant of _window_match_resid (awi-mech-v24): M[t]=False
+    marks an UNVERIFIABLE arrival week (channel hole), which is
+    different from A[t]=0 (verified no arrival). An order is scored
+    only if its whole claim window is verifiable — mass that could
+    have landed on a masked week is unverifiable, not unmatched.
+    Masked weeks contribute no arrival mass to either side."""
+    W = len(A)
+    claimed = [0.0] * W
+    unclaimed = 0.0
+    order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9
+                          and m + d + j <= W - 1
+                          and m + d + j >= w_lo
+                          and all(M[t] for t in
+                                  range(max(m + d, w_lo),
+                                        m + d + j + 1))),
+                         key=lambda m: m + d + j)
+    for m in order_weeks:
+        need = O[m]
+        for t in range(max(m + d, w_lo), m + d + j + 1):
+            if need <= 1e-9:
+                break
+            take = min(need, A[t] - claimed[t])
+            if take > 0.0:
+                claimed[t] += take
+                need -= take
+        unclaimed += max(0.0, need)
+    total_ord = sum(O[m] for m in order_weeks)
+    unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
+                        for t in range(w_lo, W) if M[t])
+    denom = max(1e-9, total_ord
+                + sum(A[t] for t in range(w_lo, W) if M[t]))
+    return (unclaimed + unclaimed_arr) / denom, len(order_weeks)
+
+
+def scan_delivery_window_masked(records, max_lag: int = MAX_LAG,
+                                max_jitter: int = 3,
+                                promote_resid: float = 0.15,
+                                margin: float = 0.5,
+                                min_scored: int = 4):
+    """Hole-tolerant joint (d,j) detector (awi-mech-v24). Episodes may
+    carry a validity mask M (economy_flow_pairs); missing M -> all
+    True (warehouse-compatible). Defers when fewer than min_scored
+    orders are verifiable under the candidate window — the evidence
+    floor. Returns (LagProposal, j_hat, scored_frac, grid)."""
+    eps = _flow_pairs(records)
+    grid, scored = {}, {}
+    for d in range(0, max_lag + 1):
+        for j in range(0, max_jitter + 1):
+            rs, ns = [], []
+            for ep in eps:
+                M = ep.get("M") or [True] * len(ep["A"])
+                r, n = _window_match_resid_masked(
+                    ep["O"], ep["A"], M, d, j)
+                rs.append(r)
+                ns.append(n)
+            grid[(d, j)] = float(np.mean(rs)) if rs else float("inf")
+            scored[(d, j)] = float(np.mean(ns)) if ns else 0.0
+    # same parsimony as _scan_window_eps: containment only, so the
+    # true support is the NARROWEST matching window — min j among
+    # low-resid cells, then argmin.
+    low = [(d, j) for (d, j), v in grid.items() if v <= promote_resid]
+    if low:
+        j_min = min(j for _, j in low)
+        tier = [(d, j) for (d, j) in low if j == j_min]
+        d_star, j_star = min(tier, key=grid.get)
+    else:
+        d_star, j_star = min(grid, key=grid.get)
+    best = grid[(d_star, j_star)]
+    mis = [v for (d, j), v in grid.items()
+           if d > d_star + j_star or d + j < d_star]
+    mis_best = min(mis) if mis else float("inf")
+    enough = scored[(d_star, j_star)] >= min_scored
+    promote = (d_star > 0 and best <= promote_resid
+               and best <= margin * mis_best and enough)
+    decided = ("promote" if promote
+               else "defer" if best <= promote_resid * 1.5
+               else "reject")
+    return (LagProposal(
+                name="DeliveryWindowMasked", lag=d_star, err=best,
+                err0=grid.get((0, 0), float("inf")), n=len(eps),
+                scores={f"{d}+{j}": v for (d, j), v in grid.items()},
+                decided=decided,
+                runner_up_err=mis_best),
+            j_star, scored[(d_star, j_star)], grid)
 
 
 def classify_delivery(records, thr: float = 18.0,

@@ -16,7 +16,7 @@ def _econ(D, seed=10, n=6, policy=WAIT, explore=0.0):
 
 def test_adapter_shapes():
     eps = economy_flow_pairs(_econ(3))
-    assert eps and all(set(ep) == {"O", "A"} for ep in eps)
+    assert eps and all({"O", "A"} <= set(ep) for ep in eps)
     assert all(len(ep["O"]) == len(ep["A"]) for ep in eps)
 
 
