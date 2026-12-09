@@ -879,7 +879,7 @@ What the track enforces:
 | Escalation | Adapters: sibling checkpoint, OpenAI-compatible HTTP endpoint, mock; frontier calls untested without credentials |
 | QAT | int4-weight fake-quant forward verified; no export/hardware validation |
 | Vectorized rollouts | Batched collection works; env steps still sequential per env |
-| GPU path | device_audit.py clean (0 violations): all tensor creation device-respecting, CPU encoders moved at call sites; bench.py auto-detects CUDA — runtime correctness still needs hardware |
+| GPU path | device_audit.py reports ~92 static hits (2026-12-09; mostly intentional CPU allocations — see AGENTS.md guidance); bench.py auto-detects CUDA — runtime correctness still needs hardware |
 
 ## The provenance invariant
 
