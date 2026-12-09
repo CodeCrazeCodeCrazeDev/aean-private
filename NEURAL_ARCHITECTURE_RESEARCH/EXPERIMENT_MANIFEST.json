@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-09T18:54:49+03:00",
+  "updated_eat": "2026-12-09T18:59:35+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -921,6 +921,30 @@
       "expected_resource_consumption": "CPU-only; roughly 20-40 minutes at one thread; no network; no spend",
       "authority": "mechanism-library generalization test (H-E3); does not change deployed defaults",
       "result": "FAMILY3_DETECTED_NOT_LOAD_BEARING: 6/6 correct-lag promotes; oracle-lag compose shows no gain over plain refit (impact fails at oracle level); validate_promote correctly rejects 6/6; persist/pooled dominate all probe refits on target fields."
+    },
+    {
+      "protocol": "awi-mech-v5",
+      "status": "PREDECLARED",
+      "hypothesis": "Explicit mechanism construction's sample-efficiency advantage over implicit sequence learning survives a 10x optimization budget (GRU hid=128, steps=1500 vs v2's hid=64/150) on the same evidence budget.",
+      "target_project": "AEAN",
+      "candidate_architecture": "GRUTransition (recurrent (obs-feat|action|params) -> next-feat predictor) at scaled budget vs AWI constructor arms on family-1 settle-delay cells",
+      "baselines": [
+        "constructed (oracle-level explicit compose)",
+        "pooled ridge",
+        "stale ridge",
+        "oracle"
+      ],
+      "dataset": "awi_mech_v2.py protocol: family-1 settle D=3, probe eps {10,20}; train seeds 40-42, eval 52000-52003, decision 62000-62003",
+      "evaluation_metrics": [
+        "held-out cash/field bin miss per arm",
+        "gru_probe/gru_pooled vs constructed gap",
+        "decision headroom under gate+headroom"
+      ],
+      "failure_criteria": [
+        "gru arm <= constructed cash-miss in >=2/3 seeds on any cell -> IMPLICIT_MATCHES_EXPLICIT"
+      ],
+      "expected_resource_consumption": "CPU-only; roughly 45-80 minutes at one thread (12 GRU fits at 1500 steps dominate); no network; no spend",
+      "authority": "implicit-vs-explicit credit test for H-E3; does not change deployed defaults"
     }
   ]
 }

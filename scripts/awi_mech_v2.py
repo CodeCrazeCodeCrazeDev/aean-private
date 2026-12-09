@@ -45,7 +45,7 @@ SUBSTRATES = {"aggregate": {},
               "tom": {"tom_competitors": 2}}
 
 
-def build_arms(train, probe, stale, D, gru_steps, gru_seed):
+def build_arms(train, probe, stale, D, gru_steps, gru_seed, gru_hid=64):
     prop = scan_settle_lag(probe)
     arms = {
         "persist": PersistTransition(),
@@ -59,9 +59,10 @@ def build_arms(train, probe, stale, D, gru_steps, gru_seed):
     }
     if gru_steps > 0:
         arms["gru_probe"] = GRUTransition.fit(probe, steps=gru_steps,
-                                             seed=gru_seed)
+                                             hid=gru_hid, seed=gru_seed)
         arms["gru_pooled"] = GRUTransition.fit(train + probe,
                                                steps=gru_steps,
+                                               hid=gru_hid,
                                                seed=gru_seed + 1)
     return prop, arms
 
@@ -75,7 +76,7 @@ def run_cell(label, tseed, train, stale, D, probe_eps, substrate,
                             horizon=args.horizon, cfg=cfgD)
     prop, arms = build_arms(train, probe, stale, D,
                             args.gru_steps if label in args.gru_cells
-                            else 0, tseed)
+                            else 0, tseed, args.gru_hid)
 
     eval_rows, det_robust = {}, []
     for eseed in args.eval_seeds:
@@ -155,6 +156,8 @@ def main():
     ap.add_argument("--delays", type=int, nargs="+", default=[2, 3, 4, 6])
     ap.add_argument("--probes", type=int, nargs="+", default=[4, 10, 20])
     ap.add_argument("--gru-steps", type=int, default=150)
+    ap.add_argument("--gru-hid", type=int, default=64)
+    ap.add_argument("--protocol", default=PROTOCOL)
     ap.add_argument("--out", default="data/awi_mech_v2.json")
     args = ap.parse_args()
     if args.smoke:
@@ -175,7 +178,7 @@ def main():
     gru_cells |= {"citizens", "tom"}
     args.gru_cells = gru_cells
 
-    report = {"protocol": PROTOCOL,
+    report = {"protocol": args.protocol,
               "args": {k: v for k, v in vars(args).items()
                        if isinstance(v, (int, float, str, bool, list))},
               "gru_cells": sorted(gru_cells), "seeds": {}}
