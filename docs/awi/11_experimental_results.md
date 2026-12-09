@@ -520,3 +520,40 @@ j=6. Compose validated 12/12 cells. Caveat: only one-sided uniform
 jitter was tested (delays never early); other noise shapes open.
 This closes the v7 brittleness finding end-to-end: detection stage
 is no longer the failing link.
+
+# 11j — Decision-level mechanism value (`awi-mech-v10`)
+
+Every prior endpoint was prediction-level; v10 asks whether the
+composed pipeline knowledge improves the reorder DECISION when the
+inbound credit covers the new order's full lead time. Policy:
+order = target - on_hand - E[arrivals over lead time | ord_seq,(d,j)]
+— the textbook base-stock convention (inventory position = on_hand
++ in-transit). Cells (D,j) in {(3,0),(3,1),(5,0),(5,2)}, 8 paired
+decision seeds.
+
+| cell | naive | shallow (v6) | deep_oracle | deep_det | deep stockout |
+|---|---|---|---|---|---|
+| 3x0 | 342.4 | 364.8 | 365.1 | 365.1 | 0.11 |
+| 3x1 | 314.2 | 342.7 | 327.1 | 327.1 | 0.19 |
+| 5x0 | 289.3 | 277.3 | 246.3 | 246.3 | 0.46 |
+| 5x2 | 270.1 | 272.6 | 184.5 | 184.5 | 0.51 |
+
+## Verdict — DEEP_CREDIT_NOT_LOAD_BEARING (falsifier a fires)
+
+deep_oracle beats shallow on only 1/4 cells; deep_det beats naive
+on 2/4. The in-transit credit IS correct inventory theory — and
+that is exactly why it loses: under the naive reorder convention,
+target=70 is an implicit over-buffer (~3.5 weeks of demand, covering
+lead time). Crediting the full queue lowers on_hand toward
+target - lead_demand ~ 0 during the 5-week lead -> stockouts
+0.46-0.51 vs naive 0.09-0.12. Under base-stock convention the
+correct target is lead_demand + safety (~100+), not 70: the
+comparison conflates mechanism knowledge with reorder-target
+calibration. The mechanism is load-bearing for PREDICTION at every
+tested noise level, but its decision value is convention-dependent
+— knowing the queue only helps if the ordering target is calibrated
+for in-transit accounting. Detection itself was flawless again
+(exact (d,j) on all 4 cells: (3,0),(3,1),(5,0),(5,2)).
+Consistent mirror of the v5 economy finding: decision surfaces
+tolerate prediction error AND reject prediction perfection when the
+policy convention is mismatched.
