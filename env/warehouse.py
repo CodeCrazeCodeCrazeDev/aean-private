@@ -33,6 +33,7 @@ class WarehouseConfig:
     demand_mu: float = 14.0        # units per week
     demand_sd: float = 4.0
     pipeline_delay: int = 1        # hidden mechanism: order -> +D arrival
+    delay_jitter: int = 0          # order at t lands at t+D+U{0..j}
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -78,9 +79,11 @@ class WarehouseEnv:
         self.sales = min(self.on_hand, self.demand)
         lost = self.demand - self.sales
         self.on_hand -= self.sales
-        # 3. agent's order enters the hidden pipeline at t + D
+        # 3. agent's order enters the hidden pipeline at t + D + jitter
+        #    (jitter >= 0: deliveries are never early — causal)
         self.ordered = float(max(0.0, order_units))
-        self.pipeline.append((self.week + cfg.pipeline_delay,
+        jitter = self.rng.randint(0, cfg.delay_jitter)
+        self.pipeline.append((self.week + cfg.pipeline_delay + jitter,
                               self.ordered))
         reward = (cfg.unit_price * self.sales - cfg.hold_cost
                   * self.on_hand - cfg.lost_cost * lost

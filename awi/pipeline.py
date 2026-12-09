@@ -159,6 +159,53 @@ class PipeLagTransition:
         return to_arrived_bin(self.next_units(r, ctx))
 
 
+class PipeLagJitter:
+    """Jitter-law compose (awi-mech-v7): under a stochastic delay
+    t+D+U{0..j}, next week's arrival is a sum over the last j+1 weeks'
+    orders gated by independent jitter draws:
+        arrived_{t+1} = sum_{k=0..j} ordered_{t+1-D-k} * 1[k_{..}=k]
+    Enumerates the 2^{j+1} arrival configurations with their
+    probabilities and returns the MODAL bin — the Bayes predictor for
+    bin-miss (the expectation is optimal only under squared error and
+    loses on 0/1 loss; measured in the v7 unit test)."""
+
+    def __init__(self, lag, jitter, probs=None):
+        self.lag = lag
+        self.jitter = jitter
+        self.probs = probs or [1.0 / (jitter + 1)] * (jitter + 1)
+
+    @classmethod
+    def fit(cls, records, lag: int, jitter: int):
+        return cls(lag, jitter)
+
+    def next_units(self, r, ctx=None):
+        """Modal arrival value (units) over enumerated jitter configs."""
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        cand = []
+        for k, p in enumerate(self.probs):
+            idx = r["week"] + 1 - self.lag - k
+            cand.append((hist[idx] if 0 <= idx < len(hist) else 0.0, p))
+        # each candidate either contributes its full order (its jitter
+        # draw equals k) or nothing; independent draws
+        bin_mass = {}
+        n = len(cand)
+        for mask in range(1 << n):
+            val, pr = 0.0, 1.0
+            for k, (o, p) in enumerate(cand):
+                if mask >> k & 1:
+                    val += o
+                    pr *= p
+                else:
+                    pr *= (1.0 - p)
+            b = to_arrived_bin(val)
+            bin_mass[b] = bin_mass.get(b, 0.0) + pr
+        best = max(bin_mass.items(), key=lambda kv: (kv[1], kv[0]))
+        return best[0] * ARR_BIN
+
+    def next_bin(self, r, ctx=None):
+        return int(self.next_units(r, ctx) / ARR_BIN)
+
+
 def validate_warehouse(base, candidate, records, ctx=None):
     """TEST stage: candidate promotes only if it does not regress vs
     base on held-out next-arrived bins."""
