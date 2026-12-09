@@ -14,9 +14,9 @@ Verdicts:
 """
 import argparse, json, time
 from awi.collect import collect_records
+from awi.constructor import scan_settle_lag
 from awi.pipeline import (economy_flow_pairs, scan_delivery_window,
-                          scan_delivery_window_masked,
-                          scan_settle_lag)
+                          scan_delivery_window_masked)
 from env.economy import EconomyConfig
 
 PROTOCOL = "awi-mech-v24"

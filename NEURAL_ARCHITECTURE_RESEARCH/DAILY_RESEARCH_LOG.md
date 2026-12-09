@@ -275,3 +275,14 @@ economy detector — hole-tolerant by skipping uncomputable months.
 Boundary: detector generality is channel-quality-gated, not
 mechanism-limited (the A[t]~rev[t-D] identity is exact wherever
 computable). Artifact `data/awi_mech_v23.json`.
+
+
+## 2026-12-10 — awi-mech-v24 `[MEASURED]` MASK_INSUFFICIENT
+
+Masked window-matching on holey economy channels: the validity mask
+repaired the estimator (exact-lag argmin under founder, phantom
+jitter eliminated) but only 0-8 of ~18 orders survive full-window
+verifiability at >50% hole rates -> evidence floor defers. Deeper
+boundary: per-order attribution needs more channel completeness
+than per-month identity checking; each ontology keeps its
+channel-appropriate detector. Artifact `data/awi-mech-v24.json`.

@@ -1442,6 +1442,32 @@
       "authority": "tests detector generality claim in H-E3; no deployment change",
       "artifact": "data/awi_mech_v23.json",
       "result": "TRANSFER_CHANNEL_LIMITED: window-matching transfers to economy records iff the derived arrival channel is computable. Under a wait-only probe (0-17 holes) the scan promotes at the exact lag on 10/12 cells (d2/d3/d5/nolag); under the scripted founder policy (48-77 holes from RAISE/KILL/gated months) it fails closed (defer/reject) except one phantom-jitter flag (t12 d2 -> (2,3): right lag, fabricated j). scan_settle_lag remains the correct economy detector (11/12 promotes, hole-tolerant by skipping uncomputable months). Detector generality is real but channel-quality-gated, not unconditional."
+    },
+    {
+      "protocol": "awi-mech-v24",
+      "status": "MEASURED",
+      "hypothesis": "Masked window-matching (validity mask on derived arrival channel) repairs cross-ontology transfer under the holey founder policy.",
+      "target_project": "AEAN",
+      "candidate_architecture": "economy_flow_pairs emits M mask; scan_delivery_window_masked scores only fully-verifiable order windows + evidence floor",
+      "baselines": [
+        "unmasked scan_delivery_window (v23)",
+        "scan_settle_lag reference"
+      ],
+      "dataset": "economy records, cells d2/d3/d5/nolag x policies founder/wait, seeds 10-12",
+      "evaluation_metrics": [
+        "masked argmin lag per cell",
+        "promote/defer + verifiable count",
+        "phantom flags"
+      ],
+      "failure_criteria": [
+        "masked promotes wrong lag",
+        "false promote on nolag",
+        "fabricated jitter"
+      ],
+      "expected_resource_consumption": "CPU-only; ~5 min",
+      "authority": "repair probe for v23 boundary; no deployment change",
+      "artifact": "data/awi-mech-v24.json",
+      "result": "MASK_INSUFFICIENT: masking repaired the ESTIMATOR (exact-lag argmin under founder, err 0.000-0.03, phantom-jitter flag eliminated) but the evidence floor binds \u2014 only 0-8 of ~18 orders are fully verifiable at >50% hole rates, so it defers honestly (2 exact promotes, 8 defers, 2 fail-closed rejects). Structural cause: window-matching needs per-order attribution; scan_settle_lag scores a per-month identity and tolerates the same holes. Each ontology keeps its channel-appropriate detector."
     }
   ]
 }

@@ -891,3 +891,26 @@ jitter from hole mass). The A[t]~rev[t-D] identity is exact at
 every computable t — the boundary is channel completeness, not the
 mechanism class. scan_settle_lag remains the economy detector:
 hole-tolerant by construction.
+
+## awi-mech-v24 — masked matching under holey channels `[MEASURED]`
+
+v23 boundary repair attempt: validity mask M on derived arrivals;
+score only fully-verifiable order windows; evidence floor
+(min_scored=4). Founder-policy cells, seeds 10-12.
+
+| result | masked | unmasked (v23) |
+|---|---|---|
+| argmin lag | exact on all scored cells | wrong/fabricated on several |
+| phantom jitter | none | 1 (t12 d2 -> (2,3)) |
+| promotes | 2 exact | 1 phantom |
+| defers/rejects | 10 fail-closed | 11 fail-closed |
+| verifiable orders | 0-8 of ~18 | n/a |
+
+### Verdict — MASK_INSUFFICIENT
+
+The mask repaired the ESTIMATOR; the EVIDENCE ran out. Window
+matching needs per-order attribution — at >50% hole rates too few
+orders have fully-verifiable windows. scan_settle_lag tolerates the
+same holes because it scores a per-month identity, not per-order
+assignment. Channel constraint refined: attribution granularity,
+not just completeness.

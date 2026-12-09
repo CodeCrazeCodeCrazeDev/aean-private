@@ -312,3 +312,32 @@ completeness, not the mechanism class. Detector generality is real
 but channel-quality-gated: each ontology needs an arrival channel
 complete enough for window matching, or a hole-tolerant detector
 like scan_settle_lag. Raw artifact: `data/awi_mech_v23.json`.
+
+### Experiment result - awi-mech-v24 `[MEASURED]`
+
+Repair probe on the v23 boundary: economy_flow_pairs now emits a
+per-t validity mask M (hole months = unverifiable, not A=0), and
+scan_delivery_window_masked scores an order only when its WHOLE
+claim window is verifiable, excludes masked weeks from arrival-mass
+accounting, and defers below a min_scored evidence floor. Result:
+`MASK_INSUFFICIENT`.
+
+- The mask REPAIRED THE ESTIMATOR: under the founder policy the
+  masked argmin lands at the exact lag on every scored cell
+  (err 0.000-0.03), and the v23 phantom-jitter flag is gone
+  (t12 d2: unmasked (2,3)/promote -> masked reject).
+- The EVIDENCE FLOOR is what binds: at >50% hole rates only 0-8 of
+  ~18 billed orders have fully-verifiable windows -> honest defer
+  (2 exact promotes, 8 defers, 2 fail-closed rejects).
+- Structural cause: window-matching requires PER-ORDER attribution;
+  scan_settle_lag scores a PER-MONTH residual identity and
+  tolerates the same holes. At this hole rate the finer-grained
+  detector runs out of evidence first.
+- Two degenerate near-empty-scoring cells inflated residuals to
+  ~1e6 via the 1e-9 denom floor — fail-closed direction (reject),
+  benign but noted.
+
+Boundary sharpened: the channel constraint is not just
+completeness but attribution granularity — hole-tolerant detectors
+exist (per-month identities) precisely because they need less
+per-unit evidence than window matching.
