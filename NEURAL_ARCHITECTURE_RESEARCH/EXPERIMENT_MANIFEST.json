@@ -1316,6 +1316,32 @@
       "authority": "latent+jitter compound test; does not change deployed defaults",
       "artifact": "data/awi_mech_v18.json",
       "result": "LATENT_JITTER_DECOMPOSED: per-episode (d,j) argmin clustering recovers lanes {2,5} + j=1 exactly 3/3; lane-margin gate rejects uniform-jitter flat-landscape slices (jit24 defers 3/3 \u2014 specificity failure caught and repaired pre-results); adaptive compose best 3/3. Taxonomy closed on all named superpositions."
+    },
+    {
+      "protocol": "awi-mech-v19",
+      "status": "PREDECLARED",
+      "hypothesis": "A linear delay ramp is flagged as drift by segmented scanning but is distinguishable from a step only by a ramp-aware compose (booking-week delay function).",
+      "target_project": "AEAN",
+      "candidate_architecture": "delay_ramp_weeks config; PipeLagRamp compose (delay(m) = D0 + (m-S)//ramp capped)",
+      "baselines": [
+        "step35 (v13) cells",
+        "stationary anchors",
+        "PipeLagStep/PipeLagJitter wrong-type"
+      ],
+      "dataset": "warehouse probe+eval; cells ramp35r4, step35, d3, d5; seeds 30-32",
+      "evaluation_metrics": [
+        "segment drift flag per cell",
+        "segment (d,j) per half",
+        "bin miss per compose"
+      ],
+      "failure_criteria": [
+        "segments miss drift on >1/3 ramp cells",
+        "false drift on stationary >1/3",
+        "ramp compose not best on ramp cells >1/3"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "last nonstationary shape test; does not change deployed defaults",
+      "artifact": "data/awi_mech_v19.json"
     }
   ]
 }
