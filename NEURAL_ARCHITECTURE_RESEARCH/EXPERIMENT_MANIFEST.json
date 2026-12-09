@@ -1370,6 +1370,29 @@
       "authority": "closes the last conservation-class question (leakage); does not change deployed defaults",
       "artifact": "data/awi_mech_v20.json",
       "result": "LEAKAGE_DECOMPOSED: leak-aware (d,j,p) scan recovers lag exactly 6/6 drop cells, p_hat=0 on all 9 clean cells; halves compose miss at p=0.3 (0.14 vs 0.31). Fit-quality-aware parsimony added after naive min-p preferred borderline no-leak fits. Conservation frontier closed: stationary/jitter/conditional/step/ramp/latent/compounds/broken."
+    },
+    {
+      "protocol": "awi-mech-v21",
+      "status": "PREDECLARED",
+      "hypothesis": "The scan-disagreement pattern identifies the mechanism class: classify_delivery() returns the correct class label on representative cells.",
+      "target_project": "AEAN",
+      "candidate_architecture": "classify_delivery dispatch: leaky -> conditional -> lanes -> segments -> window ordering; compound flags from multiple promotes",
+      "baselines": [
+        "per-scan results on identical cells (v13-v20 archived)"
+      ],
+      "dataset": "one representative config per class: d3 stationary, jit1, conditional lanes, latent lanes, step35, drop30, step+jitter compound; seeds 30-32",
+      "evaluation_metrics": [
+        "class label correct per cell",
+        "false positive flags",
+        "wall time per classify"
+      ],
+      "failure_criteria": [
+        "wrong class on >2/7 cells any seed",
+        "false compound flags on simple cells"
+      ],
+      "expected_resource_consumption": "CPU-only; ~15 min (segment scan is the cost driver)",
+      "authority": "consolidation only \u2014 no new mechanism claims",
+      "artifact": "data/awi_mech_v21.json"
     }
   ]
 }
