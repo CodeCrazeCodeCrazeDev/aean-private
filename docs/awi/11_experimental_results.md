@@ -866,3 +866,28 @@ disagreement is the evidence, promote-confidence is not.
 
 Closing rule of the arc: scans compose dimensionally — when one
 matcher explains a dimension, the other checks route THROUGH it.
+
+## awi-mech-v23 — cross-ontology detector transfer `[MEASURED]`
+
+Does the warehouse window-matcher transfer to the economy ontology
+via derived flow-pairs (O=rev_seq billed, A=cash_next-cash_t+burn
++spend)? Two probe policies per cell (founder = holey channel,
+wait = clean channel), seeds 10-12.
+
+| cell | founder ref | founder win | wait win |
+|---|---|---|---|
+| d2 x3 | 2/promote x3 | (3,3)rej / (2,1)def / (2,3)**promote** | rej / (2,0)p x2 |
+| d3 x3 | 3/promote x3 | (4,3)rej / (3,3)def / (0,0)rej | (0,3)rej / (3,0)p x2 |
+| d5 x3 | 5/defer x3 | (3,3)rej / (3,3)def / (7,3)rej | (5,0)promote x3 |
+| nolag x3 | 1/promote x3 | (0,3)rej / (1,1)def / (1,3)rej | (1,0)promote x3 |
+
+### Verdict — TRANSFER_CHANNEL_LIMITED
+
+Window-matching transfers iff the derived arrival channel is
+computable at nearly every step: exact-lag promote on 10/12 clean-
+channel cells; fail-closed (defer/reject) on holey channels plus
+one phantom-jitter flag (t12 d2 -> (2,3): right lag, fabricated
+jitter from hole mass). The A[t]~rev[t-D] identity is exact at
+every computable t — the boundary is channel completeness, not the
+mechanism class. scan_settle_lag remains the economy detector:
+hole-tolerant by construction.

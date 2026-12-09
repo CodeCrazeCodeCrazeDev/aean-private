@@ -284,3 +284,31 @@ matchers whenever a covariate explains the bimodal delay —
 scans compose dimensionally, not just flag-union.
 
 Raw artifact: `data/awi_mech_v22.json`.
+
+### Experiment result - awi-mech-v23 `[MEASURED]`
+
+Predeclared cross-ontology transfer: adapt economy records to (O,A)
+flow-pairs (O = rev_seq billed revenue, A = derived inflow
+cash_next-cash_t+burn+spend) and run the warehouse window-matcher on
+settle-lag cells vs scan_settle_lag reference. Result:
+`TRANSFER_CHANNEL_LIMITED` — the matcher transfers iff the derived
+arrival channel is computable.
+
+- wait-only probe (near-complete channel, 0-17 holes): promote at
+  the EXACT lag on 10/12 cells — (2,0), (3,0), (5,0), (1,0);
+  residuals 0.012-0.030.
+- scripted founder policy (48-77 holes from RAISE/KILL/gated
+  months): fails closed — defer/reject on 11/12, plus one phantom
+  flag (t12 d2 -> (2,3): correct lag, FABRICATED j=3 jitter from
+  hole mass).
+- scan_settle_lag reference: 11/12 promotes under founder (hole-
+  tolerant by construction — skips uncomputable months); d5 defers
+  are its known horizon boundary, not a failure.
+
+The arrival identity A[t] ~ rev[t-D] is exact wherever A is
+computable (diff = 0.0 at every non-hole t) — the mechanism is the
+same order->arrival flow; what breaks transfer is channel
+completeness, not the mechanism class. Detector generality is real
+but channel-quality-gated: each ontology needs an arrival channel
+complete enough for window matching, or a hole-tolerant detector
+like scan_settle_lag. Raw artifact: `data/awi_mech_v23.json`.

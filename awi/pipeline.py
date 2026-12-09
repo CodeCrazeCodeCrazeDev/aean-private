@@ -41,7 +41,11 @@ class LagProposal:
 
 
 def _flow_pairs(records):
-    """(ordered_t, arrived_t) series per episode."""
+    """(ordered_t, arrived_t) series per episode. Accepts either raw
+    warehouse records or pre-paired episode dicts (economy adapter,
+    awi-mech-v23)."""
+    if records and isinstance(records[0], dict) and "O" in records[0]:
+        return records
     eps, cur = [], None
     for r in records:
         if r["week"] == 0:
@@ -705,6 +709,36 @@ def scan_delivery_lanes(records, max_lag: int = MAX_LAG,
                 decided=decided, runner_up_err=med_margin,
                 scores={str(d): n for d, n in shares.items()}),
             lanes, j_mode, per_ep)
+
+
+_SKIP_ACTIONS = (5, 9)     # RAISE (amount hidden), KILL (terminal)
+
+
+def economy_flow_pairs(records):
+    """Economy-ontology adapter (awi-mech-v23): map economy records to
+    the warehouse (O, A) flow-pair format so the window-matching
+    detector family runs on settle-lag data.
+
+    O[m] = rev_seq[m] — revenue BILLED at month m (the "order").
+    A[t] = realized cash inflow at t = cash_next - cash_t + burn_next
+    + spend — DERIVED, not directly observed: it is None on RAISE /
+    KILL / gated transitions (arrival channel has holes -> 0)."""
+    eps, cur = [], None
+    for r in records:
+        if r["t"] == 0:
+            cur = {"O": [], "A": []}
+            eps.append(cur)
+        cur["O"] = list(r["rev_seq"])
+        if r["action"] in _SKIP_ACTIONS or r["gated"]:
+            cur["A"].append(0.0)
+        else:
+            cur["A"].append(float(r["cash_next"] - r["cash_t"]
+                                  + r["burn_next"] + r["spend"]))
+    # pad O to the arrival axis length (O accumulates only through t)
+    for ep in eps:
+        while len(ep["O"]) < len(ep["A"]):
+            ep["O"].append(0.0)
+    return eps
 
 
 def classify_delivery(records, thr: float = 18.0,

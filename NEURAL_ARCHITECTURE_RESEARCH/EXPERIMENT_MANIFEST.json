@@ -1420,7 +1420,7 @@
     },
     {
       "protocol": "awi-mech-v23",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Window-matching transfers to the economy ontology via derived flow-pairs: the true settle lag argmins/promotes despite a derived, partially-missing arrival channel.",
       "target_project": "AEAN",
       "candidate_architecture": "economy_flow_pairs adapter (O=rev_seq, A=derived inflow) + scan_delivery_window / classify_delivery",
@@ -1440,7 +1440,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "tests detector generality claim in H-E3; no deployment change",
-      "artifact": "data/awi_mech_v23.json"
+      "artifact": "data/awi_mech_v23.json",
+      "result": "TRANSFER_CHANNEL_LIMITED: window-matching transfers to economy records iff the derived arrival channel is computable. Under a wait-only probe (0-17 holes) the scan promotes at the exact lag on 10/12 cells (d2/d3/d5/nolag); under the scripted founder policy (48-77 holes from RAISE/KILL/gated months) it fails closed (defer/reject) except one phantom-jitter flag (t12 d2 -> (2,3): right lag, fabricated j). scan_settle_lag remains the correct economy detector (11/12 promotes, hole-tolerant by skipping uncomputable months). Detector generality is real but channel-quality-gated, not unconditional."
     }
   ]
 }

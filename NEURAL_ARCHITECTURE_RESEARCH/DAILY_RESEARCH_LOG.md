@@ -261,3 +261,17 @@ lane-aware conditional segments (one lane's step was masked by the
 other's shared support; drift now fires on half-disagreement at
 defer level). Scans now compose dimensionally. Artifact
 `data/awi_mech_v22.json`.
+
+
+## 2026-12-10 — awi-mech-v23 `[MEASURED]` TRANSFER_CHANNEL_LIMITED
+
+Cross-ontology detector transfer: economy records adapted to (O,A)
+flow-pairs (O=rev_seq, A=derived inflow) run through the warehouse
+window-matcher. Under a clean wait-only channel the scan promotes
+at the exact settle lag on 10/12 cells (resid 0.01-0.03); under
+the scripted founder policy (48-77 holey months) it fails closed
+with one phantom-jitter flag. scan_settle_lag remains the correct
+economy detector — hole-tolerant by skipping uncomputable months.
+Boundary: detector generality is channel-quality-gated, not
+mechanism-limited (the A[t]~rev[t-D] identity is exact wherever
+computable). Artifact `data/awi_mech_v23.json`.
