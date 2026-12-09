@@ -621,3 +621,28 @@ The lifecycle's discriminating variable is whether the mechanism's
 conserved quantity is *temporally positioned* (lag families: yes —
 knowing WHEN the mass lands is the value) or *unpositioned* (episodic:
 the mass exists but its timing is noise).
+
+
+# awi-mech-v13 — non-stationary mechanism: delay step `[MEASURED]`
+
+Does the joint window scan distinguish a mid-episode delay step
+(D 3->5 @ wk13) from stationary jitter covering the same support?
+`scan_delivery_window_segments` scans early (truncated) and late
+(full order history, arrivals scored past burn-in) halves; drift iff
+halves promote at different lags.
+
+| cell | whole scan | segments | drift | pipe_win | pipe_step_det | stale |
+|---|---|---|---|---|---|---|
+| step35 x3 | (3,2)promote x2, (2,1)defer | (3,0)/(5,0) x3 | T/T/T | .36/.38/.66 | **.000 x3** | ~.64 |
+| jit32 x3 | (3,2)promote x3 | mixed, no 2x-promote | F/F/F | .36-.39 | .44-.46 | ~.62 |
+| d3/d5 x6 | exact x6 | exact x6 | F x6 | .000 | .000 | ~.64 |
+
+## Verdict — DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR
+
+Whole-probe scanning cannot tell a step from jitter (identical
+(3,2) promotes). Segmented scanning recovers the step exactly with
+zero false drift flags. Crucially the ambiguity is LOAD-BEARING —
+unlike v9's parameter-robust compose, wrong-type compose costs
+0.36-0.66 vs 0.000: a covering window is not the mechanism. The
+stationarity assumption is the joint detector's remaining boundary;
+segmented detection closes it for step nonstationarity.

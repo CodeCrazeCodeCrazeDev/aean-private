@@ -190,3 +190,8 @@ Predeclared calibration-controlled decision value: each reorder arm tunes its ow
 ## 2026-12-09 — awi-mech-v12 `[MEASURED]` EPISODIC_DETECTED_NOT_LOAD_BEARING
 
 Fourth (last) signature family: whale churn episodic events. `scan_whale_churn` promote 4/6 fired cells (3/3 at w=0.4, rate-limited 1/3 at w=0.2), w=0 control rejects 3/3. Composed whale arm bit-identical to stale everywhere (expected correction sub-bin); all arms miss 100% of event months — mechanism value is unpredictable timing. Four-family identifiability x impact matrix complete. Artifact `data/awi_mech_v12.json`.
+
+
+## 2026-12-09 — awi-mech-v13 `[MEASURED]` DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR
+
+Nonstationary delay step 3->5: whole-scan reads it as (3,2) jitter (identical to matched-jitter control) but segmented half-probe scan recovers (3,0)/(5,0) exactly, drift flag 3/3, zero false flags on stationary cells. Ambiguity is load-bearing: jitter compose on step = 0.36-0.66 miss vs 0.000 step-aware; wrong-type harm symmetric. Third detection class (regime-change) added to the family matrix. Artifact `data/awi_mech_v13.json`.

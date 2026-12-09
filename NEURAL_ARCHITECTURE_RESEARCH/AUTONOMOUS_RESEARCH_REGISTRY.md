@@ -104,3 +104,14 @@ Predeclared episodic-mechanism family (whale churn): `scan_whale_churn` (median+
 - validate_promote promotes whale_det 6/6 (never regresses — it is the same model).
 
 Four-family signature matrix complete: settle lag (identifiable+load-bearing -> compose), price latency (neither -> decline), feedback delay (identifiable, not load-bearing -> detect only), whale churn (detectable rate-limited, not load-bearing — event timing is the value). Raw artifact: `data/awi_mech_v12.json`.
+
+
+### Experiment result - awi-mech-v13 `[MEASURED]`
+
+Predeclared nonstationary-mechanism test: warehouse pipeline delay steps D0=3->D1=5 at week 13 vs matched-support stationary jitter (3,2). New machinery: `delay_step_week/delay_step_to` config, `scan_delivery_window_segments` (early half truncated; late half keeps full order history with arrivals scored past burn-in split+max_lag), `PipeLagStep` compose. Result: `DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR / AMBIGUITY_LOAD_BEARING` —
+
+- Whole-probe window scan CANNOT distinguish step from jitter: promotes (3,2) on step cells 2/3 + defer 1, identical to the (3,2) promotes on true jitter 3/3.
+- Segmented scan disambiguates: recovers early (3,0) / late (5,0) exactly on all 3 step seeds with drift=True; 0 false-drift flags on 3 jitter + 6 stationary cells (specificity clean).
+- The ambiguity IS decision-relevant (contrary to predeclared expected-adequate compose): jitter-window compose on a step costs 0.36-0.66 next_arrived bin-miss vs 0.000 for segment-detected step compose on every seed — wrong mechanism TYPE is materially harmful even when the window "covers" the truth. Misapplied step compose on real jitter costs 0.44-0.46 vs 0.36-0.39 — symmetric harm, both directions matter.
+
+Extends the matrix: detection classes now lag / episodic / regime-change; compose requires the right mechanism TYPE, not just parameters. Raw artifact: `data/awi_mech_v13.json`.

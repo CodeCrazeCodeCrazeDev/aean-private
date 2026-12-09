@@ -1156,7 +1156,7 @@
     },
     {
       "protocol": "awi-mech-v13",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "A mid-episode pipeline-delay step (D0->D1) is indistinguishable from stationary jitter covering the same support under whole-probe window scanning, and a segmented scan (probe halves) recovers the step.",
       "target_project": "AEAN",
       "candidate_architecture": "scan_delivery_window_segments: split probe by week halves, window-scan each, drift flag iff both halves promote at different lags",
@@ -1179,7 +1179,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "nonstationarity probe for the joint detector; does not change deployed defaults",
-      "artifact": "data/awi_mech_v13.json"
+      "artifact": "data/awi_mech_v13.json",
+      "result": "DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR / AMBIGUITY_LOAD_BEARING: whole scan promotes (3,2) on step identically to jitter control; segmented scan recovers (3,0)/(5,0) exactly, drift 3/3, zero false flags on 9 stationary cells. Jitter compose on step costs 0.36-0.66 vs 0.000 step-aware \u2014 wrong mechanism type is materially harmful; third detection class (regime-change) added."
     }
   ]
 }
