@@ -294,6 +294,129 @@ class PriceLagRidge:
         return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
 
 
+# ================= third mechanism family: feedback delay =================
+#
+# spec.feedback_delay: BUILD/BUY/HIRE/PARTNER push their effects into a
+# pending queue that lands D months after the action (quality[1],
+# reputation[4], team_quality[3]). Hidden spec parameter, not in obs.
+# Fingerprint is deterministic like family 1 but on the INPUT side:
+# quality only moves via pending landings, so a spend at month m
+# produces a clean dQ spike at month m+D and ~zero elsewhere.
+# The settle identity does not fire (cash still settles instantly) and
+# the price-latency scan does not fire (no price channel) — a third
+# separable signature.
+
+_Q_ACTIONS = (1, 2)          # BUILD / BUY: quality-directed spend
+MIN_FEEDBACK_EVENTS = 8
+MIN_FEEDBACK_RESP = 0.005    # feat units; true bumps ~0.05-0.1
+
+
+def _fb_episodes(records):
+    eps, cur = [], None
+    for r in records:
+        if r["t"] == 0:
+            cur = {"Q": [], "S": [], "A": []}
+            eps.append(cur)
+        cur["Q"].append(r["feat"][1])                # product_quality
+        cur["S"].append(r["spend"] if r["action"] in _Q_ACTIONS
+                        else 0.0)                    # spend at month m
+        cur["A"].append(r["action"])
+    return eps
+
+
+def scan_feedback_lag(records, max_lag: int = MAX_LAG,
+                      min_resp: float = MIN_FEEDBACK_RESP
+                      ) -> MechanismProposal:
+    """Recover action->state feedback delay: a BUILD/BUY spend at
+    month m bumps quality at month m+D. score(d) = spend-weighted
+    excess per-step dQ at relative month d over global drift.
+    Lag convention matches the env parameter D."""
+    eps = _fb_episodes(records)
+    drift, dn = 0.0, 0
+    for ep in eps:
+        Q = ep["Q"]
+        for m in range(len(Q) - 1):
+            drift += Q[m + 1] - Q[m]
+            dn += 1
+    drift = drift / dn if dn else 0.0
+    num = {d: 0.0 for d in range(1, max_lag + 1)}
+    den = {d: 0.0 for d in range(1, max_lag + 1)}
+    n_ev = {d: 0 for d in num}
+    for ep in eps:
+        Q, S = ep["Q"], ep["S"]
+        for m, sp in enumerate(S):
+            if sp <= 0:
+                continue
+            for d in num:
+                j = m + d
+                if j + 1 >= len(Q):                 # dQ[j]=Q[j+1]-Q[j]
+                    continue
+                num[d] += sp * (Q[j + 1] - Q[j] - drift)
+                den[d] += sp
+                n_ev[d] += 1
+    scores = {d: (num[d] / den[d] if n_ev[d] >= MIN_FEEDBACK_EVENTS
+                  and den[d] > 1e-9 else 0.0) for d in num}
+    l_star = max(scores, key=scores.get)
+    second = max((v for d, v in scores.items() if d != l_star),
+                 default=0.0)
+    promote = (scores[l_star] >= min_resp
+               and n_ev[l_star] >= MIN_FEEDBACK_EVENTS)
+    decided = ("defer" if promote and second > scores[l_star] * 0.9
+               else "promote" if promote else "reject")
+    return MechanismProposal(
+        name="FeedbackDelay", lag=l_star if decided != "reject" else 0,
+        err=scores[l_star], err0=scores.get(1, 0.0),
+        n=sum(n_ev.values()), scores=scores, decided=decided,
+        runner_up_err=second)
+
+
+def _qspend(act_seq, feat_seq, cur, d):
+    """Quality-directed spend executed d months before current step
+    index `cur` (BUILD/BUY spend cash*p[0]); 0 if out of range or the
+    month used another action. Pending input of the delay queue."""
+    m = cur - d
+    if not (0 <= m < len(act_seq)) or m >= len(feat_seq):
+        return 0.0
+    a, p = act_seq[m]
+    return feat_seq[m][0] * 5.0 * p[0] if a in _Q_ACTIONS else 0.0
+
+
+class FeedbackLagRidge:
+    """Feature-compose for the feedback-delay family: ridge refit with
+    lagged quality-directed-spend columns — the pending-queue inputs
+    the base obs lacks. Same shape as PriceLagRidge; the current
+    action's effect arrives D months later so it is NEVER a next-state
+    feature — only history is."""
+
+    def __init__(self, W, lags):
+        self.W, self.lags = W, lags
+
+    @classmethod
+    def _sf(cls, rec_or_hist, lags):
+        acts = rec_or_hist["act_seq"]
+        feats = rec_or_hist["feat_seq"]
+        cur = (rec_or_hist["t"] if "t" in rec_or_hist
+               else len(acts))       # ctx: current action not yet logged
+        return np.array([_qspend(acts, feats, cur, d)
+                         for d in lags], dtype=float)
+
+    @classmethod
+    def fit(cls, records, pairs, lags=(3,), lam: float = 1.0):
+        X, _, Y = featurize(pairs)
+        E = np.stack([cls._sf(r, lags) for r in records])
+        Xb = np.hstack([X, E, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        return cls([np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+                    for f in range(F)], lags)
+
+    def next_bins(self, obs, a, p, ctx: dict | None = None):
+        x = _features_one(obs, a, p)[:-1]
+        xb = np.concatenate(
+            [x, self._sf(ctx or {"act_seq": [], "feat_seq": []},
+                         self.lags), [1.0]])
+        return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
+
+
 def validate_promote(base, candidate, records, fields=(0,),
                      ctx_fn=None, tol: float = 0.0) -> dict:
     """Held-out validation gate — the lifecycle's TEST stage.

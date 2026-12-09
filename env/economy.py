@@ -121,6 +121,12 @@ class EconomyConfig:
                                        # effect L months late; market responds
                                        # to effective price. Hidden — second
                                        # mechanism family, no cash identity.
+    feedback_delay_months: int | None = None
+                                       # not None: force spec.feedback_delay
+                                       # (BUILD/BUY/HIRE/PARTNER effects land
+                                       # D months after the action). None =
+                                       # natural 1+int(4*cycle_time). Third
+                                       # mechanism family: action->state lag.
 
 
 @dataclass
@@ -165,6 +171,8 @@ class EconomyEnv:
             sampler = self.cfg.adversarial_sampler
             axes = (sampler.sample(self.rng) if sampler else sample_axes(self.rng))
         self.spec = spec_from_axes(axes, self.rng)
+        if self.cfg.feedback_delay_months is not None:
+            self.spec.feedback_delay = self.cfg.feedback_delay_months
         self.state = CompanyState(cash=self.cfg.starting_cash *
                                   (1 + self.spec.axes.capital_intensity))
         self.regime = self.rng.choice([0, 1, 1, 2])
@@ -338,6 +346,8 @@ class EconomyEnv:
             self.pending.append((s.month + delay, "reputation", 0.15 * p[0]))
         elif a == 8:                                      # PIVOT
             self.spec = spec_from_axes(self.spec.axes, self.rng)
+            if self.cfg.feedback_delay_months is not None:
+                self.spec.feedback_delay = self.cfg.feedback_delay_months
             old = [c * 0.2 for c in self.customers]
             self.segments = self._build_segments()
             self.customers = (old + [0.0] * len(self.segments))[:len(self.segments)]
