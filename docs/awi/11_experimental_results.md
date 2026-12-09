@@ -813,3 +813,30 @@ The reusable selection lesson (with v18's margin gate): parsimony
 tiers must be restricted to cells within ~2x of the global best
 residual — a borderline cheap explanation must not beat a tight
 expensive one.
+
+
+# awi-mech-v21 — unified class detector `[MEASURED]`
+
+classify_delivery() consolidates the v9-v20 scans into one
+mechanism-CLASS detector. Dispatch: specific scans (lanes /
+conditional / drift / leaky) fire flags; compounds are flag unions;
+the whole-window promote is suppressed when a specific scan
+explained the data (containment artifact, not jitter evidence).
+
+| cell | class returned | ok |
+|---|---|---|
+| stationary3 | stationary | 3/3 |
+| jitter31 | jitter | 3/3 |
+| conditional25 | conditional | 3/3 |
+| latent25 | latent | 3/3 |
+| step35 | drift | 3/3 |
+| drop30 | leaky | 3/3 |
+| compound step+jit | drift+jitter | 3/3 |
+
+## Verdict — CLASS_CORRECT (21/21)
+
+Detection now returns a mechanism class label + flag set + per-scan
+detail — the deployable front end of the compose pipeline. The
+arc's closing rule: detection identifies the mechanism CLASS; each
+class has its own compose function; wrong-type compose is
+materially harmful.

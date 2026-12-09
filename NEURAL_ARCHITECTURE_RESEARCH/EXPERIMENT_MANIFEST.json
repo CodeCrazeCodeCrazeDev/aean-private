@@ -1373,7 +1373,7 @@
     },
     {
       "protocol": "awi-mech-v21",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "The scan-disagreement pattern identifies the mechanism class: classify_delivery() returns the correct class label on representative cells.",
       "target_project": "AEAN",
       "candidate_architecture": "classify_delivery dispatch: leaky -> conditional -> lanes -> segments -> window ordering; compound flags from multiple promotes",
@@ -1392,7 +1392,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~15 min (segment scan is the cost driver)",
       "authority": "consolidation only \u2014 no new mechanism claims",
-      "artifact": "data/awi_mech_v21.json"
+      "artifact": "data/awi_mech_v21.json",
+      "result": "CLASS_CORRECT: classify_delivery() returns the exact mechanism class on 21/21 cells x 3 seeds; compounds resolve as flag unions (drift+jitter). The v9-v20 taxonomy is now callable machinery."
     }
   ]
 }

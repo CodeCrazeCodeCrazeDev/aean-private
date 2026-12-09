@@ -240,3 +240,13 @@ miss at p=0.3 (0.14 vs 0.31). En-route fix: fit-quality-aware
 parsimony (within-2x-of-best) — borderline no-leak fits were
 beating near-perfect leaky ones. Conservation frontier closed on
 every regime. Artifact `data/awi_mech_v20.json`.
+
+
+## 2026-12-10 — awi-mech-v21 `[MEASURED]` CLASS_CORRECT
+
+Unified class detector: classify_delivery() returns the exact
+mechanism class on 21/21 cells x 3 seeds (stationary/jitter/
+conditional/latent/drift/leaky + step+jitter compound as flag
+union). Dispatch rule: specific scans fire flags, window baseline
+suppressed when a specific scan explained the data. The taxonomy
+is now callable machinery. Artifact `data/awi_mech_v21.json`.

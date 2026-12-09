@@ -234,3 +234,21 @@ stationary, jittered, conditional, step, ramp, latent, all pairwise
 compounds, and broken.
 
 Raw artifact: `data/awi_mech_v20.json`.
+
+
+### Experiment result - awi-mech-v21 `[MEASURED]`
+
+Predeclared consolidation: classify_delivery() runs all five scans
+and returns the mechanism class from their disagreement pattern —
+the taxonomy described at v14 made executable. Result:
+`CLASS_CORRECT` — 21/21 cells classified correctly across 3 seeds:
+stationary, jitter, conditional, latent, drift, leaky, and the
+step+jitter compound all resolve exactly, compounds as flag unions.
+The key dispatch rule: specific scans fire flags, the whole-window
+baseline is suppressed whenever a specific scan explained the data
+(its promote on conditional/latent data is the containment
+artifact, not jitter evidence). The detector output is now a
+mechanism CLASS label + flag set + per-scan detail — directly
+deployable as the detection stage of any future compose pipeline.
+
+Raw artifact: `data/awi_mech_v21.json`.
