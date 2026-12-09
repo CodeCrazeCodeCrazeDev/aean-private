@@ -195,6 +195,7 @@ def make_ranker(kind: str = "gru", emb: int = 64,
         "looptf_embnorm": {"embed_norm": True},
         "looptf_convs": {"short_convs": True},
         "looptf_inkling": {"embed_norm": True, "short_convs": True},
+        "looptf_gates_embnorm": {"carve_gates": True, "embed_norm": True},
     }
     if kind in looptf_kinds:
         return RankerLoopTF(emb=emb, hidden=hidden,

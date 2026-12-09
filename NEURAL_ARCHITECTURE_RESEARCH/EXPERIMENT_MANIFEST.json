@@ -1,526 +1,577 @@
 {
-  "manifest_version": 1,
-  "project": "AEAN",
-  "updated_eat": "2026-12-07T16:09:09+03:00",
-  "experiments": [
-    {
-      "protocol": "substrate-upgrade-v5-carve-replication",
-      "status": "MEASURED",
-      "hypothesis": "The Model Carving structural arm's tiny-scale held-out CE advantage replicates on untouched seeds; if it does not, the v4 positive result was seed-panel-specific and carve remains unadopted.",
-      "target_project": "AEAN",
-      "candidate_architecture": "LoopTransformer tiny substrate with carve=True structural gates and bounded dense connections",
-      "baselines": [
-        "bitwise-paired control with carve=False"
-      ],
-      "dataset": "sha256-pinned docs corpus used by substrate-upgrade-v1..v4; train/heldout split unchanged",
-      "evaluation_metrics": [
-        "final heldout main-next-token cross-entropy",
-        "paired control-carve delta per seed",
-        "mean delta",
-        "wall time"
-      ],
-      "failure_criteria": [
-        "any fresh seed has non-positive control-carve delta",
-        "mean delta below 0.02 nats"
-      ],
-      "expected_resource_consumption": "CPU-only approximately 30-45 minutes at one thread; no network; no spend",
-      "smoke_test": "passed plumbing probe in 103.2 seconds; numbers meaningless",
-      "actual_start_eat": "2026-12-07T00:31:00+03:00",
-      "raw_output": "data/substrate_upgrade_v5_carve_replication.json",
-      "run_log": "data/substrate_upgrade_v5_run.log",
-      "authority": "research-only; no deployment, external action, or operating-policy change",
-      "actual_end_eat": "2026-12-07T01:05:00+03:00",
-      "result": {
-        "replication_verdict": "REPLICATED",
-        "deltas_per_seed": {
-          "101": 0.0376434326171875,
-          "103": 0.34935426712036133,
-          "107": 0.2888906002044678
-        },
-        "mean_delta": 0.2252960999806722,
-        "wall_hours": 0.5670265056388921,
-        "raw_output": "data/substrate_upgrade_v5_carve_replication.json"
-      },
-      "operational_incident": "first run hit Windows PermissionError replacing .partial after control seed107; no measurements lost from final artifact because resume reconstructed missing arm-seeds; resilient retry writer added before final completion"
+ "manifest_version": 1,
+ "project": "AEAN",
+ "updated_eat": "2026-12-09T13:44:50+03:00",
+ "experiments": [
+  {
+   "protocol": "substrate-upgrade-v5-carve-replication",
+   "status": "MEASURED",
+   "hypothesis": "The Model Carving structural arm's tiny-scale held-out CE advantage replicates on untouched seeds; if it does not, the v4 positive result was seed-panel-specific and carve remains unadopted.",
+   "target_project": "AEAN",
+   "candidate_architecture": "LoopTransformer tiny substrate with carve=True structural gates and bounded dense connections",
+   "baselines": [
+    "bitwise-paired control with carve=False"
+   ],
+   "dataset": "sha256-pinned docs corpus used by substrate-upgrade-v1..v4; train/heldout split unchanged",
+   "evaluation_metrics": [
+    "final heldout main-next-token cross-entropy",
+    "paired control-carve delta per seed",
+    "mean delta",
+    "wall time"
+   ],
+   "failure_criteria": [
+    "any fresh seed has non-positive control-carve delta",
+    "mean delta below 0.02 nats"
+   ],
+   "expected_resource_consumption": "CPU-only approximately 30-45 minutes at one thread; no network; no spend",
+   "smoke_test": "passed plumbing probe in 103.2 seconds; numbers meaningless",
+   "actual_start_eat": "2026-12-07T00:31:00+03:00",
+   "raw_output": "data/substrate_upgrade_v5_carve_replication.json",
+   "run_log": "data/substrate_upgrade_v5_run.log",
+   "authority": "research-only; no deployment, external action, or operating-policy change",
+   "actual_end_eat": "2026-12-07T01:05:00+03:00",
+   "result": {
+    "replication_verdict": "REPLICATED",
+    "deltas_per_seed": {
+     "101": 0.0376434326171875,
+     "103": 0.34935426712036133,
+     "107": 0.2888906002044678
     },
-    {
-      "protocol": "ranker-arch-ordering-v1",
-      "status": "MEASURED",
-      "hypothesis": "Under fixed counterfactual pairwise supervision, sequence position and/or continuous observations produce materially better held-out action ordering than a capacity-matched orderless token model.",
-      "target_project": "AEAN",
-      "candidate_architecture": "GRU token sequence versus orderless MLP token pools versus continuous-input GRU, all trained with rank_weight=0.6 pairwise objective",
-      "baselines": [
-        "gru128_tokens current head-level ordering architecture"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; identical labels recorded in token and continuous representations; shifted_both held out of training",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward MSE ratio versus baseline",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "challenger mean sign-accuracy gain below +0.05",
-        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
-        "held-out reward-MSE ratio above 1.25 on any seed"
-      ],
-      "expected_resource_consumption": "CPU-only; target under two CPU-hours; no network; no spend",
-      "smoke_test": "passed end-to-end plumbing probe on one seed/all four arms; numerical smoke output explicitly non-evidential",
-      "actual_start_eat": "2026-12-07T09:55:00+03:00",
-      "raw_output": "data/ranker_arch_ordering.json",
-      "authority": "research-only head-level screen; no canonical promotion, deployment, or external action",
-      "smoke_output": "data/ranker_arch_ordering_smoke.json",
-      "run_log": "data/ranker_arch_ordering_run.log",
-      "actual_end_eat": "2026-12-07T09:55:10+03:00",
-      "result": {
-        "verdict": "GRU_RETAINED_HEAD_LEVEL: no challenger cleared the screen",
-        "heldout_ordering_n": 138,
-        "base_mean_sign_acc": 0.7028985507246377,
-        "mlp128_mean_gain": -0.03381642512077291,
-        "mlp704_mean_gain": 0.014492753623188396,
-        "cont128_mean_gain": -0.11594202898550725,
-        "mlp704_reward_mse_ratio_max": 1.2826217206059431,
-        "wall_seconds_estimate": 80,
-        "scope": "head-level pairwise ordering in synthetic economy; not canonical decision evidence"
-      },
-      "interpretation": "No challenger met the predeclared promotion rule. Capacity-matched orderless MLP had a positive mean gain but failed seed consistency and reward-MSE guardrail; continuous input was materially worse. GRU remains the provisional architecture for this head-level task only."
+    "mean_delta": 0.2252960999806722,
+    "wall_hours": 0.5670265056388921,
+    "raw_output": "data/substrate_upgrade_v5_carve_replication.json"
+   },
+   "operational_incident": "first run hit Windows PermissionError replacing .partial after control seed107; no measurements lost from final artifact because resume reconstructed missing arm-seeds; resilient retry writer added before final completion"
+  },
+  {
+   "protocol": "ranker-arch-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "Under fixed counterfactual pairwise supervision, sequence position and/or continuous observations produce materially better held-out action ordering than a capacity-matched orderless token model.",
+   "target_project": "AEAN",
+   "candidate_architecture": "GRU token sequence versus orderless MLP token pools versus continuous-input GRU, all trained with rank_weight=0.6 pairwise objective",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; identical labels recorded in token and continuous representations; shifted_both held out of training",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio above 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; target under two CPU-hours; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all four arms; numerical smoke output explicitly non-evidential",
+   "actual_start_eat": "2026-12-07T09:55:00+03:00",
+   "raw_output": "data/ranker_arch_ordering.json",
+   "authority": "research-only head-level screen; no canonical promotion, deployment, or external action",
+   "smoke_output": "data/ranker_arch_ordering_smoke.json",
+   "run_log": "data/ranker_arch_ordering_run.log",
+   "actual_end_eat": "2026-12-07T09:55:10+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_HEAD_LEVEL: no challenger cleared the screen",
+    "heldout_ordering_n": 138,
+    "base_mean_sign_acc": 0.7028985507246377,
+    "mlp128_mean_gain": -0.03381642512077291,
+    "mlp704_mean_gain": 0.014492753623188396,
+    "cont128_mean_gain": -0.11594202898550725,
+    "mlp704_reward_mse_ratio_max": 1.2826217206059431,
+    "wall_seconds_estimate": 80,
+    "scope": "head-level pairwise ordering in synthetic economy; not canonical decision evidence"
+   },
+   "interpretation": "No challenger met the predeclared promotion rule. Capacity-matched orderless MLP had a positive mean gain but failed seed consistency and reward-MSE guardrail; continuous input was materially worse. GRU remains the provisional architecture for this head-level task only."
+  },
+  {
+   "protocol": "ranker-carve-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Model Carving structural mechanisms that improved tiny LM held-out CE also improve counterfactual action ordering when a capacity-matched LoopTransformer ranker is compared bitwise against carve=False.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker, identical except carve=False versus carve=True, behind the shared PUCT ranker heads",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with carve=False"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 6404/6505/6606 and eval seed 830001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and versus loop-transformer control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "carve arm does not beat GRU by >=+0.05 sign accuracy on >=2/3 seeds with mean >=+0.05",
+    "carve arm does not beat carve=False control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 15-25 minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T11:03:14+03:00",
+   "raw_output": "data/ranker_carve_ordering.json",
+   "authority": "research-only head-level mechanism screen; no canonical promotion, deployment, or external action",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all three arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_carve_ordering_smoke.json",
+   "run_log": "data/ranker_carve_ordering_run.log",
+   "actual_end_eat": "2026-12-07T11:10:56+03:00",
+   "result": {
+    "verdict": "CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY",
+    "heldout_ordering_n": 227,
+    "looptf_control_mean_gain_vs_gru": -0.12775330396475773,
+    "looptf_carve_mean_gain_vs_gru": -0.0734214390602056,
+    "carve_vs_control_deltas": [
+     0.052863436123347984,
+     0.10132158590308366,
+     0.008810572687224738
+    ],
+    "carve_vs_control_mean_gain": 0.05433186490455213,
+    "carve_vs_control_reward_mse_ratios": [
+     0.8937973457388825,
+     1.0300647761612765,
+     1.1119867876400538
+    ],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 106408,
+     "looptf64_carve": 106408
     },
-    {
-      "protocol": "ranker-carve-ordering-v1",
-      "status": "MEASURED",
-      "hypothesis": "The Model Carving structural mechanisms that improved tiny LM held-out CE also improve counterfactual action ordering when a capacity-matched LoopTransformer ranker is compared bitwise against carve=False.",
-      "target_project": "AEAN",
-      "candidate_architecture": "106,408-parameter LoopTransformer action ranker, identical except carve=False versus carve=True, behind the shared PUCT ranker heads",
-      "baselines": [
-        "gru128_tokens current head-level ordering architecture",
-        "looptf64_control identical substrate with carve=False"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 6404/6505/6606 and eval seed 830001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus GRU and versus loop-transformer control",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "carve arm does not beat GRU by >=+0.05 sign accuracy on >=2/3 seeds with mean >=+0.05",
-        "carve arm does not beat carve=False control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
-        "held-out reward-MSE ratio exceeds 1.25 on any seed"
-      ],
-      "expected_resource_consumption": "CPU-only; approximately 15-25 minutes at one thread; no network; no spend",
-      "actual_start_eat": "2026-12-07T11:03:14+03:00",
-      "raw_output": "data/ranker_carve_ordering.json",
-      "authority": "research-only head-level mechanism screen; no canonical promotion, deployment, or external action",
-      "smoke_test": "passed end-to-end plumbing probe on one seed/all three arms; numerical smoke output explicitly non-evidential",
-      "smoke_output": "data/ranker_carve_ordering_smoke.json",
-      "run_log": "data/ranker_carve_ordering_run.log",
-      "actual_end_eat": "2026-12-07T11:10:56+03:00",
-      "result": {
-        "verdict": "CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY",
-        "heldout_ordering_n": 227,
-        "looptf_control_mean_gain_vs_gru": -0.12775330396475773,
-        "looptf_carve_mean_gain_vs_gru": -0.0734214390602056,
-        "carve_vs_control_deltas": [
-          0.052863436123347984,
-          0.10132158590308366,
-          0.008810572687224738
-        ],
-        "carve_vs_control_mean_gain": 0.05433186490455213,
-        "carve_vs_control_reward_mse_ratios": [
-          0.8937973457388825,
-          1.0300647761612765,
-          1.1119867876400538
-        ],
-        "parameters": {
-          "gru128_tokens": 105262,
-          "looptf64_control": 106408,
-          "looptf64_carve": 106408
-        },
-        "raw_output": "data/ranker_carve_ordering.json",
-        "scope": "mechanism-level support inside a non-competitive LoopTF substrate; no canonical or entrepreneurial promotion"
-      },
-      "interpretation": "The carve=True arm improved the bitwise-paired LoopTF control on 2/3 seeds and mean sign accuracy, satisfying the predeclared mechanism attribution rule. It still lost to the GRU on all three seeds and therefore failed the architecture challenge. This is evidence for the carving mechanisms at a decision-relevant head-level endpoint, not evidence that a LoopTF ranker should replace the GRU."
+    "raw_output": "data/ranker_carve_ordering.json",
+    "scope": "mechanism-level support inside a non-competitive LoopTF substrate; no canonical or entrepreneurial promotion"
+   },
+   "interpretation": "The carve=True arm improved the bitwise-paired LoopTF control on 2/3 seeds and mean sign accuracy, satisfying the predeclared mechanism attribution rule. It still lost to the GRU on all three seeds and therefore failed the architecture challenge. This is evidence for the carving mechanisms at a decision-relevant head-level endpoint, not evidence that a LoopTF ranker should replace the GRU."
+  },
+  {
+   "protocol": "ranker-carve-isolation-v1",
+   "status": "MEASURED",
+   "hypothesis": "The substrate-scoped ordering gain observed for carve=True is attributable to a separable structural component: gated rms-normalized writes or bounded dense depth connections.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for carve gates only, dense connections only, and both mechanisms",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with all carve paths disabled"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 7407/7508/7609 and eval seed 930001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and LoopTF control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+    "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 20-30 minutes at one thread; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+   "actual_start_eat": "2026-12-07T11:26:59+03:00",
+   "raw_output": "data/ranker_carve_isolation.json",
+   "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+   "run_log": "data/ranker_carve_isolation_run.log",
+   "actual_end_eat": "2026-12-07T11:51:41+03:00",
+   "result": {
+    "verdict": "CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_connections,looptf64_both",
+    "heldout_ordering_n": 247,
+    "component_mean_gain_vs_control": {
+     "looptf64_gates": 0.11470985155195684,
+     "looptf64_connections": 0.05937921727395412,
+     "looptf64_both": 0.10391363022941974
     },
-    {
-      "protocol": "ranker-carve-isolation-v1",
-      "status": "MEASURED",
-      "hypothesis": "The substrate-scoped ordering gain observed for carve=True is attributable to a separable structural component: gated rms-normalized writes or bounded dense depth connections.",
-      "target_project": "AEAN",
-      "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for carve gates only, dense connections only, and both mechanisms",
-      "baselines": [
-        "gru128_tokens current head-level ordering architecture",
-        "looptf64_control identical substrate with all carve paths disabled"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 7407/7508/7609 and eval seed 930001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus GRU and LoopTF control",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
-        "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
-        "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
-      ],
-      "expected_resource_consumption": "CPU-only; approximately 20-30 minutes at one thread; no network; no spend",
-      "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
-      "actual_start_eat": "2026-12-07T11:26:59+03:00",
-      "raw_output": "data/ranker_carve_isolation.json",
-      "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
-      "run_log": "data/ranker_carve_isolation_run.log",
-      "actual_end_eat": "2026-12-07T11:51:41+03:00",
-      "result": {
-        "verdict": "CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_connections,looptf64_both",
-        "heldout_ordering_n": 247,
-        "component_mean_gain_vs_control": {
-          "looptf64_gates": 0.11470985155195684,
-          "looptf64_connections": 0.05937921727395412,
-          "looptf64_both": 0.10391363022941974
-        },
-        "mean_gain_vs_gru": {
-          "looptf64_control": -0.07017543859649124,
-          "looptf64_gates": 0.0445344129554656,
-          "looptf64_connections": -0.010796221322537122,
-          "looptf64_both": 0.033738191632928495
-        },
-        "architecture_promising_arms": [],
-        "model_fit_seconds": 756.10027551651,
-        "raw_output": "data/ranker_carve_isolation.json"
-      },
-      "interpretation": "Both structural components independently improve the same LoopTF control on all three fresh seeds. Gated writes carry the larger effect (+0.1147) and are stronger than the combined arm (+0.1039), while dense connections are positive (+0.0594). The gates-only LoopTF narrows but does not clear the GRU challenge (+0.0445 mean, below the +0.05 predeclared floor)."
+    "mean_gain_vs_gru": {
+     "looptf64_control": -0.07017543859649124,
+     "looptf64_gates": 0.0445344129554656,
+     "looptf64_connections": -0.010796221322537122,
+     "looptf64_both": 0.033738191632928495
     },
-    {
-      "protocol": "ranker-gated-write-v1",
-      "status": "COMPLETED",
-      "hypothesis": "The strongest isolated Model Carving component, rms-normalized gated writes, transfers to the competitive token-sequence GRU substrate and improves held-out counterfactual action ordering.",
-      "target_project": "AEAN",
-      "candidate_architecture": "105,263-parameter GRU ranker with one scalar recurrent gated write; zero-init and donor-init 0.1 variants",
-      "baselines": [
-        "gru128_tokens current head-level ordering architecture"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and eval seed 1030001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus baseline",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "challenger mean sign-accuracy gain below +0.05",
-        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
-        "held-out reward-MSE ratio exceeds 1.25 on any seed"
-      ],
-      "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
-      "actual_start_eat": "2026-12-07T11:56:38+03:00",
-      "raw_output": "data/ranker_gated_write_ordering.json",
-      "authority": "research-only head-level mechanism transfer; no canonical promotion, deployment, or external action",
-      "actual_complete_eat": "2026-12-07T12:03:00+03:00",
-      "result": {
-        "verdict": "GATED_WRITE_SUPPORTED_HEAD_LEVEL: gru128_gate0,gru128_gate01",
-        "base_sign_acc_mean": 0.623264,
-        "gate0": {
-          "mean_sign_acc_gain": 0.0520833,
-          "seeds_meeting_gain": 2,
-          "reward_mse_ratios": [
-            1.0672,
-            0.7284,
-            0.8882
-          ],
-          "head_level_promising": true
-        },
-        "gate01": {
-          "mean_sign_acc_gain": 0.0659722,
-          "seeds_meeting_gain": 2,
-          "reward_mse_ratios": [
-            0.9683,
-            0.6611,
-            0.8131
-          ],
-          "head_level_promising": true
-        },
-        "interpretation": "head-level mechanism transfer supported; one of three fresh seeds regressed for each gated arm, so paired decision-level replication is required before any architecture promotion"
-      },
-      "measured_resource_consumption": "39.85 CPU-seconds model fitting plus environment collection on one thread",
-      "run_log": "data/ranker_gated_write_ordering_run.log"
+    "architecture_promising_arms": [],
+    "model_fit_seconds": 756.10027551651,
+    "raw_output": "data/ranker_carve_isolation.json"
+   },
+   "interpretation": "Both structural components independently improve the same LoopTF control on all three fresh seeds. Gated writes carry the larger effect (+0.1147) and are stronger than the combined arm (+0.1039), while dense connections are positive (+0.0594). The gates-only LoopTF narrows but does not clear the GRU challenge (+0.0445 mean, below the +0.05 predeclared floor)."
+  },
+  {
+   "protocol": "ranker-gated-write-v1",
+   "status": "COMPLETED",
+   "hypothesis": "The strongest isolated Model Carving component, rms-normalized gated writes, transfers to the competitive token-sequence GRU substrate and improves held-out counterfactual action ordering.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter GRU ranker with one scalar recurrent gated write; zero-init and donor-init 0.1 variants",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and eval seed 1030001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T11:56:38+03:00",
+   "raw_output": "data/ranker_gated_write_ordering.json",
+   "authority": "research-only head-level mechanism transfer; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:03:00+03:00",
+   "result": {
+    "verdict": "GATED_WRITE_SUPPORTED_HEAD_LEVEL: gru128_gate0,gru128_gate01",
+    "base_sign_acc_mean": 0.623264,
+    "gate0": {
+     "mean_sign_acc_gain": 0.0520833,
+     "seeds_meeting_gain": 2,
+     "reward_mse_ratios": [
+      1.0672,
+      0.7284,
+      0.8882
+     ],
+     "head_level_promising": true
     },
-    {
-      "protocol": "ranker-gated-write-replication-v1",
-      "status": "COMPLETED",
-      "replicates": "ranker-gated-write-v1",
-      "hypothesis": "The positive 0.1-init recurrent gated-write ordering result replicates on untouched training and evaluation seeds.",
-      "target_project": "AEAN",
-      "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
-      "baselines": [
-        "gru128_tokens current head-level ordering baseline"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 9701/9802/9903 and eval seed 1130001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus baseline",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "challenger mean sign-accuracy gain below +0.05",
-        "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
-        "held-out reward-MSE ratio exceeds 1.25 on any seed"
-      ],
-      "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
-      "actual_start_eat": "2026-12-07T12:14:43+03:00",
-      "raw_output": "data/ranker_gated_write_replication.json",
-      "authority": "independent head-level replication only; no canonical promotion, deployment, or external action",
-      "actual_complete_eat": "2026-12-07T12:24:00+03:00",
-      "result": {
-        "verdict": "GATED_WRITE_REPLICATED_HEAD_LEVEL",
-        "challenger": "gru128_gate01",
-        "mean_sign_acc_gain": 0.0546139,
-        "seed_gains": [
-          0.0564972,
-          0.0677966,
-          0.039548
-        ],
-        "seeds_meeting_gain": 2,
-        "reward_mse_ratios": [
-          1.0078,
-          0.7938,
-          0.6522
-        ],
-        "interpretation": "independent head-level replication supports the mechanism candidate; paired closed-loop decision-level evaluation is now the relevant gate"
-      },
-      "measured_resource_consumption": "93.39 CPU-seconds model fitting plus environment collection on one thread",
-      "run_log": "data/ranker_gated_write_replication_run.log"
+    "gate01": {
+     "mean_sign_acc_gain": 0.0659722,
+     "seeds_meeting_gain": 2,
+     "reward_mse_ratios": [
+      0.9683,
+      0.6611,
+      0.8131
+     ],
+     "head_level_promising": true
     },
-    {
-      "protocol": "ranker-gated-write-decision-v1",
-      "status": "COMPLETED",
-      "replicates": "ranker-gated-write-replication-v1",
-      "hypothesis": "The replicated recurrent gated write improves paired closed-loop survival when its ranker drives PUCT decisions, not merely held-out pairwise ordering.",
-      "target_project": "AEAN",
-      "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
-      "baselines": [
-        "gru128_tokens trained on identical shared labels and initialization",
-        "rules operating floor on identical worlds"
-      ],
-      "dataset": "shared counterfactual labels from base/tom2/citizens64; shifted_both held out of training; fresh train seeds 10401/10502/10603; fresh paired eval seeds 131001/132001/133001",
-      "evaluation_metrics": [
-        "paired survival delta versus matched GRU",
-        "paired survival delta versus rules",
-        "cash-negative probability",
-        "mean minimum cash",
-        "mean decision latency",
-        "per-table Holm-corrected comparisons"
-      ],
-      "failure_criteria": [
-        "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
-        "any Holm-significant gated loss versus GRU",
-        "any Holm-significant gated loss versus rules"
-      ],
-      "expected_resource_consumption": "CPU-only; tens of minutes at one thread; no network; no spend",
-      "actual_start_eat": "2026-12-07T12:26:44+03:00",
-      "raw_output": "data/ranker_gated_write_decision.json",
-      "authority": "paired synthetic-economy decision evaluation only; no canonical promotion, deployment, or external action",
-      "actual_complete_eat": "2026-12-07T12:48:00+03:00",
-      "result": {
-        "verdict": "GRU_RETAINED_DECISION_LEVEL",
-        "pooled_survival_delta_vs_gru": -0.0787037,
-        "pooled_ci95": [
-          -0.1703,
-          0.0129
-        ],
-        "p_raw": 0.092,
-        "table_deltas_vs_gru": {
-          "in_distribution": -0.037,
-          "shifted_tom": -0.1481,
-          "shifted_citizens": -0.0926,
-          "shifted_both": -0.037
-        },
-        "holm_significant_losses_vs_rules": [
-          "shifted_citizens"
-        ],
-        "interpretation": "head-level ordering gain did not transfer to raw-PUCT closed-loop survival; ordinary GRU retained and gated write rejected for this decision substrate"
-      },
-      "measured_resource_consumption": "865.71 wall-seconds of paired simulator evaluation plus shared-label training on one thread",
-      "run_log": "data/ranker_gated_write_decision_run.log"
+    "interpretation": "head-level mechanism transfer supported; one of three fresh seeds regressed for each gated arm, so paired decision-level replication is required before any architecture promotion"
+   },
+   "measured_resource_consumption": "39.85 CPU-seconds model fitting plus environment collection on one thread",
+   "run_log": "data/ranker_gated_write_ordering_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-replication-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-v1",
+   "hypothesis": "The positive 0.1-init recurrent gated-write ordering result replicates on untouched training and evaluation seeds.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+   "baselines": [
+    "gru128_tokens current head-level ordering baseline"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 9701/9802/9903 and eval seed 1130001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T12:14:43+03:00",
+   "raw_output": "data/ranker_gated_write_replication.json",
+   "authority": "independent head-level replication only; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:24:00+03:00",
+   "result": {
+    "verdict": "GATED_WRITE_REPLICATED_HEAD_LEVEL",
+    "challenger": "gru128_gate01",
+    "mean_sign_acc_gain": 0.0546139,
+    "seed_gains": [
+     0.0564972,
+     0.0677966,
+     0.039548
+    ],
+    "seeds_meeting_gain": 2,
+    "reward_mse_ratios": [
+     1.0078,
+     0.7938,
+     0.6522
+    ],
+    "interpretation": "independent head-level replication supports the mechanism candidate; paired closed-loop decision-level evaluation is now the relevant gate"
+   },
+   "measured_resource_consumption": "93.39 CPU-seconds model fitting plus environment collection on one thread",
+   "run_log": "data/ranker_gated_write_replication_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-decision-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-replication-v1",
+   "hypothesis": "The replicated recurrent gated write improves paired closed-loop survival when its ranker drives PUCT decisions, not merely held-out pairwise ordering.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+   "baselines": [
+    "gru128_tokens trained on identical shared labels and initialization",
+    "rules operating floor on identical worlds"
+   ],
+   "dataset": "shared counterfactual labels from base/tom2/citizens64; shifted_both held out of training; fresh train seeds 10401/10502/10603; fresh paired eval seeds 131001/132001/133001",
+   "evaluation_metrics": [
+    "paired survival delta versus matched GRU",
+    "paired survival delta versus rules",
+    "cash-negative probability",
+    "mean minimum cash",
+    "mean decision latency",
+    "per-table Holm-corrected comparisons"
+   ],
+   "failure_criteria": [
+    "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+    "any Holm-significant gated loss versus GRU",
+    "any Holm-significant gated loss versus rules"
+   ],
+   "expected_resource_consumption": "CPU-only; tens of minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T12:26:44+03:00",
+   "raw_output": "data/ranker_gated_write_decision.json",
+   "authority": "paired synthetic-economy decision evaluation only; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:48:00+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_DECISION_LEVEL",
+    "pooled_survival_delta_vs_gru": -0.0787037,
+    "pooled_ci95": [
+     -0.1703,
+     0.0129
+    ],
+    "p_raw": 0.092,
+    "table_deltas_vs_gru": {
+     "in_distribution": -0.037,
+     "shifted_tom": -0.1481,
+     "shifted_citizens": -0.0926,
+     "shifted_both": -0.037
     },
-    {
-      "protocol": "ranker-gated-write-defer-v1",
-      "status": "COMPLETED",
-      "replicates": "ranker-gated-write-decision-v1",
-      "hypothesis": "Under the existing observable-citizen DeferGate, the replicated gated-write ranker either retains a genuine paired-survival advantage over the identical GRU on non-citizen worlds or is merely protected by the rules fallback.",
-      "target_project": "AEAN",
-      "candidate_architecture": "saved 105,263-parameter gru_gate01 ranker checkpoints wrapped by the existing observable-citizen DeferGate -> rules policy",
-      "baselines": [
-        "matched saved gru128_tokens ranker checkpoints under the identical DeferGate",
-        "rules operating floor on identical worlds"
-      ],
-      "dataset": "paired synthetic-economy worlds; shared-label checkpoint pairs from ranker-gated-write-decision-v1 (train seeds 10401/10502/10603); fresh paired eval seeds 141001/142001/143001; shifted_both held out of training",
-      "evaluation_metrics": [
-        "paired gate-minus-GRU survival delta by table and pooled",
-        "paired arm-minus-rules survival delta by table",
-        "cash-negative probability, mean minimum cash, unsupported actions, decision latency",
-        "defer lag, never-defer fraction, false-fire rate, gate-armed check",
-        "95% confidence intervals, two-sided normal p-values, Holm correction across tables"
-      ],
-      "failure_criteria": [
-        "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
-        "any Holm-significant gated loss versus GRU",
-        "any defer-gate health violation",
-        "any Holm-significant loss versus rules in either learned arm"
-      ],
-      "expected_resource_consumption": "CPU-only; roughly 15-25 minutes at one thread because all six checkpoints are reused and no training occurs; no network; no spend",
-      "smoke_test": "passed end-to-end plumbing probe; smoke excluded citizen tables so no defer fires were expected",
-      "actual_start_eat": "2026-12-07T13:51:43+03:00",
-      "raw_output": "data/ranker_gated_write_defer.json",
-      "authority": "paired synthetic-economy defer-context evaluation only; a positive result is candidate evidence only and grants no canonical, deployment, or external authority",
-      "run_log": "data/ranker_gated_write_defer_run.log",
-      "actual_end_eat": "2026-12-07T13:56:26+03:00",
-      "result": {
-        "verdict": "GRU_RETAINED_UNDER_DEFER",
-        "pooled_survival_delta_vs_gru": -0.03703703703703704,
-        "pooled_ci95": [
-          -0.1163212144976781,
-          0.04224714042360401
-        ],
-        "p_raw": 0.3598767332681637,
-        "table_deltas_vs_gru": {
-          "in_distribution": -0.09259259259259262,
-          "shifted_tom": -0.055555555555555566,
-          "shifted_citizens": 0.0,
-          "shifted_both": 0.0
-        },
-        "defer_checks": "all arms armed; median lag 0; never-defer fraction 0; false-fire rate 0",
-        "rules_floor": "no Holm-significant loss versus rules for either learned arm; citizen cells exactly tied rules by construction",
-        "interpretation": "defer gating rescued the rules floor but did not rescue gated-write decision utility; the gated mechanism still trailed the matched GRU where it remained active"
-      },
-      "measured_resource_consumption": "205.75 wall-seconds evaluating 72 learned-policy cells plus 12 rules cells on one thread"
+    "holm_significant_losses_vs_rules": [
+     "shifted_citizens"
+    ],
+    "interpretation": "head-level ordering gain did not transfer to raw-PUCT closed-loop survival; ordinary GRU retained and gated write rejected for this decision substrate"
+   },
+   "measured_resource_consumption": "865.71 wall-seconds of paired simulator evaluation plus shared-label training on one thread",
+   "run_log": "data/ranker_gated_write_decision_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-defer-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-decision-v1",
+   "hypothesis": "Under the existing observable-citizen DeferGate, the replicated gated-write ranker either retains a genuine paired-survival advantage over the identical GRU on non-citizen worlds or is merely protected by the rules fallback.",
+   "target_project": "AEAN",
+   "candidate_architecture": "saved 105,263-parameter gru_gate01 ranker checkpoints wrapped by the existing observable-citizen DeferGate -> rules policy",
+   "baselines": [
+    "matched saved gru128_tokens ranker checkpoints under the identical DeferGate",
+    "rules operating floor on identical worlds"
+   ],
+   "dataset": "paired synthetic-economy worlds; shared-label checkpoint pairs from ranker-gated-write-decision-v1 (train seeds 10401/10502/10603); fresh paired eval seeds 141001/142001/143001; shifted_both held out of training",
+   "evaluation_metrics": [
+    "paired gate-minus-GRU survival delta by table and pooled",
+    "paired arm-minus-rules survival delta by table",
+    "cash-negative probability, mean minimum cash, unsupported actions, decision latency",
+    "defer lag, never-defer fraction, false-fire rate, gate-armed check",
+    "95% confidence intervals, two-sided normal p-values, Holm correction across tables"
+   ],
+   "failure_criteria": [
+    "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+    "any Holm-significant gated loss versus GRU",
+    "any defer-gate health violation",
+    "any Holm-significant loss versus rules in either learned arm"
+   ],
+   "expected_resource_consumption": "CPU-only; roughly 15-25 minutes at one thread because all six checkpoints are reused and no training occurs; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe; smoke excluded citizen tables so no defer fires were expected",
+   "actual_start_eat": "2026-12-07T13:51:43+03:00",
+   "raw_output": "data/ranker_gated_write_defer.json",
+   "authority": "paired synthetic-economy defer-context evaluation only; a positive result is candidate evidence only and grants no canonical, deployment, or external authority",
+   "run_log": "data/ranker_gated_write_defer_run.log",
+   "actual_end_eat": "2026-12-07T13:56:26+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_UNDER_DEFER",
+    "pooled_survival_delta_vs_gru": -0.03703703703703704,
+    "pooled_ci95": [
+     -0.1163212144976781,
+     0.04224714042360401
+    ],
+    "p_raw": 0.3598767332681637,
+    "table_deltas_vs_gru": {
+     "in_distribution": -0.09259259259259262,
+     "shifted_tom": -0.055555555555555566,
+     "shifted_citizens": 0.0,
+     "shifted_both": 0.0
     },
-    {
-      "protocol": "ranker-inkling-ordering-v1",
-      "status": "MEASURED",
-      "hypothesis": "The Inkling embedding-RMSNorm and/or short-causal-convolution mechanisms, previously promising only at tiny-substrate endpoints, improve the capacity-matched LoopTF action ranker on the fixed counterfactual ordering objective.",
-      "target_project": "AEAN",
-      "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for embedding RMSNorm only, causal short convolutions only, and both mechanisms",
-      "baselines": [
-        "gru128_tokens current head-level ordering architecture",
-        "looptf64_control identical substrate with both Inkling paths disabled"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 17107/17208/17309 and eval seed 171001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus GRU and LoopTF control",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
-        "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
-        "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
-      ],
-      "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
-      "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
-      "registered_before_results_eat": "2026-12-07T15:16:30+03:00",
-      "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
-      "smoke_output": "data/ranker_inkling_ordering_smoke.json",
-      "run_log": "data/ranker_inkling_ordering_run.log",
-      "actual_start_eat": "2026-12-07T15:20:00+03:00",
-      "raw_output": "data/ranker_inkling_ordering.json",
-      "actual_end_eat": "2026-12-07T15:38:31+03:00",
-      "result": {
-        "verdict": "INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm",
-        "heldout_ordering_n": 322,
-        "component_mean_gain_vs_control": {
-          "looptf64_embnorm": 0.047619047619047596,
-          "looptf64_convs": 0.015873015873015855,
-          "looptf64_inkling": 0.06593406593406592
-        },
-        "component_deltas_vs_control": {
-          "looptf64_embnorm": [0.02564102564102566, 0.06227106227106227, 0.05494505494505486],
-          "looptf64_convs": [0.02564102564102566, -0.02930402930402931, 0.05128205128205121],
-          "looptf64_inkling": [0.04761904761904767, 0.06959706959706957, 0.08058608058608052]
-        },
-        "component_reward_mse_ratios": {
-          "looptf64_embnorm": [1.1664144510857724, 0.9270033622227372, 0.8802170123634836],
-          "looptf64_convs": [1.9675921477617788, 1.1845591080310167, 0.8520209231076976],
-          "looptf64_inkling": [1.4794317321183201, 0.8611483193150014, 0.890290407335583]
-        },
-        "mean_gain_vs_gru": {
-          "looptf64_control": -0.07326007326007326,
-          "looptf64_embnorm": -0.02564102564102566,
-          "looptf64_convs": -0.057387057387057405,
-          "looptf64_inkling": -0.007326007326007337
-        },
-        "architecture_promising_arms": [],
-        "parameters": {
-          "gru128_tokens": 105262,
-          "looptf64_control": 106408,
-          "looptf64_embnorm": 106408,
-          "looptf64_convs": 106408,
-          "looptf64_inkling": 106408
-        },
-        "model_fit_seconds": 546.9623029232025,
-        "interpretation": "Embedding RMSNorm alone met the frozen mechanism rule against the identical LoopTF control on all three seeds and passed every reward-MSE guard. Short convolutions alone did not meet the rule; the combined arm had larger ordering gain but failed the reward-MSE guard on seed 17107. No arm met the +0.05 architecture challenge versus the GRU."
-      },
-      "measured_resource_consumption": "546.96 CPU-seconds of model fitting plus environment collection for 15 arm-seeds"
+    "defer_checks": "all arms armed; median lag 0; never-defer fraction 0; false-fire rate 0",
+    "rules_floor": "no Holm-significant loss versus rules for either learned arm; citizen cells exactly tied rules by construction",
+    "interpretation": "defer gating rescued the rules floor but did not rescue gated-write decision utility; the gated mechanism still trailed the matched GRU where it remained active"
+   },
+   "measured_resource_consumption": "205.75 wall-seconds evaluating 72 learned-policy cells plus 12 rules cells on one thread"
+  },
+  {
+   "protocol": "ranker-inkling-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Inkling embedding-RMSNorm and/or short-causal-convolution mechanisms, previously promising only at tiny-substrate endpoints, improve the capacity-matched LoopTF action ranker on the fixed counterfactual ordering objective.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for embedding RMSNorm only, causal short convolutions only, and both mechanisms",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with both Inkling paths disabled"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 17107/17208/17309 and eval seed 171001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and LoopTF control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+    "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-07T15:16:30+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_inkling_ordering_smoke.json",
+   "run_log": "data/ranker_inkling_ordering_run.log",
+   "actual_start_eat": "2026-12-07T15:20:00+03:00",
+   "raw_output": "data/ranker_inkling_ordering.json",
+   "actual_end_eat": "2026-12-07T15:38:31+03:00",
+   "result": {
+    "verdict": "INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm",
+    "heldout_ordering_n": 322,
+    "component_mean_gain_vs_control": {
+     "looptf64_embnorm": 0.047619047619047596,
+     "looptf64_convs": 0.015873015873015855,
+     "looptf64_inkling": 0.06593406593406592
     },
-    {
-      "protocol": "ranker-embnorm-ordering-v1",
-      "status": "MEASURED",
-      "hypothesis": "The Inkling embedding-RMSNorm mechanism, isolated as the only supported ordering component inside the non-competitive LoopTF ranker, transfers to the competitive token-sequence GRU when applied immediately after token embedding lookup.",
-      "target_project": "AEAN",
-      "candidate_architecture": "105,326-parameter token-sequence GRU action ranker with RMSNorm after token embedding",
-      "baselines": [
-        "gru128_tokens current 105,262-parameter head-level ordering architecture"
-      ],
-      "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 19107/19208/19309 and eval seed 191001",
-      "evaluation_metrics": [
-        "held-out counterfactual pairwise sign accuracy",
-        "held-out predicted/realized delta Pearson",
-        "held-out reward-MSE ratio versus GRU",
-        "parameter count",
-        "training wall time"
-      ],
-      "failure_criteria": [
-        "candidate does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
-        "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed"
-      ],
-      "expected_resource_consumption": "CPU-only; approximately 3-6 minutes at one thread; no network; no spend",
-      "authority": "research-only head-level mechanism transfer; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
-      "registered_before_results_eat": "2026-12-07T16:05:30+03:00",
-      "smoke_test": "passed end-to-end plumbing probe on one seed/two arms; numerical smoke output explicitly non-evidential",
-      "smoke_output": "data/ranker_embnorm_ordering_smoke.json",
-      "run_log": "data/ranker_embnorm_ordering_run.log",
-      "actual_start_eat": "2026-12-07T16:08:00+03:00",
-      "raw_output": "data/ranker_embnorm_ordering.json",
-      "actual_end_eat": "2026-12-07T16:09:09+03:00",
-      "result": {
-        "verdict": "EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL",
-        "heldout_ordering_n": 280,
-        "sign_acc_gains_vs_gru": [
-          0.014851485148514865,
-          0.01980198019801971,
-          0.01980198019801982
-        ],
-        "mean_sign_acc_gain": 0.018151815181518132,
-        "reward_mse_ratios": [
-          0.9697695854172372,
-          0.9447249739221608,
-          0.8397815283514664
-        ],
-        "parameters": {
-          "gru128_tokens": 105262,
-          "gru128_embnorm": 105326
-        },
-        "model_fit_seconds": 39.60565996170044,
-        "interpretation": "Embedding RMSNorm improved held-out ordering slightly on all three seeds and improved reward MSE on every seed, but no seed reached the predeclared +0.05 sign-accuracy threshold and the mean gain was +0.0182. The ordinary GRU remains the head-level baseline."
-      },
-      "measured_resource_consumption": "39.61 CPU-seconds of model fitting plus environment collection for 6 arm-seeds"
-    }
-  ]
+    "component_deltas_vs_control": {
+     "looptf64_embnorm": [
+      0.02564102564102566,
+      0.06227106227106227,
+      0.05494505494505486
+     ],
+     "looptf64_convs": [
+      0.02564102564102566,
+      -0.02930402930402931,
+      0.05128205128205121
+     ],
+     "looptf64_inkling": [
+      0.04761904761904767,
+      0.06959706959706957,
+      0.08058608058608052
+     ]
+    },
+    "component_reward_mse_ratios": {
+     "looptf64_embnorm": [
+      1.1664144510857724,
+      0.9270033622227372,
+      0.8802170123634836
+     ],
+     "looptf64_convs": [
+      1.9675921477617788,
+      1.1845591080310167,
+      0.8520209231076976
+     ],
+     "looptf64_inkling": [
+      1.4794317321183201,
+      0.8611483193150014,
+      0.890290407335583
+     ]
+    },
+    "mean_gain_vs_gru": {
+     "looptf64_control": -0.07326007326007326,
+     "looptf64_embnorm": -0.02564102564102566,
+     "looptf64_convs": -0.057387057387057405,
+     "looptf64_inkling": -0.007326007326007337
+    },
+    "architecture_promising_arms": [],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 106408,
+     "looptf64_embnorm": 106408,
+     "looptf64_convs": 106408,
+     "looptf64_inkling": 106408
+    },
+    "model_fit_seconds": 546.9623029232025,
+    "interpretation": "Embedding RMSNorm alone met the frozen mechanism rule against the identical LoopTF control on all three seeds and passed every reward-MSE guard. Short convolutions alone did not meet the rule; the combined arm had larger ordering gain but failed the reward-MSE guard on seed 17107. No arm met the +0.05 architecture challenge versus the GRU."
+   },
+   "measured_resource_consumption": "546.96 CPU-seconds of model fitting plus environment collection for 15 arm-seeds"
+  },
+  {
+   "protocol": "ranker-embnorm-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Inkling embedding-RMSNorm mechanism, isolated as the only supported ordering component inside the non-competitive LoopTF ranker, transfers to the competitive token-sequence GRU when applied immediately after token embedding lookup.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,326-parameter token-sequence GRU action ranker with RMSNorm after token embedding",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 19107/19208/19309 and eval seed 191001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 3-6 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism transfer; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-07T16:05:30+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/two arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_embnorm_ordering_smoke.json",
+   "run_log": "data/ranker_embnorm_ordering_run.log",
+   "actual_start_eat": "2026-12-07T16:08:00+03:00",
+   "raw_output": "data/ranker_embnorm_ordering.json",
+   "actual_end_eat": "2026-12-07T16:09:09+03:00",
+   "result": {
+    "verdict": "EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL",
+    "heldout_ordering_n": 280,
+    "sign_acc_gains_vs_gru": [
+     0.014851485148514865,
+     0.01980198019801971,
+     0.01980198019801982
+    ],
+    "mean_sign_acc_gain": 0.018151815181518132,
+    "reward_mse_ratios": [
+     0.9697695854172372,
+     0.9447249739221608,
+     0.8397815283514664
+    ],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "gru128_embnorm": 105326
+    },
+    "model_fit_seconds": 39.60565996170044,
+    "interpretation": "Embedding RMSNorm improved held-out ordering slightly on all three seeds and improved reward MSE on every seed, but no seed reached the predeclared +0.05 sign-accuracy threshold and the mean gain was +0.0182. The ordinary GRU remains the head-level baseline."
+   },
+   "measured_resource_consumption": "39.61 CPU-seconds of model fitting plus environment collection for 6 arm-seeds"
+  },
+  {
+   "protocol": "ranker-gates-embnorm-ordering-v1",
+   "status": "PREDECLARED",
+   "hypothesis": "Combining the two substrate-supported ordering mechanisms \u2014 Model-Carving gated rms-normalized writes (+0.1147 vs control; +0.0445 vs GRU) and embedding RMSNorm (+0.0476 vs control) \u2014 on an identical-capacity LoopTF ranker clears the frozen +0.05 head-level challenge bar versus the GRU baseline.",
+   "target_project": "AEAN",
+   "candidate_architecture": "~108k-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture",
+    "looptf64_control identical carve=False LoopTF substrate",
+    "looptf64_gates single-mechanism arm (additivity attribution)"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and fresh eval seed 950001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out reward-MSE ratio versus GRU and versus looptf64_control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "combo does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed",
+    "combo does not beat looptf64_control by >=+0.02 on >=2/3 seeds with mean >=+0.02 (mechanism check)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism combination; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T13:44:50+03:00"
+  }
+ ]
 }
