@@ -1,0 +1,178 @@
+{
+  "scope": "posthoc descriptive fixed-action and tolerance controls; same consumed worlds; no new policy qualification",
+  "targets": {
+    "immediate": {
+      "fixed": [
+        {
+          "gridIndex": 0,
+          "regret": 0.020682202125,
+          "meanReturn": 0.0911771654375
+        },
+        {
+          "gridIndex": 1,
+          "regret": 0.04993536993750001,
+          "meanReturn": 0.061923997625
+        },
+        {
+          "gridIndex": 2,
+          "regret": 0.074116306125,
+          "meanReturn": 0.0377430614375
+        },
+        {
+          "gridIndex": 3,
+          "regret": 0.08424967474999999,
+          "meanReturn": 0.027609692812499996
+        },
+        {
+          "gridIndex": 4,
+          "regret": 0.0631496135625,
+          "meanReturn": 0.04870975400000001
+        },
+        {
+          "gridIndex": 5,
+          "regret": 0.0506572675625,
+          "meanReturn": 0.06120210000000001
+        },
+        {
+          "gridIndex": 6,
+          "regret": 0.056947158,
+          "meanReturn": 0.054912209562500015
+        },
+        {
+          "gridIndex": 7,
+          "regret": 0.060658923749999996,
+          "meanReturn": 0.051200443812499996
+        },
+        {
+          "gridIndex": 8,
+          "regret": 0.05695438331249999,
+          "meanReturn": 0.054904984250000004
+        },
+        {
+          "gridIndex": 9,
+          "regret": 0.10224982199999999,
+          "meanReturn": 0.0096095455625
+        },
+        {
+          "gridIndex": 10,
+          "regret": 0.0680878058125,
+          "meanReturn": 0.04377156175
+        }
+      ],
+      "methods": {
+        "clean": {
+          "toleranceBest": 1,
+          "regretExcludingAllTied": 0.05326439460000001,
+          "meanReturn": 0.061923997625
+        },
+        "puct": {
+          "toleranceBest": 1,
+          "regretExcludingAllTied": 0.07362173673333333,
+          "meanReturn": 0.042838989375
+        },
+        "prior": {
+          "toleranceBest": 1,
+          "regretExcludingAllTied": 0.0736162822,
+          "meanReturn": 0.042844102999999994
+        },
+        "wait": {
+          "toleranceBest": 1,
+          "regretExcludingAllTied": 0.07262699286666667,
+          "meanReturn": 0.04377156175
+        }
+      },
+      "allTied": 1
+    },
+    "return6": {
+      "fixed": [
+        {
+          "gridIndex": 0,
+          "regret": 0.107748474875,
+          "meanReturn": 0.5075887320625001
+        },
+        {
+          "gridIndex": 1,
+          "regret": 0.182951623,
+          "meanReturn": 0.43238558393749993
+        },
+        {
+          "gridIndex": 2,
+          "regret": 0.36844837025,
+          "meanReturn": 0.2468888366875
+        },
+        {
+          "gridIndex": 3,
+          "regret": 0.35995198275,
+          "meanReturn": 0.2553852241874999
+        },
+        {
+          "gridIndex": 4,
+          "regret": 0.276915467875,
+          "meanReturn": 0.33842173906250017
+        },
+        {
+          "gridIndex": 5,
+          "regret": 0.26898291693750004,
+          "meanReturn": 0.34635429000000006
+        },
+        {
+          "gridIndex": 6,
+          "regret": 0.32168525524999997,
+          "meanReturn": 0.2936519516874999
+        },
+        {
+          "gridIndex": 7,
+          "regret": 0.27644832750000004,
+          "meanReturn": 0.3388888794375001
+        },
+        {
+          "gridIndex": 8,
+          "regret": 0.27115712862499997,
+          "meanReturn": 0.34418007831249997
+        },
+        {
+          "gridIndex": 9,
+          "regret": 0.26931593924999997,
+          "meanReturn": 0.3460212676874999
+        },
+        {
+          "gridIndex": 10,
+          "regret": 0.3683983413125,
+          "meanReturn": 0.24693886562499998
+        }
+      ],
+      "methods": {
+        "clean": {
+          "toleranceBest": 0,
+          "regretExcludingAllTied": 0.182951623,
+          "meanReturn": 0.43238558393749993
+        },
+        "puct": {
+          "toleranceBest": 0,
+          "regretExcludingAllTied": 0.41924201549999995,
+          "meanReturn": 0.19609519143749998
+        },
+        "prior": {
+          "toleranceBest": 0,
+          "regretExcludingAllTied": 0.42142227706249996,
+          "meanReturn": 0.193914929875
+        },
+        "wait": {
+          "toleranceBest": 0,
+          "regretExcludingAllTied": 0.3683983413125,
+          "meanReturn": 0.24693886562499998
+        }
+      },
+      "allTied": 0
+    }
+  },
+  "ranker": {
+    "meanActionScoreSpread": 0.35644442453448827,
+    "meanHistoryScoreDelta": 0.00010565251782457011,
+    "meanContaminationScoreDelta": 0.00006607040640505057,
+    "uniqueRankOrders": 8,
+    "cleanVsFixedPriceIdentical": true,
+    "uncertaintyBandsChanged": 0,
+    "rootUnvisitedSelections": 0
+  }
+}
