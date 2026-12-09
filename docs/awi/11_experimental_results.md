@@ -282,3 +282,37 @@ validation declined — the v3 promotion rule held.
 Rule refined: build iff identifiable AND load-bearing **at oracle
 level** — family 3 shows identifiability alone is not sufficient,
 and the validation gate is what catches the gap.
+
+# 11e — Implicit construction at 10x budget (`awi-mech-v5`)
+
+Date: 2026-12-09. Question left open by v2: was the GRU's failure on
+the settle-delay mechanism an under-training artifact or a real
+sample-efficiency gap? Protocol: awi_mech_v2.py --gru-steps 1500
+--gru-hid 128 --substrates (empty) on fresh seeds 40-42, D=3 cells,
+probe {10,20}. Perf: GRU fit vectorized (pack_padded_sequence), same
+math ~6x faster.
+
+## Result — IMPLICIT_BUDGET_FALSIFIED
+
+| arm | cash-miss range (6 cells) |
+|---|---|
+| constructed / oracle | 0.19-0.21 |
+| persist | 0.437 |
+| stale | 0.42-0.52 |
+| pooled | 0.40-0.47 |
+| gru_probe | 0.57-0.71 |
+| gru_pooled | 0.50-0.58 |
+
+10x optimization budget and 2x capacity did not close the gap — the
+GRU is worse than doing nothing on the mechanism field. Explicit
+scan + composed equation captures the cash identity; implicit
+sequence learning cannot at this evidence scale. The explicit-
+construction advantage is **structural**, not a training artifact.
+
+## Caveat — decision endpoint tolerates prediction miss
+
+Headroom rewards: constructed 2.07-2.15 vs gru_pooled 1.99-2.13 —
+near-tie despite 2.5x cash-miss. Coarse spend sizing only needs the
+mechanism roughly right; the explicit advantage lives in prediction
+fidelity and identifiability, not this particular decision endpoint.
+Gate-kind decisions tied rules exactly (spend veto rarely binds).

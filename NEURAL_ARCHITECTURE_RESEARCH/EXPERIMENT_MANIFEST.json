@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-09T18:59:35+03:00",
+  "updated_eat": "2026-12-09T20:01:21+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -924,7 +924,7 @@
     },
     {
       "protocol": "awi-mech-v5",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Explicit mechanism construction's sample-efficiency advantage over implicit sequence learning survives a 10x optimization budget (GRU hid=128, steps=1500 vs v2's hid=64/150) on the same evidence budget.",
       "target_project": "AEAN",
       "candidate_architecture": "GRUTransition (recurrent (obs-feat|action|params) -> next-feat predictor) at scaled budget vs AWI constructor arms on family-1 settle-delay cells",
@@ -944,7 +944,8 @@
         "gru arm <= constructed cash-miss in >=2/3 seeds on any cell -> IMPLICIT_MATCHES_EXPLICIT"
       ],
       "expected_resource_consumption": "CPU-only; roughly 45-80 minutes at one thread (12 GRU fits at 1500 steps dominate); no network; no spend",
-      "authority": "implicit-vs-explicit credit test for H-E3; does not change deployed defaults"
+      "authority": "implicit-vs-explicit credit test for H-E3; does not change deployed defaults",
+      "result": "IMPLICIT_BUDGET_FALSIFIED: gru at hid=128/1500 steps worse than persist on cash (0.50-0.71 vs 0.437) on all 6 cells while constructed==oracle (0.19-0.21); explicit-construction advantage is structural. Caveat: gru_pooled nearly ties constructed on headroom decision reward."
     }
   ]
 }
