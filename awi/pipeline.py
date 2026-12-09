@@ -579,6 +579,71 @@ def scan_delivery_lanes(records, max_lag: int = MAX_LAG,
             lanes, j_mode, per_ep)
 
 
+def classify_delivery(records, thr: float = 18.0,
+                      split_week: int | None = None,
+                      max_jitter: int = 3):
+    """Unified mechanism-CLASS detector (awi-mech-v21): the v9-v20
+    scans each answer one decomposition; the mechanism class emerges
+    from their disagreement pattern. Every scan runs — compounds are
+    flag UNIONS, not either/or.
+
+    Specific scans (lanes/conditional/drift/leaky) fire flags; the
+    whole-window baseline only fires when nothing specific explained
+    the data — on conditional/latent/drift data its promote is the
+    containment artifact (a covering window is not the mechanism).
+
+    Returns {"class": "+".join(flags), "flags", "detail"}. Classes:
+    stationary, jitter, conditional(+jitter), latent(+jitter),
+    drift, leaky(+jitter), and unions thereof."""
+    flags, detail = [], {}
+    lprop, lanes, j_mode, _ = scan_delivery_lanes(
+        records, max_jitter=max_jitter)
+    detail["lanes"] = {"lanes": lanes, "j": j_mode,
+                       "decided": lprop.decided}
+    if lprop.decided == "promote":
+        flags.append("latent")
+        if j_mode > 0:
+            flags.append("jitter")
+    cprop, pair, cj, _ = scan_delivery_window_conditional(
+        records, thr=thr, max_jitter=max_jitter)
+    detail["conditional"] = {"pair": list(pair), "j": cj,
+                             "decided": cprop.decided}
+    if cprop.decided == "promote":
+        flags.append("conditional")
+        if cj > 0:
+            flags.append("jitter")
+    if split_week is not None:
+        seg = scan_delivery_window_segments(
+            records, split_week=split_week, max_jitter=max_jitter)
+        lo_p, lo_j, _ = seg["early"]
+        hi_p, hi_j, _ = seg["late"]
+        detail["segments"] = {
+            "early": [lo_p.lag, lo_j, lo_p.decided],
+            "late": [hi_p.lag, hi_j, hi_p.decided],
+            "drift": seg["drift"]}
+        if seg["drift"]:
+            flags.append("drift")
+            if lo_j > 0 or hi_j > 0:
+                flags.append("jitter")
+    kprop, kj, kp, _ = scan_delivery_window_leaky(
+        records, max_jitter=max_jitter)
+    detail["leaky"] = {"d": kprop.lag, "j": kj, "p": kp,
+                       "decided": kprop.decided}
+    if kprop.decided == "promote" and kp > 0:
+        flags.append("leaky")
+        if kj > 0:
+            flags.append("jitter")
+    prop, j_hat, _ = scan_delivery_window(records,
+                                          max_jitter=max_jitter)
+    detail["window"] = {"d": prop.lag, "j": j_hat,
+                        "decided": prop.decided}
+    if not flags and prop.decided == "promote":
+        flags.append("stationary" if j_hat == 0 else "jitter")
+    cls = "+".join(dict.fromkeys(flags)) if flags else "undetected"
+    return {"class": cls, "flags": sorted(set(flags)),
+            "detail": detail}
+
+
 class PipeLagLaneJitterAdaptive:
     """Deployable latent lane+jitter compose (awi-mech-v18): per
     record, run the (d,j) argmin over the episode's realized prefix
