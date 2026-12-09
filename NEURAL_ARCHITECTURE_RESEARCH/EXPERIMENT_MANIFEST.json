@@ -1289,6 +1289,32 @@
       "authority": "latent-covariate detection test; does not change deployed defaults",
       "artifact": "data/awi_mech_v17.json",
       "result": "LATENT_LANE_DECOMPOSED: per-episode argmin-lag clustering recovers lanes {2,5} 3/3 (clean=1.00); uniform jitter rejects 3/3; stationary single-lane defer. Adaptive online lane inference near-oracle (0.04-0.05 vs 0.43-0.63). Detection is marker-agnostic \u2014 consistency, not covariate."
+    },
+    {
+      "protocol": "awi-mech-v18",
+      "status": "PREDECLARED",
+      "hypothesis": "Latent per-episode lanes {2,5} with per-landing jitter U{0,1} decompose via per-episode (d,j)-argmin clustering: episodes are internally consistent under one (lane,jitter) pair.",
+      "target_project": "AEAN",
+      "candidate_architecture": "scan_delivery_lanes generalized to per-episode (d,j) grid; adaptive lane+jitter compose",
+      "baselines": [
+        "uniform jitter (2,4) same support",
+        "pure latent (v17) cells",
+        "PipeLagJitter wrong-type"
+      ],
+      "dataset": "warehouse probe+eval; cells latent25_j1, jit24, latent25_j0; seeds 30-32",
+      "evaluation_metrics": [
+        "per-episode (d,j) clusters",
+        "lane detection rate",
+        "bin miss per arm"
+      ],
+      "failure_criteria": [
+        "(d,j) clusters do not separate lanes on >1/3 cells",
+        "false latent verdict on uniform >1/3",
+        "adaptive compose not best on >1/3 latent cells"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "latent+jitter compound test; does not change deployed defaults",
+      "artifact": "data/awi_mech_v18.json"
     }
   ]
 }
