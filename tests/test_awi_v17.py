@@ -28,7 +28,7 @@ def test_lane_drawn_per_episode():
 
 def test_scan_separates_latent_lanes():
     recs = _probe(WarehouseConfig(weeks=W, delay_lane_options=(2, 5)))
-    prop, lanes, per_ep = scan_delivery_lanes(recs)
+    prop, lanes, _jm, per_ep = scan_delivery_lanes(recs)
     assert prop.decided == "promote"
     assert lanes == [2, 5]
     # each episode's argmin lag should be its drawn lane
@@ -39,13 +39,13 @@ def test_scan_separates_latent_lanes():
 def test_scan_rejects_uniform_jitter():
     recs = _probe(WarehouseConfig(weeks=W, pipeline_delay=2,
                                   delay_jitter=3), seed=31)
-    prop, lanes, _ = scan_delivery_lanes(recs)
+    prop, lanes, _jm, _ = scan_delivery_lanes(recs)
     assert prop.decided != "promote"
 
 
 def test_scan_stationary_single_lane():
     recs = _probe(WarehouseConfig(weeks=W, pipeline_delay=3), seed=32)
-    prop, lanes, _ = scan_delivery_lanes(recs)
+    prop, lanes, _jm, _ = scan_delivery_lanes(recs)
     assert prop.decided != "promote"  # single lane, not a mixture
     assert lanes == [3]
 

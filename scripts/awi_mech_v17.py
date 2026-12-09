@@ -80,7 +80,7 @@ def main():
                 args.probe_episodes, seed=tseed * 1000 + 9000,
                 cfg=cfg, policy_fn=pol)
             prop, j_hat, _ = scan_delivery_window(probe)
-            lprop, lanes, per_ep = scan_delivery_lanes(probe)
+            lprop, lanes, j_mode, per_ep = scan_delivery_lanes(probe)
             det_d = prop.lag if prop.decided == "promote" else BASE_DELAY
             use_lanes = lanes if lprop.decided == "promote" else [det_d]
             arms = {

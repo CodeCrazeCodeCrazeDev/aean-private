@@ -420,38 +420,104 @@ class PipeLagConditionalJitter:
         return int(self.next_units(r, ctx) / ARR_BIN)
 
 
+def _ep_argmin_dj(ep, max_lag, max_jitter, promote_resid=0.15):
+    """Per-episode (d,j) argmin with min-j parsimony — same selection
+    rule as the pooled scan."""
+    rs = {(d, j): _window_match_resid(ep["O"], ep["A"], d, j)
+          for d in range(1, max_lag + 1)
+          for j in range(0, max_jitter + 1)}
+    low = [k for k, v in rs.items() if v <= promote_resid]
+    if low:
+        j_min = min(j for _, j in low)
+        tier = [k for k in low if k[1] == j_min]
+        d_hat, j_hat = min(tier, key=rs.get)
+    else:
+        d_hat, j_hat = min(rs, key=rs.get)
+    return d_hat, j_hat, rs[(d_hat, j_hat)]
+
+
 def scan_delivery_lanes(records, max_lag: int = MAX_LAG,
-                        promote_resid: float = 0.15):
-    """Latent-lane detector (awi-mech-v17): each episode is internally
-    consistent under ONE delay — score per-episode argmin-lag under
-    width-0 windows. Latent mixture: most episodes clean AND their
-    argmin lags split into >=2 supported clusters. Uniform jitter
-    leaves every episode's width-0 residual elevated (the full spread
-    shows inside every episode) -> few clean -> reject."""
+                        promote_resid: float = 0.15,
+                        max_jitter: int = 0):
+    """Latent-lane detector (awi-mech-v17/v18): each episode is
+    internally consistent under ONE (d,j) — score per-episode argmin
+    over the window grid. Latent mixture: most episodes clean AND
+    their argmin lags split into >=2 supported clusters. Uniform
+    jitter leaves every episode's residual elevated (the full spread
+    shows inside every episode) -> few clean -> reject.
+    max_jitter>0 (v18): per-episode (d,j) pairs — lanes carry jitter."""
     eps = _flow_pairs(records)
     per_ep = []
     for ep in eps:
-        rs = {d: _window_match_resid(ep["O"], ep["A"], d, 0)
-              for d in range(1, max_lag + 1)}
-        d_hat = min(rs, key=rs.get)
-        per_ep.append({"d": d_hat, "resid": rs[d_hat],
-                       "scores": rs})
-    clean = [e["d"] for e in per_ep if e["resid"] <= promote_resid]
+        rs = {(d, j): _window_match_resid(ep["O"], ep["A"], d, j)
+              for d in range(1, max_lag + 1)
+              for j in range(0, max_jitter + 1)}
+        low = [k for k, v in rs.items() if v <= promote_resid]
+        if low:
+            j_min = min(j for _, j in low)
+            tier = [k for k in low if k[1] == j_min]
+            d_hat, j_hat = min(tier, key=rs.get)
+        else:
+            d_hat, j_hat = min(rs, key=rs.get)
+        # lane margin: winner's edge over every other LANE at its own
+        # width. A true-lane episode's data genuinely does not fit the
+        # other lanes (margin ~0.5); a uniform-jitter episode's argmin
+        # is a flat-landscape slice of one shared support (margin ~0).
+        alt = min((rs[(d, j_hat)] for d in range(1, max_lag + 1)
+                   if d != d_hat), default=float("inf"))
+        margin = alt - rs[(d_hat, j_hat)]
+        per_ep.append({"d": d_hat, "j": j_hat, "resid": rs[(d_hat, j_hat)],
+                       "margin": margin})
+    clean = [e for e in per_ep if e["resid"] <= promote_resid]
     frac_clean = len(clean) / max(1, len(per_ep))
     shares = {}
-    for d in clean:
-        shares[d] = shares.get(d, 0) + 1
+    for e in clean:
+        shares[e["d"]] = shares.get(e["d"], 0) + 1
     lanes = sorted(d for d, n in shares.items()
                    if n >= max(2, int(0.25 * max(1, len(clean)))))
-    decided = ("promote" if frac_clean >= 0.6 and len(lanes) >= 2
+    j_mode = (int(np.median([e["j"] for e in clean])) if clean else 0)
+    med_margin = (float(np.median([e["margin"] for e in clean]))
+                  if clean else 0.0)
+    decided = ("promote"
+               if (frac_clean >= 0.6 and len(lanes) >= 2
+                   and med_margin >= promote_resid)
                else "defer" if frac_clean >= 0.6 and lanes
                else "reject")
     return (LagProposal(
                 name="LaneMix", lag=lanes[0] if lanes else 0,
                 err=frac_clean, err0=0.0, n=len(eps),
-                decided=decided, runner_up_err=float("inf"),
+                decided=decided, runner_up_err=med_margin,
                 scores={str(d): n for d, n in shares.items()}),
-            lanes, per_ep)
+            lanes, j_mode, per_ep)
+
+
+class PipeLagLaneJitterAdaptive:
+    """Deployable latent lane+jitter compose (awi-mech-v18): per
+    record, run the (d,j) argmin over the episode's realized prefix
+    (orders + arrivals through week t), then modal-bin predict."""
+
+    def __init__(self, lanes, max_jitter=3):
+        self.lanes = list(lanes)
+        self.max_jitter = max_jitter
+
+    @classmethod
+    def fit(cls, records, lanes, max_jitter=3):
+        return cls(lanes, max_jitter)
+
+    def next_units(self, r, ctx=None):
+        c = ctx or {}
+        hist_o = c.get("ord_seq", r["ord_seq"])
+        hist_a = c.get("arr_seq", r.get("arr_seq") or [])
+        ep = {"O": hist_o, "A": hist_a}
+        lanes = self.lanes or list(range(1, MAX_LAG + 1))
+        rs = {(d, j): _window_match_resid(ep["O"], ep["A"], d, j)
+              for d in lanes for j in range(self.max_jitter + 1)}
+        d_hat, j_hat = min(rs, key=rs.get)
+        jit = PipeLagJitter(d_hat, j_hat)
+        return jit.next_units(r, ctx)
+
+    def next_bin(self, r, ctx=None):
+        return int(self.next_units(r, ctx) / ARR_BIN)
 
 
 class PipeLagLaneOracle:
