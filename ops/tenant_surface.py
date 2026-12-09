@@ -22,6 +22,24 @@ GUARDS = {"require", "require_tenant_access", "require_tenant_read",
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
+    "ops/economic_world_model.py:EconomicWorldModel.state":
+        "data:research:read",
+    "ops/economic_world_model.py:EconomicWorldModel.conflicts":
+        "data:research:read",
+    "ops/economic_world_model.py:EconomicWorldModel.edges":
+        "data:research:read",
+    "ops/economic_world_model.py:EconomicWorldModel.exposure":
+        "data:research:read",
+    "ops/safety_kernel.py:EconomicSafetyKernel.evaluate":
+        "data:financial:read",
+    "ops/software_commerce.py:SoftwareCommerce.stage":
+        "data:order:read",
+    "ops/software_commerce.py:SoftwareCommerce.verify_chain":
+        "data:order:read",
+    "ops/software_commerce.py:SoftwareCommerce.projection":
+        "data:order:read",
+    "ops/execution_fabric.py:ExecutionFabric.status":
+        "data:workflow:read",
     "cockpit/app.py:_marketplace_snapshot":
         "data:marketplace_aggregate:read",
     "ops/approvals.py:Approvals._read_scope": "data:approval:read",
@@ -175,8 +193,34 @@ REQUIRED_DELEGATED_READS = {
 }
 
 REQUIRED_GUARDED_MUTATIONS = {
-    "ops/autonomy.py:AutonomyPolicy.grant": "autonomy:grant",
-    "ops/autonomy.py:AutonomyPolicy.revoke": "autonomy:revoke",
+    "ops/economic_world_model.py:EconomicWorldModel.add_entity":
+        "research:write",
+    "ops/economic_world_model.py:EconomicWorldModel.assert_fact":
+        "research:write",
+    "ops/economic_world_model.py:EconomicWorldModel.link":
+        "research:write",
+    "ops/safety_kernel.py:EconomicSafetyKernel.set_policy":
+        "financial:configure",
+    "ops/safety_kernel.py:EconomicSafetyKernel.record_cash":
+        "financial:configure",
+    "ops/safety_kernel.py:EconomicSafetyKernel.release":
+        "financial:configure",
+    "ops/safety_kernel.py:EconomicSafetyKernel.reserve":
+        "financial:write",
+    "ops/safety_kernel.py:EconomicSafetyKernel.settle":
+        "financial:write",
+    "ops/software_commerce.py:SoftwareCommerce.list_software":
+        "order:write",
+    "ops/software_commerce.py:SoftwareCommerce.approve":
+        "order:write",
+    "ops/software_commerce.py:SoftwareCommerce.advance":
+        "order:write",
+    "ops/software_commerce.py:SoftwareCommerce.record_outcome":
+        "order:write",
+    "ops/execution_fabric.py:ExecutionFabric.define":
+        "workflow:write",
+    "ops/execution_fabric.py:ExecutionFabric.run_step":
+        "workflow:write",
     "ops/approvals.py:Approvals.request": "approval:request",
     "ops/approvals.py:Approvals.decide": "approval:decide",
     "ops/approvals.py:Approvals.execute": "approval:execute",

@@ -1,5 +1,7 @@
 # AEAN — Entrepreneur Foundation Model (reference implementation)
 
+For the Economic Ecosystem Architect constitution, development protocol, reference architecture, evidence-gated capability registry, ADRs and alignment audit, start at [AEAN constitution](docs/AEAN_CONSTITUTION.md) (`aean-constitution-v1`).
+
 For persistent customer interviews, consent/deletion controls, review, and the experiment-to-outcome workflow, see [Customer discovery workflow](docs/CUSTOMER_WORKFLOW.md).
 
 For live public-source search, bounded web retrieval, dated source snapshots and cited research briefs, see [Public research engine](docs/PUBLIC_RESEARCH.md).
@@ -36,10 +38,9 @@ For the pilot's customer-outcome recording and continue/redesign/terminate close
 For the machine-checked coverage map of the owner's 15 directives to 66 path-verified artifacts with honest per-directive verdicts—real customers and transactions pinned at zero—see [Goal directive coverage v1](docs/67_GOAL_DIRECTIVE_COVERAGE_V1.md).
 For the Directive-2 representation-selection experiment—five candidate economic-world representations under one fixed policy on paired seeded episodes, with the preserved negative result that even oracle-grade shift detection lost to always_wait—see [World representation selection v1](docs/66_WORLD_REPRESENTATION_V1.md).
 For the executable D01-D15 completion boundary and the evidence still missing from every deliverable, see [Master mandate completion audit v1](docs/55_MASTER_MANDATE_COMPLETION_AUDIT_V1.md).
-For the general-purpose entrepreneurial intelligence target design — the measurable economic decision core, the controlled-experience competence ladder and ledger, and the universal software marketplace as first business — see [Entrepreneurial Intelligence System v1](docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md).
-For the canonical current full-system architecture — control/data planes, authority invariants, model routes, integration-gap reconciliation and target-layer overlay — see [Full system architecture v1](docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md).
-For the non-destructive ownership boundary across SQLite, JSON and JSONL founder-loop records — scoped owners, projections and duplicate-schema drift checks, with unified business state still incomplete — see [Canonical ownership v1](docs/90_CANONICAL_OWNERSHIP_V1.md).
-For the operator's loop-transformer foundation-model architecture — 78 stored layers as prelude/two-pass weight-shared loop/coda, DSA sparse MLA with reused indexer selections, two-bank attention, damped write-back gates — as a CPU-tested reference implementation with honest design-target sizing, see [Loop Transformer](docs/LOOP_TRANSFORMER.md).
+For the general-purpose entrepreneurial intelligence target design — the measurable economic decision core, the controlled-experience competence ladder and ledger, and the universal software marketplace as first business — see [Entrepreneurial Intelligence System v1](docs/75_AEAN_ENTREPRENEURIAL_INTELLIGENCE_SYSTEM_V1.md). The seven executable architectural slices built over it (world model, decision intelligence, scientific discovery, execution fabric, economic safety kernel, software commerce, evidence-gated learning) are in [Architectural Upgrades v1](docs/85_AEAN_ARCHITECTURAL_UPGRADES_V1.md).
+
+For the read-only cross-store dependency boundary (venture identity, kernel foreign keys, ledger references, catalog venture bindings — G07 partial mitigation, no migration) see [Store Bridge v1](docs/85_STORE_BRIDGE_V1.md).
 
 A working scaffold of the AEAN design: a compact, Kimi-K3-inspired neural
 backbone (`KimiK3Backbone`) with entrepreneurial decision heads, plus a

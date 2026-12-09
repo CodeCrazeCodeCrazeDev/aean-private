@@ -46,6 +46,7 @@ _EXPORTS = {
     "MockAdapter": (".escalation", "MockAdapter"),
     "SiblingAdapter": (".escalation", "SiblingAdapter"),
     "HTTPEndpointAdapter": (".escalation", "HTTPEndpointAdapter"),
+    "OptionalStrongAIAdapter": (".escalation", "OptionalStrongAIAdapter"),
     "WorldState": (".worldstate", "WorldState"),
     "FIELD_SCHEMA": (".worldstate", "FIELD_SCHEMA"),
     "counterfactual": (".causal", "counterfactual"),
