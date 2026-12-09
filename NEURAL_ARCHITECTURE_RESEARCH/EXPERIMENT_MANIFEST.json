@@ -977,6 +977,36 @@
       "authority": "cross-domain replication test (H-E3 / E8 precondition); does not change deployed defaults",
       "result": "CROSS_DOMAIN_SUPPORTED: 6/6 cells promote at exact true lag (err=0.00); pipe_det=pipe_oracle=0.000 arrived-bin miss vs stale 0.60-0.63; validate promotes 6/6; delay-1 controls clean. Decision eval weakly positive (D=3 wins, D=5 ties naive - shallow in-transit credit).",
       "artifact": "data/awi_mech_v6.json"
+    },
+    {
+      "protocol": "awi-mech-v7",
+      "status": "PREDECLARED",
+      "hypothesis": "The detect->validate->compose lifecycle degrades gracefully when the conservation fingerprint is stochastic rather than exact: a jittered inbound delay (arrival at t+D+U{0..j}) is still localized by the flow-residual scan and a jitter-aware composed model still beats a stale ridge.",
+      "target_project": "AEAN",
+      "candidate_architecture": "env/warehouse.py delay_jitter + scan_delivery_lag (unchanged) + PipeLagJitter expected-arrival compose",
+      "baselines": [
+        "persist",
+        "stale (D=1 ridge)",
+        "retrain_plain",
+        "pooled",
+        "pipe_oracle (true D point)",
+        "pipe_jit (oracle D+j law)",
+        "pipe_wrong (lag-1)"
+      ],
+      "dataset": "warehouse records under order-probe policy; base D=1 j=0; cells D=3 x jitter {0,1,2}; fresh seeds",
+      "evaluation_metrics": [
+        "scan lag in support [D,D+j] + decided",
+        "held-out next-arrived bin-miss per arm",
+        "validate_warehouse gate",
+        "miss-vs-jitter degradation curve"
+      ],
+      "failure_criteria": [
+        "scan does not localize in support >=2/3 cells",
+        "pipe_det does not beat stale in >=2/3 jittered cells",
+        "composed miss >= stale under jitter"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10-20 minutes; no network; no spend",
+      "authority": "noise-tolerance test for H-E3 constructor (post-v6); does not change deployed defaults"
     }
   ]
 }
