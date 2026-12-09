@@ -790,3 +790,26 @@ load-bearing, not just nonstationarity itself. Nonstationary
 regime closed: step and ramp both confuse with jitter at whole-
 scan, both resolve under segmented detection, and each needs its
 own compose shape.
+
+
+# awi-mech-v20 — broken conservation `[MEASURED]`
+
+Delivery drops: each booked order lands w.p. 1-p, else never — the
+first family where the conserved quantity LEAKS.
+
+| cell | whole | leaky (d,j,p) | win | lk | stale |
+|---|---|---|---|---|---|
+| drop10 x3 | (3,0) p x3 | (3,0,p=.3-.4) p x3 | .05 | .05 | ~.65 |
+| drop30 x3 | (3,3)p/(3,5)d | **(3,0,p=.5) p x3** | .31 | **.14** | ~.62 |
+| jit1 x3 | (3,1) p x3 | (3,1,p=0) p x3 | .36-.39 | same | ~.62 |
+| d3/d5 x6 | exact x6 | exact, p=0 x6 | .000 | .000 | ~.64 |
+
+## Verdict — LEAKAGE_DECOMPOSED
+
+Order-side leakage is separable from lag-error because arrival mass
+is never free: a wrong lag leaves landed arrivals unmatched while a
+wrong p-allowance just over-forgives. p_hat is an upper bound.
+The reusable selection lesson (with v18's margin gate): parsimony
+tiers must be restricted to cells within ~2x of the global best
+residual — a borderline cheap explanation must not beat a tight
+expensive one.

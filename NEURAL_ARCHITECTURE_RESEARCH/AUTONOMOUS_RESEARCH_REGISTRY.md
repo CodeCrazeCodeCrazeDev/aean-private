@@ -205,3 +205,32 @@ segmented/lag-function detection, and each requires its own compose
 shape.
 
 Raw artifact: `data/awi_mech_v19.json`.
+
+
+### Experiment result - awi-mech-v20 `[MEASURED]`
+
+Predeclared broken-conservation probe: each booked order lands w.p.
+1-p else never arrives — the first family where the conserved
+quantity itself LEAKS. Result: `LEAKAGE_DECOMPOSED` —
+
+- Whole-probe window scan promotes through small leaks (p=0.1) but
+  reads p=0.3 as wide jitter (3,3)/(3,5) — same containment
+  blindness as v13/v14/v19.
+- scan_delivery_window_leaky (d,j,p grid; order-side allowance p,
+  arrival mass never free) recovers the exact lag on 6/6 drop cells
+  and invokes ZERO leakage on all 9 no-drop cells (p_hat=0 on
+  jit1/d3/d5). p_hat is an upper bound on true p (the allowance
+  covers drops plus greedy mis-claims) — flagged as such.
+- Leak-aware detection halves composed miss at p=0.3 (0.14 vs 0.31
+  for the jitter interpretation, ~0.62 stale).
+- En-route repair recorded: naive min-p parsimony preferred
+  borderline no-leak fits over near-perfect leaky ones; the fix is
+  fit-quality-aware parsimony (parsimony restricted to cells within
+  2x of the global best residual) — same class as v18's lane-margin
+  gate: parsimony calibrated by fit quality.
+
+The conservation frontier is now closed across every regime:
+stationary, jittered, conditional, step, ramp, latent, all pairwise
+compounds, and broken.
+
+Raw artifact: `data/awi_mech_v20.json`.

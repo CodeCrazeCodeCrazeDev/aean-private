@@ -1346,7 +1346,7 @@
     },
     {
       "protocol": "awi-mech-v20",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Under delivery drops (order lands w.p. 1-p), the window-assignment scan still argmins the true lag but the residual floor tracks p; a leak-aware (d,p) grid recovers both parameters.",
       "target_project": "AEAN",
       "candidate_architecture": "WarehouseConfig.drop_prob; scan_delivery_window_leaky ((d,j,p) grid, unmatched-order allowance p); PipeLagJitter compose baseline",
@@ -1368,7 +1368,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "closes the last conservation-class question (leakage); does not change deployed defaults",
-      "artifact": "data/awi_mech_v20.json"
+      "artifact": "data/awi_mech_v20.json",
+      "result": "LEAKAGE_DECOMPOSED: leak-aware (d,j,p) scan recovers lag exactly 6/6 drop cells, p_hat=0 on all 9 clean cells; halves compose miss at p=0.3 (0.14 vs 0.31). Fit-quality-aware parsimony added after naive min-p preferred borderline no-leak fits. Conservation frontier closed: stationary/jitter/conditional/step/ramp/latent/compounds/broken."
     }
   ]
 }

@@ -230,3 +230,13 @@ Linear delay ramp (staircase of micro-regimes): whole-scan reads
 PipeLagRamp (booking-week delay function) exact 3/3; step-compose
 costs 0.33-0.68. Zero false drift on stationary. Nonstationarity
 frontier closed. Artifact `data/awi_mech_v19.json`.
+
+
+## 2026-12-10 — awi-mech-v20 `[MEASURED]` LEAKAGE_DECOMPOSED
+
+Broken conservation (drops): (d,j,p) leak-aware scan recovers lag
+exactly 6/6, invokes no leakage on 9 clean cells; halves compose
+miss at p=0.3 (0.14 vs 0.31). En-route fix: fit-quality-aware
+parsimony (within-2x-of-best) — borderline no-leak fits were
+beating near-perfect leaky ones. Conservation frontier closed on
+every regime. Artifact `data/awi_mech_v20.json`.
