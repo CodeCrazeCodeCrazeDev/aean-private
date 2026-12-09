@@ -1,0 +1,173 @@
+"""AWI machinery for Environment B (warehouse pipeline, awi-mech-v6).
+
+scan_delivery_lag: conservation-identity scan on the (ordered,
+arrived) flow pair — same fingerprint CLASS as economy settle_delay
+(delayed pipeline) in a new ontology. A lag d is scored by residual
+|arrived_t - ordered_{t-d}|; the true delay makes it ~zero.
+
+PipeLagTransition: structural compose — the inbound-arrival
+prediction is replaced by the discovered identity
+arrived_{t+1} = ordered_{t+1-D}. Mirrors ConstructedTransition's
+equation-compose pattern: the learned arrival association (what a
+stale ridge encodes) is swapped for the mechanism equation.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+MAX_LAG = 8
+MIN_OBS = 3
+
+ARR_BIN = 10.0  # arrived units per bin
+ARR_BMAX = 15
+
+
+def to_arrived_bin(units: float) -> int:
+    return min(ARR_BMAX, max(0, int(units / ARR_BIN)))
+
+
+@dataclass
+class LagProposal:
+    name: str
+    lag: int
+    err: float
+    err0: float
+    n: int
+    scores: dict = field(default_factory=dict)
+    decided: str = "reject"
+    runner_up_err: float = float("inf")
+
+
+def _flow_pairs(records):
+    """(ordered_t, arrived_t) series per episode."""
+    eps, cur = [], None
+    for r in records:
+        if r["week"] == 0:
+            cur = {"O": [], "A": []}
+            eps.append(cur)
+        cur["O"].append(r["ordered"])
+        cur["A"].append(r["arrived"])
+    return eps
+
+
+def scan_delivery_lag(records, max_lag: int = MAX_LAG) -> LagProposal:
+    """Recover inbound pipeline delay: order at week m lands at m+D.
+    err(d) = mean |arrived_m - ordered_{m-d}| over weeks where the
+    arrival is identifiable — at true D the residual is ~0."""
+    eps = _flow_pairs(records)
+    resid = {d: [] for d in range(0, max_lag + 1)}
+    for ep in eps:
+        O, A = ep["O"], ep["A"]
+        for m in range(len(A)):
+            for d in resid:
+                j = m - d
+                if j >= 0:
+                    resid[d].append(abs(A[m] - O[j]))
+    errs, ns = {}, {}
+    for d, v in resid.items():
+        errs[d] = float(np.mean(v)) if v else float("inf")
+        ns[d] = len(v)
+    d_star = min(errs, key=errs.get)
+    second = min((e for d, e in errs.items() if d != d_star),
+                 default=float("inf"))
+    promote = (d_star > 0 and ns.get(d_star, 0) >= MIN_OBS
+               and errs[d_star] <= errs[0] * 0.6)
+    decided = ("defer" if promote and second <= errs[d_star] * 1.2 + 1e-9
+               else "promote" if promote else "reject")
+    return LagProposal(
+        name="DeliveryLag", lag=d_star if decided != "reject" else 0,
+        err=errs[d_star], err0=errs[0], n=ns.get(d_star, 0),
+        scores=errs, decided=decided, runner_up_err=second)
+
+
+def _wh_features(r):
+    return np.array([r["on_hand"] / 200.0, r["sales"] / 50.0,
+                     r["demand"] / 50.0, r["ordered"] / 50.0,
+                     r["arrived"] / 50.0, r["week"] / 26.0, 1.0])
+
+
+def _targetable(records):
+    """Records whose next_arrived is known (not episode-final)."""
+    return [r for r in records if r.get("next_arrived") is not None]
+
+
+class RidgeWarehouse:
+    """Plain ridge on record features -> next week's arrived bin.
+    A stale fit on D=1 data learns arrived_{t+1} ~ ordered_t; under a
+    shifted pipeline delay that association is systematically wrong —
+    the load-bearing surface for the mechanism."""
+
+    B = ARR_BMAX + 1
+
+    def __init__(self, w):
+        self.w = w
+
+    @staticmethod
+    def to_bin(units):
+        return to_arrived_bin(units)
+
+    @classmethod
+    def fit(cls, records, lam: float = 1.0):
+        recs = _targetable(records)
+        X = np.stack([_wh_features(r) for r in recs])
+        Y = np.array([cls.to_bin(r["next_arrived"]) for r in recs])
+        A = X.T @ X + lam * np.eye(X.shape[1])
+        w = np.linalg.solve(A, X.T @ Y)
+        return cls(w)
+
+    def next_bin(self, r, ctx=None):
+        return int(np.clip(round(_wh_features(r) @ self.w), 0,
+                           self.B - 1))
+
+    def next_units(self, r, ctx=None):
+        return self.next_bin(r) * ARR_BIN
+
+
+class PersistWarehouse:
+    """arrived_{t+1} = arrived_t (observed inflow persists)."""
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(r["arrived"])
+
+    def next_units(self, r, ctx=None):
+        return r["arrived"]
+
+
+class PipeLagTransition:
+    """Structural compose: arrived_{t+1} = ordered_{t+1-D} — the
+    discovered pipeline identity, an exact equation where the stale
+    ridge only had a lag-1 association."""
+
+    def __init__(self, lag):
+        self.lag = lag
+
+    @classmethod
+    def fit(cls, records, lag: int):
+        return cls(lag)
+
+    def next_units(self, r, ctx=None):
+        d = self.lag
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        # arrived_{t+1} = ordered_{t+1-D}: index t+1-D in ord_seq
+        # (ord_seq[k] = order placed during week k)
+        idx = r["week"] + 1 - d
+        return hist[idx] if 0 <= idx < len(hist) else 0.0
+
+    def next_bin(self, r, ctx=None):
+        return to_arrived_bin(self.next_units(r, ctx))
+
+
+def validate_warehouse(base, candidate, records, ctx=None):
+    """TEST stage: candidate promotes only if it does not regress vs
+    base on held-out next-arrived bins."""
+    bm = cm = n = 0
+    for r in _targetable(records):
+        real = to_arrived_bin(r["next_arrived"])
+        bm += base.next_bin(r) != real
+        cm += candidate.next_bin(r, ctx(r) if ctx else None) != real
+        n += 1
+    n = max(1, n)
+    return {"promote": bool(cm <= bm), "base_miss": bm / n,
+            "cand_miss": cm / n}

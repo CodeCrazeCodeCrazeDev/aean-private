@@ -1,0 +1,141 @@
+"""Environment B (awi-mech-v6) — warehouse inventory dynamical system.
+
+A second ontology for the AWI detect->validate->compose lifecycle:
+NOT env/economy.py. Physical units, weekly periods, no cash.
+
+Dynamics per week t:
+    1. inbound pipeline lands units ordered at t - pipeline_delay
+    2. demand realized (visible order book); sales = min(on_hand, demand)
+    3. agent places an order (action); enters the hidden pipeline
+
+Hidden mechanism: the in-transit queue. An order placed at week t
+arrives at week t + pipeline_delay — the queue contents are NOT in
+the observable record. Fingerprint is a conservation identity on the
+FLOW pair (ordered, arrived):
+
+    arrived_t = ordered_{t-D}
+    on_hand_{t+1} = on_hand_t + arrived_{t+1} - sales_{t+1}
+
+— the same fingerprint CLASS as economy.py's settle_delay (a delayed
+pipeline) in a completely different ontology. The cross-domain claim
+under test: the scan+compose methodology, not the economy fields.
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+
+@dataclass
+class WarehouseConfig:
+    weeks: int = 26
+    start_stock: int = 60
+    demand_mu: float = 14.0        # units per week
+    demand_sd: float = 4.0
+    pipeline_delay: int = 1        # hidden mechanism: order -> +D arrival
+    unit_price: float = 1.0
+    hold_cost: float = 0.02        # per unit on_hand per week
+    lost_cost: float = 0.5         # per unit of unfulfilled demand
+    order_cost: float = 0.05       # per unit ordered
+    seed: int | None = None
+
+
+class WarehouseEnv:
+    """Discrete weekly inventory system. Observation = (on_hand,
+    sales, demand, ordered, arrived); the pipeline queue is hidden."""
+
+    def __init__(self, cfg: WarehouseConfig | None = None):
+        self.cfg = cfg or WarehouseConfig()
+        self.rng = random.Random(self.cfg.seed)
+
+    def reset(self, demand_mu: float | None = None):
+        cfg = self.cfg
+        self.week = 0
+        self.on_hand = float(cfg.start_stock)
+        self.demand_mu = (demand_mu if demand_mu is not None
+                          else self.rng.uniform(8.0, 22.0))
+        self.pipeline = []           # [(arrive_week, units)] hidden
+        self.sales = self.demand = self.ordered = self.arrived = 0.0
+        self.trajectory = []
+        return self.obs()
+
+    def obs(self):
+        return {"week": self.week, "on_hand": self.on_hand,
+                "sales": self.sales, "demand": self.demand,
+                "ordered": self.ordered, "arrived": self.arrived}
+
+    def step(self, order_units: float):
+        cfg = self.cfg
+        # 1. arrivals (hidden queue lands)
+        arrived = sum(u for w, u in self.pipeline if w <= self.week)
+        self.pipeline = [(w, u) for w, u in self.pipeline
+                         if w > self.week]
+        self.on_hand += arrived
+        self.arrived = float(arrived)
+        # 2. demand + sales
+        self.demand = max(0.0, self.rng.gauss(self.demand_mu,
+                                            cfg.demand_sd))
+        self.sales = min(self.on_hand, self.demand)
+        lost = self.demand - self.sales
+        self.on_hand -= self.sales
+        # 3. agent's order enters the hidden pipeline at t + D
+        self.ordered = float(max(0.0, order_units))
+        self.pipeline.append((self.week + cfg.pipeline_delay,
+                              self.ordered))
+        reward = (cfg.unit_price * self.sales - cfg.hold_cost
+                  * self.on_hand - cfg.lost_cost * lost
+                  - cfg.order_cost * self.ordered)
+        rec = dict(self.obs(), reward=reward, lost=lost)
+        self.trajectory.append(rec)
+        self.week += 1
+        done = self.week >= cfg.weeks
+        return self.obs(), reward, done, rec
+
+
+def collect_warehouse_records(n_episodes: int, seed: int = 0,
+                              cfg: WarehouseConfig | None = None,
+                              policy_fn=None,
+                              explore_frac: float = 0.5) -> list:
+    """Per-week records: (obs fields, order action, next on_hand).
+    policy_fn(env) -> order units; explore fraction orders U(0,30)."""
+    rng = random.Random(seed)
+    env = WarehouseEnv(cfg or WarehouseConfig())
+    records = []
+    for ep in range(n_episodes):
+        env.reset()
+        ord_seq, ep_recs = [], []
+        for t in range(env.cfg.weeks):
+            o = env.obs()
+            if rng.random() < explore_frac:
+                order = rng.random() * 30.0
+            else:
+                order = (policy_fn(env) if policy_fn else 0.0)
+            _, r, done, srec = env.step(order)
+            ord_seq.append(order)
+            ep_recs.append({
+                "week": t, "on_hand": o["on_hand"],
+                "sales": srec["sales"], "demand": srec["demand"],
+                "ordered": srec["ordered"], "arrived": srec["arrived"],
+                "next_on_hand": env.on_hand,
+                "ord_seq": list(ord_seq), "done": done,
+            })
+            if done:
+                break
+        # next_arrived = arrival during the FOLLOWING week (the field
+        # a 1-step transition model cannot observe at decision time)
+        for i, rc in enumerate(ep_recs):
+            rc["next_arrived"] = (ep_recs[i + 1]["arrived"]
+                                  if i + 1 < len(ep_recs) else None)
+            records.append(rc)
+    return records
+
+
+def order_probe_policy(rng: random.Random, every: int = 3):
+    """Order-probe: a variable-size order every `every` weeks —
+    the pipeline mechanism is only identifiable under order
+    variation (coverage, not cleverness)."""
+    def pick(env):
+        if env.week % every == 1:
+            return 5.0 + rng.random() * 25.0
+        return 0.0
+    return pick
