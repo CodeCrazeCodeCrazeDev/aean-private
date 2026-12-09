@@ -9,8 +9,11 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 replies, 2 sends in transient retry); all 6 outstanding sends
 executed (receipts 21–26 → contact-020..025) — contacted is now
 **20/20** and the stop screen fired; all 4 metric proposals approved
-— `reply_rate` is `closable_awaiting_operator` (your call when to
-close: now vs the Dec-12 calendar horizon). ~~Original entry:~~
+— `reply_rate` **closed** (result `132fa327828553a3`): **0/25,
+Wilson [0, 0.133], powered**. Other 3 metrics maturing to Dec-22/31.
+Remaining watch item: the 2 transient-retry sends resolve ≤46h; if
+either becomes a permanent bounce it lands as evidence on the next
+poll. ~~Original entry:~~
 1. Approve queued item **#34 (`mail_poll`)** (the first request,
    #33, expired unapproved — grant requests carry a 7-day TTL) and
    ensure `AEAN_IMAP_*` is set in `.env` — then `python scripts/sync_inbound.py
