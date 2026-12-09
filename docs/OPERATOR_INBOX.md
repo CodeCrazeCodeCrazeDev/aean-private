@@ -50,6 +50,17 @@ problem_confirm_rate · `f9380ae70a02a198` pilot_optin_rate ·
 `3f07b6fe47d405d5` signup_rate (reviewing is your call — the
 preregistered specs are what the sprint measured against).
 
+**Mailbox measured 2026-12-09** `[MEASURED]` — grant issued,
+`sync_inbound` polled IMAP: **0 contact replies** (only a Google
+system mail, correctly quarantined). Two sends sit in Gmail
+transient-retry limbo (`hello@crammify.com`,
+`press@goalsapp.store` — "retrying up to 46h"), resolving before the
+horizon. Caveat: `days_since_inbound_evidence` only advances on
+evidence *rows*, so an empty poll doesn't refresh the coverage
+marker — the sprint still shows 11d until a reply/bounce lands.
+Queued **#35** for the next daily poll (approve it; grants are 1h
+TTL'd, items expire in 7 days).
+
 **Inbox coverage measured (2026-11-28)** `[MEASURED]`: the
 reply-silence is real signal, not an ingestion artifact. Inbound
 polling ran all day and the last proven mailbox inspection is today
