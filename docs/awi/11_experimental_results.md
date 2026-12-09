@@ -478,3 +478,45 @@ detection is the only failing stage. Named next: v9 = a detector
 that scores (d,j) JOINTLY (multi-lag assignment/window matching
 rather than per-lag residual) — the single-lag dip statistic is the
 structural bottleneck, not the threshold.
+
+# 11i — Joint window-assignment detector (`awi-mech-v9`)
+
+v8's structural conclusion: the per-lag residual dip is the
+bottleneck — it dilutes as jitter widens support. v9 replaces it
+with the invariant that survives arbitrary jitter: EVERY ORDER
+LANDS ONCE inside [m+d, m+d+j]. Score each (d,j) by unmatched
+order+arrival mass under greedy earliest-deadline interval
+matching; select the NARROWEST matching window (parsimony —
+containment alone can't localize, wide windows always match).
+
+## Regression (regenerated archived probe cells)
+
+- j=0: 12/12 promote at exactly (D,0), resid=0.000 — zero flips.
+- jittered j<=2: 9/9 promote; archived j=4: 2/3 promote, 1 defer.
+- Overall jittered: 14/15 promote, 12/15 exact (d,j).
+- Delay-1 controls promote at lag 1; shuffled-orders control DEFERS
+  (resid 0.151 — margin leg refuses promote; not a specificity fail).
+
+## Fresh cells (D=3, seeds 80-82)
+
+| jitter | detected (d,j) | pipe_det miss | jit oracle | stale |
+|---|---|---|---|---|
+| 1 | (3,1) exact 3/3 | 0.361/0.362/0.369 | identical | ~0.60 |
+| 2 | (3,2) exact 3/3 | 0.354-0.378 | identical | ~0.62 |
+| 4 | (3,3) 3/3 | 0.349/0.354/0.357 | 0.341-0.354 | ~0.60 |
+| 6 | (5,4)/(4,4)/(3,4) | 0.324/0.332/0.316 | 0.316-0.332 | ~0.61 |
+
+Exact (d,j) recovery at j<=2; in-support underestimate (3,3) at
+j=4; degraded but COMPOSE-ADEQUATE estimates at j=6 — the modal
+predictor is parameter-robust at high jitter (overlapping candidate
+sets give identical bins). pipe_det <= 1.04x oracle on every cell.
+
+## Verdict — DETECTION_REPAIRED / JOINT_DETECT_SUPPORTED
+
+The detect->validate->compose lifecycle now works under stochastic
+conservation up to j=6 (the widest tested): detection exact through
+j=2, in-support through j=4, parameter-sloppy-but-sufficient at
+j=6. Compose validated 12/12 cells. Caveat: only one-sided uniform
+jitter was tested (delays never early); other noise shapes open.
+This closes the v7 brittleness finding end-to-end: detection stage
+is no longer the failing link.
