@@ -1319,7 +1319,7 @@
     },
     {
       "protocol": "awi-mech-v19",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "A linear delay ramp is flagged as drift by segmented scanning but is distinguishable from a step only by a ramp-aware compose (booking-week delay function).",
       "target_project": "AEAN",
       "candidate_architecture": "delay_ramp_weeks config; PipeLagRamp compose (delay(m) = D0 + (m-S)//ramp capped)",
@@ -1341,7 +1341,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "last nonstationary shape test; does not change deployed defaults",
-      "artifact": "data/awi_mech_v19.json"
+      "artifact": "data/awi_mech_v19.json",
+      "result": "RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT: segments flag drift 2/3 with mid-lag signature (3,0)/(4,0) distinguishing ramp from step's endpoint (3,0)/(5,0); PipeLagRamp exact 3/3 (0.000) vs step-compose 0.33-0.68; zero false drift on stationary. Nonstationarity frontier closed."
     }
   ]
 }

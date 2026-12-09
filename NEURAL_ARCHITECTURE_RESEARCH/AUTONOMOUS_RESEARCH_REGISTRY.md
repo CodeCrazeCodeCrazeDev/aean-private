@@ -175,3 +175,33 @@ Predeclared latent+jitter compound: hidden per-episode lanes {2,5} AND per-landi
 - The detection taxonomy is now closed through every named superposition: stationary/jitter/episodic/conditional/step/latent and their pairwise compounds.
 
 Raw artifact: `data/awi_mech_v18.json`.
+
+
+### Experiment result - awi-mech-v19 `[MEASURED]`
+
+Predeclared ramp-drift probe: pipeline delay ramps linearly D0=3 ->
+D1=5 over ~8 weeks (delay(m) = 3 + (m-13)//4 capped at 5) — a
+staircase of micro-regimes, the last untested nonstationary shape.
+Result: `RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT` —
+
+- Whole-probe scan reads the ramp as narrow jitter (3,1) on 3/3 —
+  same containment blindness as v13.
+- Segmented scan flags drift on 2/3 ramp cells and reports the
+  DISTINCTIVE mid-lag signature (3,0)/(4,0) — vs a step's endpoint
+  (3,0)/(5,0). The taxonomy distinguishes ramp from step by whether
+  the late half's argmin lands mid-support. One ramp cell
+  defer-reads on a confused late half (honest boundary, not false-
+  stationary). Zero false drift on 9 stationary cells.
+- Ramp-aware compose (PipeLagRamp, delay as a function of booking
+  week) is exact on all ramp cells (0.000) while step-compose costs
+  0.33-0.68 — shape is load-bearing; a covering window is not the
+  mechanism, again.
+- Wrong-shape compose is symmetric: ramp-on-step 0.24, ramp-on-
+  stationary 0.14-0.58.
+
+The nonstationarity frontier is now closed: step (v13) and ramp
+(v19) both confuse with jitter at whole-scan, both resolve under
+segmented/lag-function detection, and each requires its own compose
+shape.
+
+Raw artifact: `data/awi_mech_v19.json`.

@@ -220,3 +220,13 @@ Hidden per-episode delay lane {2,5}, no observable marker: per-episode argmin-la
 ## 2026-12-09 — awi-mech-v18 `[MEASURED]` LATENT_JITTER_DECOMPOSED
 
 Hidden lanes + jitter: per-episode (d,j) argmin clustering recovers [2,5]+j1 exactly 3/3; margin gate (winner vs other lanes at same width) separates true lanes from uniform-jitter flat-landscape slices (jit24 defers 3/3 — a specificity failure caught pre-results by the control and repaired). Adaptive compose wins 3/3. Taxonomy closed through every named superposition. Artifact `data/awi_mech_v18.json`.
+
+
+## 2026-12-09 — awi-mech-v19 `[MEASURED]` RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT
+
+Linear delay ramp (staircase of micro-regimes): whole-scan reads
+(3,1) jitter; segments flag drift 2/3 with mid-lag signature
+(3,0)/(4,0) — distinguishing ramp from step's endpoint (3,0)/(5,0).
+PipeLagRamp (booking-week delay function) exact 3/3; step-compose
+costs 0.33-0.68. Zero false drift on stationary. Nonstationarity
+frontier closed. Artifact `data/awi_mech_v19.json`.

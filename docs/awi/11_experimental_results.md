@@ -765,3 +765,28 @@ of one shared support — false lane clusters. The lane-margin gate
 threshold) separates real lanes from flat-landscape slices: jit24
 defers, latent25_j1 promotes. The taxonomy is closed through every
 named superposition.
+
+
+# awi-mech-v19 — ramp drift `[MEASURED]`
+
+Delay ramps linearly 3 -> 5 (delay(m) = 3 + (m-13)//4 capped at 5):
+a staircase of micro-regimes covering the same support as jitter
+and step, differently.
+
+| cell | whole | segments | drift | pipe_win | pipe_ramp | stale |
+|---|---|---|---|---|---|---|
+| ramp35r4 x3 | (3,1) p x3 | (3,0)/(4,0) x2, confused x1 | T,T,F | .33 | **.000 x3** | ~.64 |
+| step35 x3 | (3,2) p/p/d | (3,0)/(5,0) x3 | T x3 | .37-.68 | .24 | ~.65 |
+| jit32 x3 | (3,2) p x3 | mixed | F x3 | .36 | .45-.47 | ~.63 |
+| d3/d5 x6 | exact x6 | exact x6 | F x6 | .000 | .14-.58 | ~.64 |
+
+## Verdict — RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT
+
+The taxonomy distinguishes ramp from step by the *mid-lag
+signature*: a step's late half lands at the endpoint lag, a ramp's
+late half argmins mid-support. Ramp-aware compose is exact; step-
+compose on ramp costs 0.33-0.68 — nonstationarity **shape** is
+load-bearing, not just nonstationarity itself. Nonstationary
+regime closed: step and ramp both confuse with jitter at whole-
+scan, both resolve under segmented detection, and each needs its
+own compose shape.
