@@ -378,3 +378,103 @@ idiosyncratic. Honest limits: the mechanism here is deterministic
 (exact identity), and the decision endpoint shows the composed model
 is necessary-but-shallow for policy use — deeper queue awareness is
 an open item, not claimed here.
+
+# 11g — Stochastic conservation (`awi-mech-v7`, jittered delay)
+
+Every detection success to this point was a deterministic identity
+(err=0.00). v7 jitters the Env-B pipeline: order at t lands at
+t+D+U{0..j} — conservation holds only in expectation. Cells D=3 x
+jitter {0,1,2}, 3 train seeds. j=0 anchors v6.
+
+## Detection — signal survives, gate rejects (0/6 promoted)
+
+| j | argmin lag (3 seeds) | in support [D,D+j] | decided |
+|---|---|---|---|
+| 0 | 3,3,3 | 3/3 | promote (err=0.00) |
+| 1 | 3,4,4 | 3/3 | REJECT all (err ~7-9 vs 0.6*err0 ~7) |
+| 2 | 5,3,4 | 3/3 | REJECT all (err ~9-10 vs 0.6*err0 ~7.5) |
+
+The residual dip localizes correctly on every jittered cell (err at
+support lags ~7-10 vs ~11-13 elsewhere), but the promotion threshold
+— calibrated for near-exact conservation — refuses to promote
+anything imperfect. The scan cannot distinguish "jittered real
+mechanism" from "no mechanism." JITTER_DETECT_FAILED per the
+predeclared falsifier: detection-as-promotion is exact-conservation
+brittle.
+
+## Composition — noise-robust given the law
+
+| arm | j=1 miss | j=2 miss |
+|---|---|---|
+| pipe_jit (oracle D + jitter law, modal) | 0.34-0.35 | 0.33-0.36 |
+| pipe_det (rejected -> lag-1 fallback) | 0.57-0.58 | 0.56-0.59 |
+| stale / retrain / pooled / pipe_wrong | ~0.59-0.61 | ~0.58-0.61 |
+| persist | ~0.52 | ~0.51 |
+
+The jitter-law compose — enumerate the 2^{j+1} arrival
+configurations, predict the modal bin — loses only ~0.34 absolute to
+exactness and crushes every learned arm. (Design note: the
+expectation-based predictor was replaced by modal-bin prediction
+after the unit test showed mean compose LOSES to point-lag under
+0/1 loss — the mean is optimal for squared error, not bin-miss.)
+
+## Verdict — NOISE_BRITTLE detection, NOISE_ROBUST compose
+
+The lifecycle's failure locus is precise: the scan's promotion gate
+needs a relative-dip criterion (argmin vs runner-up/mean) plus a
+jitter-law estimator to certify imperfect conservation. Compose and
+validation carry over unchanged — pipe_jit's gap over stale (~0.26
+absolute) is roughly half the deterministic-family margin. The open
+v8 item: repair the detection gate (relative-dip + support-width
+estimation) and re-measure; that is a detector change, not a
+methodology change.
+
+# 11h — Repaired detection gate (`awi-mech-v8`, relative-dip)
+
+v7 showed the exact-conservation promotion gate rejects jittered
+mechanisms whose residual dip is real. v8 repairs the gate:
+promote iff err[argmin] <= 0.5 * mean(peer errs) (defer in
+[0.5,0.7]), plus j_hat = contiguous dip width around argmin
+(err <= 1.3*argmin) minus 1. REGRESSION-CONSTRAINED: the gate was
+checked against archived v6/v7 score dicts before fresh collection.
+
+## Regression + specificity — clean
+
+- Archived j=0 cells: all still promote at argmin==D (0 flips).
+- Delay-1 controls (regenerated): still promote at lag 1.
+- Shuffled-`ordered` negative control: REJECT (dip destroyed).
+- Archived jittered cells: 3/6 now localize non-reject (the j=1
+  half) — the intended repair, not a flip.
+
+## Fresh cells (D=3, 3 seeds)
+
+| jitter | gate decision | argmin | j_hat vs true | pipe_det miss | jit oracle | stale |
+|---|---|---|---|---|---|---|
+| 0 | promote 3/3 | 3 | 0 = 0 | 0.000 | 0.000 | ~0.65 |
+| 1 | defer 3/3 | 3,4,3 | **1 = 1 all seeds** | 0.36/0.52/0.36 | 0.36/0.37/0.36 | ~0.59 |
+| 2 | reject 3/3 | — | — | ~0.58 | ~0.35 | ~0.61 |
+| 4 | reject 3/3 | — | — | ~0.57 | ~0.33 | ~0.60 |
+
+At j=1 the END-TO-END pipeline (detected lag + estimated jitter, no
+oracle knowledge) matches the oracle jitter-law compose exactly on
+2/3 seeds and beats stale 3/3 — detection, estimation, composition,
+and the validate gate all work under moderate noise. At j>=2 the
+dip dilutes across the support (ratio 0.79-0.86 > 0.7) and the gate
+rejects: pipe_det falls back to lag-1 (~0.57, a vacuous edge over
+stale — wrong-lag identity noise, not a mechanism gain).
+
+## Verdict — DETECTION_PARTIALLY_REPAIRED
+
+The detection envelope extended from exact conservation (j=0) to
+j<=1 with EXACT jitter-law recovery (j_hat=1 on 3/3) and oracle-level
+end-to-end compose; j>=2 remains brittle because a single-lag
+residual dip spreads over the widening support. Strict falsifier
+check: (a) regressions clean, (b) specificity holds, (c) pipe_det <=
+stale on 9/9 jittered cells — though 6/9 of those wins are
+fallback-level, not mechanistic. The honest summary: boundary moved
+from j=0 to j=1, oracle compose ceiling is flat at ~0.34 regardless
+of j — the mechanism is load-bearing at all noise levels tested;
+detection is the only failing stage. Named next: v9 = a detector
+that scores (d,j) JOINTLY (multi-lag assignment/window matching
+rather than per-lag residual) — the single-lag dip statistic is the
+structural bottleneck, not the threshold.

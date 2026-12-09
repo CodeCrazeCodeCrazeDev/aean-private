@@ -158,3 +158,15 @@ Implicit-construction credit test for H-E3: GRU transition (hid=128, 1500 steps 
 Predeclared Env-B cross-domain replication (the E8 precondition): `env/warehouse.py` — weekly physical inventory, hidden inbound pipeline lag (order at t arrives at t+D, queue not in obs) — same conservation-fingerprint class as settle_delay in a non-economic ontology. Endpoint amended pre-results to `next_arrived` bin-miss (arrived_t is observed; on_hand_{t+1} does not isolate the mechanism).
 
 Result: `CROSS_DOMAIN_SUPPORTED`. Detection 6/6 cells promote at exactly true lag with residual err=0.00; delay-1 controls find lag=1 correctly (no cross-fire). Composition at oracle level on all 6 cells: pipe_det = pipe_oracle = 0.000 arrived-bin miss vs stale 0.60-0.63, pipe_wrong 0.58-0.61. `validate_warehouse` correctly promotes 6/6. Decision eval: reorder-with-inbound-credit wins on D=3 (359.4 vs naive 332.6) but ties naive on D=5 — 1-step arrival credit under-damps deep queues; deeper in-transit accounting is an open item. Raw artifact: `data/awi_mech_v6.json`.
+
+
+### Experiment result - awi-mech-v7 `[MEASURED]`
+
+Predeclared stochastic-conservation test: Env-B pipeline with jittered delay (order at t lands at t+D+U{0..j}), D=3 x j={0,1,2}, 3 seeds. j=0 anchors v6 (exact replication: 0.000 vs 0.65 stale).
+
+Result: `NOISE_BRITTLE detection, NOISE_ROBUST compose`. The scan's argmin localizes inside the jitter support on 6/6 jittered cells (j1: lags 3/4/4; j2: 5/3/4 — residual dip ~7-10 vs ~11-13 elsewhere), but the exact-conservation promotion gate (err <= 0.6*err0) rejects all 6 — it cannot distinguish jittered-real from absent. pipe_det falls back to lag-1 (0.56-0.58 ~ stale). Oracle jitter-law compose (modal-bin over the 2^{j+1} configs) scores 0.33-0.36 vs stale ~0.60 — the mechanism stays load-bearing under noise given the law. Design finding en route: mean-of-configs compose loses to point-lag under 0/1 bin loss; modal prediction is the correct Bayes rule for the metric. Named next: v8 = relative-dip detection gate + jitter-law estimation, then re-measure. Raw artifact: `data/awi_mech_v7.json`.
+
+
+### Experiment result - awi-mech-v8 `[MEASURED]`
+
+Predeclared detection-gate repair (relative-dip promote <=0.5 / defer <=0.7 of peer-mean ratio + contiguous-width j_hat), regression-checked on archived v6/v7 score dicts before fresh collection. Result: `DETECTION_PARTIALLY_REPAIRED`. Regressions clean (0 j0 flips, controls promote-at-1, shuffled-order control rejects). Fresh cells D=3: j=0 promote 3/3 (0.000 miss); j=1 defer 3/3 with argmin in-support and **j_hat=1 exact on all seeds** — end-to-end pipe_det(d_hat,j_hat) matches oracle jitter compose on 2/3 seeds (0.356/0.361 identical) and beats stale 3/3; j=2 and j=4 reject 3/3 (dip ratio 0.79-0.86 dilutes over widening support; pipe_det falls back ~0.57 vs stale ~0.60 — vacuous edge). Oracle jitter compose stays flat ~0.34 at all j: the mechanism remains load-bearing; detection is the only failing stage. Structural conclusion: single-lag residual dip is the bottleneck — a joint (d,j) assignment/window detector is the named next step (v9). Raw artifact: `data/awi_mech_v8.json`.
