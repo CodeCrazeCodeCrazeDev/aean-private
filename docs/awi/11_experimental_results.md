@@ -316,3 +316,65 @@ near-tie despite 2.5x cash-miss. Coarse spend sizing only needs the
 mechanism roughly right; the explicit advantage lives in prediction
 fidelity and identifiability, not this particular decision endpoint.
 Gate-kind decisions tied rules exactly (spend veto rarely binds).
+
+# 11f — Environment B cross-domain replication (`awi-mech-v6`)
+
+The E8 precondition: does the detect->validate->compose lifecycle
+transfer off `env/economy.py`? `env/warehouse.py` is a minimal second
+ontology — weekly physical inventory, stochastic demand, action =
+order units; the hidden mechanism is an inbound pipeline queue
+(order at week t arrives at t+D; queue contents NOT in obs). Same
+fingerprint CLASS as settle_delay (a delayed conservation flow) in a
+non-economic field ontology. Base D=1 forced; cells D in {3,5};
+3 train seeds x 2 delays.
+
+## Detection — POSITIVE (6/6 cells, exact)
+
+`scan_delivery_lag` promotes at lag == D on every cell with residual
+err = 0.00 (vs lag-0 err ~9-12 units). Delay-1 controls correctly
+find lag=1 — the identity genuinely holds there, no invented lags,
+no cross-fire.
+
+## Composition — POSITIVE (oracle-level, 6/6)
+
+| arm | arrived_{t+1} bin-miss (range over 6 cells) |
+|---|---|
+| pipe_det / pipe_oracle | **0.000** |
+| persist | 0.52-0.58 |
+| stale | 0.60-0.63 |
+| retrain_plain | 0.53-0.76 |
+| pooled | 0.61-0.63 |
+| pipe_wrong (lag-1 misread) | 0.58-0.61 |
+
+The predeclared endpoint was amended pre-results to `next_arrived`
+(on_hand_{t+1} does not isolate the mechanism — arrived_t is already
+observed at decision time). The discovered identity
+arrived_{t+1} = ordered_{t+1-D} is EXACT: zero miss where every
+learned arm is wrong ~60% of the time. `pipe_wrong` fails as a
+discriminator should — the lag, not the compose machinery, carries
+the information.
+
+## Lifecycle — TEST gate correct 6/6
+
+`validate_warehouse` promotes pipe_det on all 6 cells (cand 0.000 vs
+base 0.57-0.66 miss) — correctly, since the gain is real.
+
+## Decision eval — weakly positive, delay-dependent
+
+Reorder policy: order = target - on_hand - predicted next inbound.
+D=3: pipe arms 359.4 reward vs naive 332.6, stockout 0.067 vs 0.058.
+D=5: pipe arms 270.9 vs naive 282.8 — the shallow in-transit credit
+(next week only) under-damps when the queue holds D-1 more weeks of
+orders; within noise (sem 25-58). Decision-level benefit needs a
+full-queue credit, not just the discovered-lag 1-step arrival.
+
+## Verdict — CROSS_DOMAIN_SUPPORTED
+
+Detection, composition, and the validation gate all replicate in a
+second ontology with zero residual — the strongest family-1-quality
+result yet, in a domain with no cash, no firms, no economy fields.
+The method generalizes; the economy implementation was not
+idiosyncratic. Honest limits: the mechanism here is deterministic
+(exact identity), and the decision endpoint shows the composed model
+is necessary-but-shallow for policy use — deeper queue awareness is
+an open item, not claimed here.

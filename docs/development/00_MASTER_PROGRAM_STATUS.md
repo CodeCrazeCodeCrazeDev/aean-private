@@ -40,13 +40,13 @@ Measured integration evidence `[MEASURED]`:
 - unsupported logical records, cross-venture rows, unmapped stores and corrupted venture ledgers fail closed;
 - canonical ownership audit on real local stores remains `valid:true` but `canonical_ownership_complete:false`; full-system architecture remains `valid:true` but production-unqualified and real-world-competence-unproven.
 
-This checkpoint does not implement automatic economic normalization/reduction, complete logical source coverage, migration/backfill, cross-store atomicity, production integration, autonomous writing or external action. Forecast ownership remains missing and observation/capability ownership remain partial.
+The earlier checkpoint did not implement automatic economic normalization. The newer normalization checkpoint adds only a bounded synthetic-rehearsal draft reducer over declared venture/journal scopes; complete logical source coverage, migration/backfill, cross-store atomicity, production integration, autonomous writing and external action remain absent. Forecast ownership remains missing and observation/capability ownership remain partial.
 
-## Economic normalization contract-design checkpoint
+## Economic normalization draft-implementation checkpoint
 
-`audit/economic_normalization_contract_v1.json` and `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` now define the proposed bounded reduction contract for all 17 canonical variables, including logical source scopes, physical reader availability, accounting/sign/reversal rules, scope declarations, completeness/zero semantics, deterministic snapshots, conflict/staleness/correction handling and privacy boundaries. `tests/test_economic_normalization_contract.py` is the strict-xfail implementation gate: **5 passed, 10 xfailed** normally and **10 failed, 5 passed** under `--runxfail` because `ops.business_state_normalization` is intentionally absent `[MEASURED]`.
+`ops/business_state_normalization.py` now implements the accepted bounded reduction contract for all 17 canonical variables: venture identity, posted journal reductions for recorded cash/revenue/cost, declared latest-numeric support through injected readers, explicit unknowns for missing registries, deterministic source manifests/scope snapshots, conflict and fail-closed handling. `KernelScopeReader` resolves read-only `venture_row` and `journal_lines` scopes; `real_venture_records` requests remain blocked and provider reconciled cash requires an operator-approved statement-reconciliation artifact.
 
-This is a proposed design gate only. It does not implement the reducer, qualify real-record normalization, add source coverage, migrate/backfill, widen write authority, authorize external action, or close `canonical_ownership_complete`.
+The active semantic gate is **20 passed in 2.15s** and the focused contract/business-state/ownership/program selection is **90 passed in 32.65s** `[MEASURED]`. This remains synthetic-rehearsal draft evidence only. It does not qualify real-record normalization, complete source coverage, migration/backfill, writes, external action, production use, or `canonical_ownership_complete`.
 
 ## Current progression verdict
 

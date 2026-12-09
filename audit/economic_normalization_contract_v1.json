@@ -1,10 +1,10 @@
 {
   "protocol_id": "economic-normalization-contract-v1",
   "as_of": "2026-12-02",
-  "status": "proposed_design_gate_unimplemented",
-  "implemented": false,
+  "status": "implemented_scoped_unqualified",
+  "implemented": true,
   "implementation_allowed_before_operator_acceptance": false,
-  "implementation_allowed_now": false,
+  "implementation_allowed_now": true,
   "depends_on": {
     "canonical_owner_contract": "business-state-ownership-contract-v1",
     "source_tip_reader": "business-state-source-reader-v1",
@@ -128,6 +128,7 @@
   },
   "physical_reader_statuses": [
     "implemented_tip_reader",
+    "implemented_scope_reader",
     "scope_reader_required",
     "required_record_kind_missing",
     "private_bridge_required",
@@ -180,7 +181,7 @@
             "financial_account"
           ],
           "selector": "venture_scope+currency+account_type=asset+code=cash",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -189,7 +190,7 @@
             "financial_journal_entry"
           ],
           "selector": "venture_scope+currency+occurred_at<=valid_at",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -198,7 +199,7 @@
             "financial_journal_line"
           ],
           "selector": "entry_scope+account_scope",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         }
       ],
       "reduction": "aggregate_signed_sum: debit_minor-credit_minor across immutable posted cash-account lines through valid_at, including reversal entries; unbalanced entries fail closed",
@@ -252,7 +253,7 @@
             "financial_account"
           ],
           "selector": "venture_scope+currency+account_type=revenue",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -261,7 +262,7 @@
             "financial_journal_entry"
           ],
           "selector": "venture_scope+currency+period=accounting_period",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -270,7 +271,7 @@
             "financial_journal_line"
           ],
           "selector": "entry_scope+account_scope",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         }
       ],
       "reduction": "aggregate_period_sum: credit_minor-debit_minor over posted revenue-account lines for the period, including posted reversals; commercial/provider records corroborate but are not added again",
@@ -288,7 +289,7 @@
             "financial_account"
           ],
           "selector": "venture_scope+currency+account_type=expense",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -297,7 +298,7 @@
             "financial_journal_entry"
           ],
           "selector": "venture_scope+currency+period=accounting_period",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         },
         {
           "store": "sqlite:kernel",
@@ -306,7 +307,7 @@
             "financial_journal_line"
           ],
           "selector": "entry_scope+account_scope",
-          "status": "scope_reader_required"
+          "status": "implemented_scope_reader"
         }
       ],
       "reduction": "aggregate_period_sum: debit_minor-credit_minor over posted expense-account lines for the period, including posted reversals; llm/tool receipts are not recorded cost until posted or reconciled",
@@ -824,9 +825,20 @@
     "normalizer never calls append_version or grants authority"
   ],
   "operator_acceptance": {
-    "accepted": false,
-    "accepted_at": null,
-    "note": "Design submitted for operator review. Implementation remains blocked until explicit acceptance or amendment."
+    "accepted": true,
+    "accepted_at": "2026-12-02",
+    "note": "Operator accepted the draft-only normalization contract and bounded v1 defaults: synthetic_rehearsal output only, missing registries remain unknown, provider balances require operator-approved statement reconciliation artifacts, and no write/external authority is widened."
   },
-  "physical_reader_role_rule": "a listed physical reader may provide authoritative evidence, corroborating scope evidence, or scope-declaration support; only record kinds admitted by business-state-ownership-contract-v1 may appear in variable.source_refs, while supporting refs remain manifest evidence and cannot authorize a value by themselves"
+  "physical_reader_role_rule": "a listed physical reader may provide authoritative evidence, corroborating scope evidence, or scope-declaration support; only record kinds admitted by business-state-ownership-contract-v1 may appear in variable.source_refs, while supporting refs remain manifest evidence and cannot authorize a value by themselves",
+  "initial_implementation_boundary": {
+    "implemented_scope": [
+      "venture_row",
+      "journal_lines",
+      "latest_numeric"
+    ],
+    "initial_data_basis": "synthetic_rehearsal",
+    "real_venture_records_drafts": "blocked_by_default",
+    "provider_statement_balance_representation": "operator_approved_statement_reconciliation_artifact",
+    "missing_typed_registries": "remain unknown or blocked; no synthetic registry is created"
+  }
 }

@@ -136,10 +136,10 @@ def collect_delayed(seed: int, n_episodes: int, horizon: int,
     return {"pairs": pairs, "cf": cf, "delayed": delayed}
 
 
-def collect_all(seeds_episodes: int, seed: int, horizon: int) -> dict:
+def collect_all(n_episodes: int, seed: int, horizon: int) -> dict:
     out = {"pairs": [], "cf": [], "delayed": []}
     for i, c in enumerate(CONFIGS):
-        d = collect_delayed(seeds_episodes, seed + i * 1000, horizon, c)
+        d = collect_delayed(seed + i * 1000, n_episodes, horizon, c)
         for k in out:
             out[k] += d[k]
     return out

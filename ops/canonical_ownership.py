@@ -137,7 +137,7 @@ OWNERSHIP: dict[str, dict[str, Any]] = {
             "no automatic migration or backfill is authorized in contract v1",
             "derived projections must not overwrite source-store state",
             "real source reader coverage is bounded and unsupported logical records fail closed",
-            "automatic economic normalization/reduction is not implemented by the owner or reader",
+            "automatic economic normalization remains bounded and draft-only outside the canonical write path",
             "cross-store atomic writes and production qualification are not claimed",
         ],
     },

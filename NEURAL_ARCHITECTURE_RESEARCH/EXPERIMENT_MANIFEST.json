@@ -949,7 +949,7 @@
     },
     {
       "protocol": "awi-mech-v6",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "The detect->validate->compose lifecycle (conservation-identity scan + structural equation compose + held-out promotion gate) replicates on a second dynamical-system ontology (warehouse inventory pipeline), not just env/economy.py \u2014 supporting that the constructor is a general method rather than a simulator-specific trick.",
       "target_project": "AEAN",
       "candidate_architecture": "env/warehouse.py (new discrete dynamical system, hidden pipeline_delay) + scan_delivery_lag + PipelineTransition compose + delivery probe policy",
@@ -974,7 +974,9 @@
         "control cells cross-fire"
       ],
       "expected_resource_consumption": "CPU-only; roughly 15-30 minutes; no network; no spend",
-      "authority": "cross-domain replication test (H-E3 / E8 precondition); does not change deployed defaults"
+      "authority": "cross-domain replication test (H-E3 / E8 precondition); does not change deployed defaults",
+      "result": "CROSS_DOMAIN_SUPPORTED: 6/6 cells promote at exact true lag (err=0.00); pipe_det=pipe_oracle=0.000 arrived-bin miss vs stale 0.60-0.63; validate promotes 6/6; delay-1 controls clean. Decision eval weakly positive (D=3 wins, D=5 ties naive - shallow in-transit credit).",
+      "artifact": "data/awi_mech_v6.json"
     }
   ]
 }

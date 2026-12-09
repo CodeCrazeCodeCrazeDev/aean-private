@@ -58,19 +58,21 @@ This reduces one business-state integration defect: provenance claims can no
 longer rely on an implicit always-active test reader, and writes reject stale or
 superseded source tips.
 
-The draft-only normalization/reduction contract is now proposed in
-`docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md` and
-`audit/economic_normalization_contract_v1.json`, with strict-xfail implementation
-tests in `tests/test_economic_normalization_contract.py`. It maps logical scopes
-to physical readers and defines reduction/completeness semantics, but
-`ops.business_state_normalization` is intentionally absent pending operator
-acceptance.
+The draft-only normalization/reduction contract is accepted and implemented in a
+bounded first version. `docs/92_ECONOMIC_NORMALIZATION_CONTRACT_V1.md`,
+`audit/economic_normalization_contract_v1.json`,
+`ops/business_state_normalization.py` and
+`tests/test_economic_normalization_contract.py` now define and measure the
+read-only draft path. `KernelScopeReader` resolves venture rows and joined
+journal scopes; missing typed registries and unsupported logical scopes remain
+unknown/blocked rather than fabricated.
 
 The ownership verdict is intentionally unchanged:
 
 - `business_state` remains **scoped**, not complete or production-qualified;
-- automatic economic normalization/reduction is still absent — callers supply
-  normalized assertions and derivation claims;
+- automatic economic normalization is still incomplete: the v1 reducer can
+  emit only a bounded synthetic-rehearsal draft over declared venture/journal
+  scopes, and callers still choose whether to write a reviewed payload;
 - many logical source kinds still have no physical resolver and fail closed, so
   dependent variables remain unknown rather than fabricated;
 - `forecasts` remains `derived_only` because forecast artifacts still have no

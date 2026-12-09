@@ -1,6 +1,6 @@
-# Economic Normalization Contract v1 — proposed design
+# Economic Normalization Contract v1 — bounded draft implementation
 
-**Status:** proposed design gate; **not implemented**
+**Status:** accepted; **bounded draft implementation exists; scoped/unqualified**
 **Machine-readable contract:** `audit/economic_normalization_contract_v1.json`
 **Protocol id:** `economic-normalization-contract-v1`
 **Canonical owner it feeds:** `sqlite:kernel.business_state` / `business-state-ownership-contract-v1`
@@ -17,7 +17,7 @@ canonical business-state variables?*
 
 ## 1. Boundary
 
-The proposed path is read-only and draft-only:
+The implemented path is read-only and draft-only:
 
 - The normalizer reads explicit source scopes and emits a draft payload plus a
   source manifest.
@@ -34,9 +34,9 @@ The proposed path is read-only and draft-only:
 `ops.business_state.BusinessStateService.append_version` remains the only
 write boundary, and it remains operator-triggered.
 
-## 2. Proposed interface
+## 2. Implemented interface
 
-Proposed implementation module, if and when this contract is accepted:
+Implemented module:
 
 ```text
 ops.business_state_normalization
@@ -52,9 +52,10 @@ Inputs:
 
 - `source_state_reader`: existing point-record resolver implementing
   `business-state-source-reader-v1`.
-- `source_scope_reader`: a future read-only resolver implementing
-  `economic-source-scope-reader-v1`. This resolver is responsible for
-  deterministic enumeration of one explicitly declared source scope.
+- `source_scope_reader`: a read-only resolver implementing
+  `economic-source-scope-reader-v1`. `KernelScopeReader` currently supports
+  `venture_row` and `journal_lines`; an injected reader may support bounded
+  `latest_numeric` scopes. Unsupported scope kinds fail closed.
 
 Output:
 
@@ -176,19 +177,19 @@ design summary is:
 | Variable | Authoritative logical scope | Reduction | Current physical coverage |
 | --- | --- | --- | --- |
 | `venture_status` | kernel venture identity | copy active ventures row; mandatory | point reader exists |
-| `cash_recorded_minor` | posted cash-account journal lines | signed balance sum through `valid_at` | scope reader needed |
+| `cash_recorded_minor` | posted cash-account journal lines | signed balance sum through `valid_at` | `KernelScopeReader.journal_lines` implemented |
 | `cash_reconciled_minor` | explicit provider/statement balance + matched reconciliation | copy reconciled balance | blocked: no statement-balance record kind |
-| `monthly_revenue_recorded_minor` | posted revenue-account journal lines in period | credit-minus-debit period sum | scope reader needed |
-| `monthly_cost_recorded_minor` | posted expense-account journal lines in period | debit-minus-credit period sum | scope reader needed |
+| `monthly_revenue_recorded_minor` | posted revenue-account journal lines in period | credit-minus-debit period sum | `KernelScopeReader.journal_lines` implemented |
+| `monthly_cost_recorded_minor` | posted expense-account journal lines in period | debit-minus-credit period sum | `KernelScopeReader.journal_lines` implemented |
 | `cash_reserve_required_minor` | declared account minimum/operator/contractual reserve constraints | max active constraint | missing typed constraint registry |
-| `operator_capacity_minutes_per_month` | active operator capacity declarations | newest active declaration; conflict if independent declarations diverge | missing typed capacity registry; evidence can support |
+| `operator_capacity_minutes_per_month` | active operator capacity declarations | newest active declaration; conflict if independent declarations diverge | bounded `latest_numeric` scope via injected reader; no kernel typed registry |
 | `committed_operator_minutes_per_month` | typed open work commitments | sum open committed minutes | blocked: no commitment registry |
 | `active_customers` | customer relationship registry + transition evidence | distinct active customer aliases | blocked: no canonical relationship registry |
 | `paying_customers` | matched provider↔journal reconciled customer payments | distinct verified customer aliases | scope reader needed |
 | `qualified_leads` | consented lead aliases + typed qualification criteria | distinct qualified aliases; suppression wins | private bridge + qualification registry missing |
 | `open_customer_commitments` | typed open customer obligations | distinct open obligations | blocked: no complete commitment registry |
-| `delivery_capacity_units_per_month` | declared/measured delivery capacity | newest active declaration or validated measurement | missing typed capacity registry |
-| `inventory_units` | saleable inventory records, when business model says inventory applies | count saleable units or `not_applicable` | missing inventory registry and explicit model applicability binding |
+| `delivery_capacity_units_per_month` | declared/measured delivery capacity | newest active declaration or validated measurement | bounded `latest_numeric` scope via injected reader; no kernel typed registry |
+| `inventory_units` | saleable inventory records, when business model says inventory applies | count saleable units or `not_applicable` | request business-model `no_inventory` binding implemented; inventory registry still missing |
 | `unresolved_obligations_count` | complete union of financial/commercial/outcome/risk/compliance/escalation obligations | distinct open obligations | blocked: no complete obligation union |
 | `contact_allowed` | affirmative permission scope + complete suppression checks | `true` only with affirmative authority and clean checks; explicit denial gives `false`; otherwise `unknown` | private bridge and permission snapshot needed |
 | `regulatory_status` | current operator/qualified-human regulatory review | copy review status; silence is not compliance | missing review registry |
@@ -290,17 +291,23 @@ It does **not** prove:
 - real customer usefulness;
 - real-world economic competence.
 
-## 11. Acceptance gate
+## 11. Acceptance and implementation boundary
 
-Implementation is blocked until the operator accepts or amends:
+The operator accepted the draft-only contract and bounded v1 defaults on
+2026-12-02. The first implementation remains `synthetic_rehearsal`-only by
+default; `real_venture_records` requests return `blocked` until a separate
+operator decision widens that boundary. Provider statement balances require an
+operator-approved statement-reconciliation artifact; provider records alone do
+not populate reconciled cash. Missing typed registries are not fabricated and
+corresponding variables remain `unknown` or `blocked`.
 
-1. this contract as the normalization design;
-2. the durable carrier for per-variable scope declarations;
-3. whether the first implementation may emit `real_venture_records` drafts or
-   remain `synthetic_rehearsal`-only;
-4. which missing typed registries should exist first;
-5. how provider statement balances should be represented.
+The implementation-facing semantic gate is
+`tests/test_economic_normalization_contract.py`. The current bounded gate is
+green: **20 passed in 2.15s** `[MEASURED]`. The focused
+contract/business-state/ownership/program selection is **90 passed in 32.65s**
+`[MEASURED]`.
 
-The implementation-facing test file is `tests/test_economic_normalization_contract.py`.
-Its semantic cases are strict-xfail in the normal suite and intentionally fail
-under `--runxfail` while the reducer is absent.
+Remaining operator-dependent boundaries include real-record draft eligibility,
+missing typed registries, migration/backfill, production use, autonomous writer
+expansion, multi-currency representation and operational reliance on normalized
+economic state.
