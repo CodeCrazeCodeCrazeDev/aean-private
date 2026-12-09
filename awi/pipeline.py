@@ -82,6 +82,54 @@ def scan_delivery_lag(records, max_lag: int = MAX_LAG) -> LagProposal:
         scores=errs, decided=decided, runner_up_err=second)
 
 
+# --- v8: relaxed (relative-dip) detection gate ------------------------------
+#
+# The exact-conservation gate (err <= 0.6 * err0) is calibrated to
+# deterministic identities and rejects jittered mechanisms whose
+# residual dip is real but imperfect (v7: argmin localized 6/6,
+# promote 0/6). The relaxed gate asks a different question: is the
+# best lag's residual a clear DIP versus its peers?
+#
+#   ratio = err[d*] / mean(err[d] for d != d*)
+#   promote iff ratio <= 0.5 and d* > 0
+#   defer   iff ratio <= 0.7 and d* > 0
+#   reject  otherwise
+#
+# j_hat = contiguous dip width around argmin (err <= 1.3 * err[d*])
+# minus 1 — the estimated jitter support width.
+
+def relaxed_gate(scores, promote_ratio=0.5, defer_ratio=0.7):
+    """Apply the relative-dip gate to a {lag: err} score dict.
+    Returns (decided, d_star, ratio, j_hat)."""
+    d_star = min(scores, key=scores.get)
+    peers = [e for k, e in scores.items() if k != d_star]
+    ratio = scores[d_star] / (float(np.mean(peers)) if peers
+                              else float("inf"))
+    if d_star <= 0 or ratio > defer_ratio:
+        return "reject", 0, ratio, 0
+    thr = 1.3 * scores[d_star]
+    lo, hi = d_star, d_star
+    while lo - 1 in scores and scores[lo - 1] <= thr:
+        lo -= 1
+    while hi + 1 in scores and scores[hi + 1] <= thr:
+        hi += 1
+    j_hat = max(0, hi - lo)
+    decided = "promote" if ratio <= promote_ratio else "defer"
+    return decided, d_star, ratio, j_hat
+
+
+def scan_delivery_lag_relaxed(records, max_lag: int = MAX_LAG):
+    """v8 detector: same flow-residual scoring as scan_delivery_lag,
+    relaxed relative-dip promotion + jitter-support estimate."""
+    base = scan_delivery_lag(records, max_lag)
+    decided, d_star, ratio, j_hat = relaxed_gate(base.scores)
+    return LagProposal(
+        name="DeliveryLagRelaxed", lag=d_star, err=base.err,
+        err0=base.err0, n=base.n, scores=base.scores,
+        decided=decided,
+        runner_up_err=ratio), j_hat
+
+
 def _wh_features(r):
     return np.array([r["on_hand"] / 200.0, r["sales"] / 50.0,
                      r["demand"] / 50.0, r["ordered"] / 50.0,
