@@ -48,6 +48,8 @@ class WarehouseConfig:
                                          # m >= delay_step_week get
                                          # D0 + (m-S)//ramp capped at
                                          # delay_step_to
+    drop_prob: float = 0.0           # broken conservation: each booked
+                                     # order never lands w.p. drop_prob
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -116,8 +118,10 @@ class WarehouseEnv:
         if (cfg.delay_fast is not None
                 and self.ordered >= cfg.delay_fast_min):
             delay = cfg.delay_fast
-        self.pipeline.append((self.week + delay + jitter,
-                              self.ordered))
+        if not (cfg.drop_prob
+                and self.rng.random() < cfg.drop_prob):
+            self.pipeline.append((self.week + delay + jitter,
+                                  self.ordered))
         reward = (cfg.unit_price * self.sales - cfg.hold_cost
                   * self.on_hand - cfg.lost_cost * lost
                   - cfg.order_cost * self.ordered)

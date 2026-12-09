@@ -171,6 +171,87 @@ def _window_match_resid(O, A, d, j, w_lo: int = 0):
     return (unclaimed + unclaimed_arr) / denom
 
 
+def _window_match_parts(O, A, d, j, w_lo: int = 0):
+    """As _window_match_resid but returns the components —
+    (unclaimed_order, unclaimed_arrival, total_scored_order,
+    total_scored_arrival) — so the leak-aware scan can forgive
+    order-side mass without forgiving arrival-side mass."""
+    W = len(A)
+    claimed = [0.0] * W
+    unclaimed = 0.0
+    order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9
+                          and m + d + j <= W - 1
+                          and m + d + j >= w_lo),
+                         key=lambda m: m + d + j)
+    for m in order_weeks:
+        need = O[m]
+        for t in range(max(m + d, w_lo), m + d + j + 1):
+            if need <= 1e-9:
+                break
+            take = min(need, A[t] - claimed[t])
+            if take > 0.0:
+                claimed[t] += take
+                need -= take
+        unclaimed += max(0.0, need)
+    total_ord = sum(O[m] for m in order_weeks)
+    unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
+                        for t in range(w_lo, W))
+    return unclaimed, unclaimed_arr, total_ord, sum(A[w_lo:])
+
+
+def scan_delivery_window_leaky(records, max_lag: int = MAX_LAG,
+                               max_jitter: int = 5,
+                               promote_resid: float = 0.15,
+                               margin: float = 0.5,
+                               p_grid=(0.0, 0.05, 0.1, 0.15, 0.2,
+                                       0.25, 0.3, 0.4, 0.5)):
+    """Broken-conservation detector (awi-mech-v20): each booked order
+    lands w.p. 1-p, else never arrives. Scores (d,j,p): order mass
+    unmatched up to fraction p is free (dropped, not misassigned),
+    arrival mass is NEVER free — a wrong lag leaves landed arrivals
+    unmatched, so leakage can't buy a false lag.
+    Parsimony: prefer the least-leakage tier (min p), then min j,
+    then argmin residual. Returns (LagProposal, j_hat, p_hat, grid)."""
+    eps = _flow_pairs(records)
+    grid = {}
+    for d in range(0, max_lag + 1):
+        for j in range(0, max_jitter + 1):
+            parts = [_window_match_parts(ep["O"], ep["A"], d, j)
+                     for ep in eps]
+            for p in p_grid:
+                rs = [(max(0.0, uo - p * to) + ua)
+                      / max(1e-9, to + ta)
+                      for uo, ua, to, ta in parts]
+                grid[(d, j, p)] = (float(np.mean(rs)) if rs
+                                   else float("inf"))
+    low = [k for k, v in grid.items() if v <= promote_resid]
+    if low:
+        p_min = min(p for _, _, p in low)
+        tier = [k for k in low if k[2] == p_min]
+        j_min = min(j for _, j, _ in tier)
+        tier = [k for k in tier if k[1] == j_min]
+        d_star, j_star, p_star = min(tier, key=grid.get)
+    else:
+        d_star, j_star, p_star = min(grid, key=grid.get)
+    best = grid[(d_star, j_star, p_star)]
+    mis = [v for (d, j, p), v in grid.items()
+           if d > d_star + j_star or d + j < d_star]
+    mis_best = min(mis) if mis else float("inf")
+    promote = (d_star > 0 and best <= promote_resid
+               and best <= margin * mis_best)
+    decided = ("promote" if promote
+               else "defer" if best <= promote_resid * 1.5
+               else "reject")
+    return (LagProposal(
+                name="DeliveryWindowLeaky", lag=d_star, err=best,
+                err0=grid.get((0, 0, 0.0), float("inf")), n=len(eps),
+                scores={f"{d}+{j}+{p}": v for (d, j, p), v
+                        in grid.items()},
+                decided=decided,
+                runner_up_err=mis_best),
+            j_star, p_star, grid)
+
+
 def scan_delivery_window(records, max_lag: int = MAX_LAG,
                          max_jitter: int = 5,
                          promote_resid: float = 0.15,
