@@ -210,3 +210,8 @@ Step+jitter compound: segmented scan recovers (3,1)/(5,1) exactly with drift=Tru
 ## 2026-12-09 — awi-mech-v16 `[MEASURED]` CONDITIONAL_JITTER_DECOMPOSED
 
 Non-separated compound (conditional bimodal + per-lane jitter): (d_f,d_s,j) grid recovers (2,5,1) exactly 3/3, zero false flags on 6 control cells, joint compose best on all compound cells. With v15, both compound forms decompose — the detector taxonomy is closed on every named class. Artifact `data/awi_mech_v16.json`.
+
+
+## 2026-12-09 — awi-mech-v17 `[MEASURED]` LATENT_LANE_DECOMPOSED
+
+Hidden per-episode delay lane {2,5}, no observable marker: per-episode argmin-lag clustering recovers [2,5] promote 3/3 (clean=1.00); uniform jitter rejects (every episode shows full spread); stationary gives single-lane defer. Adaptive online lane inference: 0.04-0.05 miss vs 0.43-0.63 jitter/stale — near-oracle after ~2 landings. Detection is now marker-agnostic. Artifact `data/awi_mech_v17.json`.

@@ -1265,7 +1265,7 @@
     },
     {
       "protocol": "awi-mech-v17",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "A latent per-episode delay lane is detectable by clustering per-episode best-fit lags: internally consistent episodes bimodally split {2,5} where uniform jitter shows a single diffuse mode.",
       "target_project": "AEAN",
       "candidate_architecture": "per-episode argmin-lag histogram + bimodality/within-episode consistency gate",
@@ -1287,7 +1287,8 @@
       ],
       "expected_resource_consumption": "CPU-only; ~10 min",
       "authority": "latent-covariate detection test; does not change deployed defaults",
-      "artifact": "data/awi_mech_v17.json"
+      "artifact": "data/awi_mech_v17.json",
+      "result": "LATENT_LANE_DECOMPOSED: per-episode argmin-lag clustering recovers lanes {2,5} 3/3 (clean=1.00); uniform jitter rejects 3/3; stationary single-lane defer. Adaptive online lane inference near-oracle (0.04-0.05 vs 0.43-0.63). Detection is marker-agnostic \u2014 consistency, not covariate."
     }
   ]
 }

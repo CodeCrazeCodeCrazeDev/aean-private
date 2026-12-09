@@ -151,3 +151,15 @@ Predeclared non-separated compound: order-size-conditional bimodal delay AND per
 - Combined with v15: superposed mechanisms decompose whether separated temporally (step) or by covariate (lane); the detector taxonomy is now closed on every named class — stationary lag, jitter, bimodal-conditional, regime step, and both compound forms.
 
 Raw artifact: `data/awi_mech_v16.json`.
+
+
+### Experiment result - awi-mech-v17 `[MEASURED]`
+
+Predeclared latent-covariate compound: each episode draws a hidden delay lane from {2,5} with NO observable marker. New machinery: `delay_lane_options` config + `arr_seq` records + `scan_delivery_lanes` (per-episode argmin width-0 lag clustering) + `PipeLagLaneAdaptive` (online lane inference from realized flow pairs — deployable, no oracle) + `PipeLagLaneOracle`. Result: `LATENT_LANE_DECOMPOSED` —
+
+- Detection without any covariate marker: per-episode internal consistency is the signature. Lanes [2,5] promote 3/3 with frac_clean=1.00; uniform jitter (2,3) rejects 3/3 (every episode shows the full spread, clean=0.00); stationary anchors give single-lane defer (correct: not a mixture).
+- Whole-scan defers 3/3 on the latent cell — the strongest confusion margin yet: the jitter reading not only mislabels but fails to stabilize.
+- Adaptive compose near-oracle: lane_det 0.037-0.053 vs pipe_win 0.43-0.63 vs stale ~0.63 — the episode's lane is identified after ~2 observed landings, no oracle needed.
+- This is the realistic hidden-regime case (supplier/market lanes drawn per episode). Detection is now marker-agnostic: consistency clustering, not covariate correlation.
+
+Raw artifact: `data/awi_mech_v17.json`.

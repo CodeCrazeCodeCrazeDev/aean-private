@@ -718,3 +718,26 @@ when the conditioning covariate is observable. Combined with v15,
 both compound forms are solved. Detector taxonomy closed on all
 named classes: stationary lag / jitter / conditional / step /
 separated + non-separated compounds.
+
+
+# awi-mech-v17 — latent covariate: per-episode delay lane `[MEASURED]`
+
+Each episode draws a hidden lane from {2,5} — the delay varies per
+episode with NO observable marker (the realistic hidden-regime
+case). Signature: every episode is internally consistent under ONE
+lag; jitter spreads the support inside every episode.
+
+| cell | whole | lanes | clean | lane_det | pipe_win | stale |
+|---|---|---|---|---|---|---|
+| latent25 x3 | defer x3 | **[2,5] promote x3** | 1.00 | **.04-.05** | .43-.63 | ~.64 |
+| jit23 x3 | defer x3 | reject x3 | 0.00 | — | .39-.40 | ~.63 |
+| d2/d5 x6 | exact | single-lane defer | 1.00 | .000 | .000 | ~.64 |
+
+## Verdict — LATENT_LANE_DECOMPOSED
+
+Detection without any covariate marker: per-episode internal
+consistency is the fingerprint. The adaptive arm infers the lane
+online from realized flow pairs (deployable, no oracle) and reaches
+near-oracle compose after ~2 observed landings. Whole-scan not only
+mislabels — it cannot stabilize a reading at all (3/3 defer). The
+taxonomy's hardest named case is measured.
