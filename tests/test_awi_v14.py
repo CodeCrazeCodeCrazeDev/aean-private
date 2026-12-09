@@ -31,14 +31,14 @@ def test_conditional_env_books_lanes():
 def test_cond_scan_recovers_lanes():
     recs = _probe(WarehouseConfig(weeks=W, pipeline_delay=5,
                                   delay_fast=2, delay_fast_min=THR))
-    prop, pair, _ = scan_delivery_window_conditional(recs, thr=THR)
+    prop, pair, _jh, _ = scan_delivery_window_conditional(recs, thr=THR)
     assert prop.decided in ("promote", "defer")
     assert pair == (2, 5)
 
 
 def test_cond_scan_rejects_uniform():
     recs = _probe(WarehouseConfig(weeks=W, pipeline_delay=3), seed=31)
-    prop, pair, _ = scan_delivery_window_conditional(recs, thr=THR)
+    prop, pair, _jh, _ = scan_delivery_window_conditional(recs, thr=THR)
     assert pair[0] == pair[1] or prop.decided != "promote"
 
 

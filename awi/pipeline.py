@@ -267,25 +267,32 @@ def scan_delivery_window_segments(records, split_week: int,
     return out
 
 
-def _window_match_resid_cond(O, A, d_f, d_s, thr, w_lo=0):
-    """Conditional-window matching (awi-mech-v14): order m's window is
-    width-0 at m+d_f when O[m] >= thr, m+d_s otherwise. Each order's
-    lane is observable — under the true (d_f,d_s) pair arrivals stay
-    attributable, which is exactly what a size-split scan cannot do."""
+def _window_match_resid_cond(O, A, d_f, d_s, thr, j=0, w_lo=0):
+    """Conditional-window matching (awi-mech-v14/v16): order m's
+    window is [m+d_f, m+d_f+j] when O[m] >= thr, [m+d_s, m+d_s+j]
+    otherwise — a width-j window per lane (j>0 = jittered lanes,
+    awi-mech-v16). Each order's lane is observable — under the true
+    (d_f,d_s,j) arrivals stay attributable."""
     W = len(A)
     claimed = [0.0] * W
     unclaimed = 0.0
-    order_weeks = sorted((m for m in range(len(O)) if O[m] > 1e-9),
-                         key=lambda m: m)
+    order_weeks = sorted(
+        (m for m in range(len(O)) if O[m] > 1e-9),
+        key=lambda m: m + (d_f if O[m] >= thr else d_s))
     scored = [m for m in order_weeks
-              if m + (d_f if O[m] >= thr else d_s) <= W - 1
-              and m + (d_f if O[m] >= thr else d_s) >= w_lo]
+              if m + (d_f if O[m] >= thr else d_s) + j <= W - 1
+              and m + (d_f if O[m] >= thr else d_s) + j >= w_lo]
     for m in scored:
         d = d_f if O[m] >= thr else d_s
-        take = min(O[m], A[m + d] - claimed[m + d])
-        if take > 0.0:
-            claimed[m + d] += take
-        unclaimed += O[m] - max(0.0, take)
+        need = O[m]
+        for t in range(max(m + d, w_lo), m + d + j + 1):
+            if need <= 1e-9:
+                break
+            take = min(need, A[t] - claimed[t])
+            if take > 0.0:
+                claimed[t] += take
+                need -= take
+        unclaimed += max(0.0, need)
     total_ord = sum(O[m] for m in scored)
     unclaimed_arr = sum(max(0.0, A[t] - claimed[t])
                         for t in range(w_lo, W))
@@ -295,23 +302,34 @@ def _window_match_resid_cond(O, A, d_f, d_s, thr, w_lo=0):
 
 def scan_delivery_window_conditional(records, thr: float,
                                      max_lag: int = MAX_LAG,
+                                     max_jitter: int = 0,
                                      promote_resid: float = 0.15,
                                      margin: float = 0.5):
-    """Bimodal-delay detector: grid over (d_fast, d_slow) width-0
-    windows conditioned on order size. Returns (LagProposal with
-    lag=d_slow and runner_up encoding d_fast), pair, grid)."""
+    """Bimodal-delay detector: grid over (d_fast, d_slow) lane windows
+    conditioned on order size; max_jitter>0 adds a shared lane width j
+    (awi-mech-v16 compound). Returns (LagProposal with lag=d_slow,
+    pair (d_f,d_s), j_hat, grid)."""
     eps = _flow_pairs(records)
     grid = {}
     for d_f in range(1, max_lag + 1):
         for d_s in range(1, max_lag + 1):
-            rs = [_window_match_resid_cond(ep["O"], ep["A"], d_f, d_s,
-                                           thr)
-                  for ep in eps]
-            grid[(d_f, d_s)] = float(np.mean(rs)) if rs else float("inf")
-    d_star = min(grid, key=grid.get)
+            for j in range(0, max_jitter + 1):
+                rs = [_window_match_resid_cond(ep["O"], ep["A"],
+                                              d_f, d_s, thr, j)
+                      for ep in eps]
+                grid[(d_f, d_s, j)] = float(np.mean(rs)) \
+                    if rs else float("inf")
+    # parsimony: min j among low-resid cells, then argmin
+    low = [(a, b, j) for (a, b, j), v in grid.items()
+           if v <= promote_resid]
+    if low:
+        j_min = min(j for _, _, j in low)
+        tier = [(a, b, j) for a, b, j in low if j == j_min]
+        d_star = min(tier, key=grid.get)
+    else:
+        d_star = min(grid, key=grid.get)
     best = grid[d_star]
-    # misaligned: single-lag cells (d_f==d_s) and non-overlapping pairs
-    mis = [v for k, v in grid.items() if k[0] == k[1]]
+    mis = [v for (a, b, j), v in grid.items() if a == b]
     mis_best = min(mis) if mis else float("inf")
     promote = (d_star[0] != d_star[1] and best <= promote_resid
                and best <= margin * mis_best)
@@ -320,10 +338,11 @@ def scan_delivery_window_conditional(records, thr: float,
                else "reject")
     return (LagProposal(
                 name="CondWindow", lag=d_star[1], err=best,
-                err0=grid.get((d_star[0], d_star[0]), float("inf")),
+                err0=grid.get((d_star[0], d_star[0], 0), float("inf")),
                 n=len(eps), decided=decided, runner_up_err=mis_best,
-                scores={f"{a}+{b}": v for (a, b), v in grid.items()}),
-            d_star, grid)
+                scores={f"{a}+{b}+{j}": v
+                        for (a, b, j), v in grid.items()}),
+            (d_star[0], d_star[1]), d_star[2], grid)
 
 
 class PipeLagConditional:
@@ -352,6 +371,53 @@ class PipeLagConditional:
 
     def next_bin(self, r, ctx=None):
         return to_arrived_bin(self.next_units(r, ctx))
+
+
+class PipeLagConditionalJitter:
+    """Conditional+jitter compound compose (awi-mech-v16): order m
+    booked large lands at m+d_f+U{0..j}, small at m+d_s+U{0..j}.
+    Candidates for arrival at w: per lane, m in [w-d-j, w-d] whose
+    size matches the lane — modal bin over enumerated configs."""
+
+    def __init__(self, d_fast: int, d_slow: int, thr: float,
+                 jitter: int):
+        self.d_f, self.d_s, self.thr, self.jitter = \
+            d_fast, d_slow, thr, jitter
+
+    @classmethod
+    def fit(cls, records, d_fast, d_slow, thr, jitter):
+        return cls(d_fast, d_slow, thr, jitter)
+
+    def next_units(self, r, ctx=None):
+        hist = (ctx or {}).get("ord_seq", r["ord_seq"])
+        w = r["week"] + 1
+        j, p = self.jitter, 1.0 / (self.jitter + 1)
+        cand = []
+        for m in range(max(0, w - self.d_f - j),
+                       min(len(hist), w - self.d_f + 1)):
+            if hist[m] >= self.thr and w - m - self.d_f <= j:
+                cand.append((hist[m], p))
+        for m in range(max(0, w - self.d_s - j),
+                       min(len(hist), w - self.d_s + 1)):
+            if 0 < hist[m] < self.thr and w - m - self.d_s <= j:
+                cand.append((hist[m], p))
+        bin_mass = {}
+        n = len(cand)
+        for mask in range(1 << n):
+            val, pr = 0.0, 1.0
+            for k, (o, pk) in enumerate(cand):
+                if mask >> k & 1:
+                    val += o
+                    pr *= pk
+                else:
+                    pr *= (1.0 - pk)
+            b = to_arrived_bin(val)
+            bin_mass[b] = bin_mass.get(b, 0.0) + pr
+        best = max(bin_mass.items(), key=lambda kv: (kv[1], kv[0]))
+        return best[0] * ARR_BIN
+
+    def next_bin(self, r, ctx=None):
+        return int(self.next_units(r, ctx) / ARR_BIN)
 
 
 class PipeLagStepJitter:

@@ -84,7 +84,7 @@ def main():
                 args.probe_episodes, seed=tseed * 1000 + 9000,
                 cfg=cfg, policy_fn=pol)
             prop, j_hat, _ = scan_delivery_window(probe)
-            cprop, pair, _ = scan_delivery_window_conditional(
+            cprop, pair, _jh, _ = scan_delivery_window_conditional(
                 probe, thr=THR)
             det_d = prop.lag if prop.decided == "promote" else BASE_DELAY
             df_d, ds_d = (pair if cprop.decided == "promote"
