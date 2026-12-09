@@ -1262,6 +1262,32 @@
       "authority": "non-separated compound detection test; does not change deployed defaults",
       "artifact": "data/awi_mech_v16.json",
       "result": "CONDITIONAL_JITTER_DECOMPOSED: (d_f,d_s,j) grid recovers (2,5,1) exactly 3/3 on the non-separated compound; zero false flags on uniform/static controls; joint compose best 3/3. With v15 both compound forms decompose \u2014 taxonomy closed on all named detection classes."
+    },
+    {
+      "protocol": "awi-mech-v17",
+      "status": "PREDECLARED",
+      "hypothesis": "A latent per-episode delay lane is detectable by clustering per-episode best-fit lags: internally consistent episodes bimodally split {2,5} where uniform jitter shows a single diffuse mode.",
+      "target_project": "AEAN",
+      "candidate_architecture": "per-episode argmin-lag histogram + bimodality/within-episode consistency gate",
+      "baselines": [
+        "uniform jitter (2,3) control",
+        "stationary d2/d5 anchors",
+        "PipeLagJitter wrong-type compose"
+      ],
+      "dataset": "warehouse probe+eval; cells latent25, jit23, d2, d5; seeds 30-32",
+      "evaluation_metrics": [
+        "per-episode argmin lag distribution",
+        "cluster separation",
+        "next_arrived bin miss per arm"
+      ],
+      "failure_criteria": [
+        "per-episode lags fail to separate lanes on >1/3 cells",
+        "uniform jitter shows false bimodality >1/3",
+        "lane-aware compose not best on >1/3 latent cells"
+      ],
+      "expected_resource_consumption": "CPU-only; ~10 min",
+      "authority": "latent-covariate detection test; does not change deployed defaults",
+      "artifact": "data/awi_mech_v17.json"
     }
   ]
 }
