@@ -224,10 +224,17 @@ def scan_delivery_window_leaky(records, max_lag: int = MAX_LAG,
                       for uo, ua, to, ta in parts]
                 grid[(d, j, p)] = (float(np.mean(rs)) if rs
                                    else float("inf"))
+    # Fit-quality-aware parsimony: a borderline no-leak explanation
+    # must not beat a near-perfect leaky one. Restrict the parsimony
+    # tiers to cells within 2x of the global best residual, THEN
+    # prefer min p, min j, argmin — the least hidden machinery among
+    # explanations that actually fit.
     low = [k for k, v in grid.items() if v <= promote_resid]
     if low:
-        p_min = min(p for _, _, p in low)
-        tier = [k for k in low if k[2] == p_min]
+        r_star = min(grid.values())
+        cand = [k for k in low if grid[k] <= 2.0 * r_star + 1e-9]
+        p_min = min(p for _, _, p in cand)
+        tier = [k for k in cand if k[2] == p_min]
         j_min = min(j for _, j, _ in tier)
         tier = [k for k in tier if k[1] == j_min]
         d_star, j_star, p_star = min(tier, key=grid.get)
