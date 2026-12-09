@@ -557,3 +557,36 @@ for in-transit accounting. Detection itself was flawless again
 Consistent mirror of the v5 economy finding: decision surfaces
 tolerate prediction error AND reject prediction perfection when the
 policy convention is mismatched.
+
+# 11k — Calibration-controlled decision value (`awi-mech-v11`)
+
+v10's DEEP_CREDIT_NOT_LOAD_BEARING was a convention artifact: naive
+reorder's target=70 is an implicit over-buffer while the base-stock
+credit needs its own calibrated target. v11 gives each arm its own
+target: sweep S in {40..160} on 4 calibration seeds, evaluate the
+argmax on 8 held-out seeds. Cells as v10.
+
+| cell | naive@S* | shallow@S* | deep_oracle@S* | deep_det@S* |
+|---|---|---|---|---|
+| 3x0 | 310.4@70 so=0.03 | 337.0@80 | **344.2@80** so=0.010 | =oracle |
+| 3x1 | 294.0@70 so=0.08 | 334.8@80 | **342.9@90** so=0.048 | =oracle |
+| 5x0 | 242.5@50 so=0.15 | 260.2@80 | **308.6@100** so=0.091 | =oracle |
+| 5x2 | 217.4@40 so=0.21 | 201.0@40 | **287.2@130** so=0.101 | =oracle |
+
+## Verdict — MECHANISM_DECISION_VALUE_REAL
+
+deep_oracle beats naive on 4/4 cells by +19 to +70 reward AND on
+stockout on 3/4 (0.10 vs 0.21 at d5j2 — strictly better on both
+metrics). The frontier gap GROWS with pipeline depth — the deeper
+the hidden mechanism, the more decision value it carries. Optimal
+targets shift upward exactly as base-stock theory predicts
+(in-transit accounting supports a larger safe position: S* 80-130
+vs naive's 40-70). deep_det == deep_oracle everywhere: the
+detected (d,j) — exact on all cells — transfers the full decision
+gain; NO oracle knowledge is required. Shallow next-week credit is
+misleading at depth (d5j2: 201@40, below naive): partial mechanism
+knowledge can be worse than none. The v10 negative is fully
+explained as calibration, and the detect->validate->compose gains
+carry to a real decision endpoint once conventions are matched.
+This completes the value chain: detected -> exact compose ->
+decision-level dominance, all without oracle access.

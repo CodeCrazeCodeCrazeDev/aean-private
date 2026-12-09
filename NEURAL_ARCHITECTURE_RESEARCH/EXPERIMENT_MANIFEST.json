@@ -1099,7 +1099,7 @@
     },
     {
       "protocol": "awi-mech-v11",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "hypothesis": "Under per-arm target calibration the deep-queue mechanism credit's decision value is isolated from convention artifacts: if real, the deep arms' calibrated frontier dominates naive's.",
       "target_project": "AEAN",
       "candidate_architecture": "per-arm target sweep on calibration seeds -> held-out eval at argmax target",
@@ -1120,7 +1120,9 @@
         "deep_det calibrated < naive in >1/3 cells"
       ],
       "expected_resource_consumption": "CPU-only; ~20-30 min (target sweep multiplies rollouts x13)",
-      "authority": "calibration-controlled decision-value test; does not change deployed defaults"
+      "authority": "calibration-controlled decision-value test; does not change deployed defaults",
+      "result": "MECHANISM_DECISION_VALUE_REAL: deep_oracle beats naive on 4/4 calibrated cells (+19..+70 reward) and stockout 3/4; deep_det == oracle everywhere (detected params exact). v10 negative was a target-convention artifact. Frontier gap grows with depth.",
+      "artifact": "data/awi_mech_v11.json"
     }
   ]
 }
