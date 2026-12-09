@@ -66,3 +66,8 @@ The promoted PRICE cap de-spams the realized mix (0.66 -> 0.33 PRICE share) but 
 ## grid-cut-mix-v1 `[MEASURED]`
 
 Reachable cuts do not fix the action-mix defect: the ranker picks the x0.8 cut cell on only 1.5-1.9% of PRICE choices (CUT_IGNORED). The defect is in the learned objective — hikes score positive under 1-step rewards while their harm compounds over months — not in grid coverage. Adding the cell still perturbed hike share downward (0.66->0.47) and cost deferf its ToM edge (-0.019 vs rules). Consequence: mitigation-by-environment exhausted; the remaining alternative is delayed-return reward training, which addresses the label rather than the grid.
+
+
+## ranker-delayed-reward-v1 `[MEASURED]` — program-level finding
+
+Delayed-return reward labels (cf_depth=6 absolute branch returns) de-spam the qualified policy's action mix on every seed but destroy its qualified edge 1:1 (+0.250->-0.250, +0.083->-0.083 shifted_tom delta vs rules). The learned ToM advantage is reducible to myopic price aggression: hikes score positive under the 1-step label and that IS where the survival edge lives. Consequence: trt_w06_defer's scope narrows to an artifact-mediated advantage; mitigation-by-label works mechanistically but removes the only neural edge on this endpoint. Rules/statistical baseline strengthens as the honest default.

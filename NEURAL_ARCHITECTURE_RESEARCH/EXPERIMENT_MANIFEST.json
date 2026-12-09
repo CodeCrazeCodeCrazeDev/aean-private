@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T17:20:45+03:00",
+ "updated_eat": "2026-12-09T18:35:02+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -818,7 +818,7 @@
   },
   {
    "protocol": "ranker-delayed-reward-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "The PRICE/action-mix defect is caused by the 1-step reward label: a GRU ranker trained on absolute discounted 6-month branch returns (same collected data) produces a de-spammed realized action mix at decision level while preserving the shifted_tom survival edge.",
    "target_project": "AEAN",
    "candidate_architecture": "105,262-parameter token-sequence GRU ranker, identical weights/architecture across arms; only the reward-head training target differs",
@@ -838,7 +838,61 @@
    ],
    "expected_resource_consumption": "CPU-only; approximately 45-70 minutes at one thread (depth-6 collection dominates); no network; no spend",
    "authority": "diagnostic objective-level mechanism test on simulated episodes; not a promotion gate; grants no deployment or external action",
-   "registered_before_results_eat": "2026-12-09T17:20:45+03:00"
+   "registered_before_results_eat": "2026-12-09T17:20:45+03:00",
+   "smoke_test": "passed end-to-end plumbing probe after fixing a swapped-argument collection bug (episodes<->seed); numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_delayed_reward_run.log",
+   "raw_output": "data/ranker_delayed_reward.json",
+   "actual_start_eat": "2026-12-09T17:30:00+03:00",
+   "actual_end_eat": "2026-12-09T18:35:02+03:00",
+   "result": {
+    "verdict": "MYOPIA_FIX_NOT_SUPPORTED",
+    "per_seed": {
+     "94101": {
+      "gru_1step": {
+       "sign": 0.529,
+       "tom_price": 0.0,
+       "tom_delta": 0.0
+      },
+      "gru_delayed": {
+       "sign": 0.519,
+       "tom_price": 0.04,
+       "tom_delta": 0.0
+      }
+     },
+     "95202": {
+      "gru_1step": {
+       "sign": 0.562,
+       "tom_price": 0.23,
+       "tom_delta": 0.25
+      },
+      "gru_delayed": {
+       "sign": 0.545,
+       "tom_price": 0.04,
+       "tom_delta": -0.25
+      }
+     },
+     "96303": {
+      "gru_1step": {
+       "sign": 0.542,
+       "tom_price": 0.62,
+       "tom_delta": 0.083
+      },
+      "gru_delayed": {
+       "sign": 0.582,
+       "tom_price": 0.11,
+       "tom_delta": -0.083
+      }
+     }
+    },
+    "head_level": "delayed sign_acc >= 1-step on 1/3 seeds \u2014 head-level rule failed",
+    "findings": [
+     "delayed-return labels de-spam every seed: realized PRICE share drops to ~0.04-0.11 regardless of the 1-step arm baseline (0.00/0.23/0.62)",
+     "the shifted_tom survival edge drops 1:1 with the de-spamming: +0.250->-0.250, +0.083->-0.083 \u2014 the myopic hikes WERE the edge",
+     "the qualified ToM advantage of trt_w06_defer therefore decomposes to systematic myopic price aggression, not competitor-aware decision intelligence",
+     "fresh-trained rankers at this data scale do not always reproduce the spam (seed 94101: both arms ~0) \u2014 the phenotype is data-regime sensitive"
+    ],
+    "consequence": "the de-myopia fix works mechanistically but destroys the qualified advantage \u2014 the only QUALIFIED neural edge is reducible to a myopia artifact. Qualification scope of trt_w06_defer narrows accordingly; the superior-architecture thesis for this endpoint weakens to the rules/statistical baseline"
+   }
   }
  ]
 }
