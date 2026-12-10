@@ -423,3 +423,6 @@ Economy settle-lag paired probe (3 seeds x 10 eps x 4 cells, horizon 24). Pooled
 ---
 ## 2026-12-10 awi-dec-v3 — wh HISTORY_CHEAP / ec AMBIGUOUS [MEASURED]
 Warm-up sweep on the paired decision probes (3 seeds; wh 4 cells x {1,2,4,6}, ec 3 cells x {1,3,6}). Warehouse: warm=1 is already best on all cells (delta/ep +170/+92/+143) — detection pays immediately. Economy: non-monotone, sign-unstable (d6 -0.82/+0.88/+0.11) — premature detection harms, late detection starves the window. Decision-level transfer bounded in stability, not just strength. data/awi_dec_v3.json
+---
+## 2026-12-10 awi-dec-v4 — engagement-rule ablation: DETECTION_WRONGLY_PROMOTES [MEASURED]
+4 rules x 3 cells x 2 warms vs blind (3 seeds). Promote-gating kills d6 warm1 harm (-0.82->+0.46); half-reserve fixes d4 warm3 (-0.27->+1.65) but weakens d6w3; cashfrac degenerates to blind (~0). No static rule dominates -> channel needs joint confidence-gating + horizon-aware graduated reserve. data/awi_dec_v4.json

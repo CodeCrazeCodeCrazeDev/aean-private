@@ -1627,7 +1627,7 @@
   },
   {
    "protocol": "awi-dec-v4",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "The economy channel's premature-detection harm is attributable to the engagement rule, not detection error: a promote-gated or graduated reserve rule restores non-negative warm=1 deltas while preserving warm=3 gains.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic engagement-rule variants over scan_settle_lag detection",
@@ -1646,7 +1646,46 @@
    "authority": "research-only engagement-rule ablation; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T20:10:00+03:00",
    "run_log": "data/awi_dec_v4_run.log",
-   "raw_output": "data/awi_dec_v4.json"
+   "raw_output": "data/awi_dec_v4.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T20:12:00+03:00",
+   "actual_end_eat": "2026-12-10T20:20:00+03:00",
+   "result": {
+    "verdict": "DETECTION_WRONGLY_PROMOTES (transform-fragile)",
+    "deltas_per_ep": {
+     "d4": {
+      "w1": {
+       "full": 1.031,
+       "promote": 1.031,
+       "half": 3.117,
+       "cashfrac": -0.004
+      },
+      "w3": {
+       "full": -0.265,
+       "promote": -0.265,
+       "half": 1.652,
+       "cashfrac": -0.004
+      }
+     },
+     "d6": {
+      "w1": {
+       "full": -0.817,
+       "promote": 0.457,
+       "half": -0.125,
+       "cashfrac": 0.0
+      },
+      "w3": {
+       "full": 0.881,
+       "promote": 0.881,
+       "half": 0.427,
+       "cashfrac": 0.0
+      }
+     }
+    },
+    "control_d0": "~0 all variants (cashfrac -0.001)",
+    "interpretation": "harm decomposes into two causes: engagement on non-promoted detections (fixed by promote-gating: d6w1 -0.82->+0.46) and a static reserve that is too conservative at some (D,warm) points (half fixes d4w3 -0.27->+1.65 but weakens d6w3). No static rule dominates.",
+    "consequence": "the economy channel needs joint detection-confidence gating + a horizon-aware graduated reserve; a static (D+floor)*burn transform is not deployable as-is"
+   }
   }
  ]
 }
