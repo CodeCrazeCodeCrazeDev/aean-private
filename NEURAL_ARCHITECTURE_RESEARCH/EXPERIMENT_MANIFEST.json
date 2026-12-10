@@ -2246,7 +2246,7 @@
   },
   {
    "protocol": "awi-mech-v29",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "self-knowledge de-confounds the channel: Delta(customers) flow + action-week masking rejects endogenous promotes while preserving exogenous detection",
    "cells": [
@@ -2256,7 +2256,10 @@
     "price_step_m12",
     "price_probe_every3"
    ],
-   "verdict_rule": "DECONFOUNDED iff masked adapter detects >=1 exogenous cell >=2/3 seeds AND all endogenous cells clean >=2/3; PARTIAL one side; NOT_REPAIRED otherwise"
+   "verdict_rule": "DECONFOUNDED iff masked adapter detects >=1 exogenous cell >=2/3 seeds AND all endogenous cells clean >=2/3; PARTIAL one side; NOT_REPAIRED otherwise",
+   "measured": "2026-12-11",
+   "verdict": "PARTIAL_DECONFOUNDED",
+   "result": "masked adapter: endogenous clean on control_flat+price_probe (2/3 each) but price_step persists 2/3 (permanent share shift unmaskable); regime_step detected 3/3 (family label shifts to threshold/adstock); season 0/3 on third proxy; residual false promotes on exposure axis"
   }
  ]
 }

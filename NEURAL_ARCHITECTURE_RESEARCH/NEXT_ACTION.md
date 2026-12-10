@@ -242,10 +242,17 @@ its decision-value channel is the live autonomous edge:
   `comments` — absent = UNANSWERED. Fetch via
   `research_adapter.py --dir data/ventures houzz-scan`; dedupe
   flagged profiles already coded (ledger `flagged_profiles` claims).
-- Beyond that, nothing named. Remaining ideas would be new
-  predeclarations — candidates ranked by information value: (a)
-  mechanism detection on a THIRD ontology (none exists in-repo —
-  would need a new env, medium yield); (b) decision-value
-  replication of the full classifier (v11 measured detection only),
-  high yield but needs a decision task per mechanism class —
-  `env/warehouse.py` decisions are compose-level only.
+- `awi-mech-v29` (self-knowledge deconfounding) MEASURED
+  2026-12-11: PARTIAL_DECONFOUNDED. Delta(customers) flow +
+  action-mask removes transient endogeneity (control/probe cells
+  clean 2/3) but persistent repricing survives 2/3 — a state
+  change is not maskable; residual promotes cluster on the
+  exposure axis (instrument channel not de-confounded).
+  The repair bound is now itself measured.
+- Beyond that, nothing named. The detect->decide->compose->
+  transfer->repair arc is closed: three fingerprint families,
+  two clean ontologies, three transfer tiers, and both the
+  confounded-channel bound and its repair bound are measured.
+  Further predeclarations would be diminishing returns (new
+  mechanism classes, instrument-channel masking) — the
+  remaining queue is operator-held.

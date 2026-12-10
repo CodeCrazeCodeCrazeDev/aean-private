@@ -1461,3 +1461,56 @@ form of the policy-dependence bound, and the measured reason a
 demand-mechanism arm cannot run on economy records without an
 agent-action-disentangled channel (e.g., a no-action counter-
 factual lane or price-controlled revenue residuals).
+
+### awi-mech-v29 — self-knowledge deconfounding: PARTIAL [MEASURED]
+
+v28's bound named its own repair: the agent *knows its own
+actions*. Two-part deconfounding on the same 5 cells x 3 seeds:
+
+- **demand <- Delta(sum_customers)**: acquisition flow (feat[12]),
+  not the price-multiplied revenue level.
+- **action mask**: weeks where the agent took a demand-moving
+  action (PRICE/BUILD/BUY/HIRE/SPEND) + 1-week tail get demand
+  interpolated over unmasked neighbors — the agent's fingerprint
+  deleted from the channel (v23 validity-mask idea, applied to
+  confounding rather than completeness).
+
+Measured vs the raw revenue proxy on identical records:
+
+| cell | raw (v28) | masked |
+|---|---|---|
+| control_flat | adstock 2/3 | clean 2/3 |
+| regime_step_12 | time_step 2/3 | detected 3/3 (label shifts) |
+| season_p6_a05 | 0/3 | 0/3 as season |
+| price_step_m12 | time_step 2/3 | still promotes 2/3 |
+| price_probe_every3 | time_step+adstock 2/3 | clean 2/3 |
+
+Three findings:
+
+1. **Masking repairs the transient endogeneity** — the flat-cell
+   adstock promote (the agent's own spend->revenue footprint)
+   drops from 2/3 to 1/3; repeated probe-price noise is masked
+   away on 2/3.
+2. **Persistent actions are unmaskable** — the one-shot repricing
+   still promotes 2/3: a permanent share shift means every week
+   after the action is "clean" yet carries the break; deleting it
+   would require deleting the whole tail. The bound isn't the
+   mask — it's that a *state change* is not a *transient*.
+3. **The instrument channel re-confounds** — residual promotes
+   land on the `exposure` axis (cum_spend), the agent's own
+   autocorrelated series. Masking the *outcome* channel does
+   not de-confound the *instrument* channel; that would need
+   masking the axes too, or an instrument the agent doesn't
+   control.
+4. **Family attribution is channel-dependent** — the regime
+   break that promoted `time_step` on the revenue proxy promotes
+   `threshold`/`adstock` on the flow proxy: same exogenous event,
+   different surface signature. Class labels are a property of
+   (mechanism x channel), not mechanism alone — a fourth
+   restatement of the v6-v16 class-label lesson.
+
+Season on economy: measured negative on three proxies now
+(revenue, Delta-customers masked, and the explore variant) —
+the sinusoid does not survive customer-integration under this
+population model, not merely under confounding.
+
