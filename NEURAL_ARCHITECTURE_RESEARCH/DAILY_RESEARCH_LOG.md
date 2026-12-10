@@ -394,3 +394,23 @@ vs Dallas-area ~25% (marketing-engaged pros answer). The venture
 thesis is metro-conditional: the response gap lives where pros
 don't treat Houzz as a marketing channel. 26 profiles coded,
 385 scanned. Formal metric close remains operator's per protocol.
+
+### houzz corpus secondary analysis — the engagement confound (2026-12-10, analysis note, not a metric claim)
+
+Cross-tabulating the 21 coded negatives by metro size and profile
+review-count (confound listed in cf3bd3e2 failure-modes):
+
+- small metros (ElPaso/Lubbock/Denton/Amarillo/Midland/Yantis):
+  8/8 = 1.000 unanswered
+- large metros (Dallas/FW/Austin/Houston): 6/11 = 0.545
+- BY REVIEW COUNT: rc<10 -> 8/8 = 1.000 unanswered; rc>=15 ->
+  4/8 = 0.500; rc 10-14 sparse (0 negs).
+
+Every negative on a <10-review profile went unanswered, in EVERY
+metro including Dallas (AY Dev 8 revs, HEB 4 revs). Review-count
+and metro-size covary — n too small to separate, but both read as
+the same mechanism: low-engagement pros do not treat review
+responses as part of the job. The venture targeting spec sharpens:
+filter on profile engagement (review count), not geography. This
+analysis refines — does not replace — the cf3bd3e2 forward test,
+which still controls for the correlation by sampling new metros.
