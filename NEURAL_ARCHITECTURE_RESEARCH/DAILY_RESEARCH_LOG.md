@@ -343,3 +343,27 @@ unanswered cluster is low-engagement profiles (<10 revs); all
 high-engagement profiles answer their 1-stars. Stop rule still
 unmet (n<20 negs); DFW GC listing space near exhaustion —
 interim, close remains operator's.
+
+### houzz_negative_review_unanswered_rate — continued 2026-12-10 (second pass)
+
+Austin + Houston/SA GC coverage added. Scans:
+- e2012d4f7be2576c Austin plumbers+GC p1: 27 profiles, 3 flagged
+  -> coded ACE Remodeling 1x1star UNANSWERED (obj 2245686, no
+  comments field; delays/comms/cost overruns), Gladius 1x1star
+  UNANSWERED (obj 1817020, 33% over quote, no comments), THA
+  1x1star ANSWERED (business clarification in comments[].htmlBody).
+- 5d91d4856d144f09 Houston GC p1 + SA GC p1: 27 profiles, 3 flagged
+  -> Reyes/RAM/Cleve all 0 negs in rendered set (4.x-star tails).
+- fa9c422a77e63d36 (Austin p2 + Houston plumbers p2 + FW GC p2,
+  32 profiles, 2 flagged) + ffa97bedab2ff976 (SA plumbers p2 +
+  Houston GC p2, 18, 2 flagged): all 4 flags OUT-OF-METRO bleed
+  (Los Gatos CA, Edina MN, Chicago IL, Elm Grove WI) — excluded.
+
+TEXAS POOL EXHAUSTED: Dallas p1-4, FW p1-2, Houston plumbers p1 +
+GC p1-2, SA plumbers p1-2 + GC p1, Austin p1-2; p2+ yields only
+national inventory bleed. Cumulative: 13 negatives coded, 7
+unanswered = 0.538 vs pred 0.55 (abs err 0.012). Outcomes events
+9445f8e4c5017c65 + 63162795a943aa34. 20 profiles coded total;
+265 profiles scanned cumulatively. Stop rule: n<20 negatives but
+the alternative bound (listing-pool exhaustion) is now demonstrated
+across 4 metros — metric stays open; formal close is operator's.
