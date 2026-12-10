@@ -429,3 +429,6 @@ Warm-up sweep on the paired decision probes (3 seeds; wh 4 cells x {1,2,4,6}, ec
 ---
 ## 2026-12-10 awi-dec-v5 — joint rule: PARTIAL [MEASURED]
 Promote-gate + horizon-clip reserve. d6w1 harm fixed (-0.82->+0.50), d6w3 edged up (+0.885), but d4w3 -0.265 identical across gated/clip variants — only v4's half-reserve fixed that cell (+1.65) at cost to d6w1. Detection exonerated; the economy channel is transform-limited. data/awi_dec_v5.json
+---
+## 2026-12-10 awi-dec-v6 — third ontology SUPPORTED + transform-dependence [MEASURED]
+FunnelEnv (new env/funnel.py) bullwhip cells: pacing beats reactive on stationary +184, jitter +48, conditional +249, drift +147; control exactly 0; detection 18/18. BUT drop20 -228: leak inflation (order*1/(1-p)) wastes lead_cost under a demand ceiling — excess arrivals expire. Program lesson: detection transfers across ontologies, the decision transform does NOT. data/awi_dec_v6.json

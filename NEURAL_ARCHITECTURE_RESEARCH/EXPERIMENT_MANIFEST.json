@@ -1747,7 +1747,7 @@
   },
   {
    "protocol": "awi-dec-v6",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Detection->decision value generalizes to a third ontology: a detection-informed paced-ordering policy beats a reactive mechanism-blind arm on funnel bullwhip cells.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic paced-ordering + classify_delivery detection on FunnelEnv",
@@ -1767,7 +1767,27 @@
    "authority": "research-only third-ontology decision-value screen; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T21:15:00+03:00",
    "run_log": "data/awi_dec_v6_run.log",
-   "raw_output": "data/awi_dec_v6.json"
+   "raw_output": "data/awi_dec_v6.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T21:18:00+03:00",
+   "actual_end_eat": "2026-12-10T21:30:00+03:00",
+   "result": {
+    "verdict": "SUPPORTED (third-ontology decision value)",
+    "pooled_mean_delta_noncontrol": 80.0,
+    "cells_over_2p0": "4/5 (drop20 = -228 pooled)",
+    "seed_cells_positive": "15/18",
+    "control_d0_delta": 0.0,
+    "detection": "18/18 correct expected class",
+    "per_cell": {
+     "stationary_d3": 184.2,
+     "jitter_d2j1": 47.5,
+     "conditional_bulk": 248.8,
+     "drop20": -227.8,
+     "step_d1d3": 147.2
+    },
+    "interpretation": "pacing converts detection into reward across a third ontology; BUT the leaky transform is ontology-dependent: inflating orders to cover drops is correct under stockpiling (warehouse) and harmful under a demand ceiling (funnel) where excess arrivals expire",
+    "consequence": "third channel characterized (bullwhip->pacing); the program-level lesson sharpens: detection transfers across ontologies, the decision transform does NOT \u2014 each ontology needs its own"
+   }
   }
  ]
 }
