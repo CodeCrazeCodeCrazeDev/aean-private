@@ -985,3 +985,53 @@ bottleneck: warehouse's lead-time channel converts trivially;
 economy's reserve channel needs confidence-gated + (D,horizon)-
 joint graduation. Any learned component re-entering the neural
 gate must beat the deterministic transform, not just detection.
+
+## awi-dec-v6 — third ontology (funnel): SUPPORTED + transform-dependence
+
+New env/funnel.py: marketing nurture pipeline, leads -> signups at
+t+D clipped by weekly demand (excess arrivals EXPIRE). Reactive
+blind arm bullwhips; detection-informed pacing wins. 6 cells x 3
+seeds x 8 episodes.
+
+| cell | mean delta/ep |
+|---|---|
+| control_d0 | +0.00 |
+| stationary_d3 | +184.2 |
+| jitter_d2j1 | +47.5 |
+| conditional_bulk | +248.8 |
+| drop20 | **-227.8** |
+| step_d1d3 | +147.2 |
+
+Detection 18/18 correct. drop20 harm mechanism (refined by v7):
+inflated spend (x1.33) exhausted cash before the pipeline filled —
+death ~week 3, not arrival-expiry alone.
+
+## awi-dec-v7 — transform-selection frontier: ONE_RULE_SUFFICES
+
+3 paced variants x 6 cells. Flag-gated exploits never fire wrongly
+(batch only under conditional, inflation only under leaky) -> the
+full detect+exploit rule IS the per-cell oracle; selection headroom
+= 0.0/ep. Mild inflation still halves drop20 value (+68 vs +135).
+Transform risk = solvency constraint, not selector problem.
+
+## awi-dec-v8 — economy triple rule: all-positive transform found
+
+promote + half + horizon-clip vs all prior rules:
+
+| cell/warm | triple | joint | promote | half | full |
+|---|---|---|---|---|---|
+| d4 w1 | +3.12 | +1.03 | +1.03 | +3.12 | +1.03 |
+| d4 w3 | +1.65 | -0.27 | -0.27 | +1.65 | -0.27 |
+| d6 w1 | +0.81 | +0.50 | +0.46 | -0.13 | -0.82 |
+| d6 w3 | +0.43 | +0.89 | +0.88 | +0.43 | +0.88 |
+
+Only rule non-negative on every cell (fails strict dominance on
+d6w3). Residual optimality gap = (D,horizon)-coupled reserve
+fraction — a design problem, not a detector problem.
+
+## Arc summary (v1-v8)
+
+Detection -> decision value REAL in 3/3 measured ontologies; the
+decision TRANSFORM is ontology-specific (lead-time ordering /
+gated reserve / paced spend). The neural-gate floor is now
+specified at decision level, not just detection level.

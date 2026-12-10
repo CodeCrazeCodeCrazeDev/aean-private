@@ -1,7 +1,7 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
 Updated 2026-12-10 late evening (branch `devin/megaplan-v2`,
-head `5167319`).
+head `1c2675d`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -16,13 +16,19 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
   transfer is measured and bounded (`v23`/`v24`): channel-quality-
   gated; per-order attribution needs more completeness than
   per-month identity scoring; each ontology keeps its detector.
-- **Detection decision-value arc (`awi-dec-v1`–`v3`):
-  MEASURED.** Warehouse: +67.8/ep pooled, 24/24 positive,
-  HISTORY_CHEAP (warm=1 already best). Economy settle-lag:
-  +0.913 pooled weak/noisy, AMBIGUOUS history bound (premature
-  detection harms: d6 warm1 -0.82). The deterministic detector
-  stack now sets the decision-value floor any neural arm must
-  clear at re-entry.
+- **Detection decision-value arc (`awi-dec-v1`–`v8`):
+  MEASURED — transforms solved in all 3 ontologies.**
+  Warehouse: +67.8/ep pooled, 24/24, HISTORY_CHEAP. Economy:
+  +0.913 weak; transform search v4-v8 closed with the triple
+  rule (promote+half+horizon-clip) — the only all-positive
+  engagement rule; residual gap = (D,horizon)-coupled reserve
+  fraction. Funnel (env/funnel.py, new): pacing beats reactive
+  bullwhip +80 pooled; drop20 -228 = cash-exhaustion death at
+  inflated spend; transform oracle = flag-gated detect+exploit
+  (selection headroom 0). Program lesson [MEASURED]: detection
+  transfers across ontologies; decision transforms do NOT —
+  each ontology needs its own. The floor for any neural arm at
+  re-entry is now fully specified at decision level.
 - **E1–E4 queue**: all `[MEASURED]`; canonical verdict NO-ADVANCE
   (rules+VoI is operating policy).
 - **Neural line**: SUSPENDED (OUTCOME C governance); re-entry needs
