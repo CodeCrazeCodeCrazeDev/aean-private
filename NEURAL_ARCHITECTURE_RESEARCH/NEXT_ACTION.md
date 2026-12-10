@@ -1,6 +1,7 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-10 (branch `devin/megaplan-v2`, head `432fafb`).
+Updated 2026-12-10 evening (branch `devin/megaplan-v2`, head
+`9f8a1a4`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -21,6 +22,16 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
   >=500 real decisions — operator-gated.
 - **Gate-0**: exit criteria met at code level (verified 2026-12-10,
   79/79 boundary tests green).
+- **`houzz_negative_review_unanswered_rate`: STOP RULE MET
+  2026-12-10** — 21 negatives coded (>=20), 15 unanswered = **0.714
+  vs pred 0.55** (+0.164). Metro-stratified: small metros ~85%,
+  Dallas ~25% — the gap is engagement-conditional, not platform-
+  universal. Outcomes `9445f8e4`/`63162795`/`18f0afad`; formal close
+  needs operator `result` on `3cf7d21d2e33bf74`.
+- **`small_metro_unanswered_lift` `cf3bd3e2ddd3f758` queued** (pred
+  0.70, >=10 negs/stratum or 8 metros): predeclared forward test of
+  the stratification; agent-executable under read-only fetches ONCE
+  the operator reviews it (lifecycle needs prior approval).
 
 ## If you are a fresh agent resuming this loop
 
@@ -57,7 +68,9 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 | item | state |
 |---|---|
-| mail_poll | item #36 queued (7-day TTL); approve in cockpit for the Dec-11/12 window — transient-retry sends resolve there |
+| mail_poll | #36 executed Dec-10 (noreply quarantined; no replies/bounces). **#37 queued** for the Dec-11/12 horizon — transient-retry sends resolve ≤46h there; approve in cockpit |
+| houzz metric | STOP RULE MET 0.714; close = `result` on `3cf7d21d2e33bf74` |
+| small_metro_lift | draft `cf3bd3e2ddd3f758` awaiting `review --approve`; agent runs scan batch after approval |
 | reply_rate | CLOSED 0/25 falsification (result `132fa327828553a3`) |
 | problem_confirm / pilot_optin / signup | n=0, mature Dec-22/31 only if a conversation happens |
 | review-gap coding | operator desktop coding (their metro, their eyes); bridge verified `ok:true` dry-run |
@@ -69,10 +82,17 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 ## Next autonomous candidates (if a fresh cycle finds them still open)
 
-- Nothing named. Remaining ideas would be new predeclarations —
-  candidates ranked by information value: (a) mechanism detection
-  on a THIRD ontology (none exists in-repo — would need a new env,
-  medium yield); (b) decision-value replication of the full
-  classifier (v11 measured detection only), high yield but needs a
-  decision task per mechanism class — `env/warehouse.py` decisions
-  are compose-level only.
+- **`cf3bd3e2` forward batch** (after operator review): scan fresh
+  metros split small/large, code ≤3-star review objects. Method:
+  review objects are `"<id>":{...}` id-keyed (the `reviews:[` array
+  is IDs not objects); extract each object's own span and check
+  `comments` — absent = UNANSWERED. Fetch via
+  `research_adapter.py --dir data/ventures houzz-scan`; dedupe
+  flagged profiles already coded (ledger `flagged_profiles` claims).
+- Beyond that, nothing named. Remaining ideas would be new
+  predeclarations — candidates ranked by information value: (a)
+  mechanism detection on a THIRD ontology (none exists in-repo —
+  would need a new env, medium yield); (b) decision-value
+  replication of the full classifier (v11 measured detection only),
+  high yield but needs a decision task per mechanism class —
+  `env/warehouse.py` decisions are compose-level only.
