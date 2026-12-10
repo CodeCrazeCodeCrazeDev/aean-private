@@ -1340,3 +1340,43 @@ decision value. The mechanism-aware POLICY is the deliverable the
 detect->decide arc was building toward; each family's bound is
 now documented (lag: class labels; threshold: policy dependence
 + hysteresis observation cost; season: none found).
+
+## awi-mech-v27 — cross-ontology transfer: TRANSFER_DETECTABLE
+
+Do the post-lag detector families transfer to the warehouse
+ontology? v23/v24 measured lag transfer as channel-quality-gated;
+the spectral/break families had only ever run on funnel records.
+Answer via a pure field-rename adapter
+(`awi/warehouse_scan.to_funnel_records`): customers<-cum_sales,
+exposure<-cum_ordered, leads<-ordered.
+
+| cell | season | break3 | adstock |
+|---|---|---|---|
+| season_p8_a04 | season 3/3 (P=8.0 exact) | flat | flat |
+| season_p12_a04 | season 2/3 (P=12.0) | flat | flat |
+| season_p8_a02 | flat/defer (amp*mu 2.8 vs sd 2) | flat | flat |
+| thr_sales_k120/k150 | flat | threshold 3/3 | defer |
+| thr_orders_k200 | flat | exposure 2/3 (finer, correct) | adstock 2/3 |
+| week_step_12 | flat | time_step 3/3 (right axis) | defer |
+| delay_step_w10 | flat | flat | flat |
+| control_flat | flat | flat | flat |
+
+Zero confound misattribution; control clean. Findings:
+
+1. **The channel-quality bound does not bind these families** —
+   week+demand suffices for season; ONE monotone cumulative
+   field per axis (cum_sales, cum_ordered) suffices for break3.
+   The transfer cost is a field rename, not a schema rebuild.
+2. **Axis attribution goes finer, not wrong**: the orders-axis
+   regime classifies `exposure` — the true channel — not the
+   generic `threshold`.
+3. **Exposure thresholds are the d->1 adstock limit**: the
+   adstock scan promotes `adstock` 2/3 on thr_orders_k200 —
+   cum_ordered growth IS ad-stock with decay 1. Mechanistically
+   correct overlap, not misattribution.
+4. Detectability bound reproduced across ontologies: amp*mu
+   below ~1.4x sd rejects (p8a02).
+
+Warehouse mechanisms added: demand_season_*, demand_threshold /
+order_threshold + demand_mu_hi, demand_step_*. 70/70 existing
+warehouse tests unaffected by the additive obs() fields.

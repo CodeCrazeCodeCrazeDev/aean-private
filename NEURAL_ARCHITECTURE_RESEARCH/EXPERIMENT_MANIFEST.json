@@ -2192,7 +2192,7 @@
   },
   {
    "protocol": "awi-mech-v27",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "the season/threshold detector families transfer to the warehouse ontology via a field-rename adapter (channel-quality-gated, per the v23/v24 lag finding)",
    "cells": [
@@ -2206,7 +2206,9 @@
     "week_step_12",
     "delay_step_w10"
    ],
-   "verdict_rule": "TRANSFER_DETECTABLE iff >=2/3 season cells promote season AND >=2/3 threshold cells promote threshold on >=2/3 seeds, control clean, no confound misattribution; SCHEMA_GATED if all reject"
+   "verdict_rule": "TRANSFER_DETECTABLE iff >=2/3 season cells promote season AND >=2/3 threshold cells promote threshold on >=2/3 seeds, control clean, no confound misattribution; SCHEMA_GATED if all reject",
+   "verdict": "TRANSFER_DETECTABLE",
+   "measured": "2026-12-11"
   }
  ]
 }
