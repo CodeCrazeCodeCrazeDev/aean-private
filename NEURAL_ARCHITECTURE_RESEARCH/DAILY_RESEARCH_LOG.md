@@ -367,3 +367,30 @@ unanswered = 0.538 vs pred 0.55 (abs err 0.012). Outcomes events
 265 profiles scanned cumulatively. Stop rule: n<20 negatives but
 the alternative bound (listing-pool exhaustion) is now demonstrated
 across 4 metros — metric stays open; formal close is operator's.
+
+### houzz_negative_review_unanswered_rate — STOP RULE MET 2026-12-10
+
+Small-metro sweep (El Paso/CorpusChristi, Lubbock/Arlington,
+Plano/McAllen, Amarillo/Waco, Midland/Killeen/Tyler/Abilene):
+5 scans, 200 profiles, 12 flagged -> +8 negatives coded.
+
+New codings (all 1-star): Milliken-ElPaso UNANSWERED,
+LubbockConcreteCountertops UNANSWERED, E&M-Denton 2x BOTH
+UNANSWERED ("left project unfinished and now unreachable"),
+ChristianBass-Amarillo UNANSWERED ("stole items from my house"),
+CreativeFinish-Midland 2x BOTH UNANSWERED, Burnett-Yantis
+UNANSWERED. TopHat/Tuttle 0 negs; Cody/Goloudon/Homecorp/ACE
+deduped.
+
+*** PREREGISTERED STOP RULE MET: 21 negatives coded >= 20. ***
+Final: 15 unanswered / 21 = 0.714 vs pred 0.55 -> signed err
++0.164. The prediction UNDERestimated the gap. Outcomes events
+18f0afad112bf82e (+9445f8e4c5017c65, 63162795a943aa34 interim).
+
+KEY FINDING — metro stratification: the unanswered rate is not
+platform-uniform. Small metros (ElPaso/Lubbock/Denton/Amarillo/
+Midland/Yantis ~85% unanswered, low-engagement pros <10 revs)
+vs Dallas-area ~25% (marketing-engaged pros answer). The venture
+thesis is metro-conditional: the response gap lives where pros
+don't treat Houzz as a marketing channel. 26 profiles coded,
+385 scanned. Formal metric close remains operator's per protocol.
