@@ -84,6 +84,7 @@ class Arm:
                                 split_week=13)
         det = out["detail"]
         flags = set(out["flags"])
+        self.last_flags = out["class"]
         if self.first_flags is None:
             self.first_flags = out["class"]
         w = det.get("window") or {}
