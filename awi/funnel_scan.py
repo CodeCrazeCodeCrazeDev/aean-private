@@ -25,6 +25,7 @@ the axes are unidentifiable by construction.
 """
 from __future__ import annotations
 
+import math
 from collections import namedtuple
 
 BreakProposal = namedtuple(
@@ -416,3 +417,109 @@ def scan_adstock_threshold(records,
          "k_up_hat": k_up_hat, "k_dn_hat": k_dn_hat,
          "band_hat": band_hat,
          "n_entries": len(entries), "n_exits": len(exits)})
+
+
+PERIODS = (3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0)
+
+
+def scan_demand_season(records,
+                       periods=PERIODS,
+                       promote_gain: float = PROMOTE_GAIN,
+                       axis_margin: float = 1.1):
+    """Seasonal/periodic demand (awi-mech-v26 / dec-v15).
+
+    The hidden mechanism: mu_t = mu * (1 + amp*sin(2*pi*(t+phi)/P)).
+    A THIRD fingerprint class — periodic structure, not a point
+    discontinuity: the fingerprint is multi-modal on the calendar
+    axis, which a single break cannot fit. Detection: per-period
+    linear fit of (a, b*sin(wt), c*cos(wt)) — phase-free via the
+    quadrature pair — pooled across episodes; the best period must
+    beat BOTH flat and the best single week-break (the step
+    confound carries low-frequency power). Returns amp_hat, phi_hat
+    (in weeks) and mu_hat so a decision transform can forecast
+    next-week demand and order for it through the pipeline delay.
+    """
+    eps = _episodes(records)
+    xs_w, ys = [], []
+    for ep in eps:
+        for r in ep:
+            xs_w.append(r["week"])
+            ys.append(r["demand"])
+    n = len(ys)
+    flat = _flat_sse(ys) if n >= 2 * MIN_OBS else float("inf")
+    if flat == float("inf") or flat <= 0:
+        return BreakProposal("Season", "flat", "week", None,
+                             0.0, 0.0, float("inf"), float("inf"),
+                             flat, flat, n, "reject", {})
+
+    b_w, sse_w = _best_break(xs_w, ys, MIN_OBS)
+
+    best = None            # (sse, period, a, b, c)
+    grids = {}
+    for p in periods:
+        w = 2.0 * math.pi / p
+        # columns: [1, sin(wt), cos(wt)]
+        ata = [[0.0] * 3 for _ in range(3)]
+        aty = [0.0] * 3
+        for x, y in zip(xs_w, ys):
+            row = [1.0, math.sin(w * x), math.cos(w * x)]
+            for j in range(3):
+                aty[j] += row[j] * y
+                for k in range(3):
+                    ata[j][k] += row[j] * row[k]
+        coef = _solve3(ata, aty)
+        if coef is None:
+            continue
+        a, sb, cb = coef
+        sse = 0.0
+        for x, y in zip(xs_w, ys):
+            f = a + sb * math.sin(w * x) + cb * math.cos(w * x)
+            sse += (y - f) ** 2
+        grids[p] = sse
+        if best is None or sse < best[0]:
+            best = (sse, p, a, sb, cb)
+    if best is None:
+        return BreakProposal("Season", "flat", "week", None,
+                             0.0, 0.0, float("inf"), float("inf"),
+                             flat, flat, n, "reject", {})
+    sse_s, p_star, a_hat, sb, cb = best
+    gain_s = 1.0 - sse_s / flat
+    gain_w = 1.0 - sse_w / flat
+
+    promote = (gain_s >= promote_gain
+               and sse_s <= min(flat, sse_w)
+                  / max(axis_margin, 1e-9))
+    decided = ("promote" if promote
+               else "defer" if gain_s >= promote_gain * 0.5
+               else "reject")
+    kind = ("season" if promote
+            else "flat" if decided == "reject" else "ambiguous")
+
+    # parameter recovery: a + sb*sin + cb*cos = a*(1 + A*sin(wt+d))
+    amp_hat = math.hypot(sb, cb) / a_hat if a_hat else None
+    phi_hat = (math.atan2(cb, sb) * p_star
+               / (2.0 * math.pi)) % p_star
+    return BreakProposal(
+        "Season", kind, "week", p_star, gain_s, gain_w,
+        float(p_star), 0.0, sse_s, flat, n, decided,
+        {"periods": {p: v for p, v in grids.items()},
+         "period_star": p_star, "week_break": b_w,
+         "mu_hat": a_hat, "amp_hat": amp_hat, "phi_hat": phi_hat,
+         "sin_coef": sb, "cos_coef": cb})
+
+
+def _solve3(ata, aty):
+    """3x3 normal-equation solve, Gaussian elimination with partial
+    pivot; None if singular."""
+    m = [row[:] + [b] for row, b in zip(ata, aty)]
+    for col in range(3):
+        piv = max(range(col, 3), key=lambda r: abs(m[r][col]))
+        if abs(m[piv][col]) < 1e-12:
+            return None
+        m[col], m[piv] = m[piv], m[col]
+        for r in range(3):
+            if r != col:
+                f = m[r][col] / m[col][col]
+                for c in range(col, 4):
+                    m[r][c] -= f * m[col][c]
+    return [m[r][3] / m[r][r] for r in range(3)]

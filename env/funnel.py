@@ -26,6 +26,7 @@ arrivals that overshoot demand.
 """
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 
@@ -65,6 +66,9 @@ class FunnelConfig:
     regime_hi: bool = False                  # init regime state
     demand_step_week: int | None = None     # confound: capacity jumps
     demand_step_mu: float | None = None     #   at a fixed week
+    demand_season_amp: float | None = None  # seasonal: mu *=
+    demand_season_period: float = 8.0       #   (1 + amp*sin(2pi*
+    demand_season_phase: float = 0.0        #   (t+phase)/period))
     seed: int | None = None
 
 
@@ -100,8 +104,14 @@ class FunnelEnv:
     def step(self, lead_units: float):
         cfg = self.cfg
         # 1. demand realized; regime is set by the hidden reputation
-        #    threshold on installed base, or by the calendar step
+        #    threshold on installed base, or by the calendar step,
+        #    or modulated by a seasonal sinusoid
         mu = cfg.demand_mu
+        if cfg.demand_season_amp is not None:
+            mu = mu * (1.0 + cfg.demand_season_amp
+                       * math.sin(2.0 * math.pi
+                                  * (self.week + cfg.demand_season_phase)
+                                  / cfg.demand_season_period))
         if (cfg.demand_threshold is not None
                 and cfg.demand_mu_hi is not None
                 and self.customers >= cfg.demand_threshold):
