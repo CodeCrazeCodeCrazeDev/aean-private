@@ -2032,7 +2032,7 @@
   },
   {
    "protocol": "awi-mech-v25",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Demand-regime threshold on hidden installed base is detectable and axis-attributable: pooled two-segment + paired per-episode vote classifies reputation cliff vs calendar step vs flat.",
    "target_project": "AEAN",
    "candidate_architecture": "awi/funnel_scan.scan_demand_break (new detector family: breakpoint attribution)",
@@ -2051,7 +2051,8 @@
     "<3/4 threshold cells promote -> NOT_DETECTABLE",
     "control promotes -> falsifier breached"
    ],
-   "expected_resource_cost": "tens of minutes CPU"
+   "expected_resource_cost": "tens of minutes CPU",
+   "result": "THRESHOLD_DETECTABLE: 4/4 threshold cells promote on 3/3 seeds; 6/6 week-step cells classify time_step; 0 control false promotes; weak +50% jump detectable"
   }
  ]
 }

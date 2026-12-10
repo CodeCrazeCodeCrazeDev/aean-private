@@ -46,20 +46,32 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
   the stratification; agent-executable under read-only fetches ONCE
   the operator reviews it (lifecycle needs prior approval).
 
-## Frontier state (2026-12-10 late)
+## Frontier state (2026-12-11)
 
-The autonomous falsifiable frontier is CLOSED pending a new
-mechanism hypothesis or operator action:
+Family 5 (regime threshold) opened and DETECTION is measured;
+its decision-value channel is the live autonomous edge:
 
-- Family 1 (conservation lag): decision value measured in all 3
-  ontologies (awi-dec-v1..v10); transforms solved; bounds mapped;
-  v10 closes the class-vs-bookkeeping ablation —
-  CLASS_LABELS_LOAD_BEARING (lagonly/aware ratio 0.14; plain lag
-  estimation is HARMFUL on jitter/compound cells).
-- Families 2 (price latency), 3 (feedback delay), 4 (whale
-  churn): already declined at compose; their surviving decision
-  channels reduce to the family-1 gate-avoidance channel — no new
-  probe is justified without a new hypothesis.
+- **awi-mech-v25 [MEASURED] THRESHOLD_DETECTABLE** — reputation
+  cliff (demand mu flips when hidden installed base crosses K)
+  detected by `awi/funnel_scan.scan_demand_break`: pooled
+  two-segment existence + PAIRED per-episode vote between
+  customers-axis and week-axis breaks. 4/4 threshold cells
+  promote on 3/3 seeds (incl. weak +50% jump); 6/6 week-step
+  confounds classify time_step; 0 control false promotes.
+  Transferable lesson: per-episode free-fit dispersion is too
+  noisy for axis attribution — pooled-candidate voting works
+  (same cross-episode argument as lag-drift segments scan).
+  Probe requirement: per-episode constant spend rate.
+- Family 1 (conservation lag): fully closed (awi-dec-v1..v10;
+  CLASS_LABELS_LOAD_BEARING ratio 0.14).
+- **NEXT: awi-dec-v11** — does threshold DETECTION carry decision
+  value? Blind arm treats a demand jump as exogenous noise;
+  aware arm knows it's installed-base-driven and can (a)
+  front-load spend to cross the cliff, (b) not misread the jump.
+  Same paired-arm harness as v6-v9; new confound cell
+  (week_step) tests whether acting on a MISclassified break
+  harms — the decision-level analog of axis attribution.
+- Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see
   OPERATOR_INBOX.md).

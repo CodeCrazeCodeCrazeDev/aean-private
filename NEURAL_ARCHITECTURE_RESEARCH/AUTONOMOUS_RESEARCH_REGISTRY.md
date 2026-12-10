@@ -342,3 +342,34 @@ Boundary sharpened: the channel constraint is not just
 completeness but attribution granularity — hole-tolerant detectors
 exist (per-month identities) precisely because they need less
 per-unit evidence than window matching.
+
+### Experiment result - awi-mech-v25 `[MEASURED]`
+
+First probe of a second fingerprint class after the lag family
+closed: REGIME THRESHOLD (demand capacity flips mu_lo -> mu_hi
+when hidden installed base crosses K; reputation cliff). New
+detector family `awi/funnel_scan.scan_demand_break` — pooled
+two-segment existence test + paired per-episode vote between
+customers-axis and week-axis candidate breaks. Result:
+`THRESHOLD_DETECTABLE`.
+
+- 4/4 threshold cells promote kind=threshold on 3/3 seeds
+  (break_at 44-48 for K=40: correctly at the customers value of
+  the first hi-demand week — regime applies post-crossing;
+  weak +50% jump still promotes at 8v0).
+- 6/6 week-step confound seed-cells classify time_step — the
+  paired vote rejects customers-axis attribution (4-8 votes vs
+  0-4). Control flat: 0 false promotes.
+- Detector-design lesson [MEASURED]: per-episode FREE-FIT break
+  dispersion cannot attribute the axis (single-episode
+  two-segment overfits; breaks 44-68 around true ~45);
+  paired voting on POOLED candidates can — the same
+  cross-episode structure the segment scans use for lag drift.
+- Identifiability bound: the probe must vary spend rate ACROSS
+  episodes (constant rate per episode). Under demand clipping
+  customers ~ demand*week makes the axes collinear by
+  construction; only crossing-week dispersion separates them.
+
+Opens awi-dec-v11: threshold-detection decision value +
+acting-on-misclassified-break harm (axis attribution at the
+decision endpoint).
