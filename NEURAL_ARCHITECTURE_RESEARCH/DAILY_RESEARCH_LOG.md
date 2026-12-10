@@ -444,3 +444,12 @@ start_cash {40,60,90,150} x 4 funnel cells. stationary_d3 positive at ~cash90 (c
 ---
 ## 2026-12-10 awi-dec-v10 — CLASS_LABELS_LOAD_BEARING [MEASURED]
 Missing ablation closed: lag-argmin-only arm vs full classify_delivery arm on v1's 8 cells. Ratio 0.14 — class machinery carries ~86% of decision value. Bookkeeping suffices only on stationary (identical +150); HARMFUL on jitter (-82) and compound (-41); zero on drop30 (no leak handling). The flag-conditioned exploits + promotion gate ARE the value. data/awi_dec_v10.json
+---
+## 2026-12-11 awi-mech-v25 — THRESHOLD_DETECTABLE [MEASURED]
+Second fingerprint class opened: regime threshold (demand flips on hidden installed-base K). New detector awi/funnel_scan.scan_demand_break — pooled two-segment + paired per-episode vote. 4/4 threshold cells promote on 3/3 seeds (incl. weak +50% jump); 6/6 week-step confounds -> time_step; 0 control false promotes. Design lessons measured: pooled-SSE axis compare too weak (0.909v0.893); free-fit dispersion needs range normalization; paired vote on pooled candidates is the working test. data/awi_mech_v25.json
+---
+## 2026-12-11 awi-dec-v11 — SUPPORTED + AXIS_ATTRIBUTION_FREE [MEASURED]
+Threshold decision value: +48.6/ep pooled (4/4 cells, ctrl 0) via crossing anticipation. But misattribution FREE: paced ordering saturates demand cap -> customers~mu*week -> policy re-couples axes; vote loses evidence (aware itself misclassified 6/6 step seeds); customers K_hat is a correct week proxy. Detection quality is policy-dependent. data/awi_dec_v11.json
+---
+## 2026-12-11 awi-dec-v12 — SUPPORTED + ATTRIBUTION-FREE (2nd) [MEASURED]
+Exposure threshold (agent-controlled crossing) + scan_demand_break3 (3-axis normalized dispersion). +51.0 pooled, 4/4 cells, ctrl 0. Harm pattern inverted: naive loses via DIFFUSE break position on k40/step (-7..-33), wins on exposure where vote abstains (+3..+80). Paced spend couples ALL monotone vars to calendar. Wrong-axis/right-time > right-axis/wrong-time. Threshold class closed at diminishing returns. data/awi_dec_v12.json
