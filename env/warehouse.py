@@ -50,6 +50,16 @@ class WarehouseConfig:
                                          # delay_step_to
     drop_prob: float = 0.0           # broken conservation: each booked
                                      # order never lands w.p. drop_prob
+    demand_season_period: float | None = None  # periodic demand:
+    demand_season_amp: float = 0.0             #   mu_t = mu *
+    demand_season_phase: float = 0.0           #   (1+amp*sin(2pi(t+phi)/P))
+    demand_threshold: float | None = None  # demand regime: mu -> hi
+    demand_mu_hi: float | None = None      # when cumulative SALES
+                                         # reach the threshold
+    order_threshold: float | None = None   # exposure-axis variant:
+                                         # regime on cum ORDERED
+    demand_step_week: int | None = None    # calendar-axis confound:
+    demand_step_mu: float | None = None    #   mu -> step_mu at week
     unit_price: float = 1.0
     hold_cost: float = 0.02        # per unit on_hand per week
     lost_cost: float = 0.5         # per unit of unfulfilled demand
@@ -73,6 +83,9 @@ class WarehouseEnv:
                           else self.rng.uniform(8.0, 22.0))
         self.pipeline = []           # [(arrive_week, units)] hidden
         self.sales = self.demand = self.ordered = self.arrived = 0.0
+        self.cum_sales = 0.0
+        self.cum_ordered = 0.0
+        self.regime_hi = False
         self.trajectory = []
         self._lane_delay = (self.rng.choice(cfg.delay_lane_options)
                             if cfg.delay_lane_options else None)
@@ -81,7 +94,9 @@ class WarehouseEnv:
     def obs(self):
         return {"week": self.week, "on_hand": self.on_hand,
                 "sales": self.sales, "demand": self.demand,
-                "ordered": self.ordered, "arrived": self.arrived}
+                "ordered": self.ordered, "arrived": self.arrived,
+                "cum_sales": self.cum_sales,
+                "cum_ordered": self.cum_ordered}
 
     def step(self, order_units: float):
         cfg = self.cfg
@@ -91,17 +106,40 @@ class WarehouseEnv:
                          if w > self.week]
         self.on_hand += arrived
         self.arrived = float(arrived)
-        # 2. demand + sales
-        self.demand = max(0.0, self.rng.gauss(self.demand_mu,
-                                            cfg.demand_sd))
+        # 2. demand + sales. demand_mu mods (season, regime) apply
+        #    to THIS week's draw; the sales-threshold regime flips
+        #    the week AFTER cumulative sales reach it — same
+        #    pre-action semantics as funnel's threshold.
+        mu = self.demand_mu
+        if cfg.demand_season_period:
+            import math as _m
+            mu *= (1.0 + cfg.demand_season_amp
+                   * _m.sin(2.0 * _m.pi
+                            * (self.week + cfg.demand_season_phase)
+                            / cfg.demand_season_period))
+        if cfg.demand_threshold is not None \
+                and self.cum_sales >= cfg.demand_threshold:
+            self.regime_hi = True
+        if cfg.order_threshold is not None \
+                and self.cum_ordered >= cfg.order_threshold:
+            self.regime_hi = True
+        if self.regime_hi and cfg.demand_mu_hi is not None:
+            mu = cfg.demand_mu_hi
+        if (cfg.demand_step_week is not None
+                and self.week >= cfg.demand_step_week
+                and cfg.demand_step_mu is not None):
+            mu = cfg.demand_step_mu
+        self.demand = max(0.0, self.rng.gauss(mu, cfg.demand_sd))
         self.sales = min(self.on_hand, self.demand)
         lost = self.demand - self.sales
         self.on_hand -= self.sales
+        self.cum_sales += self.sales
         # 3. agent's order enters the hidden pipeline at t + D + jitter
         #    (jitter >= 0: deliveries are never early — causal; draw
         #    skipped at jitter=0 so deterministic cells reproduce the
         #    pre-jitter RNG stream)
         self.ordered = float(max(0.0, order_units))
+        self.cum_ordered += self.ordered
         jitter = (self.rng.randint(0, cfg.delay_jitter)
                   if cfg.delay_jitter else 0)
         delay = (self._lane_delay if self._lane_delay is not None
@@ -163,6 +201,8 @@ def collect_warehouse_records(n_episodes: int, seed: int = 0,
                 "week": t, "on_hand": o["on_hand"],
                 "sales": srec["sales"], "demand": srec["demand"],
                 "ordered": srec["ordered"], "arrived": srec["arrived"],
+                "cum_sales": srec["cum_sales"],
+                "cum_ordered": srec["cum_ordered"],
                 "lane_delay": env._lane_delay,
                 "next_on_hand": env.on_hand,
                 "ord_seq": list(ord_seq), "arr_seq": list(arr_seq),
