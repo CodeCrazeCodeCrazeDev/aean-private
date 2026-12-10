@@ -2243,6 +2243,20 @@
    "verdict_rule": "CONFOUNDED_DETECTABLE iff season promotes on >=2/3 seeds and control clean >=2/3; ENDOGENOUS_MISATTRIBUTION if a price confound cell promotes >=2/3",
    "verdict": "ENDOGENOUS_MISATTRIBUTION",
    "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-mech-v29",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "self-knowledge de-confounds the channel: Delta(customers) flow + action-week masking rejects endogenous promotes while preserving exogenous detection",
+   "cells": [
+    "control_flat",
+    "season_p6_a05",
+    "regime_step_12",
+    "price_step_m12",
+    "price_probe_every3"
+   ],
+   "verdict_rule": "DECONFOUNDED iff masked adapter detects >=1 exogenous cell >=2/3 seeds AND all endogenous cells clean >=2/3; PARTIAL one side; NOT_REPAIRED otherwise"
   }
  ]
 }
