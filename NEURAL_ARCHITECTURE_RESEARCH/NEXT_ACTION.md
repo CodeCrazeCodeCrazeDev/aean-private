@@ -41,6 +41,18 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
    the collection seed. Any new probe must go through that collector
    or replicate the seeding.
 
+## Open flags
+
+- `ops/kernel.py:1024` calls `authorize_commercial_offer` WITHOUT
+  `actor=agent_id` (signature accepts it; `authorize_manual_trial`
+  threads it) — merge-resolution asymmetry flagged in ADR-010
+  known-risks; operator decides whether to restore attribution.
+- `batch_tx`/`_tx_depth` is absent from this lineage — if it merges
+  in later it needs its own re-pin review (ADR-010 covers only
+  `620205b`).
+- Constitution reconciled 2026-12-10 (`e40032e`): ADR-010 written,
+  8 drifted pins reviewed + re-pinned, `validate_contract` valid.
+
 ## Operator-gated (no autonomous path — verified 2026-12-10)
 
 | item | state |
