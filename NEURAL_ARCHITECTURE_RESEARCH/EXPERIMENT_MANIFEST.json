@@ -2260,6 +2260,19 @@
    "measured": "2026-12-11",
    "verdict": "PARTIAL_DECONFOUNDED",
    "result": "masked adapter: endogenous clean on control_flat+price_probe (2/3 each) but price_step persists 2/3 (permanent share shift unmaskable); regime_step detected 3/3 (family label shifts to threshold/adstock); season 0/3 on third proxy; residual false promotes on exposure axis"
+  },
+  {
+   "protocol": "awi-dec-v18",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "masked-adapter detections tilt the founder policy profitably on exogenous breaks without endogenous-cell harm",
+   "cells": [
+    "regime_step_12",
+    "season_p6_a05",
+    "price_step_m12",
+    "control_flat"
+   ],
+   "verdict_rule": "DECISION_TRANSFER_SUPPORTED iff pooled>0 AND regime_step_12 + on >=2/3 seeds AND prudence cells >= -tol; DETECTION_WITHOUT_VALUE / MISATTRIBUTION_HARM otherwise"
   }
  ]
 }
