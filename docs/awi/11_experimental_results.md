@@ -1035,3 +1035,88 @@ Detection -> decision value REAL in 3/3 measured ontologies; the
 decision TRANSFORM is ontology-specific (lead-time ordering /
 gated reserve / paced spend). The neural-gate floor is now
 specified at decision level, not just detection level.
+
+# Part 2 — the threshold fingerprint class (awi-mech-v25,
+# awi-dec-v11..v12)
+
+## awi-mech-v25 — regime threshold: THRESHOLD_DETECTABLE
+
+Second fingerprint class after the lag family: demand capacity
+flips mu_lo -> mu_hi when hidden state crosses K (reputation
+cliff). Detector `awi/funnel_scan.scan_demand_break`: pooled
+two-segment existence + PAIRED per-episode vote between
+customers-axis and week-axis pooled candidate breaks.
+
+| cell | result |
+|---|---|
+| threshold_k40/k60/noisy/weak | promote threshold, 4/4 cells x 3/3 seeds |
+| week_step_10/16 (confound) | time_step, 6/6 seed-cells |
+| control_flat | 0 false promotes |
+
+Detector-design lesson: (a) pooled-SSE axis comparison is weak
+under collinearity (0.909 vs 0.893); (b) per-episode FREE-FIT
+dispersion needs range normalization (un-normalized IQR gives the
+wrong winner: customers 16.8/350=5% vs week 3/30=10%); (c) the
+working test is paired per-episode voting on POOLED breaks —
+same cross-episode structure as the lag-drift segments scan.
+Identifiability is probe-dependent: per-episode constant spend
+rates required.
+
+## awi-dec-v11 — customers-threshold decision value: SUPPORTED,
+AXIS_ATTRIBUTION_FREE
+
+3 arms (blind EWMA+spike-adopt / aware kind-conditioned / naive
+customers-only), 7 cells x 3 seeds x 8 eps:
+
+| cell | aware-blind | naive-aware |
+|---|---|---|
+| threshold_k40 | +65.8 | 0.0 |
+| threshold_k60 | +73.7 | 0.0 |
+| threshold_noisy | +27.1 | +5.6 |
+| threshold_weak | +13.9 | 0.0 |
+| week_step_10 | +53.4 | +17.0 |
+| week_step_16 | +57.3 | +12.5 |
+| control_flat | +0.00 | 0.0 |
+
+Anticipation (overbook arrivals at predicted crossing week) pays
+~+50-80/ep. But misattribution is FREE: paced ordering saturates
+the demand cap -> customers ~ mu_lo*week -> the policy re-couples
+the axes the probe decorrelated. The vote loses evidence (aware
+misclassified 6/6 step seeds) AND a customers-axis K_hat is a
+correct week proxy.
+
+## awi-dec-v12 — exposure threshold: SUPPORTED,
+AXIS_ATTRIBUTION_FREE (again)
+
+Leads-axis threshold (crossing week policy-controlled) + 3-axis
+scan_demand_break3 (range-normalized per-episode dispersion):
+
+| cell | aware-blind | naive-aware |
+|---|---|---|
+| exposure_k150 | +50.0 | +31.6 |
+| exposure_k250 | +43.5 | +31.4 |
+| exposure_noisy | +44.2 | +26.4 |
+| exposure_weak | +2.9 | +10.7 |
+| threshold_k40 | +81.3 | -21.7 |
+| week_step_10 | +84.2 | -13.6 |
+| control_flat | +0.00 | 0.0 |
+
+The attribution-harm hypothesis INVERTED: naive loses on
+threshold/step cells via DIFFUSE break position (-7..-33), not
+wrong axis; on exposure cells it wins where the vote abstains.
+Paced spend couples ALL monotone state variables to the calendar
+(exposure ~ rate*week ~ customers). **Wrong axis, right time >
+right axis, wrong time.**
+
+## Threshold-class synthesis
+
+1. Break EXISTENCE + TIMING carries the decision value (+16 to
+   +51 pooled across both probes); axis attribution is forgiven
+   when all state variables tick together — structural, not
+   detector failure.
+2. Detection quality is POLICY-DEPENDENT: probe-validated !=
+   deployment-validated. Under the paced policy all axes
+   recouple; the vote degenerates to "some break exists."
+3. The paying transform is always anticipation: overbook
+   arrivals for the predicted crossing week. Regime awareness
+   without timing adds ~nothing.
