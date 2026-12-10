@@ -2029,6 +2029,29 @@
     "interpretation": "the decision value lives in the class machinery, not the lag point-estimate: bookkeeping suffices ONLY on the clean stationary cell; elsewhere argmin estimation is neutral-to-harmful (jitter/compound negative) and only the flag-conditioned exploits (conditional batching, leak inflation) plus the promotion gate carry the gain",
     "consequence": "the detection program's class identification is load-bearing at the decision endpoint \u2014 the honest strongest form of the arc's claim; also bounds what a learned component must replicate: the flag-conditioned behavior, not just lag regression"
    }
+  },
+  {
+   "protocol": "awi-mech-v25",
+   "status": "PREDECLARED",
+   "hypothesis": "Demand-regime threshold on hidden installed base is detectable and axis-attributable: pooled two-segment + paired per-episode vote classifies reputation cliff vs calendar step vs flat.",
+   "target_project": "AEAN",
+   "candidate_architecture": "awi/funnel_scan.scan_demand_break (new detector family: breakpoint attribution)",
+   "baselines": [
+    "flat-demand control (falsifier)",
+    "week-step confound cells (must not promote threshold)"
+   ],
+   "dataset": "FunnelEnv demand_threshold/demand_step_week cells; 3 seeds x 8 eps x 7 cells, horizon 30, per-episode constant spend probe",
+   "evaluation_metrics": [
+    "kind x decided per cell/seed",
+    "break_at accuracy",
+    "paired vote margins"
+   ],
+   "failure_criteria": [
+    "any week_step cell promotes 'threshold' on >=2/3 seeds -> MISATTRIBUTED",
+    "<3/4 threshold cells promote -> NOT_DETECTABLE",
+    "control promotes -> falsifier breached"
+   ],
+   "expected_resource_cost": "tens of minutes CPU"
   }
  ]
 }

@@ -45,6 +45,12 @@ class FunnelConfig:
     delay_fast: int | None = None        # bulk buys convert fast
     delay_fast_min: float = 20.0
     drop_prob: float = 0.0         # leaky funnel: lead never lands
+    demand_threshold: float | None = None   # customers >= K flips
+                                            # demand regime (reputation
+                                            # cliff; permanent switch)
+    demand_mu_hi: float | None = None       # post-threshold capacity
+    demand_step_week: int | None = None     # confound: capacity jumps
+    demand_step_mu: float | None = None     #   at a fixed week
     seed: int | None = None
 
 
@@ -73,9 +79,18 @@ class FunnelEnv:
 
     def step(self, lead_units: float):
         cfg = self.cfg
-        # 1. demand realized
-        self.demand = max(0.0, self.rng.gauss(cfg.demand_mu,
-                                              cfg.demand_sd))
+        # 1. demand realized; regime is set by the hidden reputation
+        #    threshold on installed base, or by the calendar step
+        mu = cfg.demand_mu
+        if (cfg.demand_threshold is not None
+                and cfg.demand_mu_hi is not None
+                and self.customers >= cfg.demand_threshold):
+            mu = cfg.demand_mu_hi
+        if (cfg.demand_step_week is not None
+                and cfg.demand_step_mu is not None
+                and self.week >= cfg.demand_step_week):
+            mu = cfg.demand_step_mu
+        self.demand = max(0.0, self.rng.gauss(mu, cfg.demand_sd))
         # 2. nurture pipeline lands; excess arrivals expire
         arrivals = sum(u for w, u in self.pipeline if w <= self.week)
         self.pipeline = [(w, u) for w, u in self.pipeline
