@@ -366,9 +366,50 @@ def scan_adstock_threshold(records,
     hi = [y for x, y in zip(xs_a, ys) if x >= b_a]
     mu_lo_hat = sum(lo) / len(lo) if lo else None
     mu_hi_hat = sum(hi) / len(hi) if hi else None
+
+    # hysteresis band estimate (awi-dec-v14): regime membership is
+    # observed via demand vs the segment midpoint, so each episode's
+    # lo->hi transition marks an ENTRY level (~K_up) and each hi->lo
+    # transition an EXIT level (~K_down). The pooled single break
+    # lands ~K_down under hysteresis (lowest SSE: everything below
+    # K_down is always-lo), so a sustain-at-break transform can sit
+    # in the band and never re-enter — entry and exit levels must
+    # be estimated separately. Requires lapse/re-entry events in
+    # the records (spend diversity again); none observed -> 0 band
+    # and the transform degrades to single-K.
+    entries, exits = [], []
+    if mu_lo_hat is not None and mu_hi_hat is not None:
+        mid = 0.5 * (mu_lo_hat + mu_hi_hat)
+        i = 0
+        for ep in eps:
+            a = 0.0
+            prev_hi = False
+            for r in ep:
+                a = d_star * a + r.get("leads",
+                                       r.get("ordered", 0.0))
+                is_hi = ys[i] >= mid
+                i += 1
+                if is_hi and not prev_hi:
+                    entries.append(a)
+                elif not is_hi and prev_hi:
+                    exits.append(a)
+                prev_hi = is_hi
+
+    def _med(v):
+        v = sorted(v)
+        return v[len(v) // 2] if v else None
+
+    k_up_hat = _med(entries)
+    k_dn_hat = _med(exits)
+    band_hat = (max(0.0, k_up_hat - k_dn_hat)
+                if k_up_hat is not None and k_dn_hat is not None
+                else 0.0)
     return BreakProposal(
         "Adstock", kind, "adstock", b_a, gain_a, gain_w,
         float(d_star), 0.0, sse_a, flat, n, decided,
         {"decays": {d: v for d, v in grids.items()},
          "decay_star": d_star, "week_break": b_w,
-         "mu_lo_hat": mu_lo_hat, "mu_hi_hat": mu_hi_hat})
+         "mu_lo_hat": mu_lo_hat, "mu_hi_hat": mu_hi_hat,
+         "k_up_hat": k_up_hat, "k_dn_hat": k_dn_hat,
+         "band_hat": band_hat,
+         "n_entries": len(entries), "n_exits": len(exits)})

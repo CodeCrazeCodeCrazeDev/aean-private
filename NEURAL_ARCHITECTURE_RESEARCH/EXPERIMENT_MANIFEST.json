@@ -2118,6 +2118,22 @@
    ],
    "expected_resource_cost": "minutes CPU",
    "result": "SUPPORTED +138.8 pooled; 3/3 scored; gate declines unprofitable cell (+0.0); confound+control clean; 0 deaths"
+  },
+  {
+   "protocol": "awi-dec-v14",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "band-aware maintenance (entry at k_up, sustain at k_dn) beats single-K v13 transform under hysteresis; single-K may band-trap",
+   "cells": [
+    "control_flat",
+    "noband_k60",
+    "hyst_k60_b20",
+    "hyst_k60_b40",
+    "hyst_k200_b40",
+    "hyst_k200_b40_hi16",
+    "week_step_10"
+   ],
+   "verdict_rule": "BAND_VALUE_SUPPORTED iff pooled band-awareK on band cells >0 AND >=2/3 positive AND |noband| <=3; SINGLE_K_FRAGILE suffix if awareK-blind negative on majority; prudence on unprofitable/step cells"
   }
  ]
 }
