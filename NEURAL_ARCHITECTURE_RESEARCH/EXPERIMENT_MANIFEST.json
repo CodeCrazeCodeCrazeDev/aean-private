@@ -2053,6 +2053,27 @@
    ],
    "expected_resource_cost": "tens of minutes CPU",
    "result": "THRESHOLD_DETECTABLE: 4/4 threshold cells promote on 3/3 seeds; 6/6 week-step cells classify time_step; 0 control false promotes; weak +50% jump detectable"
+  },
+  {
+   "protocol": "awi-dec-v11",
+   "status": "PREDECLARED",
+   "hypothesis": "Threshold detection carries decision value via anticipation (overbook arrivals at predicted crossing week); axis misattribution (customers-axis-only naive) harms on calendar-step cells.",
+   "target_project": "AEAN",
+   "candidate_architecture": "kind-conditioned transform on FunnelEnv threshold/step cells; blind = EWMA-paced + spike-adopt baseline",
+   "baselines": [
+    "blind EWMA+spike-adopt",
+    "naive single-axis break (no vote)"
+   ],
+   "dataset": "7 cells x 3 seeds x 8 eps x 30 weeks, warm=2 eps",
+   "evaluation_metrics": [
+    "paired aware-blind delta/ep per cell",
+    "paired naive-aware delta/ep on step cells"
+   ],
+   "failure_criteria": [
+    "SUPPORTED iff pooled ab>0 AND >+2.0 on >=3/4 threshold cells AND |control|<=2.0",
+    "AXIS_ATTRIBUTION_MATTERS iff naive-aware < -2.0 on >=1/2 step cells"
+   ],
+   "expected_resource_cost": "minutes CPU"
   }
  ]
 }
