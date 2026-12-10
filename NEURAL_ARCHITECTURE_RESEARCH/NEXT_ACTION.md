@@ -144,11 +144,24 @@ its decision-value channel is the live autonomous edge:
   Two families are zero-delta BY CONSTRUCTION: lag (paced
   transform = paced baseline) and adstock cells where serving
   sustains the regime (v14 bound) — design, not failure.
+- **awi-mech-v27 [MEASURED] TRANSFER_DETECTABLE** — the
+  season/threshold families transfer to the warehouse ontology
+  via a pure field-rename adapter (awi/warehouse_scan); the
+  v23/v24 channel-quality gate does NOT bind them — week+demand
+  for season, one monotone cumulative per axis for break3. Axis
+  attribution goes finer (exposure, not generic threshold) on
+  the orders-axis cell; an exposure threshold is the d->1
+  adstock limit (adstock promotes 2/3 — mechanistically right).
+  Confounds + control clean.
 - Three fingerprint families now fully closed AND COMPOSED
   (lag v1-v10; threshold mech-v25 + dec-v11..v14; season
-  v26+v15; composition dec-v16). Remaining named candidates:
+  v26+v15; composition dec-v16), and detector transfer is
+  measured across ontologies for all three families (v23/v24
+  lag; v27 season+threshold). Remaining named candidates:
   none — further classes (competition, censored demand,
-  cross-coupled stocks) would be new predeclarations at
+  cross-coupled stocks) or warehouse decision-transform
+  transfer (v1-v8 already measured transforms as
+  ontology-specific) would be new predeclarations at
   diminishing returns.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
