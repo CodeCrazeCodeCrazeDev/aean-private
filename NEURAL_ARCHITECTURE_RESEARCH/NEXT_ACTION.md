@@ -46,6 +46,21 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
   the stratification; agent-executable under read-only fetches ONCE
   the operator reviews it (lifecycle needs prior approval).
 
+## Frontier state (2026-12-10 late)
+
+The autonomous falsifiable frontier is CLOSED pending a new
+mechanism hypothesis or operator action:
+
+- Family 1 (conservation lag): decision value measured in all 3
+  ontologies (awi-dec-v1..v9); transforms solved; bounds mapped.
+- Families 2 (price latency), 3 (feedback delay), 4 (whale
+  churn): already declined at compose; their surviving decision
+  channels reduce to the family-1 gate-avoidance channel — no new
+  probe is justified without a new hypothesis.
+- Neural line: SUSPENDED (>=500 real decisions — operator-gated).
+- Venture metrics/proposals: all operator-held (see
+  OPERATOR_INBOX.md).
+
 ## If you are a fresh agent resuming this loop
 
 1. Read `OPERATOR_INBOX.md` top-to-bottom — the live frontier is
