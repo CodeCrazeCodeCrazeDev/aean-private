@@ -52,7 +52,10 @@ The autonomous falsifiable frontier is CLOSED pending a new
 mechanism hypothesis or operator action:
 
 - Family 1 (conservation lag): decision value measured in all 3
-  ontologies (awi-dec-v1..v9); transforms solved; bounds mapped.
+  ontologies (awi-dec-v1..v10); transforms solved; bounds mapped;
+  v10 closes the class-vs-bookkeeping ablation —
+  CLASS_LABELS_LOAD_BEARING (lagonly/aware ratio 0.14; plain lag
+  estimation is HARMFUL on jitter/compound cells).
 - Families 2 (price latency), 3 (feedback delay), 4 (whale
   churn): already declined at compose; their surviving decision
   channels reduce to the family-1 gate-avoidance channel — no new
