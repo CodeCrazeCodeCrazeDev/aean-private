@@ -441,3 +441,6 @@ Promote+half+clip: d4w1 +3.12, d4w3 +1.65, d6w1 +0.81, d6w3 +0.43 — the ONLY r
 ---
 ## 2026-12-10 awi-dec-v9 — solvency bound: CELL_DEPENDENT [MEASURED]
 start_cash {40,60,90,150} x 4 funnel cells. stationary_d3 positive at ~cash90 (cash40 +18 = mutual-death artifact); conditional_bulk pays everywhere (+18..+573); drop20 inflation transform negative at ALL cash levels (-151..-375). Funnel decision value is runway-conditional AND transform-conditional. data/awi_dec_v9.json
+---
+## 2026-12-10 awi-dec-v10 — CLASS_LABELS_LOAD_BEARING [MEASURED]
+Missing ablation closed: lag-argmin-only arm vs full classify_delivery arm on v1's 8 cells. Ratio 0.14 — class machinery carries ~86% of decision value. Bookkeeping suffices only on stationary (identical +150); HARMFUL on jitter (-82) and compound (-41); zero on drop30 (no leak handling). The flag-conditioned exploits + promotion gate ARE the value. data/awi_dec_v10.json
