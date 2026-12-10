@@ -417,3 +417,6 @@ which still controls for the correlation by sampling new metros.
 ---
 ## 2026-12-10 awi-dec-v1 — DETECTION_DECISION_VALUE_SUPPORTED [MEASURED]
 Paired aware-vs-blind base-stock on bitwise-identical warehouse streams (3 seeds x 8 eps x 8 cells, 2-episode detect warm-up). Pooled delta +67.8/ep, 7/8 cells > +0.5, control_d1 exactly 0.00, 24/24 positive. Lead-correction (window d+j) carries most of the gain; flags add conditional batching (>=18 fast-lane) and leak inflation. First decision-level positive for the detection line. data/awi_dec_v1.json
+---
+## 2026-12-10 awi-dec-v2 — CROSS-ONTOLOGY DECISION_VALUE_SUPPORTED (weak) [MEASURED]
+Economy settle-lag paired probe (3 seeds x 10 eps x 4 cells, horizon 24). Pooled non-control delta +0.913, 3/3 positive, control_d0 exactly +0.000, D_hat exact 9/9. Channel: survival-gate margin (d6 gate rate 0.14->0.05) + death reduction (17->12), not lead-time ordering. One negative seed-cell (d4 s2101: reserve oversizing). data/awi_dec_v2.json

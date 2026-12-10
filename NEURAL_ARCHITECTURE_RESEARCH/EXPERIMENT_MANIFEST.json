@@ -1517,7 +1517,7 @@
   },
   {
    "protocol": "awi-dec-v2",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Settle-lag detection has decision value in the economy ontology: a scripted-founder policy whose spend fractions respect a (D_hat + runway_floor)*burn reserve beats a mechanism-blind (D=0) arm on bitwise-identical worlds.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic detector-informed scripted-founder spend sizing (scan_settle_lag); no neural component",
@@ -1539,7 +1539,21 @@
    "authority": "research-only cross-ontology decision-value screen; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T19:05:00+03:00",
    "run_log": "data/awi_dec_v2_run.log",
-   "raw_output": "data/awi_dec_v2.json"
+   "raw_output": "data/awi_dec_v2.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T19:08:00+03:00",
+   "actual_end_eat": "2026-12-10T19:12:00+03:00",
+   "result": {
+    "verdict": "CROSS_ONTOLOGY_DECISION_VALUE_SUPPORTED (weak)",
+    "pooled_mean_delta_noncontrol": 0.913,
+    "noncontrol_cells_positive": "3/3",
+    "seed_cells_positive": "8/9 (d4 s2101 = -0.309, reserve oversizing cost growth)",
+    "control_d0_delta": 0.0,
+    "detection": "D_hat exact on 9/9 non-control seeds (2/4/6)",
+    "mechanism": "gate-avoidance + death reduction: d6 blind gate rate 0.14 vs aware 0.05; d6 deaths 17->12 pooled",
+    "interpretation": "decision value transfers cross-ontology but through a different channel (survival-gate margin, not lead-time ordering) and with weaker signal-to-noise than warehouse",
+    "consequence": "detection->decision value replicates in second ontology; the detector stack's outputs are actionable in both measured ontologies"
+   }
   }
  ]
 }
