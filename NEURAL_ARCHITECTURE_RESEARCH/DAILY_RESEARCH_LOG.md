@@ -432,3 +432,6 @@ Promote-gate + horizon-clip reserve. d6w1 harm fixed (-0.82->+0.50), d6w3 edged 
 ---
 ## 2026-12-10 awi-dec-v6 — third ontology SUPPORTED + transform-dependence [MEASURED]
 FunnelEnv (new env/funnel.py) bullwhip cells: pacing beats reactive on stationary +184, jitter +48, conditional +249, drift +147; control exactly 0; detection 18/18. BUT drop20 -228: leak inflation (order*1/(1-p)) wastes lead_cost under a demand ceiling — excess arrivals expire. Program lesson: detection transfers across ontologies, the decision transform does NOT. data/awi_dec_v6.json
+---
+## 2026-12-10 awi-dec-v7 — transform frontier: ONE_RULE_SUFFICES [MEASURED]
+3 paced variants x 6 funnel cells vs blind (3 seeds x 8 eps). Flag-gated exploits never fire wrongly -> full detect+exploit IS the oracle (headroom 0.0). Refined v6's drop20: -228 was cash-exhaustion death during pipeline-fill (x1.33 spend died wk~3 on 2/3 seeds), not expiry alone; mild inflation still halves value (+68 vs +135). Transform risk = solvency constraint, not selector problem. data/awi_dec_v7.json

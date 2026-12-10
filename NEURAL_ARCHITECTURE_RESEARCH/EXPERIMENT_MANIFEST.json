@@ -1791,7 +1791,7 @@
   },
   {
    "protocol": "awi-dec-v7",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Transform selection carries measurable decision value: the per-cell oracle over {pace, pace+inflate, pace+batch} exceeds the best single fixed transform by a quantifiable headroom.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic transform variants over shared detection (awi_dec_v6 harness)",
@@ -1812,7 +1812,46 @@
    "authority": "research-only transform-selection frontier; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T21:50:00+03:00",
    "run_log": "data/awi_dec_v7_run.log",
-   "raw_output": "data/awi_dec_v7.json"
+   "raw_output": "data/awi_dec_v7.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T21:55:00+03:00",
+   "actual_end_eat": "2026-12-10T22:15:00+03:00",
+   "result": {
+    "verdict": "ONE_RULE_SUFFICES",
+    "selection_headroom_per_ep": 0.0,
+    "oracle_pooled": 152.5,
+    "best_fixed": "pace_batch (== oracle on every cell)",
+    "per_cell": {
+     "stationary_d3": {
+      "pace": 184.2,
+      "infl": 184.2,
+      "batch": 184.2
+     },
+     "jitter_d2j1": {
+      "pace": 47.5,
+      "infl": 47.5,
+      "batch": 47.5
+     },
+     "conditional_bulk": {
+      "pace": 194.7,
+      "infl": 194.7,
+      "batch": 248.8
+     },
+     "drop20": {
+      "pace": 134.8,
+      "infl": 67.8,
+      "batch": 134.8
+     },
+     "step_d1d3": {
+      "pace": 147.2,
+      "infl": 147.2,
+      "batch": 147.2
+     }
+    },
+    "control_d0": "exactly 0 all variants",
+    "interpretation": "flag-gated exploits can only add value (batch fires only under conditional, inflation only under leaky) -> the full detect+exploit rule is the oracle. Refines v6's drop20 reading: the -228 was cash-exhaustion death during pipeline-fill at x1.33 spend, not expiry alone; mild x1.25 inflation survives but still halves value (+68 vs +135).",
+    "consequence": "transform-selection headroom is zero in the funnel; the transform risk concentrates in spend-rate-vs-survival, a solvency constraint not a selector problem"
+   }
   }
  ]
 }
