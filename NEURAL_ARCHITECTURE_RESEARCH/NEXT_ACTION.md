@@ -119,9 +119,22 @@ its decision-value channel is the live autonomous edge:
 - Threshold class FULLY closed: permanent (v11/v12), reversible
   (v13), hysteresis (v14). Honest negatives count — the class's
   last named remainder measured to a structural bound.
-- Both fingerprint families now fully closed (lag v1-v10,
-  threshold mech-v25 + dec-v11..v14). Next autonomous edge
-  would need a THIRD mechanism hypothesis — none named.
+- **awi-mech-v26 + awi-dec-v15 [MEASURED] SEASON_DETECTABLE +
+  SUPPORTED +292.4/ep** — THIRD fingerprint class (periodic
+  demand): quadrature sinusoid fit, exact P recovery
+  (8/8/12/16), amp ~2%, aperiodic confounds (steps+threshold
+  ramp) all reject; NO spend multipliers needed (demand
+  exogenous — week IS the causal axis; the policy-dependence
+  bound does not apply). Transform = forecast-ahead ordering
+  (order for demand at arrival t+D): +181..+545/ep amplitude-
+  scaled, controls exactly 0, 0 deaths — largest single-protocol
+  delta in the program. Phase anticipation is a THIRD distinct
+  transform channel.
+- Three fingerprint families now fully closed (lag v1-v10;
+  threshold mech-v25 + dec-v11..v14; season v26+v15). Remaining
+  named candidates: none — further classes (competition,
+  censored demand, cross-coupled stocks) would be new
+  predeclarations at diminishing returns.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see

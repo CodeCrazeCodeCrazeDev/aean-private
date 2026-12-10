@@ -1225,3 +1225,64 @@ Hysteresis (v14): NEGATIVE — band edge costs a lapse to observe
 and pays less than that in every detectable geometry. The
 mechanism class is closed at a theorem-shaped bound:
 **band value < observation cost** wherever detection is possible.
+
+# Part 3 — the seasonal fingerprint class (awi-mech-v26,
+# awi-dec-v15)
+
+## awi-mech-v26 — periodic demand: SEASON_DETECTABLE
+
+mu_t = mu*(1 + amp*sin(2*pi*(t+phi)/P)). A third mechanism class:
+the signature is MULTI-MODAL on the calendar axis — no single
+break can fit it, and the confound direction inverts (APERIODIC
+events — steps, threshold ramps — are what could masquerade as
+low-frequency power).
+
+Detector scan_demand_season: per-period linear (a, b*sin, c*cos)
+quadrature fit pooled across episodes (phase-free); best period
+must beat flat AND the best week-break by margin.
+
+Result (3 seeds x 8 eps x 8 cells, 1.6s): 4/4 season cells
+promote on 3/3 seeds — including weak amp=0.2 and the P=16 cell
+with only ~2 observable cycles; exact period recovery
+(8/8/12/16), amp within ~2%, mu within ~1%. All three confounds
+(steps at week 10/16, threshold ramp) flat-reject (gains
+0.05-0.13 vs 0.30 threshold). 0 control false promotes.
+
+Notably: NO spend multipliers needed — demand is exogenous to
+spend, so the week axis IS the causal axis; the threshold class's
+policy-dependence bound does not apply to this family.
+
+## awi-dec-v15 — phase anticipation: SUPPORTED +292.4
+
+The paying transform is forecast-ahead ordering: at week t, order
+for the demand forecast at arrival week t+D — the sinusoid's own
+parameters carry the prediction through the pipeline delay. A
+THIRD transform channel (lag: pipeline correction; threshold:
+crossing; ad-stock: maintenance; season: phase).
+
+| cell | aware-blind/ep | detected |
+|---|---|---|
+| season_p8_a05 | +544.9 | P8.0, amp~0.50 |
+| season_p8_a02 | +181.3 | P8.0, amp~0.20 |
+| season_p12_a04 | +430.9 | P12.0, amp~0.41 |
+| season_p16_a04 | +305.1 | P16.0, amp~0.40 |
+| week_step_10 | +0.0 | ambiguous/flat |
+| control_flat | +0.0 | flat |
+
+Pooled +292.4/ep — the largest single-protocol decision value in
+the program, and it scales with amplitude (~3x for 2.5x amp). The
+hedge (+0.6*sd) reflects the asymmetric loss: undershoot loses
+signup_value-lead_cost per unit, overshoot wastes lead_cost.
+
+## Cross-family synthesis (three classes closed)
+
+| family | detection | transform | bound |
+|---|---|---|---|
+| lag (v1-v10) | settle identity | pipeline correction | class labels load-bearing |
+| threshold (v25, v11-v14) | break attribution | crossing + maintenance + gate | policy-dependent; hysteresis negative |
+| season (v26, v15) | quadrature fit | phase anticipation | none found — clean value |
+
+Detection transfers across mechanism classes; transforms remain
+class-specific — the seasonal arm's forecast is worthless for a
+threshold and vice versa. The program's bar for any learned
+component now spans THREE transform types.

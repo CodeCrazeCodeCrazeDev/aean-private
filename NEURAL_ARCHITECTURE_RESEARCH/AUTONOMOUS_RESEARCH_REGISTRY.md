@@ -493,3 +493,14 @@ A STRUCTURAL negative, decomposed:
 Threshold class now FULLY closed (permanent v11/v12, reversible
 v13, hysteresis v14 — all mapped detect->decide, honest negatives
 included).
+
+### Experiment result - awi-mech-v26 + awi-dec-v15 `[MEASURED]`
+
+THIRD fingerprint class: periodic/seasonal demand. Detection
+`SEASON_DETECTABLE` (quadrature sinusoid fit; 4/4 x 3/3; exact
+period + ~2% amp recovery; aperiodic confounds reject; NO spend
+diversity needed — demand is exogenous). Decision `SUPPORTED`
+pooled +292.4/ep — forecast-ahead ordering (order for demand at
+arrival week t+D), amplitude-scaled (+181 weak to +545 strong),
+controls exactly 0. Largest single-protocol delta in the program.
+The phase-anticipation channel is the third distinct transform.

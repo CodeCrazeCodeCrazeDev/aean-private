@@ -2140,7 +2140,7 @@
   },
   {
    "protocol": "awi-mech-v26",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "periodic demand is detectable via pooled quadrature sinusoid fit beating flat+week-break; aperiodic confounds (step, threshold) must not promote",
    "cells": [
@@ -2153,11 +2153,12 @@
     "week_step_16",
     "threshold_k40"
    ],
-   "verdict_rule": "SEASON_DETECTABLE iff >=3/4 season cells promote on >=2/3 seeds AND control clean AND confounds not promoted; MISATTRIBUTED if confound promotes"
+   "verdict_rule": "SEASON_DETECTABLE iff >=3/4 season cells promote on >=2/3 seeds AND control clean AND confounds not promoted; MISATTRIBUTED if confound promotes",
+   "result": "SEASON_DETECTABLE: 4/4 cells x3/3 seeds, exact P recovery, amp ~2%, confounds reject, 0 false promotes"
   },
   {
    "protocol": "awi-dec-v15",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "forecast-ahead ordering on the detected sinusoid beats EWMA pacing (phase-anticipation transform)",
    "cells": [
@@ -2168,7 +2169,8 @@
     "season_p16_a04",
     "week_step_10"
    ],
-   "verdict_rule": "SUPPORTED iff pooled>0 AND >=3/4 season cells >+2.0 AND |control|<=2.0; prudence on week_step>=-2.0 and deaths"
+   "verdict_rule": "SUPPORTED iff pooled>0 AND >=3/4 season cells >+2.0 AND |control|<=2.0; prudence on week_step>=-2.0 and deaths",
+   "result": "SUPPORTED +292.4 pooled; 4/4 cells >0 (+181..+545, amplitude-scaled); control/step 0.0; 0 deaths"
   }
  ]
 }
