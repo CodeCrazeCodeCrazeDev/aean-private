@@ -1,7 +1,7 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-10 evening (branch `devin/megaplan-v2`, head
-`9f8a1a4`).
+Updated 2026-12-10 late evening (branch `devin/megaplan-v2`,
+head `5167319`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -16,6 +16,13 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
   transfer is measured and bounded (`v23`/`v24`): channel-quality-
   gated; per-order attribution needs more completeness than
   per-month identity scoring; each ontology keeps its detector.
+- **Detection decision-value arc (`awi-dec-v1`–`v3`):
+  MEASURED.** Warehouse: +67.8/ep pooled, 24/24 positive,
+  HISTORY_CHEAP (warm=1 already best). Economy settle-lag:
+  +0.913 pooled weak/noisy, AMBIGUOUS history bound (premature
+  detection harms: d6 warm1 -0.82). The deterministic detector
+  stack now sets the decision-value floor any neural arm must
+  clear at re-entry.
 - **E1–E4 queue**: all `[MEASURED]`; canonical verdict NO-ADVANCE
   (rules+VoI is operating policy).
 - **Neural line**: SUSPENDED (OUTCOME C governance); re-entry needs
