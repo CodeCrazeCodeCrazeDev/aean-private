@@ -399,3 +399,37 @@ probe-diverse records degenerates under the deployed policy's
 own trajectories. Open follow-up: a leads-axis threshold
 (exposure-driven awareness) is decorrelatable by spend policy
 and would re-test attribution where it can actually bind.
+
+### Experiment result - awi-dec-v12 `[MEASURED]`
+
+Exposure-threshold decision probe + the second axis-attribution
+harm test: `SUPPORTED` (+51.0/ep pooled, 4/4 scored cells,
+control 0) and `AXIS_ATTRIBUTION_FREE` again — with the harm
+pattern INVERTED vs hypothesis.
+
+- naive (customers-axis-only) LOSES on threshold_k40 (-14 to
+  -33) and week_step_10 (-7 to -19), not on exposure cells
+  (0/3 negative; +3 to +80 — naive even beat aware where the
+  vote abstained).
+- Cause: paced spend re-couples ALL axes — spend ~ const =>
+  exposure ~ rate*week ~ customers. Every monotone state
+  variable is a week proxy under stationary spend; the
+  exposure axis's policy-controlled decorrelation never
+  materializes under the decision policy.
+- What actually harms naive: DIFFUSE break position — a
+  customers-proxy crossing scatters with growth noise,
+  mistiming the overbook. Aware's (misattributed) time_step
+  anticipation keys on the modal crossing week — a tighter
+  clock. Wrong axis, right time > right axis, wrong time.
+- Detector-side: scan_demand_break3 upgraded to
+  range-normalized per-episode break dispersion — the earlier
+  failures were (a) unnormalized IQR across different-unit
+  axes and (b) dict-order tie-breaking on collinear free-fits.
+  Under probe records it attributes all 3 axes correctly;
+  under paced decision trajectories it still degenerates to
+  'some break exists' — the policy-dependence bound stands.
+
+Combined v11+v12 verdict for the threshold class: break
+EXISTENCE + TIMING carries the decision value; axis
+attribution is forgiven when state variables tick together —
+structural, not detector failure.

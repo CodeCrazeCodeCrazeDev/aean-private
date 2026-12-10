@@ -2078,7 +2078,7 @@
   },
   {
    "protocol": "awi-dec-v12",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Exposure-threshold detection carries decision value via crossing anticipation/acceleration; a customers-axis-only naive detector is harmed on exposure cells (mistimed crossings) \u2014 axis attribution binds where the axis is policy-controlled.",
    "target_project": "AEAN",
    "candidate_architecture": "scan_demand_break3 (3-axis range-normalized dispersion) + kind-conditioned transforms; blind = EWMA+spike-adopt",
@@ -2095,7 +2095,8 @@
     "SUPPORTED: pooled>0, >+2.0 on >=3/4 scored cells, |ctrl|<=2.0",
     "AXIS_MATTERS: naive-aware < -2.0 on >=2/3 exposure cells"
    ],
-   "expected_resource_cost": "minutes CPU"
+   "expected_resource_cost": "minutes CPU",
+   "result": "SUPPORTED +51.0 pooled, 4/4 cells, ctrl 0; AXIS_ATTRIBUTION_FREE \u2014 harm binds on DIFFUSE break position (-7..-33 on k40/step), not wrong axis; naive wins where aware abstains"
   }
  ]
 }

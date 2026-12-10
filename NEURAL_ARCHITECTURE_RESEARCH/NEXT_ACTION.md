@@ -74,12 +74,22 @@ its decision-value channel is the live autonomous edge:
   is a correct week proxy — naive times the overbook for free.
   **Detection quality is policy-dependent** — a detector
   validated on probe records degenerates under deployment.
-- **NEXT: awi-dec-v12 / mech-v26** — leads-axis threshold
-  (demand regime on cumulative EXPOSURE, agent-controlled): the
-  crossing week truly varies with spend policy -> axis
-  attribution can actually bind. Re-run the v11 harm test where
-  it isn't degenerate; also tests whether detector re-checks
-  mid-deployment fix the policy-dependence.
+- **awi-dec-v12 [MEASURED] SUPPORTED + AXIS_ATTRIBUTION_FREE
+  (second time)** — exposure-axis threshold (agent-controlled
+  crossing) still can't make attribution bind: paced spend
+  re-couples exposure ~ rate*week ~ customers. Naive's harm is
+  DIFFUSE break position, not wrong axis; aware's misattributed
+  time_step anticipation (modal crossing week) is a TIGHTER
+  clock. Wrong-axis/right-time > right-axis/wrong-time.
+- Threshold-class synthesis (v11+v12): break existence+timing
+  IS the decision value; axis attribution is forgiven when all
+  monotone state variables tick together. Detector policy-
+  dependence is the standing bound (probe-validated !=
+  deployment-validated).
+- Remaining threshold-class probes (declining value): hysteresis
+  variant (regime drops back — tests whether sticks/reverts
+  transforms matter), drop-then-recover. Diminishing returns —
+  consider closing the class here.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see
