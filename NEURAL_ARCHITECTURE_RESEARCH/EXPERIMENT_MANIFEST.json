@@ -1557,7 +1557,7 @@
   },
   {
    "protocol": "awi-dec-v3",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Detection decision value has a measurable history requirement: the warm-1 delta fraction of best-warm delta characterizes whether mechanism detection pays early (HISTORY_CHEAP) or needs accumulation (HISTORY_BOUNDED) in each ontology.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic detector-informed policies (awi_dec_v1/v2 harnesses reused verbatim)",
@@ -1577,7 +1577,53 @@
    "authority": "research-only history-requirement bound; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T19:30:00+03:00",
    "run_log": "data/awi_dec_v3_run.log",
-   "raw_output": "data/awi_dec_v3.json"
+   "raw_output": "data/awi_dec_v3.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T19:35:00+03:00",
+   "actual_end_eat": "2026-12-10T19:55:00+03:00",
+   "result": {
+    "verdict": "wh HISTORY_CHEAP / ec AMBIGUOUS (unbounded)",
+    "warehouse": {
+     "warm1_fractions": "best-warm on all 3 cells (fracs >=1.0)",
+     "deltas_per_ep": {
+      "stationary_d4": [
+       170.4,
+       150.4,
+       105.5,
+       47.8
+      ],
+      "drop30": [
+       91.9,
+       84.2,
+       53.6,
+       29.6
+      ],
+      "conditional_fast": [
+       143.3,
+       126.8,
+       85.5,
+       38.9
+      ]
+     },
+     "control_d1": "exactly 0 at all warms"
+    },
+    "economy": {
+     "d4": [
+      1.031,
+      -0.265,
+      0.183
+     ],
+     "d6": [
+      -0.817,
+      0.881,
+      0.114
+     ],
+     "control_d0": "exactly 0 at all warms",
+     "note": "non-monotone; premature detection harms (d6 warm1 -0.82), late detection starves adapted episodes"
+    },
+    "interpretation": "decision value is history-cheap in the warehouse but fragile in the economy: the settle-lag channel's narrow adapted window and noisy detector make the sign unstable. Cross-ontology transfer is bounded in stability, not just strength.",
+    "consequence": "bounds deployment economics of the detector-informed policy: warehouse-style fast-promoting channels pay immediately; economy-style channels need a detection-confidence gate before the reserve mechanism engages"
+   }
   }
  ]
 }

@@ -133,8 +133,8 @@ def main():
     def sweep_verdict(cells, nonctrl):
         fracs, votes = [], []
         for lab in nonctrl:
-            ds = {w: cells[lab][f"warm{w}"]["mean_delta_per_ep"]
-                  for w in cells[lab]}
+            ds = {k: v["mean_delta_per_ep"]
+                  for k, v in cells[lab].items()}
             best = max(ds.values())
             w1 = ds[min(ds)]
             frac = (w1 / best) if best > 0 else float("nan")

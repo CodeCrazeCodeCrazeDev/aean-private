@@ -420,3 +420,6 @@ Paired aware-vs-blind base-stock on bitwise-identical warehouse streams (3 seeds
 ---
 ## 2026-12-10 awi-dec-v2 — CROSS-ONTOLOGY DECISION_VALUE_SUPPORTED (weak) [MEASURED]
 Economy settle-lag paired probe (3 seeds x 10 eps x 4 cells, horizon 24). Pooled non-control delta +0.913, 3/3 positive, control_d0 exactly +0.000, D_hat exact 9/9. Channel: survival-gate margin (d6 gate rate 0.14->0.05) + death reduction (17->12), not lead-time ordering. One negative seed-cell (d4 s2101: reserve oversizing). data/awi_dec_v2.json
+---
+## 2026-12-10 awi-dec-v3 — wh HISTORY_CHEAP / ec AMBIGUOUS [MEASURED]
+Warm-up sweep on the paired decision probes (3 seeds; wh 4 cells x {1,2,4,6}, ec 3 cells x {1,3,6}). Warehouse: warm=1 is already best on all cells (delta/ep +170/+92/+143) — detection pays immediately. Economy: non-monotone, sign-unstable (d6 -0.82/+0.88/+0.11) — premature detection harms, late detection starves the window. Decision-level transfer bounded in stability, not just strength. data/awi_dec_v3.json
