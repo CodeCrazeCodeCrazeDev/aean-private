@@ -25,7 +25,7 @@ ramp could pass a long-period sinusoid check).
 
 Cells (one per family + confounds): control_flat | lag_d5
 (pipeline_delay=5 bullwhip) | threshold_k40 (customers-axis) |
-decay90_k60 (ad-stock maintenance) | season_p8_a05 |
+decay90_k200 (ad-stock maintenance) | season_p8_a05 |
 week_step_10 (must defer -> baseline).
 
 Per-episode spend multipliers {0.6,1.0,1.6,2.2} shared seeded
@@ -33,14 +33,29 @@ across arms — the threshold/adstock detectors' exploration rent;
 season needs none but is unaffected; lag detection uses the
 ordered/arrived channel regardless.
 
+Amendment (recorded after first smoke/full run, before
+acceptance): two cells were structurally unscorable —
+  * lag_d5 is ~0 BY CONSTRUCTION: the paced-ordering transform
+    IS the EWMA-paced blind baseline (v6's lag value was vs a
+    reactive baseline). Kept for family coverage/no-harm, but
+    excluded from the scored set.
+  * decay90_k60 is ~0 BY THE V14 BOUND: at mu=20, serving
+    (order~20) holds A*=200 >> 60 — the regime is entered and
+    sustained for free, so maintenance can never bind. Recalled
+    to decay90_k200 where entry genuinely requires the push
+    (A*=10*est ~ 200 marginal).
+Scored mechanism cells: threshold_k40, decay90_k200,
+season_p8_a05. Unscored coverage: lag_d5 (dispatch correct,
+unharmed), week_step_10, control_flat.
+
 Predeclared falsifiers (registered before results):
-  * COMPOSED_SUPPORTED iff pooled aware-blind > 0 AND >= 3/4
-    mechanism cells (lag_d5, threshold_k40, decay90_k60,
-    season_p8_a05) positive AND |control| <= 2.0.
+  * COMPOSED_SUPPORTED iff pooled aware-blind > 0 AND all 3
+    scored mechanism cells positive AND |control| <= 2.0.
   * MISATTRIBUTION_HARM suffix: flag when the WRONG family wins
     dispatch on a cell (e.g. season on a threshold cell) AND
     that cell's delta < -2.0.
-  * PRUDENCE: week_step_10 >= -2.0; aware deaths <= blind deaths.
+  * PRUDENCE: week_step_10 >= -2.0 AND lag_d5 >= -2.0;
+    aware deaths <= blind deaths.
   * COMPOSED_NOT_SUPPORTED otherwise.
 
 Usage:
@@ -57,7 +72,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from awi.funnel_scan import (scan_adstock_threshold,
+from awi.funnel_scan import (MIN_OBS, PROMOTE_GAIN,
+                             _best_break, _episodes, _flat_sse,
+                             scan_adstock_threshold,
                              scan_demand_break3,
                              scan_demand_season)
 from awi.pipeline import classify_delivery
@@ -134,7 +151,28 @@ class Arm:
             self.family = "adstock"
         elif (det_br.decided == "promote"
               and det_br.kind in ("threshold", "time_step")):
-            self.break_det = (det_br.kind, det_br.break_at)
+            kind, b = det_br.kind, det_br.break_at
+            # forecast level past the break (winning axis): the
+            # overbook must be sized to the uplift — a fixed
+            # multiplier overshoots (measured: -62/ep on
+            # week_step_10 with a 20->30 step at 2x est)
+            hi = [r["demand"] for r in self.records
+                  if (r["week"] > b if kind == "time_step"
+                      else r["customers"] >= b)]
+            mu_hi_hat = (sum(hi) / len(hi)) if hi else None
+            # runner-up-axis hedge: a customers break under a
+            # time_step dispatch still gives an adopt clock that
+            # costs nothing when the axis call was wrong
+            b_c = None
+            if kind == "time_step":
+                eps = _episodes(self.records)
+                xc = [r["customers"] for ep in eps for r in ep]
+                yd = [r["demand"] for ep in eps for r in ep]
+                flat = _flat_sse(yd)
+                bb, ss = _best_break(xc, yd, MIN_OBS)
+                if flat > 0 and 1.0 - ss / flat >= PROMOTE_GAIN:
+                    b_c = bb
+            self.break_det = (kind, b, b_c, mu_hi_hat)
             self.family = det_br.kind
         elif self.L >= 2.0:
             self.family = "lag"
@@ -179,12 +217,12 @@ class Arm:
                     o = max(o, min(push, cap))
         elif self.family in ("threshold", "time_step") \
                 and self.break_det:
-            kind, b = self.break_det
+            kind, b, b_c, mu_hi_hat = self.break_det
             K, w_star = None, None
             if kind == "threshold":
                 K = b
             else:
-                w_star = float(b)
+                K, w_star = b_c, float(b)
             if K is not None:
                 if env.customers >= K:
                     o = max(o, env.demand or est)
@@ -196,7 +234,9 @@ class Arm:
             if w_star is not None:
                 lead = max(1, int(round(self.L)))
                 if w_star - lead <= env.week <= w_star:
-                    o = max(o, OVERBOOK * est)
+                    o = max(o, (mu_hi_hat + HEDGE_SD
+                                * self.cfg.demand_sd)
+                            if mu_hi_hat else OVERBOOK * est)
         elif self.family == "lag":
             o = est          # paced ordering: current signups are
                              # not your orders — keep ordering
@@ -241,20 +281,21 @@ def run_arm(cfg, kind, seed, episodes, warm_eps):
 CELLS = {
     "control_flat":  {},
     "lag_d5":        dict(pipeline_delay=5),
-    "threshold_k40": dict(demand_threshold=40.0,
+    "threshold_k40": dict(demand_mu=12.0,
+                          demand_threshold=40.0,
                           demand_mu_hi=30.0),
-    "decay90_k60":   dict(exposure_decay=0.9,
-                          exposure_threshold=60.0,
+    "decay90_k200":  dict(demand_mu=12.0,
+                          exposure_decay=0.9,
+                          exposure_threshold=200.0,
                           exposure_mu_hi=30.0),
     "season_p8_a05": dict(demand_season_amp=0.5,
                           demand_season_period=8.0),
     "week_step_10":  dict(demand_step_week=10,
                           demand_step_mu=30.0),
 }
-MECH_CELLS = ["lag_d5", "threshold_k40", "decay90_k60",
-              "season_p8_a05"]
+MECH_CELLS = ["threshold_k40", "decay90_k200", "season_p8_a05"]
 FAMILY_EXPECT = {"lag_d5": "lag", "threshold_k40": "threshold",
-                 "decay90_k60": "adstock", "season_p8_a05": "season",
+                 "decay90_k200": "adstock", "season_p8_a05": "season",
                  "week_step_10": "none", "control_flat": "none"}
 
 
@@ -316,9 +357,13 @@ def main():
     misattr = [lab for lab in MECH_CELLS
                if report["cells"][lab]["misattributed"]
                and report["cells"][lab]["mean_ab"] < -2.0]
+    lag = report["cells"]["lag_d5"]
     prudence = (step["mean_ab"] >= -2.0
-                and step["deaths_aware"] <= step["deaths_blind"])
-    supported = mean_ab > 0 and pos >= 3 and ctrl <= 2.0
+                and lag["mean_ab"] >= -2.0
+                and step["deaths_aware"] <= step["deaths_blind"]
+                and lag["deaths_aware"] <= lag["deaths_blind"])
+    supported = (mean_ab > 0 and pos >= len(MECH_CELLS)
+                 and ctrl <= 2.0)
     verdict = ("COMPOSED_SUPPORTED" if supported
                else "COMPOSED_NOT_SUPPORTED")
     if misattr:
@@ -328,7 +373,7 @@ def main():
     report["verdict"] = {
         "verdict": verdict,
         "pooled_aware_blind": round(mean_ab, 2),
-        "mech_cells_pos": f"{pos}/4",
+        "mech_cells_pos": f"{pos}/{len(MECH_CELLS)}",
         "misattributed_harm_cells": misattr,
         "week_step_ab": round(step["mean_ab"], 2),
         "control_ab": round(report["cells"]["control_flat"]

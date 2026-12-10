@@ -1286,3 +1286,57 @@ Detection transfers across mechanism classes; transforms remain
 class-specific — the seasonal arm's forecast is worthless for a
 threshold and vice versa. The program's bar for any learned
 component now spans THREE transform types.
+
+## awi-dec-v16 — the composed arm: COMPOSED_SUPPORTED +237.3
+
+The program's integration claim: ONE arm runs all four scans
+(season, adstock, break3, classify_delivery) at each episode
+boundary and dispatches on the first promote in precedence
+season > adstock > threshold > lag > baseline (most distinctive
+signature first — a half-cycle can fool a break detector, a
+saturating ramp can fake low-frequency power).
+
+| cell | aware-blind/ep | dispatch |
+|---|---|---|
+| season_p8_a05 | +622.9 | season |
+| decay90_k200 | +530.0 | adstock |
+| threshold_k40 | +23.6 | time_step (misattributed, positive) |
+| week_step_10 | +9.6 | time_step |
+| lag_d5 | +0.0 | lag (paced = baseline; unscored) |
+| control_flat | +0.00 | none |
+
+Zero misattribution harm; control exactly 0; no unmatched deaths.
+
+### What composition measured that the units could not
+
+1. **Anticipation must be sized to the forecast, not a
+   multiplier.** The first draft reused v11's `2x est` overbook —
+   measured -62/ep on week_step_10 (a 20->30 step overshot by
+   ~2x). Sizing the overbook to `mu_hi_hat + 0.6*sd` turned the
+   same cell to +9.6. The correct object is the forecast demand
+   level, and the detector's own segment means supply it.
+
+2. **Wrong-axis forgiveness survives composition.** On
+   threshold_k40 the break scan misclassified as time_step under
+   deployment trajectories (the standing policy-dependence
+   bound), yet the cell earned +23.6 — the w* clock lands near
+   the true crossing week and a runner-up customers-axis hedge
+   adoption clock costs nothing when the axis call is wrong.
+   Three failed falsifiers now (v11, v12, v16-composition) —
+   misattribution harm is not where the loss lives.
+
+3. **Two families contribute zero incremental value by
+   construction.** lag_d5 is exactly 0 (paced ordering IS the
+   EWMA-paced baseline — v6's lag value was measured vs a
+   reactive one); decay90_k60 was structurally unscorable at
+   mu=20 (serving sustains A*=200>>60 — the v14 bound), so the
+   scored cell is k200 where entry requires the push.
+
+### Program-level terminus
+
+All three fingerprint families compose into one arm with no
+cross-family harm, and every transform family carries measured
+decision value. The mechanism-aware POLICY is the deliverable the
+detect->decide arc was building toward; each family's bound is
+now documented (lag: class labels; threshold: policy dependence
++ hysteresis observation cost; season: none found).

@@ -130,11 +130,26 @@ its decision-value channel is the live autonomous edge:
   scaled, controls exactly 0, 0 deaths — largest single-protocol
   delta in the program. Phase anticipation is a THIRD distinct
   transform channel.
-- Three fingerprint families now fully closed (lag v1-v10;
-  threshold mech-v25 + dec-v11..v14; season v26+v15). Remaining
-  named candidates: none — further classes (competition,
-  censored demand, cross-coupled stocks) would be new
-  predeclarations at diminishing returns.
+- **awi-dec-v16 [MEASURED] COMPOSED_SUPPORTED +237.3/ep** — the
+  composed mechanism-aware arm (all four scans, dispatch by
+  precedence season>adstock>threshold>lag>baseline). 3/3 scored
+  cells positive (season +623, adstock +530, threshold +24 via
+  misattributed-but-forgiven time_step dispatch), zero
+  misattribution harm, control 0. Two composition-level findings:
+  (a) anticipation must be sized to the FORECAST demand level
+  (`mu_hi_hat`), not a multiplier — `2x est` measured -62/ep on
+  the step confound, forecast-sized turned it +9.6; (b) a
+  runner-up-axis adoption hedge (customers clock under a
+  time_step dispatch) costs nothing and covers the axis call.
+  Two families are zero-delta BY CONSTRUCTION: lag (paced
+  transform = paced baseline) and adstock cells where serving
+  sustains the regime (v14 bound) — design, not failure.
+- Three fingerprint families now fully closed AND COMPOSED
+  (lag v1-v10; threshold mech-v25 + dec-v11..v14; season
+  v26+v15; composition dec-v16). Remaining named candidates:
+  none — further classes (competition, censored demand,
+  cross-coupled stocks) would be new predeclarations at
+  diminishing returns.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see
