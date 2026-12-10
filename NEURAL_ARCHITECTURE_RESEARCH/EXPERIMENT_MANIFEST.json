@@ -1965,6 +1965,29 @@
     "interpretation": "solvency bound exists and is regime-specific: stationary needs ~cash90 (cash40 positive is the mutual-death artifact); conditional fast-lane pays at any cash; drop20 under the inflation transform is negative at every viable level \u2014 spend-rate-vs-survival is the funnel's binding constraint",
     "consequence": "completes the deployment-economics trio for decision value: history bound (v3), solvency bound (v9), and the transform map (v4-v8); the funnel channel pays only with sufficient runway AND a solvency-safe transform"
    }
+  },
+  {
+   "protocol": "awi-dec-v10",
+   "status": "PREDECLARED",
+   "hypothesis": "Decision value decomposes: lag-point-estimate bookkeeping vs class-label-conditioned exploits. If lagonly >= 0.8 of aware pooled, class labels are marginal at decision level; if <=0.5, load-bearing.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic lag-argmin-only arm vs full classify_delivery arm (v1 harness)",
+   "baselines": [
+    "v1 mechanism-blind arm; v1 aware arm (classify_delivery)"
+   ],
+   "dataset": "v1's 8 warehouse cells; seeds 4101/4202/4303 x 8 eps, warm=2",
+   "evaluation_metrics": [
+    "mean paired per-episode delta per arm per cell",
+    "lagonly/aware pooled ratio"
+   ],
+   "failure_criteria": [
+    "ratio outside [0.5,0.8] resolves to MARGINAL or LOAD_BEARING; inside -> PARTIAL"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only ablation; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T23:45:00+03:00",
+   "run_log": "data/awi_dec_v10_run.log",
+   "raw_output": "data/awi_dec_v10.json"
   }
  ]
 }
