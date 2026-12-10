@@ -467,3 +467,29 @@ the axis test degenerates (all cells deferred); BOTH arms draw a
 shared seeded per-episode spend multiplier — spend diversity is
 the exploration rent the detector charges, and it stays a fair
 pair.
+
+### Experiment result - awi-dec-v14 `[MEASURED]`
+
+HYSTERESIS band (enter A>=K_up, exit A<K_dn) — does band-aware
+maintenance beat single-K? Result: `BAND_VALUE_NOT_SUPPORTED`,
+pooled band-awareK -124.9, 0/4 band cells positive, noband -102.3
+(one amortized lapse probe), controls/confound exactly 0, 0 deaths.
+
+A STRUCTURAL negative, decomposed:
+- The cheap-hold edge cannot bind when serving spend >= sustain
+  rate: order=mu_hi keeps A>>K_dn for free; the saving only exists
+  where sustain > serve (K_dn*(1-d)>mu_hi).
+- That geometry (hyst_k400_b150) is UNDETECTABLE: the regime is
+  never entered under probe trajectories -> flat 3/3 seeds.
+- The band edge is observable ONLY by lapsing: monotone-ramp spend
+  produces zero exits (measured entries=2, exits=0); a deliberate
+  descent costs ~(descent+refill lag)*uplift, scaling with band
+  DEPTH (b80 -235 vs b40 -139).
+- Pooled break lands ~K_up (band traversed too fast) — the
+  predicted single-K band-trap did NOT materialize.
+- Median entry/exit levels can INVERT under wrong d_hat (guard:
+  fall back to break_at when k_dn>=k_up).
+
+Threshold class now FULLY closed (permanent v11/v12, reversible
+v13, hysteresis v14 — all mapped detect->decide, honest negatives
+included).

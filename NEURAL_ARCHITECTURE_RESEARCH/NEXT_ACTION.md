@@ -104,12 +104,23 @@ its decision-value channel is the live autonomous edge:
   spend multiplier (0.5-2.5x, identical sequence across arms for
   fair pairing) to restore identifiability. Spend diversity is
   the rent the detector charges.
-- Threshold class CLOSED at v13 — permanent (v11/v12) and
-  reversible (v13) regimes both mapped detect->decide; the
-  hysteresis band exists in env but is untested at decision
-  level (diminishing returns, noted not queued).
+- **awi-dec-v14 [MEASURED] BAND_VALUE_NOT_SUPPORTED, pooled
+  -124.9** — hysteresis band (enter K_up, exit K_dn): a
+  STRUCTURAL negative. The cheap-hold edge can't bind when
+  serving spend >= sustain rate (order=mu_hi holds A>>K_dn
+  free); the only binding geometry (K_dn*(1-d)>mu_hi) is
+  undetectable (regime never entered, flat 3/3); the band edge
+  is observable ONLY by lapsing — monotone-ramp spend produces
+  ZERO exits, and a deliberate descent costs more than the edge
+  saves, scaling with band DEPTH (b80 -235 vs b40 -139). The
+  predicted single-K band-trap did NOT materialize (pooled break
+  lands ~K_up, band traversed too fast). Detector: entry/exit
+  medians invert under wrong d_hat -> guard to break_at.
+- Threshold class FULLY closed: permanent (v11/v12), reversible
+  (v13), hysteresis (v14). Honest negatives count — the class's
+  last named remainder measured to a structural bound.
 - Both fingerprint families now fully closed (lag v1-v10,
-  threshold mech-v25 + dec-v11/v12/v13). Next autonomous edge
+  threshold mech-v25 + dec-v11..v14). Next autonomous edge
   would need a THIRD mechanism hypothesis — none named.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).

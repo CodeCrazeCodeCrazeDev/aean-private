@@ -385,8 +385,9 @@ def scan_adstock_threshold(records,
             a = 0.0
             prev_hi = False
             for r in ep:
-                a = d_star * a + r.get("leads",
-                                       r.get("ordered", 0.0))
+                # env checks the regime on the PRE-order stock: A
+                # before this week's leads land — the level that
+                # actually caused this week's demand regime
                 is_hi = ys[i] >= mid
                 i += 1
                 if is_hi and not prev_hi:
@@ -394,6 +395,8 @@ def scan_adstock_threshold(records,
                 elif not is_hi and prev_hi:
                     exits.append(a)
                 prev_hi = is_hi
+                a = d_star * a + r.get("leads",
+                                       r.get("ordered", 0.0))
 
     def _med(v):
         v = sorted(v)

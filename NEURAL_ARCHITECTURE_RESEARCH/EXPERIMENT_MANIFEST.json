@@ -2121,19 +2121,22 @@
   },
   {
    "protocol": "awi-dec-v14",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "band-aware maintenance (entry at k_up, sustain at k_dn) beats single-K v13 transform under hysteresis; single-K may band-trap",
    "cells": [
     "control_flat",
-    "noband_k60",
-    "hyst_k60_b20",
-    "hyst_k60_b40",
-    "hyst_k200_b40",
-    "hyst_k200_b40_hi16",
+    "noband_k100",
+    "hyst_k140_b40",
+    "hyst_k140_b80",
+    "hyst_k100_b40_d85",
+    "hyst_k400_b150",
+    "hyst_k140_b10_hi16",
     "week_step_10"
    ],
-   "verdict_rule": "BAND_VALUE_SUPPORTED iff pooled band-awareK on band cells >0 AND >=2/3 positive AND |noband| <=3; SINGLE_K_FRAGILE suffix if awareK-blind negative on majority; prudence on unprofitable/step cells"
+   "verdict_rule": "BAND_VALUE_SUPPORTED iff pooled band-awareK on 4 band cells >0 AND >=3/4 positive AND noband >= -150 (amortized probe bound); SINGLE_K_FRAGILE suffix if awareK-blind negative on majority; prudence on unprofitable/step",
+   "calibration_note": "k60 cells replaced pre-full-run: at d=0.9 even 0.6x spend sustains A_ss=72>K_up=60 \u2014 band never binds, no exits, band_hat=0 (smoke-measured). K_dn must exceed 6*mu_hi for lapses to occur inside the multiplier sweep. Second amendment: added hyst_k400_b150 (expensive-sustain geometry K_dn(1-d)>mu_hi) \u2014 smoke-measured that the cheap-hold edge cannot bind when serving spend > sustain rate (order=mu_hi keeps A>>K_dn for free); band saving only exists where the arm must overspend above serving.",
+   "result": "BAND_VALUE_NOT_SUPPORTED -124.9 pooled; cheap-hold edge can't bind when serving>=sustain; bindable geometry undetectable; band edge costs a lapse to observe"
   }
  ]
 }

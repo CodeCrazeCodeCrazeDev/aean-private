@@ -1176,3 +1176,52 @@ transform, profitability gate, solvency-bounded entry push. Both
 sub-mechanisms mapped detect -> decide with controls exactly 0.
 The hysteresis band (`K_down`) is the only named remainder —
 exists in env, untested at decision level, declining value.
+
+## awi-dec-v14 — hysteresis band: BAND_VALUE_NOT_SUPPORTED
+(structural)
+
+Enter at A>=K_up, exit at A<K_dn=K_up-band. Three arms: blind /
+awareK (v13 transform verbatim) / awareBand (entry push to
+k_up_hat, sustain at k_dn_hat rate, regime-membership tracking
+from observed demand). Band estimated per-episode from entry/
+exit levels under d_hat.
+
+| cell | awareK-blind | awareBand-awareK |
+|---|---|---|
+| noband_k100 | +312 | -102 (one amortized probe) |
+| hyst_k140_b40 | +459 | -134 |
+| hyst_k140_b80 | +459 | -239 |
+| hyst_k100_b40_d85 | +490 | -127 |
+| hyst_k400_b150 | +0.0 (flat 3/3 — undetectable) | +0.0 |
+| hyst_k140_b10_hi16 | +0.0 | -11.6 |
+| week_step_10 | +0.0 | 0.0 |
+
+Three structural findings:
+
+1. **The cheap-hold edge cannot bind where it's observable.** If
+   serving spend >= sustain rate, order~mu_hi holds A>>K_dn for
+   free — the band-aware saving is structurally ~0. The edge only
+   exists when K_dn*(1-d) > mu_hi.
+2. **The binding geometry is undetectable.** hyst_k400_b150 needs
+   entry pushes beyond probe-trajectory reach; the regime never
+   engages, detector reads flat on 3/3 seeds.
+3. **The band edge is observable only by lapsing.** Monotone-ramp
+   spend produces ZERO exits (measured entries=2, exits=0 without
+   probes); a deliberate descent costs ~(descent+refill lag)*
+   uplift — scaling with band DEPTH (b80 -235 vs b40 -134). One
+   amortized descent is the noband -102.
+
+Falsified prediction: the single-K band-trap (sustain at break
+~K_dn, never re-enter) did NOT materialize — the pooled break
+lands ~K_up because band-region observations are traversed too
+fast to attract it. awareK remains +312..+534 vs blind on
+hysteresis cells — the v13 transform is already sufficient.
+
+## Threshold class CLOSED (v14)
+
+Permanent regimes (v11, v12): anticipation transform. Reversible
+(v13): maintenance + profitability gate + solvency-bounded push.
+Hysteresis (v14): NEGATIVE — band edge costs a lapse to observe
+and pays less than that in every detectable geometry. The
+mechanism class is closed at a theorem-shaped bound:
+**band value < observation cost** wherever detection is possible.
