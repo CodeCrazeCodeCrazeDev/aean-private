@@ -430,3 +430,10 @@ Everything below expands on those steps.
 - [ ] **Re-review `evidence_sft_corpus.jsonl` (~5 min)**: `data/lm_docs.review.json` fails closed — sft-001 bytes changed post-review (`0e0c6913…` now vs `083873aa…` recorded). New helper does the bookkeeping: read the file, then run
   `PYTHONPATH=. python -B scripts/corpus_review_refresh.py --manifest data/lm_docs.review.json --attest "operator re-review 2026-11-28: <what you checked>"`
   It updates the stale sha, refreshes `reviewed_at`/`valid_until`, records your attest text as `review.source`, and re-validates through the real gate before finishing. Checked mode (no `--attest`) shows per-file MATCH/STALE without writing. This unblocks a stage0 steps-ladder run (300→1k/3k) that tests whether the measured copy ceiling is a base-training deficit vs a 2M-params deficit — the open question PLAN_STATUS's induction probe narrowed to "the circuit never formed."
+
+**NEW 2026-12-10** `[MEASURED]`: houzz_negative_review_unanswered_rate hit its preregistered stop rule — 21 negatives coded (>=20), **15 unanswered = 0.714 vs pred 0.55** (signed err +0.164). Formal close is a `result` on proposal `3cf7d21d2e33bf74` (command in chat). **Two review items queued**:
+1. Review draft proposal **`cf3bd3e2ddd3f758`** (`small_metro_unanswered_lift`, pred 0.70): the coded corpus stratified — small metros ~85% unanswered vs Dallas ~25%. Forward test is predeclared and agent-executable (>=10 negs/stratum or 8 metros); needs your review to count.
+```
+PYTHONPATH=. python scripts/venture_cycle.py --dir data/ventures review --venture review-gap --proposal cf3bd3e2ddd3f758 --reviewer peterson --approve
+```
+2. Optional: close houzz proposal `3cf7d21d2e33bf74` with result 0.714 (command in chat).
