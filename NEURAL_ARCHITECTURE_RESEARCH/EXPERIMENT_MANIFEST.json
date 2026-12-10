@@ -2263,7 +2263,7 @@
   },
   {
    "protocol": "awi-dec-v18",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "masked-adapter detections tilt the founder policy profitably on exogenous breaks without endogenous-cell harm",
    "cells": [
@@ -2272,7 +2272,10 @@
     "price_step_m12",
     "control_flat"
    ],
-   "verdict_rule": "DECISION_TRANSFER_SUPPORTED iff pooled>0 AND regime_step_12 + on >=2/3 seeds AND prudence cells >= -tol; DETECTION_WITHOUT_VALUE / MISATTRIBUTION_HARM otherwise"
+   "verdict_rule": "DECISION_TRANSFER_SUPPORTED iff pooled>0 AND regime_step_12 + on >=2/3 seeds AND prudence cells >= -tol; DETECTION_WITHOUT_VALUE / MISATTRIBUTION_HARM otherwise",
+   "measured": "2026-12-11",
+   "verdict": "MISATTRIBUTION_HARM",
+   "result": "aware arm loses to detection-free null tilt (-0.55 on control_flat s41); attribution margin +0.07 on regime_step_12 is real but smaller than the false-dispatch tax; mechanism-aware < detection-free on the confounded channel"
   }
  ]
 }

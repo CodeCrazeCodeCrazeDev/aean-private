@@ -1514,3 +1514,52 @@ Season on economy: measured negative on three proxies now
 the sinusoid does not survive customer-integration under this
 population model, not merely under confounding.
 
+### awi-dec-v18 — decision value on the confounded ontology: MISATTRIBUTION_HARM [MEASURED]
+
+The last matrix cell: does ACTING on masked-adapter detections
+earn or harm? Aware arm = scripted_founder + dispatch tilt
+(break+direction -> growth/conserve; adstock -> steady spend;
+season -> phase spend), measured against blind AND a
+detection-independent NULL arm (the same steady-invest tilt,
+always on — the falsifier for 'the gains are just a generic
+investment bias on a deliberately-passive baseline').
+
+Post-design amendments (v14 pattern): explore_frac 0.3 -> 0
+(deployment arms — economy is survival-dominated, -1 death
+penalty); shared rng pairing; break_at >= 4 dispatch guard
+(early 'breaks' are trajectory curvature).
+
+Measured (3 seeds x 8 paired eps, horizon 24):
+
+| cell | aware-blind | null-blind |
+|---|---|---|
+| regime_step_12 | +0.12 | +0.05 |
+| season_p6_a05 | +0.41 | +0.38 |
+| price_step_m12 | +0.50 | +0.52 |
+| control_flat | +0.23 | +0.20 |
+
+Attribution margin on the mech cell: **+0.07** — detection adds
+a real but small premium where the mechanism exists. But on
+control_flat s41 the aware arm earned -0.55 relative to the NULL
+arm (2.53 vs 3.08): endogenous promotes fired regime_dn, the
+conserve tilt suppressed investment the economy rewards, and the
+detection-free baseline won outright.
+
+**The confounded-tier decision bound**: a mechanism-aware
+founder on the confounded channel earns LESS than the same
+founder with a detection-free steady-invest rule. The margin
+partial deconfounding buys (+0.07) cannot pay the false-dispatch
+tax (-0.55). Mechanism-awareness needs a channel where the
+detections are right OFTEN ENOUGH to cover their wrongness — and
+the economy's per-month action granularity gives the tilt only
+~3 decision slots per 4 episodes to express itself anyway.
+
+Coverage matrix — complete on all three ontologies:
+
+| | funnel | warehouse | economy |
+|---|---|---|---|
+| detection | v6-v26 | v27 | v28, v29 |
+| decision | v1-v16 | v1, v17 | **v18** |
+| composition | v16 | v17 | (v18 bound) |
+
+

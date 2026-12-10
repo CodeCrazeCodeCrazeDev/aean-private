@@ -30,8 +30,12 @@ scripted_founder policy:
 
 Protocol (predeclared in RESEARCH_DECISION_LOG):
 - cells x 3 seeds x 8 paired episodes (per-episode seeds keep the
-  arm comparison paired on identical env draws), horizon 24,
-  explore_frac 0.3.
+  arm comparison paired on identical env draws), horizon 24.
+  DEPLOYMENT arms (explore_frac 0) — economy episodes are
+  survival-dominated (-1 death penalty); explore-0.3 random
+  spending makes deaths the whole signal, and a decision protocol
+  measures deployed arms anyway (post-design amendment, v14
+  pattern).
 Verdicts:
   DECISION_TRANSFER_SUPPORTED — pooled delta > 0, mech cell
       (regime_step_12) positive on >=2/3 seeds, control+confound
@@ -73,11 +77,15 @@ class AwareFounder:
     refreshed once per episode boundary from masked-adapter scans."""
 
     def __init__(self):
-        self.rng = random.Random(777)
+        # same seed as the blind policy's stream — the tilt is the
+        # ONLY difference between arms until a dispatch fires
+        self.rng = random.Random(4242)
         self.dispatch = "none"          # regime_up|regime_dn|adstock|season|none
         self.period = None
         self.phase = None
         self.last_promote = None
+        self.n_tilted = 0               # actions the tilt altered
+        self.dispatch_hist = []         # per-episode dispatch log
 
     def update(self, recs):
         mapped = to_funnel_masked(recs)
@@ -91,10 +99,12 @@ class AwareFounder:
             "season": (p_sea.kind if p_sea.decided == "promote"
                        else None),
             "break_at": p_brk.break_at}
-        if p_brk.decided == "promote":
-            # direction from the flow channel itself — mean
-            # Delta-customers post-break vs pre-break on the last
-            # episode's records
+        if p_brk.decided == "promote" \
+                and p_brk.break_at is not None \
+                and p_brk.break_at >= 4:
+            # breaks inside the first weeks are trajectory curvature,
+            # not mechanisms — the direction estimate has no pre/post
+            # context to work with (deployment-dispatch guard)
             last_start = max(i for i, r in enumerate(recs)
                              if r["t"] == 0)
             cust = [r["feat"][12] * 5.0 for r in recs[last_start:]]
@@ -117,10 +127,12 @@ class AwareFounder:
             self.phase = p_sea.per_episode.get("phi_hat")
         else:
             self.dispatch = "none"
+        self.dispatch_hist.append(self.dispatch)
 
     def policy(self, env):
         a, p = scripted_founder(env.state, self.rng)
         s = env.state
+        a0 = a
         if self.dispatch == "regime_up" and a == 10:
             a, p = 6, [0.12, 0, 0, 0]          # WAIT -> SPEND
         elif self.dispatch == "regime_dn" and a == 6:
@@ -132,6 +144,7 @@ class AwareFounder:
             lead = ((self.phase or 0.0) - s.month) % self.period
             if lead <= 2:
                 a, p = 6, [0.12, 0, 0, 0]
+        self.n_tilted += (a != a0)
         return a, p
 
 
@@ -147,25 +160,42 @@ MECH = ["regime_step_12"]
 PRUDENCE = ["price_step_m12", "control_flat", "season_p6_a05"]
 
 
-def run_cell(label, seed, n_eps, horizon, aware):
+_NULL_RNG = random.Random(4242)
+
+
+def _null_tilt(env):
+    """Detection-INDEPENDENT arm: the same steady-invest tilt an
+    'adstock' dispatch applies, always on — the falsifier for
+    'the gains are just a generic investment bias on a passive
+    baseline', not mechanism value."""
+    a, p = scripted_founder(env.state, _NULL_RNG)
+    s = env.state
+    if a == 10 and s.cash > s.burn * 8:
+        return 6, [0.05, 0, 0, 0]
+    return a, p
+
+
+def run_cell(label, seed, n_eps, horizon, arm):
     over, base_pol = CELLS[label]
-    af = AwareFounder() if aware else None
+    af = AwareFounder() if arm == "aware" else None
     recs, ep_scores = [], []
     for ep in range(n_eps):
         ep_seed = seed * 1000 + ep
         cfg = EconomyConfig(horizon_months=horizon,
                             seed=ep_seed, **over)
-        pol = (af.policy if aware else
+        pol = (af.policy if arm == "aware" else
+               _null_tilt if arm == "null" else
                (base_pol or _founder))
         rr = collect_records(1, seed=ep_seed, horizon=horizon,
                              cfg=cfg, policy_fn=pol,
-                             explore_frac=0.3)
+                             explore_frac=0.0)
         ep_scores.append(sum(r["reward"] for r in rr))
         recs += rr
-        if aware:
+        if arm == "aware":
             af.update(recs)
     return sum(ep_scores) / len(ep_scores), \
-        (af.dispatch, af.last_promote) if aware else (None, None)
+        (af.dispatch_hist, af.last_promote,
+         af.n_tilted) if arm == "aware" else (None, None, 0)
 
 
 def main():
@@ -184,23 +214,32 @@ def main():
               "cells": {}}
     for lab in CELLS:
         cell = {"seeds": {}}
-        deltas = []
+        deltas, nulls = [], []
         for s in args.seeds:
             blind, _ = run_cell(lab, s, args.episodes,
-                                args.horizon, aware=False)
-            aware, (disp, prom) = run_cell(
-                lab, s, args.episodes, args.horizon, aware=True)
-            d = aware - blind
+                                args.horizon, arm="blind")
+            null_, _ = run_cell(lab, s, args.episodes,
+                                args.horizon, arm="null")
+            aware, (disp, prom, n_t) = run_cell(
+                lab, s, args.episodes, args.horizon, arm="aware")
+            d, dn = aware - blind, null_ - blind
             deltas.append(d)
+            nulls.append(dn)
             cell["seeds"][s] = {"blind": round(blind, 2),
                                 "aware": round(aware, 2),
+                                "null": round(null_, 2),
                                 "delta": round(d, 2),
-                                "dispatch": disp,
+                                "null_delta": round(dn, 2),
+                                "dispatch_hist": disp,
+                                "n_tilted": n_t,
                                 "promote": prom}
             print(f"[{lab} s{s}] blind={blind:.2f} "
-                  f"aware={aware:.2f} d={d:+.2f} "
-                  f"dispatch={disp} promote={prom}", flush=True)
+                  f"aware={aware:.2f} null={null_:.2f} "
+                  f"d={d:+.2f} dn={dn:+.2f} "
+                  f"tilts={n_t} hist={disp}", flush=True)
         cell["pooled_delta"] = round(sum(deltas) / len(deltas), 3)
+        cell["pooled_null_delta"] = round(
+            sum(nulls) / len(nulls), 3)
         report["cells"][lab] = cell
 
     tol = 0.0
@@ -217,18 +256,26 @@ def main():
     pooled = sum(c["pooled_delta"]
                  for c in report["cells"].values())
     mech_mean = report["cells"]["regime_step_12"]["pooled_delta"]
-    if mech_mean > tol and mech_ok >= (len(args.seeds) * 2 + 2) // 3 \
-            and pru_ok:
+    mech_null = report["cells"]["regime_step_12"][
+        "pooled_null_delta"]
+    # mechanism-attributable value = aware gain MINUS what the
+    # detection-independent tilt already earns (the attribution
+    # margin — the confounded tier's honest question)
+    attrib = mech_mean - mech_null
+    if not pru_ok:
+        verdict = "MISATTRIBUTION_HARM"
+    elif mech_mean > tol and attrib > tol and \
+            mech_ok >= (len(args.seeds) * 2 + 2) // 3:
         verdict = "DECISION_TRANSFER_SUPPORTED"
     elif mech_mean > tol:
-        verdict = "PARTIAL"
-    elif not pru_ok:
-        verdict = "MISATTRIBUTION_HARM"
+        verdict = "UNATTRIBUTABLE_TILT"
     else:
         verdict = "DETECTION_WITHOUT_VALUE"
     report["verdict"] = {"verdict": verdict,
                          "pooled_all_cells": round(pooled, 3),
                          "mech_mean": mech_mean,
+                         "mech_null_delta": mech_null,
+                         "attrib_margin": round(attrib, 3),
                          "prudence_tol": round(tol, 4),
                          "runtime_s": round(time.time() - t0, 1)}
     print(json.dumps(report["verdict"], indent=2))
