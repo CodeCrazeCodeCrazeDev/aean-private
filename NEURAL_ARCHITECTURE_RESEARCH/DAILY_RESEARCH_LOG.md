@@ -286,3 +286,19 @@ verifiability at >50% hole rates -> evidence floor defers. Deeper
 boundary: per-order attribution needs more channel completeness
 than per-month identity checking; each ontology keeps its
 channel-appropriate detector. Artifact `data/awi-mech-v24.json`.
+
+
+## 2026-12-10 — constitution reconciliation `[REPO]` ADR-010 written, pins restored
+
+Found `test_contract_valid` failing on the Dec-9 merge artifact:
+pins were written against master's ops lineage; this branch's
+post-ADR-009 ops evolution flagged 8 drifted protected paths, and
+C18 cited a missing ADR-010. Reviewed each master->HEAD delta (all
+hardening — conditional transitions, TOCTOU fixes, finite-value
+guards, file-lock persistence, tenant-access scoping, venture-scoped
+events from 620205b), wrote ADR-010 scoped to THIS tree (ports the
+operator's verbatim 620205b review; batch_tx explicitly absent and
+not claimed; flags kernel.py:1024 `actor=` asymmetry as known-risk),
+added the contract decision entry, re-pinned. `validate_contract`
+now valid; 27/27 constitution tests + 130/130 ops-adjacent tests
+green. Commit `e40032e`.
