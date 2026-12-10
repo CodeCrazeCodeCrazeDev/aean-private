@@ -320,3 +320,26 @@ platform-skew failure mode. Outcomes event 037ff0cd89929d84
 (interim — close remains operator's). Result moves toward the
 prediction (0.55 vs realized 0.667->0.444 as n grows; engaged pros
 DO respond — both Homecorp 1-stars had owner rebuttals).
+
+## 2026-12-10 (cont.) — mail_poll #36 + houzz n+1
+
+Operator approved pending item #36 (mail_poll) in the cockpit;
+approval_exec issued the 1h grant and sync_inbound ran under it:
+one inbound message captured — noreply@email.openai.com,
+correctly quarantined as unknown sender. No prospect replies, no
+new bounce notifications for the two transient-retry sends
+(hello@crammify.com, press@goalsapp.store) — either delivered or
+bounces route outside the polled folder. reply_rate stays closed
+at 0/25.
+
+Fort Worth GC listing scan (evidence 91d8543506f4f1fc): 36
+profiles, 4 flagged — Goloudon/Homecorp/Rockaway already coded;
+1 new in-area: AY DEVELOPMENT (Dallas, 8 revs) -> 1x1-star
+UNANSWERED (customer: 45K paid, project abandoned, "received no
+response"; review JSON has no comments field). Cumulative:
+10 negatives, 5 unanswered = 0.500 vs pred 0.55. Outcomes event
+7e3cde66eea7276a. The engagement split sharpens: the only
+unanswered cluster is low-engagement profiles (<10 revs); all
+high-engagement profiles answer their 1-stars. Stop rule still
+unmet (n<20 negs); DFW GC listing space near exhaustion —
+interim, close remains operator's.
