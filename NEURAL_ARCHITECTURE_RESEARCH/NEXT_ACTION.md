@@ -144,6 +144,15 @@ its decision-value channel is the live autonomous edge:
   Two families are zero-delta BY CONSTRUCTION: lag (paced
   transform = paced baseline) and adstock cells where serving
   sustains the regime (v14 bound) — design, not failure.
+- **awi-dec-v17 [MEASURED] COMPOSED_TRANSFER_SUPPORTED
+  +48.4/ep** — the DISPATCHER transfers to warehouse: detected
+  params re-parameterize an ontology-native base-stock policy
+  through the same precedence (4/4 mech cells). Two measured
+  transform failures fixed: point-forecast -> horizon integral;
+  pooled level -> episode-local (per-episode demand_mu draws).
+  Grace: L set before dispatch -> lag correction rides any
+  family label. Detect->decide->compose->transfer now fully
+  measured in TWO ontologies.
 - **awi-mech-v27 [MEASURED] TRANSFER_DETECTABLE** — the
   season/threshold families transfer to the warehouse ontology
   via a pure field-rename adapter (awi/warehouse_scan); the
