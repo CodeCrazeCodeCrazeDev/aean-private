@@ -414,3 +414,6 @@ responses as part of the job. The venture targeting spec sharpens:
 filter on profile engagement (review count), not geography. This
 analysis refines — does not replace — the cf3bd3e2 forward test,
 which still controls for the correlation by sampling new metros.
+---
+## 2026-12-10 awi-dec-v1 — DETECTION_DECISION_VALUE_SUPPORTED [MEASURED]
+Paired aware-vs-blind base-stock on bitwise-identical warehouse streams (3 seeds x 8 eps x 8 cells, 2-episode detect warm-up). Pooled delta +67.8/ep, 7/8 cells > +0.5, control_d1 exactly 0.00, 24/24 positive. Lead-correction (window d+j) carries most of the gain; flags add conditional batching (>=18 fast-lane) and leak inflation. First decision-level positive for the detection line. data/awi_dec_v1.json

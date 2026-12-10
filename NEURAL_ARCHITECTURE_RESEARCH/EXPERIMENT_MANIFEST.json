@@ -1471,7 +1471,7 @@
   },
   {
    "protocol": "awi-dec-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Mechanism-class detection has decision value: a base-stock policy that adapts its lead/safety/batching from classify_delivery output earns more warehouse reward than a mechanism-blind base-stock on bitwise-identical worlds.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic detector-informed ordering policy (classify_delivery v21 stack + relaxed lag scan); no neural component",
@@ -1491,7 +1491,29 @@
    "authority": "research-only decision-value screen of the deterministic detector; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T18:25:00+03:00",
    "run_log": "data/awi_dec_v1_run.log",
-   "raw_output": "data/awi_dec_v1.json"
+   "raw_output": "data/awi_dec_v1.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T18:27:00+03:00",
+   "actual_end_eat": "2026-12-10T18:35:00+03:00",
+   "result": {
+    "verdict": "DETECTION_DECISION_VALUE_SUPPORTED",
+    "pooled_mean_delta": 67.79,
+    "cells_over_0p5": "7/8 (control_d1 = +0.00 as required by falsifier)",
+    "seed_cells_positive": "24/24",
+    "per_cell_mean_delta": {
+     "control_d1": 0.0,
+     "stationary_d4": 110.2,
+     "jitter_d1j2": 61.2,
+     "conditional_fast": 92.6,
+     "latent_04": 63.2,
+     "step_d1d4": 44.2,
+     "drop30": 97.2,
+     "compound_stepjit": 73.7
+    },
+    "detection": "class hit 15/24; misses still gained via window d+j lead estimate (latent->stationary, compound->undetected/leaky+jitter)",
+    "interpretation": "detection output is decision-useful: correct lead-time + class-conditioned batching/inflation convert measured detection into reward. Value concentrated in lead correction; flags add conditional/leak handling.",
+    "consequence": "first decision-level positive for the mechanism-detection line; supports NEXT_ACTION's 'decision task per mechanism class' as the bridging path between statistical detectors and the suspended neural ranker gate."
+   }
   }
  ]
 }
