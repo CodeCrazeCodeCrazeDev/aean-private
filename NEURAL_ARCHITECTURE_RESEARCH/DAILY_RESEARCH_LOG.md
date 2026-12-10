@@ -426,3 +426,6 @@ Warm-up sweep on the paired decision probes (3 seeds; wh 4 cells x {1,2,4,6}, ec
 ---
 ## 2026-12-10 awi-dec-v4 — engagement-rule ablation: DETECTION_WRONGLY_PROMOTES [MEASURED]
 4 rules x 3 cells x 2 warms vs blind (3 seeds). Promote-gating kills d6 warm1 harm (-0.82->+0.46); half-reserve fixes d4 warm3 (-0.27->+1.65) but weakens d6w3; cashfrac degenerates to blind (~0). No static rule dominates -> channel needs joint confidence-gating + horizon-aware graduated reserve. data/awi_dec_v4.json
+---
+## 2026-12-10 awi-dec-v5 — joint rule: PARTIAL [MEASURED]
+Promote-gate + horizon-clip reserve. d6w1 harm fixed (-0.82->+0.50), d6w3 edged up (+0.885), but d4w3 -0.265 identical across gated/clip variants — only v4's half-reserve fixed that cell (+1.65) at cost to d6w1. Detection exonerated; the economy channel is transform-limited. data/awi_dec_v5.json

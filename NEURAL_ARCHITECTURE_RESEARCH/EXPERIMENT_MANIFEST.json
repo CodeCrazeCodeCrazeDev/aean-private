@@ -1689,7 +1689,7 @@
   },
   {
    "protocol": "awi-dec-v5",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "A joint promote-gated + horizon-clipped reserve rule reaches non-negative warm=1 and positive warm=3 deltas on both non-control cells, fixing the v4 decomposition.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic joint engagement rule over scan_settle_lag detection",
@@ -1708,7 +1708,42 @@
    "authority": "research-only joint-rule test; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T20:40:00+03:00",
    "run_log": "data/awi_dec_v5_run.log",
-   "raw_output": "data/awi_dec_v5.json"
+   "raw_output": "data/awi_dec_v5.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T20:45:00+03:00",
+   "actual_end_eat": "2026-12-10T20:55:00+03:00",
+   "result": {
+    "verdict": "PARTIAL",
+    "deltas_per_ep": {
+     "d4": {
+      "w1": {
+       "joint": 1.03,
+       "full": 1.031,
+       "promote": 1.031
+      },
+      "w3": {
+       "joint": -0.265,
+       "full": -0.265,
+       "promote": -0.265
+      }
+     },
+     "d6": {
+      "w1": {
+       "joint": 0.499,
+       "full": -0.817,
+       "promote": 0.457
+      },
+      "w3": {
+       "joint": 0.885,
+       "full": 0.881,
+       "promote": 0.881
+      }
+     }
+    },
+    "control_d0": "exactly 0 all variants",
+    "interpretation": "joint rule clears the warm=1 bar everywhere (min +0.499) and never loses to full, but d4w3's -0.265 is unreachable by gating/clip \u2014 only the half-reserve (v4) fixes it, at cost to d6. Detection is exonerated: residual negatives all live in the engagement transform.",
+    "consequence": "economy channel verdict sharpened: detection -> decision value is real but transform-limited; the correct transform is a (D,horizon)-aware graduated+confidence-gated reserve \u2014 design problem, not detector problem"
+   }
   }
  ]
 }
