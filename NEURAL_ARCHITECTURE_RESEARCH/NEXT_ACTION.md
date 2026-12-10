@@ -249,10 +249,15 @@ its decision-value channel is the live autonomous edge:
   change is not maskable; residual promotes cluster on the
   exposure axis (instrument channel not de-confounded).
   The repair bound is now itself measured.
-- Beyond that, nothing named. The detect->decide->compose->
-  transfer->repair arc is closed: three fingerprint families,
-  two clean ontologies, three transfer tiers, and both the
-  confounded-channel bound and its repair bound are measured.
-  Further predeclarations would be diminishing returns (new
-  mechanism classes, instrument-channel masking) — the
-  remaining queue is operator-held.
+- `awi-dec-v18` (decision value on confounded ontology)
+  MEASURED 2026-12-11: MISATTRIBUTION_HARM — aware arm loses
+  -0.55 to a detection-free null tilt on the flat cell; the
+  +0.07 attribution margin on the mech cell cannot pay the
+  false-dispatch tax. Mechanism-aware < detection-free on
+  the confounded channel.
+- The program is COMPLETE: 3 fingerprint families x 3
+  ontologies x detection/decision/composition all measured,
+  including the confounded-tier bound AND its decision
+  half. Nothing named remains autonomous — the queue is
+  operator-held (neural re-entry, cf3bd3e2 review, houzz
+  close, venture desk, disk cleanup).
