@@ -352,8 +352,23 @@ def scan_adstock_threshold(records,
                else "reject")
     kind = ("adstock" if promote
             else "flat" if decided == "reject" else "ambiguous")
+
+    # regime-level estimates under the winning (decay, break): the
+    # decision transform's profitability gate needs them — sustain
+    # iff maintenance cost < observed uplift
+    xs_a = []
+    for ep in eps:
+        a = 0.0
+        for r in ep:
+            a = d_star * a + r.get("leads", r.get("ordered", 0.0))
+            xs_a.append(a)
+    lo = [y for x, y in zip(xs_a, ys) if x < b_a]
+    hi = [y for x, y in zip(xs_a, ys) if x >= b_a]
+    mu_lo_hat = sum(lo) / len(lo) if lo else None
+    mu_hi_hat = sum(hi) / len(hi) if hi else None
     return BreakProposal(
         "Adstock", kind, "adstock", b_a, gain_a, gain_w,
         float(d_star), 0.0, sse_a, flat, n, decided,
         {"decays": {d: v for d, v in grids.items()},
-         "decay_star": d_star, "week_break": b_w})
+         "decay_star": d_star, "week_break": b_w,
+         "mu_lo_hat": mu_lo_hat, "mu_hi_hat": mu_hi_hat})

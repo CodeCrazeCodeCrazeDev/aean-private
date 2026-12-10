@@ -433,3 +433,37 @@ Combined v11+v12 verdict for the threshold class: break
 EXISTENCE + TIMING carries the decision value; axis
 attribution is forgiven when state variables tick together —
 structural, not detector failure.
+
+### Experiment result - awi-dec-v13 `[MEASURED]`
+
+REVERSIBLE regime — decayed ad-stock threshold (A_t = decay*A +
+leads; regime hi while A >= K, hysteresis band supported; hidden
+decay). Detector `scan_adstock_threshold`: decay-grid x A-axis
+two-segment vs week confound + regime-level estimates returned.
+Result: `SUPPORTED` + prudence clean.
+
+| cell | aware-blind |
+|---|---|
+| decay90_k60 | +110.3 |
+| decay90_k200 | +530.0 |
+| decay85_k40 | +53.8 |
+| decay90_k200_hi16 (unprofitable) | +0.00 — gate declines |
+| week_step_10 (confound) | +0.00 |
+| control_flat | +0.00 |
+
+Pooled +138.8/ep, 0 deaths. The maintenance transform decomposed
+during iteration — three measured steps:
+- unbounded entry push (order K - dA) bled ~400 cash week 1 and
+  DIED — the solvency recurrence;
+- pure sustain rate lost easy regimes (early crossing was the
+  value there);
+- final: max(est, 1.2*r*) + cash-fraction-bounded push +
+  DETECTOR-LEVEL profitability gate (scan's own segment means
+  decide WHETHER to sustain) — the first transform with internal
+  economics, not just timing.
+
+The v11/v12 bound made concrete: paced records are collinear so
+the axis test degenerates (all cells deferred); BOTH arms draw a
+shared seeded per-episode spend multiplier — spend diversity is
+the exploration rent the detector charges, and it stays a fair
+pair.

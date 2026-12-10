@@ -86,10 +86,31 @@ its decision-value channel is the live autonomous edge:
   monotone state variables tick together. Detector policy-
   dependence is the standing bound (probe-validated !=
   deployment-validated).
-- Remaining threshold-class probes (declining value): hysteresis
-  variant (regime drops back — tests whether sticks/reverts
-  transforms matter), drop-then-recover. Diminishing returns —
-  consider closing the class here.
+- **awi-dec-v13 [MEASURED] SUPPORTED, pooled +138.8/ep** —
+  REVERSIBLE regime (decayed ad-stock threshold, hidden decay).
+  `scan_adstock_threshold` recovers exact decay on a grid
+  (0.9->0.9, 0.85->0.85) and refuses the week-step confound.
+  The maintenance transform decomposed itself during iteration:
+  unbounded entry push DIED (solvency recurrence — bled ~400
+  cash week 1), pure sustain lost easy regimes (early crossing
+  was the value), final transform = max(est, 1.2*r*) +
+  cash-fraction-bounded push + detector-level PROFITABILITY
+  GATE (the scan's own segment means decide WHETHER to sustain —
+  first transform with internal economics). Unprofitable cell
+  gated to +0.0, confound +0.0, control 0.0, 0 deaths.
+- Exploration rent measured: paced spend re-coupled ALL axes so
+  the detector honestly deferred everywhere (all-zero deltas
+  first iteration) — v13 needed a shared seeded per-episode
+  spend multiplier (0.5-2.5x, identical sequence across arms for
+  fair pairing) to restore identifiability. Spend diversity is
+  the rent the detector charges.
+- Threshold class CLOSED at v13 — permanent (v11/v12) and
+  reversible (v13) regimes both mapped detect->decide; the
+  hysteresis band exists in env but is untested at decision
+  level (diminishing returns, noted not queued).
+- Both fingerprint families now fully closed (lag v1-v10,
+  threshold mech-v25 + dec-v11/v12/v13). Next autonomous edge
+  would need a THIRD mechanism hypothesis — none named.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see

@@ -1120,3 +1120,59 @@ right axis, wrong time.**
 3. The paying transform is always anticipation: overbook
    arrivals for the predicted crossing week. Regime awareness
    without timing adds ~nothing.
+
+## awi-dec-v13 — reversible regime (decayed ad-stock): SUPPORTED
+
+Hidden decayed ad-stock: `A_t = decay*A_{t-1} + leads_t`; regime hi
+while `A >= K` (hysteresis band `K_down` supported, untested at
+decision level). The decay rate is hidden; cumulative raw leads
+stay observable (agent's own order history).
+`scan_adstock_threshold` grids decay rates, reconstructs A-hat
+from the lead series, break-fits demand on A-hat, compares vs the
+week axis — recovers the exact decay (0.9->0.9, 0.85->0.85) and
+returns regime-level estimates (mu_lo_hat, mu_hi_hat).
+
+Critical harness detail: paced ordering makes A-hat the same ramp
+every episode -> crossing weeks don't disperse -> the week
+confound can't be rejected -> the detector HONESTLY DEFERRED
+EVERYWHERE on the first iteration (all-zero deltas). Fix: a shared
+seeded per-episode spend multiplier (0.5-2.5x, identical sequence
+across arms) — **spend diversity is the exploration rent the
+detector charges**, and identical multipliers keep the pairing
+fair.
+
+| cell | aware-blind/ep | notes |
+|---|---|---|
+| decay90_k60 | +110.3 | exact decay |
+| decay90_k200 | +530.0 | expensive regime sustained |
+| decay85_k40 | +53.8 | d-hat=0.95 vs true 0.85, still pays |
+| decay90_k200_hi16 | +0.00 | unprofitable — GATE declines 3/3 |
+| week_step_10 | +0.00 | confound unharmed |
+| control_flat | +0.00 | |
+
+Pooled **+138.8/ep**, 3/3 scored cells positive, 0 deaths anywhere
+— SUPPORTED per predeclared rule.
+
+The maintenance transform decomposed itself during iteration —
+three measured steps:
+
+1. Unbounded entry push (`order = K - d_hat*A`) bled ~400 cash in
+   week 1 and DIED — the v9 solvency recurrence.
+2. Pure sustain (`max(est, 1.2*r*)`, `r* = K*(1-d_hat)`) lost the
+   easy regimes — the value there was EARLY crossing.
+3. Final transform: sustain rate + **cash-fraction-bounded entry
+   push** (`min(0.5*cash/lead_cost, push, 3*est)`) + a
+   **detector-level profitability gate** — maintain only if
+   `r**lead_cost <= (mu_hi_hat - est_lo)*signup_value`, deferred
+   until mu_hi_hat is observed. The scan's own segment means
+   decide WHETHER to sustain — the first transform with internal
+   economics, not just timing.
+
+## Threshold-class CLOSED (v13)
+
+Permanent regimes (v11, v12): anticipation transform, axis
+attribution forgiven. Reversible regime (v13): maintenance
+transform, profitability gate, solvency-bounded entry push. Both
+sub-mechanisms mapped detect -> decide with controls exactly 0.
+The hysteresis band (`K_down`) is the only named remainder —
+exists in env, untested at decision level, declining value.

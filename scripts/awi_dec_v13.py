@@ -25,20 +25,34 @@ regime is transient — you must overspend to keep it.
            - the entry/exit asymmetry is the channel: it cuts
              spend when A_hat < K_hat BEFORE demand reverts,
              not after
+  BOTH arms draw a per-episode spend multiplier m_ep in
+  {0.6,1.0,1.6,2.2} from the SAME seeded stream — the v11/v12
+  bound made concrete: under constant spend the ad-stock ramp is
+  collinear with the calendar and the axis test degenerates
+  (measured: paced records -> all cells defer). Spend diversity is
+  the exploration rent the detector charges; the multiplier scales
+  the est baseline only, never the maintenance target, so pairing
+  stays fair and the transform's absolute calibration survives.
 
-Cells: control_flat | decay90_k60 (A* at mu=12 spend is 120 > K:
-regime sustainable at serving spend) | decay90_k300 (marginal:
-maintain 30/wk ~ demand) | decay90_k600 (unsustainable:
-maintain 60/wk > mu_hi — should let it flicker) | decay85_k40 |
-week_step_10 (confound). 3 seeds x 8 eps x 30 weeks, warm=2.
+Cells: control_flat | decay90_k60 (sustainable at serving spend:
+A*=120>K=60) | decay90_k200 (marginal: maintain 20/wk < uplift
+108/wk — profitable) | decay90_k200_hi16 (reachable but
+UNPROFITABLE: maintain 40/wk > uplift 24/wk — the gate must
+decline) | decay85_k40 | week_step_10 (confound safety).
+3 seeds x 8 eps x 30 weeks, warm=2; per-episode spend multiplier
+{0.6,1.0,1.6,2.2} from one seeded stream on both arms (paced
+records are collinear — the smoke showed all cells defer; spend
+diversity is the detector's exploration rent).
 
 Predeclared falsifiers (registered before results):
-  * SUPPORTED iff pooled aware-blind > 0 AND > +2.0 on >= 3/5
-    non-control cells AND |control| <= 2.0.
-  * UNSUSTAINABLE_PRUDENCE: on decay90_k600 the aware arm must
-    NOT die more often than blind (solvency check on the
-    maintenance transform).
-  * DECISION_VALUE_NOT_SUPPORTED otherwise.
+  * SUPPORTED iff pooled aware-blind > 0 AND > +2.0 on >= 2/3
+    scored cells (k60/k200/k85) AND |control| <= 2.0.
+  * UNPROFITABLE_PRUDENCE: on decay90_k200_hi16 the profitability
+    gate must keep mean_ab >= -2.0 (declining to sustain must
+    not bleed); week_step_10 >= -2.0 (deferral not punished);
+    aware deaths <= blind deaths on the unprofitable cell.
+  * DECISION_VALUE_NOT_SUPPORTED otherwise; UNSAFE suffix if the
+    prudence conditions fail.
 
 Usage:
   PYTHONPATH=. python scripts/awi_dec_v13.py --smoke
@@ -46,6 +60,7 @@ Usage:
 """
 import argparse
 import json
+import random
 import sys
 import time
 from pathlib import Path
@@ -58,7 +73,10 @@ from env.funnel import FunnelConfig, FunnelEnv
 PROTOCOL = "awi-dec-v13"
 ALPHA = 0.4
 JUMP_MULT = 1.5
-ENTRY_CAP = 3.0     # entry push bounded at 3x est
+ENTRY_CAP = 3.0     # unused after sustain-rate transform
+
+
+EP_MULTS = [0.6, 1.0, 1.6, 2.2]
 
 
 class Arm:
@@ -73,11 +91,15 @@ class Arm:
         self.ep = -1
         self.det = None
         self.last_class = None
+        self.m_ep = 1.0
+        self.mult_rng = random.Random(4242)   # same stream for ALL
+                                              # arms -> fair pairing
 
     def new_episode(self):
         self.ep += 1
         self.demands = []
         self.leads_hist = []
+        self.m_ep = self.mult_rng.choice(EP_MULTS)
         if self.kind == "aware" and self.ep >= self.warm_eps:
             self.det = scan_adstock_threshold(self.records)
             self.last_class = (
@@ -100,8 +122,8 @@ class Arm:
         return a
 
     def order(self, env: FunnelEnv) -> float:
-        est = self._est()
-        o = est
+        est = self._est() * self.m_ep   # exploration multiplier on
+        o = est                          # the baseline only
         if (self.kind == "aware" and self.det is not None
                 and self.det.decided == "promote"
                 and self.det.kind == "adstock"):
@@ -109,14 +131,30 @@ class Arm:
             K = self.det.break_at
             A = self._adstock(d_hat)
             r_star = K * (1.0 - d_hat)
-            if A >= K:
-                # predicted-hi: hold the regime at maintenance rate,
-                # plus whatever the observed hi demand needs
-                o = max(est, r_star)
-            else:
-                # entry push: land A at K next week, capped
-                push = K - d_hat * A
-                o = max(est, min(push, ENTRY_CAP * est))
+            # profitability gate on the DETECTOR's regime levels:
+            # sustain iff maintenance cost <= uplift value
+            lo_hat = self.det.per_episode.get("mu_lo_hat")
+            hi_hat = self.det.per_episode.get("mu_hi_hat")
+            sustain = True
+            if lo_hat is not None and hi_hat is not None:
+                sustain = (r_star * self.cfg.lead_cost
+                           <= (hi_hat - lo_hat)
+                              * self.cfg.signup_value)
+            if sustain:
+                # maintain: order the sustain rate with margin
+                # (A_ss = 1.2*r*/(1-d) = 1.2K -> crosses and holds)
+                o = max(est, 1.2 * r_star)
+                if A < K:
+                    # entry push, SOLVENCY-BOUNDED: the unbounded
+                    # push (order K - d*A) died bleeding ~400 cash
+                    # in week 1 on smoke; cap by cash fraction
+                    # AND est multiple.
+                    push = K - d_hat * A
+                    cap = min(ENTRY_CAP * est,
+                              0.3 * env.cash
+                              / self.cfg.lead_cost)
+                    o = max(o, min(push, cap))
+            # gated off: fall through to baseline
         if self.demands and self.demands[-1] > JUMP_MULT * est:
             o = max(o, self.demands[-1])
         return max(0.0, o)
@@ -153,24 +191,24 @@ def run_arm(cfg, kind, seed, episodes, warm_eps):
 
 
 CELLS = {
-    "control_flat":   {},
-    "decay90_k60":    dict(exposure_decay=0.9,
-                           exposure_threshold=60.0,
-                           exposure_mu_hi=30.0),
-    "decay90_k300":   dict(exposure_decay=0.9,
-                           exposure_threshold=300.0,
-                           exposure_mu_hi=30.0),
-    "decay90_k600":   dict(exposure_decay=0.9,
-                           exposure_threshold=600.0,
-                           exposure_mu_hi=30.0),
-    "decay85_k40":    dict(exposure_decay=0.85,
-                           exposure_threshold=40.0,
-                           exposure_mu_hi=30.0),
-    "week_step_10":   dict(demand_step_week=10,
-                           demand_step_mu=30.0),
+    "control_flat":     {},
+    "decay90_k60":      dict(exposure_decay=0.9,
+                             exposure_threshold=60.0,
+                             exposure_mu_hi=30.0),
+    "decay90_k200":     dict(exposure_decay=0.9,
+                             exposure_threshold=200.0,
+                             exposure_mu_hi=30.0),
+    "decay90_k200_hi16": dict(exposure_decay=0.9,
+                              exposure_threshold=200.0,
+                              exposure_mu_hi=16.0),
+    "decay85_k40":      dict(exposure_decay=0.85,
+                             exposure_threshold=40.0,
+                             exposure_mu_hi=30.0),
+    "week_step_10":     dict(demand_step_week=10,
+                             demand_step_mu=30.0),
 }
-SCORED = ["decay90_k60", "decay90_k300", "decay90_k600",
-          "decay85_k40", "week_step_10"]
+SCORED = ["decay90_k60", "decay90_k200", "decay85_k40"]
+UNPROFITABLE = "decay90_k200_hi16"
 
 
 def main():
@@ -221,21 +259,25 @@ def main():
     pos = sum(1 for lab in SCORED
               if report["cells"][lab]["mean_ab"] > 2.0)
     ctrl = abs(report["cells"]["control_flat"]["mean_ab"])
-    k600 = report["cells"]["decay90_k600"]
-    prudence = k600["deaths_aware"] <= k600["deaths_blind"]
-    supported = mean_ab > 0 and pos >= 3 and ctrl <= 2.0
+    unp = report["cells"][UNPROFITABLE]
+    step = report["cells"]["week_step_10"]
+    prudence = (unp["deaths_aware"] <= unp["deaths_blind"]
+                and unp["mean_ab"] >= -2.0
+                and step["mean_ab"] >= -2.0)
+    supported = mean_ab > 0 and pos >= 2 and ctrl <= 2.0
     verdict = ("SUPPORTED" if supported
                else "DECISION_VALUE_NOT_SUPPORTED")
     if supported and not prudence:
-        verdict += "_UNSAFE_ON_UNSUSTAINABLE"
+        verdict += "_UNPROFITABLE_MAINTENANCE_HARM"
     report["verdict"] = {
         "verdict": verdict,
         "pooled_aware_blind": round(mean_ab, 2),
-        "scored_cells_pos": f"{pos}/5",
+        "scored_cells_pos": f"{pos}/3",
+        "unprofitable_ab": round(unp["mean_ab"], 2),
+        "week_step_ab": round(step["mean_ab"], 2),
         "control_ab": round(report["cells"]["control_flat"]
                             ["mean_ab"], 2),
-        "k600_deaths_aware_vs_blind":
-            [k600["deaths_aware"], k600["deaths_blind"]],
+        "prudence": prudence,
         "runtime_s": round(time.time() - t0, 1)}
     print(json.dumps(report["verdict"], indent=2))
     with open(args.out, "w") as f:

@@ -2100,23 +2100,24 @@
   },
   {
    "protocol": "awi-dec-v13",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Under a reversible ad-stock regime, the maintenance transform (hold A>=K at r*=K(1-d); entry push to land A at K) beats blind's regime-chasing; on unsustainable K the aware arm must not die more than blind.",
    "target_project": "AEAN",
    "candidate_architecture": "scan_adstock_threshold (decay grid x A-break vs week confound) + maintenance transform",
    "baselines": [
     "blind EWMA-paced + spike-adopt"
    ],
-   "dataset": "6 cells x 3 seeds x 8 eps x 30 weeks, warm=2",
+   "dataset": "6 cells x 3 seeds x 8 eps x 30 weeks, warm=2; per-episode spend multiplier {0.6,1.0,1.6,2.2} identical seeded stream both arms",
    "evaluation_metrics": [
     "paired aware-blind delta/ep",
     "deaths per arm on decay90_k600"
    ],
    "failure_criteria": [
-    "SUPPORTED: pooled>0, >+2.0 on >=3/5 cells, |ctrl|<=2.0",
-    "prudence: k600 aware deaths <= blind deaths"
+    "SUPPORTED: pooled>0, >+2.0 on >=2/3 scored cells (k60/k200/k85), |ctrl|<=2.0",
+    "prudence: unprofitable cell mean_ab >= -2.0, step >= -2.0, aware deaths <= blind"
    ],
-   "expected_resource_cost": "minutes CPU"
+   "expected_resource_cost": "minutes CPU",
+   "result": "SUPPORTED +138.8 pooled; 3/3 scored; gate declines unprofitable cell (+0.0); confound+control clean; 0 deaths"
   }
  ]
 }

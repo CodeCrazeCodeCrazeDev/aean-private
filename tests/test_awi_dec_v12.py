@@ -96,3 +96,26 @@ def test_scan3_week_step_prefers_time_axis():
     # must never promote a state-axis kind
     assert not (p.decided == "promote"
                 and p.kind in ("threshold", "exposure"))
+
+
+def test_decayed_adstock_reverts():
+    """Decaying stock: regime enters at K and reverts once spend
+    stops — the reversible mechanism of awi-dec-v13. (decay 0.5,
+    order 12/wk -> A*=24 > K=20; crossing after 3 orders.)"""
+    env = FunnelEnv(FunnelConfig(
+        seed=0, demand_mu=10.0, demand_sd=0.0,
+        exposure_decay=0.5, exposure_threshold=20.0,
+        exposure_mu_hi=50.0, pipeline_delay=0,
+        lead_cost=1.0, signup_value=5.0,
+        start_cash=1e6, weeks=30))
+    env.reset()
+    env.step(12.0)                   # A: 0 -> lo; order -> A=12
+    assert env.demand == 10.0
+    env.step(12.0)                   # A=12 -> lo; -> A=18
+    assert env.demand == 10.0
+    env.step(12.0)                   # A=18 -> lo; -> A=21
+    assert env.demand == 10.0
+    env.step(0.0)                    # A=21 >= 20 -> hi
+    assert env.demand == 50.0
+    env.step(0.0)                    # A=10.5 < 20 -> reverted
+    assert env.demand == 10.0
