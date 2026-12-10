@@ -2154,6 +2154,21 @@
     "threshold_k40"
    ],
    "verdict_rule": "SEASON_DETECTABLE iff >=3/4 season cells promote on >=2/3 seeds AND control clean AND confounds not promoted; MISATTRIBUTED if confound promotes"
+  },
+  {
+   "protocol": "awi-dec-v15",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "forecast-ahead ordering on the detected sinusoid beats EWMA pacing (phase-anticipation transform)",
+   "cells": [
+    "control_flat",
+    "season_p8_a05",
+    "season_p8_a02",
+    "season_p12_a04",
+    "season_p16_a04",
+    "week_step_10"
+   ],
+   "verdict_rule": "SUPPORTED iff pooled>0 AND >=3/4 season cells >+2.0 AND |control|<=2.0; prudence on week_step>=-2.0 and deaths"
   }
  ]
 }
