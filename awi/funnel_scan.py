@@ -290,3 +290,70 @@ def scan_demand_break3(records,
     return BreakProposal("DemandBreak3", kind, top_ax, b_star,
                          g, g_o, sp, sp_o, err, flat, n, decided,
                          detail)
+
+
+DECAYS = (0.70, 0.80, 0.85, 0.90, 0.95)
+
+
+def scan_adstock_threshold(records,
+                           decays=DECAYS,
+                           promote_gain: float = PROMOTE_GAIN,
+                           axis_margin: float = 1.1):
+    """Decayed awareness-stock threshold (awi-mech-v26 / dec-v13).
+
+    The hidden mechanism: A_t = decay*A_{t-1} + leads_t; demand flips
+    to mu_hi while A >= K (optionally hysteresis band). The agent
+    knows its own leads but NOT the decay — reconstruct the stock
+    under each candidate decay, fit the two-segment break on the
+    (A_hat, demand) plane, and let the best decay compete against
+    the calendar confound (week-axis break). The decision channel is
+    different from a permanent threshold: regime REVERTS when spend
+    stops, so anticipation transforms are punished and maintenance
+    is what pays.
+    """
+    eps = _episodes(records)
+    xs_w, ys = [], []
+    for ep in eps:
+        for r in ep:
+            xs_w.append(r["week"])
+            ys.append(r["demand"])
+    n = len(ys)
+    flat = _flat_sse(ys) if n >= 2 * MIN_OBS else float("inf")
+    if flat == float("inf") or flat <= 0:
+        return BreakProposal("Adstock", "flat", "adstock", None,
+                             0.0, 0.0, float("inf"), float("inf"),
+                             flat, flat, n, "reject", {})
+
+    # per-decay reconstruction + pooled break on the A_hat axis
+    best = None          # (sse, decay, break_at)
+    grids = {}
+    for d in decays:
+        xs_a = []
+        for ep in eps:
+            a = 0.0
+            for r in ep:
+                a = d * a + r.get("leads", r.get("ordered", 0.0))
+                xs_a.append(a)
+        b, sse = _best_break(xs_a, ys, MIN_OBS)
+        grids[d] = (b, sse)
+        if best is None or sse < best[0]:
+            best = (sse, d, b)
+    sse_a, d_star, b_a = best
+    gain_a = 1.0 - sse_a / flat
+
+    # calendar confound: pooled break on the week axis
+    b_w, sse_w = _best_break(xs_w, ys, MIN_OBS)
+    gain_w = 1.0 - sse_w / flat
+
+    promote = (gain_a >= promote_gain
+               and sse_a <= sse_w / max(axis_margin, 1e-9))
+    decided = ("promote" if promote
+               else "defer" if gain_a >= promote_gain * 0.5
+               else "reject")
+    kind = ("adstock" if promote
+            else "flat" if decided == "reject" else "ambiguous")
+    return BreakProposal(
+        "Adstock", kind, "adstock", b_a, gain_a, gain_w,
+        float(d_star), 0.0, sse_a, flat, n, decided,
+        {"decays": {d: v for d, v in grids.items()},
+         "decay_star": d_star, "week_break": b_w})

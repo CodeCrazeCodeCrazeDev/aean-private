@@ -2097,6 +2097,26 @@
    ],
    "expected_resource_cost": "minutes CPU",
    "result": "SUPPORTED +51.0 pooled, 4/4 cells, ctrl 0; AXIS_ATTRIBUTION_FREE \u2014 harm binds on DIFFUSE break position (-7..-33 on k40/step), not wrong axis; naive wins where aware abstains"
+  },
+  {
+   "protocol": "awi-dec-v13",
+   "status": "PREDECLARED",
+   "hypothesis": "Under a reversible ad-stock regime, the maintenance transform (hold A>=K at r*=K(1-d); entry push to land A at K) beats blind's regime-chasing; on unsustainable K the aware arm must not die more than blind.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_adstock_threshold (decay grid x A-break vs week confound) + maintenance transform",
+   "baselines": [
+    "blind EWMA-paced + spike-adopt"
+   ],
+   "dataset": "6 cells x 3 seeds x 8 eps x 30 weeks, warm=2",
+   "evaluation_metrics": [
+    "paired aware-blind delta/ep",
+    "deaths per arm on decay90_k600"
+   ],
+   "failure_criteria": [
+    "SUPPORTED: pooled>0, >+2.0 on >=3/5 cells, |ctrl|<=2.0",
+    "prudence: k600 aware deaths <= blind deaths"
+   ],
+   "expected_resource_cost": "minutes CPU"
   }
  ]
 }

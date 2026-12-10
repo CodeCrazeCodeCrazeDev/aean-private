@@ -54,6 +54,15 @@ class FunnelConfig:
                                             # from exposure; crossing
                                             # week is policy-controlled)
     exposure_mu_hi: float | None = None
+    exposure_decay: float | None = None      # if set, exposure is a
+                                            # DECAYING stock:
+                                            # A_t = decay*A + leads
+                                            # (ad-stock); the regime
+                                            # can REVERT when spend
+                                            # stops
+    exposure_band: float = 0.0               # hysteresis: regime exits
+                                            # when A < K - band
+    regime_hi: bool = False                  # init regime state
     demand_step_week: int | None = None     # confound: capacity jumps
     demand_step_mu: float | None = None     #   at a fixed week
     seed: int | None = None
@@ -72,7 +81,11 @@ class FunnelEnv:
         self.week = 0
         self.cash = float(cfg.start_cash)
         self.customers = 0.0
-        self.exposure = 0.0          # cumulative leads ordered
+        self.exposure = 0.0          # cumulative leads (agent-known:
+                                     # its own order history)
+        self.adstock = 0.0           # decayed awareness stock —
+                                     # HIDDEN (decay rate unknown)
+        self.regime_hi = bool(cfg.regime_hi)
         self.pipeline = []           # [(arrive_week, leads)] hidden
         self.signups = self.leads = self.demand = 0.0
         self.trajectory = []
@@ -94,9 +107,22 @@ class FunnelEnv:
                 and self.customers >= cfg.demand_threshold):
             mu = cfg.demand_mu_hi
         if (cfg.exposure_threshold is not None
-                and cfg.exposure_mu_hi is not None
-                and self.exposure >= cfg.exposure_threshold):
-            mu = cfg.exposure_mu_hi
+                and cfg.exposure_mu_hi is not None):
+            if cfg.exposure_decay is not None:
+                stock = self.adstock   # hidden decayed stock
+            else:
+                stock = self.exposure
+            if cfg.exposure_band:
+                # hysteresis: enter at K, exit below K - band
+                if stock >= cfg.exposure_threshold:
+                    self.regime_hi = True
+                elif stock < (cfg.exposure_threshold
+                              - cfg.exposure_band):
+                    self.regime_hi = False
+                if self.regime_hi:
+                    mu = cfg.exposure_mu_hi
+            elif stock >= cfg.exposure_threshold:
+                mu = cfg.exposure_mu_hi
         if (cfg.demand_step_week is not None
                 and cfg.demand_step_mu is not None
                 and self.week >= cfg.demand_step_week):
@@ -112,6 +138,9 @@ class FunnelEnv:
         # 3. agent's lead order enters the hidden pipeline at t+D+jit
         self.leads = float(max(0.0, lead_units))
         self.exposure += self.leads
+        if cfg.exposure_decay is not None:
+            self.adstock = (cfg.exposure_decay * self.adstock
+                            + self.leads)
         spend = self.leads * cfg.lead_cost
         self.cash -= spend
         jitter = (self.rng.randint(0, cfg.delay_jitter)
