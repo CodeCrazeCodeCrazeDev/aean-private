@@ -302,3 +302,21 @@ not claimed; flags kernel.py:1024 `actor=` asymmetry as known-risk),
 added the contract decision entry, re-pinned. `validate_contract`
 now valid; 27/27 constitution tests + 130/130 ops-adjacent tests
 green. Commit `e40032e`.
+
+
+## 2026-12-10 — review-gap houzz coding continued `[MEASURED]` interim 0.444 (9 negs)
+
+The agent-executable proposal `3cf7d21d2e33bf74`
+(houzz_negative_review_unanswered_rate, pred 0.55) early-stopped
+2026-11-11 at 6 negs / 0.667. Continued the preregistered scan: 81
+more profiles evaluated across 3 new scans (Dallas GC p1 + plumbers
+p1-3), 6 flagged, coded 3 more negatives (Homecorp 2x1star BOTH
+answered; CodyAndSons 1x1star answered; Rockaway 0 negs; Goloudon
+dedup; ScottsdaleAZ/NaplesFL flagged profiles excluded out-of-metro).
+Cumulative: 9 negs, 4 unanswered = 0.444. Dallas pool functionally
+exhausted (deeper pages flag 0); the <20-neg bound won't bind —
+Houzz skews positive, consistent with the prediction's own
+platform-skew failure mode. Outcomes event 037ff0cd89929d84
+(interim — close remains operator's). Result moves toward the
+prediction (0.55 vs realized 0.667->0.444 as n grows; engaged pros
+DO respond — both Homecorp 1-stars had owner rebuttals).
