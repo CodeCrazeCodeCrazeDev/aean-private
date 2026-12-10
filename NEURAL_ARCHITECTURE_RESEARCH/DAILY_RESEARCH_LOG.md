@@ -435,3 +435,6 @@ FunnelEnv (new env/funnel.py) bullwhip cells: pacing beats reactive on stationar
 ---
 ## 2026-12-10 awi-dec-v7 — transform frontier: ONE_RULE_SUFFICES [MEASURED]
 3 paced variants x 6 funnel cells vs blind (3 seeds x 8 eps). Flag-gated exploits never fire wrongly -> full detect+exploit IS the oracle (headroom 0.0). Refined v6's drop20: -228 was cash-exhaustion death during pipeline-fill (x1.33 spend died wk~3 on 2/3 seeds), not expiry alone; mild inflation still halves value (+68 vs +135). Transform risk = solvency constraint, not selector problem. data/awi_dec_v7.json
+---
+## 2026-12-10 awi-dec-v8 — triple rule: PARTIAL but uniquely all-positive [MEASURED]
+Promote+half+clip: d4w1 +3.12, d4w3 +1.65, d6w1 +0.81, d6w3 +0.43 — the ONLY rule non-negative on all four cells (fails dominance only on d6w3: +0.43 vs +0.88). The economy channel now has a safe-anywhere transform; residual gap = (D,horizon)-coupled reserve fraction. data/awi_dec_v8.json

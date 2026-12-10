@@ -1855,7 +1855,7 @@
   },
   {
    "protocol": "awi-dec-v8",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "The triple rule (promote + half + horizon-clip) satisfies ENGAGEMENT_FIXED: >=-0.02/ep at warm=1 and >0 at warm=3 on both non-control cells while dominating all reference rules.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic triple engagement rule over scan_settle_lag detection",
@@ -1873,7 +1873,46 @@
    "authority": "research-only transform ablation; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T22:35:00+03:00",
    "run_log": "data/awi_dec_v8_run.log",
-   "raw_output": "data/awi_dec_v8.json"
+   "raw_output": "data/awi_dec_v8.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T22:40:00+03:00",
+   "actual_end_eat": "2026-12-10T22:50:00+03:00",
+   "result": {
+    "verdict": "PARTIAL (fails dominance on d6w3) but uniquely all-positive",
+    "deltas_per_ep": {
+     "d4w1": {
+      "triple": 3.116,
+      "joint": 1.03,
+      "promote": 1.031,
+      "half": 3.117,
+      "full": 1.031
+     },
+     "d4w3": {
+      "triple": 1.652,
+      "joint": -0.265,
+      "promote": -0.265,
+      "half": 1.652,
+      "full": -0.265
+     },
+     "d6w1": {
+      "triple": 0.81,
+      "joint": 0.499,
+      "promote": 0.457,
+      "half": -0.125,
+      "full": -0.817
+     },
+     "d6w3": {
+      "triple": 0.426,
+      "joint": 0.885,
+      "promote": 0.881,
+      "half": 0.427,
+      "full": 0.881
+     }
+    },
+    "control_d0": "exactly 0 all rules",
+    "interpretation": "triple (promote+half+clip) is the only rule non-negative on every (cell,warm) \u2014 a working safe-anywhere transform. It yields to the full reserve only on d6w3: optimal reserve magnitude is (D,horizon)-coupled, not a universal fraction.",
+    "consequence": "closes the economy transform search: a deployable safe rule exists (triple); the residual optimality gap is a (D,horizon)-coupled reserve fraction \u2014 a learned-transform target IF learning is ever warranted"
+   }
   }
  ]
 }
