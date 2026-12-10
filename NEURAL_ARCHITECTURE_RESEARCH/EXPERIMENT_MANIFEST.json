@@ -1744,6 +1744,30 @@
     "interpretation": "joint rule clears the warm=1 bar everywhere (min +0.499) and never loses to full, but d4w3's -0.265 is unreachable by gating/clip \u2014 only the half-reserve (v4) fixes it, at cost to d6. Detection is exonerated: residual negatives all live in the engagement transform.",
     "consequence": "economy channel verdict sharpened: detection -> decision value is real but transform-limited; the correct transform is a (D,horizon)-aware graduated+confidence-gated reserve \u2014 design problem, not detector problem"
    }
+  },
+  {
+   "protocol": "awi-dec-v6",
+   "status": "PREDECLARED",
+   "hypothesis": "Detection->decision value generalizes to a third ontology: a detection-informed paced-ordering policy beats a reactive mechanism-blind arm on funnel bullwhip cells.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic paced-ordering + classify_delivery detection on FunnelEnv",
+   "baselines": [
+    "reactive mechanism-blind ordering arm on identical env seeds"
+   ],
+   "dataset": "FunnelEnv (env/funnel.py, new) 26-week episodes; 6 cells incl control_d0; seeds 6101/6202/6303 x 8 eps; detection on cross-episode flow records after 2 warm episodes",
+   "evaluation_metrics": [
+    "mean paired episode reward delta per cell",
+    "first-detection class vs expected flags"
+   ],
+   "failure_criteria": [
+    "pooled non-control delta <= 0 or > +2.0 on fewer than 3/5 non-control cells",
+    "control_d0 |delta| > 2.0 (pacing costly when prior right)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only third-ontology decision-value screen; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T21:15:00+03:00",
+   "run_log": "data/awi_dec_v6_run.log",
+   "raw_output": "data/awi_dec_v6.json"
   }
  ]
 }
