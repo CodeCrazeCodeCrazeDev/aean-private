@@ -144,6 +144,15 @@ its decision-value channel is the live autonomous edge:
   Two families are zero-delta BY CONSTRUCTION: lag (paced
   transform = paced baseline) and adstock cells where serving
   sustains the regime (v14 bound) — design, not failure.
+- **awi-mech-v28 [MEASURED] ENDOGENOUS_MISATTRIBUTION** — the
+  confounded-channel tier (economy): demand<-revenue is moved
+  by the agent's own price/spend actions, so control_flat
+  promotes 'adstock' 2/3 (the agent's own causal footprint) and
+  price confounds promote as mechanisms; exogenous regime step
+  partially survives (time_step 2/3), the demand_shock sinusoid
+  never surfaces (0/3). Transfer taxonomy closed: free-rename /
+  channel-gated / confounded — the arm would learn its own
+  actions on confounded channels.
 - **awi-dec-v17 [MEASURED] COMPOSED_TRANSFER_SUPPORTED
   +48.4/ep** — the DISPATCHER transfers to warehouse: detected
   params re-parameterize an ontology-native base-stock policy

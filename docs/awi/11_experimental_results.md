@@ -1418,3 +1418,46 @@ flat-demand warehouse records (control dispatched 'adstock'
 all 3 seeds) — costless (+0.8) because the break_det gate
 requires post-break demand evidence, but a real detection
 limitation noted for the adapter path.
+
+## awi-mech-v28 — confounded-channel tier: ENDOGENOUS_MISATTRIBUTION
+
+The third transfer tier: economy has NO clean demand observable
+— the adapter maps demand <- revenue = demand x price x share,
+and the agent's own actions move the channel. Two-sided result:
+
+| cell | season | break3 | adstock |
+|---|---|---|---|
+| control_flat | reject | defer | **adstock 2/3** (false promote) |
+| season_p6_a05 | reject 3/3 | defer | mixed |
+| regime_step_12 | defer | time_step 2/3 | mixed |
+| price_step_m12 | reject | mixed (promote 1/3) | adstock 1/3 |
+| price_probe_every3 | reject | time_step 1/3 | adstock 2/3 |
+
+The bound, measured both ways:
+
+1. **Endogenous structure promotes.** On flat demand the
+   adstock scan promotes 2/3 seeds — `leads <- spend` is the
+   agent's own spend, and spend genuinely causes future
+   revenue: the reconstruction finds the agent's own causal
+   footprint and labels it an environmental ad-stock regime.
+   Detection is true; attribution is wrong-cause.
+2. **Exogenous structure partially survives.** The
+   REGIME_GROWTH step promotes `time_step` 2/3 (a real growth
+   break through the proxy); the demand_shock sinusoid never
+   surfaces (0/3) — smeared by customer-integration and the
+   price multiplier.
+
+**Transfer taxonomy, complete:**
+
+| tier | ontology/channel | result |
+|---|---|---|
+| free rename | warehouse (v27) | TRANSFER_DETECTABLE |
+| channel-quality gate | economy lag (v23/v24) | needs derived channel + validity mask |
+| confounded proxy | economy demand (v28) | ENDOGENOUS_MISATTRIBUTION |
+
+Program implication: where the observable is policy-confounded,
+a mechanism-aware arm "learns its own actions" — the sharpest
+form of the policy-dependence bound, and the measured reason a
+demand-mechanism arm cannot run on economy records without an
+agent-action-disentangled channel (e.g., a no-action counter-
+factual lane or price-controlled revenue residuals).
