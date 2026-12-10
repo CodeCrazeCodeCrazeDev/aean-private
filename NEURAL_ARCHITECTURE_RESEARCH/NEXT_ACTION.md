@@ -64,13 +64,22 @@ its decision-value channel is the live autonomous edge:
   Probe requirement: per-episode constant spend rate.
 - Family 1 (conservation lag): fully closed (awi-dec-v1..v10;
   CLASS_LABELS_LOAD_BEARING ratio 0.14).
-- **NEXT: awi-dec-v11** — does threshold DETECTION carry decision
-  value? Blind arm treats a demand jump as exogenous noise;
-  aware arm knows it's installed-base-driven and can (a)
-  front-load spend to cross the cliff, (b) not misread the jump.
-  Same paired-arm harness as v6-v9; new confound cell
-  (week_step) tests whether acting on a MISclassified break
-  harms — the decision-level analog of axis attribution.
+- **awi-dec-v11 [MEASURED] SUPPORTED + AXIS_ATTRIBUTION_FREE** —
+  threshold anticipation pays +48.6/ep pooled (4/4 cells,
+  control 0), but misattribution is FREE under the paced regime:
+  paced ordering saturates the demand cap -> customers ~
+  mu_lo*week -> the policy itself re-couples the axes, so (a)
+  the paired vote loses its evidence (aware misclassified
+  'threshold' on 6/6 step seeds) and (b) a customers-axis K_hat
+  is a correct week proxy — naive times the overbook for free.
+  **Detection quality is policy-dependent** — a detector
+  validated on probe records degenerates under deployment.
+- **NEXT: awi-dec-v12 / mech-v26** — leads-axis threshold
+  (demand regime on cumulative EXPOSURE, agent-controlled): the
+  crossing week truly varies with spend policy -> axis
+  attribution can actually bind. Re-run the v11 harm test where
+  it isn't degenerate; also tests whether detector re-checks
+  mid-deployment fix the policy-dependence.
 - Families 2/3/4: still declined at compose.
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see

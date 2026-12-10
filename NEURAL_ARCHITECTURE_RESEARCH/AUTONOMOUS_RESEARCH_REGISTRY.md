@@ -373,3 +373,29 @@ customers-axis and week-axis candidate breaks. Result:
 Opens awi-dec-v11: threshold-detection decision value +
 acting-on-misclassified-break harm (axis attribution at the
 decision endpoint).
+
+### Experiment result - awi-dec-v11 `[MEASURED]`
+
+Decision value of the v25 threshold fingerprint: `SUPPORTED` —
+pooled aware-blind +48.55/ep, 4/4 threshold cells positive,
+control exactly 0. Anticipation (overbooking arrivals for the
+predicted crossing week) is the paying channel; a spike-adopting
+blind baseline isolates it from mere reaction speed.
+
+The falsifier that failed is the finding: naive-aware >= 0 on
+all 6 step-cell seeds -> `AXIS_ATTRIBUTION_FREE` under the paced
+regime. Paced ordering saturates the demand cap, pinning
+customers ~ mu_lo*week: the decision-optimal policy re-couples
+the axes v25's probe decorrelated. Two consequences:
+
+- The paired vote loses its evidence — aware itself
+  misclassified 'threshold' on 6/6 step seed-cells.
+- A customers-axis K_hat is then a correct WEEK proxy, so
+  misattribution times the overbook correctly for free (naive
+  even beat aware on 3/6 step seeds, +9 to +29).
+
+Detection quality is POLICY-DEPENDENT: a detector validated on
+probe-diverse records degenerates under the deployed policy's
+own trajectories. Open follow-up: a leads-axis threshold
+(exposure-driven awareness) is decorrelatable by spend policy
+and would re-test attribution where it can actually bind.
