@@ -36,8 +36,10 @@ BreakProposal = namedtuple(
 MIN_OBS = 6            # pooled min weeks each side of a break
 EP_MIN_OBS = 3         # per-episode min weeks each side
 PROMOTE_GAIN = 0.30    # pooled two-segment must cut SSE by >= this
-SPREAD_MARGIN = 0.7    # winning axis needs >= this share of
-                       # decisive episode votes
+SPREAD_MARGIN = 0.6    # winning axis needs >= this share of
+                       # non-abstaining episode votes
+IMP_MIN = 0.1          # episode abstains if no axis's split beats
+                       # its flat SSE by >= this fraction
 
 
 def _episodes(records):
@@ -166,3 +168,125 @@ def scan_demand_break(records,
     return BreakProposal(
         "DemandBreak", kind, axis, b_star, g, g_o, sp, sp_o,
         err, flat, n, decided, detail)
+
+
+AXES3 = {"customers": "threshold", "week": "time_step",
+         "exposure": "exposure"}
+
+
+def scan_demand_break3(records,
+                       promote_gain: float = PROMOTE_GAIN,
+                       vote_share: float = SPREAD_MARGIN):
+    """Three-axis generalization (awi-dec-v12): adds 'exposure'
+    (cumulative leads — agent-controlled spend) to {customers,
+    week}. The exposure axis matters because its crossing week is
+    policy-controlled — spend variation decorrelates it from the
+    calendar where the demand cap pins customers ~ mu*week.
+
+    Same structure as scan_demand_break: pooled two-segment
+    existence on the best axis, then a paired per-episode vote
+    among all three pooled candidate breaks. kind in {"flat",
+    "threshold", "exposure", "time_step", "ambiguous"}; decided
+    "promote" only for a decisive axis winner.
+    """
+    eps = _episodes(records)
+    xs = {"customers": [], "week": [], "exposure": []}
+    ys = []
+    for ep in eps:
+        run = 0.0
+        for r in ep:
+            run += r.get("leads", r.get("ordered", 0.0))
+            xs["customers"].append(r["customers"])
+            xs["week"].append(r["week"])
+            xs["exposure"].append(r.get("exposure", run))
+            ys.append(r["demand"])
+    n = len(ys)
+    flat = _flat_sse(ys) if n >= 2 * MIN_OBS else float("inf")
+    if flat == float("inf") or flat <= 0:
+        return BreakProposal("DemandBreak3", "flat", "customers",
+                             None, 0.0, 0.0, float("inf"),
+                             float("inf"), flat, flat, n, "reject",
+                             {})
+
+    best, gains = {}, {}
+    for ax, ax_xs in xs.items():
+        b, sse = _best_break(ax_xs, ys, MIN_OBS)
+        best[ax], gains[ax] = (b, sse), 1.0 - sse / flat
+    gain = max(gains.values())
+    if gain < promote_gain:
+        decided = "defer" if gain >= promote_gain * 0.5 else "reject"
+        return BreakProposal("DemandBreak3", "flat", "customers",
+                             None, gain, 0.0, float("inf"),
+                             float("inf"),
+                             min(s for _, s in best.values()), flat,
+                             n, decided, {})
+
+    # axis attribution: range-NORMALIZED per-episode break
+    # dispersion. Within one episode the axes are collinear — free
+    # fits are identical (measured: imp 0.963 on all three). Across
+    # episodes the CAUSAL axis's break lands at the same K while
+    # proxy axes' breaks scatter with the trajectory. The earlier
+    # failure was comparing raw IQRs across axes with different
+    # units (customers IQR 16.8/350=5% actually beat week 3/30=10%);
+    # normalize by each axis's pooled range. Episodes with no
+    # detectable in-episode break abstain (non-crossers would
+    # inject boundary noise).
+    def _ep_xs(ep):
+        run = 0.0
+        out = {"customers": [], "week": [], "exposure": []}
+        for r in ep:
+            run += r.get("leads", r.get("ordered", 0.0))
+            out["customers"].append(r["customers"])
+            out["week"].append(r["week"])
+            out["exposure"].append(r.get("exposure", run))
+        return out
+
+    breaks = {ax: [] for ax in xs}
+    detail = {}
+    for i, ep in enumerate(eps):
+        ax_xs = _ep_xs(ep)
+        ey = [r["demand"] for r in ep]
+        se_flat = _flat_sse(ey)
+        per = {}
+        for ax in xs:
+            b, s = _best_break(ax_xs[ax], ey, EP_MIN_OBS)
+            per[ax] = (b, 1.0 - s / se_flat if se_flat > 0 else 0.0)
+        detail[i] = {a: per[a][0] for a in per}
+        if max(v[1] for v in per.values()) >= IMP_MIN:
+            for ax in xs:
+                if per[ax][0] is not None:
+                    breaks[ax].append(per[ax][0])
+
+    ranges = {ax: max(xs[ax]) - min(xs[ax]) or 1.0 for ax in xs}
+    disp = {}
+    for ax in xs:
+        vals = sorted(breaks[ax])
+        m = len(vals)
+        if m < 3:
+            disp[ax] = float("inf")
+        else:
+            q1, q3 = vals[int(0.25 * m)], vals[min(m - 1,
+                                                  int(0.75 * m))]
+            disp[ax] = (q3 - q1) / ranges[ax]
+    ranked = sorted(disp.items(), key=lambda kv: kv[1])
+    top_ax, top_d = ranked[0]
+    second_ax, second_d = ranked[1]
+    if top_d < float("inf") \
+            and top_d <= vote_share * second_d:
+        kind = AXES3[top_ax]
+        decided = "promote"
+        b_star, err = best[top_ax]
+        g, g_o = gains[top_ax], max(
+            g for a, g in gains.items() if a != top_ax)
+        sp, sp_o = top_d, second_d
+    else:
+        kind = "ambiguous"
+        top_ax = max(gains, key=gains.get)
+        b_star, err = best[top_ax]
+        g = gains[top_ax]
+        g_o = max(g for a, g in gains.items() if a != top_ax)
+        sp, sp_o = top_d, second_d
+        decided = "defer"
+    return BreakProposal("DemandBreak3", kind, top_ax, b_star,
+                         g, g_o, sp, sp_o, err, flat, n, decided,
+                         detail)

@@ -2075,6 +2075,27 @@
    ],
    "expected_resource_cost": "minutes CPU",
    "result": "SUPPORTED (+48.6 pooled, 4/4 cells, control 0); AXIS_ATTRIBUTION_FREE \u2014 naive never harmed (0/2 step cells), misattribution free under paced-regime collinearity"
+  },
+  {
+   "protocol": "awi-dec-v12",
+   "status": "PREDECLARED",
+   "hypothesis": "Exposure-threshold detection carries decision value via crossing anticipation/acceleration; a customers-axis-only naive detector is harmed on exposure cells (mistimed crossings) \u2014 axis attribution binds where the axis is policy-controlled.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_demand_break3 (3-axis range-normalized dispersion) + kind-conditioned transforms; blind = EWMA+spike-adopt",
+   "baselines": [
+    "blind EWMA+spike-adopt",
+    "naive customers-axis-only"
+   ],
+   "dataset": "7 cells x 3 seeds x 8 eps x 30 weeks, warm=2",
+   "evaluation_metrics": [
+    "aware-blind delta/ep",
+    "naive-aware delta/ep on exposure cells"
+   ],
+   "failure_criteria": [
+    "SUPPORTED: pooled>0, >+2.0 on >=3/4 scored cells, |ctrl|<=2.0",
+    "AXIS_MATTERS: naive-aware < -2.0 on >=2/3 exposure cells"
+   ],
+   "expected_resource_cost": "minutes CPU"
   }
  ]
 }
