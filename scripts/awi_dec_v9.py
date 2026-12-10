@@ -9,7 +9,7 @@ surviving the fill.
 This sweeps start_cash on the strongest cells to find the bound:
 pacing needs enough runway to order D weeks of leads before the
 first arrivals repay. Cells: stationary_d3, conditional_bulk,
-drop20, control_d0 x start_cash {150, 250, 400, 800} x 3 seeds
+drop20, control_d0 x start_cash {40, 60, 90, 150} x 3 seeds
 x 8 episodes, warm=2.
 
 Predeclared analysis (registered before results):
@@ -52,7 +52,7 @@ def main():
         args.seeds = [6101]
         args.episodes = 4
 
-    cashes = [150, 250, 400, 800]
+    cashes = [40, 60, 90, 150]
     cells = {
         "stationary_d3": dict(pipeline_delay=3),
         "conditional_bulk": dict(pipeline_delay=4, delay_fast=1,

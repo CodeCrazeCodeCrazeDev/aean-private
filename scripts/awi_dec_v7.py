@@ -66,8 +66,10 @@ class ArmV7(v6.Arm):
                           and "conditional"
                           in self.last_flags.split("+")
                           else 0.0)
+        flags = set(self.last_flags.split("+"))
         self.leak_scale = (1.0 / 0.8   # p_hat=0.2 cells
-                           if self.transform == "pace_infl" else 1.0)
+                           if (self.transform == "pace_infl"
+                               and "leaky" in flags) else 1.0)
 
 
 def run_arm_v7(cfg, transform, seed, episodes, warm_eps):
