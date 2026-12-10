@@ -2227,6 +2227,20 @@
    "verdict": "COMPOSED_TRANSFER_SUPPORTED",
    "pooled_aware_blind": 48.41,
    "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-mech-v28",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "economy transfer is confounded-channel-gated: exogenous mechanisms may survive the revenue proxy, but endogenous price breaks may promote as environmental mechanisms (cause unattributable from the channel)",
+   "cells": [
+    "control_flat",
+    "season_p6_a05",
+    "regime_step_12",
+    "price_step_m12",
+    "price_probe_every3"
+   ],
+   "verdict_rule": "CONFOUNDED_DETECTABLE iff season promotes on >=2/3 seeds and control clean >=2/3; ENDOGENOUS_MISATTRIBUTION if a price confound cell promotes >=2/3"
   }
  ]
 }

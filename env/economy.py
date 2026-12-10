@@ -133,6 +133,11 @@ class EconomyConfig:
                                        # mechanism). None = rng-drawn
                                        # [0, 0.4] * capital_intensity scale.
                                        # Fourth mechanism family: episodic.
+    demand_season_period: float | None = None  # periodic demand_shock:
+    demand_season_amp: float = 0.0             #   shock *=
+    demand_season_phase: float = 0.0           #   (1+amp*sin(2pi(m+phi)/P))
+    regime_step_month: int | None = None       # deterministic regime
+    regime_step_to: int | None = None          #   override at month
 
 
 @dataclass
@@ -382,6 +387,10 @@ class EconomyEnv:
     def _step_macro(self):
         row = REGIME_T[self.regime]
         self.regime = self.rng.choices([0, 1, 2], weights=row)[0]
+        if (self.cfg.regime_step_month is not None
+                and self.state.month >= self.cfg.regime_step_month
+                and self.cfg.regime_step_to is not None):
+            self.regime = self.cfg.regime_step_to
         if self.rng.random() < self.spec.reg_shock_prob:
             # regulatory shock: compliance fine + reputation hit; fatal if weak
             self.state.cash *= (1 - 0.4 * self.spec.axes.regulatory_load)
@@ -426,6 +435,14 @@ class EconomyEnv:
         s = self.state
         self._apply_price_queue()
         growth = self.spec.base_growth + REGIME_GROWTH[self.regime]
+        season = 1.0
+        if self.cfg.demand_season_period:
+            season = (1.0 + self.cfg.demand_season_amp
+                      * math.sin(2.0 * math.pi
+                                 * (s.month
+                                    + self.cfg.demand_season_phase)
+                                 / self.cfg.demand_season_period))
+        shock = (1.0 + growth) * season
         installed = sum(self.customers)
         net_bonus = (1 + installed) ** self.spec.network_gamma
         channel = 1.0 + self.marketing
@@ -433,7 +450,7 @@ class EconomyEnv:
 
         if self.population is not None:
             for seg in self.segments:
-                seg.demand_shock = 1 + growth
+                seg.demand_shock = shock
             offers = [{"price": c["firm"].price, "quality": c["firm"].quality,
                        "spend": c["firm"].spend} for c in self.competitors]
             res = self.population.step(s, self.segments, offers,
@@ -465,7 +482,7 @@ class EconomyEnv:
         total_rev = 0.0
         whale_loss = False
         for i, seg in enumerate(self.segments):
-            seg.demand_shock = 1 + growth
+            seg.demand_shock = shock
             # founder's attractiveness
             f_score = (math.exp(-seg.price_sensitivity * (s.eff_price - 1))
                        * (0.3 + 0.7 * s.product_quality * s.team_quality)
