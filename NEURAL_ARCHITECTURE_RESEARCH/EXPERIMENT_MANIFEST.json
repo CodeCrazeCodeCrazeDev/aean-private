@@ -2212,7 +2212,7 @@
   },
   {
    "protocol": "awi-dec-v17",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11",
    "hypothesis": "the composed dispatcher transfers to warehouse: detector outputs re-parameterize an ontology-native base-stock transform (transforms themselves are ontology-specific per v1-v8 \u2014 the dispatch pattern is what ports)",
    "cells": [
@@ -2223,7 +2223,10 @@
     "delay_d4",
     "week_step_12"
    ],
-   "verdict_rule": "COMPOSED_TRANSFER_SUPPORTED iff pooled>0 AND >=3/4 mech cells positive AND |control|<=2.0; prudence step>=-2.0 and no excess stockouts"
+   "verdict_rule": "COMPOSED_TRANSFER_SUPPORTED iff pooled>0 AND >=3/4 mech cells positive AND |control|<=2.0; prudence step>=-2.0 and no excess stockouts",
+   "verdict": "COMPOSED_TRANSFER_SUPPORTED",
+   "pooled_aware_blind": 48.41,
+   "measured": "2026-12-11"
   }
  ]
 }

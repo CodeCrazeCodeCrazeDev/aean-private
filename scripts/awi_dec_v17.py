@@ -151,8 +151,21 @@ class Arm:
                 sum((d - m) ** 2 for d in self.demands) / (n - 1))
         if self.family == "season" and self.season:
             mu, amp, phi, p = self.season
-            mu_t = mu * (1.0 + amp * math.sin(
-                2.0 * math.pi * (env.week + h + phi) / p))
+            # TWO measured failure modes, both in mu_t:
+            # 1. point forecast at w+h under-orders the rising
+            #    leg / over-orders the falling leg — leadtime
+            #    demand is the integral over [w+1, w+h]
+            # 2. pooled mu_hat mismatches per-episode demand_mu
+            #    (reset draws U(8,22)) — use the detected SHAPE
+            #    with the episode-local level
+            n = len(self.demands)
+            mu_loc = (sum(self.demands) / n) if n else mu
+            hh = int(round(h))
+            shape = sum(
+                1.0 + amp * math.sin(
+                    2.0 * math.pi * (env.week + i + phi) / p)
+                for i in range(1, hh + 1)) / hh
+            mu_t = mu_loc * shape
         elif (self.family in ("threshold", "exposure",
                               "time_step", "adstock")
               and self.break_det):

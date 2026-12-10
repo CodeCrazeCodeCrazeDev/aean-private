@@ -1380,3 +1380,41 @@ Zero confound misattribution; control clean. Findings:
 Warehouse mechanisms added: demand_season_*, demand_threshold /
 order_threshold + demand_mu_hi, demand_step_*. 70/70 existing
 warehouse tests unaffected by the additive obs() fields.
+
+## awi-dec-v17 — composed arm in warehouse: COMPOSED_TRANSFER_SUPPORTED +48.4
+
+The last matrix cell: does the DISPATCHER transfer to a second
+ontology where the transforms must be re-derived? (v1-v8
+measured transforms as ontology-specific.) The aware arm keeps
+the warehouse base-stock shape and re-parameterizes it purely
+from detected parameters through the same precedence.
+
+| cell | aware-blind/ep | dispatch |
+|---|---|---|
+| delay_d4 | +146.5 | lag/adstock — h=L+1 correction, stockouts halved |
+| thr_orders_k200 | +32.2 | adstock (d->1 limit) -> exposure anticipation |
+| thr_sales_k120 | +23.5 | adstock/threshold anticipation |
+| season_p8_a04 | +18.5 | season |
+| week_step_12 | +21.6 | time_step (confound, positive) |
+| control_flat | +0.8 | adstock false-promote, costless |
+
+Two transform iterations were measured, both real failure modes:
+
+1. **Point forecast -> horizon integral.** mu_t keyed to the
+   forecast at w+h under-orders the rising leg and over-orders
+   the falling leg (measured -2.4/ep; stockouts ABOVE blind
+   40 vs 32). Leadtime demand is the integral over [w+1, w+h].
+2. **Pooled level -> episode-local level.** env.reset draws
+   demand_mu ~ U(8,22) per episode; pooled mu_hat mismatched
+   the episode's own baseline (-15.5/ep on s6303). Fixed:
+   detected shape x episode-local mean -> +18.5/ep.
+
+Grace property: self.L is set BEFORE family dispatch, so the
+lag correction rides along even when another family wins —
+delay_d4 earned +146 under an 'adstock' label.
+
+Finding: scan_adstock_threshold can false-promote on
+flat-demand warehouse records (control dispatched 'adstock'
+all 3 seeds) — costless (+0.8) because the break_det gate
+requires post-break demand evidence, but a real detection
+limitation noted for the adapter path.
