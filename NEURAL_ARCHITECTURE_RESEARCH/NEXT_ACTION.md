@@ -43,10 +43,10 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 ## Open flags
 
-- `ops/kernel.py:1024` calls `authorize_commercial_offer` WITHOUT
-  `actor=agent_id` (signature accepts it; `authorize_manual_trial`
-  threads it) — merge-resolution asymmetry flagged in ADR-010
-  known-risks; operator decides whether to restore attribution.
+- RESOLVED 2026-12-10: `ops/kernel.py:1024` `actor=agent_id`
+  restored — the branch had threaded it; the merge took master's
+  older call. Re-pinned, ADR-010 amended, 92/92 commercial tests
+  green.
 - `batch_tx`/`_tx_depth` is absent from this lineage — if it merges
   in later it needs its own re-pin review (ADR-010 covers only
   `620205b`).
