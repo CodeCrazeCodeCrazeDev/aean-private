@@ -1916,7 +1916,7 @@
   },
   {
    "protocol": "awi-dec-v9",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "hypothesis": "Detection decision value in the funnel has a solvency bound: below a start_cash threshold, pacing dies during the pipeline-fill window and detection value disappears or inverts.",
    "target_project": "AEAN",
    "candidate_architecture": "deterministic paced-ordering + classify_delivery (awi_dec_v6 harness)",
@@ -1935,7 +1935,36 @@
    "authority": "research-only solvency bound; grants no promotion, deployment, or external action",
    "registered_before_results_eat": "2026-12-10T23:05:00+03:00",
    "run_log": "data/awi_dec_v9_run.log",
-   "raw_output": "data/awi_dec_v9.json"
+   "raw_output": "data/awi_dec_v9.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T23:08:00+03:00",
+   "actual_end_eat": "2026-12-10T23:25:00+03:00",
+   "result": {
+    "verdict": "CELL_DEPENDENT",
+    "grid_mean_delta_per_ep": {
+     "stationary_d3": {
+      "40": 18.03,
+      "60": -8.36,
+      "90": 127.36,
+      "150": 184.23
+     },
+     "conditional_bulk": {
+      "40": 18.03,
+      "60": 573.32,
+      "90": 409.96,
+      "150": 248.81
+     },
+     "drop20": {
+      "40": 18.12,
+      "60": -151.01,
+      "90": -374.92,
+      "150": -260.62
+     },
+     "control_d0": "0.00 at all levels"
+    },
+    "interpretation": "solvency bound exists and is regime-specific: stationary needs ~cash90 (cash40 positive is the mutual-death artifact); conditional fast-lane pays at any cash; drop20 under the inflation transform is negative at every viable level \u2014 spend-rate-vs-survival is the funnel's binding constraint",
+    "consequence": "completes the deployment-economics trio for decision value: history bound (v3), solvency bound (v9), and the transform map (v4-v8); the funnel channel pays only with sufficient runway AND a solvency-safe transform"
+   }
   }
  ]
 }

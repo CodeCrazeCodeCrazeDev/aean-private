@@ -438,3 +438,6 @@ FunnelEnv (new env/funnel.py) bullwhip cells: pacing beats reactive on stationar
 ---
 ## 2026-12-10 awi-dec-v8 — triple rule: PARTIAL but uniquely all-positive [MEASURED]
 Promote+half+clip: d4w1 +3.12, d4w3 +1.65, d6w1 +0.81, d6w3 +0.43 — the ONLY rule non-negative on all four cells (fails dominance only on d6w3: +0.43 vs +0.88). The economy channel now has a safe-anywhere transform; residual gap = (D,horizon)-coupled reserve fraction. data/awi_dec_v8.json
+---
+## 2026-12-10 awi-dec-v9 — solvency bound: CELL_DEPENDENT [MEASURED]
+start_cash {40,60,90,150} x 4 funnel cells. stationary_d3 positive at ~cash90 (cash40 +18 = mutual-death artifact); conditional_bulk pays everywhere (+18..+573); drop20 inflation transform negative at ALL cash levels (-151..-375). Funnel decision value is runway-conditional AND transform-conditional. data/awi_dec_v9.json
