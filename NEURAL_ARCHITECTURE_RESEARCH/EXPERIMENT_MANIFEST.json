@@ -1514,6 +1514,32 @@
     "interpretation": "detection output is decision-useful: correct lead-time + class-conditioned batching/inflation convert measured detection into reward. Value concentrated in lead correction; flags add conditional/leak handling.",
     "consequence": "first decision-level positive for the mechanism-detection line; supports NEXT_ACTION's 'decision task per mechanism class' as the bridging path between statistical detectors and the suspended neural ranker gate."
    }
+  },
+  {
+   "protocol": "awi-dec-v2",
+   "status": "PREDECLARED",
+   "hypothesis": "Settle-lag detection has decision value in the economy ontology: a scripted-founder policy whose spend fractions respect a (D_hat + runway_floor)*burn reserve beats a mechanism-blind (D=0) arm on bitwise-identical worlds.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic detector-informed scripted-founder spend sizing (scan_settle_lag); no neural component",
+   "baselines": [
+    "identical scripted_founder with nominal D=0 reserve on identical env seeds/axes/policy-rng"
+   ],
+   "dataset": "EconomyEnv 24-month episodes; settle D in {0,2,4,6}; seeds 2101/2202/2303 x 10 episodes per arm; detection on accumulated transitions after 3 warm episodes",
+   "evaluation_metrics": [
+    "mean paired episode reward delta (aware-blind) per cell",
+    "gated-proposal rate",
+    "death rate",
+    "first-detection lag vs true D"
+   ],
+   "failure_criteria": [
+    "pooled mean delta (non-control cells) <= 0, or delta > 0 on fewer than 2/3 non-control cells",
+    "control_d0 |delta| > 0.02 mean (reserve sizing costly when prior correct)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only cross-ontology decision-value screen; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T19:05:00+03:00",
+   "run_log": "data/awi_dec_v2_run.log",
+   "raw_output": "data/awi_dec_v2.json"
   }
  ]
 }
