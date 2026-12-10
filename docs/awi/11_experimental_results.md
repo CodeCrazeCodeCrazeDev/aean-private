@@ -914,3 +914,74 @@ orders have fully-verifiable windows. scan_settle_lag tolerates the
 same holes because it scores a per-month identity, not per-order
 assignment. Channel constraint refined: attribution granularity,
 not just completeness.
+
+# 11l — Detection decision value (`awi-dec-v1`–`v5`) `[MEASURED]`
+
+The v6–v24 arc measured DETECTION only. This five-protocol arc asks
+the question detection was for: does the detected mechanism class
+earn reward when fed to a decision policy? Paired detector-informed
+vs mechanism-blind arms on bitwise-identical RNG streams.
+
+## awi-dec-v1 — warehouse decision value: SUPPORTED
+
+Base-stock ordering, nominal-lead blind vs classify_delivery-informed
+aware (lead=window d+j, conditional->batch>=18, leaky->1/(1-p)).
+8 cells x 3 seeds x 8 episodes, 2-episode detect warm-up.
+
+| cell | mean delta/ep |
+|---|---|
+| control_d1 | +0.00 (falsifier satisfied) |
+| stationary_d4 | +110.2 |
+| jitter_d1j2 | +61.2 |
+| conditional_fast | +92.6 |
+| latent_04 | +63.2 |
+| step_d1d4 | +44.2 |
+| drop30 | +97.2 |
+| compound_stepjit | +73.7 |
+
+Pooled +67.8, 24/24 seed-cells positive. Gains persist on detection
+misses — the window scan's d+j lead carries most of the value;
+class flags add batching/inflation.
+
+## awi-dec-v2 — economy settle-lag: SUPPORTED (weak)
+
+scripted_founder arms; blind sizes spends with D=0, aware detects
+D via scan_settle_lag and caps spends to hold (D+floor)*burn.
+d0/d2/d4/d6 x 3 seeds x 10 episodes x horizon 24.
+
+Pooled non-control +0.913, 3/3 cells positive, control_d0 exactly
++0.000, D_hat exact 9/9. Channel: survival-gate margin (d6 gate
+rate 0.14->0.05) + death reduction (17->12), not lead-time
+ordering. One negative seed-cell (d4 s2101 -0.31).
+
+## awi-dec-v3 — history requirement sweep
+
+wh cells x warm {1,2,4,6}; ec cells x warm {1,3,6}.
+
+| ontology | verdict |
+|---|---|
+| warehouse | HISTORY_CHEAP — warm=1 already best everywhere |
+| economy | AMBIGUOUS — non-monotone, sign-unstable; premature detection harms (d6 warm1 -0.82) |
+
+## awi-dec-v4 — engagement-rule ablation
+
+full / promote-gated / half / cashfrac reserves on d4,d6 x warm
+{1,3}. Verdict DETECTION_WRONGLY_PROMOTES + transform-fragile:
+promote-gating fixes d6w1 (-0.82 -> +0.46); half fixes d4w3
+(-0.27 -> +1.65) but weakens d6w3; cashfrac degenerates to blind.
+No static rule dominates.
+
+## awi-dec-v5 — joint rule: PARTIAL
+
+promote-gate + horizon-clipped reserve. d6w1 harm fixed
+(-0.82 -> +0.50); d4w3 -0.265 unreachable by gating/clip (only
+v4's half fixes it, at cost to d6). Detection exonerated — every
+residual negative sits in the engagement transform.
+
+## Arc verdict
+
+Detection -> decision value is REAL but the transform is the
+bottleneck: warehouse's lead-time channel converts trivially;
+economy's reserve channel needs confidence-gated + (D,horizon)-
+joint graduation. Any learned component re-entering the neural
+gate must beat the deterministic transform, not just detection.
