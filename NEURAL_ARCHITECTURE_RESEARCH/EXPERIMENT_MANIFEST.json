@@ -2171,6 +2171,21 @@
    ],
    "verdict_rule": "SUPPORTED iff pooled>0 AND >=3/4 season cells >+2.0 AND |control|<=2.0; prudence on week_step>=-2.0 and deaths",
    "result": "SUPPORTED +292.4 pooled; 4/4 cells >0 (+181..+545, amplitude-scaled); control/step 0.0; 0 deaths"
+  },
+  {
+   "protocol": "awi-dec-v16",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "a single arm dispatching season>adstock>threshold>lag transforms by detected class captures decision value across cells without cross-family misattribution harm",
+   "cells": [
+    "control_flat",
+    "lag_d5",
+    "threshold_k40",
+    "decay90_k60",
+    "season_p8_a05",
+    "week_step_10"
+   ],
+   "verdict_rule": "COMPOSED_SUPPORTED iff pooled>0 AND >=3/4 mech cells positive AND |control|<=2.0; MISATTRIBUTION_HARM suffix on wrong-family dispatch with harm"
   }
  ]
 }
