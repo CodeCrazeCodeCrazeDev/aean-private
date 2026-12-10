@@ -2209,6 +2209,21 @@
    "verdict_rule": "TRANSFER_DETECTABLE iff >=2/3 season cells promote season AND >=2/3 threshold cells promote threshold on >=2/3 seeds, control clean, no confound misattribution; SCHEMA_GATED if all reject",
    "verdict": "TRANSFER_DETECTABLE",
    "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-dec-v17",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "the composed dispatcher transfers to warehouse: detector outputs re-parameterize an ontology-native base-stock transform (transforms themselves are ontology-specific per v1-v8 \u2014 the dispatch pattern is what ports)",
+   "cells": [
+    "control_flat",
+    "season_p8_a04",
+    "thr_sales_k120",
+    "thr_orders_k200",
+    "delay_d4",
+    "week_step_12"
+   ],
+   "verdict_rule": "COMPOSED_TRANSFER_SUPPORTED iff pooled>0 AND >=3/4 mech cells positive AND |control|<=2.0; prudence step>=-2.0 and no excess stockouts"
   }
  ]
 }
