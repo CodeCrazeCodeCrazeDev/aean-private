@@ -1,0 +1,229 @@
+{
+  "report_id": "research-cycle-2026-12-11-jepa-input-integrity",
+  "generated_at": "2026-12-11T16:33:05+03:00",
+  "branch": "devin/research-swarm-jepa-controls",
+  "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
+  "evidence_labels": [
+    "MEASURED",
+    "REPO",
+    "USER",
+    "EST",
+    "NOT RUN"
+  ],
+  "current_architecture_qualification_status": {
+    "status": "NO_QUALIFIED_ARCHITECTURE",
+    "operating_baseline": "deterministic rules plus targeted statistical/evidence controls",
+    "label": "REPO+MEASURED",
+    "note": "No neural architecture has independent entrepreneurial-intelligence qualification. Same-session adversarial screens are not independent qualification."
+  },
+  "active_workers_and_actual_sessions": {
+    "active_workers_at_report_time": [],
+    "logical_workers": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05",
+      "W06",
+      "W07",
+      "W08",
+      "W09",
+      "W10",
+      "W11",
+      "W12"
+    ],
+    "workers_used_in_cycle": {
+      "T-20261211-jepa-channel-controls": [
+        "W02",
+        "W09",
+        "W10",
+        "W11"
+      ],
+      "T-20261211-jepa-channel-paired": [
+        "W02",
+        "W09",
+        "W10",
+        "W11"
+      ]
+    },
+    "actual_execution_mode": "one local Devin Desktop CLI session; repository-local logical worker isolation only; sequential execution; no genuine independent worker sessions",
+    "actual_session_identifiers": "no stable external Devin session id exposed to the agent; ephemeral shell ids are not research-worker sessions",
+    "failed_spawn_evidence": "three attempted Devin subagent spawns failed with Permission denied: no API providers are available",
+    "parallelism_misrepresented": false,
+    "label": "MEASURED+REPO"
+  },
+  "completed_experiments": [
+    {
+      "protocol": "jepa-channel-controls-v1",
+      "verdict": "SIMPLE_CONTROL_SUFFICES_SCREEN",
+      "artifact": "data/jepa_channel_controls.json",
+      "sha256": "9e458cffbf09e7405c7d8edc5abc4bf1e6f9f00bf7cf3dce12e1cbc1545fede9",
+      "label": "MEASURED"
+    },
+    {
+      "protocol": "jepa-channel-controls-v2",
+      "verdict": "INCONCLUSIVE_SCREEN",
+      "artifact": "data/jepa_channel_paired.json",
+      "sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab",
+      "run_log_sha256": "cf9ca0222e18427e335d9f1b20bc140b812ae3271b18eb9f1e0e970a00e3a1e5",
+      "failed_first_attempt_log_sha256": "d46f06db3ead9f45e155b749224f1ee9cab91215592e776def3a5b86139147da",
+      "label": "MEASURED"
+    }
+  ],
+  "new_scientific_discoveries": [
+    "[MEASURED] Frozen aggregate JEPA channel-gate evidence did not survive simple-control comparison: schema+KNN small-corruption means 0.7353/0.8142/0.7214 vs JEPA 0.1765/0.1694/0.1637 across aggregate/tom/citizens under legacy matched methodology.",
+    "[MEASURED] The paired split-calibrated v2 experiment still found much higher control detection: 0.8031/0.8864/0.6306 vs JEPA 0.1742/0.2576/0.2793.",
+    "[MEASURED] Oracle-matched non-deployable diagnosis isolated weak JEPA detection power: 0.1288/0.1288/0.1171 vs KNN 0.2954/0.3636/0.5856.",
+    "[MEASURED] The simple union is not deployment-qualified either: separate-clean calibration produced clean FP 0.2955 aggregate and 0.3409 tom, though citizens was 0.0541.",
+    "[MEASURED] schema validity and manifold controls are complementary: schema catches field_zero token-contract violations; KNN carries most bin_flip/scramble3 detection."
+  ],
+  "verified_benchmark_results": {
+    "jepa_channel_controls_v1": {
+      "schema_knn_union_small_corruption": {
+        "aggregate": 0.7353,
+        "tom": 0.8142,
+        "citizens": 0.7214
+      },
+      "frozen_jepa_small_corruption": {
+        "aggregate": 0.1765,
+        "tom": 0.1694,
+        "citizens": 0.1637
+      },
+      "jepa_minus_control": {
+        "aggregate": -0.5588,
+        "tom": -0.6448,
+        "citizens": -0.5577
+      }
+    },
+    "jepa_channel_controls_v2": {
+      "deployment_small_corruption_jepa": {
+        "aggregate": 0.1742,
+        "tom": 0.2576,
+        "citizens": 0.2793
+      },
+      "deployment_small_corruption_schema_knn_union": {
+        "aggregate": 0.8031,
+        "tom": 0.8864,
+        "citizens": 0.6306
+      },
+      "deployment_clean_fp_jepa": {
+        "aggregate": 0.0909,
+        "tom": 0.1136,
+        "citizens": 0.1351
+      },
+      "deployment_clean_fp_schema_knn_union": {
+        "aggregate": 0.2955,
+        "tom": 0.3409,
+        "citizens": 0.0541
+      },
+      "oracle_small_corruption_jepa_not_deployable": {
+        "aggregate": 0.1288,
+        "tom": 0.1288,
+        "citizens": 0.1171
+      },
+      "oracle_small_corruption_knn_not_deployable": {
+        "aggregate": 0.2954,
+        "tom": 0.3636,
+        "citizens": 0.5856
+      },
+      "support_configs": 0,
+      "simple_control_configs": 1
+    },
+    "verification": {
+      "focused_tests": "17 passed in 15.31s for test_jepa_channel_paired.py, test_jepa_channel_controls.py, test_research_swarm_registry.py",
+      "research_subset_prior": "50 passed in 1012.06s before paired-protocol instrumentation; focused paired tests independently passed",
+      "registry_validator": "valid:true",
+      "ai_research_strategy_verify": "valid:true",
+      "eval_track_verify": "registry intact: every pinned hash matches"
+    }
+  },
+  "failed_hypotheses": [
+    "[MEASURED] JEPA channel consistency as uniquely valuable input-integrity detection machinery: not supported; deprioritized.",
+    "[MEASURED] schema+KNN as a deployment-ready input-integrity gate: not established; calibration instability remains.",
+    "[MEASURED] Genuine independent parallel Devin research swarm: unavailable in this environment; no API providers."
+  ],
+  "candidate_architecture_rankings": [
+    {
+      "rank": 1,
+      "candidate": "deterministic rules + statistical/evidence controls",
+      "status": "current operating baseline; qualified only within existing scope"
+    },
+    {
+      "rank": 2,
+      "candidate": "hybrid deterministic grounding + statistical mechanism detection",
+      "status": "retained architecture pattern; no neural promotion"
+    },
+    {
+      "rank": 3,
+      "candidate": "trt_w06_defer learned ranker",
+      "status": "bounded synthetic promotion but artifact-mediated/myopic; not deployable"
+    },
+    {
+      "rank": 4,
+      "candidate": "JEPA channel-consistency input-integrity component",
+      "status": "deprioritized after paired simple-control screen"
+    },
+    {
+      "rank": 5,
+      "candidate": "all other neural architecture families",
+      "status": "rejected, terminal, bound-declined, substrate-scoped, or operator-gated; none qualified"
+    }
+  ],
+  "computational_resource_consumption": {
+    "hardware": "Windows CPU-only, 4 CPUs, torch 2.14.1+cpu, CUDA unavailable",
+    "memory": "8.475 GB total; available ranged from roughly 0.18-1.09 GB during this cycle; first v2 attempt terminated silently after entering training under memory pressure",
+    "disk_free": "approximately 769-854 MB free during the cycle",
+    "jepa_v2": "251 training rows; 2,145,289 model params; 3 epochs; script runtime 162.957s; wall clock 16:19:31-16:22:41 EAT including imports; observed python working set about 300 MB during training",
+    "jepa_v1": "no training; runtime not instrumented, but bounded to minutes [EST]",
+    "tests": "focused 17 passed in 15.31s; earlier research subset 50 passed in 1012.06s; no GPU, network download, paid compute, or external service use",
+    "label": "MEASURED except where marked EST"
+  },
+  "security_and_governance_findings": {
+    "external_actions": "none",
+    "production_changes": "none",
+    "paid_credits_or_spend": "none",
+    "credentials_exposed": "none known",
+    "frozen_artifact_hashes": {
+      "data/channel_gate.json": "4a87dd3d9b548352a826629dcc15886281acda30e2273e61413d0c518704d87e",
+      "data/temporal_gate.json": "a1b722b52a289c15ea16b8c94beb428dea6a189e889c1906f8d002e42b92231e",
+      "data/swarm_hypothesis_scan.json": "251a95a162ddfe27e6cea0bb9b05a93860f6bc803c8b02a86f809cd939bd76d3",
+      "data/swarm_bench.json": "0aeb674a4c48cdc249c15dc27abe89c6c9d7f9b3c5a8d34e05d28a22ee954ed0",
+      "data/canonical_verdict.json": "c69b253ccabee1b57d9388f498a3f6dc49b7a391b224ce8260b8b474ac4ce8d3",
+      "data/lm_docs.review.json": "a2b4a8d14f64e5b1cdee2f94a5ee5f8588176b7372ab04aedec8a54267e2e06f"
+    },
+    "qualification_boundary": "same-session adversarial evidence is not independent qualification; no protected benchmark or frozen artifact was modified"
+  },
+  "remaining_blockers": [
+    "[REPO] neural re-entry requires >=500 real decisions with outcomes across sufficient ventures; current corpus remains far below that and is operator-held",
+    "[REPO] input-integrity utility requires a declared corruption/false-positive cost model; without it the v2 tradeoff is not decidable",
+    "[MEASURED] no API providers are available for independent Devin subagent research sessions",
+    "[MEASURED] local RAM/disk pressure makes even tiny neural training fragile",
+    "[REPO] business-gate progress remains operator-held: reviews, approvals, contacts, outcomes, metric closure, Gate-A facts/reviewers, operator time and corpus re-review"
+  ],
+  "repository_commits_and_evidence_locations": {
+    "commits": "see git log on devin/research-swarm-jepa-controls; final report commit is the commit containing this file",
+    "registry": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
+    "manifest": "NEURAL_ARCHITECTURE_RESEARCH/EXPERIMENT_MANIFEST.json",
+    "decision_log": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DECISION_LOG.jsonl",
+    "daily_log": "NEURAL_ARCHITECTURE_RESEARCH/DAILY_RESEARCH_LOG.md",
+    "resume": "NEURAL_ARCHITECTURE_RESEARCH/NEXT_ACTION.md",
+    "architecture_registry": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+    "experiment_scripts": [
+      "scripts/jepa_channel_controls.py",
+      "scripts/jepa_channel_paired.py",
+      "scripts/research_swarm_registry.py"
+    ],
+    "experiment_tests": [
+      "tests/test_jepa_channel_controls.py",
+      "tests/test_jepa_channel_paired.py",
+      "tests/test_research_swarm_registry.py"
+    ]
+  },
+  "next_highest_value_actions": [
+    "[operator] If input-integrity gating matters commercially, declare corruption prevalence and false-positive/missed-corruption costs; then a predeclared costed gate comparison can be run without retraining the v2 model if raw scores suffice.",
+    "[operator] Produce real decision/outcome evidence toward the >=500-decision neural re-entry gate or explicitly keep neural re-entry closed.",
+    "[operator] Free RAM/disk or authorize a bounded external compute environment if further tiny neural replication is desired.",
+    "[operator] Enable independent research sessions/API providers if a genuine parallel swarm is desired.",
+    "[agent] No further autonomous named architecture experiment is currently justified by the registry; do not manufacture post hoc work."
+  ]
+}

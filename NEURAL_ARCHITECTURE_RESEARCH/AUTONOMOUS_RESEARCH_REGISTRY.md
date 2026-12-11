@@ -55,7 +55,7 @@ there.
 | selective_state_space_model | `UNVERIFIED CLAIM` — audit asserts a compact-SSM negative; no artifact, manifest entry, or registry branch exists | carried over from D09 text; not reproducible evidence |
 | gru_lstm | `MEASURED` — GRU is the retained head-level baseline; all challengers rejected | provisional, unqualified at decision level |
 | recurrent_state_space_model | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound, see below |
-| jepa_predictive_representation | `MEASURED as machinery` — `aean/jepa.py` (JEPAPredictor, SIGReg, channel_consistency; arXiv:2610.39302) implemented and measured as input-integrity gating (align_experiment, channel_gate_probe, temporal_gate_probe, `data/jepa_*experiment.json`) | audit status "not implemented" was stale; ordering-screen declined under bound |
+| jepa_predictive_representation | `MEASURED as machinery; INPUT_INTEGRITY_DEPRIORITIZED` — `aean/jepa.py` implemented; v1 simple-control screen beat frozen aggregate channel-gate evidence, and v2 paired split-calibration found no JEPA detection-power advantage (`data/jepa_channel_controls.json`, `data/jepa_channel_paired.json`) `[MEASURED]` | Do not integrate as input-integrity machinery; re-open only with a declared corruption/false-positive cost model plus paired detection-power and calibration advantage |
 | hybrid_statistical_neural | `MEASURED` — deterministic grounding + mechanism-composition hybrids carry functions the model didn't learn | retained as architecture pattern |
 | neuro_symbolic | `MEASURED (partial)` — typed deterministic boundaries deployed; learned symbolic control never promoted | operating boundary |
 | model_predictive_control | `MEASURED` — PUCT advantage is regime-conditional (adaptive competitors only) | simulator-scoped |
@@ -94,9 +94,11 @@ hypothesis.
 1. a new endpoint — labels derived from real decision outcomes
    (the >=500-real-decision gate, operator-held);
 2. a mechanism attacking a bottleneck OTHER than ordering —
-   input-integrity gating (JEPA channel machinery: exists,
-   measured), mechanism detection (deterministic, measured),
-   evidence grounding (hybrid, retained);
+   input-integrity gating, but not the current JEPA channel gate:
+   v2 measured no detection-power advantage over simple controls and
+   left only a cost-model-dependent calibration tradeoff; mechanism
+   detection (deterministic, measured), evidence grounding (hybrid,
+   retained);
 3. a falsifiable hypothesis that predicts decision-level gain on
    the measured endpoint WITHOUT relying on the myopic edge — none
    currently exists, and the myopia bound makes one unlikely by
@@ -106,6 +108,32 @@ Until a re-open condition is met, the program's correct state is
 `NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
 operating baseline — not continued architecture screening.
 
+
+
+### Experiment result - jepa-channel-controls-v1/v2 `[MEASURED]`
+
+`jepa-channel-controls-v1` falsified the frozen aggregate channel-gate
+evidence against cheap controls: schema+KNN mean small-corruption
+flag rates beat the frozen JEPA rows in 3/3 configs under the same
+legacy methodology (`SIMPLE_CONTROL_SUFFICES_SCREEN`). Because v1 was
+aggregate-only and legacy thresholds used the evaluated clean rows,
+`jepa-channel-controls-v2` retrained the tiny probe in bounds and
+compared per-row scores on identical corrupted inputs with separate
+clean calibration.
+
+v2's frozen tradeoff verdict is `INCONCLUSIVE_SCREEN`: schema+KNN
+detected far more small corruptions (0.8031/0.8864/0.6306 versus
+JEPA 0.1742/0.2576/0.2793 across aggregate/tom/citizens), but its
+clean false-positive rate was worse in aggregate/tom and better in
+citizens; no cost model exists to price that tradeoff. The decisive
+architectural measurement is detection power: oracle-matched
+(non-deployable) JEPA small-corruption detection was only
+0.1288/0.1288/0.1171 versus KNN 0.2954/0.3636/0.5856, and paired
+discordance was control-sided. Therefore JEPA channel consistency is
+not qualified or retained as residual input-integrity machinery. The
+branch is deprioritized rather than metaphysically closed: any future
+re-open must predeclare the corruption/false-positive cost model and
+then show paired detection-power and calibration advantage.
 
 ### Experiment result - ranker-gated-write-v1 `[MEASURED]`
 

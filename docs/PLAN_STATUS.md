@@ -14,6 +14,16 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | S3–S8 gated roadmap | specified, not opened | each needs prior stage's real evidence + operator decision |
 
 
+## Neural architecture research-swarm checkpoint (2026-12-11)
+
+| Item | Status | Evidence |
+|---|---|---|
+| research-swarm registry | **done, sequential/logical isolation only** | `NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json` + `scripts/research_swarm_registry.py`; validator `valid:true`; 12 logical workers, no independent API-backed sessions, no parallelism misrepresentation `[MEASURED]` |
+| JEPA input-integrity screen | **measured; neural component deprioritized** | `jepa-channel-controls-v1` SIMPLE_CONTROL_SUFFICES_SCREEN; `jepa-channel-controls-v2` INCONCLUSIVE_SCREEN with no JEPA detection-power advantage. v2 deployment small-corruption detection: schema+KNN 0.8031/0.8864/0.6306 vs JEPA 0.1742/0.2576/0.2793 across aggregate/tom/citizens; oracle-matched JEPA only 0.1288/0.1288/0.1171 vs KNN 0.2954/0.3636/0.5856 `[MEASURED]` |
+| architecture qualification | **NO_QUALIFIED_ARCHITECTURE unchanged** | rules + statistical/evidence controls remain operating baseline; same-session screens are not independent qualification `[REPO]+[MEASURED]` |
+| focused verification | **green** | 17 passed in 15.31s for paired/control/registry tests; earlier research subset 50 passed in 1012.06s `[MEASURED]` |
+| remaining autonomous neural work | **none currently justified** | input-integrity utility needs an operator/domain cost model; neural re-entry needs >=500 real decisions/outcomes; RAM/disk/API-session limits persist `[REPO]+[MEASURED]` |
+
 ## Business-state ownership implementation checkpoint (2026-12-01)
 
 | Item | Status | Evidence |

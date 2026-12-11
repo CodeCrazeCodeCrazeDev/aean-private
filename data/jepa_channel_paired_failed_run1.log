@@ -1,0 +1,4 @@
+start 2026-12-11T16:00:40+03:00
+[     0.0s] collecting mixed training rows
+[     2.3s] training rows collected: 251
+[     3.4s] control scorers fit; initializing model

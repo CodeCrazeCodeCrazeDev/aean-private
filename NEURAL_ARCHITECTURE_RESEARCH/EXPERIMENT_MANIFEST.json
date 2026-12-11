@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-11T15:44:22+03:00",
+ "updated_eat": "2026-12-11T16:26:56+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2353,7 +2353,7 @@
   },
   {
    "protocol": "jepa-channel-controls-v2",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11T15:44:22+03:00",
    "hypothesis": "JEPA cross-channel consistency provides residual input-integrity detection or calibration value beyond schema-validity plus nearest-neighbor controls when all methods are fit on the same training rows, calibrated on separate clean rows, and compared on identical corrupted inputs.",
    "target_project": "AEAN",
@@ -2428,9 +2428,12 @@
     "tiny probe training replicated rather than using an immutable checkpoint",
     "no cost model for trading false positives against detection; tradeoffs can therefore be inconclusive"
    ],
-   "result": null,
-   "verdict": null,
-   "measured": null
+   "result": "INCONCLUSIVE_SCREEN under the predeclared detection/calibration tradeoff rule. Deployment-calibrated small-corruption detection was schema_knn_union 0.8031/0.8864/0.6306 versus JEPA 0.1742/0.2576/0.2793 across aggregate/tom/citizens (JEPA-minus-union -0.6289/-0.6288/-0.3513). The union's clean FP was worse in aggregate/tom (0.2955/0.3409 versus JEPA 0.0909/0.1136; FP reductions 0.2046/0.2273) but better in citizens (0.0541 versus JEPA 0.1351), so 0/3 configs supported JEPA and only 1/3 met simple-control-sufficiency. Paired discordance was strongly control-sided: JEPA-only corrupted-row flags were rare while control-only flags dominated bin_flip/scramble3/field_zero. Oracle-matched diagnostic rates (not deployable) further isolated weak detection power: JEPA small-corruption detection only 0.1288/0.1288/0.1171 versus KNN 0.2954/0.3636/0.5856 at roughly matched clean FPR. Extreme detection was union 1.0 everywhere; JEPA was 0.6818 aggregate and 1.0 tom/citizens. Training completed within bounds (251 rows, 2,145,289 model params, 3 epochs, JEPA loss 0.146412->0.049048, script runtime 162.957s). Interpretation: no residual JEPA detection-power advantage; the cost tradeoff created by simple-control calibration instability remains unresolved, so the branch is deprioritized rather than formally closed.",
+   "verdict": "INCONCLUSIVE_SCREEN",
+   "measured": "2026-12-11T16:26:56+03:00",
+   "artifact_sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab",
+   "run_log_sha256": "cf9ca0222e18427e335d9f1b20bc140b812ae3271b18eb9f1e0e970a00e3a1e5",
+   "failed_first_attempt_log_sha256": "d46f06db3ead9f45e155b749224f1ee9cab91215592e776def3a5b86139147da"
   }
  ]
 }

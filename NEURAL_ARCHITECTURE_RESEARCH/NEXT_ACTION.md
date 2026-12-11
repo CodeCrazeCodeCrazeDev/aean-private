@@ -1,7 +1,6 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-10 late evening (branch `devin/megaplan-v2`,
-head `1c2675d`).
+Updated 2026-12-11 afternoon (branch `devin/research-swarm-jepa-controls`; baseline `1698862`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -185,6 +184,38 @@ its decision-value channel is the live autonomous edge:
 - Neural line: SUSPENDED (>=500 real decisions — operator-gated).
 - Venture metrics/proposals: all operator-held (see
   OPERATOR_INBOX.md).
+
+
+## 2026-12-11 input-integrity research-swarm update
+
+The terminus double pass correctly said integrity-gate decision utility
+was assumption-dominated, but it left one methodological loophole in
+the *detector evidence*: `channel_gate.json` had only aggregate JEPA
+rates, no simple-control baselines, and same-clean thresholds. The
+research-swarm cycle predeclared and measured two bounded controls
+experiments on branch `devin/research-swarm-jepa-controls`:
+
+- `jepa-channel-controls-v1` [MEASURED] SIMPLE_CONTROL_SUFFICES_SCREEN
+  — schema+KNN beat frozen aggregate JEPA small-corruption detection
+  in 3/3 configs under the legacy matched methodology.
+- `jepa-channel-controls-v2` [MEASURED] INCONCLUSIVE_SCREEN — paired,
+  split-calibrated measurement found union detection much higher
+  (0.8031/0.8864/0.6306 vs JEPA 0.1742/0.2576/0.2793), but union clean
+  FP worse in aggregate/tom and better in citizens. Frozen rule: 0/3
+  JEPA support, 1/3 simple-control sufficiency. Oracle-matched
+  non-deployable diagnosis isolated detection power: JEPA only
+  0.1288/0.1288/0.1171 vs KNN 0.2954/0.3636/0.5856.
+
+Consequence: JEPA channel consistency is NOT retained as residual
+input-integrity machinery. This does not make schema+KNN a deployable
+gate (aggregate/tom calibration instability is real), and utility still
+needs a corruption/false-positive cost model. Re-open only with that
+cost model plus paired detection-power and calibration advantage. The
+first v2 attempt terminated silently after entering training under
+memory pressure; the second completed in 162.957s script runtime.
+Evidence: `data/jepa_channel_controls.json`,
+`data/jepa_channel_paired.json`,
+`NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json`.
 
 ## If you are a fresh agent resuming this loop
 

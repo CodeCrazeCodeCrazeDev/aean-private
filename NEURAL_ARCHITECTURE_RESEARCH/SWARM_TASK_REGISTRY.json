@@ -1,6 +1,6 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-11T15:44:22+03:00",
+  "updated_at": "2026-12-11T16:26:56+03:00",
   "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "evidence_labels": [
@@ -93,8 +93,8 @@
         "probabilistic dynamics",
         "structured world representations"
       ],
-      "status": "co_active_on_paired_input_integrity_falsifier",
-      "active_task": "T-20261211-jepa-channel-paired",
+      "status": "paired_input_integrity_screen_measured",
+      "active_task": null,
       "isolation": {
         "logical_scope": "research/w02",
         "git_branch": "sequential-shared-research-branch",
@@ -103,7 +103,8 @@
       "evidence_refs": [
         "data/channel_gate.json",
         "data/temporal_gate.json",
-        "data/jepa_channel_controls.json"
+        "data/jepa_channel_controls.json",
+        "data/jepa_channel_paired.json"
       ],
       "limitations": [
         "forecasting loses to persistence/ridge on most fields",
@@ -281,8 +282,8 @@
         "causal computation",
         "non-transformer hypotheses"
       ],
-      "status": "co_active_on_paired_input_integrity_falsifier",
-      "active_task": "T-20261211-jepa-channel-paired",
+      "status": "paired_input_integrity_screen_measured",
+      "active_task": null,
       "isolation": {
         "logical_scope": "research/w09",
         "git_branch": "sequential-shared-research-branch",
@@ -290,7 +291,8 @@
       },
       "evidence_refs": [
         "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md",
-        "data/jepa_channel_controls.json"
+        "data/jepa_channel_controls.json",
+        "data/jepa_channel_paired.json"
       ],
       "limitations": [
         "novelty alone insufficient",
@@ -308,8 +310,8 @@
         "OOD tests",
         "resource-normalized comparisons"
       ],
-      "status": "co_active_limited_independence",
-      "active_task": "T-20261211-jepa-channel-paired",
+      "status": "adversarial_screen_complete_limited_independence",
+      "active_task": null,
       "isolation": {
         "logical_scope": "research/w10",
         "git_branch": "sequential-shared-research-branch",
@@ -318,7 +320,8 @@
       "evidence_refs": [
         "eval/track.py",
         "scripts/canonical_verdict.py",
-        "data/jepa_channel_controls.json"
+        "data/jepa_channel_controls.json",
+        "data/jepa_channel_paired.json"
       ],
       "limitations": [
         "executed in the same Devin session because independent API workers are unavailable; therefore results are adversarial screens, not independent qualification"
@@ -336,8 +339,8 @@
         "unsafe autonomy",
         "failure propagation"
       ],
-      "status": "co_active_limited_independence",
-      "active_task": "T-20261211-jepa-channel-paired",
+      "status": "adversarial_screen_complete_limited_independence",
+      "active_task": null,
       "isolation": {
         "logical_scope": "research/w11",
         "git_branch": "sequential-shared-research-branch",
@@ -346,7 +349,8 @@
       "evidence_refs": [
         "scripts/swarm_hypothesis_scan.py",
         "data/swarm_hypothesis_scan.json",
-        "data/jepa_channel_controls.json"
+        "data/jepa_channel_controls.json",
+        "data/jepa_channel_paired.json"
       ],
       "limitations": [
         "same-session limitation as W10",
@@ -486,7 +490,7 @@
         "W10",
         "W11"
       ],
-      "state": "predeclared_before_results",
+      "state": "measured_inconclusive_screen_no_jepa_detection_advantage",
       "research_hypothesis": "JEPA cross-channel consistency provides residual input-integrity detection or calibration value beyond schema-validity plus nearest-neighbor controls when all methods are fit on the same training rows, calibrated on separate clean rows, and compared on identical corrupted inputs.",
       "candidate_architecture": "jepa_predictive_representation.channel_consistency",
       "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
@@ -552,13 +556,18 @@
       "evidence_artifacts": [
         {
           "path": "data/jepa_channel_paired.json",
-          "sha256": null,
-          "state": "not_generated"
+          "sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab",
+          "state": "generated_measured"
         },
         {
           "path": "data/jepa_channel_paired_run.log",
-          "sha256": null,
-          "state": "not_generated"
+          "sha256": "cf9ca0222e18427e335d9f1b20bc140b812ae3271b18eb9f1e0e970a00e3a1e5",
+          "state": "run_log"
+        },
+        {
+          "path": "data/jepa_channel_paired_failed_run1.log",
+          "sha256": "d46f06db3ead9f45e155b749224f1ee9cab91215592e776def3a5b86139147da",
+          "state": "aborted_first_attempt_log_resource_instability_observed"
         }
       ],
       "known_limitations": [
@@ -572,7 +581,46 @@
         "channel_gate_probe",
         "terminal input-integrity hypothesis"
       ],
-      "independent_qualification_status": "not_qualified_internal_adversarial_screen"
+      "independent_qualification_status": "not_qualified_internal_adversarial_screen_inconclusive_no_jepa_detection_advantage",
+      "measured_result": {
+        "verdict": "INCONCLUSIVE_SCREEN",
+        "support_configs": 0,
+        "simple_control_configs": 1,
+        "deployment_detection_jepa": {
+          "aggregate": 0.1742,
+          "tom": 0.2576,
+          "citizens": 0.2793
+        },
+        "deployment_detection_schema_knn_union": {
+          "aggregate": 0.8031,
+          "tom": 0.8864,
+          "citizens": 0.6306
+        },
+        "deployment_clean_fp_jepa": {
+          "aggregate": 0.0909,
+          "tom": 0.1136,
+          "citizens": 0.1351
+        },
+        "deployment_clean_fp_schema_knn_union": {
+          "aggregate": 0.2955,
+          "tom": 0.3409,
+          "citizens": 0.0541
+        },
+        "oracle_small_detection_jepa_not_deployable": {
+          "aggregate": 0.1288,
+          "tom": 0.1288,
+          "citizens": 0.1171
+        },
+        "oracle_small_detection_knn_not_deployable": {
+          "aggregate": 0.2954,
+          "tom": 0.3636,
+          "citizens": 0.5856
+        },
+        "runtime_seconds_script": 162.957,
+        "model_parameter_count": 2145289,
+        "training_rows": 251,
+        "interpretation": "no residual JEPA detection-power advantage; cost-dependent calibration tradeoff unresolved; internal screen only"
+      }
     }
   ],
   "operator_gated_inputs": [
