@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-11T16:26:56+03:00",
+ "updated_eat": "2026-12-11T18:25:00+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2434,6 +2434,94 @@
    "artifact_sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab",
    "run_log_sha256": "cf9ca0222e18427e335d9f1b20bc140b812ae3271b18eb9f1e0e970a00e3a1e5",
    "failed_first_attempt_log_sha256": "d46f06db3ead9f45e155b749224f1ee9cab91215592e776def3a5b86139147da"
+  },
+  {
+   "protocol": "input-integrity-cost-surface-v1",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11T18:25:00+03:00",
+   "hypothesis": "The input-integrity operating-point choice is cost-dependent, but dominated detector operating points and break-even boundaries can be identified from existing paired synthetic screen scores without inventing corruption prevalence or false-positive/missed-corruption costs.",
+   "target_project": "AEAN",
+   "candidate_architecture": "input_integrity_gate.conditional_decision_surface",
+   "baselines": [
+    "jepa",
+    "schema_invalid",
+    "marginal_nll",
+    "pairwise_nll",
+    "knn_dist",
+    "pca_recon",
+    "all_schema_plus_continuous_or_jepa_unions"
+   ],
+   "dataset": {
+    "identity": "raw paired detector scores already measured by jepa-channel-controls-v2; no new training or trajectory collection",
+    "license": "repository-generated synthetic data",
+    "source_artifact": "data/jepa_channel_paired.json",
+    "source_sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab"
+   },
+   "experiment_configuration": {
+    "quantile": 0.05,
+    "small_corruptions": [
+     "bin_flip",
+     "field_zero",
+     "scramble3"
+    ],
+    "corruption_prevalence_grid": [
+     0.001,
+     0.005,
+     0.01,
+     0.02,
+     0.05,
+     0.1,
+     0.2
+    ],
+    "fp_cost_ratio_grid": [
+     0.01,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1.0,
+     2.0,
+     5.0,
+     10.0
+    ],
+    "cost_model": "pi*(1-detection)+(1-pi)*fp_cost_ratio*clean_fp; normalized by missed-corruption cost",
+    "uncertainty": "paired row-level bootstrap 1000 resamples; not episode-clustered because episode IDs were not stored",
+    "union_enumeration": "schema_invalid OR each continuous control/JEPA score, exhaustively enumerated"
+   },
+   "evaluation_metrics": [
+    "small-corruption detection rate",
+    "clean false-positive rate",
+    "dominated operating points",
+    "break-even coefficient and prevalence-dependent boundary",
+    "row-level bootstrap intervals",
+    "cost-difference grid"
+   ],
+   "verdict_rule": "CONDITIONAL_COST_SURFACE_COMPLETE iff the artifact covers aggregate/tom/citizens, reconstructs all predeclared detectors and schema unions, verifies the input hash, reports dominance/break-even/cost grids and uncertainty, and explicitly selects no deployment threshold. This is a methodological completion verdict, not architecture qualification.",
+   "failure_criteria": [
+    "input artifact hash mismatch",
+    "incomplete detector enumeration",
+    "costs or prevalence treated as measured facts",
+    "post-hoc deployment threshold selection",
+    "missing uncertainty/dominance/break-even outputs"
+   ],
+   "expected_resource_consumption": "CPU-only secondary analysis of existing JSON; seconds; no training/network/spend",
+   "authority": {
+    "external_actions": false,
+    "paid_credits": false,
+    "modifies_frozen_artifacts": false,
+    "independent_qualification": false
+   },
+   "raw_output": "data/input_integrity_cost_surface.json",
+   "smoke_test": "tests/test_input_integrity_cost_surface.py 7 passed before analysis run",
+   "research_dependencies": [
+    "jepa-channel-controls-v2"
+   ],
+   "known_limitations": [
+    "secondary analysis of existing scores; analyst had access to the prior measured artifact, so blindness is limited to preventing post-hoc detector/cherry-pick selection through exhaustive enumeration",
+    "row-level bootstrap is not episode-clustered because episode IDs were absent",
+    "simulated corruption process only",
+    "cost surface omits detector compute/action cost and cannot choose a real operating point"
+   ]
   }
  ]
 }
