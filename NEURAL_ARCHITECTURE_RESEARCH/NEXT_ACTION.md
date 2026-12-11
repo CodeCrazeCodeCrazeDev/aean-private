@@ -261,3 +261,16 @@ its decision-value channel is the live autonomous edge:
   half. Nothing named remains autonomous — the queue is
   operator-held (neural re-entry, cf3bd3e2 review, houzz
   close, venture desk, disk cleanup).
+- **Verified-terminus double pass (2026-12-11)**: (a)
+  six-lane sequential census (candidates/endpoints/
+  gating/literature/HF/outcome-side) — every cell
+  measured, bound-covered, or operator-gated; two lanes
+  declined explicitly (integrity-gate decision utility =
+  assumption-dominated; citizen-conditioned head =
+  bound-covered capacity variation). (b) COORDINATED
+  swarm pass through ops.orchestrate
+  (swarm-hypothesis-scan-v1, 6 attributed branches):
+  36 coverage cells enumerated, 0 new falsifiable
+  surface. Instrument: scripts/swarm_hypothesis_scan.py
+  (idempotent — excludes own artifact), 4 tests green.
+  Artifact: data/swarm_hypothesis_scan.json.
