@@ -39,6 +39,73 @@ Decision: **Architecture C — shared research methodology and evaluation contro
 
 AEAN architecture research must not bypass the entrepreneur workflow gates. Neural substrate gains are only candidate substrate gains until they improve frozen decision/evidence outcomes over rules, statistical controls, tool-using hybrids, and human baselines.
 
+## Search-space bound + candidate coverage synthesis (2026-12-11)
+
+Coverage audit of `audit/ai_research_strategy_v1.json`
+`candidate_architectures` against measured artifacts. Dispositions
+are `[MEASURED]` where a frozen protocol ran and `[DECLINED]` where
+the bound below removes the falsifiable hypothesis; two status
+fields in the audit were stale or unverifiable and are corrected
+there.
+
+| Candidate class | Disposition | Basis |
+|---|---|---|
+| transformer (local LM backbone) | `MEASURED` — substrate v1–v5; carve CE replication +0.2253 nats mean | tiny byte-LM only; no decision endpoint |
+| recurrent_transformer (LoopTF ranker) | `MEASURED` — mechanism gains vs control replicate (+0.10 pooled carve/gates) but GRU challenge never cleared on replication (pooled ~+0.03 < +0.05; sign-acc clear did not replicate) | head-level terminal |
+| selective_state_space_model | `UNVERIFIED CLAIM` — audit asserts a compact-SSM negative; no artifact, manifest entry, or registry branch exists | carried over from D09 text; not reproducible evidence |
+| gru_lstm | `MEASURED` — GRU is the retained head-level baseline; all challengers rejected | provisional, unqualified at decision level |
+| recurrent_state_space_model | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound, see below |
+| jepa_predictive_representation | `MEASURED as machinery` — `aean/jepa.py` (JEPAPredictor, SIGReg, channel_consistency; arXiv:2610.39302) implemented and measured as input-integrity gating (align_experiment, channel_gate_probe, temporal_gate_probe, `data/jepa_*experiment.json`) | audit status "not implemented" was stale; ordering-screen declined under bound |
+| hybrid_statistical_neural | `MEASURED` — deterministic grounding + mechanism-composition hybrids carry functions the model didn't learn | retained as architecture pattern |
+| neuro_symbolic | `MEASURED (partial)` — typed deterministic boundaries deployed; learned symbolic control never promoted | operating boundary |
+| model_predictive_control | `MEASURED` — PUCT advantage is regime-conditional (adaptive competitors only) | simulator-scoped |
+| reinforcement_learning | `DECLINED` — governance boundary (not authorized for scale), not a measured negative | operator-held |
+| hierarchical_planning | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound |
+| causal_probabilistic_model | `MEASURED` — H-E3 mechanism-composition arc is this class's screen: detection generalizes, composition only when load-bearing + temporally positioned | architecture-by-construction retained |
+
+**The endpoint bound.** On the measured triple (synthetic economy
+env x 1-step counterfactual sign labels x closed-loop survival
+utility), the achievable set for ANY learned arm is bounded by the
+objective, not by capacity:
+
+1. `ranker-delayed-reward-v1` — delayed-return labels destroy the
+   only qualified neural edge exactly 1:1 on every seed; the
+   trt_w06_defer ToM advantage *is* myopic price aggression, whole.
+2. `ranker-gated-write-decision/defer-v1` — the strongest
+   replicated head-level mechanism (+0.0546 ordering) transfers
+   -0.079/-0.037 pooled survival: head-level ordering gains do not
+   bind to closed-loop utility.
+3. Persistence/ridge beats the neural world model on 17–18/19
+   forecast fields — representation learning is not the bottleneck.
+4. Every LoopTF arm is terminal at head level (MSE-calibration
+   guard + failed clear replication).
+
+Therefore: on this endpoint, any architecture trained on myopic
+labels can only re-learn the artifact; trained on delayed labels it
+learns nothing; and representation/substrate novelty does not
+address either horn. The architecture search space on the measured
+endpoint is *saturated*, not exhausted — screening further classes
+(SSM variants, recurrent transformers, hierarchical planners) on
+the same endpoint would re-measure the label bound, not test a new
+hypothesis.
+
+**Re-open conditions** (what would unbind the bound):
+
+1. a new endpoint — labels derived from real decision outcomes
+   (the >=500-real-decision gate, operator-held);
+2. a mechanism attacking a bottleneck OTHER than ordering —
+   input-integrity gating (JEPA channel machinery: exists,
+   measured), mechanism detection (deterministic, measured),
+   evidence grounding (hybrid, retained);
+3. a falsifiable hypothesis that predicts decision-level gain on
+   the measured endpoint WITHOUT relying on the myopic edge — none
+   currently exists, and the myopia bound makes one unlikely by
+   construction.
+
+Until a re-open condition is met, the program's correct state is
+`NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
+operating baseline — not continued architecture screening.
+
 
 ### Experiment result - ranker-gated-write-v1 `[MEASURED]`
 
