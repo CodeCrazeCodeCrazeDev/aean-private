@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-09T20:12:05+03:00",
+ "updated_eat": "2026-12-11T14:59:22+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2276,6 +2276,79 @@
    "measured": "2026-12-11",
    "verdict": "MISATTRIBUTION_HARM",
    "result": "aware arm loses to detection-free null tilt (-0.55 on control_flat s41); attribution margin +0.07 on regime_step_12 is real but smaller than the false-dispatch tax; mechanism-aware < detection-free on the confounded channel"
+  },
+  {
+   "protocol": "jepa-channel-controls-v1",
+   "status": "PREDECLARED",
+   "predeclared": "2026-12-11T14:59:22+03:00",
+   "hypothesis": "JEPA cross-channel consistency provides residual input-integrity detection value beyond a schema-validity plus nearest-neighbor simple-control union at matched nominal clean false-positive rate.",
+   "target_project": "AEAN",
+   "candidate_architecture": "jepa_predictive_representation.channel_consistency",
+   "baselines": [
+    "schema_invalid",
+    "marginal_nll",
+    "pairwise_nll",
+    "knn_dist",
+    "pca_recon",
+    "schema_knn_union"
+   ],
+   "dataset": {
+    "identity": "simulator_trajectories reproduced by collect_pairs_mixed/collect_pairs under channel_gate_probe constants",
+    "license": "repository-generated synthetic data",
+    "frozen_reference_artifact": "data/channel_gate.json",
+    "frozen_reference_sha256": "4a87dd3d9b548352a826629dcc15886281acda30e2273e61413d0c518704d87e"
+   },
+   "experiment_configuration": {
+    "episodes": 24,
+    "test_episodes": 4,
+    "horizon": 20,
+    "seed": 0,
+    "quantile": 0.05,
+    "legacy_eval_seed": 9000,
+    "calibration_seed": 9100,
+    "test_seed": 9200,
+    "corruption_seed": 7,
+    "small_corruptions": [
+     "bin_flip",
+     "field_zero",
+     "scramble3"
+    ]
+   },
+   "evaluation_metrics": [
+    "flag_rate by corruption at calibrated lower-tail threshold",
+    "small_corruption_mean_flag",
+    "clean false-positive rate",
+    "per-config comparison to frozen aggregate JEPA artifact"
+   ],
+   "verdict_rule": "JEPA_RESIDUAL_VALUE_SCREEN_SUPPORTED iff JEPA mean small-corruption detection exceeds schema_knn_union by >=0.10 in >=2/3 configs; SIMPLE_CONTROL_SUFFICES_SCREEN iff the deficit is <=0.02 in >=2/3 configs; otherwise INCONCLUSIVE_SCREEN. Aggregate-only screen, not independent qualification.",
+   "failure_criteria": [
+    "simple controls match or exceed JEPA within the declared margin",
+    "schema corruption dominates the comparison and exposes probe-construction leakage rather than learned-detection value",
+    "artifact missing or unreproducible"
+   ],
+   "expected_resource_consumption": "CPU-only; no training in v1; minutes; no network; no spend",
+   "authority": {
+    "external_actions": false,
+    "paid_credits": false,
+    "modifies_frozen_artifacts": false,
+    "independent_qualification": false
+   },
+   "raw_output": "data/jepa_channel_controls.json",
+   "run_log": null,
+   "smoke_test": "tests/test_jepa_channel_controls.py 6 passed before experiment run",
+   "research_dependencies": [
+    "channel_gate_probe",
+    "swarm terminus audit",
+    "research-swarm-registry-v1"
+   ],
+   "known_limitations": [
+    "aggregate-only indirect comparison because channel_gate.json did not store per-sample JEPA scores",
+    "same-session adversarial screen rather than independent qualification",
+    "simulated environment only"
+   ],
+   "result": null,
+   "verdict": null,
+   "measured": null
   }
  ]
 }
