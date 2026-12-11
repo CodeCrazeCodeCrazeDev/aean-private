@@ -217,6 +217,47 @@ Evidence: `data/jepa_channel_controls.json`,
 `data/jepa_channel_paired.json`,
 `NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json`.
 
+## 2026-12-11 critical-path recovery update
+
+The continuation cycle recovered the checkpoint at `81303d7` and executed
+the highest-value bounded work that did not require bypassing the
+500-real-decision gate:
+
+- **Resource governance [MEASURED/REPO]**: `ops/research_resources.py`,
+  `scripts/resource_preflight.py`, atomic checkpoint writes and a local
+  memory-heavy-work lock now support bounded resumable experiments.
+- **Input-integrity cost surface [MEASURED]**:
+  `data/input_integrity_cost_surface.json` is a conditional decision surface,
+  not a deployment choice. It identifies dominated detectors and cost-dependent
+  break-even regions, but no real corruption prevalence or cost preferences
+  exist, so no threshold may be selected autonomously.
+- **Real-world evidence registry [MEASURED/REPO]**:
+  `NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json` validates 11
+  candidate sources. `any_source_currently_counts` is **false**; CAUSEE and
+  PSED remain strongest candidates but require access/license/privacy/schema
+  review. No public source currently counts toward the 500-decision/20-venture
+  neural re-entry gate.
+- **Ordering SSM draft [NOT EVIDENCE]**: `ranker-ssm-ordering-v1` was
+  abandoned before evidence because it would have re-measured the saturated
+  myopic ordering endpoint. Do not resurrect or analyze its smoke/partial rows.
+- **Hidden-lag dynamics diagnostic [MEASURED]**:
+  `ssm-dynamics-hidden-lag-v1` tested the first non-ordering sequence-memory
+  bottleneck. At primary scale 8, exact next-bin cash miss was persistence
+  0.2903, ridge 0.5188, MLP 0.7124, GRU 0.6935, SSM 0.7312. Verdict
+  `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN`; SSM was cheaper and stable but not
+  accuracy-competitive. This is a small-sample synthetic negative, not proof
+  that larger sequence models cannot learn economic dynamics.
+- **Critical path after the diagnostic**: no further autonomous state-space or
+  sequence-memory tuning is justified on this endpoint. Highest-value next
+  actions are operator-dependent: access/license/privacy/schema review of a
+  real decision-outcome source, prospective evidence collection, or a declared
+  input-integrity cost model.
+
+The formal neural line remains SUSPENDED for qualification. Exploratory
+synthetic diagnostics are permitted only when they attack a bottleneck other
+than ordering and are predeclared; they cannot establish real-world economic
+intelligence. Program qualification remains `NO_QUALIFIED_ARCHITECTURE`.
+
 ## If you are a fresh agent resuming this loop
 
 1. Read `OPERATOR_INBOX.md` top-to-bottom — the live frontier is

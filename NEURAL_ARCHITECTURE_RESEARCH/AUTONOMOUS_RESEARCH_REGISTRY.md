@@ -52,9 +52,9 @@ there.
 |---|---|---|
 | transformer (local LM backbone) | `MEASURED` — substrate v1–v5; carve CE replication +0.2253 nats mean | tiny byte-LM only; no decision endpoint |
 | recurrent_transformer (LoopTF ranker) | `MEASURED` — mechanism gains vs control replicate (+0.10 pooled carve/gates) but GRU challenge never cleared on replication (pooled ~+0.03 < +0.05; sign-acc clear did not replicate) | head-level terminal |
-| selective_state_space_model | `UNVERIFIED CLAIM` — audit asserts a compact-SSM negative; no artifact, manifest entry, or registry branch exists | carried over from D09 text; not reproducible evidence |
-| gru_lstm | `MEASURED` — GRU is the retained head-level baseline; all challengers rejected | provisional, unqualified at decision level |
-| recurrent_state_space_model | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound, see below |
+| selective_state_space_model | `MEASURED_NEGATIVE_SMALL_SCALE_HIDDEN_LAG` — `ssm-dynamics-hidden-lag-v1` tested a continuous-input diagonal SSM against GRU/MLP/ridge/persistence on hidden settlement-lag dynamics; exact next-bin cash accuracy remained far below persistence (`data/ssm_dynamics_hidden_lag.json`) `[MEASURED]` | Do not tune on the same diagnostic; reopen only with a materially different bottleneck or evidence-backed endpoint |
+| gru_lstm | `MEASURED` — GRU is the retained head-level baseline; all challengers rejected; GRU sequence memory also failed the small hidden-lag forecasting screen versus persistence `[MEASURED]` | provisional, unqualified at decision level |
+| recurrent_state_space_model | `MEASURED_NEGATIVE_SMALL_SCALE_HIDDEN_LAG` — the tested hidden-lag sequence-memory hypothesis did not support SSM/GRU memory over persistence at the predeclared small budget `[MEASURED]` | bounded synthetic negative, not proof that larger sequence models cannot learn economic dynamics |
 | jepa_predictive_representation | `MEASURED as machinery; INPUT_INTEGRITY_DEPRIORITIZED` — `aean/jepa.py` implemented; v1 simple-control screen beat frozen aggregate channel-gate evidence, and v2 paired split-calibration found no JEPA detection-power advantage (`data/jepa_channel_controls.json`, `data/jepa_channel_paired.json`) `[MEASURED]` | Do not integrate as input-integrity machinery; re-open only with a declared corruption/false-positive cost model plus paired detection-power and calibration advantage |
 | hybrid_statistical_neural | `MEASURED` — deterministic grounding + mechanism-composition hybrids carry functions the model didn't learn | retained as architecture pattern |
 | neuro_symbolic | `MEASURED (partial)` — typed deterministic boundaries deployed; learned symbolic control never promoted | operating boundary |
@@ -77,6 +77,9 @@ objective, not by capacity:
    bind to closed-loop utility.
 3. Persistence/ridge beats the neural world model on 17–18/19
    forecast fields — representation learning is not the bottleneck.
+   The hidden-lag screen strengthened the same bound for sequence
+   memory: GRU/SSM/MLP exact next-bin cash accuracy remained far
+   below trivial persistence at the predeclared small budget.
 4. Every LoopTF arm is terminal at head level (MSE-calibration
    guard + failed clear replication).
 
@@ -134,6 +137,32 @@ not qualified or retained as residual input-integrity machinery. The
 branch is deprioritized rather than metaphysically closed: any future
 re-open must predeclare the corruption/false-positive cost model and
 then show paired detection-power and calibration advantage.
+
+### Experiment result - ssm-dynamics-hidden-lag-v1 `[MEASURED]`
+
+Predeclared and completed a small continuous-input synthetic diagnostic
+testing whether hidden settlement lag creates a sequence-memory bottleneck
+outside action ordering. Models trained on lag0+lag3 trajectories were
+evaluated heldout on lag0/lag3; lag4 was diagnostic-only and did not affect
+the verdict. At primary scale 8 episodes/config:
+
+- persistence exact next-bin cash miss: **0.2903**;
+- ridge: 0.5188; MLP: 0.7124; GRU: 0.6935; SSM: 0.7312;
+- mean improvement versus the stronger simple baseline (persistence):
+  GRU **-0.4032**, SSM **-0.4409**;
+- every SSM seed was strongly negative and its episode-cluster bootstrap
+  intervals excluded zero;
+- SSM was cheaper than GRU (parameter ratio 0.883, train CPU ratio 0.807)
+  and numerically stable, but mean cash improvement versus GRU was -0.0376;
+- scaling 4->8 training episodes improved GRU 0.7554->0.6935 and SSM
+  0.7796->0.7312 but did not close the simple-baseline gap.
+
+Verdict: `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN`. This is a bounded
+small-sample synthetic negative result, not proof that no sequence model can
+learn economic dynamics. It is sufficient to stop state-space/sequence-memory
+tuning on this diagnostic and return the critical path to real
+decision-outcome evidence or a materially different bottleneck. The abandoned
+`ranker-ssm-ordering-v1` draft is not evidence and must not be analyzed.
 
 ### Experiment result - ranker-gated-write-v1 `[MEASURED]`
 

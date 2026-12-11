@@ -31,5 +31,5 @@ def test_synthetic_diagnostic_cannot_claim_qualification():
 def test_backlog_summary_reports_top_tasks():
     out = summary(load_graph())
     assert out["hypotheses"] >= 10
-    assert out["top_backlog"][0] == "T-resource-preflight-checkpointing"
+    assert out["top_backlog"][0] == "T-real-world-evidence-access-review"
     assert out["unnecessary_serialization_found"] is True

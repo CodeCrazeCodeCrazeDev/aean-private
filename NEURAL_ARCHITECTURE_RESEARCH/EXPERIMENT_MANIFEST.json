@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-11T18:48:00+03:00",
+ "updated_eat": "2026-12-11T18:26:58+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2528,6 +2528,288 @@
    "run_log": "data/input_integrity_cost_surface_run.log",
    "run_log_sha256": "c86e3f71b848a27ff011fd14b25baed4a75d795044b0333c5ebbbc16ff7bc038",
    "result": "CONDITIONAL_COST_SURFACE_COMPLETE. Input hash matched the frozen jepa-channel-controls-v2 artifact; runtime 18.672s. No prevalence or cost ratio was assumed and no deployment threshold was selected. Aggregate/citizens: schema+PCA reconstruction dominated JEPA and schema+JEPA (higher small-corruption detection and lower/equal clean FP); citizens: schema+PCA also dominated schema+KNN (0.7477 detection, 0.0270 FP vs 0.6306/0.0541; 100% row-bootstrap dominance frequency). Aggregate: schema+KNN had higher detection than schema+PCA (0.8030 vs 0.7348) but much higher FP (0.2955 vs 0.0227), a cost-dependent tradeoff with coefficient 0.25; at prevalence 1%/5%/10% the break-even FP/miss cost ratios were 0.0025/0.0132/0.0278, so KNN is favored only when false positives are extremely cheap relative to missed corruption. Tom: schema+KNN pointwise dominated schema+PCA (0.8864/0.3409 vs 0.8561/0.3636), but row-bootstrap relation frequencies were only 0.611 a-dominates, 0.342 tradeoff, 0.039 b-dominates, so dominance is unstable. JEPA retained only low-FP tradeoff regions in aggregate/tom, never a detection-power advantage. Uncertainty intervals are paired row-level bootstrap only, not episode-clustered. The artifact is a conditional scientific surface over synthetic corruption rows, not deployment evidence."
+  },
+  {
+   "protocol": "ranker-ssm-ordering-v1",
+   "status": "ABANDONED_BEFORE_RESULTS_ENDPOINT_BOUND",
+   "predeclared": "2026-12-11T17:36:38+03:00",
+   "hypothesis": "A bounded input-dependent diagonal state-space sequence model can match or beat the strongest verified token-GRU ordering baseline on synthetic counterfactual action ordering while using materially fewer parameters and bounded numerical recurrence. The null/competing hypothesis is that GRU nonlinear recurrence is necessary even at this small scale.",
+   "target_project": "AEAN",
+   "candidate_architecture": "ranker.ssm.diagonal_input_dependent_state_space",
+   "baselines": [
+    "ranker.gru128_tokens.strongest_verified_ordering_baseline"
+   ],
+   "dataset": {
+    "identity": "repository-generated synthetic economy paired counterfactual ordering rows; fresh train seeds 7101/7202/7303 and heldout eval seed 830001; shifted_both remains held out of training",
+    "license": "repository-generated synthetic data",
+    "source_artifact": "generated at run time by scripts/ranker_ssm_ordering.py",
+    "source_sha256": null
+   },
+   "experiment_configuration": {
+    "arms": {
+     "gru128_tokens": {
+      "kind": "gru",
+      "hidden": 128,
+      "role": "strongest verified ordering baseline"
+     },
+     "ssm320_tokens": {
+      "kind": "ssm",
+      "hidden": 320,
+      "role": "bounded diagonal state-space challenger"
+     },
+     "gru104_tokens": {
+      "kind": "gru",
+      "hidden": 104,
+      "role": "parameter-matched GRU diagnostic control; primary scale only"
+     }
+    },
+    "train_seeds": [
+     7101,
+     7202,
+     7303
+    ],
+    "eval_seed": 830001,
+    "scale_cells_episodes_per_config": [
+     4,
+     10
+    ],
+    "primary_scale_episodes_per_config": 10,
+    "eval_episodes_per_config": 4,
+    "horizon": 24,
+    "epochs": 3,
+    "n_alt": 2,
+    "cf_depth": 1,
+    "rank_weight": 0.6,
+    "forgetting_probe": "primary-scale models are retrained identically, adapted one epoch on three base-config episodes seeded train_seed+500, and rescored on the same mixed heldout rows; symmetric bounded interference diagnostic, not continual-learning qualification",
+    "resource_governance": "resource preflight, memory-heavy process lock, atomic JSON checkpoint, one-thread torch settings inherited from ranker_arch_ordering import, reported RSS/runtime/parameter memory",
+    "runtime_metric": "per-arm training CPU seconds (time.process_time); wall seconds also reported because co-tenant load can distort wall time",
+    "out_of_distribution_diagnostic": "shifted_both (tom_competitors=2 and citizen_population=64) rows collected once at eval_seed+3000; diagnostic only, never trained and not part of primary verdict",
+    "primary_arms": [
+     "gru128_tokens",
+     "ssm320_tokens"
+    ],
+    "primary_scale_diagnostic_arms": [
+     "gru104_tokens"
+    ]
+   },
+   "evaluation_metrics": [
+    "heldout pairwise sign accuracy with row-level Wilson interval",
+    "heldout reward MSE ratio",
+    "pairwise counterfactual decision regret and normalized regret",
+    "shifted_both out-of-distribution sign accuracy/regret/reward MSE and generalization gap",
+    "parameter-matched gru104 diagnostic comparison at the primary scale",
+    "uncertainty-error Pearson, uncertainty MAE, Gaussian NLL proxy",
+    "parameter count and estimated parameter memory",
+    "train CPU seconds and RSS delta",
+    "numerical finiteness/stability",
+    "sample-efficiency comparison at 4 vs 10 episodes per config",
+    "post-adaptation retention delta in the bounded forgetting probe"
+   ],
+   "verdict_rule": "Primary scale 10 only. SSM_ADVANTAGE_SCREEN iff mean sign-accuracy gain >= +0.05, gain >= +0.05 on at least 2/3 seeds, and heldout reward-MSE ratio <= 1.25 on every seed. Otherwise SSM_RESOURCE_COMPETITIVE_SCREEN iff mean gain >= -0.02, every seed gain >= -0.05, every reward-MSE ratio <=1.25, parameter ratio <=0.8, and mean train CPU-time ratio <=1.25. If the same accuracy/parameter conditions hold but runtime ratio exceeds 1.25, verdict is SSM_ACCURACY_COMPETITIVE_RUNTIME_UNSUPPORTED. Otherwise SSM_NOT_COMPETITIVE_SCREEN. This is a synthetic diagnostic screen, not canonical promotion or independent qualification.",
+   "failure_criteria": [
+    "accuracy collapse beyond the frozen competitive envelope",
+    "reward-MSE ratio above 1.25 on any primary-scale seed",
+    "non-finite predictions or training losses",
+    "parameter ratio above 0.8 without an accuracy advantage",
+    "runtime ratio above 1.25 for a resource-efficiency claim",
+    "post-hoc threshold or seed changes"
+   ],
+   "expected_resource_consumption": "CPU-only bounded screen; target under 20 wall-clock minutes and under 2 CPU-hours; sequential training; no network, paid compute, external actions, or production changes",
+   "authority": {
+    "external_actions": false,
+    "paid_credits": false,
+    "modifies_frozen_artifacts": false,
+    "independent_qualification": false
+   },
+   "raw_output": "data/ranker_ssm_ordering.json",
+   "smoke_test": "data/ranker_ssm_ordering_smoke.json is plumbing only and not evidence",
+   "research_dependencies": [
+    "T-resource-preflight-checkpointing",
+    "ranker-arch-ordering-v1 verified GRU baseline",
+    "no dependence on the 500-real-decision corpus because this is exploratory synthetic screening only"
+   ],
+   "known_limitations": [
+    "synthetic economy only; no real-world economic intelligence claim",
+    "head-level action-ordering endpoint, not closed-loop survival or canonical verdict",
+    "uncertainty calibration is a reward-error proxy, not real outcome probability calibration",
+    "forgetting probe is a bounded interference diagnostic rather than continual-learning qualification",
+    "row-level uncertainty intervals are not episode-clustered"
+   ],
+   "abandoned": "2026-12-11T18:03:48+03:00",
+   "abandon_reason": "Repository endpoint-bound review showed this was another architecture screen on the saturated myopic ordering endpoint, not a re-opening hypothesis. Partial execution was terminated before completion and is not evidence. The state-space hypothesis must instead be tested on hidden economic dynamics/memory, a bottleneck other than ordering."
+  },
+  {
+   "protocol": "ssm-dynamics-hidden-lag-v1",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11T18:12:00+03:00",
+   "hypothesis": "A hidden settlement-lag mechanism creates a memory-dependent economic forecasting bottleneck that current-state persistence/ridge cannot fully represent. Short sequence models should improve heldout cash next-bin prediction under lag3, and a bounded input-dependent diagonal state-space recurrence can match or outperform a GRU while using fewer parameters and bounded recurrence.",
+   "target_project": "AEAN",
+   "candidate_architecture": "continuous_input.diagonal_state_space_sequence_forecaster",
+   "baselines": [
+    "persistence",
+    "current-state closed-form ridge",
+    "current-state MLP no-memory neural control",
+    "GRU sequence forecaster"
+   ],
+   "dataset": {
+    "identity": "repository-generated synthetic economy trajectories with hidden settle_delay_months mechanism; train lag0+lag3, heldout lag0/lag3 plus untouched lag4 OOD diagnostic; fresh train seeds 8101/8202/8303 and eval seed 840001",
+    "license": "repository-generated synthetic data",
+    "source_artifact": "generated at run time by scripts/ssm_dynamics_hidden_lag.py",
+    "source_sha256": null
+   },
+   "experiment_configuration": {
+    "horizon": 24,
+    "history": 8,
+    "starting_cash": 2.0,
+    "explore_policy": "50% random actions 0..8 (KILL excluded because terminal rows erase dynamics history) plus scripted_founder otherwise",
+    "train_configs": [
+     "lag0",
+     "lag3"
+    ],
+    "eval_configs": [
+     "lag0",
+     "lag3",
+     "lag4_ood"
+    ],
+    "scale_cells_episodes_per_config": [
+     4,
+     8
+    ],
+    "primary_scale_episodes_per_config": 8,
+    "eval_episodes_per_config": 8,
+    "epochs": 24,
+    "loss": "mean all-field next-bin cross entropy plus cash-field cross entropy",
+    "arms": {
+     "mlp96_current": "current-state no-memory neural control",
+     "gru96_sequence": "recurrent sequence baseline",
+     "ssm160_sequence": "bounded diagonal state-space challenger"
+    },
+    "resource_governance": "resource preflight, memory-heavy process lock, atomic JSON checkpoint, one-thread torch, RSS/runtime/parameter memory reporting"
+   },
+   "evaluation_metrics": [
+    "heldout cash next-bin miss with episode-cluster bootstrap interval",
+    "heldout all-field mean next-bin miss",
+    "cash next-bin NLL and 10-bin expected calibration error for neural arms",
+    "paired episode-cluster bootstrap differences versus ridge and GRU",
+    "lag0 in-distribution control and lag4 out-of-distribution generalization diagnostic",
+    "parameter count and estimated parameter memory",
+    "train process CPU seconds, wall seconds and RSS delta",
+    "numerical finiteness/stability",
+    "sample-efficiency comparison at 4 vs 8 episodes per config"
+   ],
+   "verdict_rule": "Primary endpoint is heldout lag3 cash next-bin miss at scale 8. The simple baseline is whichever of persistence or current-state ridge has lower cash miss for that seed/scale. Improvement means simple-baseline miss minus model miss; SSM-minus-GRU improvement means GRU miss minus SSM miss. SSM_DYNAMICS_ADVANTAGE_SCREEN iff SSM beats the simple baseline by >=0.05 mean and on >=2/3 seeds, beats GRU by >=0.03 mean and on >=2/3 seeds, and every all-field miss ratio SSM/GRU <=1.10. Otherwise SSM_DYNAMICS_RESOURCE_COMPETITIVE_SCREEN iff SSM meets the same simple-baseline rule, mean SSM-minus-GRU improvement >=-0.02, every seed >=-0.05, every all-field ratio <=1.10, parameter ratio <=0.9, and mean train CPU-time ratio <=1.25. If the same accuracy/parameter conditions hold but CPU ratio >1.25, verdict is SSM_DYNAMICS_ACCURACY_COMPETITIVE_RUNTIME_UNSUPPORTED. Otherwise, if GRU meets the simple-baseline memory rule, verdict is SEQUENCE_MEMORY_SUPPORTED_SSM_NOT_COMPETITIVE; otherwise SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN. lag4 is diagnostic only. This is not canonical promotion or independent qualification.",
+   "failure_criteria": [
+    "neither sequence model improves materially over ridge under hidden lag",
+    "SSM accuracy collapse relative to GRU",
+    "all-field miss ratio above 1.10 on any seed",
+    "non-finite losses or predictions",
+    "parameter ratio above 0.9 for a resource-efficiency claim",
+    "post-hoc seed/threshold changes"
+   ],
+   "expected_resource_consumption": "CPU-only bounded screen; target under 20 wall-clock minutes and under 2 CPU-hours; sequential training; no network, paid compute, external actions or production changes",
+   "authority": {
+    "external_actions": false,
+    "paid_credits": false,
+    "modifies_frozen_artifacts": false,
+    "independent_qualification": false
+   },
+   "raw_output": "data/ssm_dynamics_hidden_lag.json",
+   "smoke_test": "data/ssm_dynamics_hidden_lag_smoke.json is plumbing only and not evidence",
+   "research_dependencies": [
+    "T-resource-preflight-checkpointing",
+    "H-state-space-economic-dynamics"
+   ],
+   "known_limitations": [
+    "synthetic hidden-mechanism diagnostic only",
+    "forecasting accuracy does not imply closed-loop decision utility or real-world economic intelligence",
+    "lag4 is only a bounded generalization diagnostic",
+    "the experiment does not test continual learning or production integration",
+    "the diagnostic had no independent oracle/manipulation check proving that hidden lag was identifiable through exact cash-bin changes under the sampled policy; the negative therefore binds this endpoint, not sequence memory in general"
+   ],
+   "pre_result_methodological_correction": "Before any full evidence run, the acceptance baseline was strengthened from ridge-only to the better of persistence/ridge because prior repository evidence shows persistence is often the strongest trivial forecaster. Smoke output remains plumbing only.",
+   "pre_result_training_budget_note": "Epoch count fixed at 24 before the evidence run because 4 epochs would provide only about 20 minibatch updates at the primary scale; no full evidence rows had been trained when this correction was made.",
+   "measured": "2026-12-11T18:26:58+03:00",
+   "verdict": "SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN",
+   "artifact_sha256": "8ddfe8d997d6fbaa1de6b48a78f75377489787629f54333d2da07a5dd95d7d09",
+   "run_log": "data/ssm_dynamics_hidden_lag_run.log",
+   "run_log_sha256": "dbc5cdc475ce3598f279da5031d2f2c7e21368f1e0da0a8cdd68baedbd8de1cc",
+   "result": {
+    "primary_scale": 8,
+    "simple_baseline": "persistence",
+    "simple_baseline_cash_miss": 0.2903225806451613,
+    "mean_ssm_simple_cash_improvement": -0.44086021505376344,
+    "mean_gru_simple_cash_improvement": -0.4032258064516128,
+    "seed_ssm_simple_cash_improvements": {
+     "8101": -0.37903225806451607,
+     "8202": -0.41935483870967744,
+     "8303": -0.5241935483870968
+    },
+    "seed_ssm_simple_cluster95": {
+     "8101": [
+      -0.5231795540796964,
+      -0.2269723001402525
+     ],
+     "8202": [
+      -0.484375,
+      -0.32575757575757575
+     ],
+     "8303": [
+      -0.640188419117647,
+      -0.42468891402714937
+     ]
+    },
+    "mean_ssm_minus_gru_cash_improvement": -0.03763440860215058,
+    "ssm_gru_parameter_ratio": 0.8834855591212046,
+    "mean_ssm_gru_train_cpu_ratio": 0.8070226917057903,
+    "lag3_arm_means": {
+     "gru96_sequence": {
+      "all_field_miss_mean": 0.4023769100169779,
+      "cash_ece10_mean": 0.16138892240261518,
+      "cash_miss_mean": 0.6935483870967741,
+      "cash_nll_mean": 1.8309661943112765
+     },
+     "mlp96_current": {
+      "all_field_miss_mean": 0.4029428409734012,
+      "cash_ece10_mean": 0.08980106902859546,
+      "cash_miss_mean": 0.7123655913978495,
+      "cash_nll_mean": 1.8209415314095774
+     },
+     "persistence": {
+      "all_field_miss_mean": 0.10696095076400676,
+      "cash_miss_mean": 0.2903225806451613
+     },
+     "ridge_current": {
+      "all_field_miss_mean": 0.15251839275608375,
+      "cash_miss_mean": 0.5188172043010754
+     },
+     "ssm160_sequence": {
+      "all_field_miss_mean": 0.4019524617996604,
+      "cash_ece10_mean": 0.1438947338010034,
+      "cash_miss_mean": 0.7311827956989246,
+      "cash_nll_mean": 1.7947189101717644
+     }
+    },
+    "sample_efficiency_lag3_cash_miss": {
+     "4": {
+      "gru96_sequence": 0.7553763440860215,
+      "mlp96_current": 0.7419354838709676,
+      "persistence": 0.2903225806451613,
+      "ridge_current": 0.5725806451612904,
+      "ssm160_sequence": 0.7795698924731184
+     },
+     "8": {
+      "gru96_sequence": 0.6935483870967741,
+      "mlp96_current": 0.7123655913978495,
+      "persistence": 0.2903225806451613,
+      "ridge_current": 0.5188172043010754,
+      "ssm160_sequence": 0.7311827956989246
+     }
+    },
+    "runtime_wall_seconds": 117.686,
+    "runtime_cpu_seconds": 51.578,
+    "numerically_stable_all": true,
+    "interpretation": "Neither sequence memory architecture nor the current-state neural control approached the trivial persistence baseline on exact next-bin forecasting at this small-sample budget. The SSM was cheaper than the GRU and numerically stable, but not accuracy-competitive on cash. This is a bounded synthetic negative result, not proof that no sequence model can learn economic dynamics."
+   }
   }
  ]
 }

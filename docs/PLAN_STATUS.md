@@ -2861,3 +2861,15 @@ Hundred-and-ninth scoped tranche — a test-quality fix surfaced by the full-sui
 `docs/WEAKNESS_IMPROVEMENT_INVENTORY.md` now records **535 verified fixed weaknesses** and **251 bounded improvements**; the open list stays at 15 items, all operator-decision or external-evidence gated.
 
 Validation `[MEASURED]`: `tests/test_swarm_parallel.py` **22 passed in 13.14s**; `py_compile` + `git diff --check` clean. Full suite at HEAD already measured **3372 passed / 2 skipped / 0 failed** — this change only raises a workload constant inside one test. `[REPO]` test-harness fix only.
+
+## neural-architecture critical-path recovery cycle (2026-12-11, branch `devin/research-swarm-jepa-controls`)
+
+Bounded research-swarm continuation — no production change, no external action, no paid compute. Program qualification remains `NO_QUALIFIED_ARCHITECTURE`.
+
+1. Resource governance added/used: resource snapshots, preflight, atomic JSON checkpointing, resumable experiment state and a memory-heavy-work lock. Measured local posture remains severe: 8.475 GB RAM total, roughly 0.55-0.63 GB available in final probes, disk about 0.61-0.64 GB free, 4 CPUs, no CUDA `[MEASURED]`.
+2. Input-integrity cost surface completed as a conditional scientific artifact, not a deployment choice. It reports dominance, break-even boundaries, cost grids and row-level bootstrap uncertainty without inventing prevalence/costs. Verdict `CONDITIONAL_COST_SURFACE_COMPLETE`; no threshold selected `[MEASURED]`.
+3. Real-world evidence registry validates 11 candidate sources, but `any_source_currently_counts` is false. CAUSEE/PSED remain strongest candidates pending access/license/privacy/schema/independent review; no public source currently counts toward the 500-real-decision/20-venture neural re-entry gate `[MEASURED+REPO]`.
+4. `ranker-ssm-ordering-v1` was abandoned before evidence because it re-tested the saturated myopic ordering endpoint. Smoke/partial output is explicitly not evidence `[REPO]`.
+5. `ssm-dynamics-hidden-lag-v1` completed: primary scale 8 lag3 exact next-bin cash miss persistence 0.2903, ridge 0.5188, MLP 0.7124, GRU 0.6935, SSM 0.7312. Verdict `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN`. SSM was cheaper/stable but not accuracy-competitive. Bounded synthetic negative only; no real-world intelligence or qualification claim `[MEASURED]`.
+
+Validation `[MEASURED]`: research-focused suite 35 passed/1 failed in 233.10s; the single failure was a stale backlog expectation, updated, then `tests/test_research_dependency_graph.py` passed 4/4 in 0.89s. Dependency graph, swarm registry and real-world evidence validators all `valid:true`; `ai_research_strategy verify` `valid:true`; `eval_track verify` pins intact; py_compile clean for touched research modules. Whole-repo suite `[NOT RUN]` in this cycle due severe RAM/disk constraints and narrow research-file scope.

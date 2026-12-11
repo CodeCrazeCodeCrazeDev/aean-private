@@ -1,6 +1,6 @@
 {
-  "report_id": "research-cycle-2026-12-11-jepa-input-integrity",
-  "generated_at": "2026-12-11T16:33:05+03:00",
+  "report_id": "research-cycle-2026-12-11-critical-path-recovery",
+  "generated_at": "2026-12-11T18:52:30+03:00",
   "branch": "devin/research-swarm-jepa-controls",
   "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
   "evidence_labels": [
@@ -44,13 +44,37 @@
         "W09",
         "W10",
         "W11"
+      ],
+      "T-20261211-input-integrity-cost-surface": [
+        "W02",
+        "W09",
+        "W10",
+        "W11"
+      ],
+      "T-20261211-real-world-evidence-registry": [
+        "W02",
+        "W06",
+        "W10"
+      ],
+      "T-20261211-ssm-dynamics-hidden-lag": [
+        "W01",
+        "W02",
+        "W08",
+        "W10",
+        "W11"
+      ],
+      "T-20261211-ranker-ssm-ordering-abandoned": [
+        "W01",
+        "W08",
+        "W11"
       ]
     },
     "actual_execution_mode": "one local Devin Desktop CLI session; repository-local logical worker isolation only; sequential execution; no genuine independent worker sessions",
     "actual_session_identifiers": "no stable external Devin session id exposed to the agent; ephemeral shell ids are not research-worker sessions",
     "failed_spawn_evidence": "three attempted Devin subagent spawns failed with Permission denied: no API providers are available",
     "parallelism_misrepresented": false,
-    "label": "MEASURED+REPO"
+    "label": "MEASURED+REPO",
+    "independent_spawn_attempts_in_this_cycle": "not repeated; previous no-provider result retained and no evidence of configuration change existed"
   },
   "completed_experiments": [
     {
@@ -68,6 +92,29 @@
       "run_log_sha256": "cf9ca0222e18427e335d9f1b20bc140b812ae3271b18eb9f1e0e970a00e3a1e5",
       "failed_first_attempt_log_sha256": "d46f06db3ead9f45e155b749224f1ee9cab91215592e776def3a5b86139147da",
       "label": "MEASURED"
+    },
+    {
+      "protocol": "input-integrity-cost-surface-v1",
+      "verdict": "CONDITIONAL_COST_SURFACE_COMPLETE",
+      "artifact": "data/input_integrity_cost_surface.json",
+      "sha256": "21c05b33705cdc41acb12cefc1af7aa2fed5489bb2c512098a0bdaa2ff41b6d2",
+      "run_log_sha256": "c86e3f71b848a27ff011fd14b25baed4a75d795044b0333c5ebbbc16ff7bc038",
+      "label": "MEASURED"
+    },
+    {
+      "protocol": "real-world-evidence-registry-v1",
+      "verdict": "REGISTRY_VALID_NO_CURRENTLY_QUALIFYING_SOURCE",
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json",
+      "sha256": "2c826c374064a30920608a03e057a21031bf6be982b79abf75e47ed9fc2ec113",
+      "label": "MEASURED+REPO"
+    },
+    {
+      "protocol": "ssm-dynamics-hidden-lag-v1",
+      "verdict": "SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN",
+      "artifact": "data/ssm_dynamics_hidden_lag.json",
+      "sha256": "8ddfe8d997d6fbaa1de6b48a78f75377489787629f54333d2da07a5dd95d7d09",
+      "run_log_sha256": "dbc5cdc475ce3598f279da5031d2f2c7e21368f1e0da0a8cdd68baedbd8de1cc",
+      "label": "MEASURED"
     }
   ],
   "new_scientific_discoveries": [
@@ -75,7 +122,13 @@
     "[MEASURED] The paired split-calibrated v2 experiment still found much higher control detection: 0.8031/0.8864/0.6306 vs JEPA 0.1742/0.2576/0.2793.",
     "[MEASURED] Oracle-matched non-deployable diagnosis isolated weak JEPA detection power: 0.1288/0.1288/0.1171 vs KNN 0.2954/0.3636/0.5856.",
     "[MEASURED] The simple union is not deployment-qualified either: separate-clean calibration produced clean FP 0.2955 aggregate and 0.3409 tom, though citizens was 0.0541.",
-    "[MEASURED] schema validity and manifold controls are complementary: schema catches field_zero token-contract violations; KNN carries most bin_flip/scramble3 detection."
+    "[MEASURED] schema validity and manifold controls are complementary: schema catches field_zero token-contract violations; KNN carries most bin_flip/scramble3 detection.",
+    "[MEASURED] Input-integrity operating points are cost-dependent, but several are dominated without assuming real costs; schema+PCA dominates JEPA/schema+JEPA in aggregate and citizens, while schema+KNN versus schema+PCA remains unresolved pending prevalence and cost preferences.",
+    "[MEASURED+REPO] Eleven candidate real-world evidence sources were registered and strictly validated; none currently counts toward the 500-real-decision/20-venture neural re-entry gate. CAUSEE and PSED are the strongest public candidates but require access/license/privacy/schema review.",
+    "[MEASURED] Hidden-lag sequence-memory diagnostic at primary scale 8: exact next-bin cash miss persistence 0.2903, ridge 0.5188, MLP 0.7124, GRU 0.6935, SSM 0.7312; verdict SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN.",
+    "[MEASURED] The diagonal SSM was resource-cheaper than GRU (parameter ratio 0.883, mean train CPU ratio 0.807) and numerically stable, but mean cash improvement versus GRU was -0.0376 and neither sequence model approached persistence.",
+    "[REPO] The abandoned ranker-ssm-ordering draft would have tested the already saturated myopic ordering endpoint and was correctly stopped before evidence; its smoke/partial outputs are not evidence.",
+    "[REPO] Hidden-lag diagnostic limitation: exact no-change-dominated cash-bin prediction had no independent oracle manipulation check, so the negative binds this small exact-bin endpoint rather than sequence memory in general."
   ],
   "verified_benchmark_results": {
     "jepa_channel_controls_v1": {
@@ -134,13 +187,104 @@
       "research_subset_prior": "50 passed in 1012.06s before paired-protocol instrumentation; focused paired tests independently passed",
       "registry_validator": "valid:true",
       "ai_research_strategy_verify": "valid:true",
-      "eval_track_verify": "registry intact: every pinned hash matches"
+      "eval_track_verify": "registry intact: every pinned hash matches",
+      "dependency_graph_validator": "valid:true after final update",
+      "swarm_registry_validator": "valid:true after final update; 5 task records",
+      "focused_research_tests_initial": "35 passed, 1 failed in 233.10s; failure was stale expected top backlog after the critical-path update",
+      "dependency_graph_tests_after_test_update": "4 passed in 0.89s",
+      "py_compile": "pass for dynamics, hidden-lag, resource, input-cost, evidence-registry, dependency-graph and swarm-registry modules",
+      "real_world_evidence_validator": "valid:true",
+      "whole_repo_suite": "NOT RUN in this continuation cycle; isolated research-focused verification used because the full suite is expensive and local RAM/disk remain constrained"
+    },
+    "ssm_dynamics_hidden_lag_v1": {
+      "primary_scale": 8,
+      "lag3_cash_miss": {
+        "persistence": 0.2903225806451613,
+        "ridge_current": 0.5188172043010754,
+        "mlp96_current": 0.7123655913978495,
+        "gru96_sequence": 0.6935483870967741,
+        "ssm160_sequence": 0.7311827956989246
+      },
+      "lag3_all_field_miss": {
+        "persistence": 0.10696095076400676,
+        "ridge_current": 0.15251839275608375,
+        "mlp96_current": 0.4029428409734012,
+        "gru96_sequence": 0.4023769100169779,
+        "ssm160_sequence": 0.4019524617996604
+      },
+      "lag3_cash_nll": {
+        "mlp96_current": 1.8209415314095774,
+        "gru96_sequence": 1.8309661943112765,
+        "ssm160_sequence": 1.7947189101717644
+      },
+      "mean_simple_baseline_improvement": {
+        "gru96_sequence": -0.4032258064516128,
+        "ssm160_sequence": -0.44086021505376344
+      },
+      "seed_ssm_simple_cluster95": {
+        "8101": [
+          -0.5231795540796964,
+          -0.2269723001402525
+        ],
+        "8202": [
+          -0.484375,
+          -0.32575757575757575
+        ],
+        "8303": [
+          -0.640188419117647,
+          -0.42468891402714937
+        ]
+      },
+      "ssm_gru": {
+        "mean_cash_improvement": -0.03763440860215058,
+        "parameter_ratio": 0.8834855591212046,
+        "mean_train_cpu_ratio": 0.8070226917057903,
+        "runtime_ok_under_predeclared_rule": true
+      },
+      "sample_efficiency_lag3_cash_miss": {
+        "scale4": {
+          "gru96_sequence": 0.7553763440860215,
+          "ssm160_sequence": 0.7795698924731184
+        },
+        "scale8": {
+          "gru96_sequence": 0.6935483870967741,
+          "ssm160_sequence": 0.7311827956989246
+        }
+      },
+      "lag4_ood_diagnostic_only": {
+        "gru_cash_miss_mean": 0.7598566308243727,
+        "ssm_cash_miss_mean": 0.7706093189964157
+      },
+      "runtime_seconds": {
+        "wall": 117.686,
+        "process_cpu": 51.578
+      },
+      "numerically_stable_all": true
+    },
+    "input_integrity_cost_surface_v1": {
+      "verdict": "CONDITIONAL_COST_SURFACE_COMPLETE",
+      "deployment_decision": "not_selected_missing_real_cost_prevalence_evidence",
+      "runtime_seconds": 18.672,
+      "dominance_summary": "schema+PCA dominates JEPA/schema+JEPA in aggregate and citizens; schema+KNN versus schema+PCA remains cost-dependent in aggregate",
+      "uncertainty": "row-level bootstrap intervals included in artifact; not episode-clustered"
+    },
+    "real_world_evidence_registry_v1": {
+      "valid": true,
+      "sources": 11,
+      "any_source_currently_counts": false,
+      "strongest_public_candidates": [
+        "causee-qut-2012",
+        "psed-five-cohort-icpsr38154"
+      ]
     }
   },
   "failed_hypotheses": [
     "[MEASURED] JEPA channel consistency as uniquely valuable input-integrity detection machinery: not supported; deprioritized.",
     "[MEASURED] schema+KNN as a deployment-ready input-integrity gate: not established; calibration instability remains.",
-    "[MEASURED] Genuine independent parallel Devin research swarm: unavailable in this environment; no API providers."
+    "[MEASURED] Genuine independent parallel Devin research swarm: unavailable in this environment; no API providers.",
+    "[MEASURED] Hidden-lag sequence memory as a small-scale forecasting advantage: not supported for GRU or diagonal SSM under the predeclared exact-bin endpoint.",
+    "[MEASURED] Diagonal SSM as an accuracy-competitive resource-efficient sequence forecaster: not supported, despite lower parameter count and train CPU time.",
+    "[REPO] SSM ordering-screen draft: abandoned before evidence because the endpoint was already saturated and the screen would not isolate hidden-lag memory."
   ],
   "candidate_architecture_rankings": [
     {
@@ -151,7 +295,7 @@
     {
       "rank": 2,
       "candidate": "hybrid deterministic grounding + statistical mechanism detection",
-      "status": "retained architecture pattern; no neural promotion"
+      "status": "retained architecture pattern; strongest autonomous scientific direction but not neural qualification"
     },
     {
       "rank": 3,
@@ -160,23 +304,31 @@
     },
     {
       "rank": 4,
+      "candidate": "compact sequence forecasters (GRU/diagonal SSM/MLP)",
+      "status": "small hidden-lag exact-bin screen negative versus persistence; deprioritized"
+    },
+    {
+      "rank": 5,
       "candidate": "JEPA channel-consistency input-integrity component",
       "status": "deprioritized after paired simple-control screen"
     },
     {
-      "rank": 5,
+      "rank": 6,
       "candidate": "all other neural architecture families",
-      "status": "rejected, terminal, bound-declined, substrate-scoped, or operator-gated; none qualified"
+      "status": "rejected, terminal, bound-declined, substrate-scoped, compute-blocked, or operator-gated; none qualified"
     }
   ],
   "computational_resource_consumption": {
     "hardware": "Windows CPU-only, 4 CPUs, torch 2.14.1+cpu, CUDA unavailable",
-    "memory": "8.475 GB total; available ranged from roughly 0.18-1.09 GB during this cycle; first v2 attempt terminated silently after entering training under memory pressure",
-    "disk_free": "approximately 769-854 MB free during the cycle",
+    "memory": "8.475 GB total; available memory was often roughly 0.43-0.78 GB during the continuation cycle; final hidden-lag artifact recorded 547.7 MB available",
+    "disk_free": "approximately 610-638 MB free during hidden-lag execution; severe disk pressure remains",
     "jepa_v2": "251 training rows; 2,145,289 model params; 3 epochs; script runtime 162.957s; wall clock 16:19:31-16:22:41 EAT including imports; observed python working set about 300 MB during training",
     "jepa_v1": "no training; runtime not instrumented, but bounded to minutes [EST]",
     "tests": "focused 17 passed in 15.31s; earlier research subset 50 passed in 1012.06s; no GPU, network download, paid compute, or external service use",
-    "label": "MEASURED except where marked EST"
+    "label": "MEASURED except where marked EST",
+    "input_cost_surface": "18.672s measured runtime; no training",
+    "ssm_hidden_lag": "117.686s wall, 51.578s process CPU, 26 records, all numerically stable; no CUDA",
+    "co_tenancy": "unrelated python workload transiently consumed 350-520 MB and one CPU; process CPU time rather than wall time was used for model runtime comparisons"
   },
   "security_and_governance_findings": {
     "external_actions": "none",
@@ -191,13 +343,17 @@
       "data/canonical_verdict.json": "c69b253ccabee1b57d9388f498a3f6dc49b7a391b224ce8260b8b474ac4ce8d3",
       "data/lm_docs.review.json": "a2b4a8d14f64e5b1cdee2f94a5ee5f8588176b7372ab04aedec8a54267e2e06f"
     },
-    "qualification_boundary": "same-session adversarial evidence is not independent qualification; no protected benchmark or frozen artifact was modified"
+    "qualification_boundary": "same-session adversarial evidence is not independent qualification; no protected benchmark or frozen artifact was modified",
+    "new_cycle_controls": "resource preflight, resumable atomic checkpoints, advisory memory-heavy-work lock, no simultaneous memory-intensive experiments, no external actions or paid compute",
+    "scope_boundary": "synthetic hidden-lag evidence is a diagnostic only; it is not real-world economic intelligence and not neural architecture qualification"
   },
   "remaining_blockers": [
-    "[REPO] neural re-entry requires >=500 real decisions with outcomes across sufficient ventures; current corpus remains far below that and is operator-held",
-    "[REPO] input-integrity utility requires a declared corruption/false-positive cost model; without it the v2 tradeoff is not decidable",
+    "[REPO] neural re-entry still requires >=500 real nonduplicated decisions with temporally valid outcomes across sufficient ventures; no public source currently counts and the operator corpus remains far below the gate",
+    "[REPO] CAUSEE/PSED or another corpus requires operator-level access/license/privacy/schema/independent-review validation before any row can count",
+    "[REPO] if no corpus qualifies, prospective evidence collection requires operator approval, consent/privacy controls, storage, time and sustained venture operations",
+    "[REPO] input-integrity utility requires declared corruption prevalence plus false-positive/missed-corruption costs; the conditional surface cannot choose a threshold without them",
     "[MEASURED] no API providers are available for independent Devin subagent research sessions",
-    "[MEASURED] local RAM/disk pressure makes even tiny neural training fragile",
+    "[MEASURED] local RAM/disk pressure makes even small neural replication fragile",
     "[REPO] business-gate progress remains operator-held: reviews, approvals, contacts, outcomes, metric closure, Gate-A facts/reviewers, operator time and corpus re-review"
   ],
   "repository_commits_and_evidence_locations": {
@@ -209,21 +365,37 @@
     "resume": "NEURAL_ARCHITECTURE_RESEARCH/NEXT_ACTION.md",
     "architecture_registry": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
     "experiment_scripts": [
+      "scripts/input_integrity_cost_surface.py",
       "scripts/jepa_channel_controls.py",
       "scripts/jepa_channel_paired.py",
-      "scripts/research_swarm_registry.py"
+      "scripts/real_world_evidence_registry.py",
+      "scripts/research_dependency_graph.py",
+      "scripts/research_swarm_registry.py",
+      "scripts/resource_preflight.py",
+      "scripts/ssm_dynamics_hidden_lag.py"
     ],
     "experiment_tests": [
+      "tests/test_dynamics_forecaster.py",
+      "tests/test_input_integrity_cost_surface.py",
       "tests/test_jepa_channel_controls.py",
       "tests/test_jepa_channel_paired.py",
-      "tests/test_research_swarm_registry.py"
-    ]
+      "tests/test_real_world_evidence.py",
+      "tests/test_research_dependency_graph.py",
+      "tests/test_research_resources.py",
+      "tests/test_research_swarm_registry.py",
+      "tests/test_ssm_dynamics_hidden_lag.py"
+    ],
+    "dependency_graph": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json",
+    "real_world_evidence_registry": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json"
   },
   "next_highest_value_actions": [
-    "[operator] If input-integrity gating matters commercially, declare corruption prevalence and false-positive/missed-corruption costs; then a predeclared costed gate comparison can be run without retraining the v2 model if raw scores suffice.",
-    "[operator] Produce real decision/outcome evidence toward the >=500-decision neural re-entry gate or explicitly keep neural re-entry closed.",
-    "[operator] Free RAM/disk or authorize a bounded external compute environment if further tiny neural replication is desired.",
-    "[operator] Enable independent research sessions/API providers if a genuine parallel swarm is desired.",
-    "[agent] No further autonomous named architecture experiment is currently justified by the registry; do not manufacture post hoc work."
-  ]
+    "[operator] Review access/license/privacy/schema/independent-review status for CAUSEE/PSED or designate another legitimate decision-outcome corpus; this is now the highest-value critical-path action.",
+    "[operator] If no corpus qualifies, approve or reject prospective evidence collection; without it formal neural re-entry remains closed.",
+    "[operator] Declare input-integrity corruption prevalence and false-positive/missed-corruption costs if a deployment gate is commercially relevant.",
+    "[operator] Free RAM/disk or authorize an already-legitimate execution environment before any further neural replication.",
+    "[operator] Enable independent research sessions/API providers if genuine independent evaluation is desired.",
+    "[agent] Do not tune state-space/sequence models on the same hidden-lag diagnostic. Any further exploratory neural work needs a materially different predeclared bottleneck and cannot qualify the architecture."
+  ],
+  "recovered_checkpoint_commit": "81303d7",
+  "pre_cycle_commit": "7ba5021d5a8f32718a4178bb61e580d3288830c6"
 }

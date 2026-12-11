@@ -163,15 +163,16 @@
       "hypothesis_id": "H-state-space-economic-dynamics",
       "candidate": "state-space economic dynamics model",
       "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "unverified_prior_negative_claim_no_reproducible_artifact",
+      "status": "measured_negative_small_scale_hidden_lag_exact_bin",
       "dependencies": [
-        "D-resource-preflight"
+        "D-resource-preflight",
+        "D-ssm-dynamics-hidden-lag"
       ],
       "blockers": [
         "B-real-decision-corpus"
       ],
-      "permitted_work": "small linear/nonlinear dynamics diagnostic against ridge/GRU if sample-efficiency or stability hypothesis is predeclared",
-      "qualification_effect": "diagnostic only"
+      "permitted_work": "none by default; reopen only with a materially different bottleneck or larger evidence-justified hypothesis. Deterministic mechanism composition remains the strong control pattern.",
+      "qualification_effect": "not qualified; small synthetic diagnostic negative"
     },
     {
       "hypothesis_id": "H-memory-augmented-economic-reasoning",
@@ -231,6 +232,22 @@
       "blockers": [],
       "permitted_work": "implement preflight, process locking, atomic checkpoints, resumable experiment utilities and small-scale screening discipline",
       "qualification_effect": "infrastructure only"
+    },
+    {
+      "hypothesis_id": "H-state-space-ordering-representation",
+      "candidate": "bounded input-dependent diagonal state-space action-ordering representation",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "abandoned_before_results_endpoint_bound",
+      "dependencies": [
+        "D-resource-preflight",
+        "D-ranker-arch-ordering-baseline"
+      ],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "permitted_work": "none on the saturated ordering endpoint; reopen only under the registry endpoint re-open conditions",
+      "qualification_effect": "diagnostic only"
     }
   ],
   "dependencies": [
@@ -256,6 +273,20 @@
       "kind": "operator_domain_preference",
       "status": "missing",
       "requirement": "corruption prevalence plus false-positive/missed-corruption costs"
+    },
+    {
+      "dependency_id": "D-ranker-arch-ordering-baseline",
+      "kind": "artifact",
+      "path": "data/ranker_arch_ordering.json",
+      "sha256": "73726513904c1ab389d6674caf6a0aa67482d0310038108885559ee7db3623d4",
+      "status": "measured_prior_screen_gru_retained_head_level"
+    },
+    {
+      "dependency_id": "D-ssm-dynamics-hidden-lag",
+      "kind": "artifact",
+      "path": "data/ssm_dynamics_hidden_lag.json",
+      "sha256": "8ddfe8d997d6fbaa1de6b48a78f75377489787629f54333d2da07a5dd95d7d09",
+      "status": "measured_sequence_memory_not_supported_screen"
     }
   ],
   "edges": [
@@ -338,6 +369,31 @@
       "from": "H-lightweight-recurrent-economic-world-model",
       "to": "H-structured-latent-predictive",
       "type": "motivates_only_if_failure_mode_found"
+    },
+    {
+      "from": "D-ranker-arch-ordering-baseline",
+      "to": "H-state-space-ordering-representation",
+      "type": "supplies_strongest_verified_ordering_control"
+    },
+    {
+      "from": "D-resource-preflight",
+      "to": "H-state-space-ordering-representation",
+      "type": "enables_safer_execution"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-state-space-ordering-representation",
+      "type": "blocks_formal_qualification_not_diagnostic"
+    },
+    {
+      "from": "B-compute-resource",
+      "to": "H-state-space-ordering-representation",
+      "type": "raises_cost"
+    },
+    {
+      "from": "D-ssm-dynamics-hidden-lag",
+      "to": "H-state-space-economic-dynamics",
+      "type": "measures_negative_bounded_diagnostic"
     }
   ],
   "serialization_review": {
@@ -347,57 +403,66 @@
       "The missing input-integrity cost model blocks deployment threshold selection, but does not block a conditional decision surface because prevalence and cost ratios can be treated as independent variables.",
       "The unavailable independent-worker provider blocks a genuine parallel swarm, but does not block sequential logically isolated assignments with separate artifact namespaces.",
       "Compute limits block broad substrate scale-up and replication, but not small diagnostic screens if preflighted and checkpointed.",
-      "Most ordering-endpoint architecture hypotheses remain saturated or decision-negative; lack of a real corpus is not the only blocker for those branches."
+      "Most ordering-endpoint architecture hypotheses remain saturated or decision-negative; lack of a real corpus is not the only blocker for those branches.",
+      "Action-ordering architecture diagnostics can proceed without the real corpus precisely because action ranking has prior synthetic evidence, but their positive results cannot propagate to formal qualification or production.",
+      "The hidden-lag dynamics negative further narrows autonomous neural architecture work: exact-bin sequence forecasting at small budget did not even clear persistence, so additional architecture tuning is lower value than closing the external evidence/access blockers."
     ]
   },
   "ranked_backlog": [
     {
       "rank": 1,
-      "task_id": "T-resource-preflight-checkpointing",
-      "hypothesis_id": "H-execution-resource-diagnostics",
-      "class": "immediately_executable",
-      "reason": "protects every later training experiment and directly addresses measured infrastructure failure"
+      "task_id": "T-real-world-evidence-access-review",
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "class": "dependent_on_operator_authorization",
+      "status": "blocked_external",
+      "reason": "license/privacy/schema/independent review of CAUSEE/PSED or another source is now the highest-value critical-path step; no public source currently counts toward the 500/20 gate"
     },
     {
       "rank": 2,
-      "task_id": "T-input-integrity-cost-surface",
-      "hypothesis_id": "H-input-integrity-costed-gate",
-      "class": "immediately_executable",
-      "reason": "uses existing raw scores; highest information gain per cost; closes the conditional scientific question without inventing operator preferences"
+      "task_id": "T-prospective-evidence-collection-review",
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "class": "dependent_on_operator_authorization",
+      "status": "blocked_external",
+      "reason": "if no corpus qualifies, operator-approved prospective collection is the only legitimate path to decision-outcome evidence"
     },
     {
       "rank": 3,
-      "task_id": "T-real-world-evidence-registry",
-      "hypothesis_id": "H-real-world-evidence-acquisition",
-      "class": "executable_with_legitimate_public_data",
-      "reason": "determines whether the critical 500-decision blocker can be closed legitimately or must remain prospective"
+      "task_id": "T-input-integrity-cost-model-elicitation",
+      "hypothesis_id": "H-input-integrity-costed-gate",
+      "class": "dependent_on_operator_authorization",
+      "status": "blocked_external",
+      "reason": "the conditional surface is complete; only real prevalence and cost preferences can select an operating point"
     },
     {
       "rank": 4,
-      "task_id": "T-small-dynamics-diagnostic",
-      "hypothesis_id": "H-state-space-economic-dynamics",
-      "class": "executable_using_small_synthetic_diagnostic_experiments",
-      "reason": "tests whether a compact state-space/recurrent hypothesis has sample-efficiency or stability value independent of the decision corpus"
-    },
-    {
-      "rank": 5,
       "task_id": "T-structured-latent-diagnostic",
       "hypothesis_id": "H-structured-latent-predictive",
       "class": "executable_using_small_synthetic_diagnostic_experiments",
-      "reason": "worthwhile only if the small dynamics diagnostic exposes a specific failure mode a structured latent model is predicted to fix"
+      "status": "deprioritized_no_specific_failure_hypothesis",
+      "reason": "the hidden-lag sequence-memory screen was negative; do not add latent complexity without a sharper failure mode"
     },
     {
-      "rank": 6,
+      "rank": 5,
       "task_id": "T-memory-forgetting-microdiagnostic",
       "hypothesis_id": "H-memory-augmented-economic-reasoning",
       "class": "executable_using_small_synthetic_diagnostic_experiments",
-      "reason": "useful infrastructure knowledge but low architecture ranking until a decision-relevant memory bottleneck exists"
+      "status": "deprioritized",
+      "reason": "no decision-relevant memory bottleneck survived the hidden-lag screen at the tested budget"
+    },
+    {
+      "rank": 6,
+      "task_id": "T-small-dynamics-followup",
+      "hypothesis_id": "H-state-space-economic-dynamics",
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "completed_negative_do_not_tune",
+      "reason": "v1 already falsified the small-scale sequence-memory claim; larger-scale repetition would require a new predeclared hypothesis and evidence that the exact-bin endpoint is decision-relevant"
     },
     {
       "rank": 7,
       "task_id": "T-compact-transformer-targeted-diagnostic",
       "hypothesis_id": "H-compact-transformer-economic-representation",
       "class": "dependent_on_additional_compute",
+      "status": "deprioritized",
       "reason": "substrate evidence exists but competitive transfer failed; broad work is low value under current constraints"
     },
     {
@@ -405,6 +470,7 @@
       "task_id": "T-jepa-latent-alternative",
       "hypothesis_id": "H-jepa-input-integrity",
       "class": "dependent_on_operator_authorization",
+      "status": "deprioritized",
       "reason": "do not revisit without a materially different latent-prediction hypothesis and predeclared advantage"
     }
   ]
