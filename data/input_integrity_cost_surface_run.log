@@ -1,0 +1,11 @@
+{
+  "verdict": "CONDITIONAL_COST_SURFACE_COMPLETE",
+  "input_sha256_matches": true,
+  "configs": [
+    "aggregate",
+    "citizens",
+    "tom"
+  ],
+  "runtime_seconds": 18.672
+}
+wrote data/input_integrity_cost_surface.json

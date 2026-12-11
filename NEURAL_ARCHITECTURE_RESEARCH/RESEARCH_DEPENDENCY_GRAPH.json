@@ -81,12 +81,12 @@
       "hypothesis_id": "H-input-integrity-costed-gate",
       "candidate": "input-integrity detector operating-point analysis",
       "research_class": "immediately_executable",
-      "status": "unmeasured_conditional_decision_surface",
+      "status": "measured_conditional_decision_surface",
       "dependencies": [
         "D-jepa-channel-paired-raw-scores"
       ],
       "blockers": [],
-      "permitted_work": "cost-sensitive break-even/sensitivity analysis over independent prevalence and cost-ratio variables using existing raw scores",
+      "permitted_work": "use the measured conditional surface; no deployment threshold without real prevalence/cost evidence",
       "qualification_effect": "no deployment threshold and no architecture qualification"
     },
     {
@@ -216,7 +216,7 @@
       "hypothesis_id": "H-real-world-evidence-acquisition",
       "candidate": "decision-outcome corpus acquisition pipeline",
       "research_class": "executable_with_legitimate_public_data",
-      "status": "unbuilt_registry_required",
+      "status": "registry_and_validator_implemented_no_qualifying_corpus",
       "dependencies": [],
       "blockers": [],
       "permitted_work": "metadata/provenance/license/temporal-linkage audit without downloading restricted data; document precise gaps and prospective collection protocol",
@@ -226,7 +226,7 @@
       "hypothesis_id": "H-execution-resource-diagnostics",
       "candidate": "resource preflight/checkpointing infrastructure",
       "research_class": "immediately_executable",
-      "status": "required_before_more_training",
+      "status": "implemented_preflight_locking_atomic_checkpointing",
       "dependencies": [],
       "blockers": [],
       "permitted_work": "implement preflight, process locking, atomic checkpoints, resumable experiment utilities and small-scale screening discipline",
@@ -249,7 +249,7 @@
     {
       "dependency_id": "D-resource-preflight",
       "kind": "infrastructure",
-      "status": "to_implement"
+      "status": "implemented"
     },
     {
       "dependency_id": "D-cost-model-input-integrity",

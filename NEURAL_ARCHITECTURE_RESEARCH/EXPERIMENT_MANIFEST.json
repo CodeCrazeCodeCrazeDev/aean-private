@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-11T18:25:00+03:00",
+ "updated_eat": "2026-12-11T18:48:00+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2437,7 +2437,7 @@
   },
   {
    "protocol": "input-integrity-cost-surface-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11T18:25:00+03:00",
    "hypothesis": "The input-integrity operating-point choice is cost-dependent, but dominated detector operating points and break-even boundaries can be identified from existing paired synthetic screen scores without inventing corruption prevalence or false-positive/missed-corruption costs.",
    "target_project": "AEAN",
@@ -2521,7 +2521,13 @@
     "row-level bootstrap is not episode-clustered because episode IDs were absent",
     "simulated corruption process only",
     "cost surface omits detector compute/action cost and cannot choose a real operating point"
-   ]
+   ],
+   "measured": "2026-12-11T18:48:00+03:00",
+   "verdict": "CONDITIONAL_COST_SURFACE_COMPLETE",
+   "artifact_sha256": "21c05b33705cdc41acb12cefc1af7aa2fed5489bb2c512098a0bdaa2ff41b6d2",
+   "run_log": "data/input_integrity_cost_surface_run.log",
+   "run_log_sha256": "c86e3f71b848a27ff011fd14b25baed4a75d795044b0333c5ebbbc16ff7bc038",
+   "result": "CONDITIONAL_COST_SURFACE_COMPLETE. Input hash matched the frozen jepa-channel-controls-v2 artifact; runtime 18.672s. No prevalence or cost ratio was assumed and no deployment threshold was selected. Aggregate/citizens: schema+PCA reconstruction dominated JEPA and schema+JEPA (higher small-corruption detection and lower/equal clean FP); citizens: schema+PCA also dominated schema+KNN (0.7477 detection, 0.0270 FP vs 0.6306/0.0541; 100% row-bootstrap dominance frequency). Aggregate: schema+KNN had higher detection than schema+PCA (0.8030 vs 0.7348) but much higher FP (0.2955 vs 0.0227), a cost-dependent tradeoff with coefficient 0.25; at prevalence 1%/5%/10% the break-even FP/miss cost ratios were 0.0025/0.0132/0.0278, so KNN is favored only when false positives are extremely cheap relative to missed corruption. Tom: schema+KNN pointwise dominated schema+PCA (0.8864/0.3409 vs 0.8561/0.3636), but row-bootstrap relation frequencies were only 0.611 a-dominates, 0.342 tradeoff, 0.039 b-dominates, so dominance is unstable. JEPA retained only low-FP tradeoff regions in aggregate/tom, never a detection-power advantage. Uncertainty intervals are paired row-level bootstrap only, not episode-clustered. The artifact is a conditional scientific surface over synthetic corruption rows, not deployment evidence."
   }
  ]
 }
