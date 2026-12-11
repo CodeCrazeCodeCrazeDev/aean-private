@@ -628,3 +628,28 @@ pooled +292.4/ep — forecast-ahead ordering (order for demand at
 arrival week t+D), amplitude-scaled (+181 weak to +545 strong),
 controls exactly 0. Largest single-protocol delta in the program.
 The phase-anticipation channel is the third distinct transform.
+
+
+### Evidence-cycle result - real-world decision corpus audit `[MEASURED]`
+
+2026-12-11 continuation: public metadata and CAUSEE schema were audited under
+the frozen 500-decision/20-venture gate. CAUSEE public CSV sha256
+`0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446` contains
+1,998 rows and 2,728 columns. Conservative aggregate linkage found 11,054 timed
+nascent venture/action instances, 7,980 with a later numeric outcome and 479
+ventures with at least one timed action plus later numeric outcome. These are
+upper-bound candidate activities, **not** verified decisions: no exact decision
+times, alternatives, motivations or causal links are inferred. Verified eligible
+decisions remain **0** across **0** ventures. PSED/World Bank access, license,
+privacy, overlap and independent review remain operator-gated. Program status:
+`NO_QUALIFIED_ARCHITECTURE`.
+
+### Methodology result - hidden-lag identifiability audit `[MEASURED]`
+
+Retrospective `experiment-identifiability-gate-v1` verdict
+`PASS_WITH_WARNINGS`: hidden settlement lag is structurally identifiable in
+controlled continuous observations (5/6 correct controlled episodes), but the
+original exact-bin endpoint is weakened by bin width/persistence dominance and
+very few independent episodes. The frozen negative verdict
+`SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN` is preserved; no tuning is reopened.
+Future architecture studies must pass the identifiability gate before training.

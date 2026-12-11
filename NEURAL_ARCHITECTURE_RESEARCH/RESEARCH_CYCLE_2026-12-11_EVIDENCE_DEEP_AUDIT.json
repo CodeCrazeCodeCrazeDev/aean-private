@@ -1,0 +1,200 @@
+{
+  "schema": "research-cycle-report-v2",
+  "report_id": "research-cycle-2026-12-11-evidence-deep-audit",
+  "generated_at_utc": "2026-12-11T20:35:00Z",
+  "branch": "devin/research-swarm-jepa-controls",
+  "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "production_changed": false,
+  "evidence_labels": [
+    "MEASURED",
+    "REPO",
+    "USER",
+    "EST",
+    "NOT RUN"
+  ],
+  "external_actions_taken": [
+    "read-only public metadata retrieval",
+    "direct public CAUSEE CSV download for local read-only aggregate schema audit"
+  ],
+  "external_actions_not_taken": [
+    "account creation",
+    "terms acceptance",
+    "payment",
+    "participant recruitment",
+    "personal-data collection",
+    "customer contact",
+    "production change",
+    "restricted microdata redistribution"
+  ],
+  "verified_eligible_counts": {
+    "decisions_toward_frozen_gate": 0,
+    "ventures_toward_frozen_gate": 0,
+    "required_decisions": 500,
+    "required_ventures": 20,
+    "any_source_currently_counts": false
+  },
+  "real_world_evidence_acquisition": {
+    "causee": {
+      "csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+      "rows_total": 1998,
+      "columns_total": 2728,
+      "unique_ids": 1998,
+      "duplicate_id_rows": 0,
+      "nascent_filter_ventures": 731,
+      "unique_timed_nascent_venture_action_instances": 11054,
+      "unique_action_instances_with_any_later_numeric_outcome": 7980,
+      "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479,
+      "certainly_ordered_action_outcome_pairs_not_a_sample_count": 19886,
+      "unresolved_order_pairs": 973,
+      "outcome_before_action_pairs": 560,
+      "interpretation": "candidate activity/outcome linkage upper bound only; no decision times, alternatives, motivations or causal relationships inferred",
+      "license_position": "free_to_read/public-access wording does not settle neural-training, commercial downstream-use or redistribution rights"
+    },
+    "psed": "public metadata verifies 3,910 records/2,541 with outcomes/18 activity types, but authorized account or institutional access is required and no row-level schema was validated",
+    "worldbank_kenya": "metadata variables scanned; access requires authorized registration/login and research-only terms review; randomized assignment is not an operator decision",
+    "worldbank_togo": "metadata variables scanned; access requires authorized registration/login and research-only terms review; randomized assignment is not an operator decision"
+  },
+  "decision_outcome_corpus_engineering": {
+    "streaming_validator": "ops/decision_corpus.py validate_jsonl_stream/validate_rows",
+    "ledger": "per-row accepted/rejected/pending reasons; randomized assignment rejected as non-operator decision; duplicate record/source/canonical/outcome reuse checks; leakage and time-split checks",
+    "legacy_compatibility": "decision-corpus-v1 collect API preserved for existing venture ledgers",
+    "rows_admitted": 0
+  },
+  "experimental_validity_recovery": {
+    "hidden_lag_original_verdict_preserved": "SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN",
+    "identifiability_gate_verdict": "PASS_WITH_WARNINGS",
+    "controlled_correct_lag_fraction": 0.8333333333333334,
+    "warnings": [
+      "baseline_analysis",
+      "discretization_analysis",
+      "sample_size_analysis"
+    ],
+    "interpretation": "hidden lag appears structurally identifiable in controlled continuous observations, but exact-bin quantization, persistence dominance and few independent episodes weaken the original learning endpoint; no tuning reopened"
+  },
+  "bottleneck_driven_discovery": {
+    "capabilities_covered": 10,
+    "candidate_families_covered": 9,
+    "families_are_hypotheses_not_approved_targets": true,
+    "highest_unblocked_direction": "predeclare a continuous cash-flow-residual endpoint only if it passes the identifiability gate; evidence/access blockers remain higher priority"
+  },
+  "prospective_evidence_collection": {
+    "protocol_status": "draft_not_approved_not_activated",
+    "participants_recruited": 0,
+    "personal_data_collected": 0,
+    "interface": "scripts/prospective_decision_log.py template/validate-draft"
+  },
+  "resource_consumption": {
+    "cpu_only": true,
+    "logical_cpus": 4,
+    "cuda_available": false,
+    "ram_low_water_available_bytes": 431603712,
+    "disk_low_water_free_bytes": 328388608,
+    "causee_audit_runtime_wall_seconds": 10.337,
+    "causee_input_bytes": 11619827,
+    "hidden_lag_audit_wall_seconds": 0.277,
+    "controls": [
+      "streaming csv ingestion",
+      "resource preflight",
+      "memory-heavy lock",
+      "atomic writes",
+      "no concurrent memory-heavy experiments"
+    ]
+  },
+  "regression_and_validation": {
+    "full_suite_not_run": true,
+    "not_a_full_suite_pass_claim": true,
+    "focused_suite": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_decision_corpus.py tests/test_real_world_evidence.py tests/test_decision_outcome_field_mapping.py tests/test_causee_schema.py tests/test_prospective_decision_log.py tests/test_bottleneck_architecture_registry.py tests/test_experiment_identifiability.py tests/test_research_dependency_graph.py tests/test_research_swarm_registry.py tests/test_research_resources.py",
+      "result": "55 passed in 25.86s"
+    },
+    "legacy_compatibility_probe": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/test_decision_corpus.py tests/test_first_learning_rehearsal.py tests/test_maps_close_rehearsal.py",
+      "result": "15 passed, 1 failed in 10.46s",
+      "failure": "tests/test_first_learning_rehearsal.py::test_full_chain_completes_in_scratch expected observed_at 2026-11-28 but the live ledger now contains the operator-recorded result observed_at 2026-12-09",
+      "assessment": "stale live-ledger rehearsal premise, not caused by the decision-corpus compatibility restoration; program_status.py exits 0"
+    },
+    "validators": {
+      "real_world_evidence_registry": "valid true, errors []",
+      "bottleneck_architecture_registry": "valid true, errors []",
+      "research_dependency_graph": "valid true, errors []",
+      "research_swarm_registry": "valid true, errors []",
+      "py_compile_changed_python_files": "ok",
+      "program_status_exit_code": 0,
+      "causee_schema_audit_recomputed_key_counts": "sha256, rows, timed actions, linked actions and zero-eligible assessment all matched committed artifact"
+    },
+    "legacy_integration_surfaces": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_decision_spine.py tests/test_capability_map.py tests/test_self_development.py tests/test_program_status.py tests/test_cockpit_program.py",
+      "result": "75 passed in 39.50s",
+      "purpose": "verify the preserved decision-corpus-v1 collect API across downstream reporting/status surfaces"
+    }
+  },
+  "operator_blockers_requiring_action": [
+    "CAUSEE/QUT legal determination for neural training, redistribution and commercial downstream use",
+    "decision whether activity timestamps can ever satisfy frozen decision-time requirements; current conservative answer is no without explicit decision evidence",
+    "authorized PSED ICPSR account/institutional access and terms review",
+    "authorized World Bank Kenya/Togo registration/login and research-only license interpretation",
+    "privacy/confidentiality/schema/overlap/independent reviews before any corpus row counts",
+    "approval of prospective protocol, consent/ethics path and independent reviewer procedure before recruitment or data collection",
+    "real corruption prevalence/cost preferences for input-integrity operating-point selection",
+    "independent worker sessions or authorized remote compute if genuine parallel execution is desired"
+  ],
+  "next_highest_value_actions": [
+    "operator/legal review of CAUSEE and PSED access path",
+    "if authorized files are supplied, row-level schema extraction without changing the zero count prematurely",
+    "operator decision on prospective protocol activation requirements",
+    "optional predeclaration of a continuous cash-flow-residual synthetic diagnostic; no training before identifiability gate passes"
+  ],
+  "evidence_artifacts": {
+    "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json": {
+      "sha256": "8be2fbb4f6a1d59aa40f54e52fd317efe836f2770c2ab53790601291f01896d7",
+      "bytes": 13304
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json": {
+      "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1",
+      "bytes": 23976
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/DECISION_OUTCOME_FIELD_MAPPING.json": {
+      "sha256": "e92fbd15c8fac4c4dc55097164bc2a10c4e2e7b8f06fbb70356b1055696deeae",
+      "bytes": 22407
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json": {
+      "sha256": "46da1a2dc585e7c88d9e037d5feac81242cc80fe7ee703af3734e7e830b3d15f",
+      "bytes": 26858
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_PROTOCOL.json": {
+      "sha256": "84bb2e6230be9e19a123d367159dfb963b1eaa33105f8c2dafd9ae870889bb26",
+      "bytes": 10298
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json": {
+      "sha256": "e8494758d8bfc4db79d9664b18e0dfaf1a6765bec36551579921e5146be0351e",
+      "bytes": 22627
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json": {
+      "sha256": "77047f1782706b5eceb87d65340fb245174b861c9d159099c51bbd2cdd614900",
+      "bytes": 29804
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json": {
+      "sha256": "ce6aa63a2190b679ffb2007b70a7f44fefca7cb2e70bfb46bc2eb7c63bdcf1f3",
+      "bytes": 47081
+    },
+    "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-11.json": {
+      "sha256": "48db4bb9c3753be8def50bcc1fdd195e1276403bd1ef80395d2e806d1368602d",
+      "bytes": 2870
+    },
+    "data/real_world_metadata_audit.json": {
+      "sha256": "d05dc067976fac6bfd8e451c652ecb94212b39b0aa61b210c2da502f5b2cbda5",
+      "bytes": 154476
+    },
+    "data/hidden_lag_identifiability_audit.json": {
+      "sha256": "3f48ae6cd53aa2374f1fdfc968b8cf6d023a9db4deac8730d02588b559d8381b",
+      "bytes": 15574
+    }
+  },
+  "repository_evidence_locations": {
+    "operator_blockers": "docs/OPERATOR_INBOX.md",
+    "resume_state": "NEURAL_ARCHITECTURE_RESEARCH/NEXT_ACTION.md",
+    "worker_registry": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
+    "dependency_graph": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json"
+  }
+}

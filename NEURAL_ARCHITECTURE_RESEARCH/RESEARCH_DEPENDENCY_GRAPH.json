@@ -1,7 +1,7 @@
 {
   "graph_id": "research-dependency-graph-v1",
   "updated_at": "2026-12-11",
-  "baseline_commit": "81303d7",
+  "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
     "formal_neural_qualification_requires": [
@@ -24,7 +24,7 @@
       "blocker_id": "B-real-decision-corpus",
       "kind": "real_world_evidence",
       "status": "operator_and_time_dependent",
-      "measured_state": "11 decisions across 3 ventures in baseline snapshot; 3 decisions-with-outcomes; required 500 outcome-bearing decisions across 20 ventures",
+      "measured_state": "0 verified eligible decisions across 0 ventures toward the frozen 500/20 gate; CAUSEE supplies 479 ventures with at least one candidate timed activity and later numeric outcome as an upper-bound linkage, but these are not verified decision records",
       "blocks_formal_qualification": true,
       "blocks_all_exploration": false
     },
@@ -39,7 +39,7 @@
       "blocker_id": "B-compute-resource",
       "kind": "compute_memory_disk",
       "status": "partially_mitigable_locally",
-      "measured_state": "CPU-only, 4 CPUs, no CUDA, roughly 0.18-1.09 GB RAM available and 769-854 MB disk free in prior cycle",
+      "measured_state": "CPU-only, 4 logical CPUs, no CUDA; 2026-12-11 probes observed roughly 0.43-1.16 GB RAM available and 0.33-7.22 GB disk free during the evidence cycle; use streaming and preflight checks",
       "blocks_formal_qualification": true,
       "blocks_all_exploration": false
     },
@@ -64,6 +64,33 @@
       "status": "not_required_for_conditional_surface",
       "blocks_deployment_threshold_selection": true,
       "blocks_conditional_scientific_analysis": false
+    },
+    {
+      "blocker_id": "B-license-neural-use-review",
+      "kind": "license_and_downstream_use",
+      "status": "operator_or_qualified_legal_review_required",
+      "measured_state": "CAUSEE is publicly readable but exact neural-training, redistribution and commercial downstream-use rights are unresolved; World Bank sources are research-only/conditional; PSED terms are gated",
+      "blocks_dataset_incorporation_and_formal_qualification": true,
+      "blocks_metadata_and_local_read_only_schema_audit": false,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-psed-authorized-access",
+      "kind": "external_dataset_access",
+      "status": "operator_account_or_institutional_access_required",
+      "measured_state": "ICPSR 38154 public metadata verifies the study, but microdata and full variable schema are not locally available; no account terms were accepted by the agent",
+      "blocks_row_level_schema_and_evidence_validation": true,
+      "blocks_metadata_review": false,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-decision-time-semantics",
+      "kind": "evidence_semantics",
+      "status": "measured_unresolved_for_public_startup_activity_data",
+      "measured_state": "CAUSEE activity dates indicate when startup activities occurred, not when a venture operator decided among documented alternatives; randomized treatment assignments are likewise excluded",
+      "blocks_counting_activity_rows_as_decisions": true,
+      "blocks_conservative_linkage_audit": false,
+      "blocks_all_exploration": false
     }
   ],
   "hypotheses": [
@@ -163,10 +190,11 @@
       "hypothesis_id": "H-state-space-economic-dynamics",
       "candidate": "state-space economic dynamics model",
       "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "measured_negative_small_scale_hidden_lag_exact_bin",
+      "status": "negative_result_archived_identifiability_audit_pass_with_warnings",
       "dependencies": [
         "D-resource-preflight",
-        "D-ssm-dynamics-hidden-lag"
+        "D-ssm-dynamics-hidden-lag",
+        "D-hidden-lag-identifiability-audit"
       ],
       "blockers": [
         "B-real-decision-corpus"
@@ -217,10 +245,22 @@
       "hypothesis_id": "H-real-world-evidence-acquisition",
       "candidate": "decision-outcome corpus acquisition pipeline",
       "research_class": "executable_with_legitimate_public_data",
-      "status": "registry_and_validator_implemented_no_qualifying_corpus",
-      "dependencies": [],
-      "blockers": [],
-      "permitted_work": "metadata/provenance/license/temporal-linkage audit without downloading restricted data; document precise gaps and prospective collection protocol",
+      "status": "metadata_and_causee_schema_audit_complete_zero_verified_decision_records",
+      "dependencies": [
+        "D-real-world-access-license-matrix",
+        "D-causee-public-schema-audit",
+        "D-decision-outcome-field-mapping",
+        "D-decision-corpus-validator",
+        "D-prospective-evidence-protocol"
+      ],
+      "blockers": [
+        "B-license-neural-use-review",
+        "B-psed-authorized-access",
+        "B-decision-time-semantics",
+        "B-independent-review",
+        "B-operator-authorization"
+      ],
+      "permitted_work": "metadata-first review, public-file schema auditing, streaming corpus validation and prospective protocol preparation; do not train on or redistribute microdata and do not count activities as decisions",
       "qualification_effect": "evidence acquisition only; does not satisfy gate without validation"
     },
     {
@@ -248,6 +288,18 @@
       ],
       "permitted_work": "none on the saturated ordering endpoint; reopen only under the registry endpoint re-open conditions",
       "qualification_effect": "diagnostic only"
+    },
+    {
+      "hypothesis_id": "H-experimental-identifiability-gate",
+      "candidate": "mandatory pre-experiment identifiability and endpoint-validity gate",
+      "research_class": "immediately_executable",
+      "status": "implemented_and_hidden_lag_retrospective_audit_complete",
+      "dependencies": [
+        "D-hidden-lag-identifiability-audit"
+      ],
+      "blockers": [],
+      "permitted_work": "analytical inspection and minimal deterministic diagnostics before any future architecture training run",
+      "qualification_effect": "methodological gate only; it does not qualify any architecture"
     }
   ],
   "dependencies": [
@@ -260,8 +312,9 @@
     {
       "dependency_id": "D-real-decision-corpus",
       "kind": "external_evidence",
-      "status": "missing",
-      "requirement": "500 real dated decisions with outcomes across 20 ventures"
+      "status": "missing_zero_verified_eligible_records",
+      "requirement": "500 real dated decisions with outcomes across 20 ventures, with decision semantics, temporal linkage, license/privacy clearance and independent review",
+      "measured_state": "0 verified eligible decisions across 0 ventures as of 2026-12-11"
     },
     {
       "dependency_id": "D-resource-preflight",
@@ -287,6 +340,54 @@
       "path": "data/ssm_dynamics_hidden_lag.json",
       "sha256": "8ddfe8d997d6fbaa1de6b48a78f75377489787629f54333d2da07a5dd95d7d09",
       "status": "measured_sequence_memory_not_supported_screen"
+    },
+    {
+      "dependency_id": "D-real-world-access-license-matrix",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json",
+      "sha256": "8be2fbb4f6a1d59aa40f54e52fd317efe836f2770c2ab53790601291f01896d7",
+      "status": "measured_metadata_license_access_matrix"
+    },
+    {
+      "dependency_id": "D-causee-public-schema-audit",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+      "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1",
+      "status": "measured_conservative_schema_linkage_audit_zero_eligible_decisions"
+    },
+    {
+      "dependency_id": "D-decision-outcome-field-mapping",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/DECISION_OUTCOME_FIELD_MAPPING.json",
+      "sha256": "e92fbd15c8fac4c4dc55097164bc2a10c4e2e7b8f06fbb70356b1055696deeae",
+      "status": "validated_field_level_mapping_no_rows_counted"
+    },
+    {
+      "dependency_id": "D-decision-corpus-validator",
+      "kind": "implementation",
+      "path": "ops/decision_corpus.py",
+      "status": "streaming_validation_pipeline_implemented"
+    },
+    {
+      "dependency_id": "D-prospective-evidence-protocol",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_PROTOCOL.json",
+      "sha256": "84bb2e6230be9e19a123d367159dfb963b1eaa33105f8c2dafd9ae870889bb26",
+      "status": "protocol_interface_ready_not_active"
+    },
+    {
+      "dependency_id": "D-hidden-lag-identifiability-audit",
+      "kind": "artifact",
+      "path": "data/hidden_lag_identifiability_audit.json",
+      "sha256": "3f48ae6cd53aa2374f1fdfc968b8cf6d023a9db4deac8730d02588b559d8381b",
+      "status": "measured_pass_with_warnings_methodological_audit"
+    },
+    {
+      "dependency_id": "D-bottleneck-architecture-registry",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
+      "sha256": "e8494758d8bfc4db79d9664b18e0dfaf1a6765bec36551579921e5146be0351e",
+      "status": "validated_bottleneck_first_candidate_registry"
     }
   ],
   "edges": [
@@ -394,6 +495,61 @@
       "from": "D-ssm-dynamics-hidden-lag",
       "to": "H-state-space-economic-dynamics",
       "type": "measures_negative_bounded_diagnostic"
+    },
+    {
+      "from": "B-license-neural-use-review",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "blocks_dataset_incorporation_not_metadata_audit"
+    },
+    {
+      "from": "B-psed-authorized-access",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "blocks_row_level_psed_validation"
+    },
+    {
+      "from": "B-decision-time-semantics",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "prevents_activity_rows_from_counting_as_decisions"
+    },
+    {
+      "from": "D-real-world-access-license-matrix",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "supplies_access_license_prioritization"
+    },
+    {
+      "from": "D-causee-public-schema-audit",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "supplies_candidate_upper_bound_not_eligible_count"
+    },
+    {
+      "from": "D-decision-outcome-field-mapping",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "enables_exact_gap_analysis"
+    },
+    {
+      "from": "D-decision-corpus-validator",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "enables_streaming_validation_when_authorized_rows_exist"
+    },
+    {
+      "from": "D-prospective-evidence-protocol",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "provides_fallback_if_historical_sources_fail"
+    },
+    {
+      "from": "D-hidden-lag-identifiability-audit",
+      "to": "H-state-space-economic-dynamics",
+      "type": "bounds_negative_result_methodology"
+    },
+    {
+      "from": "H-experimental-identifiability-gate",
+      "to": "H-state-space-economic-dynamics",
+      "type": "gates_future_training"
+    },
+    {
+      "from": "D-bottleneck-architecture-registry",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "prioritizes_evidence_over_architecture_complexity"
     }
   ],
   "serialization_review": {
@@ -405,7 +561,8 @@
       "Compute limits block broad substrate scale-up and replication, but not small diagnostic screens if preflighted and checkpointed.",
       "Most ordering-endpoint architecture hypotheses remain saturated or decision-negative; lack of a real corpus is not the only blocker for those branches.",
       "Action-ordering architecture diagnostics can proceed without the real corpus precisely because action ranking has prior synthetic evidence, but their positive results cannot propagate to formal qualification or production.",
-      "The hidden-lag dynamics negative further narrows autonomous neural architecture work: exact-bin sequence forecasting at small budget did not even clear persistence, so additional architecture tuning is lower value than closing the external evidence/access blockers."
+      "The hidden-lag dynamics negative further narrows autonomous neural architecture work: exact-bin sequence forecasting at small budget did not even clear persistence, so additional architecture tuning is lower value than closing the external evidence/access blockers.",
+      "The CAUSEE public-file audit closes a serialization mistake: public accessibility does not equal license clearance, and later numeric outcomes do not convert dated startup activities into decision records. This blocks corpus counting but not metadata audits, conservative linkage analysis, validator construction or prospective-protocol preparation."
     ]
   },
   "ranked_backlog": [
@@ -414,16 +571,16 @@
       "task_id": "T-real-world-evidence-access-review",
       "hypothesis_id": "H-real-world-evidence-acquisition",
       "class": "dependent_on_operator_authorization",
-      "status": "blocked_external",
-      "reason": "license/privacy/schema/independent review of CAUSEE/PSED or another source is now the highest-value critical-path step; no public source currently counts toward the 500/20 gate"
+      "status": "blocked_external_license_access_and_decision_semantics",
+      "reason": "CAUSEE/PSED are the nearest historical paths, but CAUSEE reuse rights and decision-time semantics are unresolved and PSED requires authorized access; verified eligible decisions remain zero"
     },
     {
       "rank": 2,
       "task_id": "T-prospective-evidence-collection-review",
       "hypothesis_id": "H-real-world-evidence-acquisition",
       "class": "dependent_on_operator_authorization",
-      "status": "blocked_external",
-      "reason": "if no corpus qualifies, operator-approved prospective collection is the only legitimate path to decision-outcome evidence"
+      "status": "blocked_external_protocol_ready_not_active",
+      "reason": "if historical startup-activity data cannot satisfy decision-time requirements, operator-approved prospective logging is the only legitimate route to the frozen corpus"
     },
     {
       "rank": 3,
@@ -435,14 +592,22 @@
     },
     {
       "rank": 4,
+      "task_id": "T-continuous-cashflow-endpoint-predeclaration",
+      "hypothesis_id": "H-state-space-economic-dynamics",
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "predeclaration_required_before_any_training",
+      "reason": "the exact-bin hidden-lag endpoint is archived as a weak negative; only a new continuous cash-flow-residual endpoint with adequate independent episodes may justify a future diagnostic"
+    },
+    {
+      "rank": 5,
       "task_id": "T-structured-latent-diagnostic",
       "hypothesis_id": "H-structured-latent-predictive",
       "class": "executable_using_small_synthetic_diagnostic_experiments",
       "status": "deprioritized_no_specific_failure_hypothesis",
-      "reason": "the hidden-lag sequence-memory screen was negative; do not add latent complexity without a sharper failure mode"
+      "reason": "do not add latent complexity without a bottleneck-specific failure mode and a passing identifiability gate"
     },
     {
-      "rank": 5,
+      "rank": 6,
       "task_id": "T-memory-forgetting-microdiagnostic",
       "hypothesis_id": "H-memory-augmented-economic-reasoning",
       "class": "executable_using_small_synthetic_diagnostic_experiments",
@@ -450,15 +615,15 @@
       "reason": "no decision-relevant memory bottleneck survived the hidden-lag screen at the tested budget"
     },
     {
-      "rank": 6,
+      "rank": 7,
       "task_id": "T-small-dynamics-followup",
       "hypothesis_id": "H-state-space-economic-dynamics",
       "class": "executable_using_small_synthetic_diagnostic_experiments",
       "status": "completed_negative_do_not_tune",
-      "reason": "v1 already falsified the small-scale sequence-memory claim; larger-scale repetition would require a new predeclared hypothesis and evidence that the exact-bin endpoint is decision-relevant"
+      "reason": "v1 already falsified the small-scale sequence-memory claim; larger-scale repetition would require a new predeclared hypothesis and a materially stronger endpoint"
     },
     {
-      "rank": 7,
+      "rank": 8,
       "task_id": "T-compact-transformer-targeted-diagnostic",
       "hypothesis_id": "H-compact-transformer-economic-representation",
       "class": "dependent_on_additional_compute",
@@ -466,12 +631,38 @@
       "reason": "substrate evidence exists but competitive transfer failed; broad work is low value under current constraints"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "task_id": "T-jepa-latent-alternative",
       "hypothesis_id": "H-jepa-input-integrity",
       "class": "dependent_on_operator_authorization",
       "status": "deprioritized",
       "reason": "do not revisit without a materially different latent-prediction hypothesis and predeclared advantage"
     }
-  ]
+  ],
+  "evidence_acquisition_update": {
+    "as_of_utc": "2026-12-11T19:55:00Z",
+    "causee_public_csv": {
+      "acquired": true,
+      "sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+      "rows_total": 1998,
+      "columns_total": 2728,
+      "unique_ids": 1998,
+      "duplicate_id_rows": 0,
+      "raw_file_committed": false,
+      "raw_file_reason": "gitignored microdata; only aggregate schema audit/hash is committed"
+    },
+    "causee_conservative_linkage_upper_bound": {
+      "nascent_filter_ventures": 731,
+      "unique_timed_nascent_venture_action_instances": 11054,
+      "unique_action_instances_with_any_later_numeric_outcome": 7980,
+      "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479,
+      "certainly_ordered_action_outcome_pairs_not_a_sample_count": 19886,
+      "pairs_with_unresolved_order_due_to_precision_or_overlap": 973,
+      "pairs_where_outcome_measurement_precedes_action": 560,
+      "interpretation": "dated startup activities are candidate actions only; no exact decision times, alternatives, motivations or causal relationships are inferred"
+    },
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0,
+    "reason_zero": "no source has documented decision timestamps plus alternatives plus license/privacy/schema/independent-review clearance"
+  }
 }

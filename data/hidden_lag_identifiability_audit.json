@@ -1,0 +1,497 @@
+{
+  "acceptance_criteria": {
+    "measurements": {
+      "frozen_before_results": "2026-12-11",
+      "protocol_id": "ssm-dynamics-hidden-lag-v1"
+    },
+    "status": "pass"
+  },
+  "baseline_analysis": {
+    "measurements": {
+      "interpretation": "persistence dominance is partly structural because cash often remains in the same wide bin; exact-bin accuracy is not direct evidence of economic dynamics learning",
+      "original_primary_persistence_miss": 0.2903225806451613,
+      "original_primary_ridge_miss": 0.5188172043010754
+    },
+    "status": "warn"
+  },
+  "basis": "simulated_methodological_audit",
+  "discretization_analysis": {
+    "measurements": {
+      "abs_cash_delta_quantiles": {
+        "p10": 0.01512870390159047,
+        "p50": 0.06771111508186897,
+        "p90": 0.25555755197769303
+      },
+      "cash_bin_width_raw_units": 0.3125,
+      "changed_bin_rows": 36,
+      "current_bin_majority_fraction": 0.2661290322580645,
+      "delta_below_half_bin_fraction": 0.7661290322580645,
+      "delta_below_quarter_bin_fraction": 0.5887096774193549,
+      "next_value_within_10pct_of_bin_edge_fraction": 0.1774193548387097,
+      "persistence_exact_bin_miss": 0.2903225806451613,
+      "rows": 124,
+      "same_bin_fraction": 0.7096774193548387,
+      "target_bin_counts": {
+        "0": 20,
+        "1": 32,
+        "2": 28,
+        "3": 24,
+        "4": 9,
+        "5": 6,
+        "6": 2,
+        "7": 1,
+        "8": 2
+      },
+      "target_bin_majority_fraction": 0.25806451612903225
+    },
+    "status": "warn"
+  },
+  "gate": {
+    "failed_sections": [],
+    "missing_sections": [],
+    "required_sections": {
+      "acceptance_criteria": "frozen criteria declared before results",
+      "baseline_analysis": "simple baselines and what improvement would mean",
+      "discretization_analysis": "binning/rounding sensitivity and baseline dominance risk",
+      "hidden_mechanism_analysis": "what is hidden and whether observations can identify it",
+      "leakage_analysis": "post-target or unavailable information exclusion",
+      "observable_input_definition": "all inputs available to the model and their timestamps",
+      "oracle_manipulation_check": "minimal deterministic or oracle probe showing the mechanism is present/detectable",
+      "sample_size_analysis": "rows, independent clusters and parameter/support comparison",
+      "target_definition": "exact target, horizon and unit of prediction",
+      "train_eval_structure_analysis": "structural equality or explicit distribution shift"
+    },
+    "schema": "experiment-identifiability-gate-v1",
+    "section_results": {
+      "acceptance_criteria": {
+        "status": "pass"
+      },
+      "baseline_analysis": {
+        "status": "warn"
+      },
+      "discretization_analysis": {
+        "status": "warn"
+      },
+      "hidden_mechanism_analysis": {
+        "status": "pass"
+      },
+      "leakage_analysis": {
+        "status": "pass"
+      },
+      "observable_input_definition": {
+        "status": "pass"
+      },
+      "oracle_manipulation_check": {
+        "predeclared_future_threshold": "correct lag selected in at least 5/6 controlled episodes with normalized MAE < 1e-6",
+        "status": "pass"
+      },
+      "sample_size_analysis": {
+        "status": "warn"
+      },
+      "target_definition": {
+        "status": "pass"
+      },
+      "train_eval_structure_analysis": {
+        "status": "pass"
+      }
+    },
+    "verdict": "PASS_WITH_WARNINGS",
+    "warning_sections": [
+      "baseline_analysis",
+      "discretization_analysis",
+      "sample_size_analysis"
+    ]
+  },
+  "hidden_mechanism_analysis": {
+    "measurements": {
+      "controlled_oracle": {
+        "candidate_summary": [
+          {
+            "candidate_lag": 0,
+            "near_exact_fraction_mean": 1.0,
+            "normalized_mae_mean": 9.33026214918077e-16,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 1,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.09479010847384477,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 2,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.19772994564497318,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 3,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.3105075840973137,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 4,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.4352605258516189,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 5,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.5745752713067409,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 6,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.7319495875776941,
+            "true_lag": 0
+          },
+          {
+            "candidate_lag": 0,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.5169714657778075,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 1,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.470034663509679,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 2,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.41039232159252914,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 3,
+            "near_exact_fraction_mean": 0.9777777777777779,
+            "normalized_mae_mean": 0.33927128921377353,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 4,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.4919008146169284,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 5,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.6645349027089574,
+            "true_lag": 3
+          },
+          {
+            "candidate_lag": 6,
+            "near_exact_fraction_mean": 0.0,
+            "normalized_mae_mean": 0.8625216636444302,
+            "true_lag": 3
+          }
+        ],
+        "correct_episodes": 5,
+        "correct_fraction": 0.8333333333333334,
+        "design": "forced WAIT/no founder cash-action trajectories; continuous cash, billed revenue and burn are observable while the receivables pipeline is hidden",
+        "episodes": [
+          {
+            "best_candidate_lag": 0,
+            "best_near_exact_fraction": 1.0,
+            "best_normalized_mae": 6.247800661722948e-16,
+            "correct": true,
+            "rows": 18,
+            "seed": 91001,
+            "true_lag": 0
+          },
+          {
+            "best_candidate_lag": 0,
+            "best_near_exact_fraction": 1.0,
+            "best_normalized_mae": 1.3799578930442969e-15,
+            "correct": true,
+            "rows": 18,
+            "seed": 91002,
+            "true_lag": 0
+          },
+          {
+            "best_candidate_lag": 0,
+            "best_near_exact_fraction": 1.0,
+            "best_normalized_mae": 7.943406855376391e-16,
+            "correct": true,
+            "rows": 18,
+            "seed": 91003,
+            "true_lag": 0
+          },
+          {
+            "best_candidate_lag": 3,
+            "best_near_exact_fraction": 1.0,
+            "best_normalized_mae": 4.757758124881691e-16,
+            "correct": true,
+            "rows": 18,
+            "seed": 91301,
+            "true_lag": 3
+          },
+          {
+            "best_candidate_lag": 3,
+            "best_near_exact_fraction": 1.0,
+            "best_normalized_mae": 5.972983356066362e-16,
+            "correct": true,
+            "rows": 18,
+            "seed": 91302,
+            "true_lag": 3
+          },
+          {
+            "best_candidate_lag": 0,
+            "best_near_exact_fraction": 0.0,
+            "best_normalized_mae": 1.0132394288998505,
+            "correct": false,
+            "rows": 18,
+            "seed": 91303,
+            "true_lag": 3
+          }
+        ],
+        "total_episodes": 6
+      }
+    },
+    "status": "pass"
+  },
+  "leakage_analysis": {
+    "measurements": {
+      "finding": "model inputs are pre-action observations/action parameters; target is the post-action next observation in the original collector"
+    },
+    "status": "pass"
+  },
+  "methodological_conclusion": {
+    "does_not_erasure_original_verdict": "SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN remains bounded evidence under the frozen endpoint",
+    "hidden_lag_identifiable_in_controlled_continuous_observations": true,
+    "interpretation": "the controlled oracle probe supports structural identifiability, but exact-bin discretization, persistence dominance and very few independent episodes make the original endpoint a weak test of sequence-memory learning; future studies must pass this gate before training",
+    "original_negative_result_preserved": true
+  },
+  "observable_input_definition": {
+    "measurements": {
+      "hidden": "receivables pipeline and settle delay",
+      "inputs": "eight pre-action continuous observations plus action/parameter rows"
+    },
+    "status": "pass"
+  },
+  "oracle_manipulation_check": {
+    "measurements": {
+      "behavioral_best_candidate_counts": {
+        "3": 7,
+        "5": 1
+      },
+      "behavioral_no_direct_cash_best_lag3_fraction": 0.875,
+      "controlled_correct_fraction": 0.8333333333333334,
+      "lag0_no_direct_cash_rows": [
+        {
+          "candidate_lag": 0,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.0014696692584960367
+        },
+        {
+          "candidate_lag": 1,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.19265544817822472
+        },
+        {
+          "candidate_lag": 2,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.29875527966478205
+        },
+        {
+          "candidate_lag": 3,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.409608049509246
+        },
+        {
+          "candidate_lag": 4,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.5413160605148004
+        },
+        {
+          "candidate_lag": 5,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.6846998852760198
+        },
+        {
+          "candidate_lag": 6,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.8531700375210607
+        }
+      ],
+      "lag3_all_rows": [
+        {
+          "candidate_lag": 0,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.6557907591403072
+        },
+        {
+          "candidate_lag": 1,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.3538206528241115
+        },
+        {
+          "candidate_lag": 2,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.1704461985204901
+        },
+        {
+          "candidate_lag": 3,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.986935842377801
+        },
+        {
+          "candidate_lag": 4,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.059954734300228
+        },
+        {
+          "candidate_lag": 5,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.155929748163097
+        },
+        {
+          "candidate_lag": 6,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 1.2494323623839132
+        }
+      ],
+      "lag3_no_direct_cash_rows": [
+        {
+          "candidate_lag": 0,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.8361355347025331
+        },
+        {
+          "candidate_lag": 1,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.4453628346368094
+        },
+        {
+          "candidate_lag": 2,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.3141918893607437
+        },
+        {
+          "candidate_lag": 3,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.12347410070625073
+        },
+        {
+          "candidate_lag": 4,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.3186159042990022
+        },
+        {
+          "candidate_lag": 5,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.46367676807353186
+        },
+        {
+          "candidate_lag": 6,
+          "episodes": 8,
+          "mean_episode_normalized_mae": 0.6192136653711695
+        }
+      ]
+    },
+    "predeclared_future_threshold": "correct lag selected in at least 5/6 controlled episodes with normalized MAE < 1e-6",
+    "status": "pass"
+  },
+  "resource_snapshot_after": {
+    "cpu_percent_1s": 100.0,
+    "cuda_available": false,
+    "disk_free_bytes": 328388608,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 99.7,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797008078.8053305,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 431603712,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 94.9,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "usable_cpus": 4
+  },
+  "runtime_wall_seconds": 0.277,
+  "sample_size_analysis": {
+    "measurements": {
+      "arms": {
+        "gru96_sequence": {
+          "parameters_per_independent_episode": 4051.0,
+          "params": 64816,
+          "train_independent_episodes_nominal": 16,
+          "train_rows_mean": 230.66666666666666,
+          "train_rows_per_parameter": 0.0035587920678021886
+        },
+        "mlp96_current": {
+          "parameters_per_independent_episode": 2005.0,
+          "params": 32080,
+          "train_independent_episodes_nominal": 16,
+          "train_rows_mean": 230.66666666666666,
+          "train_rows_per_parameter": 0.007190357439733998
+        },
+        "ssm160_sequence": {
+          "parameters_per_independent_episode": 3579.0,
+          "params": 57264,
+          "train_independent_episodes_nominal": 16,
+          "train_rows_mean": 230.66666666666666,
+          "train_rows_per_parameter": 0.00402812703734749
+        }
+      },
+      "artifact_present": true,
+      "eval_episodes_lag3": 8,
+      "eval_rows_lag3": 124,
+      "history_steps": 8,
+      "input_dim_per_step": 24,
+      "input_scalar_count_per_row": 192,
+      "train_episodes_per_seed_nominal": 16
+    },
+    "status": "warn"
+  },
+  "schema": "hidden-lag-identifiability-audit-v1",
+  "target_definition": {
+    "measurements": {
+      "horizon_steps": 1,
+      "target": "next-post-action quantized cash bin"
+    },
+    "status": "pass"
+  },
+  "train_eval_structure_analysis": {
+    "measurements": {
+      "eval_configs": [
+        "lag0",
+        "lag3",
+        "lag4_ood"
+      ],
+      "interpretation": "lag0/lag3 evaluation cells are structurally matched but use independent seeds/episodes; lag4 is explicit OOD and does not affect verdict",
+      "lag3_action_summary": {
+        "action_counts": {
+          "0": 6,
+          "1": 30,
+          "10": 33,
+          "2": 9,
+          "3": 14,
+          "4": 7,
+          "5": 28,
+          "6": 25,
+          "7": 12,
+          "8": 16
+        },
+        "direct_cash_action_fraction": 0.5111111111111111,
+        "no_direct_cash_action_fraction": 0.4111111111111111,
+        "rows": 180
+      },
+      "same_generator": true,
+      "train_configs": [
+        "lag0",
+        "lag3"
+      ]
+    },
+    "status": "pass"
+  }
+}

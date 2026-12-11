@@ -1,0 +1,181 @@
+{
+  "schema": "prospective-evidence-collection-protocol-v1",
+  "protocol_id": "prospective-decision-evidence-v1",
+  "updated_at": "2026-12-11",
+  "status": "draft_not_approved_not_activated",
+  "activation": {
+    "activated": false,
+    "prohibited_until_all_approvals_pass": true,
+    "current_prohibitions": [
+      "no participant recruitment",
+      "no collection of personal information",
+      "no customer contact",
+      "no intervention or experiment on a venture",
+      "no use of operator-controlled venture records as qualifying evidence unless the protocol and frozen specification permit it"
+    ],
+    "required_approvals": {
+      "operator_protocol_approval": false,
+      "ethics_review": false,
+      "privacy_review": false,
+      "independent_schema_review": false,
+      "independent_qualification_review": false
+    }
+  },
+  "purpose": "Collect real, temporally valid venture-operator decision/outcome evidence only if historical public corpora cannot satisfy the frozen neural re-entry specification.",
+  "frozen_gate_reminder": {
+    "required_decisions_with_outcomes": 500,
+    "required_ventures": 20,
+    "current_verified_eligible_decisions": 0,
+    "current_verified_eligible_ventures": 0,
+    "protocol_completion_does_not_by_itself_count_toward_gate": true
+  },
+  "participant_eligibility": {
+    "minimum_venture_count_target": 20,
+    "inclusion": [
+      "a legitimate independently identifiable venture or venture-equivalent operational unit",
+      "an adult founder, owner or authorized manager who can provide informed consent",
+      "operator-controlled decisions with measurable economic or operational outcomes",
+      "willingness to log decisions before execution and outcomes after observation",
+      "documented permission for research use of the records"
+    ],
+    "exclusion": [
+      "synthetic, demo, fictional or simulated ventures",
+      "records where the decision is only inferred after the fact",
+      "participants unable to consent or lacking authority over the venture records",
+      "regulated, legal, employment, tax, medical or financial advice interventions unless separately approved by qualified reviewers",
+      "any dataset whose license or privacy terms prohibit the intended research use"
+    ],
+    "operator_controlled_ventures": "may participate only after explicit operator approval, consent/privacy review, schema review and frozen-specification review; they do not bypass independence requirements"
+  },
+  "informed_consent": {
+    "required_before_collection": true,
+    "plain_language_topics": [
+      "what decision and outcome data are collected",
+      "whether machine-learning training and evaluation are permitted",
+      "whether commercial downstream use is permitted or prohibited",
+      "privacy, pseudonymization, retention, access and deletion practices",
+      "withdrawal rights and practical limits on deletion after aggregation or publication",
+      "risks, benefits, confidentiality limits and contact for questions",
+      "whether participation is voluntary and unrelated to any service or employment decision"
+    ],
+    "documentation": "signed or otherwise operator/ethics-approved consent receipt referenced by pseudonymous consent_id; no signature image or personal identifier enters the corpus"
+  },
+  "decision_logging_instrument": {
+    "interface": "scripts/prospective_decision_log.py template",
+    "capture_before_execution": [
+      "record_id",
+      "source_id and source_version",
+      "pseudonymous venture_id",
+      "decision_id",
+      "decision_timestamp or documented decision_interval",
+      "decision_actor",
+      "assignment_type",
+      "explicit action description/type/parameters",
+      "available alternatives where documented, including defer/no-action when applicable",
+      "decision constraints",
+      "pre_decision_state entries with value, observed_at, known_at, basis and source_ref",
+      "operator approval state where the action class requires approval",
+      "evidence provenance and source references"
+    ],
+    "capture_after_execution_or_deferral": [
+      "execution receipt or explicit non-execution",
+      "outcome_timestamp or outcome_interval",
+      "outcome description",
+      "outcome metrics with units, measurement_method and basis",
+      "missing_data indicators",
+      "deviations from the preregistered decision record"
+    ],
+    "forbidden_practices": [
+      "backfilling exact timestamps that were not recorded",
+      "inventing alternatives, motivations, constraints or causal relationships",
+      "counting simulated outcomes as observed outcomes",
+      "duplicating one venture-level outcome across multiple activity rows to inflate sample count",
+      "mixing randomized treatment assignment with operator decisions"
+    ]
+  },
+  "outcome_measurement_instrument": {
+    "preferred_metrics": [
+      "cash balance and runway",
+      "revenue/sales",
+      "profit/loss",
+      "customer replies/conversions/retention where consented",
+      "cost incurred",
+      "time spent",
+      "venture continuation/discontinuation",
+      "operator-specified venture metric"
+    ],
+    "requirements": [
+      "each metric carries measurement_method, unit, observed_at or outcome interval, known_at where applicable, basis and source_ref",
+      "financial records reconcile to source documents where available",
+      "self-reported outcomes are labeled reported_by_source rather than observed",
+      "negative, zero and missing values are distinct",
+      "future information is prohibited in pre_decision_state"
+    ]
+  },
+  "privacy_preserving_identifiers": {
+    "venture_id": "pseudonymous keyed hash or random identifier; direct venture names are prohibited in corpus rows",
+    "person_data": "no names, emails, phone numbers, exact addresses or unnecessary personal data in corpus rows",
+    "linkage_key_storage": "any mapping from real identity to pseudonym is stored separately under operator-controlled private storage with access logging",
+    "public_artifacts": "only aggregate counts, hashes and validation summaries may be committed; row-level records remain private unless independently approved and licensed"
+  },
+  "longitudinal_followup": {
+    "design": "follow each decision through a predeclared outcome horizon appropriate to the action; use immediate, 1-month, 3-month, 6-month and 12-month follow-up windows where meaningful",
+    "venture_loss_to_followup": "record missingness and withdrawal rather than treating missing outcomes as failure or success",
+    "time_split": "freeze train/evaluation time split before any learned-model evaluation; prevent venture overlap and post-split outcome leakage"
+  },
+  "evidence_quality_controls": {
+    "automated_validation": "ops.decision_corpus streaming validator must run on every batch before review",
+    "duplicate_detection": [
+      "duplicate record_id",
+      "duplicated source_row_id",
+      "duplicate canonical decision-outcome payload",
+      "outcome-conflict/duplication checks"
+    ],
+    "leakage_detection": [
+      "pre_decision_state known_at or observed_at after decision",
+      "post-decision/outcome-named predictors",
+      "train rows with outcomes after the evaluation split",
+      "entity overlap across time splits"
+    ],
+    "manual_review": "independent reviewer inspects a stratified sample plus all boundary/exception rows before qualifying acceptance",
+    "audit_trail": "append-only hash-chained local evidence log or equivalent tamper-evident storage"
+  },
+  "independent_reviewer_procedures": {
+    "required_before_counting": true,
+    "review_scope": [
+      "license and consent sufficiency",
+      "privacy/confidentiality",
+      "schema conformance",
+      "decision/action distinction",
+      "temporal validity and leakage",
+      "duplicate and correlated-record treatment",
+      "qualification ledger correctness"
+    ],
+    "reviewer_independence": "a genuinely separate reviewer or session with no authorship of the extraction pipeline; logical self-review is not independent review",
+    "decision_record": "review outcome must be machine-readable with reviewer id, date, artifact hash, exceptions and pass/fail status"
+  },
+  "secure_data_retention": {
+    "storage": "private operator-controlled encrypted storage or an operator-approved institutional equivalent",
+    "access": "least privilege, named access, no credentials in repository",
+    "retention_period": "defined by operator/ethics review before activation; minimum necessary for replication and audit",
+    "backup_and_disposal": "documented encrypted backup and secure deletion procedure approved before activation",
+    "repository_rule": "restricted row-level evidence and identity linkage keys are never committed"
+  },
+  "withdrawal_and_deletion": {
+    "withdrawal": "participant may withdraw according to the approved consent process; no new data are collected after withdrawal",
+    "deletion": "delete or de-link row-level records as required by consent, law and ethics review; preserve only irreversibly aggregated audit statistics where permitted",
+    "propagation": "maintain a deletion log with pseudonymous ids and propagate to backups/derived datasets where technically feasible",
+    "model_rule": "if a model has already trained on withdrawn data, escalate for operator/legal/privacy review; do not claim deletion from trained weights without evidence"
+  },
+  "qualification_ledger": {
+    "required": true,
+    "accepted_rows": "only rows passing schema, provenance, temporal, license, privacy and independent review requirements",
+    "pending_rows": "rows with missing review, incomplete temporal precision or unresolved provenance; pending rows never count",
+    "rejected_rows": "rows with fabricated/inferred content, leakage, duplication, randomized-experimenter assignment substituted for operator choice, or prohibited basis labels"
+  },
+  "interface": {
+    "template_command": "PYTHONPATH=. python scripts/prospective_decision_log.py template --out <draft.json>",
+    "validate_command": "PYTHONPATH=. python scripts/prospective_decision_log.py validate-draft --input <draft.json> --out <validation.json>",
+    "activation_state": "interface is draft-only and does not activate collection"
+  }
+}

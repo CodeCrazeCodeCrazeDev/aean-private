@@ -1,30 +1,30 @@
 {
-  "registry_id": "real-world-evidence-registry-v1",
-  "updated_at": "2026-12-11",
-  "baseline_commit": "81303d7",
-  "frozen_gate": {
-    "required_decisions_with_outcomes": 500,
-    "required_ventures": 20,
-    "time_split_required_for_evaluation": true,
-    "excluded_as_qualifying": [
-      "synthetic_examples",
-      "duplicated_records",
-      "historical_observations_without_documented_decisions",
-      "inferred_actions_or_inferred_outcomes",
-      "records_without_decision_outcome_temporal_linkage"
-    ]
+  "audit_result": {
+    "any_source_currently_counts_toward_frozen_gate": false,
+    "next_legitimate_acquisition_step": "Operator/legal review of CAUSEE reuse rights plus authorized PSED access/schema extraction; if neither documents explicit decision times, activate the prospective evidence protocol only after approvals.",
+    "precise_evidence_gap": "No audited source currently provides license-cleared, privacy-reviewed, independently reviewed, nonduplicated records pairing explicit venture-operator decisions at documented decision times with later observed outcomes. CAUSEE now has rich verified activity/outcome schema and enough numerical activity volume, but activity occurrence times are not decision timestamps and alternatives/constraints are absent. PSED remains access/schema gated. Kenya/Togo are useful panels but randomized treatments are not operator decisions.",
+    "strongest_public_candidates": [
+      "causee-qut-2012",
+      "psed-five-cohort-icpsr38154"
+    ],
+    "verified_eligible_decisions_across_all_sources": 0,
+    "verified_eligible_ventures_across_all_sources": 0
   },
-  "evidence_labels": [
-    "observed",
-    "reported_by_source",
-    "inferred",
-    "simulated",
-    "counterfactual",
-    "proxy",
-    "missing"
-  ],
+  "baseline_commit": "81303d7",
   "corpus_record_schema": {
-    "schema": "real-world-decision-corpus-v1",
+    "allowed_decision_bases": [
+      "observed",
+      "reported_by_source"
+    ],
+    "allowed_outcome_bases": [
+      "observed",
+      "reported_by_source"
+    ],
+    "allowed_privacy_status": [
+      "deidentified",
+      "public_nonpersonal",
+      "aggregate"
+    ],
     "required_fields": [
       "record_id",
       "venture_id",
@@ -39,289 +39,30 @@
       "license_id",
       "privacy_status"
     ],
-    "allowed_decision_bases": ["observed", "reported_by_source"],
-    "allowed_outcome_bases": ["observed", "reported_by_source"],
-    "allowed_privacy_status": ["deidentified", "public_nonpersonal", "aggregate"]
+    "schema": "real-world-decision-corpus-v1"
   },
-  "sources": [
-    {
-      "source_id": "causee-qut-2012",
-      "title": "CAUSEE (Comprehensive Australian Study of Entrepreneurial Emergence) Interview Data",
-      "categories": ["entrepreneurship_and_venture_outcomes", "historical_business_and_operational_decisions", "stakeholder_aware_decisions"],
-      "publisher": "Queensland University of Technology / Australian Centre for Entrepreneurship Research",
-      "landing_url": "https://eprints.qut.edu.au/49327/",
-      "provenance_url": "https://researchdatafinder.qut.edu.au/display/q62",
-      "license_or_terms": "QUT project page states the dataset is in the public domain and free for anyone to use; Research Data Finder records copyright 2012 Australian Centre for Entrepreneurship Research and asks users to cite DOI 10.4225/09/585751d5c4c87",
-      "license_status": "public_domain_claim_requires_license_review",
-      "access_status": "metadata_available_direct_file_access_failed_403_in_current_environment",
-      "temporal_coverage": "2008-05 through 2013 outcome follow-up; five waves",
-      "scale_metadata": "1412 qualifying cases; 625 nascent firms and 559 young firms in random samples plus high-potential oversamples; hundreds of variables",
-      "decision_linkage_metadata": "longitudinal founder startup activities with timing; activities may represent real founder actions but must be mapped to explicit decision records rather than assumed",
-      "outcome_linkage_metadata": "wave-5 outcome follow-up includes venture continuation/profit/disengagement style outcomes; row-level linkage to each dated activity requires schema extraction",
-      "gate_assessment": "strongest_known_public_candidate_but_not_counted",
-      "current_qualification_status": "candidate_requires_access_schema_extraction_privacy_license_and_independent_review",
-      "not_counted_reasons": [
-        "direct file acquisition failed with HTTP 403 from this environment",
-        "variables have not yet been mapped into decision records",
-        "self-reported activities/outcomes require provenance and confidentiality review",
-        "activity rows are not automatically documented decisions under the frozen exclusion rule"
-      ],
-      "privacy_notes": "public-use file is deidentified; effectuation/bricolage variables omitted due intellectual-property agreements; no PII may be introduced",
-      "evidence_urls": [
-        "https://research.qut.edu.au/ace/projects/comprehensive-australian-study-of-entrepreneurial-emergence/",
-        "https://researchdatafinder.qut.edu.au/display/q62",
-        "https://eprints.qut.edu.au/49327/"
-      ]
-    },
-    {
-      "source_id": "psed-five-cohort-icpsr38154",
-      "title": "Panel Study of Entrepreneurial Dynamics: Five Cohort Outcomes Harmonized Data Set",
-      "categories": ["entrepreneurship_and_venture_outcomes", "historical_business_and_operational_decisions"],
-      "publisher": "ICPSR",
-      "landing_url": "https://www.icpsr.umich.edu/web/ICPSR/studies/38154",
-      "doi": "10.3886/ICPSR38154.v1",
-      "license_or_terms": "ICPSR terms of use; login/Researcher Passport and agreement required before download; redistribution restricted",
-      "license_status": "account_terms_required",
-      "access_status": "operator_account_or_institutional_access_required_not_attempted",
-      "temporal_coverage": "1998-2011 across five cohorts in four countries",
-      "scale_metadata": "3910 nascent ventures; 2541 with outcome data; eighteen startup activities harmonized",
-      "decision_linkage_metadata": "startup activities and timing are documented longitudinally; whether each activity can count as a decision requires schema review",
-      "outcome_linkage_metadata": "harmonized initial-profit and disengagement outcomes with startup-window timing",
-      "gate_assessment": "strong_candidate_but_access_and_schema_gated",
-      "current_qualification_status": "candidate_requires_operator_authorized_access_schema_extraction_and_independent_review",
-      "not_counted_reasons": [
-        "ICPSR authentication and terms acceptance are required",
-        "no local copy or schema extraction exists",
-        "activity rows are not automatically documented decisions under the frozen exclusion rule"
-      ],
-      "privacy_notes": "ICPSR confidentiality terms prohibit subject identification and redistribution; use must remain research/statistical",
-      "evidence_urls": [
-        "https://www.icpsr.umich.edu/web/ICPSR/studies/38154",
-        "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
-      ]
-    },
-    {
-      "source_id": "uci-bank-marketing-222",
-      "title": "UCI Bank Marketing dataset",
-      "categories": ["historical_business_and_operational_decisions", "economic_forecasts_and_realized_outcomes"],
-      "publisher": "UCI Machine Learning Repository",
-      "landing_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
-      "doi": "10.24432/C5K306",
-      "license_or_terms": "Creative Commons Attribution 4.0 International",
-      "license_status": "open_cc_by_4_0",
-      "access_status": "publicly_available_not_acquired",
-      "temporal_coverage": "Portuguese bank campaigns, approximately 2008-2010",
-      "scale_metadata": "45211 contact rows in bank-full.csv",
-      "decision_linkage_metadata": "rows document phone-contact actions and campaign features, but not the decision-maker's policy, alternatives, cost, or exact decision timestamp",
-      "outcome_linkage_metadata": "term-deposit subscription outcome is recorded after contact; duration is post-treatment leakage and must be excluded",
-      "gate_assessment": "proxy_only_not_qualifying",
-      "current_qualification_status": "not_counted_decision_policy_and_exact_decision provenance_missing",
-      "not_counted_reasons": [
-        "contact actions are not documented founder/economic-agent decisions with alternatives",
-        "temporal resolution and decision provenance are insufficient for the frozen corpus",
-        "outcome is real but decision context is observational and incomplete"
-      ],
-      "privacy_notes": "deidentified public benchmark; still no PII may be introduced",
-      "evidence_urls": [
-        "https://archive.ics.uci.edu/dataset/222/bank+marketing"
-      ]
-    },
-    {
-      "source_id": "worldbank-togo-pi-training-2860",
-      "title": "Togo Firm Surveys for Comparing Personal Initiative Training to Traditional Business Training",
-      "categories": ["entrepreneurship_and_venture_outcomes", "resource_allocation_decisions"],
-      "publisher": "World Bank Microdata Library",
-      "landing_url": "https://microdata.worldbank.org/index.php/catalog/2860",
-      "license_or_terms": "edited anonymized public distribution under World Bank microdata terms; exact terms require review before download",
-      "license_status": "public_terms_require_review",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "2013-2021 with follow-up surveys",
-      "scale_metadata": "1500 microenterprise owners randomized across control/traditional/personal-initiative training arms",
-      "decision_linkage_metadata": "randomized program assignment is documented, but it is an experimental treatment allocation rather than a venture-founder decision trajectory",
-      "outcome_linkage_metadata": "firm profits and business outcomes measured longitudinally",
-      "gate_assessment": "proxy_only_not_qualifying",
-      "current_qualification_status": "not_counted_treatment_assignment_not_founder_decision_records",
-      "not_counted_reasons": [
-        "random assignment is not the venture's own dated operational decision",
-        "decision alternatives and operator reasoning are absent",
-        "useful for outcome/calibration research but not the frozen decision corpus"
-      ],
-      "privacy_notes": "anonymized public distribution; confidentiality terms still apply",
-      "evidence_urls": [
-        "https://microdata.worldbank.org/index.php/catalog/2860"
-      ]
-    },
-    {
-      "source_id": "icpsr-kenya-market-training-119063",
-      "title": "Growing Markets through Business Training for Female Entrepreneurs replication data",
-      "categories": ["entrepreneurship_and_venture_outcomes", "resource_allocation_decisions"],
-      "publisher": "AEA/ICPSR",
-      "landing_url": "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0",
-      "license_or_terms": "Creative Commons Attribution 4.0 International per ICPSR metadata; ICPSR login/terms may still apply",
-      "license_status": "open_license_metadata_account_terms_possible",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "2013-06 through 2017-08",
-      "scale_metadata": "market-level randomized experiment across four Kenyan regions with repeated follow-up surveys",
-      "decision_linkage_metadata": "training treatment assignment documented; founder operational decisions are not the primary linked unit",
-      "outcome_linkage_metadata": "sales, profits, owner well-being and competitor spillovers measured longitudinally",
-      "gate_assessment": "proxy_only_not_qualifying",
-      "current_qualification_status": "not_counted_treatment_assignment_not_founder_decision_records",
-      "not_counted_reasons": [
-        "intervention assignment is not the venture's own decision record",
-        "frozen gate requires decision-outcome linkage, not merely treatment-outcome linkage"
-      ],
-      "privacy_notes": "public replication data; use attribution and confidentiality constraints",
-      "evidence_urls": [
-        "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0"
-      ]
-    },
-    {
-      "source_id": "intel-msom-187-week-forecasts-orders",
-      "title": "187 Weeks of Customer Forecasts and Orders for Microprocessors from Intel",
-      "categories": ["economic_forecasts_and_realized_outcomes", "supply_chain_decisions"],
-      "publisher": "INFORMS / Manufacturing & Service Operations Management",
-      "landing_url": "https://pubsonline.informs.org/doi/10.1287/msom.2020.0933",
-      "license_or_terms": "publisher data-set terms require review",
-      "license_status": "unclear_requires_review",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "187 consecutive weeks",
-      "scale_metadata": "26114 SKU-location-week records, 86 SKUs, five distribution centers",
-      "decision_linkage_metadata": "weekly forecasts and customer orders are observed, but inventory/pricing/assortment decisions are not documented",
-      "outcome_linkage_metadata": "actual orders realize after forecasts, but no decision outcome or cost is linked",
-      "gate_assessment": "not_qualifying_no_documented_decisions",
-      "current_qualification_status": "not_counted",
-      "not_counted_reasons": [
-        "historical observations without documented decisions are explicitly excluded"
-      ],
-      "privacy_notes": "commercial microprocessor data; no personal data expected",
-      "evidence_urls": [
-        "https://pubsonline.informs.org/doi/10.1287/msom.2020.0933"
-      ]
-    },
-    {
-      "source_id": "wur-inventory-ordering-experiment",
-      "title": "Ordering decisions under supply uncertainty and inventory record inaccuracy replication data",
-      "categories": ["supply_chain_decisions", "resource_allocation_decisions"],
-      "publisher": "Wageningen University/Tilburg University research portal",
-      "landing_url": "https://research.wur.nl/en/datasets/replication-data-for-ordering-decisions-under-supply-uncertainty-/",
-      "license_or_terms": "replication-data terms require review",
-      "license_status": "unclear_requires_review",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "experiment data collected 2017-2021 according to metadata",
-      "scale_metadata": "human inventory-ordering experiment; exact rows not audited",
-      "decision_linkage_metadata": "human ordering decisions are explicitly documented in an experimental inventory task",
-      "outcome_linkage_metadata": "outcomes arise inside the controlled experimental supply system rather than real market operations",
-      "gate_assessment": "diagnostic_only_not_real_world_qualifying",
-      "current_qualification_status": "not_counted_controlled_experiment_not_real_economic_outcome",
-      "not_counted_reasons": [
-        "documented decisions exist, but outcomes are experimental rather than real venture/economic outcomes"
-      ],
-      "privacy_notes": "human-subject replication data require ethics/terms review even if deidentified",
-      "evidence_urls": [
-        "https://research.wur.nl/en/datasets/replication-data-for-ordering-decisions-under-supply-uncertainty-/"
-      ]
-    },
-    {
-      "source_id": "usaspending-api",
-      "title": "USAspending federal award data",
-      "categories": ["resource_allocation_decisions", "supply_chain_decisions"],
-      "publisher": "US Treasury / USAspending",
-      "landing_url": "https://www.usaspending.gov/",
-      "license_or_terms": "public government data subject to site/API terms",
-      "license_status": "public_terms_require_review",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "multi-year federal awards",
-      "scale_metadata": "very large award corpus",
-      "decision_linkage_metadata": "contract/grant awards are documented allocation actions, but the internal decision process and alternatives are not exposed",
-      "outcome_linkage_metadata": "obligations/outlays are recorded, but contractor performance or realized economic outcome is not consistently linked",
-      "gate_assessment": "not_qualifying_incomplete_decision_outcome_linkage",
-      "current_qualification_status": "not_counted",
-      "not_counted_reasons": [
-        "award records are not enough: the frozen corpus requires documented decisions paired with realized outcomes"
-      ],
-      "privacy_notes": "public government data; no personal data may be added",
-      "evidence_urls": [
-        "https://www.usaspending.gov/"
-      ]
-    },
-    {
-      "source_id": "sec-edgar-public-company-filings",
-      "title": "SEC EDGAR public-company filings",
-      "categories": ["public_economic_datasets", "entrepreneurship_and_venture_outcomes"],
-      "publisher": "US Securities and Exchange Commission",
-      "landing_url": "https://www.sec.gov/edgar/search/",
-      "license_or_terms": "public filings subject to SEC fair-access terms",
-      "license_status": "public_terms_require_review",
-      "access_status": "already_present_in_repository_as_imperfect_import",
-      "temporal_coverage": "long-running filing history",
-      "scale_metadata": "thousands of public companies",
-      "decision_linkage_metadata": "filings contain facts and events; repository importer previously inferred actions, which cannot count as documented decisions",
-      "outcome_linkage_metadata": "financial outcomes are reported but decision-action linkage is weak and proxy-based",
-      "gate_assessment": "not_qualifying_inferred_actions_proxy_outcomes",
-      "current_qualification_status": "not_counted",
-      "not_counted_reasons": [
-        "inferred actions and proxy/death labels are explicitly excluded",
-        "as-of filing protocol and exact decision timestamps are unresolved"
-      ],
-      "privacy_notes": "public company data; no personal data may be added",
-      "evidence_urls": [
-        "https://www.sec.gov/edgar/search/"
-      ]
-    },
-    {
-      "source_id": "kauffman-comets-2",
-      "title": "COMETS connecting outcome measures in entrepreneurship technology and science",
-      "categories": ["public_economic_datasets", "entrepreneurship_and_venture_outcomes"],
-      "publisher": "Ewing Marion Kauffman Foundation",
-      "landing_url": "https://www.kauffman.org/resources/comets/",
-      "license_or_terms": "limited-use policy; personal non-commercial use with citation and publication-deposition conditions; some elements restricted by vendor rights",
-      "license_status": "limited_use_not_open_for_general_pipeline",
-      "access_status": "metadata_available_not_acquired",
-      "temporal_coverage": "multi-decade patents/grants/firms depending on table",
-      "scale_metadata": "large integrated patent/grant/firm database",
-      "decision_linkage_metadata": "innovation and commercialization artifacts exist, but dated firm decision records are not exposed",
-      "outcome_linkage_metadata": "patents/grants/firms can be linked, but not as decision-outcome rows",
-      "gate_assessment": "not_qualifying_no_decision_records",
-      "current_qualification_status": "not_counted",
-      "not_counted_reasons": [
-        "no documented decision unit",
-        "license/republication constraints require separate legal review even for proxy use"
-      ],
-      "privacy_notes": "public/limited-use data; vendor restrictions and attribution apply",
-      "evidence_urls": [
-        "https://www.kauffman.org/resources/comets/",
-        "https://www.kauffman.org/resources/comets/reference-guidelines/"
-      ]
-    },
-    {
-      "source_id": "aean-prospective-operator-ledger",
-      "title": "AEAN prospective real venture decision ledger",
-      "categories": ["historical_business_and_operational_decisions", "entrepreneurship_and_venture_outcomes", "stakeholder_aware_decisions"],
-      "publisher": "operator-controlled AEAN evidence ledger",
-      "landing_url": "repo:data/ventures/",
-      "license_or_terms": "operator-owned internal evidence under repository privacy rules",
-      "license_status": "internal_operator_controlled",
-      "access_status": "active_but_far_below_gate",
-      "temporal_coverage": "current operator usage period",
-      "scale_metadata": "baseline snapshot: 11 decisions across 3 ventures; 3 decisions-with-outcomes; required 500 outcome-bearing decisions across 20 ventures",
-      "decision_linkage_metadata": "proposal events are explicit dated founder decisions",
-      "outcome_linkage_metadata": "result/outcomes events can be time-safely paired; forward-window outcomes remain scarce",
-      "gate_assessment": "only_directly_aligned_source_but_insufficient",
-      "current_qualification_status": "insufficient_count_prospective_collection_required",
-      "not_counted_reasons": [
-        "count far below 500 decisions-with-outcomes across 20 ventures",
-        "operator review and real outcome maturation are external time/evidence gates"
-      ],
-      "privacy_notes": "aliases/hashes only in committed files; PII restricted to data/private",
-      "evidence_urls": [
-        "repo:ops/decision_corpus.py",
-        "repo:docs/MEGAPLAN_V2.md"
-      ]
-    }
+  "evidence_labels": [
+    "observed",
+    "reported_by_source",
+    "inferred",
+    "simulated",
+    "counterfactual",
+    "proxy",
+    "missing"
   ],
+  "frozen_gate": {
+    "excluded_as_qualifying": [
+      "synthetic_examples",
+      "duplicated_records",
+      "historical_observations_without_documented_decisions",
+      "inferred_actions_or_inferred_outcomes",
+      "records_without_decision_outcome_temporal_linkage"
+    ],
+    "required_decisions_with_outcomes": 500,
+    "required_ventures": 20,
+    "time_split_required_for_evaluation": true
+  },
   "prospective_collection_protocol": {
-    "protocol_id": "prospective-decision-evidence-v1",
-    "required_record_fields": "corpus_record_schema in this registry",
     "minimum_capture": [
       "preregistered decision/proposal before execution",
       "action alternatives or defer option",
@@ -332,6 +73,8 @@
       "basis labels observed/reported_by_source/inferred/simulated/proxy/missing",
       "source/license/privacy status"
     ],
+    "protocol_id": "prospective-decision-evidence-v1",
+    "required_record_fields": "corpus_record_schema in this registry",
     "review_requirements": [
       "independent schema review before any corpus counts toward the frozen gate",
       "privacy/ethics review for human or customer data",
@@ -339,13 +82,380 @@
       "external review before any production or qualification claim"
     ]
   },
-  "audit_result": {
-    "any_source_currently_counts_toward_frozen_gate": false,
-    "strongest_public_candidates": [
-      "causee-qut-2012",
-      "psed-five-cohort-icpsr38154"
-    ],
-    "precise_evidence_gap": "No locally validated corpus currently establishes at least 500 nonduplicated, non-inferred, real dated decision records with temporally linked outcomes across at least 20 ventures. CAUSEE/PSED may contain enough venture activity/outcome information, but access, license acceptance, variable-to-decision schema extraction, temporal linkage validation, privacy review and independent review are all incomplete. Other audited public sources are proxy-only or lack documented decision-outcome linkage.",
-    "next_legitimate_acquisition_step": "Operator or authorized researcher obtains CAUSEE and/or PSED through the publisher's legitimate access path, records terms acceptance, and provides the files for read-only schema extraction without redistribution."
-  }
+  "registry_id": "real-world-evidence-registry-v1",
+  "sources": [
+    {
+      "access_status": "landing_page_and_direct_public_csv_accessible_without_login_in_current_environment; access previously intermittent; csv hash verified",
+      "categories": [
+        "entrepreneurship_and_venture_outcomes",
+        "historical_business_and_operational_decisions",
+        "stakeholder_aware_decisions"
+      ],
+      "current_qualification_status": "not_counted_requires_license_privacy_schema_independent_review_and_explicit_decision_evidence",
+      "decision_linkage_metadata": "11,054 unique timed nascent venture-activity instances across 731 nascent ventures were audited; these are activity/action occurrence times, not documented decision timestamps or decision alternatives",
+      "evidence_urls": [
+        "https://research.qut.edu.au/ace/projects/comprehensive-australian-study-of-entrepreneurial-emergence/",
+        "https://researchdatafinder.qut.edu.au/display/q62",
+        "https://eprints.qut.edu.au/49327/"
+      ],
+      "gate_assessment": "richest_public_action_outcome_candidate_but_decision_evidence_absent",
+      "landing_url": "https://eprints.qut.edu.au/49327/",
+      "license_or_terms": "QUT ePrints metadata exposes DC.rights free_to_read and Copyright 2012 Australian Centre for Entrepreneurship Research; handbook documents public release/open access and deidentification, but no explicit public-domain, neural-training, commercial-use or redistribution license was found",
+      "license_status": "free_to_read_reuse_rights_ambiguous_requires_operator_legal_review",
+      "not_counted_reasons": [
+        "activity timing is not the distinct venture-operator decision timestamp required by the frozen schema",
+        "available alternatives and decision constraints are generally absent",
+        "free_to_read does not settle neural-training, commercial downstream use or redistribution rights",
+        "independent license/privacy/schema/qualification reviews have not passed",
+        "Australian nascent cohort overlaps PSED ICPSR 38154 and must not be double-counted"
+      ],
+      "outcome_linkage_metadata": "7,980 unique timed activity instances have at least one certainly later numeric sales/profit/loss survey outcome under conservative interval ordering; temporal ordering is not causal or decision evidence",
+      "privacy_notes": "public-use file documented as deidentified; effectuation/bricolage variables omitted due intellectual-property agreements; only aggregate schema counts are committed",
+      "provenance_url": "https://researchdatafinder.qut.edu.au/display/q62",
+      "publisher": "Queensland University of Technology / Australian Centre for Entrepreneurship Research",
+      "scale_metadata": "public CSV 1998 rows x 2728 columns; 731 nascent-firm and 679 young-firm Wave-1 rows plus control/other rows; 26 nascent activity types audited",
+      "source_id": "causee-qut-2012",
+      "source_id_aliases": [
+        "causee_qut_2012"
+      ],
+      "supporting_evidence": {
+        "public_csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+        "schema_audit_sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1",
+        "unique_timed_nascent_actions": 11054,
+        "verified_eligible_decisions": 0
+      },
+      "temporal_coverage": "2008-05 through 2013 outcome follow-up; five waves",
+      "title": "CAUSEE (Comprehensive Australian Study of Entrepreneurial Emergence) Interview Data"
+    },
+    {
+      "access_status": "operator_account_or_institutional_access_required_not_attempted",
+      "categories": [
+        "entrepreneurship_and_venture_outcomes",
+        "historical_business_and_operational_decisions"
+      ],
+      "current_qualification_status": "candidate_requires_operator_authorized_access_schema_extraction_and_independent_review",
+      "decision_linkage_metadata": "startup activities and timing are documented longitudinally; Australia/CAUSEE is one harmonized cohort, and activities are not automatically documented decisions",
+      "doi": "10.3886/ICPSR38154.v1",
+      "evidence_urls": [
+        "https://www.icpsr.umich.edu/web/ICPSR/studies/38154",
+        "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
+      ],
+      "gate_assessment": "strong_candidate_but_access_and_schema_gated",
+      "landing_url": "https://www.icpsr.umich.edu/web/ICPSR/studies/38154",
+      "license_or_terms": "ICPSR terms of use; login/Researcher Passport and agreement required before download; redistribution restricted",
+      "license_status": "account_terms_required",
+      "not_counted_reasons": [
+        "ICPSR authentication and terms acceptance are required",
+        "no local variable-level schema extraction exists because the public documentation host was unreachable from this environment",
+        "activity rows are not automatically documented decisions under the frozen exclusion rule",
+        "CAUSEE overlap must be deduplicated before any combined use"
+      ],
+      "outcome_linkage_metadata": "harmonized initial-profit and disengagement outcomes with startup-window timing",
+      "privacy_notes": "ICPSR confidentiality terms prohibit subject identification and redistribution; use must remain research/statistical",
+      "publisher": "ICPSR",
+      "scale_metadata": "3910 nascent ventures; 2541 with outcome data; eighteen startup activities harmonized",
+      "source_id": "psed-five-cohort-icpsr38154",
+      "source_id_aliases": [
+        "psed_five_cohort_icpsr38154"
+      ],
+      "temporal_coverage": "1998-2011 across five cohorts in four countries",
+      "title": "Panel Study of Entrepreneurial Dynamics: Five Cohort Outcomes Harmonized Data Set"
+    },
+    {
+      "access_status": "publicly_available_not_acquired",
+      "categories": [
+        "historical_business_and_operational_decisions",
+        "economic_forecasts_and_realized_outcomes"
+      ],
+      "current_qualification_status": "not_counted_decision_policy_and_exact_decision provenance_missing",
+      "decision_linkage_metadata": "rows document phone-contact actions and campaign features, but not the decision-maker's policy, alternatives, cost, or exact decision timestamp",
+      "doi": "10.24432/C5K306",
+      "evidence_urls": [
+        "https://archive.ics.uci.edu/dataset/222/bank+marketing"
+      ],
+      "gate_assessment": "proxy_only_not_qualifying",
+      "landing_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+      "license_or_terms": "Creative Commons Attribution 4.0 International",
+      "license_status": "open_cc_by_4_0",
+      "not_counted_reasons": [
+        "contact actions are not documented founder/economic-agent decisions with alternatives",
+        "temporal resolution and decision provenance are insufficient for the frozen corpus",
+        "outcome is real but decision context is observational and incomplete"
+      ],
+      "outcome_linkage_metadata": "term-deposit subscription outcome is recorded after contact; duration is post-treatment leakage and must be excluded",
+      "privacy_notes": "deidentified public benchmark; still no PII may be introduced",
+      "publisher": "UCI Machine Learning Repository",
+      "scale_metadata": "45211 contact rows in bank-full.csv",
+      "source_id": "uci-bank-marketing-222",
+      "temporal_coverage": "Portuguese bank campaigns, approximately 2008-2010",
+      "title": "UCI Bank Marketing dataset"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "entrepreneurship_and_venture_outcomes",
+        "resource_allocation_decisions"
+      ],
+      "current_qualification_status": "not_counted_treatment_assignment_not_founder_decision_records",
+      "decision_linkage_metadata": "randomized program assignment is documented, but it is an experimental treatment allocation rather than a venture-founder decision trajectory",
+      "evidence_urls": [
+        "https://microdata.worldbank.org/index.php/catalog/2860"
+      ],
+      "gate_assessment": "proxy_only_not_qualifying",
+      "landing_url": "https://microdata.worldbank.org/index.php/catalog/2860",
+      "license_or_terms": "edited anonymized public distribution under World Bank microdata terms; exact terms require review before download",
+      "license_status": "public_terms_require_review",
+      "not_counted_reasons": [
+        "random assignment is not the venture's own dated operational decision",
+        "decision alternatives and operator reasoning are absent",
+        "useful for outcome/calibration research but not the frozen decision corpus"
+      ],
+      "outcome_linkage_metadata": "firm profits and business outcomes measured longitudinally",
+      "privacy_notes": "anonymized public distribution; confidentiality terms still apply",
+      "publisher": "World Bank Microdata Library",
+      "scale_metadata": "1500 microenterprise owners randomized across control/traditional/personal-initiative training arms",
+      "source_id": "worldbank-togo-pi-training-2860",
+      "source_id_aliases": [
+        "worldbank_togo_personal_initiative_2860"
+      ],
+      "temporal_coverage": "2013-2021 with follow-up surveys",
+      "title": "Togo Firm Surveys for Comparing Personal Initiative Training to Traditional Business Training"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "entrepreneurship_and_venture_outcomes",
+        "resource_allocation_decisions"
+      ],
+      "current_qualification_status": "not_counted_treatment_assignment_not_founder_decision_records",
+      "decision_linkage_metadata": "training treatment assignment documented; founder operational decisions are not the primary linked unit",
+      "evidence_urls": [
+        "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0"
+      ],
+      "gate_assessment": "proxy_only_not_qualifying",
+      "landing_url": "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0",
+      "license_or_terms": "Creative Commons Attribution 4.0 International per ICPSR metadata; ICPSR login/terms may still apply",
+      "license_status": "open_license_metadata_account_terms_possible",
+      "not_counted_reasons": [
+        "intervention assignment is not the venture's own decision record",
+        "frozen gate requires decision-outcome linkage, not merely treatment-outcome linkage"
+      ],
+      "outcome_linkage_metadata": "sales, profits, owner well-being and competitor spillovers measured longitudinally",
+      "privacy_notes": "public replication data; use attribution and confidentiality constraints",
+      "publisher": "AEA/ICPSR",
+      "scale_metadata": "market-level randomized experiment across four Kenyan regions with repeated follow-up surveys",
+      "source_id": "icpsr-kenya-market-training-119063",
+      "temporal_coverage": "2013-06 through 2017-08",
+      "title": "Growing Markets through Business Training for Female Entrepreneurs replication data"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "economic_forecasts_and_realized_outcomes",
+        "supply_chain_decisions"
+      ],
+      "current_qualification_status": "not_counted",
+      "decision_linkage_metadata": "weekly forecasts and customer orders are observed, but inventory/pricing/assortment decisions are not documented",
+      "evidence_urls": [
+        "https://pubsonline.informs.org/doi/10.1287/msom.2020.0933"
+      ],
+      "gate_assessment": "not_qualifying_no_documented_decisions",
+      "landing_url": "https://pubsonline.informs.org/doi/10.1287/msom.2020.0933",
+      "license_or_terms": "publisher data-set terms require review",
+      "license_status": "unclear_requires_review",
+      "not_counted_reasons": [
+        "historical observations without documented decisions are explicitly excluded"
+      ],
+      "outcome_linkage_metadata": "actual orders realize after forecasts, but no decision outcome or cost is linked",
+      "privacy_notes": "commercial microprocessor data; no personal data expected",
+      "publisher": "INFORMS / Manufacturing & Service Operations Management",
+      "scale_metadata": "26114 SKU-location-week records, 86 SKUs, five distribution centers",
+      "source_id": "intel-msom-187-week-forecasts-orders",
+      "temporal_coverage": "187 consecutive weeks",
+      "title": "187 Weeks of Customer Forecasts and Orders for Microprocessors from Intel"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "supply_chain_decisions",
+        "resource_allocation_decisions"
+      ],
+      "current_qualification_status": "not_counted_controlled_experiment_not_real_economic_outcome",
+      "decision_linkage_metadata": "human ordering decisions are explicitly documented in an experimental inventory task",
+      "evidence_urls": [
+        "https://research.wur.nl/en/datasets/replication-data-for-ordering-decisions-under-supply-uncertainty-/"
+      ],
+      "gate_assessment": "diagnostic_only_not_real_world_qualifying",
+      "landing_url": "https://research.wur.nl/en/datasets/replication-data-for-ordering-decisions-under-supply-uncertainty-/",
+      "license_or_terms": "replication-data terms require review",
+      "license_status": "unclear_requires_review",
+      "not_counted_reasons": [
+        "documented decisions exist, but outcomes are experimental rather than real venture/economic outcomes"
+      ],
+      "outcome_linkage_metadata": "outcomes arise inside the controlled experimental supply system rather than real market operations",
+      "privacy_notes": "human-subject replication data require ethics/terms review even if deidentified",
+      "publisher": "Wageningen University/Tilburg University research portal",
+      "scale_metadata": "human inventory-ordering experiment; exact rows not audited",
+      "source_id": "wur-inventory-ordering-experiment",
+      "temporal_coverage": "experiment data collected 2017-2021 according to metadata",
+      "title": "Ordering decisions under supply uncertainty and inventory record inaccuracy replication data"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "resource_allocation_decisions",
+        "supply_chain_decisions"
+      ],
+      "current_qualification_status": "not_counted",
+      "decision_linkage_metadata": "contract/grant awards are documented allocation actions, but the internal decision process and alternatives are not exposed",
+      "evidence_urls": [
+        "https://www.usaspending.gov/"
+      ],
+      "gate_assessment": "not_qualifying_incomplete_decision_outcome_linkage",
+      "landing_url": "https://www.usaspending.gov/",
+      "license_or_terms": "public government data subject to site/API terms",
+      "license_status": "public_terms_require_review",
+      "not_counted_reasons": [
+        "award records are not enough: the frozen corpus requires documented decisions paired with realized outcomes"
+      ],
+      "outcome_linkage_metadata": "obligations/outlays are recorded, but contractor performance or realized economic outcome is not consistently linked",
+      "privacy_notes": "public government data; no personal data may be added",
+      "publisher": "US Treasury / USAspending",
+      "scale_metadata": "very large award corpus",
+      "source_id": "usaspending-api",
+      "temporal_coverage": "multi-year federal awards",
+      "title": "USAspending federal award data"
+    },
+    {
+      "access_status": "already_present_in_repository_as_imperfect_import",
+      "categories": [
+        "public_economic_datasets",
+        "entrepreneurship_and_venture_outcomes"
+      ],
+      "current_qualification_status": "not_counted",
+      "decision_linkage_metadata": "filings contain facts and events; repository importer previously inferred actions, which cannot count as documented decisions",
+      "evidence_urls": [
+        "https://www.sec.gov/edgar/search/"
+      ],
+      "gate_assessment": "not_qualifying_inferred_actions_proxy_outcomes",
+      "landing_url": "https://www.sec.gov/edgar/search/",
+      "license_or_terms": "public filings subject to SEC fair-access terms",
+      "license_status": "public_terms_require_review",
+      "not_counted_reasons": [
+        "inferred actions and proxy/death labels are explicitly excluded",
+        "as-of filing protocol and exact decision timestamps are unresolved"
+      ],
+      "outcome_linkage_metadata": "financial outcomes are reported but decision-action linkage is weak and proxy-based",
+      "privacy_notes": "public company data; no personal data may be added",
+      "publisher": "US Securities and Exchange Commission",
+      "scale_metadata": "thousands of public companies",
+      "source_id": "sec-edgar-public-company-filings",
+      "temporal_coverage": "long-running filing history",
+      "title": "SEC EDGAR public-company filings"
+    },
+    {
+      "access_status": "metadata_available_not_acquired",
+      "categories": [
+        "public_economic_datasets",
+        "entrepreneurship_and_venture_outcomes"
+      ],
+      "current_qualification_status": "not_counted",
+      "decision_linkage_metadata": "innovation and commercialization artifacts exist, but dated firm decision records are not exposed",
+      "evidence_urls": [
+        "https://www.kauffman.org/resources/comets/",
+        "https://www.kauffman.org/resources/comets/reference-guidelines/"
+      ],
+      "gate_assessment": "not_qualifying_no_decision_records",
+      "landing_url": "https://www.kauffman.org/resources/comets/",
+      "license_or_terms": "limited-use policy; personal non-commercial use with citation and publication-deposition conditions; some elements restricted by vendor rights",
+      "license_status": "limited_use_not_open_for_general_pipeline",
+      "not_counted_reasons": [
+        "no documented decision unit",
+        "license/republication constraints require separate legal review even for proxy use"
+      ],
+      "outcome_linkage_metadata": "patents/grants/firms can be linked, but not as decision-outcome rows",
+      "privacy_notes": "public/limited-use data; vendor restrictions and attribution apply",
+      "publisher": "Ewing Marion Kauffman Foundation",
+      "scale_metadata": "large integrated patent/grant/firm database",
+      "source_id": "kauffman-comets-2",
+      "temporal_coverage": "multi-decade patents/grants/firms depending on table",
+      "title": "COMETS connecting outcome measures in entrepreneurship technology and science"
+    },
+    {
+      "access_status": "active_but_far_below_gate",
+      "categories": [
+        "historical_business_and_operational_decisions",
+        "entrepreneurship_and_venture_outcomes",
+        "stakeholder_aware_decisions"
+      ],
+      "current_qualification_status": "insufficient_count_prospective_collection_required",
+      "decision_linkage_metadata": "proposal events are explicit dated founder decisions",
+      "evidence_urls": [
+        "repo:ops/decision_corpus.py",
+        "repo:docs/MEGAPLAN_V2.md"
+      ],
+      "gate_assessment": "only_directly_aligned_source_but_insufficient",
+      "landing_url": "repo:data/ventures/",
+      "license_or_terms": "operator-owned internal evidence under repository privacy rules",
+      "license_status": "internal_operator_controlled",
+      "not_counted_reasons": [
+        "count far below 500 decisions-with-outcomes across 20 ventures",
+        "operator review and real outcome maturation are external time/evidence gates"
+      ],
+      "outcome_linkage_metadata": "result/outcomes events can be time-safely paired; forward-window outcomes remain scarce",
+      "privacy_notes": "aliases/hashes only in committed files; PII restricted to data/private",
+      "publisher": "operator-controlled AEAN evidence ledger",
+      "scale_metadata": "baseline snapshot: 11 decisions across 3 ventures; 3 decisions-with-outcomes; required 500 outcome-bearing decisions across 20 ventures",
+      "source_id": "aean-prospective-operator-ledger",
+      "temporal_coverage": "current operator usage period",
+      "title": "AEAN prospective real venture decision ledger"
+    },
+    {
+      "access_status": "metadata_and_access_page_reachable_login_registration_required_not_acquired",
+      "categories": [
+        "entrepreneurship_and_venture_outcomes",
+        "resource_allocation_decisions"
+      ],
+      "current_qualification_status": "not_counted_requires_worldbank_access_terms_schema_privacy_and_independent_review",
+      "decision_linkage_metadata": "business-practice/event variables exist, but randomized treatment assignment is not a founder decision and explicit dated operator decisions with alternatives are unverified",
+      "evidence_urls": [
+        "https://microdata.worldbank.org/catalog/1985",
+        "https://microdata.worldbank.org/catalog/1985/get-microdata"
+      ],
+      "gate_assessment": "promising_outcome_panel_but_not_currently_qualifying",
+      "landing_url": "https://microdata.worldbank.org/catalog/1985",
+      "license_or_terms": "Public access granted for research purposes only; citation required; users must not attempt to identify participants",
+      "license_status": "research_only_terms_account_or_registration_required",
+      "not_counted_reasons": [
+        "microdata not acquired because registration/terms are required",
+        "randomized assignments are experimenter treatments, not venture-operator decisions",
+        "explicit dated operator decision records and alternatives are unverified",
+        "commercial downstream use is not permitted by research-only metadata terms"
+      ],
+      "outcome_linkage_metadata": "sales, profits, employees and operational-status variables identified in metadata; row-level linkage unverified",
+      "privacy_notes": "identifying information removed according to metadata; no participant reidentification permitted",
+      "publisher": "World Bank Microdata Library",
+      "scale_metadata": "3537 baseline firms, 959 baseline variables; round 2/3 file 7114 rows x 685 variables; round 4/5 file 7074 rows x 633 variables; 157 markets reported",
+      "source_id": "worldbank-kenya-get-ahead-1985",
+      "source_id_aliases": [
+        "worldbank_kenya_get_ahead_1985"
+      ],
+      "temporal_coverage": "2013-2017 baseline and follow-up survey rounds",
+      "title": "Kenya GET Ahead Business Training Program Impact Evaluation 2013-2017"
+    }
+  ],
+  "supporting_artifacts": {
+    "access_license_matrix": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json",
+      "sha256": "8be2fbb4f6a1d59aa40f54e52fd317efe836f2770c2ab53790601291f01896d7"
+    },
+    "causee_public_schema_audit": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+      "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1"
+    },
+    "decision_outcome_field_mapping": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/DECISION_OUTCOME_FIELD_MAPPING.json"
+    }
+  },
+  "updated_at": "2026-12-11"
 }

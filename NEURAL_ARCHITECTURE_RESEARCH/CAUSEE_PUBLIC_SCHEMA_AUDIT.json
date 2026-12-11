@@ -1,0 +1,661 @@
+{
+  "access_and_use_boundary": {
+    "analysis_performed": "local read-only schema and aggregate temporal-linkage audit",
+    "file_acquisition": "direct public download without login or terms acceptance",
+    "license_position": "open-access/public-release language exists in the handbook, but exact neural-training and commercial-use permissions remain unresolved pending license review",
+    "not_performed": [
+      "neural model training",
+      "commercial downstream use",
+      "microdata redistribution",
+      "row-level publication",
+      "legal license determination"
+    ]
+  },
+  "file_structure": {
+    "columns_total": 2728,
+    "duplicate_id_rows": 0,
+    "rows_total": 1998,
+    "unique_ids": 1998
+  },
+  "frozen_gate_assessment": {
+    "counts_toward_gate": false,
+    "reasons_not_counted": [
+      "CAUSEE timing variables document activity/action occurrence, not the distinct venture-operator decision timestamp required by the frozen schema",
+      "available alternatives and decision constraints are generally not documented for these activity rows",
+      "license terms for neural training and commercial downstream use are not explicit on the current landing page",
+      "independent license/privacy/schema/qualification review has not passed",
+      "Australian nascent-firm evidence overlaps the Australian cohort represented in PSED ICPSR 38154 and must not be double-counted"
+    ],
+    "verified_eligible_decisions": 0,
+    "verified_eligible_ventures": 0
+  },
+  "input": {
+    "bytes": 11619827,
+    "expected_public_csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+    "path": "data\\tmp_causee_docs\\CAUSEE_Wave12345_Public.csv",
+    "sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+    "sha256_matches_observed_public_file": true
+  },
+  "interview_date_counts_by_wave": {
+    "W1": 1410,
+    "W2": 1154,
+    "W3": 786,
+    "W4": 570,
+    "W5": 874
+  },
+  "nascent_action_audit": {
+    "actions_per_venture_histogram": {
+      "10": 48,
+      "11": 33,
+      "12": 34,
+      "13": 34,
+      "14": 32,
+      "15": 32,
+      "16": 49,
+      "17": 39,
+      "18": 42,
+      "19": 42,
+      "2": 1,
+      "20": 46,
+      "21": 32,
+      "22": 36,
+      "23": 37,
+      "24": 26,
+      "25": 16,
+      "26": 7,
+      "3": 4,
+      "4": 13,
+      "5": 16,
+      "6": 27,
+      "7": 24,
+      "8": 34,
+      "9": 27
+    },
+    "per_action": {
+      "abn_registration": {
+        "conflicting_date_venture_actions": 1,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 13,
+        "repeated_confirmation_venture_actions": 1,
+        "timing_precision_counts": {
+          "month": 448,
+          "year": 119
+        },
+        "unique_venture_actions_with_timing": 567,
+        "wave1_column": "Q197#",
+        "wave1_month_column": "Q454#",
+        "wave1_year_column": "Q455#",
+        "wave234_indicator_column": "C48",
+        "wave234_month_column": "C49M",
+        "wave234_year_column": "C49Y",
+        "wave_confirmation_rows_before_deduplication": 568,
+        "with_any_certainly_later_numeric_outcome": 414
+      },
+      "accountant_retained": {
+        "conflicting_date_venture_actions": 1,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 11,
+        "repeated_confirmation_venture_actions": 1,
+        "timing_precision_counts": {
+          "month": 368,
+          "year": 82
+        },
+        "unique_venture_actions_with_timing": 450,
+        "wave1_column": "Q266#",
+        "wave1_month_column": "Q476#",
+        "wave1_year_column": "Q477#",
+        "wave234_indicator_column": "C88",
+        "wave234_month_column": "C89M",
+        "wave234_year_column": "C89Y",
+        "wave_confirmation_rows_before_deduplication": 451,
+        "with_any_certainly_later_numeric_outcome": 333
+      },
+      "business_bank_account_opened": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 6,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 352,
+          "year": 90
+        },
+        "unique_venture_actions_with_timing": 442,
+        "wave1_column": "Q255#",
+        "wave1_month_column": "Q470#",
+        "wave1_year_column": "Q471#",
+        "wave234_indicator_column": "C82",
+        "wave234_month_column": "C83M",
+        "wave234_year_column": "C83Y",
+        "wave_confirmation_rows_before_deduplication": 442,
+        "with_any_certainly_later_numeric_outcome": 349
+      },
+      "business_plan_prepared": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 4,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 466,
+          "year": 98
+        },
+        "unique_venture_actions_with_timing": 564,
+        "wave1_column": "Q498#",
+        "wave1_month_column": "Q501#",
+        "wave1_year_column": "Q502#",
+        "wave234_indicator_column": "C54",
+        "wave234_month_column": "C56M",
+        "wave234_year_column": "C56Y",
+        "wave_confirmation_rows_before_deduplication": 564,
+        "with_any_certainly_later_numeric_outcome": 373
+      },
+      "business_registration": {
+        "conflicting_date_venture_actions": 39,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 16,
+        "repeated_confirmation_venture_actions": 47,
+        "timing_precision_counts": {
+          "month": 400,
+          "year": 127
+        },
+        "unique_venture_actions_with_timing": 527,
+        "wave1_column": "Q117#",
+        "wave1_month_column": "Q412#",
+        "wave1_year_column": "Q413#",
+        "wave234_indicator_column": "C1",
+        "wave234_month_column": "C2M",
+        "wave234_year_column": "C2Y",
+        "wave_confirmation_rows_before_deduplication": 579,
+        "with_any_certainly_later_numeric_outcome": 391
+      },
+      "business_website_established": {
+        "conflicting_date_venture_actions": 5,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 229,
+        "repeated_confirmation_venture_actions": 5,
+        "timing_precision_counts": {
+          "month": 270,
+          "year": 55
+        },
+        "unique_venture_actions_with_timing": 325,
+        "wave1_column": "Q283#",
+        "wave1_month_column": "Q492#",
+        "wave1_year_column": "Q493#",
+        "wave234_indicator_column": "C104",
+        "wave234_month_column": "C105M",
+        "wave234_year_column": "C105Y",
+        "wave_confirmation_rows_before_deduplication": 330,
+        "with_any_certainly_later_numeric_outcome": 266
+      },
+      "competitor_information_collected": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 3,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 501,
+          "year": 108
+        },
+        "unique_venture_actions_with_timing": 609,
+        "wave1_column": "Q186#",
+        "wave1_month_column": "Q444#",
+        "wave1_year_column": "Q445#",
+        "wave234_indicator_column": "C38",
+        "wave234_month_column": "C39M",
+        "wave234_year_column": "C39Y",
+        "wave_confirmation_rows_before_deduplication": 609,
+        "with_any_certainly_later_numeric_outcome": 403
+      },
+      "financial_institution_funding_sought": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 1,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 191,
+          "year": 33
+        },
+        "unique_venture_actions_with_timing": 224,
+        "wave1_column": "Q515#",
+        "wave1_month_column": "Q460#",
+        "wave1_year_column": "Q461#",
+        "wave234_indicator_column": "C68",
+        "wave234_month_column": "C69M",
+        "wave234_year_column": "C69Y",
+        "wave_confirmation_rows_before_deduplication": 224,
+        "with_any_certainly_later_numeric_outcome": 171
+      },
+      "first_employee_hired": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 111,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 133,
+          "year": 64
+        },
+        "unique_venture_actions_with_timing": 197,
+        "wave1_column": "Q250#",
+        "wave1_month_column": "Q468#",
+        "wave1_year_column": "Q469#",
+        "wave234_indicator_column": "C77",
+        "wave234_month_column": "C78M",
+        "wave234_year_column": "C78Y",
+        "wave_confirmation_rows_before_deduplication": 197,
+        "with_any_certainly_later_numeric_outcome": 165
+      },
+      "gst_registration": {
+        "conflicting_date_venture_actions": 1,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 9,
+        "repeated_confirmation_venture_actions": 1,
+        "timing_precision_counts": {
+          "month": 310,
+          "year": 76
+        },
+        "unique_venture_actions_with_timing": 386,
+        "wave1_column": "Q199#",
+        "wave1_month_column": "Q456#",
+        "wave1_year_column": "Q457#",
+        "wave234_indicator_column": "C50",
+        "wave234_month_column": "C51M",
+        "wave234_year_column": "C51Y",
+        "wave_confirmation_rows_before_deduplication": 387,
+        "with_any_certainly_later_numeric_outcome": 304
+      },
+      "inventory_or_supplies_purchased": {
+        "conflicting_date_venture_actions": 1,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 3,
+        "repeated_confirmation_venture_actions": 1,
+        "timing_precision_counts": {
+          "month": 447,
+          "year": 100
+        },
+        "unique_venture_actions_with_timing": 547,
+        "wave1_column": "Q182#",
+        "wave1_month_column": "Q440#",
+        "wave1_year_column": "Q441#",
+        "wave234_indicator_column": "C34",
+        "wave234_month_column": "C35M",
+        "wave234_year_column": "C35Y",
+        "wave_confirmation_rows_before_deduplication": 548,
+        "with_any_certainly_later_numeric_outcome": 394
+      },
+      "lawyer_retained": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 4,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 178,
+          "year": 40
+        },
+        "unique_venture_actions_with_timing": 218,
+        "wave1_column": "Q268#",
+        "wave1_month_column": "Q478#",
+        "wave1_year_column": "Q479#",
+        "wave234_indicator_column": "C90",
+        "wave234_month_column": "C91M",
+        "wave234_year_column": "C91Y",
+        "wave_confirmation_rows_before_deduplication": 218,
+        "with_any_certainly_later_numeric_outcome": 156
+      },
+      "legal_form_registered": {
+        "conflicting_date_venture_actions": 31,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 7,
+        "repeated_confirmation_venture_actions": 33,
+        "timing_precision_counts": {
+          "month": 364,
+          "year": 101
+        },
+        "unique_venture_actions_with_timing": 465,
+        "wave1_column": "Q133#",
+        "wave1_month_column": "Q416#",
+        "wave1_year_column": "Q417#",
+        "wave234_indicator_column": "C8",
+        "wave234_month_column": "C9M",
+        "wave234_year_column": "C9Y",
+        "wave_confirmation_rows_before_deduplication": 504,
+        "with_any_certainly_later_numeric_outcome": 345
+      },
+      "liability_insurance_purchased": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 92,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 220,
+          "year": 40
+        },
+        "unique_venture_actions_with_timing": 260,
+        "wave1_column": "Q195#",
+        "wave1_month_column": "Q452#",
+        "wave1_year_column": "Q453#",
+        "wave234_indicator_column": "C46",
+        "wave234_month_column": "C47M",
+        "wave234_year_column": "C47Y",
+        "wave_confirmation_rows_before_deduplication": 260,
+        "with_any_certainly_later_numeric_outcome": 217
+      },
+      "major_items_purchased": {
+        "conflicting_date_venture_actions": 1,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 1,
+        "repeated_confirmation_venture_actions": 1,
+        "timing_precision_counts": {
+          "month": 406,
+          "year": 71
+        },
+        "unique_venture_actions_with_timing": 477,
+        "wave1_column": "Q180#",
+        "wave1_month_column": "Q438#",
+        "wave1_year_column": "Q439#",
+        "wave234_indicator_column": "C32",
+        "wave234_month_column": "C33M",
+        "wave234_year_column": "C33Y",
+        "wave_confirmation_rows_before_deduplication": 478,
+        "with_any_certainly_later_numeric_outcome": 356
+      },
+      "market_opportunities_defined": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 2,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 500,
+          "year": 103
+        },
+        "unique_venture_actions_with_timing": 603,
+        "wave1_column": "Q188#",
+        "wave1_month_column": "Q446#",
+        "wave1_year_column": "Q447#",
+        "wave234_indicator_column": "C40",
+        "wave234_month_column": "C41M",
+        "wave234_year_column": "C41Y",
+        "wave_confirmation_rows_before_deduplication": 603,
+        "with_any_certainly_later_numeric_outcome": 395
+      },
+      "marketing_efforts_started": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 1,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 434,
+          "year": 87
+        },
+        "unique_venture_actions_with_timing": 521,
+        "wave1_column": "Q171#",
+        "wave1_month_column": "Q430#",
+        "wave1_year_column": "Q431#",
+        "wave234_indicator_column": "C25",
+        "wave234_month_column": "C26M",
+        "wave234_year_column": "C26Y",
+        "wave_confirmation_rows_before_deduplication": 521,
+        "with_any_certainly_later_numeric_outcome": 380
+      },
+      "money_first_spent_on_startup": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": true,
+        "positive_but_missing_valid_timing": 0,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 566,
+          "year": 122
+        },
+        "unique_venture_actions_with_timing": 688,
+        "wave1_column": null,
+        "wave1_month_column": "Q496#",
+        "wave1_year_column": "Q497#",
+        "wave234_indicator_column": null,
+        "wave234_month_column": "C84M",
+        "wave234_year_column": "C84Y",
+        "wave_confirmation_rows_before_deduplication": 688,
+        "with_any_certainly_later_numeric_outcome": 453
+      },
+      "ownership_agreement_signed": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 12,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 164,
+          "year": 47
+        },
+        "unique_venture_actions_with_timing": 211,
+        "wave1_column": "Q299#",
+        "wave1_month_column": "Q494#",
+        "wave1_year_column": "Q495#",
+        "wave234_indicator_column": "C12",
+        "wave234_month_column": "C19M",
+        "wave234_year_column": "C19Y",
+        "wave_confirmation_rows_before_deduplication": 211,
+        "with_any_certainly_later_numeric_outcome": 152
+      },
+      "payg_registration": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 2,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 202,
+          "year": 43
+        },
+        "unique_venture_actions_with_timing": 245,
+        "wave1_column": "Q201#",
+        "wave1_month_column": "Q458#",
+        "wave1_year_column": "Q459#",
+        "wave234_indicator_column": "C52",
+        "wave234_month_column": "C53M",
+        "wave234_year_column": "C53Y",
+        "wave_confirmation_rows_before_deduplication": 245,
+        "with_any_certainly_later_numeric_outcome": 203
+      },
+      "potential_customers_contacted": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 3,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 540,
+          "year": 118
+        },
+        "unique_venture_actions_with_timing": 658,
+        "wave1_column": "Q184#",
+        "wave1_month_column": "Q442#",
+        "wave1_year_column": "Q443#",
+        "wave234_indicator_column": "C36",
+        "wave234_month_column": "C37M",
+        "wave234_year_column": "C37Y",
+        "wave_confirmation_rows_before_deduplication": 658,
+        "with_any_certainly_later_numeric_outcome": 439
+      },
+      "proprietary_technology_developed": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 26,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 138,
+          "year": 43
+        },
+        "unique_venture_actions_with_timing": 181,
+        "wave1_column": "Q174#",
+        "wave1_month_column": "Q432#",
+        "wave1_year_column": "Q433#",
+        "wave234_indicator_column": "C27",
+        "wave234_month_column": "C28M",
+        "wave234_year_column": "C28Y",
+        "wave_confirmation_rows_before_deduplication": 181,
+        "with_any_certainly_later_numeric_outcome": 128
+      },
+      "regulatory_requirements_determined": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 37,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 452,
+          "year": 94
+        },
+        "unique_venture_actions_with_timing": 546,
+        "wave1_column": "Q193#",
+        "wave1_month_column": "Q450#",
+        "wave1_year_column": "Q451#",
+        "wave234_indicator_column": "C44",
+        "wave234_month_column": "C45M",
+        "wave234_year_column": "C45Y",
+        "wave_confirmation_rows_before_deduplication": 546,
+        "with_any_certainly_later_numeric_outcome": 376
+      },
+      "startup_assistance_sought": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 4,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 310,
+          "year": 77
+        },
+        "unique_venture_actions_with_timing": 387,
+        "wave1_column": "Q273#",
+        "wave1_month_column": "Q482#",
+        "wave1_year_column": "Q483#",
+        "wave234_indicator_column": "C94",
+        "wave234_month_column": "C95M",
+        "wave234_year_column": "C95Y",
+        "wave_confirmation_rows_before_deduplication": 387,
+        "with_any_certainly_later_numeric_outcome": 267
+      },
+      "startup_seminar_attended": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 4,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 375,
+          "year": 99
+        },
+        "unique_venture_actions_with_timing": 474,
+        "wave1_column": "Q279#",
+        "wave1_month_column": "Q488#",
+        "wave1_year_column": "Q489#",
+        "wave234_indicator_column": "C100",
+        "wave234_month_column": "C101M",
+        "wave234_year_column": "C101Y",
+        "wave_confirmation_rows_before_deduplication": 474,
+        "with_any_certainly_later_numeric_outcome": 327
+      },
+      "supplier_credit_established": {
+        "conflicting_date_venture_actions": 0,
+        "date_only": false,
+        "positive_but_missing_valid_timing": 1,
+        "repeated_confirmation_venture_actions": 0,
+        "timing_precision_counts": {
+          "month": 241,
+          "year": 41
+        },
+        "unique_venture_actions_with_timing": 282,
+        "wave1_column": "Q246#",
+        "wave1_month_column": "Q464#",
+        "wave1_year_column": "Q465#",
+        "wave234_indicator_column": "C72",
+        "wave234_month_column": "C73M",
+        "wave234_year_column": "C73Y",
+        "wave_confirmation_rows_before_deduplication": 282,
+        "with_any_certainly_later_numeric_outcome": 223
+      }
+    },
+    "unique_venture_action_instances_with_timing": 11054,
+    "ventures_in_filter_nfw1": 731,
+    "ventures_with_any_valid_timed_action": 731
+  },
+  "outcome_availability": {
+    "measurement_method": "survey self-report; sales/profit/loss questions refer approximately to the last 12 months",
+    "numeric_metric_counts": {
+      "loss": 2707,
+      "profit": 2782,
+      "sales": 3190
+    },
+    "venture_wave_rows_with_any_numeric_sales_profit_or_loss": {
+      "W1": 963,
+      "W2": 823,
+      "W3": 685,
+      "W4": 487,
+      "W5": 425
+    },
+    "ventures_with_any_numeric_sales_profit_or_loss": 1163
+  },
+  "public_download": null,
+  "resource_preflight": {
+    "ok": true,
+    "schema": "research-resource-preflight-v1",
+    "snapshot": {
+      "cpu_percent_1s": 25.0,
+      "cuda_available": false,
+      "disk_free_bytes": 7214702592,
+      "disk_total_bytes": 127330410496,
+      "disk_used_percent": 94.3,
+      "logical_cpus": 4,
+      "measured_at_unix": 1797017218.9767263,
+      "path": "C:\\Users\\peterson\\aean",
+      "ram_available_bytes": 1159192576,
+      "ram_total_bytes": 8475332608,
+      "ram_used_percent": 86.3,
+      "schema": "research-resource-snapshot-v1",
+      "thread_env": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "usable_cpus": 4
+    },
+    "violations": []
+  },
+  "resource_snapshot_after": {
+    "cpu_percent_1s": 0.0,
+    "cuda_available": false,
+    "disk_free_bytes": 7218581504,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 94.3,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797017229.2055635,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 940019712,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 88.9,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "usable_cpus": 4
+  },
+  "runtime_wall_seconds": 10.337,
+  "sample_filters": {
+    "Filter_CG": 508,
+    "Filter_NFHPW1": 106,
+    "Filter_NFRSW1": 625,
+    "Filter_NFW1": 731,
+    "Filter_NF_longitudinal": 527,
+    "Filter_YFHPW1": 120,
+    "Filter_YFRSW1": 559,
+    "Filter_YFW1": 679,
+    "Filter_YF_longitudinal": 319
+  },
+  "schema": "causee-public-schema-audit-v1",
+  "schema_anomalies": {
+    "missing_expected_columns": {},
+    "w2_first_employee_month_empty_in_public_file": true
+  },
+  "temporal_action_outcome_linkage": {
+    "action_outcome_pairs_with_certain_temporal_order_not_a_sample_count": 19886,
+    "interpretation": "conservative interval ordering only; no exact dates, causal relationships or decision times are inferred",
+    "pairs_where_outcome_measurement_precedes_action": 560,
+    "pairs_with_unresolved_order_due_to_precision_or_overlap": 973,
+    "unique_venture_action_instances_with_any_later_numeric_outcome": 7980,
+    "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479
+  }
+}

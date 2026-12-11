@@ -1,7 +1,7 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-11T18:30:00+03:00",
-  "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
+  "updated_at": "2026-12-11T22:58:00+03:00",
+  "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "evidence_labels": [
     "MEASURED",
@@ -30,21 +30,22 @@
     }
   },
   "resource_posture": {
-    "measured_at": "2026-12-11",
+    "measured_at": "2026-12-11T19:58:00Z",
     "python": "3.11.15",
     "torch": "2.14.1+cpu",
     "cpu_count": 4,
     "ram_total_bytes": 8475332608,
-    "ram_available_bytes_at_probe": 547651584,
+    "ram_available_bytes_at_probe": 1172172800,
     "cuda_available": false,
-    "disk_free_bytes_low_water_observed": 610000000,
-    "external_network_actions": "read-only repository verification only; no downloads or paid services authorized",
+    "disk_free_bytes_low_water_observed": 328388608,
+    "external_network_actions": "read-only public metadata retrieval and direct public CAUSEE CSV acquisition were performed; no authenticated service, payment, restricted data or external side effect used",
     "budget_caps": {
       "monthly_total_usd": 50,
       "llm_usd": 25,
       "agent_authorized_spend_usd": 0
     },
-    "co_tenancy_note": "an unrelated python workload transiently consumed 350-520 MB and one CPU during the cycle; training acceptance used process CPU time and preflight/locking rather than wall-time alone"
+    "co_tenancy_note": "an unrelated python workload transiently consumed 350-520 MB and one CPU during the cycle; training acceptance used process CPU time and preflight/locking rather than wall-time alone",
+    "disk_free_bytes_at_probe": 6307315712
   },
   "protected_evaluation_policy": {
     "frozen_artifacts_append_only": true,
@@ -70,7 +71,7 @@
         "adaptive computation",
         "sparse computation"
       ],
-      "status": "state_space_hidden_lag_screen_measured_negative",
+      "status": "bottleneck_analysis_reassigned_no_sequence_tuning_open",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w01",
@@ -95,7 +96,7 @@
         "probabilistic dynamics",
         "structured world representations"
       ],
-      "status": "economic_dynamics_sequence_memory_negative_input_integrity_costed",
+      "status": "decision_outcome_schema_engineering_complete_awaiting_licensed_rows",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w02",
@@ -204,7 +205,7 @@
         "risk-aware optimization",
         "stakeholder-aware decisions"
       ],
-      "status": "rules_baseline_retained",
+      "status": "dataset_acquisition_license_matrix_complete_operator_review_required",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w06",
@@ -258,7 +259,7 @@
         "distillation",
         "resource-normalized evaluation"
       ],
-      "status": "resource_governance_implemented_ssm_efficiency_measured",
+      "status": "resource_preflight_streaming_controls_maintained",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w08",
@@ -267,7 +268,8 @@
       },
       "evidence_refs": [
         "requirements.lock.txt",
-        "aean/quant.py"
+        "aean/quant.py",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-11.json"
       ],
       "limitations": [
         "8 GB RAM CPU-only workstation",
@@ -284,7 +286,7 @@
         "causal computation",
         "non-transformer hypotheses"
       ],
-      "status": "paired_input_integrity_screen_measured",
+      "status": "bottleneck_candidate_registry_validated_hypotheses_only",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w09",
@@ -312,7 +314,7 @@
         "OOD tests",
         "resource-normalized comparisons"
       ],
-      "status": "internal_evaluation_complete_not_independent",
+      "status": "qualification_preparation_zero_eligible_decisions_not_independent",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w10",
@@ -323,7 +325,9 @@
         "eval/track.py",
         "scripts/canonical_verdict.py",
         "data/jepa_channel_controls.json",
-        "data/jepa_channel_paired.json"
+        "data/jepa_channel_paired.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json"
       ],
       "limitations": [
         "executed in the same Devin session because independent API workers are unavailable; therefore results are adversarial screens, not independent qualification"
@@ -341,7 +345,7 @@
         "unsafe autonomy",
         "failure propagation"
       ],
-      "status": "adversarial_review_complete_endpoint_bound_enforced",
+      "status": "identifiability_leakage_duplicate_audit_controls_complete",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w11",
@@ -352,7 +356,9 @@
         "scripts/swarm_hypothesis_scan.py",
         "data/swarm_hypothesis_scan.json",
         "data/jepa_channel_controls.json",
-        "data/jepa_channel_paired.json"
+        "data/jepa_channel_paired.json",
+        "data/hidden_lag_identifiability_audit.json",
+        "tests/test_decision_corpus.py"
       ],
       "limitations": [
         "same-session limitation as W10",
@@ -697,12 +703,12 @@
         "W06",
         "W10"
       ],
-      "state": "registry_validated_no_currently_qualifying_source",
+      "state": "metadata_license_schema_audit_complete_no_currently_qualifying_source",
       "research_hypothesis": "Public economic datasets may contain legitimate temporally linked decision/outcome records, but strict provenance, licensing, privacy, nonduplication and linkage validation determine whether they count.",
       "candidate_architecture": "real_world_decision_outcome_evidence acquisition pipeline",
-      "baseline_commit": "7ba5021d5a8f32718a4178bb61e580d3288830c6",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
       "dataset": {
-        "identity": "metadata registry of 11 public/proprietary/proxy candidate sources; no dataset rows incorporated",
+        "identity": "metadata/license registry of 12 candidate sources plus CAUSEE public-file aggregate schema audit; no dataset rows incorporated into the frozen corpus",
         "license": "source-specific; unresolved for strongest candidates",
         "source_artifact": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json"
       },
@@ -729,15 +735,21 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_EVIDENCE_REGISTRY.json",
-          "sha256": "2c826c374064a30920608a03e057a21031bf6be982b79abf75e47ed9fc2ec113",
+          "sha256": "46da1a2dc585e7c88d9e037d5feac81242cc80fe7ee703af3734e7e830b3d15f",
           "state": "registry_validated"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json",
+          "sha256": "8be2fbb4f6a1d59aa40f54e52fd317efe836f2770c2ab53790601291f01896d7",
+          "state": "access_license_matrix_generated"
         }
       ],
       "known_limitations": [
-        "metadata audit only",
-        "license/privacy/schema review incomplete",
-        "strongest CAUSEE/PSED candidates do not currently count",
-        "prospective collection remains operator-dependent"
+        "CAUSEE microdata was locally audited read-only but license/neural-use permission remains unresolved",
+        "PSED requires operator/institutional access before row-level validation",
+        "World Bank sources require authorized account/terms review before acquisition",
+        "startup activity timing is not decision timing; no rows count toward the frozen gate",
+        "same-session audit rather than independent qualification"
       ],
       "research_dependencies": [
         "B-real-decision-corpus"
@@ -745,8 +757,10 @@
       "independent_qualification_status": "not_qualified_evidence_acquisition_registry_only",
       "measured_result": {
         "valid": true,
-        "sources": 11,
+        "sources": 12,
         "any_source_currently_counts": false,
+        "verified_eligible_decisions": 0,
+        "verified_eligible_ventures": 0,
         "strongest_public_candidates": [
           "causee-qut-2012",
           "psed-five-cohort-icpsr38154"
@@ -852,12 +866,355 @@
         "ssm_gru_parameter_ratio": 0.8834855591212046,
         "ssm_gru_train_cpu_ratio": 0.8070226917057903
       }
+    },
+    {
+      "task_id": "T-20261211-causee-public-schema-linkage-audit",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W08",
+        "W10",
+        "W11"
+      ],
+      "state": "measured_schema_linkage_audit_complete_zero_eligible_decisions",
+      "research_hypothesis": "If CAUSEE contains legitimate operator decision records, conservative temporal linkage should expose decision/outcome evidence without fabricating missing fields; the audit tests schema availability only and cannot itself qualify rows.",
+      "candidate_architecture": "real_world_decision_outcome_evidence.causee_schema_audit",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+      "dataset": {
+        "identity": "CAUSEE Wave12345 public CSV, locally read-only aggregate audit; raw microdata gitignored and not redistributed",
+        "license": "publicly readable; neural-training/commercial/reuse rights unresolved pending legal review",
+        "hash": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+        "rows": 1998,
+        "columns": 2728
+      },
+      "experiment_configuration": {
+        "script": "scripts/causee_schema_audit.py",
+        "validator": "ops/causee_schema.py",
+        "streaming": true,
+        "row_level_output_published": false
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "schema/action timing/outcome availability/conservative interval linkage reported while verified eligible decisions remain zero"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 1,
+        "max_runtime_minutes": 5
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+          "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1",
+          "state": "generated_measured"
+        }
+      ],
+      "known_limitations": [
+        "activities are candidate actions, not decisions",
+        "most timing precision is month or year",
+        "outcomes are survey self-report",
+        "license clearance absent",
+        "overlap with PSED unresolved"
+      ],
+      "research_dependencies": [
+        "T-20261211-real-world-evidence-registry"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_or_metadata_artifact_only",
+      "measured_result": {
+        "nascent_filter_ventures": 731,
+        "unique_timed_nascent_venture_action_instances": 11054,
+        "unique_action_instances_with_any_later_numeric_outcome": 7980,
+        "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479,
+        "certainly_ordered_action_outcome_pairs_not_a_sample_count": 19886,
+        "verified_eligible_decisions": 0,
+        "verified_eligible_ventures": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-decision-corpus-schema-and-field-mapping",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W10",
+        "W11"
+      ],
+      "state": "validator_and_mapping_implemented_zero_rows_counted",
+      "research_hypothesis": "A streaming schema/validator can enforce the frozen decision-outcome contract only if source rows document decision semantics rather than inferred activities.",
+      "candidate_architecture": "real_world_decision_outcome_evidence.streaming_corpus_validator",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+      "dataset": {
+        "identity": "schema implementation plus field-level mapping across CAUSEE/PSED/World Bank candidates; no source rows admitted",
+        "license": "repository implementation and metadata-only mappings"
+      },
+      "experiment_configuration": {
+        "validator": "ops/decision_corpus.py",
+        "cli": "scripts/decision_corpus_validate.py",
+        "mapping": "NEURAL_ARCHITECTURE_RESEARCH/DECISION_OUTCOME_FIELD_MAPPING.json"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "validator tests pass and field mapping covers expected source keys without counting synthetic/inferred/randomized records"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 1,
+        "max_runtime_minutes": 5
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/DECISION_OUTCOME_FIELD_MAPPING.json",
+          "sha256": "e92fbd15c8fac4c4dc55097164bc2a10c4e2e7b8f06fbb70356b1055696deeae",
+          "state": "validated"
+        }
+      ],
+      "known_limitations": [
+        "no licensed source rows available for corpus admission",
+        "mapping cannot cure absent decision timestamps or alternatives",
+        "validator v2 schema is distinct from the older registry validator"
+      ],
+      "research_dependencies": [
+        "T-20261211-causee-public-schema-linkage-audit"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_or_metadata_artifact_only",
+      "measured_result": {
+        "verified_eligible_decisions": 0,
+        "verified_eligible_ventures": 0,
+        "qualification_ledger_rows_admitted": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-hidden-lag-identifiability-audit",
+      "worker_ids": [
+        "W01",
+        "W02",
+        "W08",
+        "W10",
+        "W11"
+      ],
+      "state": "measured_identifiability_audit_pass_with_warnings_original_negative_preserved",
+      "research_hypothesis": "The hidden-lag endpoint can be interpreted only if hidden lag is observable, discretization is not dominant, train/eval structure is explicit, and sample support is adequate.",
+      "candidate_architecture": "experimental_methodology.identifiability_gate",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+      "dataset": {
+        "identity": "retrospective analytical audit of ssm-dynamics-hidden-lag-v1 plus deterministic oracle probes",
+        "license": "repository-generated synthetic data",
+        "source_artifact": "data/ssm_dynamics_hidden_lag.json"
+      },
+      "experiment_configuration": {
+        "script": "scripts/hidden_lag_identifiability_audit.py",
+        "gate": "experiment-identifiability-gate-v1",
+        "training": "none"
+      },
+      "random_seeds": {
+        "analysis": "deterministic",
+        "controlled_probe_seeds": [
+          91001,
+          91002,
+          91003,
+          91011,
+          91012,
+          91013
+        ]
+      },
+      "acceptance_criteria": {
+        "completion": "all required gate sections reported; original negative verdict preserved; warnings named rather than hidden"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 1,
+        "max_runtime_minutes": 5
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/hidden_lag_identifiability_audit.json",
+          "sha256": "3f48ae6cd53aa2374f1fdfc968b8cf6d023a9db4deac8730d02588b559d8381b",
+          "state": "generated_measured"
+        }
+      ],
+      "known_limitations": [
+        "same-session methodological audit not independent review",
+        "controlled oracle evidence does not erase the original negative",
+        "small sample/discretization warnings remain"
+      ],
+      "research_dependencies": [
+        "T-20261211-ssm-dynamics-hidden-lag"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_or_metadata_artifact_only",
+      "measured_result": {
+        "gate_verdict": "PASS_WITH_WARNINGS",
+        "controlled_correct_lag_fraction": 0.8333333333333334,
+        "original_negative_preserved": true
+      }
+    },
+    {
+      "task_id": "T-20261211-prospective-evidence-protocol",
+      "worker_ids": [
+        "W06",
+        "W10",
+        "W11"
+      ],
+      "state": "protocol_interface_ready_not_active_zero_participants",
+      "research_hypothesis": "If historical datasets cannot satisfy decision-time semantics, a consent-based prospective protocol can produce legitimate decision/outcome evidence only after approvals.",
+      "candidate_architecture": "real_world_decision_outcome_evidence.prospective_protocol",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+      "dataset": {
+        "identity": "protocol/interface design only; no participant recruitment or personal data collection",
+        "license": "repository protocol artifact"
+      },
+      "experiment_configuration": {
+        "protocol": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_PROTOCOL.json",
+        "interface": "scripts/prospective_decision_log.py"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "eligibility/consent/privacy/decision/outcome/reviewer/withdrawal controls documented while recruitment remains inactive"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 1,
+        "max_runtime_minutes": 5
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_PROTOCOL.json",
+          "sha256": "84bb2e6230be9e19a123d367159dfb963b1eaa33105f8c2dafd9ae870889bb26",
+          "state": "protocol_ready"
+        }
+      ],
+      "known_limitations": [
+        "operator/ethics/independent-review approvals absent",
+        "no participants recruited",
+        "no personal data collected",
+        "existing operator ledgers remain far below gate"
+      ],
+      "research_dependencies": [
+        "T-20261211-real-world-evidence-registry"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_or_metadata_artifact_only",
+      "measured_result": {
+        "participants_recruited": 0,
+        "eligible_decisions": 0,
+        "protocol_active": false
+      }
+    },
+    {
+      "task_id": "T-20261211-bottleneck-architecture-registry",
+      "worker_ids": [
+        "W01",
+        "W03",
+        "W04",
+        "W09",
+        "W10"
+      ],
+      "state": "registry_validated_hypotheses_not_approved_targets",
+      "research_hypothesis": "Architecture selection must follow measured capability bottlenecks, simple-control sufficiency and legitimate evidence availability rather than novelty or parameter count.",
+      "candidate_architecture": "research_methodology.bottleneck_first_candidate_registry",
+      "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+      "dataset": {
+        "identity": "ten capability bottlenecks and nine candidate architecture families as hypotheses only",
+        "license": "repository artifact"
+      },
+      "experiment_configuration": {
+        "registry": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
+        "validator": "scripts/bottleneck_architecture_registry.py"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "all required capability/family entries validate; no family is approved for implementation or qualification"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 1,
+        "max_runtime_minutes": 5
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
+          "sha256": "e8494758d8bfc4db79d9664b18e0dfaf1a6765bec36551579921e5146be0351e",
+          "state": "registry_validated"
+        }
+      ],
+      "known_limitations": [
+        "registry is prioritization not evidence of superiority",
+        "formal neural re-entry remains blocked",
+        "highest unblocked direction requires predeclaration before any training"
+      ],
+      "research_dependencies": [
+        "T-20261211-hidden-lag-identifiability-audit"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_or_metadata_artifact_only",
+      "measured_result": {
+        "capabilities": 10,
+        "candidate_families": 9,
+        "formal_neural_candidate_approved": false
+      }
     }
   ],
   "operator_gated_inputs": [
-    ">=500 real decisions with outcomes for neural re-entry",
-    "external reviewer/customer evidence",
-    "paid compute or dataset authorization",
-    "independent Devin/cloud worker sessions if a true parallel swarm is desired"
-  ]
+    "CAUSEE/QUT exact reuse-license determination for neural training, redistribution and commercial downstream use; agent must not treat public readability as permission",
+    "PSED ICPSR 38154 authorized account/institutional access and terms review; agent must not accept terms or bypass access controls",
+    "World Bank Kenya/Togo authorized registration/login and research-only license interpretation before microdata acquisition or use",
+    "privacy/confidentiality review and independent qualification reviewer for any admitted decision-outcome corpus",
+    "decision on whether startup activity timestamps satisfy the frozen decision-time requirement; absent explicit decision timestamps/alternatives they do not",
+    "approval of prospective evidence protocol, participant consent/ethics path and reviewer procedure before any recruitment or personal-data collection",
+    "real corruption prevalence and false-positive/missed-corruption cost preferences for input-integrity operating-point selection",
+    "independent worker sessions or authorized remote compute if genuine parallel execution or larger replication is desired"
+  ],
+  "logical_worker_reassignment": {
+    "dataset_acquisition_and_licensing": [
+      "W06",
+      "W10"
+    ],
+    "economic_decision_outcome_schema_engineering": [
+      "W02",
+      "W06"
+    ],
+    "experimental_identifiability": [
+      "W01",
+      "W08",
+      "W11"
+    ],
+    "baseline_and_bottleneck_analysis": [
+      "W01",
+      "W03",
+      "W04",
+      "W09"
+    ],
+    "independent_qualification_preparation": [
+      "W10",
+      "W11"
+    ],
+    "resource_optimization": [
+      "W08"
+    ],
+    "execution_limit": "logical assignment only; all work occurred sequentially in one Devin session"
+  }
 }

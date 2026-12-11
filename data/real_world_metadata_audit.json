@@ -1,0 +1,3947 @@
+{
+  "cross_source_duplicate_rules": [
+    "CAUSEE Australia is one PSED harmonized cohort; do not count it twice",
+    "World Bank Kenya GET Ahead may overlap conceptually with the AEA/ICPSR replication corpus; hash-match files before any merge",
+    "same venture outcomes may not be duplicated across multiple activity rows to inflate decision counts"
+  ],
+  "generated_at_utc": "2026-12-11T17:13:32.662995+00:00",
+  "overall_eligibility_summary": {
+    "any_source_currently_counts": false,
+    "precise_gap": "no audited source yet has license-cleared, privacy-reviewed, independently reviewed, nonduplicated rows that pair an explicit venture-operator decision and its later observed outcome with sufficient temporal precision and provenance",
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0
+  },
+  "resource_snapshot_after": {
+    "cpu_percent_1s": 100.0,
+    "cuda_available": false,
+    "disk_free_bytes": 181878784,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 99.9,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797009277.4771721,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 552579072,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 93.5,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "usable_cpus": 4
+  },
+  "resource_snapshot_before": {
+    "cpu_percent_1s": 100.0,
+    "cuda_available": false,
+    "disk_free_bytes": 181166080,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 99.9,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797009212.692714,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 556085248,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 93.4,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "usable_cpus": 4
+  },
+  "runtime_wall_seconds": 64.919,
+  "schema": "real-world-metadata-audit-v1",
+  "scope": "public metadata/documentation/access-page audit only; no restricted microdata acquisition",
+  "sources": {
+    "causee_qut_2012": {
+      "eligibility_assessment": {
+        "decision_schema_status": "questionnaire/handbook indicate startup activities and outcomes; exact machine-readable field mapping not yet extracted",
+        "microdata_downloaded": false,
+        "reason_not_counted": "license/right-to-use ambiguity, schema extraction, duplicate overlap with PSED, temporal linkage, privacy review and independent review remain incomplete",
+        "reported_scale_upper_bound": {
+          "qualifying_cases": 1412,
+          "random_nascent_firms": 625,
+          "random_young_firms": 559,
+          "waves": 5
+        },
+        "verified_eligible_decisions_toward_frozen_gate": 0,
+        "verified_eligible_ventures_toward_frozen_gate": 0
+      },
+      "endpoints": {
+        "ardc": "https://researchdata.edu.au/causee-comprehensive-australian-interview-data/14148",
+        "eprints": "https://eprints.qut.edu.au/49327/",
+        "research_data_finder": "https://researchdatafinder.qut.edu.au/display/q62"
+      },
+      "license_assessment": {
+        "commercial_downstream_use": "unresolved_not_granted; operator/legal review required",
+        "dataset_access": "public files are advertised by QUT ePrints, but exact reuse license is not explicit in accessible metadata",
+        "neural_training_permission": "unresolved; copyright ownership and open-access wording do not by themselves establish machine-learning training permission",
+        "redistribution_permission": "not_granted_in_accessible_metadata"
+      },
+      "overlap_with_psed": {
+        "duplicate_counting_rule": "never count CAUSEE rows independently when present in PSED harmonized data",
+        "evidence": "PSED harmonized corpus metadata names Australia (CAUSEE) as one of five cohorts",
+        "exact_overlap": true
+      },
+      "research_data_finder_extract": {
+        "access_other_present": false,
+        "collaborative_access_note_present": true,
+        "copyright_2012_present": true,
+        "licence_rights_excerpt": ""
+      },
+      "responses": {
+        "ardc_landing": {
+          "bytes": 92086,
+          "content_type": "text/html; charset=UTF-8",
+          "elapsed_seconds": 3.63,
+          "final_url": "https://researchdata.edu.au/causee-comprehensive-australian-interview-data/14148",
+          "ok": true,
+          "sha256": "89f92c8d14b28943b2489cf29444fcb95e16ef2db5c195a98a80b7acd1c00a56",
+          "status": 200,
+          "truncated": false,
+          "url": "https://researchdata.edu.au/causee-comprehensive-australian-interview-data/14148"
+        },
+        "eprints_landing": {
+          "body_preview": "File not found.\n",
+          "error": "HTTP 404",
+          "final_url": "https://eprints.qut.edu.au/49327/",
+          "ok": false,
+          "status": 404,
+          "url": "https://eprints.qut.edu.au/49327/"
+        },
+        "research_data_finder": {
+          "bytes": 26026,
+          "content_type": "text/html;charset=UTF-8",
+          "elapsed_seconds": 3.453,
+          "final_url": "https://researchdatafinder.qut.edu.au/display/q62",
+          "ok": true,
+          "sha256": "cd0aa93db4ab7fa7e1ce26fb0ac3283dbff2b28d0acd8e20c2d9f3be1ca805c9",
+          "status": 200,
+          "truncated": false,
+          "url": "https://researchdatafinder.qut.edu.au/display/q62"
+        }
+      }
+    },
+    "psed_five_cohort_icpsr38154": {
+      "dataset_file_index": [
+        {
+          "bundles": {
+            "ascii": true,
+            "ascsas": true,
+            "ascspss": true,
+            "ascstata": true,
+            "delimited": true,
+            "doc": true,
+            "gis": false,
+            "other": false,
+            "qda": false,
+            "rdata": true,
+            "sas": true,
+            "spss": true,
+            "stata": true,
+            "xls": false
+          },
+          "fileSize": 55633817,
+          "files": [
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Codebook",
+              "fileFormat": "pdf",
+              "fileName": "cb38154-0001_ICPSR.pdf.gz",
+              "fileSize": 5694535,
+              "fileSizeCompressed": 5050997,
+              "maxRecLen": null,
+              "publicContent": "yes",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "dta",
+              "fileName": "da38154-0001.dta.gz",
+              "fileSize": 9561392,
+              "fileSizeCompressed": 1359221,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "rda",
+              "fileName": "da38154-0001.rda.gz",
+              "fileSize": 1066746,
+              "fileSizeCompressed": 1024030,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "sav",
+              "fileName": "da38154-0001.sav.gz",
+              "fileSize": 8650399,
+              "fileSizeCompressed": 1497966,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "stc",
+              "fileName": "da38154-0001.stc.gz",
+              "fileSize": 8065840,
+              "fileSizeCompressed": 1355196,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "tsv",
+              "fileName": "da38154-0001.tsv.gz",
+              "fileSize": 9385407,
+              "fileSizeCompressed": 1213152,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Data",
+              "fileFormat": "txt",
+              "fileName": "da38154-0001.txt.gz",
+              "fileSize": 11812110,
+              "fileSizeCompressed": 1337202,
+              "maxRecLen": 3020,
+              "publicContent": "no",
+              "recCount": 3910,
+              "varCount": 584
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Documentation",
+              "fileFormat": "pdf",
+              "fileName": "doc38154-0001_PI_Documentation.pdf.gz",
+              "fileSize": 981412,
+              "fileSizeCompressed": 870465,
+              "maxRecLen": null,
+              "publicContent": "yes",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Setup",
+              "fileFormat": "dct",
+              "fileName": "set38154-0001.dct.gz",
+              "fileSize": 50539,
+              "fileSizeCompressed": 8690,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Setup",
+              "fileFormat": "do",
+              "fileName": "set38154-0001.do.gz",
+              "fileSize": 66289,
+              "fileSizeCompressed": 12351,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Setup",
+              "fileFormat": "sas",
+              "fileName": "set38154-0001.sas.gz",
+              "fileSize": 92139,
+              "fileSizeCompressed": 25101,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Setup",
+              "fileFormat": "sps",
+              "fileName": "set38154-0001.sps.gz",
+              "fileSize": 184731,
+              "fileSizeCompressed": 25392,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Supplemental syntax",
+              "fileFormat": "do",
+              "fileName": "ssf38154-0001.do.gz",
+              "fileSize": 10569,
+              "fileSizeCompressed": 2023,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            },
+            {
+              "disclosureRisk": 0,
+              "downloadable": 1,
+              "fileContent": "Supplemental syntax",
+              "fileFormat": "sas",
+              "fileName": "ssf38154-0001.sas.gz",
+              "fileSize": 11709,
+              "fileSizeCompressed": 2432,
+              "maxRecLen": null,
+              "publicContent": "no",
+              "recCount": null,
+              "varCount": null
+            }
+          ],
+          "identifier": "38154-0001",
+          "title": "Public-Use Data"
+        }
+      ],
+      "ddi_extract": {
+        "access_notes": [
+          "For additional information on this study, please visit the",
+          "These  data are freely available to data users at ICPSR member institutions. The curation  and dissemination of this study are provided by the institutional members of ICPSR. How do I access ICPSR data if I am not at a member institution?"
+        ],
+        "copyright_metadata_record": "ICPSR metadata records are licensed under a Creative Commons Attribution-Noncommercial 3.0 United States License",
+        "data_type": [
+          "survey data"
+        ],
+        "title": "Metadata record for Panel Study of Entrepreneurial Dynamics, PSED: A Five Cohort Outcomes Harmonized Data Set, 4 countries, 1998-2011"
+      },
+      "eligibility_assessment": {
+        "decision_schema_status": "variable-level schema not yet extracted; activities are not automatically decisions under frozen exclusion",
+        "microdata_downloaded": false,
+        "reason_not_counted": "member access/terms acceptance, variable-level schema extraction, temporal linkage, privacy review and independent review are incomplete",
+        "reported_scale_upper_bound": {
+          "harmonized_startup_activity_types": 18,
+          "nascent_ventures": 3910,
+          "variables_in_public_use_file_index": 584,
+          "ventures_with_outcome_data": 2541
+        },
+        "verified_eligible_decisions_toward_frozen_gate": 0,
+        "verified_eligible_ventures_toward_frozen_gate": 0
+      },
+      "endpoints": {
+        "files_api": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154/files",
+        "oai_dc": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_dc&identifier=38154",
+        "oai_ddi25": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_ddi25&identifier=38154&version=V1",
+        "study_api": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154",
+        "terms_page": "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
+      },
+      "license_assessment": {
+        "commercial_downstream_use": "not_permitted_or_unresolved_under_research_statistical_terms; operator/legal review required",
+        "dataset_access": "member institution account or nonmember access process required; no account/terms acceptance attempted",
+        "metadata_license": "ICPSR metadata record licensed CC BY-NC 3.0 US per DDI export",
+        "neural_training_permission": "unresolved; dataset terms limit use to research/statistical purposes and require operator/legal review",
+        "redistribution_permission": "prohibited_without_written_icpsr_agreement"
+      },
+      "oai_dc_extract": {
+        "coverage": [
+          "Sweden",
+          "United States",
+          "China (Peoples Republic)",
+          "Australia",
+          "1998 -- 2011"
+        ],
+        "description": "The Panel Study of Entrepreneurial Dynamics (PSED) research program was designed to longitudinally examine the startup process with multi-year cohort tracking, so as to enhance the scientific understanding of how individuals start businesses. The date of entry into firm creation, eighteen start-up activities, and occurrence of major outcomes--initial profits or disengagement--have been harmonized for five PSED cohorts (Australia, China, Sweden, United States PSED I [ICPSR 37203], and United States PSED II [ICPSR 37202]). This unique resource is based on 3,910 nascent ventures for which 2,541 have outcome data. These cohorts are representative samples of business creation in their representative countries. The potential for assessing major processes associated with firm creation and the impact of different national contexts is enhanced by this data set.",
+        "title": "Panel Study of Entrepreneurial Dynamics, PSED: A Five Cohort Outcomes Harmonized Data Set, 4 countries, 1998-2011",
+        "type": "survey data"
+      },
+      "responses": {
+        "files_api": {
+          "bytes": 11956,
+          "content_type": "application/json;charset=UTF-8",
+          "elapsed_seconds": 4.453,
+          "final_url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154/files",
+          "json_parse_ok": true,
+          "ok": true,
+          "sha256": "4b926d9412907110dfc2cbd941d6f1fc109efa02cdac2f6b71ea0f76bb4ce9fc",
+          "status": 200,
+          "truncated": false,
+          "url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154/files"
+        },
+        "oai_dc": {
+          "bytes": 3992,
+          "content_type": "application/xml;charset=utf-8",
+          "elapsed_seconds": 2.793,
+          "final_url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_dc&identifier=38154",
+          "ok": true,
+          "sha256": "0f158d847eb6762c70f93181b60129e3ebf043a71679c60a24c6e8cb0eca7293",
+          "status": 200,
+          "truncated": false,
+          "url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_dc&identifier=38154"
+        },
+        "oai_ddi25": {
+          "bytes": 13248,
+          "content_type": "application/xml;charset=utf-8",
+          "elapsed_seconds": 1.744,
+          "final_url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_ddi25&identifier=38154&version=V1",
+          "ok": true,
+          "sha256": "bba0d7dffff52ec49bb2e728db73ace3f6a7503dc677368221bd59434bce7711",
+          "status": 200,
+          "truncated": false,
+          "url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/oai/studies?verb=GetRecord&metadataPrefix=oai_ddi25&identifier=38154&version=V1"
+        },
+        "study_api": {
+          "bytes": 90455,
+          "content_type": "application/json;charset=UTF-8",
+          "elapsed_seconds": 1.422,
+          "final_url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154",
+          "json_parse_ok": true,
+          "ok": true,
+          "sha256": "275ce31372325e274ccf6962bbb30ccea0edaf67d01002e0ef1ccb0f7e81d001",
+          "status": 200,
+          "truncated": false,
+          "url": "https://pcms.icpsr.umich.edu/pcms/api/1.0/studies/38154"
+        },
+        "terms_page": {
+          "bytes": 52220,
+          "content_type": "text/html; charset=utf-8",
+          "elapsed_seconds": 1.108,
+          "final_url": "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use",
+          "ok": true,
+          "sha256": "1796ee07f63c7f037d655faff67b1a09f2c3507fe3203473cadb1c611954e06a",
+          "status": 200,
+          "truncated": false,
+          "url": "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
+        }
+      },
+      "scale_metadata_verified_from_file_index": {
+        "codebook_public_content_values": [
+          "yes"
+        ],
+        "data_public_content_values": [
+          "no"
+        ],
+        "record_counts": [
+          3910
+        ],
+        "variable_counts": [
+          584
+        ]
+      },
+      "study_api_extract": {
+        "analysis_unit": [
+          "Organization"
+        ],
+        "collection_mode": [
+          "telephone interview"
+        ],
+        "doi": "10.3886/ICPSR38154.v1",
+        "kind_of_data": [
+          "survey data"
+        ],
+        "notes_html": [
+          "<div class=\"memberFunded\"><p>These  data are freely available to data users at <a href=\"https://www.icpsr.umich.edu/web/membership/administration/institutions\">ICPSR member institutions</a>. The curation  and dissemination of this study are provided by the institutional members of ICPSR. <a href=\"https://www.icpsr.umich.edu/sites/icpsr/posts/shared/what-is-researcher-passport\">How do I access ICPSR data if I am not at a member institution?</a></p></div>"
+        ],
+        "project_title": "Panel Study of Entrepreneurial Dynamics, PSED: A Five Cohort Outcomes Harmonized Data Set, 4 countries, 1998-2011",
+        "publish_status": "PUBLISHED",
+        "purpose_text": "The focus of this collection was to provide harmonized outcomes for all cases and develop case specific time lines representing the start-up window. This has provided two major advantages. First, by increasing the size of the sample of nascent entrepreneurs/ventures it enhances the potential for precise comparisons of the effects of various processes, either independently or in relation to each other. Second, it facilitates comparison of the start-up process in different contexts; the five cohorts represent business creation in four different countries. The data provide a description of the start-up process, reflected in the start-up activities, outcomes, and the timing in the start-up window, the actual presence of start-up activities in each time period, and a selected set of independent variables. There is a wealth of data, thousands of variables for some cohorts, on the nature of the start-up teams, strategies developed to implement the business, legal structure, sources and amounts of informal and formal financing, perceptions of context and the competition, and a wide range of other features of the firm creation process. The relevant case identification numbers are included to facilitate merging information on these topics from the original data files.",
+        "restricted_data_types": {
+          "enclave": false,
+          "idars": false,
+          "restricted": false,
+          "useAgreement": false,
+          "vde": false
+        },
+        "sample_procedure": "All five projects started with screening a sample of representative adults to identify those active in business creation; the procedures varied among the cohorts. For the Australian, Swedish, and two U.S. cohorts this is the entire country. For the China-PSED it is eight cities, selected at random to represent four major regions of the country.",
+        "study_design_text": "The creation of a new business represents a process that starts with preliminary activity and ends with a profitable new firm. New firm formation is a dynamic process, with adjustments as the start-up team purses implementation. The tasks required vary widely across different types of businesses and the contribution of each activity to success varies with changes in the economic context. Empirically based analysis of the business creation process requires at least two elements; it must be based on representative samples of all potential start-ups, both those that succeed an those that ultimately quit, and it must observe the potential startup over time to determine how and why some succeed and others quit. The Panel Study of Entrepreneurial Dynamics (PSED) protocol responded to this challenge by adopting, after extensive field testing, several procedures. First, those active in the pre-profit stage of business creation were located with a screening module completed by representative samples of adults. Not only did this provide confidence that the sample represents business creation in the population, it also facilitated extrapolation from the sample to the total population for estimates of the total number of individuals or resources involved. Those active in business creation completed a detailed interview shortly after being identified in the screening. The second feature were the follow-up interviews, usually every 12 months, to determine the outcome of the effort to implement a new business. This provided clear evidence of the success of these efforts; those that reported profitable new firms provided details about their contributions to job creation, exports, and value added (or profits). A number of national PSED projects have been implemented since the pretest of the protocol in 1993. The most extensive data sets were developed in two large scale panels in the United States (U.S. PSED I in 1999 and U.S. PSED II in 2005). Other efforts were implemented in the first wave of projects in Canada, Germany, the Netherlands, Norway, and Sweden from 1997 to 1999. A second wave of projects was implemented from 2007 to 2009 in Australia (the Comprehensive Australian Study of Entrepreneurial Emergence or CAUSEE), China, and the Netherlands. Five of these projects utilized very similar procedures for identifying the occurrence and timing of start-up activities and determining the outcomes of the process. This collection includes the harmonization of the data from these five projects: Australia (CAUSEE); China (CH-PSED); Sweden (SE-PSED); and from U.S. PSED I and II cohorts.",
+        "time_method": [
+          "Longitudinal: Panel"
+        ],
+        "time_periods": [
+          "1998 -- 2011"
+        ],
+        "variable_description_empty": true,
+        "weights": "The data includes case weights that facilitate 1) adjustments reflecting variation in duration in the start-up process and 2) assessments of two units of analysis: nascent entrepreneurs and nascent ventures. Case weights adjusting for bias related to time in the duration process has a major effect on estimates of the proportion that become profitable and the time to reach an outcome."
+      },
+      "terms_extract": {
+        "citation_required": true,
+        "redistribution_restricted": true,
+        "research_or_statistical_only": true
+      }
+    },
+    "worldbank_kenya_get_ahead_1985": {
+      "access_endpoint": "https://microdata.worldbank.org/catalog/1985/get-microdata",
+      "access_page_evidence": {
+        "excerpt": "Kenya - GET Ahead Business Training Program Impact Evaluation 2013 - 2017, Baseline & Follow-up Surveys var CI = {'base_url': 'https://microdata.worldbank.org/'}; if (top.frames.length!=0) { top.location=self.document.location; } $(document).ready(function() { /*global ajax error handler */ $( document ).ajaxError(function(event, jqxhr, settings, exception) { if(jqxhr.status==401){ window.location=CI.base_url+'/auth/login/?destination=catalog/'; } else if (jqxhr.status>=500){ alert(jqxhr.responseText); } }); }); //end-document-ready var STUDY_ID = \"1985\"; if (typeof NADA !== 'undefined' && NADA.Analytics) { NADA.Analytics.init({ baseUrl: 'https://microdata.worldbank.org/', enabled: true, bui",
+        "login_required_text_present": true,
+        "register_required_text_present": true
+      },
+      "access_response": {
+        "bytes": 29868,
+        "content_type": "text/html; charset=UTF-8",
+        "elapsed_seconds": 0.604,
+        "final_url": "https://microdata.worldbank.org/catalog/1985/get-microdata",
+        "ok": true,
+        "sha256": "2c1d7c979aea960a67a6e6fa92d73bf313e06c9c93fb9a1f8623e6369fd1c1ba",
+        "status": 200,
+        "truncated": false,
+        "url": "https://microdata.worldbank.org/catalog/1985/get-microdata"
+      },
+      "commercial_downstream_use": "not_permitted_by_metadata_research_only_terms",
+      "data_files": [
+        {
+          "case_count": 3537,
+          "description": "Baseline data",
+          "file_id": "F1",
+          "file_name": "AllBaselineKenyaPublicUse",
+          "var_count": 959
+        },
+        {
+          "case_count": 3073,
+          "description": "This file contains data related to the Customer Survey Questionnaire",
+          "file_id": "F2",
+          "file_name": "Customer Survey_publicuse",
+          "var_count": 31
+        },
+        {
+          "case_count": 6398,
+          "description": "The file contains data related to the Census of Entrepreneurs Questionnaire - the 2017 market census",
+          "file_id": "F3",
+          "file_name": "Female&MaleVendorSurveys_appended_publicuse",
+          "var_count": 44
+        },
+        {
+          "case_count": 3537,
+          "description": "Indicator of treatment status, used for analysis on 2017 data",
+          "file_id": "F4",
+          "file_name": "indtreatstatus",
+          "var_count": 5
+        },
+        {
+          "case_count": 3537,
+          "description": "Indicators of status under mentoring treatment, used for analysis on 2017 data",
+          "file_id": "F5",
+          "file_name": "mentorstatus",
+          "var_count": 6
+        },
+        {
+          "case_count": 73,
+          "description": "A dataset indicating which markets were chosen for the mentoring intervention",
+          "file_id": "F6",
+          "file_name": "newIntMarkets",
+          "var_count": 2
+        },
+        {
+          "case_count": 3798,
+          "description": "Photo inventory data for round 2",
+          "file_id": "F7",
+          "file_name": "PhotoInventoryData_r2_public",
+          "var_count": 28
+        },
+        {
+          "case_count": 7114,
+          "description": "The Round 2 and Round 3 follow-up survey data",
+          "file_id": "F8",
+          "file_name": "r2r3publicuse2",
+          "var_count": 685
+        },
+        {
+          "case_count": 7074,
+          "description": "The Round 4 and Round 5 follow-up survey data",
+          "file_id": "F9",
+          "file_name": "r4r5publicuse",
+          "var_count": 633
+        }
+      ],
+      "eligibility_assessment": {
+        "decision_schema_status": "metadata has reported practices/events but no verified explicit dated decision records with alternatives",
+        "microdata_downloaded": false,
+        "randomized_assignments_are_not_founder_decisions": true,
+        "reason_not_counted": "survey responses and randomized treatment assignments are not venture-operator dated decisions with documented alternatives and linked outcomes; row-level schema/license review remains incomplete",
+        "verified_eligible_decisions_toward_frozen_gate": 0,
+        "verified_eligible_ventures_toward_frozen_gate": 0
+      },
+      "field_mapping": {
+        "decision_or_action_like_candidates": [
+          {
+            "file_id": "F1",
+            "label": "20. If you were chosen for a business training, would you be able and/or prepare",
+            "name": "q20_pay_training_fee",
+            "valid_observations_metadata": 3453
+          },
+          {
+            "file_id": "F1",
+            "label": "21. The International Labour Organization is looking for women entrepreneurs wil",
+            "name": "q21_interest_in_ilo_training",
+            "valid_observations_metadata": 3519
+          },
+          {
+            "file_id": "F8",
+            "label": "2.4 What is the new type of business that you now operate?",
+            "name": "sec2_4_",
+            "valid_observations_metadata": 162
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec2_4__other",
+            "valid_observations_metadata": 24
+          },
+          {
+            "file_id": "F8",
+            "label": "3.1 When did you stop operating a business (including opening new business )?",
+            "name": "sec3_1_",
+            "valid_observations_metadata": 254
+          },
+          {
+            "file_id": "F8",
+            "label": "3.13 How much did you earn from this work last week ?",
+            "name": "sec3_13_",
+            "valid_observations_metadata": 47
+          },
+          {
+            "file_id": "F8",
+            "label": "3.5 Did you sell any of the equipment or other business assets when you closed t",
+            "name": "sec3_5_",
+            "valid_observations_metadata": 179
+          },
+          {
+            "file_id": "F8",
+            "label": "3.10a In what sector are you employed? Describe______________",
+            "name": "sec3_10a",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "3.10b Industry code(pick from code list)",
+            "name": "sec3_10b",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec3_10b_other",
+            "valid_observations_metadata": 19
+          },
+          {
+            "file_id": "F8",
+            "label": "3.11 How many people work in the enterprise where you are employed?",
+            "name": "sec3_11_",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "3.12 How many hours did you work last week?",
+            "name": "sec3_12_",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "3.14 What were the main two reasons you left self employment for wage work?",
+            "name": "sec3_14_",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec3_14__other",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F8",
+            "label": "3.15 Do you intend to reenter self-employment within the next year?",
+            "name": "sec3_15_",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "3.16 What was the main reason for closing your business?",
+            "name": "sec3_16_",
+            "valid_observations_metadata": 169
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec3_16__other",
+            "valid_observations_metadata": 38
+          },
+          {
+            "file_id": "F8",
+            "label": "3.17 Are you looking for a wage job, or another opportunity to enter self employ",
+            "name": "sec3_17_",
+            "valid_observations_metadata": 169
+          },
+          {
+            "file_id": "F8",
+            "label": "4.10 In the past year have you ever applied for a loan for your business, includ",
+            "name": "sec4_10_",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "1 clsec4_11prefill",
+            "name": "clsec4_11prefill1",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "1 sec4_11a",
+            "name": "sec4_11a1",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b1",
+            "valid_observations_metadata": 203
+          },
+          {
+            "file_id": "F8",
+            "label": "1 sec4_11c",
+            "name": "sec4_11c1",
+            "valid_observations_metadata": 1018
+          },
+          {
+            "file_id": "F8",
+            "label": "2 clsec4_11prefill",
+            "name": "clsec4_11prefill2",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "2 sec4_11a",
+            "name": "sec4_11a2",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b2",
+            "valid_observations_metadata": 298
+          },
+          {
+            "file_id": "F8",
+            "label": "2 sec4_11c",
+            "name": "sec4_11c2",
+            "valid_observations_metadata": 1018
+          },
+          {
+            "file_id": "F8",
+            "label": "3 clsec4_11prefill",
+            "name": "clsec4_11prefill3",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "3 sec4_11a",
+            "name": "sec4_11a3",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b3",
+            "valid_observations_metadata": 108
+          },
+          {
+            "file_id": "F8",
+            "label": "3 sec4_11c",
+            "name": "sec4_11c3",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4 clsec4_11prefill",
+            "name": "clsec4_11prefill4",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4 sec4_11a",
+            "name": "sec4_11a4",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b4",
+            "valid_observations_metadata": 376
+          },
+          {
+            "file_id": "F8",
+            "label": "4 sec4_11c",
+            "name": "sec4_11c4",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "5 clsec4_11prefill",
+            "name": "clsec4_11prefill5",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "5 sec4_11a",
+            "name": "sec4_11a5",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b5",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F8",
+            "label": "5 sec4_11c",
+            "name": "sec4_11c5",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "6 clsec4_11prefill",
+            "name": "clsec4_11prefill6",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "6 sec4_11a",
+            "name": "sec4_11a6",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b6",
+            "valid_observations_metadata": 28
+          },
+          {
+            "file_id": "F8",
+            "label": "6 sec4_11c",
+            "name": "sec4_11c6",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "7 clsec4_11prefill",
+            "name": "clsec4_11prefill7",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "7 sec4_11a",
+            "name": "sec4_11a7",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b7",
+            "valid_observations_metadata": 138
+          },
+          {
+            "file_id": "F8",
+            "label": "7 sec4_11c",
+            "name": "sec4_11c7",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11a Have you received in the last year a loan from ${clsec4_11prefill} ?",
+            "name": "sec4_11a_other",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify",
+            "name": "sec4_11a_spec",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11a Have you received in the last year a loan from ${sec4_11a_spec} ?",
+            "name": "sec4_11a8_",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b8_",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F8",
+            "label": "4.11c In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11c8_",
+            "valid_observations_metadata": 1019
+          },
+          {
+            "file_id": "F8",
+            "label": "5.26 Do you have a method you use to try to reinvest some of the profits in grow",
+            "name": "sec5_26_",
+            "valid_observations_metadata": 2873
+          },
+          {
+            "file_id": "F8",
+            "label": "5.29 Would you like to grow your business to have more sales than it does now?",
+            "name": "sec5_29_",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "7.1a Visited one of your competitor\u00e2\u20ac\u2122s businesses to see what prices they are c",
+            "name": "sec7_1a",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "7.6 In the last three months have you attempted to negotiate with a supplier for",
+            "name": "sec7_6_",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "7.10 How frequently do you run out of stock of these inventories or raw material",
+            "name": "sec7_10_",
+            "valid_observations_metadata": 2765
+          },
+          {
+            "file_id": "F8",
+            "label": "7.11 How long does it take to obtain goods for which you have run out of stock?",
+            "name": "sec7_11_",
+            "valid_observations_metadata": 2764
+          },
+          {
+            "file_id": "F8",
+            "label": "7.13 How often do you update the information on inventory levels?",
+            "name": "sec7_13_",
+            "valid_observations_metadata": 1702
+          },
+          {
+            "file_id": "F8",
+            "label": "7.22 If you wanted to apply for a bank loan, and were asked to provide records t",
+            "name": "sec7_22_",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "2.4 What is the new type of business that you now operate?",
+            "name": "ss_sec2_4_",
+            "valid_observations_metadata": 133
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "ss_sec2_4__other",
+            "valid_observations_metadata": 27
+          },
+          {
+            "file_id": "F8",
+            "label": "3.1 When did you stop operating a business (including opening new business )?",
+            "name": "ss_sec3_1_",
+            "valid_observations_metadata": 260
+          },
+          {
+            "file_id": "F8",
+            "label": "3.13 How much did you earn from this work last week ?",
+            "name": "ss_sec3_13_",
+            "valid_observations_metadata": 59
+          },
+          {
+            "file_id": "F9",
+            "label": "2.4 What is the new type of business that you now operate? (e.g. selling tomatoe",
+            "name": "sec2_4",
+            "valid_observations_metadata": 393
+          },
+          {
+            "file_id": "F9",
+            "label": "2.4a What is the other new type of business that you now operate? (e.g. selling",
+            "name": "sec2_4a",
+            "valid_observations_metadata": 52
+          },
+          {
+            "file_id": "F9",
+            "label": "3.1 When did you stop operating a business (including opening new business)?",
+            "name": "sec3_1",
+            "valid_observations_metadata": 730
+          },
+          {
+            "file_id": "F9",
+            "label": "3.5 Did you sell any of the equipment or other business assets when you closed t",
+            "name": "sec3_5",
+            "valid_observations_metadata": 250
+          },
+          {
+            "file_id": "F9",
+            "label": "3.10 After closing the business, what is your main activity now?  (To make it ea",
+            "name": "sec3_10",
+            "valid_observations_metadata": 730
+          },
+          {
+            "file_id": "F9",
+            "label": "3.10a After closing the business, what is your other main activity now?  (To mak",
+            "name": "sec3_10a",
+            "valid_observations_metadata": 109
+          },
+          {
+            "file_id": "F9",
+            "label": "3.11 In what kind of an enterprise do you work?",
+            "name": "sec3_11",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.11a In what other kind of an enterprise do you work?",
+            "name": "sec3_11a",
+            "valid_observations_metadata": 6
+          },
+          {
+            "file_id": "F9",
+            "label": "3.12a. In what sector are you employed",
+            "name": "sec3_12",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.12b Industry code (ISIC)",
+            "name": "sec3_12b",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.13 How many people work in the enterprise where you are employed? (including t",
+            "name": "sec3_13",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.14 How many hours did you work last week?",
+            "name": "sec3_14",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.15 How much did you earn from this work last week?",
+            "name": "sec3_15",
+            "valid_observations_metadata": 183
+          },
+          {
+            "file_id": "F9",
+            "label": "3.16 What were the two main reasons you left self employment for wage work?",
+            "name": "sec3_16",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.16a What were other main reasons you left self employment for wage work?",
+            "name": "sec3_16a",
+            "valid_observations_metadata": 21
+          },
+          {
+            "file_id": "F9",
+            "label": "3.17 Do you intend to reenter self employment within the next year (12 months pe",
+            "name": "sec3_17",
+            "valid_observations_metadata": 49
+          },
+          {
+            "file_id": "F9",
+            "label": "3.18 Are you looking for a wage job or another opportunity to enter self employm",
+            "name": "sec3_18",
+            "valid_observations_metadata": 221
+          },
+          {
+            "file_id": "F9",
+            "label": "4.10 In the past year have you ever applied for a loan for your business, includ",
+            "name": "sec4_10",
+            "valid_observations_metadata": 2544
+          },
+          {
+            "file_id": "F9",
+            "label": "1 sec4_11a",
+            "name": "sec4_11a1",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b1",
+            "valid_observations_metadata": 208
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11c1",
+            "valid_observations_metadata": 88
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d1",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "2 sec4_11a",
+            "name": "sec4_11a2",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b2",
+            "valid_observations_metadata": 252
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11c2",
+            "valid_observations_metadata": 115
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d2",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "3 sec4_11a",
+            "name": "sec4_11a3",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b3",
+            "valid_observations_metadata": 165
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11c3",
+            "valid_observations_metadata": 69
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d3",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4 sec4_11a",
+            "name": "sec4_11a4",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b4",
+            "valid_observations_metadata": 539
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11c4",
+            "valid_observations_metadata": 312
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d4",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "5 sec4_11a",
+            "name": "sec4_11a5",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b5",
+            "valid_observations_metadata": 136
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11c5",
+            "valid_observations_metadata": 85
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d5",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "6 sec4_11a",
+            "name": "sec4_11a6",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b6",
+            "valid_observations_metadata": 108
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d6",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "7 sec4_11a",
+            "name": "sec4_11a7",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b7",
+            "valid_observations_metadata": 189
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11d In the last year did you apply for a loan from ${clsec4_11prefill} but we",
+            "name": "sec4_11d7",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11a Have you received in the last year a loan from ${clsec4_11prefill} ?",
+            "name": "sec4_11a_other",
+            "valid_observations_metadata": 1181
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11a Specify",
+            "name": "sec4_11a_spec",
+            "valid_observations_metadata": 85
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11a8 Have you received in the last year a loan from ${sec4_11a_spec} ?",
+            "name": "sec4_11a8_",
+            "valid_observations_metadata": 38
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11b8_",
+            "valid_observations_metadata": 35
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11c8 In the last year did you apply for a loan from any other source but were",
+            "name": "sec4_11c8_",
+            "valid_observations_metadata": 315
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11aother Have you received in the last year a loan from ${sec4_11a_spec}?",
+            "name": "sec4_11aother",
+            "valid_observations_metadata": 47
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11b Loan amount",
+            "name": "sec4_11bother_",
+            "valid_observations_metadata": 44
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11cother In the last year did you apply for a loan from ${sec4_11a_spec} but",
+            "name": "sec4_11cother_",
+            "valid_observations_metadata": 866
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11cother Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11cother1",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11cother Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11cother2",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11cother Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11cother3",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "4.11cother Please tell me the name of the ${clsec4_11prefill}",
+            "name": "sec4_11cother4",
+            "valid_observations_metadata": 0
+          }
+        ],
+        "entity_temporal_linkage_candidates": [
+          {
+            "file_id": "F1",
+            "label": "Respondent ID",
+            "name": "respondent_id",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F1",
+            "label": "Q18. Are you a member of any merry-go-round?",
+            "name": "q18_merry_go_round_member",
+            "valid_observations_metadata": 3511
+          },
+          {
+            "file_id": "F1",
+            "label": "Yes, How many?",
+            "name": "q18_how_many",
+            "valid_observations_metadata": 2254
+          },
+          {
+            "file_id": "F1",
+            "label": "Name of merry-go-round",
+            "name": "q18_merry_go_round_name_1",
+            "valid_observations_metadata": 2176
+          },
+          {
+            "file_id": "F1",
+            "label": "Name of merry-go-round",
+            "name": "q18_merry_go_round_name_2",
+            "valid_observations_metadata": 1035
+          },
+          {
+            "file_id": "F1",
+            "label": "Name of merry-go-round",
+            "name": "q18_merry_go_round_name_3",
+            "valid_observations_metadata": 411
+          },
+          {
+            "file_id": "F1",
+            "label": "Name of merry-go-round",
+            "name": "q18_merry_go_round_name_4",
+            "valid_observations_metadata": 92
+          },
+          {
+            "file_id": "F1",
+            "label": "Name of merry-go-round",
+            "name": "q18_merry_go_round_name_5",
+            "valid_observations_metadata": 24
+          },
+          {
+            "file_id": "F1",
+            "label": "Does [Name of merry-go-round] provide any additional services to members?",
+            "name": "q18_additional_services_1",
+            "valid_observations_metadata": 2208
+          },
+          {
+            "file_id": "F1",
+            "label": "Does [Name of merry-go-round] provide any additional services to members?",
+            "name": "q18_additional_services_2",
+            "valid_observations_metadata": 1071
+          },
+          {
+            "file_id": "F1",
+            "label": "Does [Name of merry-go-round] provide any additional services to members?",
+            "name": "q18_additional_services_3",
+            "valid_observations_metadata": 434
+          },
+          {
+            "file_id": "F1",
+            "label": "Does [Name of merry-go-round] provide any additional services to members?",
+            "name": "q18_additional_services_4",
+            "valid_observations_metadata": 109
+          },
+          {
+            "file_id": "F1",
+            "label": "Does [Name of merry-go-round] provide any additional services to members?",
+            "name": "q18_additional_services_5",
+            "valid_observations_metadata": 31
+          },
+          {
+            "file_id": "F1",
+            "label": null,
+            "name": "market1",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F1",
+            "label": "S4.4 type",
+            "name": "b_s4_4_type_6",
+            "valid_observations_metadata": 1362
+          },
+          {
+            "file_id": "F1",
+            "label": "S4.4a Have you ever had a loan of this type ?",
+            "name": "b_s4_4a_6",
+            "valid_observations_metadata": 1353
+          },
+          {
+            "file_id": "F1",
+            "label": "S4.4b Loan Amount . Kshs",
+            "name": "b_s4_4b_6",
+            "valid_observations_metadata": 345
+          },
+          {
+            "file_id": "F1",
+            "label": "S4.4c Have you ever applied for a loan from [____] but not been accepted",
+            "name": "b_s4_4c_6",
+            "valid_observations_metadata": 1303
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.5i Do you participate in a merry-go-round or savings group with them?",
+            "name": "b_s8_5i",
+            "valid_observations_metadata": 3329
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.5ii Do you participate in a merry-go-round or savings group with them?",
+            "name": "b_s8_5ii",
+            "valid_observations_metadata": 3225
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.5iii Do you participate in a merry-go-round or savings group with them?",
+            "name": "b_s8_5iii",
+            "valid_observations_metadata": 3090
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.5iv Do you participate in a merry-go-round or savings group with them?",
+            "name": "b_s8_5iv",
+            "valid_observations_metadata": 2746
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7a Belongs to organizaton",
+            "name": "b_s8_7a_1",
+            "valid_observations_metadata": 3493
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7b. How many people are in this organization",
+            "name": "b_s8_7b_1",
+            "valid_observations_metadata": 2683
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7c. How often do you discuss your own business or work issues with people fro",
+            "name": "b_s8_7c_1",
+            "valid_observations_metadata": 2690
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7d. How often do you get information or contacts useful to your business  fro",
+            "name": "b_s8_7d_1",
+            "valid_observations_metadata": 2690
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7e. What are the goals of this organization?",
+            "name": "b_s8_7e_1",
+            "valid_observations_metadata": 48
+          },
+          {
+            "file_id": "F1",
+            "label": "Other",
+            "name": "b_s8_7e_other_1",
+            "valid_observations_metadata": 71
+          },
+          {
+            "file_id": "F1",
+            "label": "S8.7f. Did you ever hold a leadership role in this organization?",
+            "name": "b_s8_7f_1",
+            "valid_observations_metadata": 2663
+          },
+          {
+            "file_id": "F1",
+            "label": "Market ID:",
+            "name": "market_id",
+            "valid_observations_metadata": 2755
+          },
+          {
+            "file_id": "F1",
+            "label": "Belongs to a merry-go-round",
+            "name": "belongmerrygo",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F2",
+            "label": null,
+            "name": "start_date",
+            "valid_observations_metadata": 3072
+          },
+          {
+            "file_id": "F2",
+            "label": "Please enter the Market ID:",
+            "name": "marketid",
+            "valid_observations_metadata": 3073
+          },
+          {
+            "file_id": "F2",
+            "label": null,
+            "name": "end_date",
+            "valid_observations_metadata": 2901
+          },
+          {
+            "file_id": "F2",
+            "label": "Date/time submitted",
+            "name": "submissiondate",
+            "valid_observations_metadata": 3073
+          },
+          {
+            "file_id": "F3",
+            "label": null,
+            "name": "start_date",
+            "valid_observations_metadata": 6293
+          },
+          {
+            "file_id": "F3",
+            "label": "Please enter the Market ID:",
+            "name": "marketid",
+            "valid_observations_metadata": 6293
+          },
+          {
+            "file_id": "F3",
+            "label": null,
+            "name": "end_date",
+            "valid_observations_metadata": 6055
+          },
+          {
+            "file_id": "F3",
+            "label": "Date/time submitted",
+            "name": "submissiondate",
+            "valid_observations_metadata": 6293
+          },
+          {
+            "file_id": "F4",
+            "label": "resp_id",
+            "name": "respid",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F5",
+            "label": "resp_id",
+            "name": "respid",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F7",
+            "label": "resp_id",
+            "name": "respid",
+            "valid_observations_metadata": 3579
+          },
+          {
+            "file_id": "F8",
+            "label": "Respondent ID",
+            "name": "r1_respondent_id",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Round 1 Market ID",
+            "name": "r1_market1",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Round 1 Region",
+            "name": "r1_region",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Round 1 total business practice score",
+            "name": "r1_totalscore",
+            "valid_observations_metadata": 3519
+          },
+          {
+            "file_id": "F8",
+            "label": "Respondent Id",
+            "name": "respid",
+            "valid_observations_metadata": 7114
+          },
+          {
+            "file_id": "F8",
+            "label": "Baseline market",
+            "name": "mkt",
+            "valid_observations_metadata": 103
+          },
+          {
+            "file_id": "F8",
+            "label": "Market ID number",
+            "name": "market1",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "survey round",
+            "name": "round",
+            "valid_observations_metadata": 7114
+          },
+          {
+            "file_id": "F8",
+            "label": "Short survey date",
+            "name": "ss_date",
+            "valid_observations_metadata": 3557
+          },
+          {
+            "file_id": "F9",
+            "label": "Respondent Id",
+            "name": "respid",
+            "valid_observations_metadata": 7074
+          },
+          {
+            "file_id": "F9",
+            "label": "Market ID number",
+            "name": "market1",
+            "valid_observations_metadata": 7074
+          },
+          {
+            "file_id": "F9",
+            "label": null,
+            "name": "start_date",
+            "valid_observations_metadata": 7033
+          },
+          {
+            "file_id": "F9",
+            "label": null,
+            "name": "marketid",
+            "valid_observations_metadata": 3139
+          },
+          {
+            "file_id": "F9",
+            "label": null,
+            "name": "end_date",
+            "valid_observations_metadata": 7010
+          },
+          {
+            "file_id": "F9",
+            "label": "survey round",
+            "name": "round",
+            "valid_observations_metadata": 7074
+          }
+        ],
+        "outcome_candidates": [
+          {
+            "file_id": "F1",
+            "label": "Q16. What were the PROFITS of your business in the last week? That is, how much",
+            "name": "q16_profits_last_week",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F1",
+            "label": "Number of employees",
+            "name": "numemployees",
+            "valid_observations_metadata": 3517
+          },
+          {
+            "file_id": "F3",
+            "label": "Do you still have an operational business since the last visit?",
+            "name": "business_operational",
+            "valid_observations_metadata": 2998
+          },
+          {
+            "file_id": "F3",
+            "label": "13. How many employees worked for you in the last week? That is, how many family",
+            "name": "q13_numemployees",
+            "valid_observations_metadata": 5384
+          },
+          {
+            "file_id": "F3",
+            "label": "14. What were the total sales of your business in the last week? That is, what w",
+            "name": "q14_sales",
+            "valid_observations_metadata": 5384
+          },
+          {
+            "file_id": "F3",
+            "label": "15. What do you think are the typical sales of your business in a normal week? (",
+            "name": "q15_typicalsales",
+            "valid_observations_metadata": 5384
+          },
+          {
+            "file_id": "F3",
+            "label": "16. What were the PROFITS of your business in the last week? That is, how much w",
+            "name": "q16_profit",
+            "valid_observations_metadata": 5384
+          },
+          {
+            "file_id": "F8",
+            "label": "Q16. What were the PROFITS of your business in the last week? That is, how much",
+            "name": "r1_q16_profits_last_week",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Baseline weekly sales",
+            "name": "r1_salesweek",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Baseline weekly sales missing",
+            "name": "r1_salesweek_miss",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Baseline weekly profits",
+            "name": "r1_profitsweek",
+            "valid_observations_metadata": 3537
+          },
+          {
+            "file_id": "F8",
+            "label": "Does the targeted respondent currently own a business?",
+            "name": "stillinbiz",
+            "valid_observations_metadata": 321
+          },
+          {
+            "file_id": "F8",
+            "label": "Approximately how many employees does this business have?",
+            "name": "numemployees",
+            "valid_observations_metadata": 174
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7 What were the total sales of your business YESTERDAY",
+            "name": "sec5_7_",
+            "valid_observations_metadata": 2947
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7a Which of the following ranges is yesterday\u00e2\u20ac\u2122s sales in?",
+            "name": "sec5_7a",
+            "valid_observations_metadata": 9
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8 What were the total sales of your business in the LAST WEEK?",
+            "name": "sec5_8_",
+            "valid_observations_metadata": 2947
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8a Which of the following ranges is last week\u00e2\u20ac\u2122s sales in",
+            "name": "sec5_8a",
+            "valid_observations_metadata": 179
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9 What was the total income the business earned during last WEEK after paying",
+            "name": "sec5_9_",
+            "valid_observations_metadata": 2947
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9a Which of the following ranges is last week\u00e2\u20ac\u2122s profits in",
+            "name": "sec5_9a",
+            "valid_observations_metadata": 148
+          },
+          {
+            "file_id": "F8",
+            "label": "5.4 At market prices, what is the value you calculate of your current inventorie",
+            "name": "sec5_4_",
+            "valid_observations_metadata": 2695
+          },
+          {
+            "file_id": "F8",
+            "label": "5.4i The value of your inventory is ${sec5_4_}. Is this correct?",
+            "name": "sec5_4i",
+            "valid_observations_metadata": 302
+          },
+          {
+            "file_id": "F8",
+            "label": "5.5 How much cash on hand does your business currently have?",
+            "name": "sec5_5_",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7i The sales of your business yesterday increased by ${cl5_7i}. Is this corre",
+            "name": "sec5_7i",
+            "valid_observations_metadata": 170
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7b Why were your sales zero?",
+            "name": "sec5_7b",
+            "valid_observations_metadata": 86
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec5_7b_other",
+            "valid_observations_metadata": 7
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7c You have said your sales were ${sec5_7_}? Is this correct?",
+            "name": "sec5_7c",
+            "valid_observations_metadata": 180
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7d Then, what were your sales for last week?",
+            "name": "sec5_7d",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8i Your sales increased by ${cl5_8i}. Is this correct?",
+            "name": "sec5_8i",
+            "valid_observations_metadata": 502
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8b Why were your sales zero?",
+            "name": "sec5_8b",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec5_8b_other",
+            "valid_observations_metadata": 1
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8c You have said your sales were ${sec5_8_}? Is this correct?",
+            "name": "sec5_8c",
+            "valid_observations_metadata": 227
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8d Then, what were your sales for last week?",
+            "name": "sec5_8d",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9ai Why were your profits zero?",
+            "name": "sec5_9ai",
+            "valid_observations_metadata": 78
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "sec5_9ai_other",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9aii Your profits were ${sec5_9_}",
+            "name": "sec5_9aii",
+            "valid_observations_metadata": 72
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9b What were your profits in the week before last?",
+            "name": "sec5_9b",
+            "valid_observations_metadata": 2877
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9bi Which of the following ranges is the week before last week\u00e2\u20ac\u2122s profits in?",
+            "name": "sec5_9bi",
+            "valid_observations_metadata": 288
+          },
+          {
+            "file_id": "F8",
+            "label": "Does the targeted respondent currently own a business?",
+            "name": "ss_stillinbiz",
+            "valid_observations_metadata": 346
+          },
+          {
+            "file_id": "F8",
+            "label": "Approximately how many employees does this business have?",
+            "name": "ss_numemployees",
+            "valid_observations_metadata": 135
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7 What were the total sales of your business YESTERDAY",
+            "name": "ss_sec5_7_",
+            "valid_observations_metadata": 2927
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7i The sales of your business yesterday increased by ${cl5_7i}. Is this corre",
+            "name": "ss_sec5_7i",
+            "valid_observations_metadata": 108
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7a Which of the following ranges is yesterday\u00e2\u20ac\u2122s sales in?",
+            "name": "ss_sec5_7a",
+            "valid_observations_metadata": 24
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7b Why were your sales zero?",
+            "name": "ss_sec5_7b",
+            "valid_observations_metadata": 53
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "ss_sec5_7b_other",
+            "valid_observations_metadata": 4
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7c You have said your sales were ${sec5_7_}? Is this correct?",
+            "name": "ss_sec5_7c",
+            "valid_observations_metadata": 126
+          },
+          {
+            "file_id": "F8",
+            "label": "5.7d Then, what were your sales for yesterday?",
+            "name": "ss_sec5_7d",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8 What were the total sales of your business in the LAST WEEK?",
+            "name": "ss_sec5_8_",
+            "valid_observations_metadata": 2927
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8i Your sales increased by ${cl5_8i}. Is this correct?",
+            "name": "ss_sec5_8i",
+            "valid_observations_metadata": 359
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8a Which of the following ranges is last week\u00e2\u20ac\u2122s sales in",
+            "name": "ss_sec5_8a",
+            "valid_observations_metadata": 74
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8b Why were your sales zero?",
+            "name": "ss_sec5_8b",
+            "valid_observations_metadata": 7
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "ss_sec5_8b_other",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8c You have said your sales were ${sec5_8_}? Is this correct?",
+            "name": "ss_sec5_8c",
+            "valid_observations_metadata": 163
+          },
+          {
+            "file_id": "F8",
+            "label": "5.8d Then, what were your sales for last week?",
+            "name": "ss_sec5_8d",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9 What was the total income the business earned during last WEEK after paying",
+            "name": "ss_sec5_9_",
+            "valid_observations_metadata": 2927
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9a Which of the following ranges is last week\u00e2\u20ac\u2122s profits in",
+            "name": "ss_sec5_9a",
+            "valid_observations_metadata": 60
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9ai Why were your profits zero?",
+            "name": "ss_sec5_9ai",
+            "valid_observations_metadata": 97
+          },
+          {
+            "file_id": "F8",
+            "label": "Specify other.",
+            "name": "ss_sec5_9ai_other",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F8",
+            "label": "5.9aii Your profits were ${sec5_9_}",
+            "name": "ss_sec5_9aii",
+            "valid_observations_metadata": 46
+          },
+          {
+            "file_id": "F9",
+            "label": "Does the targeted respondent currently own a business?",
+            "name": "ownbiz",
+            "valid_observations_metadata": 710
+          },
+          {
+            "file_id": "F9",
+            "label": "Approximately how many employees does this business have?",
+            "name": "numemployees",
+            "valid_observations_metadata": 207
+          },
+          {
+            "file_id": "F9",
+            "label": "5.4 At market prices, what is the value you calculate of your current inventorie",
+            "name": "sec5_4_",
+            "valid_observations_metadata": 2387
+          },
+          {
+            "file_id": "F9",
+            "label": "5.4i The value of your inventory is ${sec5_4_}. Is this correct?",
+            "name": "sec5_4i",
+            "valid_observations_metadata": 358
+          },
+          {
+            "file_id": "F9",
+            "label": "5.5 How much cash on hand does your business currently have?",
+            "name": "sec5_5_",
+            "valid_observations_metadata": 2544
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7a What were the total sales of your business YESTERDAY?",
+            "name": "sec5_7a",
+            "valid_observations_metadata": 5534
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7b What is your best estimate of the total sales of your business YESTERDAY?",
+            "name": "sec5_7b",
+            "valid_observations_metadata": 26
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7c Which of the following ranges is YESTERDAY'S sales in?",
+            "name": "sec5_7c",
+            "valid_observations_metadata": 15
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7d Why were your sales zero?",
+            "name": "sec5_7d",
+            "valid_observations_metadata": 148
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7di Why were your sales zero?",
+            "name": "sec5_7di",
+            "valid_observations_metadata": 13
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7e The daily sales of your business since the last interview increased by ${c",
+            "name": "sec5_7e",
+            "valid_observations_metadata": 416
+          },
+          {
+            "file_id": "F9",
+            "label": "5.7f You have said your sales were ${sec5_7a}. Is this correct?",
+            "name": "sec5_7f",
+            "valid_observations_metadata": 529
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8a What were the total sales of your business in the LAST WEEK?",
+            "name": "sec5_8a",
+            "valid_observations_metadata": 5534
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8b What is your best estimate of the total sales of your business LAST WEEK?",
+            "name": "sec5_8b",
+            "valid_observations_metadata": 56
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8c Which of the following ranges is LAST WEEK'S sales in?",
+            "name": "sec5_8c",
+            "valid_observations_metadata": 27
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8d Why were your sales zero?",
+            "name": "sec5_8d",
+            "valid_observations_metadata": 37
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8di Why were your sales zero?",
+            "name": "sec5_8di",
+            "valid_observations_metadata": 5
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8e The weekly sales of your business since the last interview increased by ${",
+            "name": "sec5_8e",
+            "valid_observations_metadata": 955
+          },
+          {
+            "file_id": "F9",
+            "label": "5.8f You have said your sales were ${sec5_8a}. Is this correct?",
+            "name": "sec5_8f",
+            "valid_observations_metadata": 616
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9ai What was the total income the business earned during last WEEK after payin",
+            "name": "sec5_9ai",
+            "valid_observations_metadata": 5534
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aii What is your best estimate of the total PROFITS of your business last wee",
+            "name": "sec5_9aii",
+            "valid_observations_metadata": 62
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aiii Which of the following ranges is last week's PROFITS in?",
+            "name": "sec5_9aiii",
+            "valid_observations_metadata": 33
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aiv Why were your PROFITS zero?",
+            "name": "sec5_9aiv",
+            "valid_observations_metadata": 208
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aiv_a Why were your PROFITS zero?",
+            "name": "sec5_9aiv_a",
+            "valid_observations_metadata": 11
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9av You have said your PROFITS were ${sec5_9ai}. Is this correct?",
+            "name": "sec5_9av",
+            "valid_observations_metadata": 224
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9avi Then, what were your PROFITS last week?",
+            "name": "sec5_9avi",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9avii You have said your profits were ${sec5_9aii}. Is this correct?",
+            "name": "sec5_9avii",
+            "valid_observations_metadata": 1
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aviii Then, what were your PROFITS last week?",
+            "name": "sec5_9aviii",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9aix You have said your PROFITS were ${clsec5_9aix}. Is this correct?",
+            "name": "sec5_9aix",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9ax Then, what were your PROFITS last week?",
+            "name": "sec5_9ax",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9bi What were your profits in the week before last? Ksh_______________",
+            "name": "sec5_9bi",
+            "valid_observations_metadata": 2544
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9bii What is your best estimate of the total profits of your business in the w",
+            "name": "sec5_9bii",
+            "valid_observations_metadata": 71
+          },
+          {
+            "file_id": "F9",
+            "label": "5.9biii Which of the following ranges is the week before last week\u00e2\u20ac\u2122s profits i",
+            "name": "sec5_9biii",
+            "valid_observations_metadata": 33
+          },
+          {
+            "file_id": "F9",
+            "label": "Does the targeted respondent currently own a business?",
+            "name": "i_ownbiz",
+            "valid_observations_metadata": 396
+          },
+          {
+            "file_id": "F9",
+            "label": "Approximately how many employees does this business have?",
+            "name": "i_numemployees",
+            "valid_observations_metadata": 223
+          }
+        ],
+        "randomized_assignment_or_treatment_candidates": [],
+        "variable_count_metadata": 2393
+      },
+      "idno": "KEN_2013-2017_GABIE_v01_M",
+      "license_terms_extracted": {
+        "citation_requirement": "The use of the datasets must be acknowledged using a citation which would include:\n- the identification of the Primary Investigator (including country name)\n- the full title of the survey and its acronym (when available), and the year(s) of implementation\n- the survey reference number\n- the source and date of download (for datasets disseminated online)\n\nExample:\n\nDavid McKenzie and Susana Puerto (2017) \"Growing Markets through Business Training for Female Entrepreneurs: A Market-Level Randomized Experiment in Kenya\", Mimeo. World Bank. Ref. KEN_2013-2017_GABIE_v01_M. Dataset downloaded from [URL] on [date].",
+        "conditions": "Public access granted for research purposes only",
+        "confidentiality_declaration": [
+          "Identifying information have been removed to anonymize the data for public release. It should only be used for research purposes, with no attempt made to identify individual participants."
+        ],
+        "disclaimer": "The user of the data acknowledges that the original collector of the data, the authorized distributor of the data, and the relevant funding agency bear no responsibility for use of the data or for interpretations or inferences based upon such uses."
+      },
+      "metadata_endpoint": "https://microdata.worldbank.org/metadata/export/1985/json",
+      "metadata_response": {
+        "bytes": 6516994,
+        "content_type": "application/json; charset=utf-8",
+        "elapsed_seconds": 3.765,
+        "final_url": "https://microdata.worldbank.org/metadata/export/1985/json",
+        "json_parse_ok": true,
+        "ok": true,
+        "sha256": "e53ee87ebbfa75bcc3f5c1cb119a9271c09ba5fa5139b26310fc28cf5c6305d8",
+        "status": 200,
+        "truncated": false,
+        "url": "https://microdata.worldbank.org/metadata/export/1985/json"
+      },
+      "neural_training_permission": "not_explicitly_named; at most conditional research use subject to operator/legal review",
+      "redistribution_permission": "not_granted_in_extracted_terms",
+      "study_info": {
+        "abstract": "We conduct a randomized experiment in 157 rural markets in Kenya to test how business training (the International Labour Organization (ILO)'s Gender and Enterprise Together program) affects the profitability, growth and survival of female-owned businesses, and to evaluate whether any gains in profitability come at the expense of other business owners. We work with a large sample of 3,537 firms, and use a two-stage randomization, first randomizing at the market-level, and then randomizing the offer of training to individuals within treated markets. A year and a half after the training has taken place, half of the sample assigned to training was then offered a subsequent mentoring intervention intended to test whether additional group-based and in-person support strengthens the impacts of training. Four rounds of follow-up surveys with low attrition are used to measure impacts at one and three years after training. This is complimented with data from a market census taken four years after training, that also included male-operated firms.",
+        "analysis_unit": "- Individual female microenterprise\n- Firm",
+        "data_kind": "Sample survey data [ssd]",
+        "notes": "The scope of the study includes:\n- personal and business information\n- employment background\n- family background and childhood\n- finance and loans \n- assets, income, expenses and profit\n- choice of sector\n- training\n- competitive environment\n- business skills and practices scorecard\n- expectations and attitudes\n- empowerment\n- Raven test\n- risk attitudes and recall abilities",
+        "time_periods": [
+          {
+            "cycle": "Listing and baseline surveys",
+            "end": "2013-11-01",
+            "start": "2013-06-01"
+          },
+          {
+            "cycle": "Round 2 follow-up",
+            "end": "2014-10",
+            "start": "2014-06"
+          },
+          {
+            "cycle": "Round 3 follow-up",
+            "end": "2015-02",
+            "start": "2014-11"
+          },
+          {
+            "cycle": "Round 4 follow-up",
+            "end": "2016-07",
+            "start": "2016-02"
+          },
+          {
+            "cycle": "Round 5 follow-up",
+            "end": "2016-10",
+            "start": "2016-05"
+          },
+          {
+            "cycle": "Long-run market census and customer survey",
+            "end": "2017-08",
+            "start": "2017-06"
+          }
+        ],
+        "universe": "Women operating in markets in four counties in Kenya: Kakamega and Kisii in the Western region, and Embu and Kitui in the Eastern region"
+      },
+      "title": "GET Ahead Business Training Program Impact Evaluation 2013 - 2017"
+    },
+    "worldbank_togo_personal_initiative_2860": {
+      "access_endpoint": "https://microdata.worldbank.org/catalog/2860/get-microdata",
+      "access_page_evidence": {
+        "excerpt": "Togo - Firm Surveys for Comparing Personal Initiative Training to Traditional Business Training 2013-2021 var CI = {'base_url': 'https://microdata.worldbank.org/'}; if (top.frames.length!=0) { top.location=self.document.location; } $(document).ready(function() { /*global ajax error handler */ $( document ).ajaxError(function(event, jqxhr, settings, exception) { if(jqxhr.status==401){ window.location=CI.base_url+'/auth/login/?destination=catalog/'; } else if (jqxhr.status>=500){ alert(jqxhr.responseText); } }); }); //end-document-ready var STUDY_ID = \"2860\"; if (typeof NADA !== 'undefined' && NADA.Analytics) { NADA.Analytics.init({ baseUrl: 'https://microdata.worldbank.org/', enabled: true, b",
+        "login_required_text_present": false,
+        "register_required_text_present": false
+      },
+      "access_response": {
+        "bytes": 32116,
+        "content_type": "text/html; charset=UTF-8",
+        "elapsed_seconds": 0.588,
+        "final_url": "https://microdata.worldbank.org/catalog/2860/get-microdata",
+        "ok": true,
+        "sha256": "7246174e2301041174f0fc5ea034b11512accde6f4dc58726cd26dbb51cc0fca",
+        "status": 200,
+        "truncated": false,
+        "url": "https://microdata.worldbank.org/catalog/2860/get-microdata"
+      },
+      "commercial_downstream_use": "not_permitted_by_metadata_research_only_terms",
+      "data_files": [
+        {
+          "case_count": 1500,
+          "description": "Informal Firm, baseline data",
+          "file_id": "F1",
+          "file_name": "BL_raw_an_old",
+          "var_count": 725
+        },
+        {
+          "case_count": 1429,
+          "description": "Informal Firm, first follow up survey data",
+          "file_id": "F2",
+          "file_name": "FU1_raw_an_old",
+          "var_count": 205
+        },
+        {
+          "case_count": 1500,
+          "description": "Informal Firm, second follow up survey data",
+          "file_id": "F3",
+          "file_name": "FU2_raw_an_old",
+          "var_count": 332
+        },
+        {
+          "case_count": 1500,
+          "description": "Informal Firm, third follow up survey data",
+          "file_id": "F4",
+          "file_name": "FU3_raw_an_old",
+          "var_count": 475
+        },
+        {
+          "case_count": 1500,
+          "description": "Informal Firm, fourth follow up survey data",
+          "file_id": "F5",
+          "file_name": "FU4_raw_an_old",
+          "var_count": 492
+        },
+        {
+          "case_count": 1500,
+          "description": "Informal Firm, final follow up phone survey data",
+          "file_id": "F6",
+          "file_name": "final_dataset_psv2.dta",
+          "var_count": 201
+        },
+        {
+          "case_count": 1466,
+          "description": "Informal Firm, final follow up in-person survey data",
+          "file_id": "F7",
+          "file_name": "final_dataset_ipv2.dta",
+          "var_count": 219
+        },
+        {
+          "case_count": 335,
+          "description": "Non-response data",
+          "file_id": "F8",
+          "file_name": "nonresponsedata.dta",
+          "var_count": 6
+        }
+      ],
+      "eligibility_assessment": {
+        "decision_schema_status": "metadata has reported practices/events but no verified explicit dated decision records with alternatives",
+        "microdata_downloaded": false,
+        "randomized_assignments_are_not_founder_decisions": true,
+        "reason_not_counted": "survey responses and randomized treatment assignments are not venture-operator dated decisions with documented alternatives and linked outcomes; row-level schema/license review remains incomplete",
+        "verified_eligible_decisions_toward_frozen_gate": 0,
+        "verified_eligible_ventures_toward_frozen_gate": 0
+      },
+      "field_mapping": {
+        "decision_or_action_like_candidates": [
+          {
+            "file_id": "F1",
+            "label": "Qui doit approuver des decisions majeures pour l'entreprise dont le budget, les",
+            "name": "q70",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre personne qui approuve des decisions majeures pour l'entreprise",
+            "name": "q70a",
+            "valid_observations_metadata": 27
+          },
+          {
+            "file_id": "F1",
+            "label": "Est-ce que vous avez de nouveaux produits ou services qui sont : Nouveau pour le",
+            "name": "q80b",
+            "valid_observations_metadata": 168
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere raison principale d'avoir introduit de nouveaux produits ou services",
+            "name": "q81a",
+            "valid_observations_metadata": 343
+          },
+          {
+            "file_id": "F1",
+            "label": "Deuxieme raison principale d'avoir introduit de nouveaux produits ou services",
+            "name": "q81b",
+            "valid_observations_metadata": 342
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien du capital au depart etait emprunte?",
+            "name": "q91",
+            "valid_observations_metadata": 1481
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [ Preteur individuel / u",
+            "name": "q94a1",
+            "valid_observations_metadata": 1495
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous recu un  emprunt d'un/une [Preteur individuel",
+            "name": "q94a2",
+            "valid_observations_metadata": 1495
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Preteur individuel/usurier (Gadziga)]",
+            "name": "q94a3",
+            "valid_observations_metadata": 117
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Preteur individuel/usurier (Gadziga)]",
+            "name": "q94a4",
+            "valid_observations_metadata": 124
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [ Preteur individuel / usurier (Gadziga)] re\u00c3\u00a7u",
+            "name": "q94a5",
+            "valid_observations_metadata": 127
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Preteur individuel /",
+            "name": "q94a6",
+            "valid_observations_metadata": 127
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [Institution de micro fi",
+            "name": "q94b1",
+            "valid_observations_metadata": 1498
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous recu un emprunt d'un/une [Institution de micro finance",
+            "name": "q94b2",
+            "valid_observations_metadata": 1498
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Institution de micro finance] pour la de",
+            "name": "q94b3",
+            "valid_observations_metadata": 861
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Institution de micro finance] pour la de",
+            "name": "q94b4",
+            "valid_observations_metadata": 882
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [ Institution de micro finance] re\u00c3\u00a7u",
+            "name": "q94b5",
+            "valid_observations_metadata": 884
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Institution de micro",
+            "name": "q94b6",
+            "valid_observations_metadata": 885
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [ Votre conjoint (epoux",
+            "name": "q94c1",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous recu un emprunt d'un/une [Votre conjoint",
+            "name": "q94c2",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Votre conjoint] pour",
+            "name": "q94c3",
+            "valid_observations_metadata": 151
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Votre conjoint] pour",
+            "name": "q94c4",
+            "valid_observations_metadata": 155
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [ Votre conjoint (epoux ou epouse)] re\u00c3\u00a7u",
+            "name": "q94c5",
+            "valid_observations_metadata": 157
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Votre conjoint (epoux",
+            "name": "q94c6",
+            "valid_observations_metadata": 157
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [Famille ou amis]",
+            "name": "q94d1",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous recu un emprunt d'un/une [Famille ou amis]",
+            "name": "q94d2",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Famille ou amis apart votre conjoint]",
+            "name": "q94d3",
+            "valid_observations_metadata": 157
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Famille ou amis apart votre conjoint]",
+            "name": "q94d4",
+            "valid_observations_metadata": 160
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [ Famille ou amis apart votre conjoint] re\u00c3\u00a7u",
+            "name": "q94d5",
+            "valid_observations_metadata": 163
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Famille ou amis apar",
+            "name": "q94d6",
+            "valid_observations_metadata": 161
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [ Banque commerciale] ?",
+            "name": "q94e1",
+            "valid_observations_metadata": 1498
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous re\u00c3\u00a7u un  emprunt d'un/une [Banque commerciale ] ?",
+            "name": "q94e2",
+            "valid_observations_metadata": 1498
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Banque] pour la derniere foi",
+            "name": "q94e3",
+            "valid_observations_metadata": 21
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Banque] pour la derniere foi",
+            "name": "q94e4",
+            "valid_observations_metadata": 22
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [ Banque commerciale] re\u00c3\u00a7u",
+            "name": "q94e5",
+            "valid_observations_metadata": 24
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Banque commerciale]",
+            "name": "q94e6",
+            "valid_observations_metadata": 23
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous sollicite un emprunt d'un/une [Tontine]",
+            "name": "q94f1",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de fois avez-vous recu un emprunt d'un/une [Tontine]",
+            "name": "q94f2",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Tontine]",
+            "name": "q94f3",
+            "valid_observations_metadata": 27
+          },
+          {
+            "file_id": "F1",
+            "label": "Quand avez-vous recu ce type d'emprunt [Tontine]",
+            "name": "q94f4",
+            "valid_observations_metadata": 28
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant du dernier emprunt [Tontine] recu",
+            "name": "q94f5",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant restant apayer pour les emprunts aupres d'un/une [Tontine]",
+            "name": "q94f6",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F1",
+            "label": "Quel etait l'objet du dernier emprunt que vous avez re\u00c3\u00a7u ?",
+            "name": "q97",
+            "valid_observations_metadata": 1016
+          },
+          {
+            "file_id": "F1",
+            "label": "Quel type de  garantie aviez-vous apresenter pour le dernier emprunt re\u00c3\u00a7u ?",
+            "name": "q98",
+            "valid_observations_metadata": 1016
+          },
+          {
+            "file_id": "F1",
+            "label": "Si vous etiez dans cette situation d'avoir besoin d'emprunter de l'argent dans u",
+            "name": "q107a",
+            "valid_observations_metadata": 1486
+          },
+          {
+            "file_id": "F1",
+            "label": "Si vous etiez dans cette situation d'avoir besoin d'emprunter de l'argent dans u",
+            "name": "q107b",
+            "valid_observations_metadata": 1461
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Il est passionnant de chercher des nouvelles solutions pour les besoins",
+            "name": "q135g",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Chercher des nouvelles idees de produits ou services aoffrir aux client",
+            "name": "q135s",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Chercher des nouvelles opportunites dans mon environnement me passionne",
+            "name": "q143c",
+            "valid_observations_metadata": 1493
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Etendre mon business atravers l'offre de nouveaux produits ou services",
+            "name": "q143l",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: J'aime beaucoup les tAches qui exigent l'identification des nouvelles so",
+            "name": "q143n",
+            "valid_observations_metadata": 1488
+          },
+          {
+            "file_id": "F1",
+            "label": "Kodjo a emprunte de l'argent aupres d'un usurier (gadziga) afin d'acheter des ve",
+            "name": "q148",
+            "valid_observations_metadata": 1491
+          },
+          {
+            "file_id": "F1",
+            "label": "Avec quelle frequence avez-vous entrepris l'action au cours des 3 derniers mois",
+            "name": "q167a",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Avec quelle frequence avez-vous entrepris l'action au cours des 3 derniers mois",
+            "name": "q167b",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Avec quelle frequence avez-vous entrepris l'action au cours des 3 derniers mois",
+            "name": "q167c",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Les depenses du menage",
+            "name": "q189a",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189a_aut",
+            "valid_observations_metadata": 8
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Comment utiliser votre",
+            "name": "q189b",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189b_aut",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Quoi faire en cas de ma",
+            "name": "q189c",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189c_aut",
+            "valid_observations_metadata": 6
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Si les enfants frequent",
+            "name": "q189d",
+            "valid_observations_metadata": 1105
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189d_aut",
+            "valid_observations_metadata": 7
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Si vous travaillez au s",
+            "name": "q189e",
+            "valid_observations_metadata": 1491
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189e_aut",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F1",
+            "label": "Premiere personne responsable pour la prise de decision: Si vous et votre parten",
+            "name": "q189f",
+            "valid_observations_metadata": 1227
+          },
+          {
+            "file_id": "F1",
+            "label": "Autre premiere personne responsable pour la prise de decision",
+            "name": "q189f_aut",
+            "valid_observations_metadata": 18
+          },
+          {
+            "file_id": "F2",
+            "label": "Votre entreprise a-t-elle introduit de nouveaux produits ou services au cours de",
+            "name": "p4q8",
+            "valid_observations_metadata": 1394
+          },
+          {
+            "file_id": "F2",
+            "label": "Visitez-vous un de vos concurrents afin de connaitre leurs produits ou leur prix",
+            "name": "p4q12a",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Demandez-vous a vos clients s'il y a des produits ou services qu'ils souhaitent",
+            "name": "p4q12b",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Demandez-vous a vos clients s'ils sont satisfaits de vos produits ou services?",
+            "name": "p4q12c",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Evaluez-vous s?il y a un besoin ou une demande pour votre produit ou service sur",
+            "name": "p4q12d",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Cherchez-vous de nouveaux marches ?",
+            "name": "p4q12e",
+            "valid_observations_metadata": 1400
+          },
+          {
+            "file_id": "F2",
+            "label": "Offrez-vous des promotions afin d?attirer la clientele ?",
+            "name": "p4q12f",
+            "valid_observations_metadata": 1402
+          },
+          {
+            "file_id": "F2",
+            "label": "Identifiez-vous des nouveaux clients, fournisseurs, ou concurrents potentiels ?",
+            "name": "p4q12g",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Negociez-vous avec des fournisseurs pour avoir un meilleur prix ?",
+            "name": "p4q12h",
+            "valid_observations_metadata": 1401
+          },
+          {
+            "file_id": "F2",
+            "label": "Comparez-vous les prix ou la qualite des produits de vos fournisseurs avec ceux",
+            "name": "p4q12i",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Avez-vous des insuffisances de stock ou d?intrants ?",
+            "name": "p4q12j",
+            "valid_observations_metadata": 1396
+          },
+          {
+            "file_id": "F2",
+            "label": "Faites-vous l?inventaire de vos stocks ?",
+            "name": "p4q12k",
+            "valid_observations_metadata": 1398
+          },
+          {
+            "file_id": "F2",
+            "label": "Analysez-vous si les ventes de vos principaux produits ou services ont augmente,",
+            "name": "p4q12l",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Analysez-vous la performance de votre entreprise afin d?identifier les pistes d?",
+            "name": "p4q12m",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Discutez-vous avec des amis, la famille, des consultants, ou d?autres entreprene",
+            "name": "p4q12n",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Cherchez-vous du capital supplementaire pour votre entreprise ?",
+            "name": "p4q12o",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Consultez-vous l?internet, des revues, des journaux ou des livres afin d?apprend",
+            "name": "p4q12p",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Discutez-vous avec d?autres entrepreneurs dans votre secteur d?activite ........",
+            "name": "p4q12q",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Cherchez-vous activement de nouvelles techniques de production, marketing ou d?a",
+            "name": "p4q12r",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Changez-vous la presentation de vos produits ou de vos services afin de les rend",
+            "name": "p4q12s",
+            "valid_observations_metadata": 1406
+          },
+          {
+            "file_id": "F2",
+            "label": "Avec quelle frequence comparez-vous vos ventes actuelles aux objectifs fixes?",
+            "name": "p4q16",
+            "valid_observations_metadata": 1302
+          },
+          {
+            "file_id": "F2",
+            "label": "Afi est patronne d?une alimentation generale. Laquelle des actions suivantes est",
+            "name": "p5q11",
+            "valid_observations_metadata": 1428
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, avez-vous recu l argent sous forme d emprunts ou",
+            "name": "p2q14",
+            "valid_observations_metadata": 3
+          },
+          {
+            "file_id": "F3",
+            "label": "Votre entreprise a-t-elle introd it d  nouveaux prod its ou services au cours d",
+            "name": "p4q9",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Combien d  nouveaux prod its ou services avez-vous introd it au cours des six d",
+            "name": "p4q10",
+            "valid_observations_metadata": 554
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des six derniers mois, combien d id es d affaires avez-vous eu, meme si",
+            "name": "p4q12",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Pourriez-vous me d crire en d tail lid e la plus innovatrice que vous avez eue",
+            "name": "p4q12a",
+            "valid_observations_metadata": 1224
+          },
+          {
+            "file_id": "F3",
+            "label": "Visitez-vous un d  vos concurrents afin d  con aitre leurs prod its?",
+            "name": "p4q16a",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Visitez-vous un d  vos concurrents afin d  con aitre leur prix?",
+            "name": "p4q16aa",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "d mand z-vous a vos clients S il y a des prod its ou services qu'ils souhaitent",
+            "name": "p4q16b",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "d mand z-vous a vos clients S ils sont satisfaits d  vos prod its ou services?",
+            "name": "p4q16c",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Evaluez-vous S il y a un besoin ou une d mand  pour votre prod it ou service sur",
+            "name": "p4q16d",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Cherchez-vous d  nouveaux marches ?",
+            "name": "p4q16e",
+            "valid_observations_metadata": 1349
+          },
+          {
+            "file_id": "F3",
+            "label": "Offrez-vous des promotions afin d attirer la clientele ?",
+            "name": "p4q16f",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Id ntifiez-vous des nouveaux clients, fournisseurs, ou concurrents potentiels ?",
+            "name": "p4q16g",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Negociez-vous avec des fournisseurs pour avoir un meilleur prix ?",
+            "name": "p4q16h",
+            "valid_observations_metadata": 1349
+          },
+          {
+            "file_id": "F3",
+            "label": "Comparez-vous les prix ou la qualite des prod its d  vos fournisseurs avec ceux",
+            "name": "p4q16i",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Avez-vous des insuffisances d  stock ou d intrants ?",
+            "name": "p4q16j",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Faites-vous l inven aire d  vos stocks ?",
+            "name": "p4q16k",
+            "valid_observations_metadata": 1350
+          },
+          {
+            "file_id": "F3",
+            "label": "Analysez-vous si les ventes d  vos principaux prod its ou services ont augmente,",
+            "name": "p4q16l",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Analysez-vous la performance d  votre entreprise afin d id ntifier les pistes d",
+            "name": "p4q16m",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "descutez-vous avec des amis, la famille, des consultants, ou d autres entreprene",
+            "name": "p4q16n",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Cherchez-vous d  capital supplemen aire pour votre entreprise ?",
+            "name": "p4q16o",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Consultez-vous l internet, des revues, des journaux ou des livres afin d apprend",
+            "name": "p4q16p",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "descutez-vous avec d autres entrepreneurs dans votre secteur d activite ........",
+            "name": "p4q16q",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Cherchez-vous activement d  nouvelles techniques d  prod ction, marketing ou d a",
+            "name": "p4q16r",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Changez-vous la presentation d  vos prod its ou d  vos services afin d  les rend",
+            "name": "p4q16s",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, combien d  fois avez-vous sollicite un emprunt au",
+            "name": "p4q36a1",
+            "valid_observations_metadata": 1350
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, combien d  fois avez-vous recu un  emprunt aupres",
+            "name": "p4q36a2",
+            "valid_observations_metadata": 1347
+          },
+          {
+            "file_id": "F3",
+            "label": "Montant d  dernier emprunt recu aupres d  [A]",
+            "name": "p4q36a3",
+            "valid_observations_metadata": 105
+          },
+          {
+            "file_id": "F3",
+            "label": "Montant restant a payer pour les emprunts aupres d  [A]",
+            "name": "p4q36a4",
+            "valid_observations_metadata": 1337
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, combien d  fois avez-vous sollicite un emprunt au",
+            "name": "p4q36b1",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, combien d  fois avez-vous recu un  emprunt aupres",
+            "name": "p4q36b2",
+            "valid_observations_metadata": 1349
+          }
+        ],
+        "entity_temporal_linkage_candidates": [
+          {
+            "file_id": "F1",
+            "label": "IDENTIFIANT ENTREPRISE",
+            "name": "id_entreprise",
+            "valid_observations_metadata": 1500
+          },
+          {
+            "file_id": "F1",
+            "label": null,
+            "name": "group",
+            "valid_observations_metadata": 1500
+          },
+          {
+            "file_id": "F2",
+            "label": "IDENTIFIANT DE L'ENTREPRISE",
+            "name": "id_entreprise",
+            "valid_observations_metadata": 1429
+          },
+          {
+            "file_id": "F3",
+            "label": "Id IDENTIFIANT d  l entreprise",
+            "name": "id_entreprise",
+            "valid_observations_metadata": 1500
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, avez-vous trouve un emploi a travers un des group",
+            "name": "p2q15",
+            "valid_observations_metadata": 3
+          },
+          {
+            "file_id": "F4",
+            "label": "IDENTIFIANT DE L'ENTREPRISE",
+            "name": "id_entreprise",
+            "valid_observations_metadata": 1500
+          },
+          {
+            "file_id": "F5",
+            "label": "IDENTIFIaNT ENTREPRISE",
+            "name": "id_entreprise",
+            "valid_observations_metadata": 1500
+          }
+        ],
+        "outcome_candidates": [
+          {
+            "file_id": "F1",
+            "label": "Quel pourcentage des ventes au cours des douze derniers mois provient des produi",
+            "name": "q82",
+            "valid_observations_metadata": 340
+          },
+          {
+            "file_id": "F1",
+            "label": "Montant Paiement des salaires ou indemnites aux employes :",
+            "name": "q83_c",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA minimum estimation la semaine derniere",
+            "name": "q85a1i",
+            "valid_observations_metadata": 29
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA meilleure estimation la semaine derniere",
+            "name": "q85a1ii",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA maximum estimation la semaine derniere",
+            "name": "q85a1iii",
+            "valid_observations_metadata": 28
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA meilleure minimum estimation derniere",
+            "name": "q85a2i",
+            "valid_observations_metadata": 24
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA meilleure estimation la semaine derniere",
+            "name": "q85a2ii",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA maximum estimation la semaine derniere",
+            "name": "q85a2iii",
+            "valid_observations_metadata": 26
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA minimum estimation le dernier mois entier",
+            "name": "q85b1i",
+            "valid_observations_metadata": 42
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA meilleure estimation le dernier mois entier",
+            "name": "q85b1ii",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA maximum estimation le dernier mois entier",
+            "name": "q85b1iii",
+            "valid_observations_metadata": 40
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA minimum estimation le dernier mois entier",
+            "name": "q85b2i",
+            "valid_observations_metadata": 23
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA meilleure estimation le dernier mois entier",
+            "name": "q85b2ii",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA maximun estimation le dernier mois entier",
+            "name": "q85b2iii",
+            "valid_observations_metadata": 25
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA minimum estimation il y a deux mois",
+            "name": "q85c1i",
+            "valid_observations_metadata": 32
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA meilleure estimation il y a deux mois",
+            "name": "q85c1ii",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA maximum estimation il y a deux mois",
+            "name": "q85c1iii",
+            "valid_observations_metadata": 31
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA minimum estimation il y a deux mois",
+            "name": "q85c2i",
+            "valid_observations_metadata": 20
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA meilleure estimation il y a deux mois",
+            "name": "q85c2ii",
+            "valid_observations_metadata": 1489
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA maximum estimation il y a deux mois",
+            "name": "q85c2iii",
+            "valid_observations_metadata": 21
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA minimum estimation au cours des 12 derniers mo",
+            "name": "q85d1i",
+            "valid_observations_metadata": 57
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA meilleure estimation au cours des 12 derniers",
+            "name": "q85d1ii",
+            "valid_observations_metadata": 1491
+          },
+          {
+            "file_id": "F1",
+            "label": "Chiffre d'affaires ventes en FCFA maximum estimation au cours des 12 derniers mo",
+            "name": "q85d1iii",
+            "valid_observations_metadata": 56
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA minimum estimation au cours des 12 derniers mois",
+            "name": "q85d2i",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA meilleure estimation au cours des 12 derniers mois",
+            "name": "q85d2ii",
+            "valid_observations_metadata": 1487
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits en FCFA maximum estimation au cours des 12 derniers mois",
+            "name": "q85d2iii",
+            "valid_observations_metadata": 29
+          },
+          {
+            "file_id": "F1",
+            "label": "Est-ce que ces montants ont ete fournis avec l'appui des supports ecrits ou par",
+            "name": "q85a",
+            "valid_observations_metadata": 1373
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre des autres actifs physiques (hors les stocks) que l'entreprise possede",
+            "name": "q86f1",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Autres actifs physiques (hors les stocks):",
+            "name": "q86f_aut",
+            "valid_observations_metadata": 76
+          },
+          {
+            "file_id": "F1",
+            "label": "Est-ce que vous avez des stocks tels que les marchandises avendre, les intrants",
+            "name": "q87",
+            "valid_observations_metadata": 1488
+          },
+          {
+            "file_id": "F1",
+            "label": "Etes-vous sur que vous n'avez pas de stock?",
+            "name": "q87a",
+            "valid_observations_metadata": 71
+          },
+          {
+            "file_id": "F1",
+            "label": "A combien s'eleve la valeur totale en termes de prix de vente de tout le stock q",
+            "name": "q88",
+            "valid_observations_metadata": 1089
+          },
+          {
+            "file_id": "F1",
+            "label": "Avez-vous achete les stocks ou les intrants acredit au cours des 12 derniers mo",
+            "name": "q100",
+            "valid_observations_metadata": 1490
+          },
+          {
+            "file_id": "F1",
+            "label": "Avez-vous un document uniquement pour enregistrer les operations de : Ventes de",
+            "name": "q114a2",
+            "valid_observations_metadata": 559
+          },
+          {
+            "file_id": "F1",
+            "label": "Avez-vous un document uniquement pour enregistrer les operations de : Inventaire",
+            "name": "q114a4",
+            "valid_observations_metadata": 554
+          },
+          {
+            "file_id": "F1",
+            "label": "Au cours des six derniers mois, avec quelle frequence :  faites-vous l'inventair",
+            "name": "q120j",
+            "valid_observations_metadata": 1484
+          },
+          {
+            "file_id": "F1",
+            "label": "Fixez-vous des objectifs de ventes de votre entreprise ?",
+            "name": "q121",
+            "valid_observations_metadata": 1497
+          },
+          {
+            "file_id": "F1",
+            "label": "Avec quelle frequence comparez-vous vos ventes actuelles actuelle avec les objec",
+            "name": "q122",
+            "valid_observations_metadata": 1104
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Des qu'un probleme survient, je cherche une solution dans l'immediat",
+            "name": "q135e",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Il serait facile pour moi de retrouver une autre source de revenu sans t",
+            "name": "q135y",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Phrase: Rassembler le personnel approprie pour mon entreprise me passionne",
+            "name": "q135z",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Pour quel montant de salaire mensuel seriez-vous pret afermer l'entreprise afin",
+            "name": "q137",
+            "valid_observations_metadata": 1496
+          },
+          {
+            "file_id": "F1",
+            "label": "En 2015, combien seriez-vous en mesure d'acheter avec votre revenu?",
+            "name": "q145",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Situation: Je demande ames employes de donner de l'argent et de devenir copropr",
+            "name": "q153c",
+            "valid_observations_metadata": 1492
+          },
+          {
+            "file_id": "F1",
+            "label": "Modules ou competences: initiative ou motivation personnelle",
+            "name": "q158_5",
+            "valid_observations_metadata": 280
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre de personnel (remuneres, non remuneres, aide familial, apprentis\u00e2\u20ac\u00a6) (d)",
+            "name": "q166d_1",
+            "valid_observations_metadata": 135
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre de personnel (remuneres, non remuneres, aide familial, apprentis\u00e2\u20ac\u00a6) (d)",
+            "name": "q166d_2",
+            "valid_observations_metadata": 31
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre de personnel (remuneres, non remuneres, aide familial, apprentis\u00e2\u20ac\u00a6) (d)",
+            "name": "q166d_3",
+            "valid_observations_metadata": 6
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre de personnel (remuneres, non remuneres, aide familial, apprentis\u00e2\u20ac\u00a6) (d)",
+            "name": "q166d_4",
+            "valid_observations_metadata": 1
+          },
+          {
+            "file_id": "F1",
+            "label": "Nombre de personnel (remuneres, non remuneres, aide familial, apprentis\u00e2\u20ac\u00a6) (d)",
+            "name": "q166d_5",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits dans le dernier mois en FCFA (e)",
+            "name": "q166e_1",
+            "valid_observations_metadata": 133
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits dans le dernier mois en FCFA (e)",
+            "name": "q166e_2",
+            "valid_observations_metadata": 30
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits dans le dernier mois en FCFA (e)",
+            "name": "q166e_3",
+            "valid_observations_metadata": 6
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits dans le dernier mois en FCFA (e)",
+            "name": "q166e_4",
+            "valid_observations_metadata": 1
+          },
+          {
+            "file_id": "F1",
+            "label": "Profits dans le dernier mois en FCFA (e)",
+            "name": "q166e_5",
+            "valid_observations_metadata": 0
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de Voiture ausage personnel (non commercial)",
+            "name": "q183a",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de Moto ou motocyclette ausage personnel (non commercial)",
+            "name": "q183b",
+            "valid_observations_metadata": 1494
+          },
+          {
+            "file_id": "F1",
+            "label": "Combien de Refrigerateur ou congelateur ausage personnel (non commercial)",
+            "name": "q183c",
+            "valid_observations_metadata": 1495
+          },
+          {
+            "file_id": "F2",
+            "label": "Quelle est la raison principale pour laquelle l'entreprise a ete fermee?",
+            "name": "p2q3",
+            "valid_observations_metadata": 25
+          },
+          {
+            "file_id": "F2",
+            "label": "Avez-vous des insuffisances de stock ou d?intrants ?",
+            "name": "p4q12j",
+            "valid_observations_metadata": 1396
+          },
+          {
+            "file_id": "F2",
+            "label": "Faites-vous l?inventaire de vos stocks ?",
+            "name": "p4q12k",
+            "valid_observations_metadata": 1398
+          },
+          {
+            "file_id": "F2",
+            "label": "Analysez-vous si les ventes de vos principaux produits ou services ont augmente,",
+            "name": "p4q12l",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Avec quelle frequence comparez-vous vos ventes actuelles aux objectifs fixes?",
+            "name": "p4q16",
+            "valid_observations_metadata": 1302
+          },
+          {
+            "file_id": "F2",
+            "label": "Ventes de produits ou services",
+            "name": "p4q172",
+            "valid_observations_metadata": 1000
+          },
+          {
+            "file_id": "F2",
+            "label": "Inventaire",
+            "name": "p4q174",
+            "valid_observations_metadata": 999
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du chiffre d'affaires de la semaine derniere",
+            "name": "p4q21a1i",
+            "valid_observations_metadata": 13
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du chiffre d'affaires de la semaine derniere",
+            "name": "p4q21a1ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du chiffre d'affaires de la semaine derniere",
+            "name": "p4q21a1iii",
+            "valid_observations_metadata": 13
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du profit de la semaine derniere",
+            "name": "p4q21a2i",
+            "valid_observations_metadata": 9
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du profit de la semaine derniere",
+            "name": "p4q21a2ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du profit de la semaine derniere",
+            "name": "p4q21a2iii",
+            "valid_observations_metadata": 11
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du chiffre d'affaires du dernier mois",
+            "name": "p4q21b1i",
+            "valid_observations_metadata": 14
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du chiffre d'affaires du dernier mois",
+            "name": "p4q21b1ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du chiffre d'affaires du dernier mois",
+            "name": "p4q21b1iii",
+            "valid_observations_metadata": 14
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du profit du dernier mois",
+            "name": "p4q21b2i",
+            "valid_observations_metadata": 19
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du profit du dernier mois",
+            "name": "p4q21b2ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du profit du dernier mois",
+            "name": "p4q21b2iii",
+            "valid_observations_metadata": 19
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du chiffre d'affaires il y a deux mois",
+            "name": "p4q21c1i",
+            "valid_observations_metadata": 5
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du chiffre d'affaires il y a deux mois",
+            "name": "p4q21c1ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du chiffre d'affaires il y a deux mois",
+            "name": "p4q21c1iii",
+            "valid_observations_metadata": 5
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation minimale du profit il y a deux mois",
+            "name": "p4q21c2i",
+            "valid_observations_metadata": 5
+          },
+          {
+            "file_id": "F2",
+            "label": "Meilleure estimation du profit il y a deux mois",
+            "name": "p4q21c2ii",
+            "valid_observations_metadata": 1407
+          },
+          {
+            "file_id": "F2",
+            "label": "Estimation maximale du profit il y a deux mois",
+            "name": "p4q21c2iii",
+            "valid_observations_metadata": 12
+          },
+          {
+            "file_id": "F2",
+            "label": "Est-ce que ces montants ont ete fournis avec l'appui des supports ecrits ou par",
+            "name": "p4q21a",
+            "valid_observations_metadata": 1398
+          },
+          {
+            "file_id": "F2",
+            "label": "Est-ce que vous avez des stocks tels que les marchandises a vendre,.............",
+            "name": "p4q22",
+            "valid_observations_metadata": 1405
+          },
+          {
+            "file_id": "F2",
+            "label": "Etes-vous sur que vous n'avez pas de stock?",
+            "name": "p4q22a",
+            "valid_observations_metadata": 39
+          },
+          {
+            "file_id": "F2",
+            "label": "A combien s'eleve la valeur totale en termes de prix de vente de tout le stock,",
+            "name": "p4q23",
+            "valid_observations_metadata": 1176
+          },
+          {
+            "file_id": "F2",
+            "label": "Au cours des six derniers mois, avez-vous envoye vos employes, hormis les appren",
+            "name": "p4q24d",
+            "valid_observations_metadata": 1159
+          },
+          {
+            "file_id": "F2",
+            "label": "Parmi ceux-ci, combien de jours avez-vous ferme l'entreprise?",
+            "name": "p4q25a",
+            "valid_observations_metadata": 1025
+          },
+          {
+            "file_id": "F2",
+            "label": "a combien s?elevaient les profits de l?entreprise le mois passe ?",
+            "name": "p5q8c",
+            "valid_observations_metadata": 1429
+          },
+          {
+            "file_id": "F2",
+            "label": "Qu?est-ce qui est obligatoire avant de commencer a chercher un nouvel employe ?",
+            "name": "p5q14",
+            "valid_observations_metadata": 1427
+          },
+          {
+            "file_id": "F2",
+            "label": "Des qu?un probleme survient, je cherche une solution dans l?immediat",
+            "name": "p518a",
+            "valid_observations_metadata": 1429
+          },
+          {
+            "file_id": "F2",
+            "label": "Initiative ou motivation personnelle (y compris l'objectif SMART-IP,  le feedbac",
+            "name": "p6q2_5",
+            "valid_observations_metadata": 672
+          },
+          {
+            "file_id": "F2",
+            "label": "Est-ce que quelqu'un d'autre implique dans l'entreprise tel qu'un employe, appre",
+            "name": "p6q6",
+            "valid_observations_metadata": 1427
+          },
+          {
+            "file_id": "F3",
+            "label": "Quelle est la raison principale pour laquelle l entreprise a ete fermee?",
+            "name": "p2q4",
+            "valid_observations_metadata": 16
+          },
+          {
+            "file_id": "F3",
+            "label": "Avez-vous des insuffisances d  stock ou d intrants ?",
+            "name": "p4q16j",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Faites-vous l inven aire d  vos stocks ?",
+            "name": "p4q16k",
+            "valid_observations_metadata": 1350
+          },
+          {
+            "file_id": "F3",
+            "label": "Analysez-vous si les ventes d  vos principaux prod its ou services ont augmente,",
+            "name": "p4q16l",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Avec quelle frequence comparez-vous vos ventes actuelles aux objectifs fixes?",
+            "name": "p4q21",
+            "valid_observations_metadata": 1230
+          },
+          {
+            "file_id": "F3",
+            "label": "Enregistrez-vous tous les achats et ventes d  l entreprise ?",
+            "name": "p4q26",
+            "valid_observations_metadata": 984
+          },
+          {
+            "file_id": "F3",
+            "label": "Paiement des salaires ou ind mnites aux employes :",
+            "name": "p4q31c",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  chiffre d affaires d  la semaine dernere",
+            "name": "p4q32a1i",
+            "valid_observations_metadata": 4
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  chiffre d affaires d  la semaine dernere",
+            "name": "p4q32a1ii",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  chiffre d affaires d  la semaine dernere",
+            "name": "p4q32a1iii",
+            "valid_observations_metadata": 2
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  profit d  la semaine dernere",
+            "name": "p4q32a2i",
+            "valid_observations_metadata": 11
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  profit d  la semaine dernere",
+            "name": "p4q32a2ii",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  profit d  la semaine dernere",
+            "name": "p4q32a2iii",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  chiffre d affaires d  dernier mois",
+            "name": "p4q32b1i",
+            "valid_observations_metadata": 8
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  chiffre d affaires d  dernier mois",
+            "name": "p4q32b1ii",
+            "valid_observations_metadata": 1352
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  chiffre d affaires d  dernier mois",
+            "name": "p4q32b1iii",
+            "valid_observations_metadata": 7
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  profit d  dernier mois",
+            "name": "p4q32b2i",
+            "valid_observations_metadata": 9
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  profit d  dernier mois",
+            "name": "p4q32b2ii",
+            "valid_observations_metadata": 1351
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  profit d  dernier mois",
+            "name": "p4q32b2iii",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  chiffre d affaireS il y a d ux mois",
+            "name": "p4q32c1i",
+            "valid_observations_metadata": 4
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  chiffre d affaireS il y a d ux mois",
+            "name": "p4q32c1ii",
+            "valid_observations_metadata": 1350
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  chiffre d affaireS il y a d ux mois",
+            "name": "p4q32c1iii",
+            "valid_observations_metadata": 5
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation minimale d  profit il y a d ux mois",
+            "name": "p4q32c2i",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F3",
+            "label": "Meilleure estimation d  profit il y a d ux mois",
+            "name": "p4q32c2ii",
+            "valid_observations_metadata": 1350
+          },
+          {
+            "file_id": "F3",
+            "label": "Estimation maximale d  profit il y a d ux mois",
+            "name": "p4q32c2iii",
+            "valid_observations_metadata": 10
+          },
+          {
+            "file_id": "F3",
+            "label": "Est-ce que ces montants ont ete fournis avec l'appui des supports ecrits ou par",
+            "name": "p4q32a",
+            "valid_observations_metadata": 1348
+          }
+        ],
+        "randomized_assignment_or_treatment_candidates": [
+          {
+            "file_id": "F1",
+            "label": null,
+            "name": "group",
+            "valid_observations_metadata": 1500
+          },
+          {
+            "file_id": "F3",
+            "label": "Au cours des 12 derniers mois, avez-vous trouve un emploi a travers un des group",
+            "name": "p2q15",
+            "valid_observations_metadata": 3
+          }
+        ],
+        "variable_count_metadata": 2229
+      },
+      "idno": "TGO_2013-2021_FSCPIT_v02_M",
+      "license_terms_extracted": {
+        "citation_requirement": "Campos, Francisco, Michael Frese, Leonardo Iacovone, Hillary C. Johnson, David McKenzie, Mona Mensmann (2025) \"Long-term and lasting impacts of personal initiative training on entrepreneurial success\", AER Insights, forthcoming",
+        "conditions": "Public access for research purposes only.",
+        "confidentiality_declaration": [
+          "Data have been anonymized by removing personal identifying information of the businesses."
+        ],
+        "disclaimer": "The user of the data acknowledges that the original collector of the data, the authorized distributor of the data, and the relevant funding agency bear no responsibility for use of the data or for interpretations or inferences based upon such uses."
+      },
+      "metadata_endpoint": "https://microdata.worldbank.org/metadata/export/2860/json",
+      "metadata_response": {
+        "bytes": 4457442,
+        "content_type": "application/json; charset=utf-8",
+        "elapsed_seconds": 1.909,
+        "final_url": "https://microdata.worldbank.org/metadata/export/2860/json",
+        "json_parse_ok": true,
+        "ok": true,
+        "sha256": "49cface21c5409f43bc955164ae8edc93fd0c9443e94b03e858161f75ebf3ffe",
+        "status": 200,
+        "truncated": false,
+        "url": "https://microdata.worldbank.org/metadata/export/2860/json"
+      },
+      "neural_training_permission": "not_explicitly_named; at most conditional research use subject to operator/legal review",
+      "redistribution_permission": "not_granted_in_extracted_terms",
+      "study_info": {
+        "abstract": "Standard business training programs aim to boost the incomes of the millions of self-employed business owners in developing countries by teaching basic financial and marketing practices, yet the impacts of such programs are mixed. We test whether a psychology-based personal initiative training approach which teaches and promotes a proactive mindset that focuses on entrepreneurial behaviors can have more success. A randomized controlled trial in Togo assigned microenterprise owners to a control group (N=500); a leading business training program (N=500); or to personal initiative training (N=500). Four follow-up surveys track firm outcomes over two years and show personal initiative training increases firm profits by 31 percent, compared to a statistically insignificant 11 percent for traditional training. The training is cost-effective, paying for itself within one year.",
+        "analysis_unit": "Firm",
+        "data_kind": "Sample survey data [ssd]",
+        "notes": "The experimental sample consists of 789 female-operated businesses and 711 male-operated businesses that applied to a World Bank financed project that offered business training.",
+        "time_periods": [
+          {
+            "cycle": "Baseline",
+            "end": "2013-12",
+            "start": "2013-10"
+          },
+          {
+            "cycle": "Follow-up 1",
+            "end": "2014-09",
+            "start": "2014-09"
+          },
+          {
+            "cycle": "Follow-up 2",
+            "end": "2015-02",
+            "start": "2015-01"
+          },
+          {
+            "cycle": "Follow-up 3",
+            "end": "2015-09",
+            "start": "2015-08"
+          },
+          {
+            "cycle": "Follow-up 4",
+            "end": "2016-09",
+            "start": "2016-08"
+          },
+          {
+            "cycle": "Final follow-up phone survey",
+            "end": "2021-04",
+            "start": "2021-03"
+          },
+          {
+            "cycle": "Final follow-up in-person survey",
+            "end": "2021-10",
+            "start": "2021-09"
+          }
+        ],
+        "universe": "Informal sector firms which applied to a government business training program. See sampling for more information."
+      },
+      "title": "Firm Surveys for Comparing Personal Initiative Training to Traditional Business Training 2013-2021"
+    }
+  }
+}

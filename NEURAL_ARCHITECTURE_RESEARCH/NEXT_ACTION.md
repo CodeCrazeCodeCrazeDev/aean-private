@@ -258,6 +258,42 @@ synthetic diagnostics are permitted only when they attack a bottleneck other
 than ordering and are predeclared; they cannot establish real-world economic
 intelligence. Program qualification remains `NO_QUALIFIED_ARCHITECTURE`.
 
+## 2026-12-11 real-world evidence deep-audit update
+
+The continuation cycle moved the critical path from metadata speculation to
+measured schema reality without weakening the frozen gate:
+
+- **CAUSEE public CSV [MEASURED]** — direct public file acquired locally for
+  read-only aggregate audit only: 1,998 rows, 2,728 columns, 1,998 unique IDs,
+  sha256 `0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446`.
+  The raw microdata file is gitignored and not redistributed.
+- **CAUSEE linkage upper bound [MEASURED]** — 731 nascent-filter ventures have
+  at least one valid timed activity; 11,054 unique venture/action instances are
+  timed; 7,980 have at least one later numeric sales/profit/loss outcome under
+  conservative interval ordering; 479 ventures have at least one timed activity
+  plus later numeric outcome. 19,886 certainly ordered action/outcome pairs are
+  **not a sample count**. Activities are not decisions: decision timestamps,
+  alternatives, motivations and causal relationships are not inferred.
+- **Gate count [MEASURED]** — verified eligible decisions **0**, verified
+  eligible ventures **0**. License, privacy, schema, overlap and independent
+  review remain unresolved; PSED/World Bank microdata are not acquired.
+- **Methodology [MEASURED]** — hidden-lag identifiability audit verdict
+  `PASS_WITH_WARNINGS`. Controlled continuous observations support structural
+  lag identifiability (5/6 correct controlled episodes), but exact-bin
+  discretization, persistence dominance and very few independent episodes make
+  the original endpoint weak. `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN` remains
+  preserved bounded negative evidence; no tuning reopened.
+- **Infrastructure [REPO/MEASURED]** — streaming decision-corpus validator,
+  exact field mapping, access/license matrix, prospective protocol/interface,
+  bottleneck-first candidate registry and resource report now exist. They are
+  coordination/methodology artifacts, not evidence of a superior architecture.
+
+Highest-value next actions are unchanged but sharper: operator/legal review of
+CAUSEE/PSED/World Bank access and decision-time semantics, or approval of the
+prospective evidence protocol. A continuous cash-flow-residual endpoint may be
+predeclared as exploratory methodology only; do not train it merely to show
+activity. Program qualification remains `NO_QUALIFIED_ARCHITECTURE`.
+
 ## If you are a fresh agent resuming this loop
 
 1. Read `OPERATOR_INBOX.md` top-to-bottom — the live frontier is

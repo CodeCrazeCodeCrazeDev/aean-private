@@ -1,0 +1,516 @@
+{
+  "canonical_fields": [
+    "source_identity_and_version",
+    "pseudonymous_venture_identifier",
+    "decision_identifier",
+    "decision_timestamp_or_documented_interval",
+    "pre_decision_economic_state",
+    "explicit_decision_or_action",
+    "available_alternatives_where_documented",
+    "decision_constraints",
+    "outcome_timestamp",
+    "observed_economic_outcome",
+    "outcome_measurement_method",
+    "missing_data_indicators",
+    "evidence_provenance",
+    "licensing_restrictions",
+    "independent_review_status"
+  ],
+  "cross_source_duplicate_rules": [
+    "CAUSEE rows are duplicates of the Australia/CAUSEE cohort in PSED when both are present; never count both",
+    "World Bank Kenya/Togo randomized assignment rows may support causal research but are excluded as operator decisions",
+    "multiple startup activities or survey waves from one venture may be correlated; one venture-level outcome may not be duplicated to inflate decision counts",
+    "source row hashes and canonical decision/outcome hashes must be checked before merge"
+  ],
+  "frozen_gate": {
+    "required_decisions_with_outcomes": 500,
+    "required_ventures": 20,
+    "verified_eligible_decisions_across_all_sources": 0,
+    "verified_eligible_ventures_across_all_sources": 0
+  },
+  "generated_from_audit": "data/real_world_metadata_audit.json",
+  "generated_from_audit_sha256": "d05dc067976fac6bfd8e451c652ecb94212b39b0aa61b210c2da502f5b2cbda5",
+  "schema": "decision-outcome-field-mapping-v1",
+  "sources": {
+    "causee_qut_2012": {
+      "blocking_reason": "despite rich action/outcome schema, the file does not document distinct decision timestamps/alternatives and licensing/independent reviews have not passed",
+      "duplicate_overlap_rule": "CAUSEE is the Australian cohort within the PSED harmonized corpus; rows must never be counted independently in both sources",
+      "field_mapping": {
+        "available_alternatives_where_documented": {
+          "candidate_variables": [],
+          "status": "not_documented_for_activity_rows"
+        },
+        "decision_constraints": {
+          "candidate_variables": [],
+          "status": "not_documented_as_decision_constraints_for_activity_rows"
+        },
+        "decision_identifier": {
+          "candidate_variables": [],
+          "reason": "the public file has venture IDs and activity variables, but no explicit venture-operator decision record identifier",
+          "status": "not_available_as_documented_decision_identifier"
+        },
+        "decision_timestamp_or_documented_interval": {
+          "activity_timing_examples": {
+            "business_registration": [
+              "Q412#/Q413#",
+              "W2_C2M/W2_C2Y",
+              "W3_C2M/W3_C2Y",
+              "W4_C2M/W4_C2Y"
+            ],
+            "financial_institution_funding_sought": [
+              "Q460#/Q461#",
+              "W2_C69M/W2_C69Y",
+              "W3_C69M/W3_C69Y",
+              "W4_C69M/W4_C69Y"
+            ],
+            "first_employee_hired": [
+              "Q468#/Q469#",
+              "W2_C78M/W2_C78Y",
+              "W3_C78M/W3_C78Y",
+              "W4_C78M/W4_C78Y"
+            ],
+            "major_items_purchased": [
+              "Q438#/Q439#",
+              "W2_C33M/W2_C33Y",
+              "W3_C33M/W3_C33Y",
+              "W4_C33M/W4_C33Y"
+            ]
+          },
+          "critical_boundary": "month/year fields document when activities occurred or first occurred, not when the operator decided to perform them; no exact decision time may be inferred",
+          "status": "decision_timestamp_absent_activity_timing_mapped_but_insufficient"
+        },
+        "evidence_provenance": {
+          "status": "mapped_for_file_and_documentation",
+          "value": {
+            "appendices_sha256": "ca8ca30fd49f01d258e04812bdd8ab4ed87e30e5826dce64d51e60aab105ab3d",
+            "csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+            "handbook_sha256": "e7ba1cc1c5b8f33b911abf8e64988829f155cadc9cd87326b91f2742ac478edd",
+            "wave5_questionnaire_sha256": "8218202b8cf91f96f9bece06dd020f3db52ce2902070dd70663c95345af43401"
+          }
+        },
+        "explicit_decision_or_action": {
+          "audit_counts": {
+            "unique_timed_nascent_venture_action_instances": 11054,
+            "ventures_with_any_valid_timed_action": 731
+          },
+          "basis": "reported_by_source survey response",
+          "examples": [
+            "business_registration",
+            "major_items_purchased",
+            "inventory_or_supplies_purchased",
+            "financial_institution_funding_sought",
+            "supplier_credit_established",
+            "first_employee_hired",
+            "business_bank_account_opened",
+            "accountant_retained",
+            "lawyer_retained"
+          ],
+          "mapped_nascent_action_types": 26,
+          "status": "explicit_reported_activities_mapped_not_documented_decisions"
+        },
+        "independent_review_status": {
+          "status": "not_passed_license_privacy_schema_and_qualification_reviews_required"
+        },
+        "licensing_restrictions": {
+          "status": "free_to_read_but_reuse_rights_ambiguous_requires_operator_legal_review",
+          "value": "QUT ePrints metadata exposes DC.rights free_to_read and Copyright 2012 Australian Centre for Entrepreneurship Research; no explicit public-domain, neural-training, commercial-use or redistribution license was found"
+        },
+        "missing_data_indicators": {
+          "status": "mapped_for_audited_fields",
+          "value": "blank/skipped plus documented numeric missing/refusal codes including 88/99/8888/9999/888888888/999999999 depending on field width; public-file anomaly noted: W2_C78M empty while W2_C78Y sometimes populated"
+        },
+        "observed_economic_outcome": {
+          "availability": {
+            "measurement_method": "survey self-report; sales/profit/loss questions refer approximately to the last 12 months",
+            "numeric_metric_counts": {
+              "loss": 2707,
+              "profit": 2782,
+              "sales": 3190
+            },
+            "venture_wave_rows_with_any_numeric_sales_profit_or_loss": {
+              "W1": 963,
+              "W2": 823,
+              "W3": 685,
+              "W4": 487,
+              "W5": 425
+            },
+            "ventures_with_any_numeric_sales_profit_or_loss": 1163
+          },
+          "nascent_variables": {
+            "wave1": [
+              "Q2030# sales",
+              "Q2031# profits",
+              "Q2032# losses"
+            ],
+            "wave5": [
+              "W5_Q18 sales",
+              "W5_Q19 profit",
+              "W5_Q20 loss"
+            ],
+            "waves_2_4": [
+              "Wx_C85 sales",
+              "Wx_C86 profits",
+              "Wx_C87 losses"
+            ]
+          },
+          "status": "survey_reported_outcome_fields_mapped_but_row_level_linkage_not_independently_reviewed",
+          "young_firm_variables": {
+            "wave1": [
+              "Q2027# sales",
+              "Q2028# profits",
+              "Q2029# losses"
+            ],
+            "wave5": [
+              "W5_Q18 sales",
+              "W5_Q19 profit",
+              "W5_Q20 loss"
+            ],
+            "waves_2_4": [
+              "Wx_B18 sales",
+              "Wx_B19 profits",
+              "Wx_B20 losses"
+            ]
+          }
+        },
+        "outcome_measurement_method": {
+          "status": "mapped",
+          "value": "computer-assisted telephone interview survey self-report; estimates encouraged when exact values unknown"
+        },
+        "outcome_timestamp": {
+          "interview_date_variables": [
+            "W1_INT_DAY/W1_INT_MONTH/W1_INT_YEAR",
+            "W2_INT_DAY/W2_INT_MONTH/W2_INT_YEAR",
+            "W3_INT_DAY/W3_INT_MONTH/W3_INT_YEAR",
+            "W4_INT_DAY/W4_INT_MONTH/W4_INT_YEAR",
+            "W5_INT_DAY/W5_INT_MONTH/W5_INT_YEAR"
+          ],
+          "note": "sales/profit/loss questions refer approximately to the last 12 months before interview; exact outcome-realization times are not generally observed",
+          "status": "measurement_timestamp_mapped_outcome_period_approximate"
+        },
+        "pre_decision_economic_state": {
+          "reason": "covariates and prior-wave outcomes exist, but a row-level known_at/observed_at protocol has not been independently validated; none may be fabricated",
+          "status": "unresolved_temporally_valid_mapping_not_established"
+        },
+        "pseudonymous_venture_identifier": {
+          "audit_result": "1998 unique nonblank IDs in the public CSV; duplicate_id_rows=0; any future corpus row must pseudonymize rather than republish this value",
+          "candidate_variables": [
+            "ID"
+          ],
+          "status": "technical_identifier_mapped_but_not_a_qualifying_decision_id"
+        },
+        "source_identity_and_version": {
+          "public_landing_sha256_observed": "bf32d2e5482d4d063810b3de04e0ee6e89635a7fbc31f755f2b6386b0479944a",
+          "status": "mapped",
+          "value": "QUT ePrints 49327 public CSV, 11,619,827 bytes, sha256 0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446"
+        }
+      },
+      "metadata_scale_upper_bound_not_eligible_count": {
+        "control_group_rows": 508,
+        "csv_columns_total": 2728,
+        "csv_rows_total": 1998,
+        "duplicate_id_rows": 0,
+        "nascent_firms_wave1": 731,
+        "note": "metadata upper bounds are not eligible counts",
+        "unique_ids": 1998,
+        "waves": 5,
+        "young_firms_wave1": 679
+      },
+      "schema_audit": {
+        "artifact": "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+        "input_csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+        "scope": "aggregate schema/action-outcome linkage audit only; no row-level microdata artifact",
+        "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1"
+      },
+      "technical_action_outcome_linkage_not_qualifying": {
+        "unique_actions_with_any_certainly_later_numeric_outcome": 7980,
+        "unique_timed_nascent_venture_action_instances": 11054,
+        "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479,
+        "warning": "interval ordering only; not decisions, not causal evidence, not eligible sample count"
+      },
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    "psed_five_cohort_icpsr38154": {
+      "blocking_reason": "variable-level schema cannot be exact until the public codebook or operator-authorized data documentation is lawfully available locally",
+      "field_mapping": {
+        "available_alternatives_where_documented": {
+          "candidate_variables": [],
+          "status": "no_metadata_evidence"
+        },
+        "decision_constraints": {
+          "candidate_variables": [],
+          "status": "no_metadata_evidence"
+        },
+        "decision_identifier": {
+          "candidate_variables": [],
+          "status": "unresolved_schema_access_gated"
+        },
+        "decision_timestamp_or_documented_interval": {
+          "metadata_evidence": "documentation states harmonized timing of startup activities within the startup window, but exact variable names/types/precision are not yet extracted",
+          "status": "unresolved_schema_access_gated"
+        },
+        "evidence_provenance": {
+          "overlap_note": "ICPSR metadata identifies Australia as one harmonized cohort; CAUSEE is that Australian cohort, so overlap is exact at cohort level",
+          "status": "partially_mapped",
+          "value": "ICPSR metadata, DOI and file index are available; row-level provenance requires the data/codebook"
+        },
+        "explicit_decision_or_action": {
+          "candidate_concept": "18 harmonized startup activity types; an activity is not automatically a documented venture-operator decision under the frozen exclusion rule",
+          "status": "unverified_candidate_concept_not_counted"
+        },
+        "independent_review_status": {
+          "status": "not_started"
+        },
+        "licensing_restrictions": {
+          "status": "access_and_reuse_restricted",
+          "value": "member institution or nonmember access process; research/statistical use; redistribution prohibited absent written ICPSR agreement"
+        },
+        "missing_data_indicators": {
+          "status": "unresolved_schema_access_gated"
+        },
+        "observed_economic_outcome": {
+          "candidate_concept": "initial profits or disengagement",
+          "status": "unverified_candidate_concept_not_counted"
+        },
+        "outcome_measurement_method": {
+          "status": "unresolved_likely_survey_self_report_requires_codebook"
+        },
+        "outcome_timestamp": {
+          "metadata_evidence": "outcomes include initial profits or disengagement, but temporal precision and variable names are unverified",
+          "status": "unresolved_schema_access_gated"
+        },
+        "pre_decision_economic_state": {
+          "candidate_variables": [],
+          "status": "unresolved_schema_access_gated"
+        },
+        "pseudonymous_venture_identifier": {
+          "candidate_variables": [],
+          "status": "unresolved_schema_access_gated"
+        },
+        "source_identity_and_version": {
+          "status": "mapped",
+          "value": "ICPSR 38154 V1; exact file version must be recorded after authorized access"
+        }
+      },
+      "metadata_scale_upper_bound_not_eligible_count": {
+        "harmonized_startup_activity_types": 18,
+        "nascent_ventures": 3910,
+        "public_use_file_records": 3910,
+        "public_use_file_variables": 584,
+        "ventures_with_outcome_data": 2541
+      },
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    "worldbank_kenya_get_ahead_1985": {
+      "field_mapping": {
+        "available_alternatives_where_documented": {
+          "status": "no_qualifying_variable"
+        },
+        "decision_constraints": {
+          "status": "no_qualifying_variable"
+        },
+        "decision_identifier": {
+          "reason": "no explicit venture-operator decision identifier was found in metadata",
+          "status": "no_qualifying_variable"
+        },
+        "decision_timestamp_or_documented_interval": {
+          "nonqualifying_variables": [
+            "F8.round",
+            "F9.round"
+          ],
+          "reason": "survey rounds are measurement times, not decision times; sec4_10 asks about loan application in the past year without exact decision date",
+          "status": "no_qualifying_variable"
+        },
+        "evidence_provenance": {
+          "status": "metadata_mapped"
+        },
+        "explicit_decision_or_action": {
+          "nonqualifying_candidates": [
+            "F9.sec4_10 retrospective loan application in past year",
+            "F8/F9.sec7 business-practice behavior or status items",
+            "F9.sec2_4 new business type after closure/relocation",
+            "F1.q20_pay_training_fee hypothetical willingness to pay for training",
+            "F9.anymentoringattend intervention participation measure"
+          ],
+          "reason": "these are reported behaviors, statuses, intervention measures or hypothetical responses, not dated venture-operator decisions with documented alternatives",
+          "status": "no_qualifying_variable"
+        },
+        "independent_review_status": {
+          "status": "not_started"
+        },
+        "licensing_restrictions": {
+          "status": "research_only_registration_required",
+          "value": "public access granted for research purposes only; anonymized; no participant identification; citation required"
+        },
+        "missing_data_indicators": {
+          "status": "metadata_valid_counts_available_but_row_missingness_not_inspected"
+        },
+        "observed_economic_outcome": {
+          "candidate_variables": [
+            "F3.q14_sales",
+            "F3.q15_typicalsales",
+            "F3.q16_profit",
+            "F8.stillinbiz",
+            "F9.ownbiz",
+            "F1.numemployees",
+            "F8.numemployees",
+            "F9.numemployees"
+          ],
+          "note": "exact follow-up sales/profit variables require row-level file documentation before use",
+          "status": "candidate_variables_present"
+        },
+        "outcome_measurement_method": {
+          "status": "survey_self_report_or_interviewer_record_requires_codebook_review"
+        },
+        "outcome_timestamp": {
+          "candidate_variables": [
+            "F8.round",
+            "F9.round"
+          ],
+          "status": "survey_round_available_but_not_decision_linked"
+        },
+        "pre_decision_economic_state": {
+          "candidate_variables": [
+            "F1.numemployees",
+            "F1 market/business baseline covariates"
+          ],
+          "status": "baseline_covariates_present_but_not_linkable_to_a_decision"
+        },
+        "pseudonymous_venture_identifier": {
+          "candidate_variables": [
+            "F1.respondent_id",
+            "F1.rstring",
+            "F8.r1_respondent_id",
+            "F8.respid",
+            "F9.respid",
+            "F4.respid",
+            "F5.respid"
+          ],
+          "status": "candidate_variables_present_but_row_linkage_unverified"
+        },
+        "source_identity_and_version": {
+          "status": "mapped",
+          "value": "KEN_2013-2017_GABIE_v01_M"
+        }
+      },
+      "metadata_scale_upper_bound_not_eligible_count": {
+        "baseline_rows": 3537,
+        "markets": 157,
+        "round_2_3_followup_rows": 7114,
+        "round_4_5_followup_rows": 7074
+      },
+      "randomized_assignment_variables_not_operator_decisions": [
+        "F1.treatedmarket",
+        "F4.treatedmarket",
+        "F1.treattype",
+        "F5.r1_mentored",
+        "F5.r1_mentor_spill"
+      ],
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    "worldbank_togo_personal_initiative_2860": {
+      "field_mapping": {
+        "available_alternatives_where_documented": {
+          "status": "no_qualifying_variable"
+        },
+        "decision_constraints": {
+          "status": "no_qualifying_variable"
+        },
+        "decision_identifier": {
+          "status": "no_qualifying_variable"
+        },
+        "decision_timestamp_or_documented_interval": {
+          "nonqualifying_variables": [
+            "F1.q92 elapsed time from idea to business creation",
+            "F1.q93 events between idea and business creation",
+            "F1.q94*_q3/q4 loan receipt timing"
+          ],
+          "reason": "retrospective intervals and loan receipt timing do not provide exact decision timestamps for loan application or business creation",
+          "status": "no_qualifying_variable"
+        },
+        "evidence_provenance": {
+          "status": "metadata_mapped"
+        },
+        "explicit_decision_or_action": {
+          "nonqualifying_candidates": [
+            "F1.q70/q70a who approves major decisions",
+            "F1.q94* loan application/receipt counts and dates",
+            "new product/service introduction recall variables"
+          ],
+          "reason": "authority, counts and retrospective events are not explicit dated operator decisions with documented alternatives",
+          "status": "no_qualifying_variable"
+        },
+        "independent_review_status": {
+          "status": "not_started"
+        },
+        "licensing_restrictions": {
+          "status": "research_use_terms_require_exact_extraction_and_operator_review"
+        },
+        "missing_data_indicators": {
+          "status": "metadata_valid_counts_available_but_row_missingness_not_inspected"
+        },
+        "observed_economic_outcome": {
+          "candidate_variables": [
+            "F1.q85a2ii weekly profit estimate",
+            "q85 sales/profit estimate families",
+            "F2.p2q3 closure reason",
+            "F3/F4/F5.p2q4 closure reason",
+            "employment/personnel variables"
+          ],
+          "status": "candidate_variables_present"
+        },
+        "outcome_measurement_method": {
+          "status": "survey_self_report_requires_codebook_review"
+        },
+        "outcome_timestamp": {
+          "status": "followup_wave_available_but_not_decision_linked"
+        },
+        "pre_decision_economic_state": {
+          "status": "baseline_covariates_present_but_not_linkable_to_a_decision"
+        },
+        "pseudonymous_venture_identifier": {
+          "candidate_variables": [
+            "F1.id_entreprise",
+            "F2.id_entreprise",
+            "F3.id_entreprise",
+            "F4.id_entreprise",
+            "F5.id_entreprise"
+          ],
+          "status": "candidate_variables_present_but_row_linkage_unverified"
+        },
+        "source_identity_and_version": {
+          "status": "mapped_pending_exact_idno_extraction",
+          "value": "World Bank catalog 2860"
+        }
+      },
+      "metadata_scale_upper_bound_not_eligible_count": {
+        "baseline_firms": 1500,
+        "experimental_groups": 3,
+        "longitudinal_files": 5
+      },
+      "randomized_assignment_variables_not_operator_decisions": [
+        "F1.group"
+      ],
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    }
+  },
+  "updated_at": "2026-12-11",
+  "validation_pipeline": {
+    "cli": "scripts/decision_corpus_validate.py",
+    "current_counts_toward_frozen_gate": {
+      "accepted_decisions": 0,
+      "accepted_ventures": 0
+    },
+    "ledger_schema": "real-world-decision-qualification-ledger-v1",
+    "statuses": [
+      "accepted",
+      "pending",
+      "rejected"
+    ],
+    "streaming_validator": "ops/decision_corpus.py",
+    "temporal_split_check": "check_time_split"
+  }
+}

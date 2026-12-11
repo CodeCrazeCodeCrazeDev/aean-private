@@ -5,6 +5,38 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**NEURAL EVIDENCE ACCESS — exact blockers (2026-12-11)** `[MEASURED/REPO]`:
+
+The evidence audit is complete enough to name the critical path precisely. No
+historical source currently counts: verified eligible decisions **0**, ventures
+**0** toward the frozen 500/20 neural re-entry gate.
+
+1. **CAUSEE license/legal review** — the public CSV was acquired read-only
+   (sha256 `0bd6a0c2…528446`) and schema-audited, but public readability is not
+   established permission for neural training, redistribution or commercial
+   downstream use. Need operator/qualified legal determination.
+2. **Decision-time semantics** — CAUSEE supplies dated startup activities and
+   later self-reported outcomes, not documented decision timestamps,
+   alternatives or decision context. Decide whether the frozen specification can
+   ever accept such activity rows; under the current conservative reading, it
+   cannot.
+3. **PSED access** — ICPSR 38154 requires authorized account/institutional
+   access and terms review. The agent did not accept terms or bypass access.
+4. **World Bank access** — Kenya GET Ahead and Togo require authorized
+   registration/login plus research-only license interpretation before microdata
+   acquisition/use.
+5. **Independent/privacy/schema review** — even a licensed source still needs
+   privacy, leakage, overlap/deduplication and independent qualification review
+   before any row counts.
+6. **Prospective fallback approvals** — protocol/interface are prepared, but no
+   recruitment, personal-data collection or intervention may begin before
+   operator/ethics/reviewer approvals.
+
+Operator input needed: legal/access decisions or supplied authorized files. No
+payment, agreement acceptance, recruitment or external contact is authorized by
+the agent.
+
+
 **RESOLVED 2026-12-09** `[MEASURED]`: mailbox measured twice (0
 replies, 2 sends in transient retry); all 6 outstanding sends
 executed (receipts 21–26 → contact-020..025) — contacted is now

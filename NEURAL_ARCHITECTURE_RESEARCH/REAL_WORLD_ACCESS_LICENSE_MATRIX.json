@@ -1,0 +1,217 @@
+{
+  "generated_at_utc": "2026-12-11T19:35:01.738413+00:00",
+  "input_artifacts": {
+    "causee_public_schema_audit": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+      "sha256": "9f9c54f04a5146fa32fb72e3787bae103d05249a848fe5cbd16e8f0cbbd0fdc1"
+    },
+    "metadata_audit": {
+      "path": "data/real_world_metadata_audit.json",
+      "sha256": "d05dc067976fac6bfd8e451c652ecb94212b39b0aa61b210c2da502f5b2cbda5"
+    }
+  },
+  "overall": {
+    "any_source_currently_counts": false,
+    "key_result": "CAUSEE numerically contains thousands of timed venture activity instances across hundreds of ventures, but the frozen gate remains at zero because these are not documented decision records with decision timestamps, alternatives, license clearance and independent review.",
+    "nearest_potential_path": "operator license/access review of CAUSEE and PSED plus explicit schema review; if decision-time evidence is absent, prospective collection is required",
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0
+  },
+  "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "resource_snapshot_after": {
+    "cpu_percent_1s": 11.5,
+    "cuda_available": false,
+    "disk_free_bytes": 7103991808,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 94.4,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797017701.7540343,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 972288000,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 88.5,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null
+    },
+    "usable_cpus": 4
+  },
+  "rows": [
+    {
+      "access_status": "operator_account_or_institutional_access_required; no terms accepted; direct public documentation host resolved to unreachable private address in this environment",
+      "decision_action_evidence": "18 harmonized startup activities are documented at metadata level; activities are not automatically documented decisions",
+      "entity_temporal_linkage": "not row-verified",
+      "license_terms": {
+        "commercial_downstream_use": "not_permitted_or_unresolved_under_research_statistical_terms; operator/legal review required",
+        "dataset_access": "member institution account or nonmember access process required; no account/terms acceptance attempted",
+        "metadata_license": "ICPSR metadata record licensed CC BY-NC 3.0 US per DDI export",
+        "neural_training_permission": "unresolved; dataset terms limit use to research/statistical purposes and require operator/legal review",
+        "redistribution_permission": "prohibited_without_written_icpsr_agreement"
+      },
+      "microdata_acquired": false,
+      "operator_actions_required": [
+        "provide authorized ICPSR account/member access or lawfully obtained public documentation",
+        "review and accept terms personally or through an authorized institutional representative",
+        "supply files for read-only schema extraction",
+        "commission license/privacy/schema/independent reviews"
+      ],
+      "outcome_evidence": "initial profits or disengagement outcomes documented at metadata level",
+      "overlap_duplicates": "includes the Australian cohort; exact overlap with CAUSEE must be deduplicated",
+      "priority": 1,
+      "privacy_confidentiality": "ICPSR confidentiality terms; no subject identification or redistribution",
+      "scale_metadata": {
+        "countries": 4,
+        "records": 3910,
+        "startup_activity_types": 18,
+        "variables": 584,
+        "ventures_with_outcome_data": 2541
+      },
+      "schema_status": "file index verified, but variable-level schema unavailable locally because public codebook download failed and microdata access is gated",
+      "source_id": "psed-five-cohort-icpsr38154",
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    {
+      "access_status": "metadata and access page reachable; login/registration text present; no microdata downloaded",
+      "commercial_downstream_use": "not_permitted_by_metadata_research_only_terms",
+      "decision_action_evidence": "business-practice/event variables exist, but treatment assignment is randomized and explicit dated operator decision records with alternatives are unverified",
+      "entity_temporal_linkage": "entity/round candidates identified but not row-verified",
+      "license_terms": {
+        "citation_requirement": "The use of the datasets must be acknowledged using a citation which would include:\n- the identification of the Primary Investigator (including country name)\n- the full title of the survey and its acronym (when available), and the year(s) of implementation\n- the survey reference number\n- the source and date of download (for datasets disseminated online)\n\nExample:\n\nDavid McKenzie and Susana Puerto (2017) \"Growing Markets through Business Training for Female Entrepreneurs: A Market-Level Randomized Experiment in Kenya\", Mimeo. World Bank. Ref. KEN_2013-2017_GABIE_v01_M. Dataset downloaded from [URL] on [date].",
+        "conditions": "Public access granted for research purposes only",
+        "confidentiality_declaration": [
+          "Identifying information have been removed to anonymize the data for public release. It should only be used for research purposes, with no attempt made to identify individual participants."
+        ],
+        "disclaimer": "The user of the data acknowledges that the original collector of the data, the authorized distributor of the data, and the relevant funding agency bear no responsibility for use of the data or for interpretations or inferences based upon such uses."
+      },
+      "microdata_acquired": false,
+      "neural_training_permission": "not_explicitly_named; at most conditional research use subject to operator/legal review",
+      "operator_actions_required": [
+        "register/login and accept World Bank terms through an authorized account",
+        "confirm whether research-only terms permit the intended neural research use",
+        "perform row-level schema, privacy, leakage and independent reviews"
+      ],
+      "outcome_evidence": "sales, profits, employees and business-operation variables identified in metadata",
+      "overlap_duplicates": "possible conceptual/file overlap with AEA/ICPSR replication corpus; hash-match before any merge",
+      "priority": 2,
+      "privacy_confidentiality": "identifying information removed; no attempt may be made to identify participants",
+      "scale_metadata": {
+        "baseline_cases": 3537,
+        "baseline_variables": 959,
+        "markets_reported": 157,
+        "round2_round3_rows": 7114,
+        "round4_round5_rows": 7074
+      },
+      "schema_status": "2,393 metadata variables scanned; row-level schema not extracted",
+      "source_id": "worldbank-kenya-get-ahead-1985",
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    {
+      "access_status": "metadata and access page reachable; no microdata downloaded; terms acceptance not attempted",
+      "commercial_downstream_use": "not_permitted_by_metadata_research_only_terms",
+      "decision_action_evidence": "major-decision approval and financing/practice variables exist, but randomized treatment assignment is not a venture-operator decision and explicit dated decision records are unverified",
+      "entity_temporal_linkage": "entity/treatment candidates identified but not row-verified",
+      "license_terms": {
+        "citation_requirement": "Campos, Francisco, Michael Frese, Leonardo Iacovone, Hillary C. Johnson, David McKenzie, Mona Mensmann (2025) \"Long-term and lasting impacts of personal initiative training on entrepreneurial success\", AER Insights, forthcoming",
+        "conditions": "Public access for research purposes only.",
+        "confidentiality_declaration": [
+          "Data have been anonymized by removing personal identifying information of the businesses."
+        ],
+        "disclaimer": "The user of the data acknowledges that the original collector of the data, the authorized distributor of the data, and the relevant funding agency bear no responsibility for use of the data or for interpretations or inferences based upon such uses."
+      },
+      "microdata_acquired": false,
+      "neural_training_permission": "not_explicitly_named; at most conditional research use subject to operator/legal review",
+      "operator_actions_required": [
+        "complete authorized World Bank access/terms process",
+        "confirm research-only neural-use permission",
+        "perform row-level schema, privacy, leakage and independent reviews"
+      ],
+      "outcome_evidence": "profit/sales/employment-style outcomes identified in metadata across longitudinal followups",
+      "overlap_duplicates": "no established overlap with PSED/CAUSEE; still requires entity/file dedupe if merged",
+      "priority": 3,
+      "privacy_confidentiality": "business personal identifying information anonymized according to metadata",
+      "scale_metadata": {
+        "baseline_cases": 1500,
+        "baseline_variables": 725,
+        "followup_files": 6,
+        "longitudinal_coverage": "2013-2021"
+      },
+      "schema_status": "metadata variables scanned; row-level schema not extracted",
+      "source_id": "worldbank-togo-personal-initiative-2860",
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    },
+    {
+      "access_status": "QUT ePrints landing and direct public CSV accessible without login in this environment; access previously intermittent and must not be treated as reuse permission",
+      "decision_action_evidence": {
+        "critical_boundary": "these are dated activity/action occurrences, not documented decision timestamps or documented decision alternatives",
+        "nascent_action_types_mapped": 26,
+        "unique_timed_nascent_venture_action_instances": 11054,
+        "ventures_with_any_valid_timed_action": 731
+      },
+      "entity_temporal_linkage": {
+        "action_outcome_pairs_with_certain_temporal_order_not_a_sample_count": 19886,
+        "interpretation": "conservative interval ordering only; no exact dates, causal relationships or decision times are inferred",
+        "pairs_where_outcome_measurement_precedes_action": 560,
+        "pairs_with_unresolved_order_due_to_precision_or_overlap": 973,
+        "unique_venture_action_instances_with_any_later_numeric_outcome": 7980,
+        "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479
+      },
+      "input_csv_sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+      "license_terms": {
+        "commercial_downstream_use": "unresolved_not_granted",
+        "eprints_rights_metadata": [
+          "free_to_read",
+          "Copyright 2012 Australian Centre for Entrepreneurship Research"
+        ],
+        "handbook_evidence": "public-release/open-access wording and deidentification are documented, but exact reuse license text was not found",
+        "neural_training_permission": "unresolved_not_explicit",
+        "redistribution_permission": "not_granted_in_accessible_metadata"
+      },
+      "microdata_acquired": true,
+      "microdata_use_scope": "local read-only schema/aggregate audit only; no training, redistribution or row-level publication",
+      "operator_actions_required": [
+        "obtain legal/license determination for neural training and downstream use",
+        "complete independent privacy/schema/qualification review",
+        "decide whether observed activity timing can ever satisfy the frozen decision-time requirement; absent explicit decision timestamps, it cannot",
+        "deduplicate against PSED before any future use"
+      ],
+      "outcome_evidence": {
+        "measurement_method": "survey self-report; sales/profit/loss questions refer approximately to the last 12 months",
+        "numeric_metric_counts": {
+          "loss": 2707,
+          "profit": 2782,
+          "sales": 3190
+        },
+        "venture_wave_rows_with_any_numeric_sales_profit_or_loss": {
+          "W1": 963,
+          "W2": 823,
+          "W3": 685,
+          "W4": 487,
+          "W5": 425
+        },
+        "ventures_with_any_numeric_sales_profit_or_loss": 1163
+      },
+      "overlap_duplicates": "CAUSEE is the Australian cohort represented in the PSED harmonized corpus; never count both independently",
+      "priority": 4,
+      "privacy_confidentiality": "public file documented as deidentified; effectuation/bricolage variables omitted due intellectual-property agreements",
+      "scale_metadata": {
+        "control_group_rows": 508,
+        "csv_columns_total": 2728,
+        "csv_rows_total": 1998,
+        "duplicate_id_rows": 0,
+        "nascent_firms_wave1": 731,
+        "unique_ids": 1998,
+        "young_firms_wave1": 679
+      },
+      "schema_status": "exact wide-schema audit completed from public CSV and handbook appendices; no row-level artifact published",
+      "source_id": "causee-qut-2012",
+      "verified_eligible_decisions": 0,
+      "verified_eligible_ventures": 0
+    }
+  ],
+  "schema": "real-world-access-license-matrix-v1"
+}

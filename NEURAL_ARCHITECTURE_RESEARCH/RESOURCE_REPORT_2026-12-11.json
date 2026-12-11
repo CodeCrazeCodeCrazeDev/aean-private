@@ -1,0 +1,61 @@
+{
+  "schema": "research-resource-report-v1",
+  "generated_at_utc": "2026-12-11T19:58:00Z",
+  "branch": "devin/research-swarm-jepa-controls",
+  "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "current_light_snapshot": {
+    "schema": "research-resource-snapshot-v1-light",
+    "measured_at_unix": 1797020163.7657626,
+    "ram_total_bytes": 8475332608,
+    "ram_available_bytes": 1172172800,
+    "ram_used_percent": 86.2,
+    "disk_total_bytes": 127330410496,
+    "disk_free_bytes": 6307315712,
+    "disk_used_percent": 95.0,
+    "logical_cpus": 4,
+    "cpu_percent_0_1s": 78.6,
+    "cuda_available": false,
+    "cuda_measurement_basis": "torch.cuda.is_available() was false in measured resource probes on 2026-12-11; this light snapshot avoids a costly repeated torch import"
+  },
+  "measured_cycle_low_water": {
+    "ram_available_bytes_observed": 431603712,
+    "disk_free_bytes_observed": 328388608,
+    "source": "data/hidden_lag_identifiability_audit.json resource_snapshot_after",
+    "interpretation": "low-water observations during the bounded research day; disk later increased after filesystem changes outside this research artifact"
+  },
+  "causee_streaming_audit": {
+    "input_csv_bytes": 11619827,
+    "rows_total": 1998,
+    "columns_total": 2728,
+    "runtime_wall_seconds": 10.337,
+    "preflight_ram_available_bytes": 1159192576,
+    "after_ram_available_bytes": 940019712,
+    "disk_free_bytes_after": 7218581504,
+    "memory_strategy": "streaming csv.DictReader row pass; no dataframe or model checkpoint loaded"
+  },
+  "recent_experiment_costs": {
+    "jepa_channel_paired_v2_runtime_seconds": 162.957,
+    "input_integrity_cost_surface_runtime_seconds": 18.672,
+    "hidden_lag_ssm_screen_wall_seconds": 117.686,
+    "hidden_lag_ssm_screen_process_cpu_seconds": 51.578,
+    "hidden_lag_identifiability_audit_wall_seconds": 0.277
+  },
+  "infrastructure_controls": [
+    "ops/research_resources.py preflight before memory-heavy work",
+    "advisory memory-heavy lock prevents concurrent local training probes",
+    "atomic JSON checkpoint/report writes",
+    "streaming metadata/csv ingestion preferred over dataframes",
+    "no paid compute, model-checkpoint downloads or production changes authorized"
+  ],
+  "authorized_remote_execution_investigation": {
+    "status": "no authorized independent worker provider available in this environment",
+    "evidence": "prior Devin subagent probe failed with Permission denied: no API providers are available; no paid credits authorized",
+    "consequence": "research remains sequential logical-worker execution; no genuine parallel-swarm claim is made"
+  },
+  "policy": {
+    "concurrent_memory_heavy_experiments": "prevented_by_lock",
+    "new_large_dependencies": "not_authorized",
+    "agent_authorized_spend_usd": 0
+  }
+}

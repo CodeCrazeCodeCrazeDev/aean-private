@@ -1,0 +1,116 @@
+"""Draft-only interface for prospective decision/outcome evidence.
+
+This tool prepares templates and validates completed local drafts. It does not
+recruit participants, collect personal data, contact anyone or activate a study.
+A prospective protocol requires explicit operator/ethics/independent approvals
+before real evidence collection.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from ops.decision_corpus import validate_jsonl_stream, validate_rows
+from ops.research_resources import atomic_write_json
+
+DRAFT_SCHEMA = "prospective-decision-record-draft-v1"
+
+
+def draft_template() -> dict:
+    return {
+        "schema": DRAFT_SCHEMA,
+        "status": "template_only_not_evidence",
+        "instructions": {
+            "activation": "do not use for real participants until operator, ethics/privacy and independent-review approvals are documented",
+            "no_fabrication": "leave unavailable timestamps, alternatives, constraints, motivations and causal relations empty; never infer them",
+            "basis_values": "use only observed or reported_by_source for evidence fields",
+        },
+        "record_id": None,
+        "source_id": "aean-prospective-operator-ledger",
+        "source_version": "protocol-not-approved-v1",
+        "source_row_id": None,
+        "venture_id": None,
+        "decision_id": None,
+        "decision_timestamp": None,
+        "decision_interval": {"start": None, "end": None},
+        "pre_decision_state": [
+            {"name": None, "value": None, "unit": None,
+             "observed_at": None, "known_at": None, "basis": None,
+             "source_ref": None}
+        ],
+        "decision_actor": None,
+        "assignment_type": "observational",
+        "action": {
+            "description": None, "type": None, "parameters": None,
+            "alternatives": None, "constraints": None, "basis": None,
+            "source_ref": None,
+        },
+        "outcome_timestamp": None,
+        "outcome_interval": {"start": None, "end": None},
+        "outcome": {
+            "description": None,
+            "metrics": [
+                {"name": None, "value": None, "unit": None,
+                 "measurement_method": None, "basis": None,
+                 "source_ref": None}
+            ],
+            "measurement_method": None,
+            "basis": None,
+        },
+        "missing_data": ["template incomplete"],
+        "evidence_provenance": {"document_refs": [], "evidence_urls": [], "collector": None},
+        "license": {"license_id": None, "restrictions": []},
+        "privacy_status": None,
+        "independent_review_status": "not_started",
+        "approvals": {
+            "operator_protocol_approval": False,
+            "ethics_privacy_review": False,
+            "independent_schema_review": False,
+        },
+    }
+
+
+def load_rows(path: str):
+    text = Path(path).read_text(encoding="utf-8")
+    try:
+        payload = json.loads(text)
+        if isinstance(payload, dict) and isinstance(payload.get("rows"), list):
+            return payload["rows"]
+        if isinstance(payload, dict):
+            return [payload]
+        if isinstance(payload, list):
+            return payload
+    except json.JSONDecodeError:
+        pass
+    return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="command", required=True)
+    tp = sub.add_parser("template", help="write a blank draft template")
+    tp.add_argument("--out", required=True)
+    vp = sub.add_parser("validate-draft", help="validate local completed draft rows")
+    vp.add_argument("--input", required=True)
+    vp.add_argument("--out", required=True)
+    vp.add_argument("--allow-unknown-sources", action="store_true")
+    args = ap.parse_args(argv)
+    if args.command == "template":
+        digest = atomic_write_json(args.out, draft_template())
+        print(json.dumps({"out": args.out, "sha256": digest,
+                          "status": "template_only_not_evidence"}, indent=2))
+        return 0
+    rows = load_rows(args.input)
+    report = validate_rows(rows, registry_sources=None if args.allow_unknown_sources else {"aean-prospective-operator-ledger"})
+    report["interface"] = DRAFT_SCHEMA
+    report["collection_activation"] = "not_activated_by_this_tool"
+    digest = atomic_write_json(args.out, report)
+    print(json.dumps({"out": args.out, "sha256": digest,
+                      "row_counts": report["row_counts"]}, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
