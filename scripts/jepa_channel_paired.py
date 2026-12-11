@@ -43,6 +43,10 @@ CALIBRATION_TIE = 0.02
 FP_TOLERANCE = 0.05
 
 
+def progress(started, message):
+    print(f"[{time.perf_counter() - started:8.1f}s] {message}", flush=True)
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -255,12 +259,15 @@ def _control_scores(scorers, cal_packed, tst_packed, quantile):
 def run(args):
     torch.set_num_threads(1)
     started = time.perf_counter()
+    progress(started, "collecting mixed training rows")
     train = collect_pairs_mixed(args.episodes, seed=args.seed,
                                 horizon=args.horizon)
+    progress(started, f"training rows collected: {len(train)}")
     train_x, train_bins = obs_matrix(train)
     scorers = {name: control_scorer(name, train_x, train_bins)
                for name in CONTROL_NAMES}
 
+    progress(started, "control scorers fit; initializing model")
     torch.manual_seed(args.seed)
     model = AEANModel(aean_tiny())
     hist = pretrain_wm(model, train, epochs=args.epochs,
@@ -269,8 +276,10 @@ def run(args):
                        sigreg_weight=args.sigreg_weight)
     model.eval()
     predictor = hist["jepa_predictor"]
+    progress(started, "bounded JEPA probe training complete")
     rows, raw_scores, tradeoffs = {}, {}, {}
     for cfg_name, cfg in CONFIGS.items():
+        progress(started, f"{cfg_name}: collecting calibration/test rows")
         cal = collect_pairs(args.test_episodes, seed=args.calibration_seed,
                             horizon=args.horizon, cfg=cfg)
         tst = collect_pairs(args.test_episodes, seed=args.test_seed,
@@ -280,6 +289,7 @@ def run(args):
         cal_packed = {c: pack_obs(cal_obs[c]) for c in CONDITIONS}
         tst_packed = {c: pack_obs(tst_obs[c]) for c in CONDITIONS}
 
+        progress(started, f"{cfg_name}: scoring JEPA rows")
         jepa_cal_good = jepa_scores(model, predictor, cal, cal_obs["clean"],
                                     batch=args.batch)
         jepa_test_good = {
@@ -292,6 +302,7 @@ def run(args):
         jepa_flags = {c: np.asarray(jepa_test_good[c]) < jepa_thr
                       for c in CONDITIONS}
 
+        progress(started, f"{cfg_name}: scoring simple controls")
         cal_control_bad, control_bad, detector_rows, raw_ctrl = \
             _control_scores(scorers, cal_packed, tst_packed, args.quantile)
         detector_rows = {"jepa": jepa_row, **detector_rows}
@@ -310,6 +321,7 @@ def run(args):
         paired = paired_summary(jepa_flags, union_flags)
         tradeoff = config_tradeoff(jepa_row, union_row)
         tradeoffs[cfg_name] = tradeoff
+        progress(started, f"{cfg_name}: comparison complete")
         rows[cfg_name] = {
             "n_calibration": len(cal), "n_test": len(tst),
             "detectors": detector_rows,
