@@ -1,0 +1,41 @@
+{
+  "disposable_scan": {
+    "candidate_bytes": 0,
+    "candidate_count": 0,
+    "candidates": [],
+    "deleted": false,
+    "note": "operator disposition required before deletion",
+    "root": "data",
+    "schema": "research-disposable-scan-v1"
+  },
+  "github_runner_investigation": {
+    "current_scope": "governance/contract CI only on master push/pull_request",
+    "existing_workflow": ".github/workflows/governance-ci.yml",
+    "reason": "existing runner authorization is evidence of CI use, not approval for training workloads or artifact storage; operator decision required before adding research workflows",
+    "research_execution_authorized": false,
+    "runs_on": "ubuntu-latest"
+  },
+  "ok": true,
+  "schema": "research-resource-preflight-v1",
+  "snapshot": {
+    "cpu_percent_1s": 100.0,
+    "cuda_available": false,
+    "disk_free_bytes": 670121984,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 99.5,
+    "logical_cpus": 4,
+    "measured_at_unix": 1796998483.8553398,
+    "path": "C:\\Users\\peterson\\aean",
+    "ram_available_bytes": 851345408,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 90.0,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null
+    },
+    "usable_cpus": 4
+  },
+  "violations": []
+}

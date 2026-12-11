@@ -1,0 +1,411 @@
+{
+  "graph_id": "research-dependency-graph-v1",
+  "updated_at": "2026-12-11",
+  "baseline_commit": "81303d7",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "qualification_boundary": {
+    "formal_neural_qualification_requires": [
+      "frozen hypotheses and acceptance criteria",
+      "500 real dated decisions with outcomes across 20 ventures, time-split",
+      "small-module held-out proper-score plateau across 3 seeds",
+      "operator compute authorization",
+      "matched-resource competitive baselines",
+      "protected evaluation datasets",
+      "statistical uncertainty estimates",
+      "ablations",
+      "independent replication",
+      "adversarial evaluation"
+    ],
+    "exploratory_experiments_are_not_qualification": true,
+    "synthetic_success_is_not_real_world_economic_intelligence": true
+  },
+  "blockers": [
+    {
+      "blocker_id": "B-real-decision-corpus",
+      "kind": "real_world_evidence",
+      "status": "operator_and_time_dependent",
+      "measured_state": "11 decisions across 3 ventures in baseline snapshot; 3 decisions-with-outcomes; required 500 outcome-bearing decisions across 20 ventures",
+      "blocks_formal_qualification": true,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-independent-review",
+      "kind": "external_review",
+      "status": "operator_dependent",
+      "blocks_formal_qualification": true,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-compute-resource",
+      "kind": "compute_memory_disk",
+      "status": "partially_mitigable_locally",
+      "measured_state": "CPU-only, 4 CPUs, no CUDA, roughly 0.18-1.09 GB RAM available and 769-854 MB disk free in prior cycle",
+      "blocks_formal_qualification": true,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-operator-authorization",
+      "kind": "governance",
+      "status": "operator_dependent",
+      "blocks_external_actions_paid_compute_production_and_scale": true,
+      "blocks_all_exploration": false
+    },
+    {
+      "blocker_id": "B-independent-worker-provider",
+      "kind": "orchestration",
+      "status": "unavailable_in_current_environment",
+      "measured_state": "three attempted Devin subagent spawns failed with Permission denied: no API providers are available",
+      "blocks_genuine_parallel_swarm": true,
+      "blocks_logical_sequential_research": false
+    },
+    {
+      "blocker_id": "B-cost-model-input-integrity",
+      "kind": "domain_preference_evidence",
+      "status": "not_required_for_conditional_surface",
+      "blocks_deployment_threshold_selection": true,
+      "blocks_conditional_scientific_analysis": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-operating-rules-statistical-control",
+      "candidate": "deterministic rules + statistical/evidence controls",
+      "research_class": "immediately_executable",
+      "status": "current_operating_baseline_qualified_with_scope",
+      "dependencies": [],
+      "blockers": [],
+      "permitted_work": "preserve as control in every comparison; improve deterministic workflow gates through existing business WPs",
+      "qualification_effect": "baseline only; not neural superiority"
+    },
+    {
+      "hypothesis_id": "H-input-integrity-costed-gate",
+      "candidate": "input-integrity detector operating-point analysis",
+      "research_class": "immediately_executable",
+      "status": "unmeasured_conditional_decision_surface",
+      "dependencies": [
+        "D-jepa-channel-paired-raw-scores"
+      ],
+      "blockers": [],
+      "permitted_work": "cost-sensitive break-even/sensitivity analysis over independent prevalence and cost-ratio variables using existing raw scores",
+      "qualification_effect": "no deployment threshold and no architecture qualification"
+    },
+    {
+      "hypothesis_id": "H-jepa-input-integrity",
+      "candidate": "JEPA channel-consistency input-integrity detector",
+      "research_class": "dependent_on_operator_authorization",
+      "status": "deprioritized_no_detection_power_advantage",
+      "dependencies": [
+        "D-cost-model-input-integrity"
+      ],
+      "blockers": [
+        "B-cost-model-input-integrity"
+      ],
+      "permitted_work": "none beyond the conditional surface unless a materially different latent-prediction hypothesis is predeclared",
+      "qualification_effect": "not qualified; do not integrate"
+    },
+    {
+      "hypothesis_id": "H-lightweight-recurrent-economic-world-model",
+      "candidate": "lightweight recurrent economic world model",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "forecast_baseline_negative_but_diagnostics_permitted",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "permitted_work": "small synthetic nonlinear/regime-shift forecasting and calibration diagnostics against persistence/ridge; formal decision qualification remains gated",
+      "qualification_effect": "diagnostic only"
+    },
+    {
+      "hypothesis_id": "H-structured-latent-predictive",
+      "candidate": "structured latent-state predictive architecture",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "untested_as_structured_latent_forecasting_hypothesis",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "permitted_work": "tiny controlled latent-state diagnostic if a measurable limitation of recurrent/linear baselines is predeclared",
+      "qualification_effect": "diagnostic only"
+    },
+    {
+      "hypothesis_id": "H-hybrid-neural-symbolic",
+      "candidate": "hybrid recurrent neural + symbolic architecture",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "measured_partially_retained_as_system_pattern",
+      "dependencies": [],
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "permitted_work": "mechanism composition and evidence-grounding diagnostics; already the strongest architecture pattern",
+      "qualification_effect": "not neural superiority by itself"
+    },
+    {
+      "hypothesis_id": "H-compact-transformer-economic-representation",
+      "candidate": "compact Transformer economic representation model",
+      "research_class": "dependent_on_additional_compute",
+      "status": "substrate_scoped_not_competitive",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "permitted_work": "only small targeted mechanism diagnostics; broad substrate scale-up unjustified",
+      "qualification_effect": "no qualification"
+    },
+    {
+      "hypothesis_id": "H-state-space-economic-dynamics",
+      "candidate": "state-space economic dynamics model",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "unverified_prior_negative_claim_no_reproducible_artifact",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "permitted_work": "small linear/nonlinear dynamics diagnostic against ridge/GRU if sample-efficiency or stability hypothesis is predeclared",
+      "qualification_effect": "diagnostic only"
+    },
+    {
+      "hypothesis_id": "H-memory-augmented-economic-reasoning",
+      "candidate": "memory-augmented economic reasoning architecture",
+      "research_class": "dependent_on_real_world_decision_outcome_evidence",
+      "status": "no_surviving_decision_relevant_hypothesis",
+      "dependencies": [
+        "D-real-decision-corpus"
+      ],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "permitted_work": "synthetic retention/forgetting micro-diagnostics only; no architecture qualification",
+      "qualification_effect": "diagnostic only"
+    },
+    {
+      "hypothesis_id": "H-carved-evidence-decision-substrate",
+      "candidate": "carved/gated compact substrate",
+      "research_class": "dependent_on_real_world_decision_outcome_evidence",
+      "status": "substrate_positive_decision_negative",
+      "dependencies": [
+        "D-real-decision-corpus"
+      ],
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "permitted_work": "none unless a new decision-relevant mechanism hypothesis appears; prior closed-loop decision transfer failed",
+      "qualification_effect": "not qualified"
+    },
+    {
+      "hypothesis_id": "H-mechanism-composing-world-model",
+      "candidate": "mechanism-composing world model",
+      "research_class": "immediately_executable",
+      "status": "measured_positive_bounded_but_saturated",
+      "dependencies": [],
+      "blockers": [],
+      "permitted_work": "use as deterministic/statistical control and architecture-by-construction pattern; no named open mechanism family remains",
+      "qualification_effect": "not a neural superiority claim"
+    },
+    {
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "candidate": "decision-outcome corpus acquisition pipeline",
+      "research_class": "executable_with_legitimate_public_data",
+      "status": "unbuilt_registry_required",
+      "dependencies": [],
+      "blockers": [],
+      "permitted_work": "metadata/provenance/license/temporal-linkage audit without downloading restricted data; document precise gaps and prospective collection protocol",
+      "qualification_effect": "evidence acquisition only; does not satisfy gate without validation"
+    },
+    {
+      "hypothesis_id": "H-execution-resource-diagnostics",
+      "candidate": "resource preflight/checkpointing infrastructure",
+      "research_class": "immediately_executable",
+      "status": "required_before_more_training",
+      "dependencies": [],
+      "blockers": [],
+      "permitted_work": "implement preflight, process locking, atomic checkpoints, resumable experiment utilities and small-scale screening discipline",
+      "qualification_effect": "infrastructure only"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependency_id": "D-jepa-channel-paired-raw-scores",
+      "kind": "artifact",
+      "path": "data/jepa_channel_paired.json",
+      "sha256": "73ff09ed7a25ed75d162e420b8a711a316b4db5343efc73f49317391bcf94cab"
+    },
+    {
+      "dependency_id": "D-real-decision-corpus",
+      "kind": "external_evidence",
+      "status": "missing",
+      "requirement": "500 real dated decisions with outcomes across 20 ventures"
+    },
+    {
+      "dependency_id": "D-resource-preflight",
+      "kind": "infrastructure",
+      "status": "to_implement"
+    },
+    {
+      "dependency_id": "D-cost-model-input-integrity",
+      "kind": "operator_domain_preference",
+      "status": "missing",
+      "requirement": "corruption prevalence plus false-positive/missed-corruption costs"
+    }
+  ],
+  "edges": [
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-lightweight-recurrent-economic-world-model",
+      "type": "blocks_formal_qualification_not_diagnostic"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-structured-latent-predictive",
+      "type": "blocks_formal_qualification_not_diagnostic"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-hybrid-neural-symbolic",
+      "type": "blocks_formal_qualification_not_diagnostic"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-compact-transformer-economic-representation",
+      "type": "blocks_formal_qualification"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-state-space-economic-dynamics",
+      "type": "blocks_formal_qualification_not_diagnostic"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-memory-augmented-economic-reasoning",
+      "type": "blocks_decision_relevant_hypothesis"
+    },
+    {
+      "from": "B-real-decision-corpus",
+      "to": "H-carved-evidence-decision-substrate",
+      "type": "blocks_decision_relevant_hypothesis"
+    },
+    {
+      "from": "B-compute-resource",
+      "to": "H-structured-latent-predictive",
+      "type": "raises_cost"
+    },
+    {
+      "from": "B-compute-resource",
+      "to": "H-compact-transformer-economic-representation",
+      "type": "raises_cost"
+    },
+    {
+      "from": "B-cost-model-input-integrity",
+      "to": "H-jepa-input-integrity",
+      "type": "blocks_deployment_selection_not_conditional_analysis"
+    },
+    {
+      "from": "D-jepa-channel-paired-raw-scores",
+      "to": "H-input-integrity-costed-gate",
+      "type": "enables"
+    },
+    {
+      "from": "D-resource-preflight",
+      "to": "H-lightweight-recurrent-economic-world-model",
+      "type": "enables_safer_execution"
+    },
+    {
+      "from": "D-resource-preflight",
+      "to": "H-state-space-economic-dynamics",
+      "type": "enables_safer_execution"
+    },
+    {
+      "from": "D-resource-preflight",
+      "to": "H-structured-latent-predictive",
+      "type": "enables_safer_execution"
+    },
+    {
+      "from": "H-real-world-evidence-acquisition",
+      "to": "D-real-decision-corpus",
+      "type": "attempts_to_close"
+    },
+    {
+      "from": "H-lightweight-recurrent-economic-world-model",
+      "to": "H-structured-latent-predictive",
+      "type": "motivates_only_if_failure_mode_found"
+    }
+  ],
+  "serialization_review": {
+    "unnecessary_serialization_found": true,
+    "findings": [
+      "The 500-decision gate correctly blocks formal neural qualification, but it does not block non-qualifying synthetic diagnostics, metadata corpus audits, cost-sensitivity analysis, or infrastructure work.",
+      "The missing input-integrity cost model blocks deployment threshold selection, but does not block a conditional decision surface because prevalence and cost ratios can be treated as independent variables.",
+      "The unavailable independent-worker provider blocks a genuine parallel swarm, but does not block sequential logically isolated assignments with separate artifact namespaces.",
+      "Compute limits block broad substrate scale-up and replication, but not small diagnostic screens if preflighted and checkpointed.",
+      "Most ordering-endpoint architecture hypotheses remain saturated or decision-negative; lack of a real corpus is not the only blocker for those branches."
+    ]
+  },
+  "ranked_backlog": [
+    {
+      "rank": 1,
+      "task_id": "T-resource-preflight-checkpointing",
+      "hypothesis_id": "H-execution-resource-diagnostics",
+      "class": "immediately_executable",
+      "reason": "protects every later training experiment and directly addresses measured infrastructure failure"
+    },
+    {
+      "rank": 2,
+      "task_id": "T-input-integrity-cost-surface",
+      "hypothesis_id": "H-input-integrity-costed-gate",
+      "class": "immediately_executable",
+      "reason": "uses existing raw scores; highest information gain per cost; closes the conditional scientific question without inventing operator preferences"
+    },
+    {
+      "rank": 3,
+      "task_id": "T-real-world-evidence-registry",
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "class": "executable_with_legitimate_public_data",
+      "reason": "determines whether the critical 500-decision blocker can be closed legitimately or must remain prospective"
+    },
+    {
+      "rank": 4,
+      "task_id": "T-small-dynamics-diagnostic",
+      "hypothesis_id": "H-state-space-economic-dynamics",
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "reason": "tests whether a compact state-space/recurrent hypothesis has sample-efficiency or stability value independent of the decision corpus"
+    },
+    {
+      "rank": 5,
+      "task_id": "T-structured-latent-diagnostic",
+      "hypothesis_id": "H-structured-latent-predictive",
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "reason": "worthwhile only if the small dynamics diagnostic exposes a specific failure mode a structured latent model is predicted to fix"
+    },
+    {
+      "rank": 6,
+      "task_id": "T-memory-forgetting-microdiagnostic",
+      "hypothesis_id": "H-memory-augmented-economic-reasoning",
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "reason": "useful infrastructure knowledge but low architecture ranking until a decision-relevant memory bottleneck exists"
+    },
+    {
+      "rank": 7,
+      "task_id": "T-compact-transformer-targeted-diagnostic",
+      "hypothesis_id": "H-compact-transformer-economic-representation",
+      "class": "dependent_on_additional_compute",
+      "reason": "substrate evidence exists but competitive transfer failed; broad work is low value under current constraints"
+    },
+    {
+      "rank": 8,
+      "task_id": "T-jepa-latent-alternative",
+      "hypothesis_id": "H-jepa-input-integrity",
+      "class": "dependent_on_operator_authorization",
+      "reason": "do not revisit without a materially different latent-prediction hypothesis and predeclared advantage"
+    }
+  ]
+}

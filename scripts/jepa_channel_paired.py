@@ -28,6 +28,8 @@ from aean.jepa import state_channel_embedding
 from env.economy import BINS_PER_FIELD, N_STATE_FIELDS, with_action
 from training.wm_pretrain import collect_pairs, collect_pairs_mixed, \
     pretrain_wm
+from ops.research_resources import ResearchResourceLock, atomic_write_json, \
+    preflight, set_process_memory_limit
 from scripts.channel_gate_probe import CONFIGS, make_corruptor
 from scripts.jepa_channel_controls import (
     CONDITIONS, CONTROL_NAMES, SMALL_CORRUPTIONS, control_scorer,
@@ -401,10 +403,31 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--reference-artifact", default="data/channel_gate.json")
     ap.add_argument("--out", default="data/jepa_channel_paired.json")
+    ap.add_argument("--min-ram-mb", type=float, default=512.0)
+    ap.add_argument("--min-disk-mb", type=float, default=128.0)
+    ap.add_argument("--max-memory-mb", type=float, default=3072.0,
+                    help="process address-space cap where RLIMIT_AS is supported; 0 disables")
+    ap.add_argument("--lock", default="data/research_locks/memory-heavy.lock")
     args = ap.parse_args()
-    report = run(args)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(report, fh, indent=2)
+    resource_report = preflight(
+        min_ram_available_bytes=int(args.min_ram_mb * 1024**2),
+        min_disk_free_bytes=int(args.min_disk_mb * 1024**2))
+    if not resource_report["ok"]:
+        print(json.dumps({"resource_preflight": resource_report}, indent=2))
+        print("resource preflight failed; experiment not started")
+        return 2
+    memory_limit = {"supported": False, "reason": "disabled"}
+    if args.max_memory_mb > 0:
+        memory_limit = set_process_memory_limit(
+            int(args.max_memory_mb * 1024**2))
+    with ResearchResourceLock(args.lock, PROTOCOL_ID):
+        report = run(args)
+    report["resource_governance"] = {
+        "preflight": resource_report,
+        "process_memory_limit": memory_limit,
+        "memory_heavy_lock": args.lock,
+    }
+    atomic_write_json(args.out, report)
     print(json.dumps(report["artifact_comparison"], indent=2))
     print("wrote " + args.out)
     return 0
