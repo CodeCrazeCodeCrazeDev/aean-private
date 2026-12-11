@@ -1,0 +1,34 @@
+{
+  "verdict": "SIMPLE_CONTROL_SUFFICES_SCREEN",
+  "configs": {
+    "aggregate": {
+      "jepa_small_corruption_mean_flag": 0.1765,
+      "schema_knn_union_small_corruption_mean_flag": 0.7353,
+      "jepa_minus_schema_knn_union": -0.5588,
+      "jepa_clean_flag": 0.0588,
+      "schema_knn_union_clean_flag": 0.0588,
+      "jepa_extreme_flag": 1.0,
+      "schema_knn_union_extreme_flag": 1.0
+    },
+    "citizens": {
+      "jepa_small_corruption_mean_flag": 0.1637,
+      "schema_knn_union_small_corruption_mean_flag": 0.7214,
+      "jepa_minus_schema_knn_union": -0.5577,
+      "jepa_clean_flag": 0.0526,
+      "schema_knn_union_clean_flag": 0.0597,
+      "jepa_extreme_flag": 0.8596,
+      "schema_knn_union_extreme_flag": 1.0
+    },
+    "tom": {
+      "jepa_small_corruption_mean_flag": 0.1694,
+      "schema_knn_union_small_corruption_mean_flag": 0.8142,
+      "jepa_minus_schema_knn_union": -0.6448,
+      "jepa_clean_flag": 0.0492,
+      "schema_knn_union_clean_flag": 0.0328,
+      "jepa_extreme_flag": 1.0,
+      "schema_knn_union_extreme_flag": 1.0
+    }
+  },
+  "rule": "JEPA supported iff mean small-corruption detection exceeds schema_knn_union by >=0.10 in >=2/3 configs; simple control suffices iff deficit is <=0.02 in >=2/3; aggregate-only screen, not paired significance"
+}
+wrote data/jepa_channel_controls.json

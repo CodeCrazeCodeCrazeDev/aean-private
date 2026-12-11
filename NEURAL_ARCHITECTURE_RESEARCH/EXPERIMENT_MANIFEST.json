@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "project": "AEAN",
- "updated_eat": "2026-12-11T14:59:22+03:00",
+ "updated_eat": "2026-12-11T15:13:26+03:00",
  "experiments": [
   {
    "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2279,7 +2279,7 @@
   },
   {
    "protocol": "jepa-channel-controls-v1",
-   "status": "PREDECLARED",
+   "status": "MEASURED",
    "predeclared": "2026-12-11T14:59:22+03:00",
    "hypothesis": "JEPA cross-channel consistency provides residual input-integrity detection value beyond a schema-validity plus nearest-neighbor simple-control union at matched nominal clean false-positive rate.",
    "target_project": "AEAN",
@@ -2334,7 +2334,7 @@
     "independent_qualification": false
    },
    "raw_output": "data/jepa_channel_controls.json",
-   "run_log": null,
+   "run_log": "data/jepa_channel_controls_run.log",
    "smoke_test": "tests/test_jepa_channel_controls.py 6 passed before experiment run",
    "research_dependencies": [
     "channel_gate_probe",
@@ -2346,9 +2346,10 @@
     "same-session adversarial screen rather than independent qualification",
     "simulated environment only"
    ],
-   "result": null,
-   "verdict": null,
-   "measured": null
+   "result": "schema_knn_union mean small-corruption flag rates beat frozen aggregate JEPA in all three configs: aggregate 0.7353 vs 0.1765 (diff -0.5588), tom 0.8142 vs 0.1694 (diff -0.6448), citizens 0.7214 vs 0.1637 (diff -0.5577), where diff is JEPA minus control. Under the legacy same-clean quantile methodology, clean flag rates were approximately matched (union 0.0588/0.0328/0.0597 vs JEPA 0.0588/0.0492/0.0526); union extreme detection was 1.0 everywhere. The union decomposes into schema_validity catching field_zero (~0.95-0.97) and KNN catching bin_flip/scramble3. Leakage-controlled split calibration retained high small-corruption detection (0.8031 aggregate, 0.8864 tom, 0.6306 citizens) but exposed clean false-positive instability for aggregate/tom (0.2955/0.3409; citizens 0.0541), so the simple control is a screen winner, not a deployment-qualified gate. The frozen artifact's JEPA input-integrity evidence does not establish residual value over controls a real gate would already deploy.",
+   "verdict": "SIMPLE_CONTROL_SUFFICES_SCREEN",
+   "measured": "2026-12-11T15:13:26+03:00",
+   "artifact_sha256": "9e458cffbf09e7405c7d8edc5abc4bf1e6f9f00bf7cf3dce12e1cbc1545fede9"
   }
  ]
 }

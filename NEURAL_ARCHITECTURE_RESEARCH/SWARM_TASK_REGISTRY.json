@@ -1,9 +1,16 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-11T15:13:26+03:00",
   "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
-  "evidence_labels": ["MEASURED", "REPO", "EXTERNAL", "USER", "EST", "NOT RUN"],
+  "evidence_labels": [
+    "MEASURED",
+    "REPO",
+    "EXTERNAL",
+    "USER",
+    "EST",
+    "NOT RUN"
+  ],
   "execution_mode": {
     "requested_mode": "independent research sessions where supported",
     "actual_mode": "one local Devin session; repository-local thread orchestration available; no genuine independent worker sessions",
@@ -54,129 +61,332 @@
     {
       "worker_id": "W01",
       "name": "Neural Architecture Discovery",
-      "scope": ["transformers", "recurrent/looped transformers", "state-space models", "mixture-of-experts", "adaptive computation", "sparse computation"],
+      "scope": [
+        "transformers",
+        "recurrent/looped transformers",
+        "state-space models",
+        "mixture-of-experts",
+        "adaptive computation",
+        "sparse computation"
+      ],
       "status": "bound_declined_except_non_ordering_hypotheses",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w01", "git_branch": "not_spawned", "experiment_dir": "research/w01"},
-      "evidence_refs": ["NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md#search-space-bound"],
-      "limitations": ["ordering endpoint saturated", "no new capacity hypothesis identified"]
+      "isolation": {
+        "logical_scope": "research/w01",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w01"
+      },
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md#search-space-bound"
+      ],
+      "limitations": [
+        "ordering endpoint saturated",
+        "no new capacity hypothesis identified"
+      ]
     },
     {
       "worker_id": "W02",
       "name": "Economic World Models",
-      "scope": ["latent-state prediction", "JEPA-inspired learning", "probabilistic dynamics", "structured world representations"],
-      "status": "co_active_on_input_integrity_falsifier",
-      "active_task": "T-20261211-jepa-channel-controls",
-      "isolation": {"logical_scope": "research/w02", "git_branch": "sequential-shared-research-branch", "experiment_dir": "research/w02"},
-      "evidence_refs": ["data/channel_gate.json", "data/temporal_gate.json"],
-      "limitations": ["forecasting loses to persistence/ridge on most fields", "input-integrity value not yet baseline-qualified"]
+      "scope": [
+        "latent-state prediction",
+        "JEPA-inspired learning",
+        "probabilistic dynamics",
+        "structured world representations"
+      ],
+      "status": "input_integrity_falsifier_measured",
+      "active_task": null,
+      "isolation": {
+        "logical_scope": "research/w02",
+        "git_branch": "sequential-shared-research-branch",
+        "experiment_dir": "research/w02"
+      },
+      "evidence_refs": [
+        "data/channel_gate.json",
+        "data/temporal_gate.json",
+        "data/jepa_channel_controls.json"
+      ],
+      "limitations": [
+        "forecasting loses to persistence/ridge on most fields",
+        "input-integrity value not yet baseline-qualified"
+      ]
     },
     {
       "worker_id": "W03",
       "name": "Neural Memory and Knowledge",
-      "scope": ["working memory", "episodic memory", "semantic memory", "procedural memory", "consolidation", "forgetting prevention"],
+      "scope": [
+        "working memory",
+        "episodic memory",
+        "semantic memory",
+        "procedural memory",
+        "consolidation",
+        "forgetting prevention"
+      ],
       "status": "not_opened_no_surviving_hypothesis",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w03", "git_branch": "not_spawned", "experiment_dir": "research/w03"},
-      "evidence_refs": ["scripts/forgetting_regression.py", "ops/memory.py"],
-      "limitations": ["memory consolidation exists as deterministic/evidence machinery", "no measured neural-memory bottleneck after endpoint synthesis"]
+      "isolation": {
+        "logical_scope": "research/w03",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w03"
+      },
+      "evidence_refs": [
+        "scripts/forgetting_regression.py",
+        "ops/memory.py"
+      ],
+      "limitations": [
+        "memory consolidation exists as deterministic/evidence machinery",
+        "no measured neural-memory bottleneck after endpoint synthesis"
+      ]
     },
     {
       "worker_id": "W04",
       "name": "Reasoning and Planning",
-      "scope": ["latent reasoning", "neural search", "hierarchical planning", "counterfactual planning", "adaptive test-time computation"],
+      "scope": [
+        "latent reasoning",
+        "neural search",
+        "hierarchical planning",
+        "counterfactual planning",
+        "adaptive test-time computation"
+      ],
       "status": "endpoint_saturated",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w04", "git_branch": "not_spawned", "experiment_dir": "research/w04"},
-      "evidence_refs": ["data/canonical_verdict.json", "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md"],
-      "limitations": ["PUCT advantage artifact-mediated", "delayed labels destroy the edge", "deeper rollouts unreliable"]
+      "isolation": {
+        "logical_scope": "research/w04",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w04"
+      },
+      "evidence_refs": [
+        "data/canonical_verdict.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md"
+      ],
+      "limitations": [
+        "PUCT advantage artifact-mediated",
+        "delayed labels destroy the edge",
+        "deeper rollouts unreliable"
+      ]
     },
     {
       "worker_id": "W05",
       "name": "Continual Learning and Self-Improvement",
-      "scope": ["online learning", "meta-learning", "curriculum", "experience replay", "selective updates", "governed recursive improvement"],
+      "scope": [
+        "online learning",
+        "meta-learning",
+        "curriculum",
+        "experience replay",
+        "selective updates",
+        "governed recursive improvement"
+      ],
       "status": "operator_gated",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w05", "git_branch": "not_spawned", "experiment_dir": "research/w05"},
-      "evidence_refs": ["scripts/forgetting_regression.py", "audit/continuous_improvement_v1.json"],
-      "limitations": ["real improvement endpoints require real decisions", "self-promotion structurally forbidden"]
+      "isolation": {
+        "logical_scope": "research/w05",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w05"
+      },
+      "evidence_refs": [
+        "scripts/forgetting_regression.py",
+        "audit/continuous_improvement_v1.json"
+      ],
+      "limitations": [
+        "real improvement endpoints require real decisions",
+        "self-promotion structurally forbidden"
+      ]
     },
     {
       "worker_id": "W06",
       "name": "Economic Decision Intelligence",
-      "scope": ["opportunity identification", "strategic decisions", "forecasting", "risk-aware optimization", "stakeholder-aware decisions"],
+      "scope": [
+        "opportunity identification",
+        "strategic decisions",
+        "forecasting",
+        "risk-aware optimization",
+        "stakeholder-aware decisions"
+      ],
       "status": "rules_baseline_retained",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w06", "git_branch": "not_spawned", "experiment_dir": "research/w06"},
-      "evidence_refs": ["data/canonical_verdict.json", "data/ranker_ordering_eval_repl.json"],
-      "limitations": ["learned decision arm is simulator-scoped and artifact-mediated"]
+      "isolation": {
+        "logical_scope": "research/w06",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w06"
+      },
+      "evidence_refs": [
+        "data/canonical_verdict.json",
+        "data/ranker_ordering_eval_repl.json"
+      ],
+      "limitations": [
+        "learned decision arm is simulator-scoped and artifact-mediated"
+      ]
     },
     {
       "worker_id": "W07",
       "name": "Multi-Agent Economic Intelligence",
-      "scope": ["coordination", "mechanism design", "negotiation", "collective learning", "decentralized planning", "marketplace intelligence"],
+      "scope": [
+        "coordination",
+        "mechanism design",
+        "negotiation",
+        "collective learning",
+        "decentralized planning",
+        "marketplace intelligence"
+      ],
       "status": "orchestration_measured_neural_coordination_unjustified",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w07", "git_branch": "not_spawned", "experiment_dir": "research/w07"},
-      "evidence_refs": ["ops/orchestrate.py", "data/swarm_hypothesis_scan.json", "data/swarm_bench.json"],
-      "limitations": ["repository orchestration is deterministic", "no evidence neural coordination is needed"]
+      "isolation": {
+        "logical_scope": "research/w07",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w07"
+      },
+      "evidence_refs": [
+        "ops/orchestrate.py",
+        "data/swarm_hypothesis_scan.json",
+        "data/swarm_bench.json"
+      ],
+      "limitations": [
+        "repository orchestration is deterministic",
+        "no evidence neural coordination is needed"
+      ]
     },
     {
       "worker_id": "W08",
       "name": "Computational Efficiency",
-      "scope": ["CPU-only inference", "memory limits", "quantization", "sparse activation", "distillation", "resource-normalized evaluation"],
+      "scope": [
+        "CPU-only inference",
+        "memory limits",
+        "quantization",
+        "sparse activation",
+        "distillation",
+        "resource-normalized evaluation"
+      ],
       "status": "constraint_enforced_globally",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w08", "git_branch": "not_spawned", "experiment_dir": "research/w08"},
-      "evidence_refs": ["requirements.lock.txt", "aean/quant.py"],
-      "limitations": ["8 GB RAM CPU-only workstation", "no CUDA", "large candidates untestable locally"]
+      "isolation": {
+        "logical_scope": "research/w08",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w08"
+      },
+      "evidence_refs": [
+        "requirements.lock.txt",
+        "aean/quant.py"
+      ],
+      "limitations": [
+        "8 GB RAM CPU-only workstation",
+        "no CUDA",
+        "large candidates untestable locally"
+      ]
     },
     {
       "worker_id": "W09",
       "name": "Unconstrained Alternative Architecture Research",
-      "scope": ["neural-symbolic combinations", "probabilistic computation", "causal computation", "non-transformer hypotheses"],
-      "status": "co_active_on_input_integrity_falsifier",
-      "active_task": "T-20261211-jepa-channel-controls",
-      "isolation": {"logical_scope": "research/w09", "git_branch": "sequential-shared-research-branch", "experiment_dir": "research/w09"},
-      "evidence_refs": ["NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md"],
-      "limitations": ["novelty alone insufficient", "must beat simple controls"]
+      "scope": [
+        "neural-symbolic combinations",
+        "probabilistic computation",
+        "causal computation",
+        "non-transformer hypotheses"
+      ],
+      "status": "input_integrity_falsifier_measured",
+      "active_task": null,
+      "isolation": {
+        "logical_scope": "research/w09",
+        "git_branch": "sequential-shared-research-branch",
+        "experiment_dir": "research/w09"
+      },
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md",
+        "data/jepa_channel_controls.json"
+      ],
+      "limitations": [
+        "novelty alone insufficient",
+        "must beat simple controls"
+      ]
     },
     {
       "worker_id": "W10",
       "name": "Independent Scientific Evaluation",
-      "scope": ["blind evaluation", "reproducibility checks", "significance testing", "ablations", "OOD tests", "resource-normalized comparisons"],
-      "status": "co_active_limited_independence",
-      "active_task": "T-20261211-jepa-channel-controls",
-      "isolation": {"logical_scope": "research/w10", "git_branch": "sequential-shared-research-branch", "experiment_dir": "research/w10"},
-      "evidence_refs": ["eval/track.py", "scripts/canonical_verdict.py"],
-      "limitations": ["executed in the same Devin session because independent API workers are unavailable; therefore results are adversarial screens, not independent qualification"]
+      "scope": [
+        "blind evaluation",
+        "reproducibility checks",
+        "significance testing",
+        "ablations",
+        "OOD tests",
+        "resource-normalized comparisons"
+      ],
+      "status": "adversarial_screen_complete_limited_independence",
+      "active_task": null,
+      "isolation": {
+        "logical_scope": "research/w10",
+        "git_branch": "sequential-shared-research-branch",
+        "experiment_dir": "research/w10"
+      },
+      "evidence_refs": [
+        "eval/track.py",
+        "scripts/canonical_verdict.py",
+        "data/jepa_channel_controls.json"
+      ],
+      "limitations": [
+        "executed in the same Devin session because independent API workers are unavailable; therefore results are adversarial screens, not independent qualification"
+      ]
     },
     {
       "worker_id": "W11",
       "name": "Adversarial Research and Security",
-      "scope": ["leakage", "evaluation manipulation", "reward hacking", "false generalization", "overfitting", "unsafe autonomy", "failure propagation"],
-      "status": "co_active_limited_independence",
-      "active_task": "T-20261211-jepa-channel-controls",
-      "isolation": {"logical_scope": "research/w11", "git_branch": "sequential-shared-research-branch", "experiment_dir": "research/w11"},
-      "evidence_refs": ["scripts/swarm_hypothesis_scan.py", "data/swarm_hypothesis_scan.json"],
-      "limitations": ["same-session limitation as W10", "cannot grant or widen authority"]
+      "scope": [
+        "leakage",
+        "evaluation manipulation",
+        "reward hacking",
+        "false generalization",
+        "overfitting",
+        "unsafe autonomy",
+        "failure propagation"
+      ],
+      "status": "adversarial_screen_complete_limited_independence",
+      "active_task": null,
+      "isolation": {
+        "logical_scope": "research/w11",
+        "git_branch": "sequential-shared-research-branch",
+        "experiment_dir": "research/w11"
+      },
+      "evidence_refs": [
+        "scripts/swarm_hypothesis_scan.py",
+        "data/swarm_hypothesis_scan.json",
+        "data/jepa_channel_controls.json"
+      ],
+      "limitations": [
+        "same-session limitation as W10",
+        "cannot grant or widen authority"
+      ]
     },
     {
       "worker_id": "W12",
       "name": "Architecture Integration",
-      "scope": ["qualified-component integration", "interaction effects", "complexity cost", "emergent failure modes"],
+      "scope": [
+        "qualified-component integration",
+        "interaction effects",
+        "complexity cost",
+        "emergent failure modes"
+      ],
       "status": "closed_until_components_qualify",
       "active_task": null,
-      "isolation": {"logical_scope": "research/w12", "git_branch": "not_spawned", "experiment_dir": "research/w12"},
-      "evidence_refs": ["NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md"],
-      "limitations": ["no independently qualified superior component exists to integrate"]
+      "isolation": {
+        "logical_scope": "research/w12",
+        "git_branch": "not_spawned",
+        "experiment_dir": "research/w12"
+      },
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md"
+      ],
+      "limitations": [
+        "no independently qualified superior component exists to integrate"
+      ]
     }
   ],
   "tasks": [
     {
       "task_id": "T-20261211-jepa-channel-controls",
-      "worker_ids": ["W02", "W09", "W10", "W11"],
-      "state": "predeclared_before_results",
+      "worker_ids": [
+        "W02",
+        "W09",
+        "W10",
+        "W11"
+      ],
+      "state": "measured_simple_control_suffices_screen",
       "research_hypothesis": "JEPA cross-channel consistency provides residual input-integrity detection value beyond a schema-validity plus nearest-neighbor simple-control union at matched nominal clean false-positive rate.",
       "candidate_architecture": "jepa_predictive_representation.channel_consistency",
       "baseline_commit": "1698862b730b7c87d562c8d8004c18668c47e85f",
@@ -200,19 +410,51 @@
         "legacy_eval_seed": 9000,
         "calibration_seed": 9100,
         "test_seed": 9200,
-        "corruptions": ["bin_flip", "field_zero", "scramble3", "extreme"],
+        "corruptions": [
+          "bin_flip",
+          "field_zero",
+          "scramble3",
+          "extreme"
+        ],
         "primary_control": "schema_knn_union",
-        "secondary_controls": ["schema_invalid", "marginal_nll", "pairwise_nll", "knn_dist", "pca_recon"]
+        "secondary_controls": [
+          "schema_invalid",
+          "marginal_nll",
+          "pairwise_nll",
+          "knn_dist",
+          "pca_recon"
+        ]
       },
-      "random_seeds": {"train": 0, "legacy_eval": 9000, "calibration": 9100, "test": 9200, "corruption": 7},
+      "random_seeds": {
+        "train": 0,
+        "legacy_eval": 9000,
+        "calibration": 9100,
+        "test": 9200,
+        "corruption": 7
+      },
       "acceptance_criteria": {
         "jepa_residual_value_supported": "JEPA mean small-corruption flag rate exceeds schema_knn_union by >=0.10 in >=2/3 configs",
         "simple_control_suffices": "schema_knn_union deficit versus JEPA is <=0.02 in >=2/3 configs",
         "otherwise": "INCONCLUSIVE_SCREEN"
       },
-      "resource_budget": {"network": false, "paid_credits": false, "training": false, "expected_runtime_minutes": 5, "max_runtime_minutes": 20},
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "training": false,
+        "expected_runtime_minutes": 5,
+        "max_runtime_minutes": 20
+      },
       "evidence_artifacts": [
-        {"path": "data/jepa_channel_controls.json", "sha256": null, "state": "not_generated"}
+        {
+          "path": "data/jepa_channel_controls.json",
+          "sha256": "9e458cffbf09e7405c7d8edc5abc4bf1e6f9f00bf7cf3dce12e1cbc1545fede9",
+          "state": "generated_measured"
+        },
+        {
+          "path": "data/jepa_channel_controls_run.log",
+          "sha256": "1d2e60c4b2a7e83f8afc7b5975f6e377df4231e33c3ea3917b606352f5119957",
+          "state": "run_log"
+        }
       ],
       "known_limitations": [
         "aggregate-only indirect comparison to frozen JEPA artifact",
@@ -220,8 +462,21 @@
         "field_zero corruption can violate positional token schema; schema control is therefore part of the honest baseline",
         "simulated environment only"
       ],
-      "research_dependencies": ["channel_gate_probe", "awi/terminus endpoint synthesis"],
-      "independent_qualification_status": "not_qualified_internal_adversarial_screen"
+      "research_dependencies": [
+        "channel_gate_probe",
+        "awi/terminus endpoint synthesis"
+      ],
+      "independent_qualification_status": "not_qualified_internal_adversarial_screen_simple_control_won",
+      "measured_result": {
+        "verdict": "SIMPLE_CONTROL_SUFFICES_SCREEN",
+        "jepa_minus_schema_knn_union": {
+          "aggregate": -0.5588,
+          "tom": -0.6448,
+          "citizens": -0.5577
+        },
+        "split_calibration_caveat": "schema+KNN is not deployment-qualified: clean false-positive rates rose to 0.2955 aggregate and 0.3409 tom under separate clean calibration",
+        "qualification_status": "internal adversarial screen only; no architecture qualified"
+      }
     }
   ],
   "operator_gated_inputs": [
